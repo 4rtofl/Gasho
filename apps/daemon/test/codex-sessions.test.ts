@@ -662,8 +662,8 @@ test("a thread Codex no longer has is taken off the list", async (t) => {
   });
   const again = make();
   await again.load();
-  await until("gone", () => again.sessions().length === 0);
-  assert.equal(named("SessionEnd").length >= 1, true);
+  // The thread leaves the list before the file is written, and its SessionEnd comes after.
+  await until("gone and told", () => again.sessions().length === 0 && named("SessionEnd").length >= 1);
 });
 
 test("removing a session stops its turn and leaves the thread; the conversation stays with Codex", async (t) => {

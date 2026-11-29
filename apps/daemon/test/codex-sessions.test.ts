@@ -773,6 +773,12 @@ test("the plan's usage limits are read from the app-server, and a login without 
   });
   assert.equal((await sessions.readUsage()).available, false);
 
+  // Not logged in is no plan without limits: it is said as a failure.
+  server.handlers.set("account/rateLimits/read", () => {
+    throw new Error("codex account authentication required to read rate limits");
+  });
+  await assert.rejects(sessions.readUsage(), /codex account authentication required/);
+
   server.handlers.set("account/rateLimits/read", () => {
     throw new Error("failed to fetch codex rate limits: offline");
   });

@@ -361,7 +361,7 @@ export class CodexSessions {
       this.limits = usageOfRateLimits(r.rateLimits, undefined, Date.now());
     } catch (e) {
       // A login without a ChatGPT plan, such as an API key, has no limits.
-      if (!(e instanceof CodexRpcError && /authentication required to read rate limits/.test(e.message))) throw e;
+      if (!(e instanceof CodexRpcError && /chatgpt authentication required to read rate limits/.test(e.message))) throw e;
       this.limits = { at: Date.now(), available: false };
     }
     return this.limits;

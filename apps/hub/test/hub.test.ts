@@ -1749,3 +1749,34 @@ test("Codex model selections require its operations on the current connection", 
   hub.onClientMessage(c, input);
   assert.equal(replacement.sent.some((m) => m.type === "session.input"), false);
 });
+
+test("a working server is told the default model and effort level, for its own launches", () => {
+  const { hub, machineId, machineToken, browserId } = setup();
+  const c = fakePeer<HubToClient>(browserId);
+  hub.onClientConnect(c);
+  const connect = () => {
+    const d = fakePeer<HubToDaemon>();
+    hub.onDaemonMessage(d, { type: "hello", machineId, token: machineToken, daemonVersion: "0.38.1" });
+    return d;
+  };
+  const d = connect();
+  assert.deepEqual(d.sent, [{ type: "welcome" }]);
+
+  hub.onClientMessage(c, { type: "defaultModel.set", requestId: "r1", model: "opus" });
+  assert.deepEqual(d.sent.at(-1), { type: "launch.defaults", model: "opus" });
+  hub.onClientMessage(c, { type: "defaultEffort.set", requestId: "r2", effort: "high" });
+  assert.deepEqual(d.sent.at(-1), { type: "launch.defaults", model: "opus", effort: "high" });
+  // Told again on each connection, which gasho-daemon starts without them.
+  const again = connect();
+  assert.deepEqual(again.sent, [{ type: "welcome" }, { type: "launch.defaults", model: "opus", effort: "high" }]);
+
+  // Back to Claude Code's own defaults.
+  hub.onClientMessage(c, { type: "defaultModel.set", requestId: "r3", model: "default" });
+  hub.onClientMessage(c, { type: "defaultEffort.set", requestId: "r4" });
+  assert.deepEqual(again.sent.at(-1), { type: "launch.defaults" });
+
+  // Codex's, alone as well.
+  hub.onClientMessage(c, { type: "agentDefault.set", requestId: "r5", agent: "codex", field: "model", value: "codex-model" });
+  assert.deepEqual(again.sent.at(-1), { type: "launch.defaults", codex: { model: "codex-model", effort: undefined } });
+  assert.deepEqual(connect().sent, [{ type: "welcome" }, { type: "launch.defaults", codex: { model: "codex-model", effort: undefined } }]);
+});

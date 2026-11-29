@@ -146,6 +146,8 @@ const DEFAULT_AGENT_KEY = "default_agent";
 const DEFAULT_EFFORT_KEY = "default_effort";
 /** Where the model a new session of Claude Code starts with is kept (meta; "" for Claude Code's own default). */
 const DEFAULT_MODEL_KEY = "default_model";
+/** Where the model and effort level a new session of Codex starts with are kept (meta; "" for Codex's own). */
+const CODEX_DEFAULT_KEYS = { model: "default_model_codex", effort: "default_effort_codex" } as const;
 /** An agent's version: x.y.z, with a pre-release after it. */
 const AGENT_VERSION_RE = /^\d{1,9}\.\d{1,9}\.\d{1,9}(?:[-+][0-9A-Za-z.+-]{1,40})?$/;
 
@@ -796,6 +798,8 @@ export class Hub {
       this.store.saveMachine(m);
       this.store.touchDevice(device.id);
       peer.send({ type: "welcome" });
+      // Nothing to tell when none is set: gasho-daemon starts each connection without them.
+      if (this.defaultEffort() || this.defaultModel() || this.codexDefaults()) peer.send(this.launchDefaults());
       this.broadcast({ type: "machine", machine: m });
       // What the connection it replaces told: this gasho-daemon may be one that does not tell it.
       this.forgetMemory(device.id);
@@ -1089,9 +1093,20 @@ export class Hub {
   }
 
   private codexDefaults(): AgentInputSelection | undefined {
-    const model = this.store.getMeta("default_model_codex") || undefined;
-    const effort = this.store.getMeta("default_effort_codex") || undefined;
+    const model = this.store.getMeta(CODEX_DEFAULT_KEYS.model) || undefined;
+    const effort = this.store.getMeta(CODEX_DEFAULT_KEYS.effort) || undefined;
     return model || effort ? { model, effort } : undefined;
+  }
+
+  private launchDefaults(): HubToDaemon {
+    const effort = this.defaultEffort();
+    const model = this.defaultModel();
+    const codex = this.codexDefaults();
+    return { type: "launch.defaults", ...(effort ? { effort } : {}), ...(model ? { model } : {}), ...(codex ? { codex } : {}) };
+  }
+
+  private sendLaunchDefaults(): void {
+    for (const daemon of this.daemons.values()) daemon.send(this.launchDefaults());
   }
 
   private broadcastServer(): void {
@@ -1238,8 +1253,9 @@ export class Hub {
           peer.send({ type: "server.result", requestId: msg.requestId, result: { ok: false, error: "モデルまたは Effort の指定が正しくありません。" } });
           break;
         }
-        this.store.setMeta(`default_${field}_${agent}`, value ?? "");
+        this.store.setMeta(CODEX_DEFAULT_KEYS[field], value ?? "");
         this.broadcastServer();
+        this.sendLaunchDefaults();
         peer.send({ type: "server.result", requestId: msg.requestId, result: { ok: true } });
         break;
       }
@@ -1251,6 +1267,7 @@ export class Hub {
         }
         this.store.setMeta(DEFAULT_EFFORT_KEY, msg.effort ?? "");
         this.broadcastServer();
+        this.sendLaunchDefaults();
         peer.send({ type: "server.result", requestId: msg.requestId, result: { ok: true } });
         break;
       }
@@ -1262,6 +1279,7 @@ export class Hub {
         }
         this.store.setMeta(DEFAULT_MODEL_KEY, msg.model && msg.model !== "default" ? msg.model : "");
         this.broadcastServer();
+        this.sendLaunchDefaults();
         peer.send({ type: "server.result", requestId: msg.requestId, result: { ok: true } });
         break;
       }

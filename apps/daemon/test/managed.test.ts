@@ -578,6 +578,20 @@ test("the model in Claude Code's welcome banner is read before the transcript ha
   assert.equal(bannerModel(screenWith("❯ ")), undefined);
 });
 
+test("the model is read from the banner that a 50-column terminal splits from the plan", () => {
+  // As Claude Code 2.1.332 draws it: the logo starts on the model's line, and a long line is cut with "…".
+  const banner = (model: string) =>
+    ["", "           Claude Code v2.1.332", ` ▐▛███▛█   ${model}`, "▝▜██████▀  Claude Pro", " ▝▝   ▝▝   ~/…/363-banner-model", ""].join("\n");
+  assert.equal(bannerModel(banner("Sonnet 5.5 with high effort")), "Sonnet 5.5");
+  assert.equal(bannerModel(banner("Sonnet 4.5 (1M context)")), "Sonnet 4.5 (1M context)");
+  assert.equal(bannerModel(banner("Opus 4.6 (1M context) with high ef…")), "Opus 4.6 (1M context)");
+  assert.equal(bannerModel(banner("Sonnet 4.6 (1M context) with max e…")), "Sonnet 4.6 (1M context)");
+  assert.equal(bannerModel(banner("Opus 4.5 (1M context) with medium …")), "Opus 4.5 (1M context)");
+  // A working folder with a number in its path is not a model, nor is one on the line below the one-line banner's logo.
+  assert.equal(bannerModel(banner("")), undefined);
+  assert.equal(bannerModel([" ▐▛███▛█   Claude Code v2.1.332", "▝▜██████▀  ~/repos/app-2", " ▝▝   ▝▝"].join("\n")), undefined);
+});
+
 test("session names are one line of at most 60 characters, and a fork's default name fits", () => {
   assert.deepEqual(sessionName("  Bobert の調査  "), { name: "Bobert の調査" });
   assert.ok("error" in sessionName("   "));
@@ -665,6 +679,34 @@ test("Claude Code's question when resuming an old, long session is a dialog; quo
     "● はい",
     "● This session is 3h 5m old and 142.3k tokens. Resume full session as-is を選ぶと…",
   );
+  assert.ok(!resumeQuestionOpen(quoted));
+  assert.ok(!dialogOpen(quoted));
+  assert.equal(typedInBox(plainScreen(quoted)), "");
+});
+
+test("Claude Code's question \"Resume this conversation?\" is the question when resuming; asked of a running session it is not", () => {
+  const question = [
+    "  Resume this conversation?",
+    "",
+    "  This conversation has been inactive for 1h 37m",
+    "  and is 583.9k tokens long. Resuming it will",
+    "  use about 12% of your 5-hour usage limit.",
+    "",
+    "  ❯ 1. Resume",
+    "    2. Start a new conversation  Claude can look",
+    "                                 this one up if",
+    "                                 you refer to",
+    "                                 it later",
+    "",
+    "  Enter to confirm · Esc to resume",
+    "",
+  ].join("\n");
+  assert.ok(resumeQuestionOpen(question));
+  assert.ok(dialogOpen(question));
+  assert.equal(typedInBox(plainScreen(question)), undefined);
+  // Asked when a message is sent in a running session, Esc takes the message back instead.
+  assert.ok(!resumeQuestionOpen(question.replace("Esc to resume", "Esc to dismiss")));
+  const quoted = screenWith("❯ ").replace("● はい", `● 画面にはこう出ます。\n${question}`);
   assert.ok(!resumeQuestionOpen(quoted));
   assert.ok(!dialogOpen(quoted));
   assert.equal(typedInBox(plainScreen(quoted)), "");

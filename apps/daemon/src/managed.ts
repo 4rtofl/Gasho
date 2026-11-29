@@ -140,31 +140,42 @@ export function switchQuestion(screen: string): { onYes: boolean; aboutCache: bo
 
 /**
  * The model in Claude Code's welcome banner, drawn when it starts and before the first message is recorded:
- * " ▐▛███▛█   Claude Code v2.1.322" / "▝▜██████▀  Sonnet 5.5 · Claude Ultra" / " ▝▝   ▝▝   ~/repos/app". Undefined when the
- * banner is not on the screen.
+ * " ▐▛███▛█   Claude Code v2.1.322" / "▝▜██████▀  Sonnet 5.5 · Claude Ultra" / " ▝▝   ▝▝   ~/repos/app". In a narrow
+ * terminal the plan has a line of its own, and the logo starts below the title: "           Claude Code v2.1.332" /
+ * " ▐▛███▛█   Sonnet 5.5 with high effort" / "▝▜██████▀  Claude Pro". Undefined when the banner is not on the screen.
  */
 export function bannerModel(screen: string): string | undefined {
   const lines = screen.split("\n");
   const at = lines.findIndex((l) => /Claude Code v\d/.test(l));
   if (at < 0) return undefined;
   // The logo is drawn with block elements (U+2580–U+259F).
-  const rest = (lines[at + 1] ?? "").replace(/^[\s\u2580-\u259f]+/, "");
-  // Started with --effort, Claude Code adds the effort level: "Haiku 5.5 with low effort".
-  const name = /^(.+?)\s+·\s/.exec(rest)?.[1]?.replace(/\s+with\s+\S+\s+effort$/i, "").trim();
+  const rest = (lines[at + 1] ?? "").replace(/^[\s\u2580-\u259f]+/, "").trimEnd();
+  // Without the logo on the title's line, the line below it is the model alone; otherwise the model ends at "·".
+  const model = /^\s*Claude Code v/.test(lines[at] ?? "") ? rest : /^(.+?)\s+·\s/.exec(rest)?.[1];
+  // Started with --effort, Claude Code adds the effort level ("Haiku 5.5 with low effort"), which a narrow terminal
+  // can cut: "Opus 4.6 (1M context) with high ef…".
+  const name = model?.replace(/\s+with\s+(?:\S+\s+effort|.*…)$/i, "").trim();
   return name && name.length <= 40 && /\d/.test(name) ? name : undefined;
 }
 
 /**
- * Claude Code's question when it resumes a session whose last message is old and whose conversation is long: "This
- * session is 3h 5m old and 120k tokens." with "Resume from summary (recommended)", "Resume full session as-is" and
- * "Don't ask me again". Esc answers it without a choice: the full session is resumed as it is, nothing is summarized,
- * and nothing is saved ("Don't ask me again" would turn the question off for every session). The question hides the
- * prompt box; with the box at the bottom, the words are only quoted in the conversation (Esc there would do harm: a
- * second one opens Claude Code's rewind menu).
+ * Claude Code's question when it resumes a session whose last message is old and whose conversation is long, in
+ * either of its two forms: "This session is 3h 5m old and 120k tokens." with "Resume from summary (recommended)",
+ * "Resume full session as-is" and "Don't ask me again"; or "Resume this conversation? This conversation has been
+ * inactive for 1h 37m and is 583.9k tokens long." with "Resume" and "Start a new conversation" (2.1.332). Esc answers
+ * either without a choice: the full session is resumed as it is, nothing is summarized, and nothing is saved. No Enter:
+ * the cursor can be on "Start a new conversation". The second form is matched only with "Esc to resume": Claude Code
+ * asks a running session the same, where Esc only dismisses it. The question hides the prompt box; with the box at the
+ * bottom, the words are only quoted in the conversation (Esc there would do harm: a second one opens Claude Code's
+ * rewind menu).
  */
 export function resumeQuestionOpen(screen: string): boolean {
   if (promptBoxAtBottom(screenLines(screen))) return false;
-  return atBottom(screen, /This session is .+? old and .+? tokens\..*Resume full ?session/, 20);
+  return atBottom(
+    screen,
+    /This session is .+? old and .+? tokens\..*Resume full ?session|This conversation has been inactive for .+? tokens long\..*Esc to resume/,
+    20,
+  );
 }
 
 /**

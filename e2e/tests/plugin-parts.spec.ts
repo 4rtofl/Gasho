@@ -3,7 +3,7 @@
 // (P14), a worktree's tab and screen (P15); what shows when the plugin is not there, disabled, or cannot be loaded; and
 // a part that throws while it is drawn. The plugin is e2e/plugins/e2e-parts, linked before the Gasho server starts.
 import { type FakeDaemon, fakeSession, type GashoHub, textEntry } from "../harness/index.ts";
-import { expect, test } from "./fixtures.ts";
+import { chatBox, expect, test } from "./fixtures.ts";
 import { card, plugin, showHeader, sidebar } from "./plugin-helpers.ts";
 
 const SESSION = "0b6f3a52-9a51-4c7e-8d2b-6c1f0e4a7d10";
@@ -99,14 +99,31 @@ test.describe("部品", () => {
       // The footer of the session's screen (P21): "left" after the memory, the others on the right.
       const footer = page.getByTestId("session-footer");
       const left = (await footer.getByText("フッター左").boundingBox())!;
-      const right = (await footer.getByText("フッター右").boundingBox())!;
+      const rightPart = footer.getByText("フッター右");
+      await expect(rightPart).toBeInViewport({ ratio: 0.99 });
+      const right = (await rightPart.boundingBox())!;
       expect(left.x).toBeLessThan(right.x);
       if (!isMobile) expect((await footer.getByText("mac メモリ").boundingBox())!.x).toBeLessThan(left.x);
       const last = (await main.getByText("はい、どうぞ。").boundingBox())!;
       const box = (await end.boundingBox())!;
-      const input = (await page.getByPlaceholder("Agent への指示を入力…").boundingBox())!;
+      const input = (await chatBox(page).boundingBox())!;
       expect(last.y).toBeLessThan(box.y);
       expect(box.y).toBeLessThan(input.y);
+    });
+
+    await test.step("狭い Footer では右側のプラグイン部品を1行のまま省く", async () => {
+      const footer = page.getByTestId("session-footer");
+      const right = footer.getByText("フッター右");
+      const rightBox = (await right.boundingBox())!;
+      const left = (await footer.getByText("フッター左").boundingBox())!;
+      const line = (await footer.boundingBox())!;
+      const narrow = Math.ceil(left.x + left.width - line.x + rightBox.width / 2 + 8);
+      await footer.evaluate(
+        (el, width) => (el as unknown as { style: { width: string } }).style.width = width, `${narrow}px`,
+      );
+      await expect(right).not.toBeInViewport();
+      expect((await right.boundingBox())!.height).toBe(rightBox.height);
+      await footer.evaluate((el) => (el as unknown as { style: { width: string } }).style.width = "");
     });
 
     await test.step("回答の文を選ぶと、選んだ範囲の下に部品を出し、Esc で消す", async () => {

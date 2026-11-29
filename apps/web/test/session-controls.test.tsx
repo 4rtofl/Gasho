@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { EditorView } from "@codemirror/view";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { EffortLevel } from "@gasho/protocol";
 import { expect, test, vi } from "vitest";
@@ -7,6 +8,13 @@ import { setSettingsSectionOpen } from "@/lib/settings-sections";
 import { SessionView } from "@/views/session";
 import { DefaultEffortSection, DefaultModelSection, SettingsView } from "@/views/settings";
 import { connectHub, machine, session } from "./hub";
+
+/** The chat box's editor (CodeMirror), which user-event cannot type into in happy-dom. */
+const editor = () => EditorView.findFromDOM(screen.getByRole("textbox", { name: "メッセージ" }))!;
+const written = () => editor().state.doc.toString();
+function write(text: string): void {
+  act(() => editor().dispatch({ changes: { from: 0, to: editor().state.doc.length, insert: text } }));
+}
 
 test("the effort picked is told, and the button says it is switched when sending until the session uses it", async () => {
   const user = userEvent.setup();
@@ -228,7 +236,7 @@ test("the session picker hides Fable on Pro with or without a catalog and ignore
 
   await hub.say({ type: "machine", machine: { ...pro, models: [{ id: "sonnet", name: "Sonnet 5.5" }, { id: "fable", name: "Fable 5.2" }] } });
   expect(screen.queryByRole("option", { name: /^Fable/ })).toBeNull();
-  await user.type(screen.getByRole("textbox", { name: "メッセージ" }), "続けて");
+  write("続けて");
   await user.click(screen.getByRole("button", { name: "送信" }));
   await waitFor(() => expect(hub.commands().at(-1)).toMatchObject({ type: "session.input", text: "続けて" }));
   expect(hub.commands().at(-1)).not.toHaveProperty("model");
@@ -258,7 +266,6 @@ test("Codex carries a staged Effort across models only when the destination supp
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Effort：Regular" }));
   await user.click(screen.getByRole("menuitemradio", { name: "Deep" }));
-  const box = screen.getByRole("textbox", { name: "メッセージ" });
 
   for (const [from, to, selection, effortName] of [
     ["Base", "Pro Model", { model: "pro", effort: "deep" }, "Deep"],
@@ -267,7 +274,7 @@ test("Codex carries a staged Effort across models only when the destination supp
     await user.click(screen.getByRole("button", { name: `モデル：${from}（選び直す）` }));
     await user.click(screen.getByRole("option", { name: to }));
     expect(screen.getByRole("button", { name: `Effort：${effortName}（送るときに切り替えます）` })).toBeTruthy();
-    await user.type(box, to);
+    write(to);
     await user.click(screen.getByRole("button", { name: "送信" }));
     await waitFor(() => expect(hub.commands().at(-1)).toMatchObject({ text: to }));
     expect(hub.commands().at(-1)).toHaveProperty("agentSelection", selection);
@@ -283,6 +290,12 @@ test("Codex models use their own Effort options and a rejected switch restores t
       { id: "pro", name: "Pro Model", efforts: [{ id: "deep", name: "Deep" }], defaultEffort: "deep" },
     ],
   };
+  // Restoring the input focuses the editor. happy-dom sends selectionchange as a selection is set, where browsers send it
+  // later: CodeMirror, which sets the selection while it updates, would update inside that update (as in hooks.test.tsx).
+  const send = Document.prototype.dispatchEvent;
+  vi.spyOn(document, "dispatchEvent").mockImplementation(function (this: Document, e: Event) {
+    return e.type === "selectionchange" || send.call(this, e);
+  });
   const s = session("s", { agent: "codex", agentConfig: { model, effort: { current: "regular", options: model.options[0]!.efforts } } });
   const m = machine("external-models", [s], { agents: { codex: { status: "available", operations: ["model", "effort"] } } });
   const hub = await connectHub({ machines: [m] });
@@ -294,15 +307,14 @@ test("Codex models use their own Effort options and a rejected switch restores t
   expect(screen.queryByRole("menuitemradio", { name: /Regular/ })).toBeNull();
   expect(screen.queryByRole("menuitemcheckbox", { name: /Ultracode/ })).toBeNull();
   await user.click(screen.getByRole("menuitemradio", { name: /Deep/ }));
-  const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "メッセージ" });
-  await user.type(box, "続けて");
+  write("続けて");
   await user.click(screen.getByRole("button", { name: "送信" }));
   await waitFor(() => expect(hub.commands().at(-1)).toMatchObject({
     type: "session.input", text: "続けて", agentSelection: { model: "pro", effort: "deep" },
   }));
   await hub.answer({ ok: false, error: "このモデルは現在使えません。" });
   expect(await screen.findByText("このモデルは現在使えません。")).toBeTruthy();
-  expect(box.value).toBe("続けて");
+  expect(written()).toBe("続けて");
 
   const previous = hub.commands().at(-1);
   await user.click(screen.getByRole("button", { name: "送信" }));
@@ -310,9 +322,9 @@ test("Codex models use their own Effort options and a rejected switch restores t
   await hub.answer({ ok: false, unknown: true }, hub.commands().at(-1));
   const restore = await screen.findByRole("button", { name: "入力欄に戻す" });
   expect(screen.getByText("Gasho サーバーとの接続が切れたので、送れたか分かりません。会話に出ているか確認してください。出なければ、入力欄に戻して、もう一度送ってください。")).toBeTruthy();
-  expect(box.value).toBe("");
+  expect(written()).toBe("");
   await user.click(restore);
-  expect(box.value).toBe("続けて");
+  expect(written()).toBe("続けて");
 });
 
 for (const { reason, oldDaemon } of [
@@ -343,9 +355,8 @@ for (const { reason, oldDaemon } of [
     await hub.say({ type: "machine", machine: withoutOptions });
     expect(screen.queryByRole("button", { name: /^モデル：/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Effort：/ })).toBeNull();
-    const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "メッセージ" });
     for (const text of ["候補が消えたあと", "候補が戻ったあと"]) {
-      await user.type(box, text);
+      write(text);
       await user.click(screen.getByRole("button", { name: "送信" }));
       await waitFor(() => expect(hub.commands().at(-1)).toMatchObject({ type: "session.input", text }));
       expect(hub.commands().at(-1)).not.toHaveProperty("agentSelection");

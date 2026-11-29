@@ -146,7 +146,7 @@ import { npmOf, Updater } from "./self-update.ts";
 import { log, str } from "./util.ts";
 import { CLAUDE_TMP_SWEEP_MS, prepareClaudeTmp, removeSessionTmp, sessionOfTmpFile, sweepClaudeTmp } from "./claude-tmp.ts";
 
-export const DAEMON_VERSION = "0.38.1";
+export const DAEMON_VERSION = "0.39.0";
 const GITHUB_CACHE_MS = 5 * 60_000;
 /** How long the worktree a folder is in, or the repositories inside it, and their branches are reused. */
 const REPOS_CACHE_MS = 60_000;
@@ -357,6 +357,11 @@ export class Daemon {
   /** Keeps a session's next tool call waiting while a message is typed into it as Claude works. */
   private toolHold = new ToolHold();
   private canLaunch = false;
+  /**
+   * The Gasho server's defaults, Claude Code's effort level and model and Codex's, for the launches that do not pass
+   * through it (the control socket). Empty from each connection on until it tells them, which an older one never does.
+   */
+  private launchDefaults: { effort?: EffortLevel; model?: SessionModel; codex?: AgentInputSelection } = {};
   /** Claude Code on this working server, as last looked for. */
   private claude: ClaudeInfo | undefined;
   /** Counts the looks for Claude Code: a look that a later one overtook is not sent. */
@@ -481,6 +486,7 @@ export class Daemon {
       url: cfg.hubUrl,
       hello: () => ({ type: "hello", machineId: cfg.machineId, token: cfg.token, daemonVersion: DAEMON_VERSION }),
       onReady: () => {
+        this.launchDefaults = {};
         this.lastSent = "";
         this.reposSent = "";
         this.emitSessions();
@@ -1589,6 +1595,13 @@ export class Daemon {
 
   private async onHubMessage(m: HubToDaemon): Promise<void> {
     switch (m.type) {
+      case "launch.defaults":
+        this.launchDefaults = {
+          effort: m.effort && EFFORT_LEVELS.includes(m.effort) ? m.effort : undefined,
+          model: m.model && m.model !== "default" && Object.hasOwn(MODEL_NAMES, m.model) ? m.model : undefined,
+          codex: m.codex,
+        };
+        return;
       case "plugins":
         this.plugins.update(m.plugins);
         return;
@@ -1743,9 +1756,11 @@ export class Daemon {
     const requestId = `control-${randomUUID()}`;
     try {
       switch (req.op) {
-        case "session.launch":
+        case "session.launch": {
           log(`session.launch in ${req.cwd} from the control socket`);
-          return await this.launch(req.cwd, req.name, req.trust === true, req.agent, req.chrome === true, undefined, undefined, req.launchedBy);
+          const { effort, model } = this.launchDefaults;
+          return await this.launch(req.cwd, req.name, req.trust === true, req.agent, req.chrome === true, effort, model, req.launchedBy);
+        }
         case "session.fork":
           log(`session.fork of ${req.sessionId}${req.chrome ? " with Claude in Chrome" : ""} from the control socket`);
           return await this.fork(req.sessionId, req.name, req.chrome ? { chrome: true } : {});
@@ -1982,7 +1997,8 @@ export class Daemon {
     model?: SessionModel,
     launchedBy?: string,
   ): Promise<CommandResult> {
-    if (agent === "codex") return chrome ? { ok: false, error: CODEX_NO_CHROME } : this.launchCodex(cwd, name);
+    // Only the control socket comes here for Codex: the Gasho server's launches bring their defaults with them.
+    if (agent === "codex") return chrome ? { ok: false, error: CODEX_NO_CHROME } : this.launchCodex(cwd, name, this.launchDefaults.codex);
     if (!this.canLaunch) return { ok: false, error: NO_TERMINAL };
     const dir = path.resolve(cwd);
     const stat = await fsp.stat(dir).catch(() => undefined);
@@ -2204,7 +2220,7 @@ export class Daemon {
         resumeAsked = true;
         if (!(await this.answerResumeQuestion(terminal).then(() => true, () => false))) {
           await this.terminals.kill(terminal);
-          return { error: "Claude Code が会話を要約から始めるかを尋ねたまま、答えを受け付けませんでした。" };
+          return { error: "Claude Code が会話の再開のしかたを尋ねたまま、答えを受け付けませんでした。" };
         }
         continue;
       }
@@ -2365,7 +2381,7 @@ export class Daemon {
     log(`forked ${source.name} (${sessionId}) as "${checked.name}" (${forkId})`);
     if (resumeAsked) {
       warnings.push(
-        "前の発言から時間がたっていて会話も長いため、Claude Code が要約から始めるかを尋ねました。フォークなので、会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
+        "前の発言から時間がたっていて会話も長いため、Claude Code が再開のしかたを尋ねました。フォークなので、会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
       );
     }
     await this.refresh();
@@ -2427,7 +2443,7 @@ export class Daemon {
     const warnings: string[] = started.mcpDeclined ? [MCP_DECLINED] : [];
     if (started.resumeAsked) {
       warnings.push(
-        "前の発言から時間がたっていて会話も長いため、Claude Code が要約から始めるかを尋ねました。会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
+        "前の発言から時間がたっていて会話も長いため、Claude Code が再開のしかたを尋ねました。会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
       );
     }
     await this.refresh();

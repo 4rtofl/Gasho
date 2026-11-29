@@ -839,3 +839,44 @@ test("the images of an input go to Codex with its text, also when it waits for t
     [{ type: "text", text: "@/att/b.jpg\n@/att/c.pdf", text_elements: [] }, { type: "localImage", path: "/att/b.jpg" }],
   ]);
 });
+
+test('"/" offers compaction and the enabled skills of the folder that "$<name>" can call', async (t) => {
+  const { server, sessions } = await setup(t);
+  await sessions.launch("/work", undefined);
+  const skill = (name: string, extra: Record<string, unknown> = {}) => ({ name, enabled: true, description: `${name} の説明`, path: `/skills/${name}`, scope: "user", ...extra });
+  server.handlers.set("skills/list", () => ({
+    data: [{ cwd: "/work", errors: [], skills: [skill("review", { interface: { shortDescription: "短い\n説明" } }), skill("off", { enabled: false }), skill("twice"), skill("twice", { scope: "repo" })] }],
+  }));
+  assert.deepEqual(await sessions.skills(THREAD), [
+    { name: "compact", description: "会話を要約して、コンテキストを空ける" },
+    { name: "review", prefix: "$", description: "短い 説明" },
+  ]);
+  assert.deepEqual(server.called("skills/list")[0]?.params, { cwds: ["/work"], forceReload: true });
+});
+
+test('"!" and "/compact" are not messages to the model, and what comes after them waits until Codex is idle', async (t) => {
+  const { server, sessions, info } = await setup(t);
+  await sessions.launch("/work", undefined);
+  assert.deepEqual(await sessions.input(THREAD, "! ls | head"), { ok: true, queued: false });
+  assert.equal(info().status, "busy");
+  assert.deepEqual(await sessions.input(THREAD, "/compact"), { ok: true, queued: true });
+  assert.deepEqual(await sessions.input(THREAD, "続けて"), { ok: true, queued: true });
+  assert.deepEqual(server.called("thread/shellCommand").map((c) => c.params), [{ threadId: THREAD, command: " ls | head" }]);
+  assert.equal(server.called("thread/compact/start").length, 0);
+  server.notify("thread/status/changed", { status: { type: "idle" } });
+  await until("the compaction", () => server.called("thread/compact/start").length === 1);
+  assert.deepEqual(server.called("thread/compact/start")[0]?.params, { threadId: THREAD });
+  assert.equal(server.called("turn/start").length, 0);
+  server.notify("thread/status/changed", { status: { type: "idle" } });
+  await until("the message", () => server.called("turn/start").length === 1);
+});
+
+test("a shell command that Codex refuses leaves the session idle", async (t) => {
+  const { server, sessions, info } = await setup(t);
+  await sessions.launch("/work", undefined);
+  server.handlers.set("thread/shellCommand", () => {
+    throw new Error("no shell");
+  });
+  assert.deepEqual(await sessions.input(THREAD, "!ls"), { ok: false, error: "Codex が発言を受け付けませんでした：no shell" });
+  assert.equal(info().status, "idle");
+});

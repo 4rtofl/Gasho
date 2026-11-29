@@ -1611,10 +1611,12 @@ export interface CommandResult {
   skills?: SkillInfo[];
 }
 
-/** A skill or custom command that a session's Claude Code takes after "/". */
+/** A skill or command that "/" offers: of a session's Claude Code, or of its Codex. */
 export interface SkillInfo {
   /** What follows the "/" ("impl-review", "nakamaba:nakamaba", "anthropic-skills:pdf"). */
   name: string;
+  /** What calls it in a text, instead of "/": Codex's skills are called by "$<name>". */
+  prefix?: "$";
   /** The start of its description (or of its text, when it has none), on one line. */
   description?: string;
 }

@@ -1256,7 +1256,7 @@ export class Daemon {
     const claude = this.claude;
     return {
       ...(claude ? { claude: { status: claude.status, version: claude.version, canLaunch: true, operations: [...CLAUDE_OPERATIONS] } } : {}),
-      ...(this.codex ? { codex: { ...this.codex, canLaunch: true, operations: ["model", "effort", "files"], canUseLaunchDefaults: true, canReadUsage: true, launchCatalog: this.codex.status === "available" ? this.codexSessions.launchCatalog : undefined } } : {}),
+      ...(this.codex ? { codex: { ...this.codex, canLaunch: true, operations: ["model", "effort", "files", "skills", "shell"], canUseLaunchDefaults: true, canReadUsage: true, launchCatalog: this.codex.status === "available" ? this.codexSessions.launchCatalog : undefined } } : {}),
     };
   }
 
@@ -2393,9 +2393,9 @@ export class Daemon {
     return { ok: true, sessionId: forkId, ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}) };
   }
 
-  /** What can be typed after "/" in a session's Claude Code (see listSkills). Only sessions this daemon tracks. */
+  /** What "/" offers in a session (see listSkills, CodexSessions.skills). Only sessions this daemon tracks. */
   private async skills(sessionId: string): Promise<CommandResult> {
-    if (this.codexSessions.has(sessionId)) return { ok: true, skills: [] };
+    if (this.codexSessions.has(sessionId)) return { ok: true, skills: await this.codexSessions.skills(sessionId) };
     const t = this.tracked.get(sessionId);
     if (!t) return { ok: false, error: "このセッションは見つかりません。" };
     const skills = await listSkills({
@@ -3152,11 +3152,19 @@ export class Daemon {
     return { ok: true, queued, ...(warning ? { warning } : {}), ...(unapplied.length > 0 ? { unapplied } : {}) };
   }
 
-  /** An input to a session of Codex: its text, and the model and effort picked for it. What only Claude Code can switch stays as it is. */
+  /**
+   * An input to a session of Codex: its text, and the model and effort picked for it. What only Claude Code can switch
+   * stays as it is. "/compact" and "!" are not messages to the model (see CodexSessions.input): what was picked stays
+   * for the next one.
+   */
   private async inputToCodex(m: Extract<HubToDaemon, { type: "session.input" }>): Promise<CommandResult> {
     const body = m.text.trim();
     if (!body && !m.files?.length) return { ok: false, error: "入力が空です。" };
     if (body.length > MAX_INPUT) return { ok: false, error: `入力が長すぎます（${MAX_INPUT} 文字まで）。` };
+    const compact = /^\/compact(\s|$)/.test(body);
+    if (compact && (body !== "/compact" || m.files?.length)) return { ok: false, error: "Codex の要約には、指示やファイルを添えられません。「/compact」だけを送ってください。" };
+    const refused = shellInputProblem(body, m.files?.length ?? 0);
+    if (refused) return { ok: false, error: refused };
     const unapplied: SwitchField[] = [
       ...(m.model !== undefined ? (["model"] as const) : []),
       ...(m.effort !== undefined ? (["effort"] as const) : []),
@@ -3166,7 +3174,8 @@ export class Daemon {
     // it can show a model are given to it as images too.
     const paths = m.files?.length ? await this.saveAttachments(m.sessionId, m.files) : [];
     const images = paths.filter((p) => CODEX_IMAGE_RE.test(p));
-    const r = await this.codexSessions.input(m.sessionId, mentioning(body, paths), m.agentSelection, images);
+    const selection = compact || body.startsWith("!") ? undefined : m.agentSelection;
+    const r = await this.codexSessions.input(m.sessionId, mentioning(body, paths), selection, images);
     return r.ok && unapplied.length > 0 ? { ...r, unapplied } : r;
   }
 

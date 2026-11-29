@@ -2,7 +2,7 @@
 // gasho-daemon: gasho-daemon connects to it, keeps the ids of its threads in a file, and loads them again each time it
 // connects, so a turn goes on while gasho-daemon restarts. Claude Code's sessions do not come through here.
 import fsp from "node:fs/promises";
-import type { AgentInputConfig, AgentInputSelection, AgentModelChoice, CodexUsage, CommandResult, HookEvent, PermissionDecision, QuestionAnswer, SessionInfo, TokenUsage, TranscriptEntry, TranscriptPage } from "@gasho/protocol";
+import type { AgentInputConfig, AgentInputSelection, AgentModelChoice, CodexUsage, CommandResult, HookEvent, PermissionDecision, QuestionAnswer, SessionInfo, SkillInfo, TokenUsage, TranscriptEntry, TranscriptPage } from "@gasho/protocol";
 import { CODEX_INSTRUCTIONS } from "./agent-worktrees.ts";
 import {
   type CodexItem,
@@ -24,6 +24,7 @@ import {
   usageOfRateLimits,
 } from "./codex-map.ts";
 import { CodexConnectionClosed, CodexRpc, CodexRpcError } from "./codex-rpc.ts";
+import { oneLine } from "./skills.ts";
 import { tokenDayOf } from "./token-days.ts";
 import { add, emptyUsage, HOUR, sum, TOKEN_HOURS } from "./tokens.ts";
 import { contextOf } from "./util.ts";
@@ -71,6 +72,14 @@ interface ListedModel {
   isDefault: boolean;
   defaultReasoningEffort: string;
   supportedReasoningEfforts: { reasoningEffort: string; description: string }[];
+}
+
+interface ListedSkill {
+  name: string;
+  enabled: boolean;
+  description: string;
+  shortDescription?: string | null;
+  interface?: { shortDescription?: string | null } | null;
 }
 
 interface SavedThread {
@@ -269,7 +278,31 @@ export class CodexSessions {
     return { sessionId: threadId, ...(warnings.length ? { warning: warnings.join(" ") } : {}) };
   }
 
-  /** `images`: the paths of the images to show the model with the text. */
+  /** What "/" offers: compaction, and the skills Codex reads in the session's folder. */
+  async skills(sessionId: string): Promise<SkillInfo[]> {
+    const t = this.threads.get(sessionId);
+    if (!t) throw new Error("このセッションは見つかりません。");
+    const rpc = await this.ensure();
+    // Without forceReload, a skill added since Codex first read the folder is not listed.
+    const r = await rpc.request<{ data: { skills: ListedSkill[] }[] }>("skills/list", { cwds: [t.info.cwd], forceReload: true });
+    const skills = r.data.flatMap((e) => e.skills).filter((s) => s.enabled);
+    return [
+      { name: "compact", description: "会話を要約して、コンテキストを空ける" },
+      // Codex loads none of the skills that share a name for "$<name>".
+      ...skills
+        .filter((s) => skills.every((other) => other === s || other.name !== s.name))
+        .map((s): SkillInfo => {
+          const description = oneLine(s.interface?.shortDescription || s.shortDescription || s.description);
+          return { name: s.name, prefix: "$", ...(description ? { description } : {}) };
+        }),
+    ];
+  }
+
+  /**
+   * "/compact" compacts the conversation, and a text that starts with "!" is a command of the person's own shell, run
+   * outside Codex's sandbox without asking; any other text is a message to the model.
+   * `images`: the paths of the images to show the model with the text.
+   */
   async input(sessionId: string, text: string, selection?: AgentInputSelection, images: string[] = []): Promise<CommandResult> {
     const t = this.threads.get(sessionId);
     if (!t) return { ok: false, error: "このセッションは見つかりません。" };
@@ -654,8 +687,19 @@ export class CodexSessions {
       return { ok: false, error: unavailable };
     }
     t.sending = true;
+    const own = next.text === "/compact" ? { method: "thread/compact/start" }
+      : next.text.startsWith("!") ? { method: "thread/shellCommand", command: next.text.slice(1) }
+      : undefined;
     try {
       t.sentText = next.text;
+      if (own) {
+        // Both answer before their turn starts, without its id: busy from before, so that nothing else is sent until
+        // Codex says the thread is idle again. A compaction during a turn would interrupt it.
+        t.info.status = "busy";
+        await rpc.request(own.method, { threadId: t.info.sessionId, ...(own.command !== undefined ? { command: own.command } : {}) });
+        t.queue.shift();
+        return undefined;
+      }
       const r = await rpc.request<{ turn: CodexTurn }>("turn/start", {
         threadId: t.info.sessionId,
         input: [...textInput(next.text), ...next.images.map((path) => ({ type: "localImage", path }))],
@@ -684,6 +728,7 @@ export class CodexSessions {
         return { ok: false, unknown: true };
       }
       t.queue.shift();
+      if (own) t.info.status = "idle";
       this.o.log(`Codex did not take the input for ${t.info.sessionId}`, messageOf(e));
       return { ok: false, error: `Codex が発言を受け付けませんでした：${messageOf(e)}` };
     } finally {

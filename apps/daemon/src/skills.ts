@@ -290,7 +290,7 @@ function doubleQuoted(s: string): string {
   return s.replace(/^"|"$/g, "");
 }
 
-function oneLine(s: string | undefined): string | undefined {
+export function oneLine(s: string | undefined): string | undefined {
   const t = s?.replace(/\s+/g, " ").trim();
   if (!t) return undefined;
   return t.length > MAX_DESCRIPTION ? `${t.slice(0, MAX_DESCRIPTION - 1)}…` : t;

@@ -297,6 +297,8 @@ const codexFileNote = (names: string[]) =>
   names.some((name) => !CODEX_IMAGE_RE.test(name))
     ? "画像として渡すのは PNG・JPEG・GIF・WebP だけです。ほかのファイルは保存先だけを Codex に伝えます。"
     : undefined;
+/** Codex runs "!" without its sandbox and approvals (thread/shellCommand), which the person may not expect of it. */
+const CODEX_SHELL_NOTE = "Codex のサンドボックスと承認の確認を通らずに、そのまま実行します。";
 /**
  * The connection closed before a message's result came. A message that comes while Claude works waits on the working
  * server until it is done; this page may not know yet that the session works (it sends nothing while it knows).
@@ -618,6 +620,7 @@ function Composer({ machine, session: s, transcript }: { machine: MachineInfo; s
         showCount={!phone}
         hint={phone ? false : undefined}
         shell={canDo(machine, s, "shell")}
+        shellNote={agent === "codex" ? CODEX_SHELL_NOTE : undefined}
         footer={composerParts ? <PluginComposerFooter machine={machine} session={s} /> : undefined}
         ref={input}
       />

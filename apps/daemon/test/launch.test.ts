@@ -1119,6 +1119,27 @@ test("the files sent to Codex are saved and mentioned, its images also given as 
   }
 });
 
+test('Codex takes "/compact" only by itself, and "!" and "/compact" take no files and keep what was picked for the model', async () => {
+  const { d, done } = await setup();
+  const ID = "aaaaaaaa-0000-7000-8000-000000000001";
+  const sent: [string, unknown][] = [];
+  d.codexSessions.has = (id: string) => id === ID;
+  d.codexSessions.input = async (_id: string, text: string, selection: unknown) => {
+    sent.push([text, selection]);
+    return { ok: true };
+  };
+  const agentSelection = { model: "gpt-pro" };
+  const input = (text: string, files: { name: string; data: string }[] = []) => d.input({ type: "session.input", requestId: "r1", sessionId: ID, text, files, agentSelection });
+  const file = [{ name: "a.txt", data: Buffer.from("x").toString("base64") }];
+  try {
+    for (const refused of [input("/compact 要点を残して"), input("/compact", file), input("!"), input("!ls", file)]) assert.equal((await refused).ok, false);
+    for (const text of ["/compact", "!ls", "/compactness"]) await input(text);
+    assert.deepEqual(sent, [["/compact", undefined], ["!ls", undefined], ["/compactness", agentSelection]]);
+  } finally {
+    await done();
+  }
+});
+
 test("a launch of Codex from the control socket starts with the Gasho server's defaults for Codex", async () => {
   const { d, folder, started, done } = await setup();
   const asked: unknown[] = [];

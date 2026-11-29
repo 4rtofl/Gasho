@@ -356,3 +356,37 @@ Codex の RPC をプロセス内で置き換えた確認では、複数ページ
 - 読み取りを添付フォルダーに許さないサンドボックスの設定
 - 0.172.0 以外の版
 
+
+## Codex の入力欄の候補・「!」・要約（#352）
+
+2026年11月30日に、codex-cli 0.172.0 で確かめた。一時の `HOME` と `CODEX_HOME` を使い、モデルの接続先を偽の Responses API にした `codex app-server`（標準入出力）に JSON-RPC を送った。本物のモデルは呼んでいない。
+
+### `skills/list`
+
+- `cwds` のフォルダーごとに、`name`、`scope`（`user`・`repo`・`system`・`admin`）、`enabled`、`description`、`interface.shortDescription`、`path` が返る。同じ実体へのシンボリックリンクは1つになる
+- スキルをあとから足すと、12秒待っても一覧に出ず、`skills/changed` も届かなかった。`forceReload: true` では出た
+- `turn/start` の本文に `$<名前>` と書くだけで、スキルの中身（`<skill>`）がモデルへの入力に入る。`:` を含む名前も同じだった。`skill` の入力を足しても、入るのは1回である
+- 同じ名前のスキルが2つあると、`$<名前>` ではどちらも入らなかった
+
+### `thread/shellCommand`
+
+- スキーマの説明は「サンドボックスなし、フルアクセスで実行し、スレッドのサンドボックスの設定を引き継がない」。実際に、`sandbox_mode = "read-only"`、`approval_policy = "on-request"` のスレッドで、作業フォルダーの外にファイルを書けた。承認の要求は届かなかった
+- 応答（`{}`）は、`turn/started` より先に届く
+- idle のときは専用のターンになり、`source` が `userShell` の `commandExecution` が1つ残る。モデルは呼ばれない。次の発言のモデルへの入力に、`<user_shell_command>` としてコマンドと出力が入る
+- 作業中は、実行中のターンの中で実行され、モデルへの要求が1回増える
+- `command` は `/usr/bin/bash -lc <引用したコマンド>` で、引用は `'…'` と `"…"` がつながる形がある。`commandActions` は切り詰めることがある（`ls -la | head -2` が `ls -la`）
+- `turn/interrupt` で止められる（`exitCode` は -1、出力は `command aborted by user`）
+
+### `thread/compact/start`
+
+- 応答（`{}`）は、`turn/started` より先に届く。専用のターンで、モデルに要約を1回頼み、`contextCompaction` の項目が残る（本文はない）
+- 会話のないスレッドでも実行される
+- 作業中に呼ぶと、実行中のターンは `interrupted` になる
+- 要約を `turn/interrupt` で止めると、項目は残らない
+
+### 確かめていないこと
+
+- 本物のモデルと ChatGPT のログイン。要約は、偽のプロバイダーでの動きだけを確かめた
+- プラグインのスキル
+- bash 以外のシェル（zsh、fish）の引用
+- 0.172.0 以外の版

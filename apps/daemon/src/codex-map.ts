@@ -82,6 +82,30 @@ function fileChangeInput(item: CodexItem): unknown {
 }
 
 const refused = (status: unknown) => status === "failed" || status === "declined";
+const commandFailed = (item: CodexItem) => refused(item.status) || (typeof item.exitCode === "number" && item.exitCode !== 0);
+
+/**
+ * A command of the person's own shell ("!") as typed. Codex records it as `<shell> -lc <the command quoted for a POSIX
+ * shell>`; its `commandActions` cut it short ("ls | head" becomes "ls").
+ */
+export function userShellCommand(recorded: string): string {
+  const quoted = /^\S+ -l?c ([\s\S]*)$/.exec(recorded)?.[1];
+  if (quoted === undefined) return recorded;
+  return quoted.replace(
+    /'([^']*)'|"((?:\\[\s\S]|[^"\\])*)"|\\([\s\S])/g,
+    (_, single?: string, double?: string, escaped?: string) => single ?? double?.replace(/\\([\\"$`\n])/g, "$1") ?? escaped ?? "",
+  );
+}
+
+/** The person's own shell command and what it printed, in the form of Claude Code's shell mode, which the screen shows. */
+function shellEntries(item: CodexItem, ended: boolean): TranscriptEntry[] {
+  const said = (id: string, ts: string | undefined, text: string): TranscriptEntry => ({ uuid: id, ...withTs(ts), role: "user", blocks: [{ type: "text", text }] });
+  const use = said(`${item.id}:use`, tsOf(item.startedAtMs), `<bash-input>${clip(userShellCommand(String(item.command)), MAX_TEXT)}</bash-input>`);
+  if (!ended) return [use];
+  const output = clip(typeof item.aggregatedOutput === "string" ? item.aggregatedOutput : "", MAX_TEXT);
+  const failed = commandFailed(item);
+  return [use, said(`${item.id}:result`, tsOf(item.completedAtMs ?? item.startedAtMs), `<bash-stdout>${failed ? "" : output}</bash-stdout><bash-stderr>${failed ? output : ""}</bash-stderr>`)];
+}
 
 /**
  * The entries of an item. A command and a file change show as a call when they start, and their result when they end;
@@ -91,11 +115,16 @@ export function entriesOfItem(item: CodexItem, phase: "started" | "completed"): 
   const ts = withTs(tsOf(item.startedAtMs));
   switch (item.type) {
     case "commandExecution": {
+      const ended = phase === "completed" && item.status !== "inProgress";
+      if (item.source === "userShell") return shellEntries(item, ended);
       const use = toolUse(item, "Bash", { command: item.command });
-      if (phase === "started" || item.status === "inProgress") return [use];
-      const failed = refused(item.status) || (typeof item.exitCode === "number" && item.exitCode !== 0);
-      return [use, toolResult(item, typeof item.aggregatedOutput === "string" ? item.aggregatedOutput : "", failed)];
+      if (!ended) return [use];
+      return [use, toolResult(item, typeof item.aggregatedOutput === "string" ? item.aggregatedOutput : "", commandFailed(item))];
     }
+    case "contextCompaction":
+      // The screen shows the mark as a line, not its text: a "/compact" sent from there is found recorded by it. An
+      // interrupted compaction leaves no completed item.
+      return phase === "started" ? [] : [{ uuid: item.id, ...ts, role: "system", blocks: [{ type: "text", text: "/compact" }], compaction: "mark" }];
     case "fileChange": {
       const use = toolUse(item, "apply_patch", fileChangeInput(item));
       if (phase === "started" || item.status === "inProgress") return [use];

@@ -627,6 +627,28 @@ test("Codex にもファイルを添付して送れる。画像として渡ら�
   await expect(note).toHaveCount(0);
 });
 
+test("Codex の「/」の候補は、スキルを「$名前」、要約を「/compact」で入れる。「!」には、確認なしで実行すると出す", async ({ page, hub }) => {
+  const daemon = await openSession(page, hub, {
+    session: { agent: "codex" },
+    daemon: { capabilities: { agents: { codex: { status: "available", operations: ["skills", "shell"] } } } },
+  });
+  daemon.handle("session.skills", (msg) => commandResult(msg, { ok: true, skills: [{ name: "compact", description: "要約する" }, { name: "review", prefix: "$" }] }));
+  await chatBox(page).fill("/");
+  await expect(page.getByRole("option", { name: "$review" })).toBeVisible();
+  await page.getByRole("option", { name: "$review" }).click();
+  await expect(chatBox(page)).toHaveEditorText("$review ");
+  await chatBox(page).fill("/comp");
+  await chatBox(page).press("Tab");
+  await expect(chatBox(page)).toHaveEditorText("/compact ");
+  await sendButton(page).click();
+  expect(await daemon.waitFor("session.input")).toMatchObject({ text: "/compact" });
+
+  const note = page.getByRole("status").filter({ hasText: "サンドボックスと承認の確認を通らずに" });
+  await expect(note).toHaveCount(0);
+  await chatBox(page).fill("!ls");
+  await expect(note).toBeVisible();
+});
+
 test("古い daemon の Codex ではモデルと Effort の選択と添付を出さない", async ({ page, hub }) => {
   await openSession(page, hub, {
     session: { agent: "codex" },

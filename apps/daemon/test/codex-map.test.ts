@@ -10,6 +10,7 @@ import {
   requestOf,
   sessionStatusOf,
   transcriptOf,
+  userShellCommand,
 } from "../src/codex-map.ts";
 import { codexSocketOf } from "../src/codex.ts";
 
@@ -218,4 +219,21 @@ test("the socket is read from the line of JSON that codex app-server daemon star
   assert.equal(codexSocketOf(`note\n${line}\n\n`), "/home/u/.codex/app-server-control/app-server-control.sock");
   assert.equal(codexSocketOf('{"status":"started"}\n'), undefined);
   assert.equal(codexSocketOf("not json"), undefined);
+});
+
+test("the person's own shell command shows as one, as typed, with what it printed; a failed one prints in the stderr part", () => {
+  // As codex-cli 0.172.0 quotes `echo "it's $HOME" 'a\b'`.
+  const typed = `echo "it's $HOME" 'a\\b'`;
+  const shell = command({ source: "userShell", command: `/usr/bin/bash -lc "echo \\"it's "'$HOME" '"'a\\\\b'"` });
+  const texts = (item: CodexItem, phase: "started" | "completed") => entriesOfItem(item, phase).map((e) => [e.uuid, e.role, e.blocks[0]?.type === "text" ? e.blocks[0].text : ""]);
+  assert.deepEqual(texts({ ...shell, status: "inProgress" }, "started"), [["exec-1:use", "user", `<bash-input>${typed}</bash-input>`]]);
+  assert.deepEqual(texts(shell, "completed")[1], ["exec-1:result", "user", "<bash-stdout>done</bash-stdout><bash-stderr></bash-stderr>"]);
+  assert.deepEqual(texts({ ...shell, status: "failed", exitCode: 3 }, "completed")[1], ["exec-1:result", "user", "<bash-stdout></bash-stdout><bash-stderr>done</bash-stderr>"]);
+  assert.equal(userShellCommand("/usr/bin/bash -lc true"), "true");
+});
+
+test("a compaction shows as its mark once it has ended", () => {
+  const item = { type: "contextCompaction", id: "c1" };
+  assert.deepEqual(entriesOfItem(item, "started"), []);
+  assert.deepEqual(entriesOfItem(item, "completed"), [{ uuid: "c1", role: "system", blocks: [{ type: "text", text: "/compact" }], compaction: "mark" }]);
 });

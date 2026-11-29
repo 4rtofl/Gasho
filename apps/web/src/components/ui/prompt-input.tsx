@@ -182,10 +182,12 @@ export interface PromptInputProps {
    * it as one (a "シェル" mark, a fixed-width font, an amber frame), the send button runs it, and it cannot carry files.
    */
   shell?: boolean;
+  /** Shown while the box holds a shell command, and on its mark, in place of what is said of Claude Code's. */
+  shellNote?: string;
   /**
-   * Claude Code's skills and custom commands. While the text is "/" and the start of a name, those it could be are
-   * listed above the box; Tab puts the first one's "/<name> " in the box, ↑↓ choose another for Tab or Enter (or a tap
-   * puts it), and Esc closes the list.
+   * The session's skills and commands. While the text is "/" and the start of a name, those it could be are listed
+   * above the box; Tab puts the first one's "/<name> " ("$<name> " for one with that prefix) in the box, ↑↓ choose
+   * another for Tab or Enter (or a tap puts it), and Esc closes the list.
    */
   commands?: SlashCommand[];
   /** Shown in the list while it has no commands to offer (they are being read, or cannot be). */
@@ -494,7 +496,7 @@ function SlashMenu({
   typed: number;
   note?: string;
   onHover: (i: number) => void;
-  onPick: (name: string) => void;
+  onPick: (command: SlashCommand) => void;
 }) {
   const reduce = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -542,7 +544,7 @@ function SlashMenu({
             )}
             {matches.map(({ command, at }, i) => (
               <div
-                key={command.name}
+                key={`${command.prefix ?? "/"}${command.name}`}
                 id={`${id}-${i}`}
                 ref={(el) => {
                   itemRefs.current[i] = el;
@@ -556,11 +558,12 @@ function SlashMenu({
                 }}
                 // Keeps the focus in the box, so a phone keeps its keyboard up.
                 onPointerDown={(e) => e.preventDefault()}
-                onClick={() => onPick(command.name)}
+                onClick={() => onPick(command)}
                 className="relative flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-3 py-1.5 sm:min-h-[38px]"
               >
                 <span className="max-w-[60%] shrink-0 truncate font-mono text-[13px] font-medium text-neutral-900 dark:text-neutral-100">
-                  /{command.name.slice(0, at)}
+                  {command.prefix ?? "/"}
+                  {command.name.slice(0, at)}
                   <span className="underline decoration-neutral-400 underline-offset-[3px]">{command.name.slice(at, at + typed)}</span>
                   {command.name.slice(at + typed)}
                 </span>
@@ -622,6 +625,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
     footer,
     draft,
     shell = false,
+    shellNote,
     commands,
     commandsNote,
     onCommandsOpen,
@@ -893,8 +897,8 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
   useEffect(() => {
     if (slashOpen) commandsOpened.current?.();
   }, [slashOpen]);
-  const putCommand = (name: string) => {
-    const value = `/${name} `;
+  const putCommand = (command: SlashCommand) => {
+    const value = `${command.prefix ?? "/"}${command.name} `;
     histIdx.current = -1;
     replaceText(value, value.length);
     viewRef.current?.focus();
@@ -970,7 +974,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
       }
       const hit = e.key === "Tab" ? matches[Math.max(slashActive, 0)] : e.key === "Enter" ? matches[slashActive] : undefined;
       if (hit && plain) {
-        putCommand(hit.command.name);
+        putCommand(hit.command);
         return true;
       }
     }
@@ -1199,6 +1203,12 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
           </p>
         )}
 
+        {shellNote && (
+          <p role="status" className={shellMode ? "px-2 pb-1 text-[12px] text-amber-700 dark:text-amber-300" : "sr-only"}>
+            {shellMode ? shellNote : ""}
+          </p>
+        )}
+
         {/* the editor (CodeMirror), as tall as its text */}
         <motion.div
           ref={hostRef}
@@ -1217,7 +1227,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
           >
             {shellMode && (
               <span
-                title="「!」で始まる入力は、Claude Code のシェルモードで、そのままシェルのコマンドとして実行します"
+                title={shellNote ?? "「!」で始まる入力は、Claude Code のシェルモードで、そのままシェルのコマンドとして実行します"}
                 className="flex h-8 shrink-0 items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 text-[12.5px] font-medium text-amber-700 dark:text-amber-300"
               >
                 <span className="font-mono font-semibold">!</span>

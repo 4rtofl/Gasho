@@ -1,9 +1,11 @@
-// The "/" list of the chat box: while the text is "/" and the start of a name, the skills and custom commands of the
-// session's Claude Code that the name could be, as Claude Code's own "/" menu offers them.
+// The "/" list of the chat box: while the text is "/" and the start of a name, the skills and commands of the session
+// (Claude Code's, or Codex's) that the name could be, as Claude Code's own "/" menu offers them.
 
 export interface SlashCommand {
   /** What follows the "/". */
   name: string;
+  /** What calls it in a text, instead of "/" (Codex's "$<name>"). */
+  prefix?: "$";
   description?: string;
 }
 

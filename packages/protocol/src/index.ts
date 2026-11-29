@@ -324,10 +324,33 @@ export interface PlanUsage {
   models: (PlanUsageWindow & { name: string })[];
 }
 
-/** What the Gasho server knows of a working server's plan usage (usage.get): kept in memory, also while it is offline. */
-export interface MachineUsage {
+/** A usage limit of Codex, and how long the window it counts is (300 minutes, a week, …), when Codex says it. */
+export interface CodexUsageWindow extends PlanUsageWindow {
+  minutes?: number;
+}
+
+/**
+ * The usage limits of the ChatGPT plan Codex uses, as its app-server says them (account/rateLimits/read, and
+ * account/rateLimits/updated while a turn goes on). They are the account's, the same for every session of Codex.
+ */
+export interface CodexUsage {
+  /** When they were read or told (ms since the epoch, the working server's clock). */
+  at: number;
+  /** false: Codex's login on the working server has no ChatGPT plan to read them of (an API key and the like). */
+  available: boolean;
+  /** The plan as Codex names it ("plus", "pro", …). */
+  planType?: string;
+  primary?: CodexUsageWindow;
+  secondary?: CodexUsageWindow;
+}
+
+/**
+ * What the Gasho server knows of a working server's plan usage (usage.get, codex.usage.get): kept in memory, also while
+ * it is offline.
+ */
+export interface MachineUsage<U = PlanUsage> {
   /** The latest limits read. */
-  usage?: PlanUsage;
+  usage?: U;
   /** Why the latest read failed, when it did (after `usage`, if any). */
   error?: string;
   /** A read is under way. */
@@ -530,6 +553,8 @@ export interface AgentInfo {
   operations?: AgentOperation[];
   canUseLaunchDefaults?: true;
   launchCatalog?: AgentInputConfig;
+  /** Codex: gasho-daemon reads its plan's usage limits (codex.usage.get). */
+  canReadUsage?: true;
 }
 
 /** The agents gasho-daemon looked for and found on its working server: one that is not installed is not listed. */
@@ -1133,6 +1158,11 @@ export type DaemonToHub =
   /** The answer to usage.get: the plan's usage limits, or why they could not be read. */
   | { type: "usage"; usage?: PlanUsage; error?: string }
   /**
+   * Codex's plan usage limits: the answer to codex.usage.get (or why they could not be read), and sent unasked when
+   * Codex tells that they changed. Not "usage", which an older Gasho server would take for Claude's.
+   */
+  | { type: "codex.usage"; usage?: CodexUsage; error?: string }
+  /**
    * The tokens used per day: the whole last year once connected, then the days whose totals changed, at most once a
    * minute. Each is the day's total, so that telling it again changes nothing.
    */
@@ -1172,7 +1202,9 @@ export type HubToDaemon =
    * Reads the Claude.ai plan's usage limits with Claude Code's get_usage (answered with usage). A read of the last 30
    * seconds is told again rather than read anew.
    */
-  | { type: "usage.get" };
+  | { type: "usage.get" }
+  /** Reads Codex's plan usage limits with its app-server's account/rateLimits/read (answered with codex.usage). */
+  | { type: "codex.usage.get" };
 
 // gasho-hub -> browser
 export type HubToClient =
@@ -1205,10 +1237,14 @@ export type HubToClient =
       memory?: Record<string, MachineMemory>;
       /** What it knows of the working servers' plan usage, by machine id (absent from an older Gasho server). */
       usage?: Record<string, MachineUsage>;
+      /** …and of Codex's (absent from a Gasho server that does not read them). */
+      codexUsage?: Record<string, MachineUsage<CodexUsage>>;
     }
   | { type: "machine"; machine: MachineInfo }
   /** What the Gasho server knows of a working server's plan usage, whenever it changed; absent once the server is removed. */
   | { type: "machine.usage"; machine: string; usage?: MachineUsage }
+  /** …and of Codex's. */
+  | { type: "machine.codexUsage"; machine: string; usage?: MachineUsage<CodexUsage> }
   /** A working server's latest memory; `memory` is absent once it is no longer known (the server went offline, or cannot read it). */
   | { type: "machine.memory"; machine: string; memory?: MachineMemory }
   /**
@@ -1269,6 +1305,8 @@ export type ClientToHub =
    * read is under way: answered with machine.usage, to every browser.
    */
   | { type: "usage.get"; machine: string; maxAgeMs: number }
+  /** The same for Codex's plan usage limits: answered with machine.codexUsage. */
+  | { type: "codex.usage.get"; machine: string; maxAgeMs: number }
   /** Updates the Gasho server to `version`, or goes back to it (answered with server.result). */
   | { type: "hub.update"; requestId: string; version: string }
   /** Changes the agent a new session starts with (answered with server.result; every browser gets the new server). */

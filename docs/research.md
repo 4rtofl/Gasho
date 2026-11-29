@@ -283,6 +283,21 @@ Codex の RPC をプロセス内で置き換えた確認では、複数ページ
 - 本物の Codex の app-server が実際に送る値と、画面の表示。テストは偽の app-server で行った
 - Codex のサブエージェントの使用量が、親のスレッドの `total` に入らないこと（ソースの作りからの判断で、実機では見ていない）。サブエージェントのスレッドの通知は数えていない
 
+## Codex のプランの使用量の上限（#350）
+
+2026年11月29日に、`codex-cli 0.172.0` の `app-server generate-json-schema`、公開されているソース（`rust-v0.172.0`）、手元の Codex で確かめた。
+
+- `account/rateLimits/read` は `rateLimits`（`limitId` が `codex` のもの）と、枠ごとの `rateLimitsByLimitId` を返す。ChatGPT のログインでないと「chatgpt authentication required to read rate limits」（ログインがなければ「codex account authentication required to read rate limits」）で断る
+- `account/rateLimits/updated` は、トークンの使用量の通知と一緒に、そのスレッドを購読している接続にだけ届く。`threadId` はなく、スキーマには「欠けうる値は直前の読み取りに重ねる」とある。中身はそのスレッドが最後に受け取った API の返答の枠で、`codex` 以外の枠のこともある
+- 利用者の ChatGPT（Plus）のログインで、別の `codex app-server` を stdio で起動して1回読んだ。`planType` は `plus`、`primary` は 300 分、`secondary` は 10080 分で、`usedPercent` は整数、`resetsAt` は秒だった
+
+### 確かめていないこと
+
+- 本物の app-server の `account/rateLimits/updated`。テストは偽の app-server で行った
+- 本物の Codex につないだ Gasho の画面。表示は、偽の working server と Chromium（パソコンの幅とスマホの幅）で確かめた。WebKit と iPhone の実機では確かめていない
+- Plus 以外のプランの窓の長さと、API キーのログインでの実際の応答（ソースの文言で判定している）
+- 0.172.0 以外の版
+
 ## Codex の worktree のルール（#357）
 
 2026年11月28日に、codex-cli 0.172.0 の公開されているソース（`rust-v0.172.0`）と手元の Codex で確かめた。

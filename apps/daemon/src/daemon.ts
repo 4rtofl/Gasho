@@ -455,6 +455,7 @@ export class Daemon {
       event: (event) => this.hub.send({ type: "hook", event }),
       append: (sessionId, entries) => this.hub.send({ type: "transcript.append", sessionId, entries }),
       tokens: (sessionId, days) => this.tokenDays.record(sessionId, days),
+      usage: (usage) => this.hub.send({ type: "codex.usage", usage }),
       log: (...args) => log(...args),
     });
     this.registered = new RegisteredRepos(path.join(cfg.stateDir, "repos.json"));
@@ -525,6 +526,17 @@ export class Daemon {
     } catch (e) {
       log("could not read the plan's usage limits", e);
       this.hub.send({ type: "usage", error: e instanceof UsageError ? e.message : "使用量の上限を読めませんでした。" });
+    }
+  }
+
+  /** Answers codex.usage.get with the limits of Codex's plan, or why they could not be read. */
+  private async sendCodexUsage(): Promise<void> {
+    try {
+      this.hub.send({ type: "codex.usage", usage: await this.codexSessions.readUsage() });
+    } catch (e) {
+      log("could not read Codex's usage limits", e);
+      const why = (e instanceof Error ? e.message : String(e)).slice(0, 200);
+      this.hub.send({ type: "codex.usage", error: `使用量の上限を読めませんでした（${why}）。` });
     }
   }
 
@@ -1233,7 +1245,7 @@ export class Daemon {
     const claude = this.claude;
     return {
       ...(claude ? { claude: { status: claude.status, version: claude.version, canLaunch: true, operations: [...CLAUDE_OPERATIONS] } } : {}),
-      ...(this.codex ? { codex: { ...this.codex, canLaunch: true, operations: ["model", "effort"], canUseLaunchDefaults: true, launchCatalog: this.codex.status === "available" ? this.codexSessions.launchCatalog : undefined } } : {}),
+      ...(this.codex ? { codex: { ...this.codex, canLaunch: true, operations: ["model", "effort"], canUseLaunchDefaults: true, canReadUsage: true, launchCatalog: this.codex.status === "available" ? this.codexSessions.launchCatalog : undefined } } : {}),
     };
   }
 
@@ -1590,6 +1602,8 @@ export class Daemon {
         return;
       case "usage.get":
         return this.sendUsage();
+      case "codex.usage.get":
+        return this.sendCodexUsage();
       case "transcript.get":
         return this.sendTranscriptPage(m);
       case "git.graph.get":

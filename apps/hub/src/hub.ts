@@ -26,6 +26,7 @@ import type {
   MachineMemory,
   MachineUsage,
   PlanUsage,
+  CodexUsage,
   TokenDay,
   MediaPart,
   PermissionRequestInfo,
@@ -193,6 +194,7 @@ export function agentsOf(u: unknown): MachineAgents | undefined {
       ...(a.canLaunch === true ? { canLaunch: true } : {}),
       ...(operations ? { operations } : {}),
       ...(a.canUseLaunchDefaults === true ? { canUseLaunchDefaults: true } : {}),
+      ...(a.canReadUsage === true ? { canReadUsage: true } : {}),
       ...(launchCatalog ? { launchCatalog } : {}),
     };
   }
@@ -436,8 +438,85 @@ export function isPlanUsage(v: unknown): v is PlanUsage {
   );
 }
 
+const isCodexWindow = (w: unknown): boolean => {
+  const minutes = (w as { minutes?: unknown } | undefined)?.minutes;
+  return isWindow(w) && (minutes === undefined || (typeof minutes === "number" && Number.isFinite(minutes)));
+};
+
+/** Whether a working server's Codex usage (codex.usage) has what the browsers read of it. */
+function isCodexUsage(v: unknown): v is CodexUsage {
+  const u = v as CodexUsage | undefined;
+  return (
+    typeof u?.at === "number" &&
+    typeof u.available === "boolean" &&
+    (u.planType === undefined || (typeof u.planType === "string" && u.planType.length <= 64)) &&
+    [u.primary, u.secondary].every((w) => w === undefined || isCodexWindow(w))
+  );
+}
+
 /** How long a read of the plan usage (usage.get) may take before the Gasho server stops waiting: gasho-daemon gives it 90 s. */
 export const USAGE_WAIT_MS = 100_000;
+
+/** What is known of one agent's plan usage on the working servers: in memory only, kept while one is offline. */
+class UsageReads<U> {
+  readonly known = new Map<string, MachineUsage<U>>();
+  /** The reads under way, by machine id: given up after USAGE_WAIT_MS. */
+  private readonly waiting = new Map<string, NodeJS.Timeout>();
+  /** When each working server last answered, by the Gasho server's clock (its own may be off). */
+  private readonly answered = new Map<string, number>();
+  private readonly tell: (machine: string, usage: MachineUsage<U> | undefined) => void;
+
+  constructor(tell: (machine: string, usage: MachineUsage<U> | undefined) => void) {
+    this.tell = tell;
+  }
+
+  /**
+   * Asks a working server to read its limits again, unless what is known is younger than `maxAgeMs` or a read is under
+   * way. Every browser is told how it goes.
+   */
+  read(id: string, maxAgeMs: number, ask: () => void): void {
+    if (this.waiting.has(id)) return;
+    const known = this.known.get(id);
+    const answered = this.answered.get(id);
+    // A failure is asked again sooner: within a minute at most.
+    const maxAge = known?.error ? Math.min(maxAgeMs, 60_000) : maxAgeMs;
+    if (answered !== undefined && Date.now() - answered < Math.max(0, maxAge)) return;
+    const timer = setTimeout(() => this.answer(id, undefined, "使用量の上限を、時間内に読めませんでした。"), USAGE_WAIT_MS);
+    timer.unref?.();
+    this.waiting.set(id, timer);
+    this.known.set(id, { ...known, reading: true });
+    this.tell(id, this.known.get(id));
+    ask();
+  }
+
+  /** What a working server said: the limits, or why there are none (what was read before stays). */
+  answer(id: string, usage: U | undefined, error?: string): void {
+    const before = this.known.get(id)?.usage;
+    this.answered.set(id, Date.now());
+    this.set(id, usage ? { usage } : { ...(before ? { usage: before } : {}), error: error ?? "使用量の上限を読めませんでした。" });
+  }
+
+  /** A read under way will not be answered; what was read stays, shown as of its time. */
+  offline(id: string): void {
+    if (!this.waiting.has(id)) return;
+    const { reading: _r, ...known } = this.known.get(id) ?? {};
+    this.set(id, known);
+  }
+
+  forget(id: string): void {
+    clearTimeout(this.waiting.get(id));
+    this.waiting.delete(id);
+    this.known.delete(id);
+    this.answered.delete(id);
+  }
+
+  private set(id: string, usage: MachineUsage<U>): void {
+    clearTimeout(this.waiting.get(id));
+    this.waiting.delete(id);
+    this.known.set(id, usage);
+    this.tell(id, usage);
+  }
+}
 
 function isMemory(v: unknown): v is MachineMemory {
   const m = v as MachineMemory | undefined;
@@ -637,12 +716,8 @@ export class Hub {
   private machines = new Map<string, MachineInfo>();
   /** The connected working servers' latest memory: never written to the database, it changes at every reading. */
   private memory = new Map<string, MachineMemory>();
-  /** What is known of the working servers' plan usage (usage.get): in memory only, kept while one is offline. */
-  private usage = new Map<string, MachineUsage>();
-  /** The reads of the plan usage under way, by machine id: given up after USAGE_WAIT_MS. */
-  private usageReads = new Map<string, NodeJS.Timeout>();
-  /** When each working server last answered usage.get, by the Gasho server's clock (its own may be off). */
-  private usageAnswered = new Map<string, number>();
+  private usage = new UsageReads<PlanUsage>((machine, usage) => this.broadcast({ type: "machine.usage", machine, usage }));
+  private codexUsage = new UsageReads<CodexUsage>((machine, usage) => this.broadcast({ type: "machine.codexUsage", machine, usage }));
   /** The working servers that told their tokens per day since the Gasho server started. */
   private tellTokenDays = new Set<string>();
   private daemons = new Map<string, DaemonPeer>();
@@ -749,13 +824,12 @@ export class Hub {
           this.broadcast({ type: "machine.memory", machine: id, memory: msg.memory });
         } else this.forgetMemory(id);
         break;
-      case "usage": {
-        const before = this.usage.get(id);
-        this.usageAnswered.set(id, Date.now());
-        if (isPlanUsage(msg.usage)) this.setUsage(id, { usage: msg.usage });
-        else this.setUsage(id, { ...(before?.usage ? { usage: before.usage } : {}), error: typeof msg.error === "string" ? msg.error.slice(0, 300) : "使用量の上限を読めませんでした。" });
+      case "usage":
+        this.usage.answer(id, isPlanUsage(msg.usage) ? msg.usage : undefined, typeof msg.error === "string" ? msg.error.slice(0, 300) : undefined);
         break;
-      }
+      case "codex.usage":
+        this.codexUsage.answer(id, isCodexUsage(msg.usage) ? msg.usage : undefined, typeof msg.error === "string" ? msg.error.slice(0, 300) : undefined);
+        break;
       case "token.days": {
         const days = tokenDaysOf(msg.days);
         this.tellTokenDays.add(id);
@@ -893,11 +967,8 @@ export class Hub {
       this.broadcast({ type: "machine", machine: m });
     }
     this.forgetMemory(id);
-    // A read under way will not be answered; what was read stays, shown as of its time.
-    if (this.usageReads.has(id)) {
-      const { reading: _r, ...known } = this.usage.get(id) ?? {};
-      this.setUsage(id, known);
-    }
+    this.usage.offline(id);
+    this.codexUsage.offline(id);
     const error = "working server との接続が切れました。";
     this.failPending((req) => req.machine === id, error);
     this.failCommands((c) => c.machine === id, error);
@@ -955,7 +1026,8 @@ export class Hub {
       ...(this.push ? { push: this.push.info(peer.deviceId) } : {}),
       heartbeat: true,
       memory: Object.fromEntries(this.memory),
-      usage: Object.fromEntries(this.usage),
+      usage: Object.fromEntries(this.usage.known),
+      codexUsage: Object.fromEntries(this.codexUsage.known),
     });
   }
 
@@ -1111,7 +1183,16 @@ export class Hub {
         if (this.latest) void this.latest.check(true);
         break;
       case "usage.get":
-        if (typeof msg.machine === "string" && typeof msg.maxAgeMs === "number") this.readUsage(msg.machine, msg.maxAgeMs);
+        if (typeof msg.machine === "string" && typeof msg.maxAgeMs === "number" && this.machines.get(msg.machine)?.canReadUsage) {
+          const daemon = this.daemons.get(msg.machine);
+          if (daemon) this.usage.read(msg.machine, msg.maxAgeMs, () => daemon.send({ type: "usage.get" }));
+        }
+        break;
+      case "codex.usage.get":
+        if (typeof msg.machine === "string" && typeof msg.maxAgeMs === "number" && this.machines.get(msg.machine)?.agents?.codex?.canReadUsage) {
+          const daemon = this.daemons.get(msg.machine);
+          if (daemon) this.codexUsage.read(msg.machine, msg.maxAgeMs, () => daemon.send({ type: "codex.usage.get" }));
+        }
         break;
       case "token.days.get": {
         const days = this.store.tokenDays();
@@ -1540,10 +1621,8 @@ export class Hub {
       }
       // The daemon was taken out of `daemons` before it was closed, so onDaemonClose leaves this to be done here.
       this.memory.delete(id);
-      clearTimeout(this.usageReads.get(id));
-      this.usageReads.delete(id);
-      this.usage.delete(id);
-      this.usageAnswered.delete(id);
+      this.usage.forget(id);
+      this.codexUsage.forget(id);
       this.tellTokenDays.delete(id);
       if (this.machines.delete(id)) {
         const error = "working server の登録が外されました。";
@@ -1579,41 +1658,6 @@ export class Hub {
       this.machines.set(id, m);
     }
     return m;
-  }
-
-  /**
-   * Asks a working server to read its plan usage again (get_usage), unless what is known is younger than `maxAgeMs`
-   * (by the working server's clock, as `at` is) or a read is under way. Every browser is told how it goes.
-   */
-  private readUsage(id: string, maxAgeMs: number): void {
-    const daemon = this.daemons.get(id);
-    const m = this.machines.get(id);
-    if (!daemon || !m?.canReadUsage || this.usageReads.has(id)) return;
-    const known = this.usage.get(id);
-    const answered = this.usageAnswered.get(id);
-    // A failure is asked again sooner: within a minute at most.
-    const maxAge = known?.error ? Math.min(maxAgeMs, 60_000) : maxAgeMs;
-    if (answered !== undefined && Date.now() - answered < Math.max(0, maxAge)) return;
-    const timer = setTimeout(() => {
-      this.usageReads.delete(id);
-      this.usageAnswered.set(id, Date.now());
-      this.setUsage(id, { ...(this.usage.get(id)?.usage ? { usage: this.usage.get(id)?.usage } : {}), error: "使用量の上限を、時間内に読めませんでした。" });
-    }, USAGE_WAIT_MS);
-    timer.unref?.();
-    this.usageReads.set(id, timer);
-    this.usage.set(id, { ...known, reading: true });
-    this.broadcast({ type: "machine.usage", machine: id, usage: this.usage.get(id) });
-    daemon.send({ type: "usage.get" });
-  }
-
-  /** What is known of a working server's plan usage, to every browser; a read under way is over. */
-  private setUsage(id: string, usage: MachineUsage): void {
-    clearTimeout(this.usageReads.get(id));
-    this.usageReads.delete(id);
-    const next: MachineUsage = { ...usage };
-    delete next.reading;
-    this.usage.set(id, next);
-    this.broadcast({ type: "machine.usage", machine: id, usage: next });
   }
 
   /** Stops telling a working server's memory, to the browsers too, when it was known. */

@@ -2,10 +2,11 @@
 // gasho-daemon: gasho-daemon connects to it, keeps the ids of its threads in a file, and loads them again each time it
 // connects, so a turn goes on while gasho-daemon restarts. Claude Code's sessions do not come through here.
 import fsp from "node:fs/promises";
-import type { AgentInputConfig, AgentInputSelection, AgentModelChoice, CommandResult, HookEvent, PermissionDecision, QuestionAnswer, SessionInfo, TokenUsage, TranscriptEntry, TranscriptPage } from "@gasho/protocol";
+import type { AgentInputConfig, AgentInputSelection, AgentModelChoice, CodexUsage, CommandResult, HookEvent, PermissionDecision, QuestionAnswer, SessionInfo, TokenUsage, TranscriptEntry, TranscriptPage } from "@gasho/protocol";
 import { CODEX_INSTRUCTIONS } from "./agent-worktrees.ts";
 import {
   type CodexItem,
+  type CodexRateLimits,
   type CodexRequest,
   type CodexThreadStatus,
   type CodexTokenUsage,
@@ -20,6 +21,7 @@ import {
   textInput,
   transcriptOf,
   usageOfBreakdown,
+  usageOfRateLimits,
 } from "./codex-map.ts";
 import { CodexConnectionClosed, CodexRpc, CodexRpcError } from "./codex-rpc.ts";
 import { tokenDayOf } from "./token-days.ts";
@@ -49,6 +51,8 @@ export interface CodexSessionsOptions {
   append: (sessionId: string, entries: TranscriptEntry[]) => void;
   /** The tokens a session used per day, all of its days each time. */
   tokens: (sessionId: string, days: Map<string, number>) => void;
+  /** Codex told that the plan's usage limits changed. */
+  usage: (usage: CodexUsage) => void;
   log: (...args: unknown[]) => void;
 }
 
@@ -125,6 +129,8 @@ export class CodexSessions {
   private rpc: CodexRpc | undefined;
   private catalogs = new Map<string | undefined, { options?: AgentModelChoice[]; loading?: Promise<AgentModelChoice[]> }>();
   launchCatalog?: AgentInputConfig;
+  /** The plan's usage limits as last read or told. */
+  private limits: CodexUsage | undefined;
   private opening: Promise<CodexRpc> | undefined;
   private retryTimer: NodeJS.Timeout | undefined;
   private retryMs = RETRY_MIN_MS;
@@ -347,6 +353,20 @@ export class CodexSessions {
     return { entries: entries.slice(start, end), start, total };
   }
 
+  /** Reads the plan's usage limits, without any message to a model. */
+  async readUsage(): Promise<CodexUsage> {
+    const rpc = await this.ensure();
+    try {
+      const r = await rpc.request<{ rateLimits: CodexRateLimits }>("account/rateLimits/read", { excludeResetCreditDetails: true });
+      this.limits = usageOfRateLimits(r.rateLimits, undefined, Date.now());
+    } catch (e) {
+      // A login without a ChatGPT plan, such as an API key, has no limits.
+      if (!(e instanceof CodexRpcError && /authentication required to read rate limits/.test(e.message))) throw e;
+      this.limits = { at: Date.now(), available: false };
+    }
+    return this.limits;
+  }
+
   /** Reads again what is known of the sessions' folders. */
   async refreshDetails(): Promise<void> {
     let changed = false;
@@ -480,7 +500,19 @@ export class CodexSessions {
 
   // ---- what the app-server says ----
 
+  /** Each reply of a model brings the limits: only a change is passed on. */
+  private onRateLimits(r: CodexRateLimits): void {
+    // Some models count against limits of their own, which are not the plan's.
+    if (r.limitId && r.limitId !== "codex") return;
+    const next = usageOfRateLimits(r, this.limits, Date.now());
+    if (this.limits && JSON.stringify({ ...next, at: 0 }) === JSON.stringify({ ...this.limits, at: 0 })) return;
+    this.limits = next;
+    this.o.usage(next);
+  }
+
   private onNotification(method: string, params: Record<string, unknown>): void {
+    // The account's, not a thread's.
+    if (method === "account/rateLimits/updated") return this.onRateLimits(params.rateLimits as CodexRateLimits);
     const t = typeof params.threadId === "string" ? this.threads.get(params.threadId) : undefined;
     if (!t) return;
     switch (method) {

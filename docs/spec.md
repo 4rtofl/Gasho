@@ -175,6 +175,12 @@ Codex のセッションは、Codex の常駐の app-server のスレッドで�
 
 - つなぐ前に `codex app-server daemon start` を実行し、返ってきた Unix ソケットに WebSocket でつなぐ。このコマンドは systemd のスコープの中で実行し、gasho-daemon のサービスを起動し直しても app-server が止まらないようにする
 - コンテキストとトークンは、`thread/tokenUsage/updated` から取る。コンテキストは `last.totalTokens` と `modelContextWindow`（無ければ出さない）。トークンは `total`（スレッドの累計）を、重ならない4種類に分ける。`inputTokens` から `cachedInputTokens` と `cacheWriteInputTokens` を除いたものを入力、`outputTokens`（推論を含む）を出力にする。前に受け取った `total` から増えた分だけを、受け取った時刻の1時間と日に足す。同じ値の再送は増えない。値が減ったとき（コンテキストがあふれると、Codex は累計をゼロからにする）は、引かずに次の基準にする。基準と時間・日ごとの値は `codex-threads.json` にスレッドと一緒に残し、日の値は `token-days.json` に置き換えで記録するので、起動し直しても二重に数えない。基準のない保存済みのスレッド（この版より前のもの）は、最初に受け取った `total` を基準にするだけで数えない。値を取るためだけの接続や再読み込みはしない。`excludeTurns` を付けた `thread/resume` では使用量が再送されないので、起動し直したあとのコンテキストは次の返答まで出ない
+- 使用量の上限は、`account/rateLimits/read` で読み（モデルは呼ばない）、`account/rateLimits/updated` で更新する
+  - `usedPercent`、`windowDurationMins`、`resetsAt`（秒）を持つ `primary` と `secondary`、`planType` を使う。窓の長さはプランで違いうるので、名前（5時間の上限、週の上限、30日の上限など）は長さから付ける
+  - 画面は `codex.usage.get` で読み直しを頼む。間隔は Claude の `usage.get` と同じで、Footer が出ているあいだは 5 分、詳細を開いているあいだは 1 分より古ければ読み直す。通知はスレッドの作業中にしか届かず、Gasho の外で使った分が反映されないためである
+  - 通知は `threadId` を持たず、欠けた項目があるので、読んだ値に重ねる。`limitId` が `codex` でないもの（モデルごとの別の枠）は使わない。値が変わったときだけ、gasho-daemon が `codex.usage` を送る
+  - API キーのログインなど、読み取りが ChatGPT の認証を求めて断られるときは、上限なし（`available: false`）にする
+  - 上限はアカウントのものなので、`SessionInfo` には入れず、Gasho サーバーが working server ごとにメモリに持つ。読めると gasho-daemon が知らせていない working server（`AgentInfo.canReadUsage`）には頼まない
 - 起動は `thread/start` にフォルダーと、下の「worktree のルール」を渡す。承認のポリシーとサンドボックスは、利用者の Codex の設定に従う
 - worktree のルール：Gasho が起動したスレッドには、`thread/start` と `thread/resume` のたびに、worktree の作業は Gasho のセッションを立てるというルールを `developerInstructions` で渡す。この指定は利用者の `developer_instructions` を置き換えるので、`config/read` で読んだ利用者の指示の後ろに足して渡す。`config/read` に失敗したときは渡さない。手順のスキル（`launch-gasho-session`）は Codex に読み込ませず、`SKILL.md` の path を指示に書く。利用者の `~/.codex` のファイルは書き換えず、Gasho の外で起動した Codex には付かない。指示だけで、worktree の subagent を止める仕組みはない
   - Codex の app-server は、読み込み済みのスレッドへの `thread/resume` の `developerInstructions` を無視する。ほかのクライアント（`codex resume`）が先に読み込んだスレッドと、この版より前に起動して読み込まれたままのスレッドには付かない
@@ -237,7 +243,7 @@ hook の `onFailure` は既定のままにする。こうすると、gasho-daemo
 
 ### ステータスライン
 
-この節の値は Claude Code のものである。セッション画面の Footer は、プランの使用量の上限を Claude Code のセッションにだけ出し、ほかのエージェントのセッションでは `get_usage` の読み取りも頼まない。
+この節の値は Claude Code のものである。セッション画面の Footer は、Claude のプランの使用量の上限を Claude Code のセッションにだけ出し、ほかのエージェントのセッションでは `get_usage` の読み取りも頼まない。Codex のセッションに出す上限は「Codex のセッション」に書く。
 
 Claude Code は、Context Window の使用量と、Claude.ai のプランで決まっている使用量の上限を、ステータスラインのコマンドにだけ渡す。標準入力で渡す JSON の `context_window` と `rate_limits` で、hook には渡さない。そこで gasho-daemon は、Gasho が起動するセッション（フォークを含む）に `--settings` を付ける。これで、ステータスラインのコマンドが gasho-daemon の中継のコマンド（`statusline-relay`）になる。ユーザー設定は書き換えない。
 

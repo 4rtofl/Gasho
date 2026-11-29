@@ -2,7 +2,7 @@
 // apart from React so that it can be tested: the tone of a share, which limits to show (those gasho-daemon read with
 // get_usage, those the status line reported, or both), and how numbers and times are written. Taken over from the
 // usage plugin of GashoPlugins (4rtofl/Gasho#298).
-import type { MachineInfo, PlanLimits, PlanUsage, PlanUsageWindow } from "@gasho/protocol";
+import type { CodexUsage, MachineInfo, PlanLimits, PlanUsage, PlanUsageWindow } from "@gasho/protocol";
 
 /** How a share looks: as the text around it, then amber from 70%, then red from 90%. */
 export type Tone = "normal" | "warn" | "danger";
@@ -40,8 +40,8 @@ export function latestStatusLineLimits(machine: Pick<MachineInfo, "sessions">): 
   return best;
 }
 
-/** Which limit a row is: the footer names them shorter than the popover. */
-export type LimitKind = "five-hour" | "seven-day" | "seven-day-sonnet" | "model";
+/** Which limit a row is: the footer names them shorter than the popover. "other": a window of Codex of another length. */
+export type LimitKind = "five-hour" | "seven-day" | "seven-day-sonnet" | "model" | "other";
 
 /** One limit. */
 export interface LimitRow {
@@ -51,6 +51,8 @@ export interface LimitRow {
   label: string;
   /** The model's name, for a model's weekly limit. */
   model?: string;
+  /** How long the window is ("30日"), for "other". */
+  span?: string;
   window: PlanUsageWindow;
   /** When get_usage read it, for a row older than the rest (`LimitsView.at`). */
   at?: number;
@@ -82,6 +84,33 @@ export function limitsView(read: PlanUsage | undefined, reported: PlanLimits | u
     add({ key: `model:${m.name}`, kind: "model", label: `週の上限（${m.name}）`, model: m.name }, { percent: m.percent, ...(m.resetsAt !== undefined ? { resetsAt: m.resetsAt } : {}) }, true);
   }
   return line ? { source: "statusline", at: line.at, rows } : { source: "usage", at: (usage as PlanUsage).at, rows };
+}
+
+/** A window of Codex by its length, to the hour: Codex does not give each plan the same ones. */
+function codexWindowName(minutes: number | undefined): Pick<LimitRow, "kind" | "label" | "span"> {
+  if (minutes === undefined) return { kind: "other", label: "上限", span: "上限" };
+  const hours = Math.round(minutes / 60);
+  if (hours === 5) return { kind: "five-hour", label: "5時間の上限" };
+  if (hours === 7 * 24) return { kind: "seven-day", label: "週の上限" };
+  const span = hours < 48 ? `${hours}時間` : `${Math.round(hours / 24)}日`;
+  return { kind: "other", label: `${span}の上限`, span };
+}
+
+/** The limits of Codex's plan to show; "none": no ChatGPT plan, so no limits. */
+export function codexLimitsView(usage: CodexUsage | undefined): LimitsView | undefined {
+  if (!usage) return undefined;
+  if (!usage.available) return { source: "none" };
+  const rows = (["primary", "secondary"] as const).flatMap((key) => {
+    const window = usage[key];
+    return window ? [{ key, ...codexWindowName(window.minutes), window }] : [];
+  });
+  return { source: "usage", at: usage.at, rows };
+}
+
+/** "Plus", "Self serve business usage based": the plan as Codex names it. */
+export function codexPlanName(planType: string | undefined): string | undefined {
+  if (!planType || planType === "unknown") return undefined;
+  return planType.charAt(0).toUpperCase() + planType.slice(1).replaceAll("_", " ");
 }
 
 /** The share of a limit to show: none once it has been reset, when the share read before no longer holds. */
@@ -120,7 +149,7 @@ export function shortReset(kind: LimitKind, resetsAt: number, now: number): stri
 }
 
 /** The footer's name of a limit: "5時間", "週", "Fable 週" (and "5h", "週", "Fable" on a phone). */
-export function shortLabel(row: Pick<LimitRow, "kind" | "model">, phone: boolean): string {
+export function shortLabel(row: Pick<LimitRow, "kind" | "model" | "span">, phone: boolean): string {
   switch (row.kind) {
     case "five-hour":
       return phone ? "5h" : "5時間";
@@ -130,6 +159,8 @@ export function shortLabel(row: Pick<LimitRow, "kind" | "model">, phone: boolean
       return phone ? "Sonnet" : "Sonnet 週";
     case "model":
       return phone ? (row.model ?? "") : `${row.model ?? ""} 週`;
+    case "other":
+      return row.span ?? "";
   }
 }
 

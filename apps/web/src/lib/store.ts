@@ -17,6 +17,7 @@ import type {
   MachineInfo,
   MachineMemory,
   MachineUsage,
+  CodexUsage,
   TokenDay,
   PluginCatalog,
   PluginCommand,
@@ -85,6 +86,8 @@ export interface State {
   memory: Record<string, MachineMemory>;
   /** What the Gasho server knows of the working servers' plan usage limits (get_usage), by machine id. */
   usage: Record<string, MachineUsage>;
+  /** …and of Codex's. */
+  codexUsage: Record<string, MachineUsage<CodexUsage>>;
   /** The last year's tokens per day, by machine id: absent until the home screen has asked for them. */
   tokenDays?: Record<string, TokenDay[]>;
   /** Whether a working server has told its tokens per day (an older gasho-daemon does not). */
@@ -140,6 +143,7 @@ const EMPTY: Omit<State, "auth"> = {
   machines: [],
   memory: {},
   usage: {},
+  codexUsage: {},
   tokenDays: undefined,
   tokenDaysReported: false,
   notifications: [],
@@ -632,6 +636,7 @@ function handle(m: HubToClient): void {
         machines: m.machines,
         memory: m.memory ?? {},
         usage: m.usage ?? {},
+        codexUsage: m.codexUsage ?? {},
         notifications: m.notifications,
         events: m.events.slice(-MAX_EVENTS),
         operations: (m.operations ?? m.events.filter(isOperation)).slice(-MAX_OPERATIONS),
@@ -665,6 +670,11 @@ function handle(m: HubToClient): void {
       update({ usage: m.usage ? { ...usage, [m.machine]: m.usage } : usage });
       break;
     }
+    case "machine.codexUsage": {
+      const { [m.machine]: _old, ...codexUsage } = state.codexUsage;
+      update({ codexUsage: m.usage ? { ...codexUsage, [m.machine]: m.usage } : codexUsage });
+      break;
+    }
     case "token.days":
       update({ tokenDays: m.days, tokenDaysReported: m.reported });
       break;
@@ -677,6 +687,7 @@ function handle(m: HubToClient): void {
     case "machine.removed": {
       const { [m.id]: _gone, ...memory } = state.memory;
       const { [m.id]: _usage, ...usage } = state.usage;
+      const { [m.id]: _codex, ...codexUsage } = state.codexUsage;
       const { [m.id]: _days, ...tokenDays } = state.tokenDays ?? {};
       const prefix = transcriptKey(m.id, "");
       const transcripts = Object.fromEntries(Object.entries(state.transcripts).filter(([k]) => !k.startsWith(prefix)));
@@ -687,6 +698,7 @@ function handle(m: HubToClient): void {
         machines: state.machines.filter((x) => x.id !== m.id),
         memory,
         usage,
+        codexUsage,
         ...(state.tokenDays ? { tokenDays } : {}),
         transcripts,
         graphs,

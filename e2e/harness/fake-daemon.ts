@@ -79,6 +79,8 @@ function defaultAnswer(d: FakeDaemon, msg: HubToDaemon): Answer {
     case "usage.get":
       // Asked only of a fake daemon whose capabilities say canReadUsage.
       return { type: "usage", error: "fake daemon: no usage" };
+    case "codex.usage.get":
+      return { type: "codex.usage", error: "fake daemon: no usage" };
     default:
       // The commands of sessions, folders and repositories.
       return commandResult(msg);

@@ -2178,7 +2178,7 @@ export class Daemon {
         resumeAsked = true;
         if (!(await this.answerResumeQuestion(terminal).then(() => true, () => false))) {
           await this.terminals.kill(terminal);
-          return { error: "Claude Code が会話を要約から始めるかを尋ねたまま、答えを受け付けませんでした。" };
+          return { error: "Claude Code が会話の再開のしかたを尋ねたまま、答えを受け付けませんでした。" };
         }
         continue;
       }
@@ -2339,7 +2339,7 @@ export class Daemon {
     log(`forked ${source.name} (${sessionId}) as "${checked.name}" (${forkId})`);
     if (resumeAsked) {
       warnings.push(
-        "前の発言から時間がたっていて会話も長いため、Claude Code が要約から始めるかを尋ねました。フォークなので、会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
+        "前の発言から時間がたっていて会話も長いため、Claude Code が再開のしかたを尋ねました。フォークなので、会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
       );
     }
     await this.refresh();
@@ -2401,7 +2401,7 @@ export class Daemon {
     const warnings: string[] = started.mcpDeclined ? [MCP_DECLINED] : [];
     if (started.resumeAsked) {
       warnings.push(
-        "前の発言から時間がたっていて会話も長いため、Claude Code が要約から始めるかを尋ねました。会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
+        "前の発言から時間がたっていて会話も長いため、Claude Code が再開のしかたを尋ねました。会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
       );
     }
     await this.refresh();

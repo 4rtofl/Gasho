@@ -669,3 +669,31 @@ test("Claude Code's question when resuming an old, long session is a dialog; quo
   assert.ok(!dialogOpen(quoted));
   assert.equal(typedInBox(plainScreen(quoted)), "");
 });
+
+test("Claude Code's question \"Resume this conversation?\" is the question when resuming; asked of a running session it is not", () => {
+  const question = [
+    "  Resume this conversation?",
+    "",
+    "  This conversation has been inactive for 1h 37m",
+    "  and is 583.9k tokens long. Resuming it will",
+    "  use about 12% of your 5-hour usage limit.",
+    "",
+    "  ❯ 1. Resume",
+    "    2. Start a new conversation  Claude can look",
+    "                                 this one up if",
+    "                                 you refer to",
+    "                                 it later",
+    "",
+    "  Enter to confirm · Esc to resume",
+    "",
+  ].join("\n");
+  assert.ok(resumeQuestionOpen(question));
+  assert.ok(dialogOpen(question));
+  assert.equal(typedInBox(plainScreen(question)), undefined);
+  // Asked when a message is sent in a running session, Esc takes the message back instead.
+  assert.ok(!resumeQuestionOpen(question.replace("Esc to resume", "Esc to dismiss")));
+  const quoted = screenWith("❯ ").replace("● はい", `● 画面にはこう出ます。\n${question}`);
+  assert.ok(!resumeQuestionOpen(quoted));
+  assert.ok(!dialogOpen(quoted));
+  assert.equal(typedInBox(plainScreen(quoted)), "");
+});

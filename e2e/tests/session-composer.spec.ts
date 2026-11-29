@@ -637,6 +637,12 @@ test("Codex の「/」の候補は、スキルを「$名前」、要約を「/co
   await expect(page.getByRole("option", { name: "$review" })).toBeVisible();
   await page.getByRole("option", { name: "$review" }).click();
   await expect(chatBox(page)).toHaveEditorText("$review ");
+  // Typed whole, Enter puts it instead of sending "/review", which calls no skill.
+  await chatBox(page).fill("/review");
+  await expect(page.getByRole("option", { name: "$review" })).toBeVisible();
+  await chatBox(page).press("Enter");
+  await expect(chatBox(page)).toHaveEditorText("$review ");
+  expect(daemon.received.filter((m) => m.type === "session.input")).toHaveLength(0);
   await chatBox(page).fill("/comp");
   await chatBox(page).press("Tab");
   await expect(chatBox(page)).toHaveEditorText("/compact ");

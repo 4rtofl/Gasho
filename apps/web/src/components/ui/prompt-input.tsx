@@ -972,7 +972,10 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
         setPicked(slashActive < 0 ? (down ? 0 : n - 1) : (slashActive + (down ? 1 : -1) + n) % n);
         return true;
       }
-      const hit = e.key === "Tab" ? matches[Math.max(slashActive, 0)] : e.key === "Enter" ? matches[slashActive] : undefined;
+      // A "$" command typed whole as "/<name>" would be sent as a text that calls nothing: Enter puts it, as a choice does.
+      const named = matches.filter((m) => m.command.name === slash);
+      const whole = named.every((m) => m.command.prefix) ? named[0] : undefined;
+      const hit = e.key === "Tab" ? matches[Math.max(slashActive, 0)] : e.key === "Enter" ? (matches[slashActive] ?? whole) : undefined;
       if (hit && plain) {
         putCommand(hit.command);
         return true;

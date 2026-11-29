@@ -308,9 +308,20 @@ Codex の RPC をプロセス内で置き換えた確認では、複数ページ
 
 手元の Codex では、利用者の `~/.codex` を使わず、一時の `CODEX_HOME` と `HOME`、偽の Responses API を使った。`developerInstructions` を渡すと、config の `developer_instructions` は developer の指示に入らなかった。利用者の `developer_instructions` の後ろに Gasho のルールを足して渡すと、両方が入った。
 
+2026年11月29日に、一時の `CODEX_HOME` と `HOME` で、codex-cli 0.172.0 の `codex sandbox`（Linux）から、サンドボックスの外で待ち受ける Unix ソケット（`gasho-daemon` の control socket の代わりの使い捨て）につないだ。
+
+| 設定 | 結果 |
+|---|---|
+| `sandbox_mode = "read-only"` | `EPERM` |
+| `sandbox_mode = "workspace-write"`（ネットワークは既定の不許可） | `EPERM` |
+| `workspace-write` と `sandbox_workspace_write.network_access = true` | つながった |
+
+`gasho-daemon session` は control socket を使うので、上の2つの設定では、サンドボックスの外で実行する承認が要る。
+
 ### 確かめていないこと
 
 - 本物のモデルと ChatGPT のログインでの動作、Gasho の画面からの起動
-- Codex のサンドボックスの中から `gasho-daemon session launch` を動かせるか、Codex が worktree のルールに従うか
+- Codex が worktree のルールに従うか、`gasho-daemon session launch` の実行の承認を求めて、起動できるか
+- macOS の Codex のサンドボックス
 - 0.172.0 以外の版
 

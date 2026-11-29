@@ -51,6 +51,7 @@ export const CODEX_INSTRUCTIONS =
   "worktree を作り、その中に Gasho のセッションを `gasho-daemon session launch` で起動して、そのセッションに指示する。" +
   `手順は ${path.join(PLUGIN_DIR, "skills", "launch-gasho-session", "SKILL.md")} を読む` +
   "（Claude Code 向けに書いてある。SendMessage の代わりには `gasho-daemon session send` を使う）。" +
+  "Codex のサンドボックスの中からは gasho-daemon につながらないので、`gasho-daemon session` のコマンドは、サンドボックスの外で実行する承認を求めて動かす。" +
   "worktree を使わない subagent はそのまま使ってよい。";
 
 /** What the hook answers to a tool call it stops (PreToolUse's `permissionDecision: "deny"`). */

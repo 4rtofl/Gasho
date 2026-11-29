@@ -155,16 +155,23 @@ export function bannerModel(screen: string): string | undefined {
 }
 
 /**
- * Claude Code's question when it resumes a session whose last message is old and whose conversation is long: "This
- * session is 3h 5m old and 120k tokens." with "Resume from summary (recommended)", "Resume full session as-is" and
- * "Don't ask me again". Esc answers it without a choice: the full session is resumed as it is, nothing is summarized,
- * and nothing is saved ("Don't ask me again" would turn the question off for every session). The question hides the
- * prompt box; with the box at the bottom, the words are only quoted in the conversation (Esc there would do harm: a
- * second one opens Claude Code's rewind menu).
+ * Claude Code's question when it resumes a session whose last message is old and whose conversation is long, in
+ * either of its two forms: "This session is 3h 5m old and 120k tokens." with "Resume from summary (recommended)",
+ * "Resume full session as-is" and "Don't ask me again"; or "Resume this conversation? This conversation has been
+ * inactive for 1h 37m and is 583.9k tokens long." with "Resume" and "Start a new conversation" (2.1.332). Esc answers
+ * either without a choice: the full session is resumed as it is, nothing is summarized, and nothing is saved. No Enter:
+ * the cursor can be on "Start a new conversation". The second form is matched only with "Esc to resume": Claude Code
+ * asks a running session the same, where Esc only dismisses it. The question hides the prompt box; with the box at the
+ * bottom, the words are only quoted in the conversation (Esc there would do harm: a second one opens Claude Code's
+ * rewind menu).
  */
 export function resumeQuestionOpen(screen: string): boolean {
   if (promptBoxAtBottom(screenLines(screen))) return false;
-  return atBottom(screen, /This session is .+? old and .+? tokens\..*Resume full ?session/, 20);
+  return atBottom(
+    screen,
+    /This session is .+? old and .+? tokens\..*Resume full ?session|This conversation has been inactive for .+? tokens long\..*Esc to resume/,
+    20,
+  );
 }
 
 /**

@@ -29,7 +29,7 @@ import type {
   SwitchField,
   TranscriptEntry,
 } from "@gasho/protocol";
-import { claudeRunner, detectClaude } from "./claude-status.ts";
+import { claudeRunner, detectClaude, type ClaudeInfo } from "./claude-status.ts";
 import { codexRunner, detectCodex, startCodexServer } from "./codex.ts";
 import { CodexSessions } from "./codex-sessions.ts";
 import type { DaemonConfig } from "./config.ts";
@@ -42,7 +42,7 @@ import { mayHibernate, type PermissionMode, resumeArgs, resumeModel } from "./hi
 import { TokenDays } from "./token-days.ts";
 import { TokenCounter } from "./tokens.ts";
 import { startHookServer, summarizeHook } from "./hooks.ts";
-import { isInside, statusLineLaunch, statusLineOf, userStatusLine } from "./statusline.ts";
+import { isInside, NODE_COMMANDS, sessionCommands, statusLineLaunch, statusLineOf, userStatusLine, type SessionCommands } from "./statusline.ts";
 import { agentWorktreeArgs, guardHooks, PLUGIN_DIR } from "./agent-worktrees.ts";
 import { HubClient } from "./hub-client.ts";
 import { type Install, type Layout, layoutOf } from "./install.ts";
@@ -346,6 +346,8 @@ export class Daemon {
   private worktrees = new Map<string, { at: number; worktree?: SessionWorktree }>();
   /** The terminals of the sessions Gasho started (built-in; zellij for those from gasho-daemon 0.10 and before). */
   private terminals: SessionTerminals;
+  /** The status line's and the hook's commands of the sessions Gasho starts, chosen at the first launch. */
+  private sessionCommands: Promise<SessionCommands> | undefined;
   private managed: ManagedSessions;
   private tokenDays: TokenDays;
   private tokenDaysAt = 0;
@@ -355,7 +357,7 @@ export class Daemon {
   private toolHold = new ToolHold();
   private canLaunch = false;
   /** Claude Code on this working server, as last looked for. */
-  private claude: AgentInfo | undefined;
+  private claude: ClaudeInfo | undefined;
   /** Counts the looks for Claude Code: a look that a later one overtook is not sent. */
   private claudeRead = 0;
   /** Codex on this working server, as last looked for; undefined when it is not installed. */
@@ -1225,8 +1227,9 @@ export class Daemon {
 
   /** The agents found here, and what this gasho-daemon does with each. */
   private agentsFound(): MachineAgents {
+    const claude = this.claude;
     return {
-      ...(this.claude ? { claude: { ...this.claude, canLaunch: true, operations: [...CLAUDE_OPERATIONS] } } : {}),
+      ...(claude ? { claude: { status: claude.status, version: claude.version, canLaunch: true, operations: [...CLAUDE_OPERATIONS] } } : {}),
       ...(this.codex ? { codex: { ...this.codex, canLaunch: true, operations: [] } } : {}),
     };
   }
@@ -1248,7 +1251,8 @@ export class Daemon {
       canLaunch: this.canLaunch,
       folders: this.folders,
       folderRepos: this.folderRepos,
-      models: this.models?.options,
+      models: this.claude?.subscriptionType === "pro" ? this.models?.options.filter((o) => o.id !== "fable") : this.models?.options,
+      claudeSubscriptionType: this.claude?.subscriptionType,
       modelsAt: this.models?.at,
       features: [...INPUT_FEATURES],
       canResume: true,
@@ -2085,13 +2089,19 @@ export class Daemon {
         return {};
       },
     );
+    this.sessionCommands ??= sessionCommands((s) => log(s)).then((c) => {
+      log(`status lines and hooks run on ${c === NODE_COMMANDS ? "Node.js" : c.statusLine[0]}`);
+      return c;
+    });
+    const commands = await this.sessionCommands;
     // Its status line reports the context window and the plan's usage limits to gasho-daemon (statusline.ts).
     const statusLine = statusLineLaunch({
       port: this.cfg.hookPort,
       secret: this.cfg.hookSecret,
       user: await userStatusLine(dir, this.cfg.claudeDir).catch(() => undefined),
+      relay: commands.statusLine,
       // Work in a worktree goes to a session of its own there, which Gasho shows (agent-worktrees.ts).
-      more: { hooks: guardHooks() },
+      more: { hooks: guardHooks(commands.guard) },
     });
     let pid: number;
     try {
@@ -2170,7 +2180,7 @@ export class Daemon {
         resumeAsked = true;
         if (!(await this.answerResumeQuestion(terminal).then(() => true, () => false))) {
           await this.terminals.kill(terminal);
-          return { error: "Claude Code が会話を要約から始めるかを尋ねたまま、答えを受け付けませんでした。" };
+          return { error: "Claude Code が会話の再開のしかたを尋ねたまま、答えを受け付けませんでした。" };
         }
         continue;
       }
@@ -2331,7 +2341,7 @@ export class Daemon {
     log(`forked ${source.name} (${sessionId}) as "${checked.name}" (${forkId})`);
     if (resumeAsked) {
       warnings.push(
-        "前の発言から時間がたっていて会話も長いため、Claude Code が要約から始めるかを尋ねました。フォークなので、会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
+        "前の発言から時間がたっていて会話も長いため、Claude Code が再開のしかたを尋ねました。フォークなので、会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
       );
     }
     await this.refresh();
@@ -2393,7 +2403,7 @@ export class Daemon {
     const warnings: string[] = started.mcpDeclined ? [MCP_DECLINED] : [];
     if (started.resumeAsked) {
       warnings.push(
-        "前の発言から時間がたっていて会話も長いため、Claude Code が要約から始めるかを尋ねました。会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
+        "前の発言から時間がたっていて会話も長いため、Claude Code が再開のしかたを尋ねました。会話はそのまま引き継いでいます。次の返答では、会話をすべて読み直します（時間とトークンが多くかかります）。",
       );
     }
     await this.refresh();

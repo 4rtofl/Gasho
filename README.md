@@ -68,7 +68,7 @@ LAN の中では通信が暗号化されない。端末のトークンも平文�
 
 | 文書 | 中身 |
 |---|---|
-| [docs/usage.md](docs/usage.md) | 画面の使い方（セッション、サイドバー、入力欄、パネル、ホーム、プラグイン） |
+| [docs/usage.md](docs/usage.md) | 画面の使い方（セッション、サイドバー、入力欄、パネル、キーボードのショートカット、ホーム、プラグイン） |
 | [docs/cli.md](docs/cli.md) | working server のコマンド（`gasho-daemon session`・`worktree`） |
 | [docs/hub-setup.md](docs/hub-setup.md) | Gasho サーバーの入れ方、更新、設定 |
 | [docs/daemon-setup.md](docs/daemon-setup.md) | gasho-daemon の入れ方、更新、設定 |
@@ -83,7 +83,7 @@ LAN の中では通信が暗号化されない。端末のトークンも平文�
 | ディレクトリ | 中身 |
 |---|---|
 | `apps/hub` | gasho-hub（Gasho サーバー）。各 working server からの情報をまとめて保存し、画面に配信する。端末の登録も管理する |
-| `apps/daemon` | gasho-daemon。各 working server で動き、セッションの起動と入力、会話・hooks のイベントの送信を受け持つ。`claude-plugin/` は、起動するセッションに読ませる Claude Code のプラグイン（スキル `gasho:launch-gasho-session` など）。`terminal-host/` は、セッションの端末の Rust 版（`node apps/daemon/scripts/terminal-host.ts` で cargo がビルドし、`native/` に置く） |
+| `apps/daemon` | gasho-daemon。各 working server で動き、セッションの起動と入力、会話・hooks のイベントの送信を受け持つ。`claude-plugin/` は、起動するセッションに読ませる Claude Code のプラグイン（スキル `gasho:launch-gasho-session` など）。`terminal-host/` は、セッションの端末の Rust 版（`node apps/daemon/scripts/terminal-host.ts` で cargo がビルドし、`native/` に置く）。同じバイナリが、起動するセッションのステータスラインの中継と worktree の hook も受け持つ |
 | `apps/web` | gasho-web。画面（Vite・React・Tailwind CSS・easyui.site の部品） |
 | `packages/protocol` | 3つで共有する型 |
 | `packages/plugin-sdk` | プラグインの SDK |

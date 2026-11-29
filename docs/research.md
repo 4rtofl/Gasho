@@ -131,6 +131,7 @@ zellij を操作するときは、`--session` で対象を必ず指定する。r
 - Claude Code のコードでは、`/rename` は、Remote Control のセッションがあるとその名前も変える。同じマシンで同じ名前のセッションが動いていると、別の名前を付ける。どちらも、画面ではまだ確かめていない
 - SIGTERM を送ると、Claude Code は0.25秒以内に終了した。レジストリのファイルを消し、トランスクリプトの最後に `cost-state` を書いて、`claude --resume <ID>` で再開できると表示した。Remote Control につながっているセッションでは、1秒より長くかかった
 - Claude Code のコードでは、前の発言から70分以上（`CLAUDE_CODE_RESUME_THRESHOLD_MINUTES`）たち、会話が10万トークン以上（`CLAUDE_CODE_RESUME_TOKEN_THRESHOLD`）あるセッションを再開すると、要約から始めるかを尋ねる。出るかどうかは、サーバー側の設定でも変わる。Esc で閉じると、何も保存せずにそのまま再開する。`Don't ask me again` を選ぶと、全体の設定（`resumeReturnDismissed`）に保存される。この問いも、画面ではまだ見ていない
+- 2026年11月29日に、Claude Code 2.1.332 で、隔離した `HOME` に偽の認証情報と古い会話の記録（約58万トークン、97分前）を置き、API はローカルの模擬サーバーにして確かめた。`claude --resume` は `Resume this conversation?`（`This conversation has been inactive for 1h 37m and is 583.9k tokens long.`、`1. Resume`、`2. Start a new conversation`、`Esc to resume`）を尋ねた。Esc で閉じると同じ会話のまま再開し、続けて入力した発言は前の会話と一緒に送られた。カーソルが `2. Start a new conversation` にある版（サーバー側の設定 `tengu_stateful_mitten`）でも同じだった。Claude Code のコードでは、この画面はサーバー側の設定 `tengu_amber_tally` があるサブスクリプションで、プロンプトキャッシュが切れ、5時間の上限に占める見込みの割合がしきい値（既定は5%）以上のときに出る。起動中のセッションで発言を送るときにも同じ本文で出て、そのフッターは `Esc to dismiss` である（画面では見ていない）
 
 ## 検証7：zellij を使わずに Claude Code を動かす
 
@@ -204,7 +205,7 @@ zellij を操作するときは、`--session` で対象を必ず指定する。r
 - `codex app-server daemon restart` のあとも、`stop` のあとも、gasho-daemon はつなぎ直してスレッドを読み込み直した。`stop` のあとは gasho-daemon が app-server を起動し直す
 - CLI からの起動、発言、通知、権限の確認の許可と拒否、gasho-daemon の起動し直し、割り込み、名前の変更、削除を、実際の Codex で確かめた
 
-Claude Code の状態の調べ方：`claude --version` は `2.1.327 (Claude Code)` と出す。`claude auth status --json` は、ログイン済みなら終了コード 0、未ログインなら終了コード 1 で、どちらも stdout の JSON の `loggedIn` で分かる（空の `CLAUDE_CONFIG_DIR` で確かめた）。この JSON にはメールアドレスや組織の名前も入るので、gasho-daemon は `loggedIn` だけを読む。
+Claude Code の状態の調べ方：`claude --version` は `2.1.327 (Claude Code)` と出す。`claude auth status --json` は、ログイン済みなら終了コード 0、未ログインなら終了コード 1 で、どちらも stdout の JSON の `loggedIn` で分かる（空の `CLAUDE_CONFIG_DIR` で確かめた）。この JSON にはメールアドレスや組織の名前も入るので、gasho-daemon は `loggedIn` と `subscriptionType` だけを読む。Claude Code 2.1.332 の Pro アカウントでは、`subscriptionType` は `"pro"` で、`/model` に Fable が表示された（2026-11-27 の実機確認）。Gasho ではプラン種別を使って選択肢から外す。
 
 確かめられなかったこと：
 

@@ -226,6 +226,10 @@ const EMIT_DELAY_MS = 500;
 const STATUS_READ_DELAY_MS = 100;
 /** After a look at the model names whose "/model" was not taken in time, how long to watch for the picker it opens. */
 const LATE_PICKER_WATCH_MS = 5 * 60_000;
+/** A message with the files sent from Gasho, each on a line of its own as @path (the web shows them as files). */
+const mentioning = (body: string, paths: string[]): string => [body, paths.map((p) => `@${p}`).join("\n")].filter(Boolean).join("\n\n");
+/** The files Codex shows a model as images (localImage), by name: it leaves out other formats, saying nothing to us. */
+const CODEX_IMAGE_RE = /\.(png|jpe?g|gif|webp)$/i;
 const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** How long the model names read from the /model picker are trusted before an idle session is asked again. */
 const MODELS_MAX_AGE_MS = 24 * 3600_000;
@@ -610,7 +614,6 @@ export class Daemon {
     this.canLaunch = await this.terminals.builtIn.available();
     if (!this.canLaunch) log("no pseudo-terminal on this machine (node-pty did not load); sessions cannot be started from Gasho");
     await this.loadManaged();
-    await this.pruneAttachments();
     // The first clean-up follows the first refresh that succeeds.
     setInterval(() => {
       if (this.sessionsRead) void this.sweepClaudeTmp();
@@ -632,6 +635,8 @@ export class Daemon {
       void this.refreshCodex();
     }, CODEX_REFRESH_MS).unref();
     await this.codexSessions.load();
+    // Once both agents' sessions are known: the folders of the others are removed.
+    await this.pruneAttachments();
     setInterval(() => void this.codexSessions.refreshDetails(), CODEX_DETAILS_MS).unref();
 
     this.hub.connect();
@@ -1251,7 +1256,7 @@ export class Daemon {
     const claude = this.claude;
     return {
       ...(claude ? { claude: { status: claude.status, version: claude.version, canLaunch: true, operations: [...CLAUDE_OPERATIONS] } } : {}),
-      ...(this.codex ? { codex: { ...this.codex, canLaunch: true, operations: ["model", "effort"], canUseLaunchDefaults: true, canReadUsage: true, launchCatalog: this.codex.status === "available" ? this.codexSessions.launchCatalog : undefined } } : {}),
+      ...(this.codex ? { codex: { ...this.codex, canLaunch: true, operations: ["model", "effort", "files"], canUseLaunchDefaults: true, canReadUsage: true, launchCatalog: this.codex.status === "available" ? this.codexSessions.launchCatalog : undefined } } : {}),
     };
   }
 
@@ -2559,7 +2564,9 @@ export class Daemon {
   private async remove(sessionId: string): Promise<CommandResult> {
     if (this.codexSessions.has(sessionId)) {
       log(`removing Codex's session ${sessionId}; its conversation stays with Codex`);
-      return this.codexSessions.remove(sessionId);
+      const removed = await this.codexSessions.remove(sessionId);
+      await fsp.rm(this.attachmentsOf(sessionId), { recursive: true, force: true });
+      return removed;
     }
     const m = this.managed.get(sessionId);
     if (!m) return { ok: false, error: "このセッションは削除できません。削除できるのは、Gasho が起動したセッションだけです。" };
@@ -3108,8 +3115,7 @@ export class Daemon {
     let message = body;
     if (files?.length) {
       // Claude Code reads the files mentioned as @path when the message is sent.
-      const paths = await this.saveAttachments(session.sessionId, files);
-      message = [body, paths.map((p) => `@${p}`).join("\n")].filter(Boolean).join("\n\n");
+      message = mentioning(body, await this.saveAttachments(session.sessionId, files));
     }
     const plain = !model && !effort && ultracode === undefined && !files?.length && !/^[/!]/.test(body);
     this.managed.enqueue(session.sessionId, {
@@ -3148,16 +3154,19 @@ export class Daemon {
 
   /** An input to a session of Codex: its text, and the model and effort picked for it. What only Claude Code can switch stays as it is. */
   private async inputToCodex(m: Extract<HubToDaemon, { type: "session.input" }>): Promise<CommandResult> {
-    if (m.files?.length) return { ok: false, error: "Codex のセッションには、ファイルを添付できません。" };
     const body = m.text.trim();
-    if (!body) return { ok: false, error: "入力が空です。" };
+    if (!body && !m.files?.length) return { ok: false, error: "入力が空です。" };
     if (body.length > MAX_INPUT) return { ok: false, error: `入力が長すぎます（${MAX_INPUT} 文字まで）。` };
     const unapplied: SwitchField[] = [
       ...(m.model !== undefined ? (["model"] as const) : []),
       ...(m.effort !== undefined ? (["effort"] as const) : []),
       ...(m.ultracode !== undefined ? (["ultracode"] as const) : []),
     ];
-    const r = await this.codexSessions.input(m.sessionId, body, m.agentSelection);
+    // Every file is mentioned, for Codex to read itself (a `mention` input of a file reaches no model), and the images
+    // it can show a model are given to it as images too.
+    const paths = m.files?.length ? await this.saveAttachments(m.sessionId, m.files) : [];
+    const images = paths.filter((p) => CODEX_IMAGE_RE.test(p));
+    const r = await this.codexSessions.input(m.sessionId, mentioning(body, paths), m.agentSelection, images);
     return r.ok && unapplied.length > 0 ? { ...r, unapplied } : r;
   }
 
@@ -3182,7 +3191,7 @@ export class Daemon {
   /** Removes attachment folders of sessions that are no longer running from Gasho. */
   private async pruneAttachments(): Promise<void> {
     const dirs = await fsp.readdir(this.cfg.attachmentsDir).catch(() => [] as string[]);
-    const kept = new Set(this.managed.all().flatMap((m) => [m.sessionId, ...(m.previousIds ?? [])]));
+    const kept = new Set(this.managed.all().flatMap((m) => [m.sessionId, ...(m.previousIds ?? [])]).concat(this.codexSessions.ids()));
     for (const d of dirs) {
       if (SESSION_ID_RE.test(d) && !kept.has(d)) await fsp.rm(this.attachmentsOf(d), { recursive: true, force: true });
     }

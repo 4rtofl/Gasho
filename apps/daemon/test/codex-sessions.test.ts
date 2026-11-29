@@ -824,3 +824,18 @@ test("a change of the limits told during a turn is merged with those read, and p
     [4, 5].map((percent) => ({ available: true, planType: "plus", primary: { percent }, secondary: { percent: 21 } })),
   );
 });
+
+test("the images of an input go to Codex with its text, also when it waits for the turn going on", async (t) => {
+  const { server, sessions } = await setup(t);
+  await sessions.launch("/work", undefined);
+  await sessions.input(THREAD, "見て\n\n@/att/a.png", undefined, ["/att/a.png"]);
+  await sessions.input(THREAD, "@/att/b.jpg\n@/att/c.pdf", undefined, ["/att/b.jpg"]);
+  assert.equal(server.called("turn/start").length, 1);
+  server.notify("turn/completed", { turn: { id: "turn-1", status: "completed" } });
+  server.notify("thread/status/changed", { status: { type: "idle" } });
+  await until("the next input", () => server.called("turn/start").length === 2);
+  assert.deepEqual(server.called("turn/start").map((c) => c.params.input), [
+    [{ type: "text", text: "見て\n\n@/att/a.png", text_elements: [] }, { type: "localImage", path: "/att/a.png" }],
+    [{ type: "text", text: "@/att/b.jpg\n@/att/c.pdf", text_elements: [] }, { type: "localImage", path: "/att/b.jpg" }],
+  ]);
+});

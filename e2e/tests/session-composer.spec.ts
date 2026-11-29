@@ -609,7 +609,25 @@ test("Codex では送信時に選んだモデルと、そのモデルの Effort 
   expect(next.agentSelection).toBeUndefined();
 });
 
-test("古い daemon の Codex ではモデルと Effort の選択を出さない", async ({ page, hub }) => {
+test("Codex にもファイルを添付して送れる。画像として渡らないファイルは、送る前にそう出す", async ({ page, hub }) => {
+  const daemon = await openSession(page, hub, {
+    session: { agent: "codex" },
+    daemon: { capabilities: { agents: { codex: { status: "available", operations: ["files"] } } } },
+  });
+  const note = page.getByText("画像として渡すのは PNG・JPEG・GIF・WebP だけです。");
+  await expect(page.getByRole("button", { name: "ファイルを添付" })).toHaveAttribute("title", /PNG・JPEG・GIF・WebP/);
+  await attach(page, [{ name: "shot.png" }]);
+  await expect(attachments(page)).toHaveCount(1);
+  await expect(note).toHaveCount(0);
+  await attach(page, [{ name: "memo.pdf" }]);
+  await expect(note).toBeVisible();
+  await sendButton(page).click();
+  const msg = await daemon.waitFor("session.input");
+  expect(msg.files?.map((f) => f.name)).toEqual(["shot.png", "memo.pdf"]);
+  await expect(note).toHaveCount(0);
+});
+
+test("古い daemon の Codex ではモデルと Effort の選択と添付を出さない", async ({ page, hub }) => {
   await openSession(page, hub, {
     session: { agent: "codex" },
     daemon: { version: "0.38.1", capabilities: { agents: { codex: { status: "available", operations: [] } } } },
@@ -617,4 +635,5 @@ test("古い daemon の Codex ではモデルと Effort の選択を出さない
   await expect(chatBox(page)).toBeVisible();
   await expect(page.getByRole("button", { name: /^モデル：/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Effort：/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "ファイルを添付" })).toHaveCount(0);
 });

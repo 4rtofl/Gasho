@@ -325,3 +325,34 @@ Codex の RPC をプロセス内で置き換えた確認では、複数ページ
 - macOS の Codex のサンドボックス
 - 0.172.0 以外の版
 
+## Codex への添付（#351）
+
+2026年11月29日に、codex-cli 0.172.0 の `app-server generate-json-schema` と手元の Codex で確かめた。
+
+スキーマの `UserInput` は、`text`、`image`、`localImage`（`path`）、`audio`、`localAudio`、`skill`、`mention`（`name`、`path`）の形を持つ。任意のファイルを渡す形はない。
+
+一時の `CODEX_HOME` を使い、モデルの接続先を偽の Responses API にした `codex app-server` で、モデルに届く内容を記録した。
+
+| 渡したもの | モデルに届いたもの |
+|---|---|
+| `localImage`：PNG、JPEG、WebP | 画像（`input_image`）と、パスを書いた `<image>` の印 |
+| `localImage`：GIF | PNG に変えた画像 |
+| `localImage`：拡張子のない PNG | 画像（中身で判定する） |
+| `localImage`：BMP、TIFF、SVG、HEIC、AVIF、画像でない中身 | 画像の代わりに「image content omitted because it could not be processed」。ターンは成功し、エラーは返らない |
+| `mention`：PDF、テキストのパス | 何も届かない（エラーも返らない） |
+
+`model/list` の `inputModalities` は、手元の11モデルすべてが `text` と `image` だった。
+
+本物のモデル（利用者の ChatGPT のログイン、`gpt-6-luna`、Effort は low）では、別に起動した `codex app-server` に、gasho-daemon の `session.input` の処理から2回送った。
+
+- 赤い円と文字を描いた PNG：図形の色と形、文字を正しく答えた
+- テキストファイル：発言の `@パス` を `cat` で読み、書かれた合言葉を答えた（承認の確認は出なかった）
+
+### 確かめていないこと
+
+- 本物の Codex につないだ Gasho の画面からの添付。画面は偽の working server と Chromium で確かめた
+- PDF などのテキストでないファイルを Codex が読めるか
+- `inputModalities` に `image` のないモデル（別のプロバイダーを設定した場合）。画面では区別しない
+- 読み取りを添付フォルダーに許さないサンドボックスの設定
+- 0.172.0 以外の版
+

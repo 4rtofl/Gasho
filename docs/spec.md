@@ -201,7 +201,8 @@ Codex のセッションは、Codex の常駐の app-server のスレッドで�
 - 通知は、Claude Code の hook と同じ名前のイベント（`UserPromptSubmit`、`Stop`、`StopFailure`、`Notification`、`SessionEnd`）を gasho-daemon が作って送る
 - セッションの削除は、進行中のターンを止めてスレッドから離れ、記録から外す。会話は Codex に残り、`codex resume` で開ける
 - Codex のセッションを起動できると gasho-daemon が知らせていない working server への起動は、Gasho サーバーが断る（`AgentInfo.canLaunch`）。gasho-daemon 0.30.0 は Codex の状態を知らせるが `session.launch` の `agent` を読まないので、届くと Claude Code が起動してしまうためである
-- Claude Code の形のモデルと Effort の指定（`session.input` の `model`・`effort`）、Ultracode の切り替えは適用しない（`unapplied` で返す）。Codex のモデルと Effort は `agentSelection` で受ける。ファイルの添付、フォーク、バックグラウンドの作業の停止は断る
+- Claude Code の形のモデルと Effort の指定（`session.input` の `model`・`effort`）、Ultracode の切り替えは適用しない（`unapplied` で返す）。Codex のモデルと Effort は `agentSelection` で受ける。フォーク、バックグラウンドの作業の停止は断る
+- 添付ファイルは、Claude Code と同じ場所に保存し、同じく `@パス` の行を発言の末尾に並べる（「発言の送信」）。拡張子が PNG・JPEG・GIF・WebP のファイルは、`turn/start` の `input` に `localImage`（パス）も付ける。ほかのファイルは本文のパスだけを伝え、Codex がコマンドで読む。`UserInput` の `mention` はファイルに使わない（パスを渡してもモデルに何も届かない）。画面は、これらの4形式でないファイルを添付すると、送る前にそのことを入力欄に出す。添付フォルダーはセッションを削除すると消す
 - 画面は、gasho-daemon が知らせるエージェントごとのできる操作（`AgentInfo.operations`）を見て、モデル、Effort、Ultracode、ファイルの添付、フォーク、バックグラウンドの作業の一覧、`/` の候補、`!` のシェルを出すかを決める
 - 既定のエージェントは Gasho サーバーの `meta` に保存し、どのブラウザーでも同じにする。初めは Claude Code である。＋ボタンは既定のエージェントで起動し、その working server で Codex を使えないときは Claude Code で起動する。＋ボタンを右クリック（タッチでは長押し）すると、その場でエージェントを選べる。ここで選んでも既定は変わらない。Codex が入っていない working server では、メニューを出さない
 - 起動フォームには、Codex が入っている working server でだけエージェントの欄を出す。初めの値は既定のエージェントである
@@ -310,7 +311,7 @@ gasho-daemon は、Claude Code を起動するたびに（新しいセッショ�
 - モデルの名前（Opus 5.5 など）は、`/model` の選択画面から読み、working server ごとに覚える。覚えていないか24時間たったときは、待機中の Gasho のセッションのうち、起動から30秒たったいちばん新しいもので選択画面を開き、Esc で閉じて読む。入力欄に文字があるときは、端末で誰かが打っているかもしれないので開かない。読めなかったときは、次に試すのを24時間後にする。`/model` の Enter が受け取られたか分からなかったときは、そのセッションを5分間見て、選択画面が遅れて開いたら Esc で閉じる
 - いまのモデルは、選択画面の名前と完全に一致したときだけ、そのモデルとして扱う。一致しない（Opus 4.6 など、選択画面にない版の）ときは、その名前をそのまま出し、どのモデルを選んでも切り替える
 - gasho-daemon は、発言と一緒に扱えるもの（モデル・Effort・Ultracode・添付）を Gasho サーバーに知らせる。知らせない古い gasho-daemon（0.6.0 より前）は版で判断し、0.5 ならモデルの切り替えと添付だけ、それより前なら文字の入力だけを扱えるものとする。扱えないものの操作は出さず、Gasho サーバーもそれらを含む発言を断る
-- 添付ファイルは、working server の `~/.local/share/gasho/attachments/<セッションの ID>/` に保存し、発言の末尾に `@パス` を1行ずつ並べる。Claude Code は送信のときにそのファイルを読む。ファイル名は、文字と数字と `. _ -` 以外を `_` に置き換える。セッションが終わったら、フォルダーごと消す
+- 添付ファイルは、working server の `~/.local/share/gasho/attachments/<セッションの ID>/` に保存し、発言の末尾に `@パス` を1行ずつ並べる。Claude Code は送信のときにそのファイルを読む（Codex への渡し方は「Codex のセッション」）。ファイル名は、文字と数字と `. _ -` 以外を `_` に置き換える。セッションが終わったら、フォルダーごと消す。gasho-daemon の起動のときは、記録にある Claude Code と Codex のどのセッションのものでもないフォルダーを消す
 - 名前の変更は、gasho-daemon の記録（`managed.json`）の名前をすぐ変え、Claude Code には `/rename <名前>` を発言と同じ規則で送る。まだ送っていない `/rename` があれば、新しいほうに置き換える。`/rename` は行の残りを名前にするので、名前は1行、60文字までにする
 - トランスクリプトに新しい `custom-title` が記録されたら、Gasho の名前をそれに合わせる。同じマシンで同じ名前のセッションが動いていると、Claude Code は別の名前を付けるためである。端末で `/rename` したときの名前も、これで Gasho に反映される。ただし、Gasho の `/rename` を預かっているあいだは合わせない。合わせると、送る前の古い名前に戻ってしまう。合わせるのは、トランスクリプトを読み始めてから記録された名前だけにする
 - 名前を付けずに起動したセッションは、`<フォルダー名>-gasho` で始め、最初の発言のあとで名前を付け直す。名前には、Claude Code が最初の発言から作って記録する会話のタイトル（トランスクリプトの `ai-title`）を、1行・60文字までにして使う。Gasho の名前はすぐ変え、Claude Code には `/rename <名前>` を発言と同じ規則で送る。ただし、入力欄に文字があるときは、端末で誰かが打っているかもしれないので、消さずに空くのを待つ。この `/rename` は、利用者の指示ではないので「送信待ち」の件数に数えない

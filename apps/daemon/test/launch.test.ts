@@ -1089,6 +1089,36 @@ test("a launch from the control socket starts with the Gasho server's default mo
   }
 });
 
+test("the files sent to Codex are saved and mentioned, its images also given as images, and stay while the session does", async () => {
+  const { d, done } = await setup();
+  const ID = "aaaaaaaa-0000-7000-8000-000000000001";
+  const sent: [string, string[]][] = [];
+  d.codexSessions.has = (id: string) => id === ID;
+  d.codexSessions.ids = () => [ID];
+  d.codexSessions.input = async (_id: string, text: string, _selection: unknown, images: string[]) => {
+    sent.push([text, images]);
+    return { ok: true };
+  };
+  d.codexSessions.remove = async () => ({ ok: true });
+  const data = Buffer.from("x").toString("base64");
+  try {
+    const files = ["shot.PNG", "仕様.pdf", "a.heic"].map((name) => ({ name, data }));
+    assert.deepEqual(await d.input({ type: "session.input", requestId: "r1", sessionId: ID, text: "", files }), { ok: true });
+    const dir = path.join(d.cfg.attachmentsDir, ID);
+    const saved = (await fs.readdir(dir)).sort().map((f) => path.join(dir, f));
+    assert.deepEqual(saved.map((f) => f.replace(/^.*\/[0-9T]+-/, "")), ["1-shot.PNG", "2-仕様.pdf", "3-a.heic"]);
+    assert.deepEqual(sent, [[saved.map((f) => `@${f}`).join("\n"), [saved[0]]]]);
+
+    // Kept over a restart of gasho-daemon, and removed with the session.
+    await d.pruneAttachments();
+    assert.equal((await fs.readdir(dir)).length, 3);
+    assert.equal((await d.remove(ID)).ok, true);
+    assert.deepEqual(await fs.readdir(d.cfg.attachmentsDir), []);
+  } finally {
+    await done();
+  }
+});
+
 test("a launch of Codex from the control socket starts with the Gasho server's defaults for Codex", async () => {
   const { d, folder, started, done } = await setup();
   const asked: unknown[] = [];

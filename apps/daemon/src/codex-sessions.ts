@@ -82,11 +82,13 @@ interface SavedThread {
 }
 
 /**
- * The tokens of a thread: its total as Codex last said it, and what each report added to that, per hour and per day.
- * Kept with the thread, so that what it used while gasho-daemon was away is counted once.
+ * The tokens of a thread: its total as Codex last said it, and what each report added to that, in all, per hour and per
+ * day. Kept with the thread, so that what it used while gasho-daemon was away is counted once.
  */
 interface ThreadUsage {
   seen: TokenUsage;
+  /** What the session has used: not Codex's total, which starts again from zero when a context overflows. */
+  total: TokenUsage;
   hours: [number, TokenUsage][];
   days: [string, number][];
 }
@@ -156,7 +158,7 @@ export class CodexSessions {
       const t = this.add(s.threadId, s.cwd, s.name, s.launchedAt);
       if (!s.usage) continue;
       t.usage = s.usage;
-      t.info.tokens = s.usage.seen;
+      t.info.tokens = s.usage.total;
       t.info.tokenHours = s.usage.hours;
       this.o.tokens(s.threadId, new Map(s.usage.days));
     }
@@ -226,18 +228,18 @@ export class CodexSessions {
     if (defaults) {
       model = defaults.model;
       effort = defaults.effort;
-      // Without a loaded catalog, let thread/start check the settings instead of waiting for discovery.
-      if (this.launchCatalog) {
-        const config = await this.readConfig(rpc, cwd);
-        const options = this.catalogs.get(config?.model_provider ?? undefined)?.options;
-        if (options) {
-          model = options.find((option) => option.id === defaults.model)?.id;
-          if (defaults.model && !model) warnings.push(`既定のモデル（${defaults.model}）はこの working server の候補にありません。`);
-          const selected = options.find((option) => option.id === (model ?? config?.model)) ??
-            (!model && !config?.model ? options.find((option) => option.isDefault) : undefined);
-          effort = selected?.efforts?.find((option) => option.id === defaults.effort)?.id;
-          if (defaults.effort && !effort) warnings.push(`既定の Effort（${defaults.effort}）は起動するモデルの候補にありません。`);
-        }
+      const config = await this.readConfig(rpc, cwd);
+      // Waits for the list: thread/start is not known to refuse what the list does not have.
+      const provider = config?.model_provider ?? undefined;
+      await this.listModels(rpc, provider);
+      const options = this.catalogs.get(provider)?.options;
+      if (options) {
+        model = options.find((option) => option.id === defaults.model)?.id;
+        if (defaults.model && !model) warnings.push(`既定のモデル（${defaults.model}）はこの working server の候補にありません。`);
+        const selected = options.find((option) => option.id === (model ?? config?.model)) ??
+          (!model && !config?.model ? options.find((option) => option.isDefault) : undefined);
+        effort = selected?.efforts?.find((option) => option.id === defaults.effort)?.id;
+        if (defaults.effort && !effort) warnings.push(`既定の Effort（${defaults.effort}）は起動するモデルの候補にありません。`);
       }
     }
     // Approvals and the sandbox come from the person's Codex configuration.
@@ -258,7 +260,7 @@ export class CodexSessions {
     if (effort && r.reasoningEffort !== effort) warnings.push(`既定の Effort（${effort}）に切り替わりませんでした。`);
     const threadId = r.thread.id as string;
     const t = this.add(threadId, cwd, name, Date.now());
-    t.usage = { seen: emptyUsage(), hours: [], days: [] };
+    t.usage = { seen: emptyUsage(), total: emptyUsage(), hours: [], days: [] };
     this.applyThread(rpc, t, r);
     if (name) await rpc.request("thread/name/set", { threadId, name }).catch((e: unknown) => this.o.log(`could not name the thread ${threadId}`, messageOf(e)));
     await this.describe(t);
@@ -504,8 +506,10 @@ export class CodexSessions {
   private onRateLimits(r: CodexRateLimits): void {
     // Some models count against limits of their own, which are not the plan's.
     if (r.limitId && r.limitId !== "codex") return;
+    // Not passed on before a read: an update leaves values out, and would replace the whole ones the Gasho server has.
+    if (!this.limits) return;
     const next = usageOfRateLimits(r, this.limits, Date.now());
-    if (this.limits && JSON.stringify({ ...next, at: 0 }) === JSON.stringify({ ...this.limits, at: 0 })) return;
+    if (JSON.stringify({ ...next, at: 0 }) === JSON.stringify({ ...this.limits, at: 0 })) return;
     this.limits = next;
     this.o.usage(next);
   }
@@ -570,7 +574,7 @@ export class CodexSessions {
     if (modelContextWindow) t.info.context = contextOf(t.info.context, last.totalTokens, modelContextWindow);
     const seen = usageOfBreakdown(total);
     // A thread kept by an earlier gasho-daemon: what it has used by now is not counted, as when it used it is not known.
-    const before = t.usage ?? { seen, hours: [], days: [] };
+    const before = t.usage ?? { seen, total: seen, hours: [], days: [] };
     // Codex starts its totals again from zero when a context overflows: nothing is taken back then.
     const used: TokenUsage = {
       input: Math.max(0, seen.input - before.seen.input),
@@ -592,8 +596,10 @@ export class CodexSessions {
       days = [...byDay];
       this.o.tokens(t.info.sessionId, byDay);
     }
-    t.usage = { seen, hours, days };
-    t.info.tokens = seen;
+    const all = { ...before.total };
+    add(all, used);
+    t.usage = { seen, total: all, hours, days };
+    t.info.tokens = all;
     t.info.tokenHours = hours;
     void this.save();
   }
@@ -634,16 +640,20 @@ export class CodexSessions {
     const rpc = this.rpc;
     const text = t.queue[0];
     if (t.sending || !rpc || t.info.status !== "idle" || text === undefined) return undefined;
+    const config = t.info.agentConfig;
+    const model = selection?.model;
+    const selectedModel = selection && config?.model?.options.find((m) => m.id === (model ?? config.model?.current));
+    const effort = selection?.effort ?? (model !== undefined && model !== config?.model?.current ? selectedModel?.defaultEffort : undefined);
+    const unavailable = model !== undefined && !selectedModel ? "指定したモデルは選べません。"
+      : effort !== undefined && !selectedModel?.efforts?.some((option) => option.id === effort) ? "このモデルでは指定した Effort を選べません。"
+      : undefined;
+    if (unavailable) {
+      // Only an input sent at once has a selection: nothing else waits behind it.
+      t.queue.shift();
+      return { ok: false, error: unavailable };
+    }
     t.sending = true;
     try {
-      const config = t.info.agentConfig;
-      const model = selection?.model;
-      const selectedModel = selection && config?.model?.options.find((m) => m.id === (model ?? config.model?.current));
-      const effort = selection?.effort ?? (model !== undefined && model !== config?.model?.current ? selectedModel?.defaultEffort : undefined);
-      if (model !== undefined && !selectedModel) throw new Error("指定したモデルは選べません。");
-      if (effort !== undefined && !selectedModel?.efforts?.some((option) => option.id === effort)) {
-        throw new Error("このモデルでは指定した Effort を選べません。");
-      }
       t.sentText = text;
       const r = await rpc.request<{ turn: CodexTurn }>("turn/start", {
         threadId: t.info.sessionId,

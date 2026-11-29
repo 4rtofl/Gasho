@@ -133,11 +133,13 @@ export interface SessionInfo {
   model?: string;
   /** Sessions started from Gasho: the effort level and ultracode as Claude Code shows them above the prompt. */
   effort?: EffortLevel;
+  /** The models and effort levels an agent other than Claude Code offers for the session, and those it uses now. */
   agentConfig?: AgentInputConfig;
   ultracode?: boolean;
   /**
    * Sessions started from Gasho: the tokens used so far. Claude Code: by the session's replies and its subagents'. Codex:
-   * the thread's total as its app-server says it, without its subagents.
+   * what the thread's total gained at each report of its app-server (it starts again when a context overflows), without
+   * its subagents.
    */
   tokens?: TokenUsage;
   /** …and per hour over the last 48 hours, oldest first: [start of the hour (ms), use]. Hours without use are left out. */
@@ -551,7 +553,9 @@ export interface AgentInfo {
   canLaunch?: boolean;
   /** What its sessions can do. Absent from a gasho-daemon that does not tell: there, only Claude Code runs, and it can do all of it. */
   operations?: AgentOperation[];
+  /** gasho-daemon starts sessions of this agent with the default model and effort level (session.launch's `launchDefaults`). */
   canUseLaunchDefaults?: true;
+  /** What a new session can start with, for the settings; `model.current`: the `model` of the agent's own configuration. */
   launchCatalog?: AgentInputConfig;
   /** Codex: gasho-daemon reads its plan's usage limits (codex.usage.get). */
   canReadUsage?: true;
@@ -714,6 +718,7 @@ export interface ServerInfo {
    * Absent: Claude Code's own default model.
    */
   defaultModel?: SessionModel;
+  /** The model and effort level a new session of another agent starts with, the same for every browser. */
   agentDefaults?: Partial<Record<Exclude<AgentKind, "claude">, AgentInputSelection>>;
 }
 
@@ -1380,28 +1385,33 @@ export interface ModelOption {
   name: string;
 }
 
+/** A model or effort level an agent offers; the ids are the agent's own. */
 export interface AgentChoice {
   id: string;
   name: string;
   description?: string;
 }
 
+/** A model, with the effort levels it has. */
 export interface AgentModelChoice extends AgentChoice {
   efforts?: AgentChoice[];
   defaultEffort?: string;
   isDefault?: boolean;
 }
 
+/** What can be picked, and what is picked now (absent when not known). */
 export interface AgentSelector<T extends AgentChoice = AgentChoice> {
   current?: string;
   options: T[];
 }
 
+/** The pickers of an agent other than Claude Code; a part is absent when the agent does not offer it. */
 export interface AgentInputConfig {
   model?: AgentSelector<AgentModelChoice>;
   effort?: AgentSelector;
 }
 
+/** A model and effort level of an agent other than Claude Code, by id; an absent one stays as it is. */
 export interface AgentInputSelection {
   model?: string;
   effort?: string;
@@ -1563,6 +1573,7 @@ export interface WorktreeChanges {
 export interface CommandResult {
   ok: boolean;
   error?: string;
+  /** With `ok: false`: nothing says whether it was done, so doing it again may do it twice. */
   unknown?: true;
   /**
    * session.launch, session.fork, session.resume: the new session. session.input: whether the input waits for the session to become

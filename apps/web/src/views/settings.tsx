@@ -343,7 +343,9 @@ function CodexDefaultsSection() {
     return { field, label, choices, value, note, unlisted, summary: selected ?? (note ? value : unlisted) };
   });
   const summaryNote = fields.find((field) => field.note)?.note;
-  const summary = fields.flatMap((field) => field.summary ?? []).join("・") + (summaryNote ? `（${summaryNote}）` : "");
+  // An effort level alone ("High") does not say what it is; a model's name does.
+  const summary = (!current?.model && current?.effort ? "Effort：" : "") +
+    fields.flatMap((field) => field.summary ?? []).join("・") + (summaryNote ? `（${summaryNote}）` : "");
   const pick = async (field: keyof AgentInputSelection, value: string) => {
     setError(undefined);
     const r = await setCodexDefault(field, value || undefined);

@@ -147,7 +147,7 @@ test("the heading shows the saved defaults by name, and says which of them canno
     machines: [machine("codex", [], { agents: { codex: {
       status: "available", canLaunch: true, canUseLaunchDefaults: true,
       launchCatalog: { model: { options: [
-        { id: "gpt-test", name: "GPT Test", efforts: [{ id: "deep", name: "Deep" }] },
+        { id: "gpt-test", name: "GPT Test", isDefault: true, efforts: [{ id: "deep", name: "Deep" }] },
         { id: "gpt-bare", name: "GPT Bare" },
       ] } },
     } } })],
@@ -157,6 +157,10 @@ test("the heading shows the saved defaults by name, and says which of them canno
   render(<SettingsView />);
   const section = within(screen.getByRole("region", { name: "Codex の既定値" }));
   expect(section.getByText("GPT Test・Deep", { exact: true })).toBeTruthy();
+
+  // An effort level alone says what it is.
+  await hub.say({ type: "server", server: { ...server, agentDefaults: { codex: { effort: "deep" } } } });
+  expect(section.getByText("Effort：Deep", { exact: true })).toBeTruthy();
 
   await hub.say({ type: "server", server: { ...server, agentDefaults: { codex: { model: "gpt-test", effort: "removed-effort-id" } } } });
   await userEvent.setup().click(section.getByRole("button", { name: "Codex の既定値" }));

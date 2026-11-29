@@ -263,14 +263,22 @@ test("Codex starts the thread with advertised model and effort, and can fall bac
   });
   const config = () => sessions.sessions()[0]?.agentConfig;
 
-  const first = await sessions.launch("/work", undefined, { model: "gpt-pro", effort: "deep" });
-  assert.equal(first.warning, undefined);
-  assert.equal(lists, 1);
+  // With defaults, a launch before the list is read waits for it: what the list does not have is not passed on.
+  const launching = sessions.launch("/work", undefined, { model: "gpt-gone", effort: "deep" });
+  await until("the list asked for", () => lists === 1);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(starts.length, 0);
   assert.equal(sessions.launchCatalog, undefined);
   finishInitialList();
-  assert.deepEqual(starts[0], { cwd: "/work", ...GASHO, model: "gpt-pro", config: { model_reasoning_effort: "deep" } });
-  await until("configured model and effort", () => config()?.effort?.current === "deep");
-  assert.equal(config()?.model?.current, "gpt-pro");
+  assert.match((await launching).warning ?? "", /既定のモデル（gpt-gone）.*候補にありません/);
+  assert.equal(lists, 1);
+  assert.deepEqual(starts[0], { cwd: "/work", ...GASHO, config: { model_reasoning_effort: "deep" } });
+
+  const listed = await sessions.launch("/work", undefined, { model: "gpt-pro", effort: "deep" });
+  assert.equal(listed.warning, undefined);
+  assert.deepEqual(starts[1], { cwd: "/work", ...GASHO, model: "gpt-pro", config: { model_reasoning_effort: "deep" } });
+  await until("configured effort", () => config()?.effort?.current === "deep");
+  assert.equal(config()?.model?.current, "gpt-test");
 
   await until("launch catalog", () => sessions.launchCatalog !== undefined);
   const launchModelIds = () => sessions.launchCatalog?.model?.options.map((m) => m.id);
@@ -283,7 +291,7 @@ test("Codex starts the thread with advertised model and effort, and can fall bac
   const unavailable = await sessions.launch("/work", undefined, { model: "gpt-pro", effort: "unknown" });
   assert.match(unavailable.warning ?? "", /既定のモデル（gpt-pro）.*候補にありません/);
   assert.match(unavailable.warning ?? "", /既定の Effort（unknown）.*候補にありません/);
-  assert.deepEqual(starts[1], { cwd: "/work", ...GASHO });
+  assert.deepEqual(starts[2], { cwd: "/work", ...GASHO });
 
   const rejected = await sessions.launch("/work", undefined, { model: "gpt-test" });
   assert.match(rejected.warning ?? "", /model rejected/);
@@ -313,8 +321,9 @@ test("Codex lists page-by-page, validates Effort per model and sends overrides o
   ]);
   assert.equal(config()?.model?.current, "gpt-test");
   assert.equal(config()?.effort?.current, "medium");
-  assert.match((await sessions.input(THREAD, "bad model", { model: "gpt-hidden" })).error ?? "", /指定したモデルは選べません/);
-  assert.match((await sessions.input(THREAD, "bad effort", { model: "gpt-pro", effort: "medium" })).error ?? "", /指定した Effort を選べません/);
+  // Gasho refuses these itself: they are not said to be Codex's refusal.
+  assert.deepEqual(await sessions.input(THREAD, "bad model", { model: "gpt-hidden" }), { ok: false, error: "指定したモデルは選べません。" });
+  assert.deepEqual(await sessions.input(THREAD, "bad effort", { model: "gpt-pro", effort: "medium" }), { ok: false, error: "このモデルでは指定した Effort を選べません。" });
   assert.equal(server.called("turn/start").length, 0);
   server.handlers.set("turn/start", () => { throw new Error("model is unavailable"); });
   const refused = await sessions.input(THREAD, "rejected", { model: "gpt-pro", effort: "maximum" });
@@ -723,6 +732,8 @@ test("Codex's token usage gives the context window, and each report counts only 
   const again = make();
   await again.load();
   assert.equal(counted(days.get(THREAD)), 3150);
+  const used = () => Object.values(info(again).tokens ?? {}).reduce((a, b) => a + b, 0);
+  assert.equal(used(), 3150);
   await until("loaded again", () => info(again).status === "idle");
   server.notify("thread/tokenUsage/updated", tokenUsage([4000, 2500, 100, 200], 3000));
   await until("reply after the restart", () => counted(days.get(THREAD)) === 4200);
@@ -731,6 +742,8 @@ test("Codex's token usage gives the context window, and each report counts only 
   server.notify("thread/tokenUsage/updated", tokenUsage([0, 0, 0, 0], 200_000));
   server.notify("thread/tokenUsage/updated", tokenUsage([500, 0, 0, 20], 520));
   await until("reply after the overflow", () => counted(days.get(THREAD)) === 4720);
+  // What the session has used is not taken back with Codex's totals.
+  assert.equal(used(), 4720);
 });
 
 test("a thread kept without its tokens counts only what it uses from then on", async (t) => {
@@ -747,6 +760,8 @@ test("a thread kept without its tokens counts only what it uses from then on", a
   server.notify("thread/tokenUsage/updated", tokenUsage([9200, 0, 0, 130], 9330));
   await until("next reply", () => days.has(THREAD));
   assert.deepEqual([...days.get(THREAD)!.values()], [230]);
+  // What it had used before is in the session's total, though not in any day.
+  assert.deepEqual(info(sessions).tokens, { input: 9200, output: 130, cacheWrite: 0, cacheRead: 0 });
 });
 
 test("the plan's usage limits are read from the app-server, and a login without a plan has none", async (t) => {
@@ -791,10 +806,13 @@ test("a change of the limits told during a turn is merged with those read, and p
   server.handlers.set("account/rateLimits/read", () => ({
     rateLimits: { limitId: "codex", planType: "plus", primary: { usedPercent: 3 }, secondary: { usedPercent: 21 } },
   }));
-  await sessions.readUsage();
-
   // An update names no thread, and leaves out what it does not know.
   const told = (rateLimits: Record<string, unknown>) => server.notify("account/rateLimits/updated", { threadId: undefined, rateLimits });
+  // Before any read there is nothing to add it to: alone, it would replace what the Gasho server has.
+  told({ primary: { usedPercent: 50 } });
+  await sessions.readUsage();
+  assert.equal(usages.length, 0);
+
   // A model's own limits are not the plan's.
   told({ limitId: "codex_other", primary: { usedPercent: 99 } });
   told({ limitId: "codex", planType: null, primary: { usedPercent: 4 }, secondary: null });

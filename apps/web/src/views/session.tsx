@@ -295,7 +295,7 @@ const MAX_FILES_BYTES = 10 * 1024 * 1024;
 const CODEX_IMAGE_RE = /\.(png|jpe?g|gif|webp)$/i;
 const codexFileNote = (names: string[]) =>
   names.some((name) => !CODEX_IMAGE_RE.test(name))
-    ? "画像として渡すのは PNG・JPEG・GIF・WebP だけです。ほかのファイルは保存先を伝え、Codex が読みます。"
+    ? "画像として渡すのは PNG・JPEG・GIF・WebP だけです。ほかのファイルは保存先だけを Codex に伝えます。"
     : undefined;
 /**
  * The connection closed before a message's result came. A message that comes while Claude works waits on the working

@@ -1192,7 +1192,12 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
             </motion.ul>
           )}
         </AnimatePresence>
-        {note && <p className="px-2 pb-1 text-[12px] text-neutral-500">{note}</p>}
+        {/* There before it has a note: a screen reader reads what comes into it. */}
+        {attachmentNote && (
+          <p role="status" className={note ? "px-2 pb-1 text-[12px] text-neutral-500" : "sr-only"}>
+            {note}
+          </p>
+        )}
 
         {/* the editor (CodeMirror), as tall as its text */}
         <motion.div

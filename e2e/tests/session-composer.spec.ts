@@ -614,7 +614,7 @@ test("Codex にもファイルを添付して送れる。画像として渡ら�
     session: { agent: "codex" },
     daemon: { capabilities: { agents: { codex: { status: "available", operations: ["files"] } } } },
   });
-  const note = page.getByText("画像として渡すのは PNG・JPEG・GIF・WebP だけです。");
+  const note = page.getByRole("status").filter({ hasText: "画像として渡すのは PNG・JPEG・GIF・WebP だけです。" });
   await expect(page.getByRole("button", { name: "ファイルを添付" })).toHaveAttribute("title", /PNG・JPEG・GIF・WebP/);
   await attach(page, [{ name: "shot.png" }]);
   await expect(attachments(page)).toHaveCount(1);

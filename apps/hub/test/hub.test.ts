@@ -1613,6 +1613,45 @@ test("a working server's plan usage is read when a browser asks and what is know
   assert.deepEqual(snapshot?.type === "snapshot" ? snapshot.usage : undefined, { [machineId]: { usage, error: "読めませんでした。" } });
 });
 
+test("Codex's usage limits are read apart from Claude's, and also taken when the working server tells them unasked", () => {
+  const { hub, machineId, machineToken, browserId } = setup();
+  const d = fakePeer<HubToDaemon>();
+  hub.onDaemonMessage(d, { type: "hello", machineId, token: machineToken, daemonVersion: "0.38.1" });
+  const c = fakePeer<HubToClient>(browserId);
+  hub.onClientConnect(c);
+  const asks = () => d.sent.filter((m) => m.type === "codex.usage.get").length;
+  const told = () => c.sent.filter((m) => m.type === "machine.codexUsage").at(-1);
+
+  // A gasho-daemon that does not say it reads them is not asked.
+  hub.onDaemonMessage(d, { type: "capabilities", canLaunch: true, folders: [], canReadUsage: true, agents: { codex: { status: "available" } } });
+  hub.onClientMessage(c, { type: "codex.usage.get", machine: machineId, maxAgeMs: 300_000 });
+  assert.equal(asks(), 0);
+  hub.onDaemonMessage(d, { type: "capabilities", canLaunch: true, folders: [], canReadUsage: true, agents: { codex: { status: "available", canReadUsage: true } } });
+
+  hub.onClientMessage(c, { type: "codex.usage.get", machine: machineId, maxAgeMs: 300_000 });
+  assert.equal(asks(), 1);
+  assert.deepEqual(told(), { type: "machine.codexUsage", machine: machineId, usage: { reading: true } });
+  const usage = { at: Date.now(), available: true, planType: "plus", primary: { percent: 3, minutes: 300 } };
+  hub.onDaemonMessage(d, { type: "codex.usage", usage });
+  assert.deepEqual(told(), { type: "machine.codexUsage", machine: machineId, usage: { usage } });
+  assert.equal(c.sent.some((m) => m.type === "machine.usage"), false);
+
+  // Told unasked while a turn goes on: kept, and young enough not to be read again.
+  const newer = { ...usage, at: usage.at + 1, primary: { percent: 4, minutes: 300 } };
+  hub.onDaemonMessage(d, { type: "codex.usage", usage: newer });
+  hub.onClientMessage(c, { type: "codex.usage.get", machine: machineId, maxAgeMs: 60_000 });
+  assert.equal(asks(), 1);
+
+  // Something malformed counts as a failure, which keeps what was read.
+  hub.onDaemonMessage(d, { type: "codex.usage", usage: { ...usage, primary: { percent: "3" } } as never });
+  assert.deepEqual(told(), { type: "machine.codexUsage", machine: machineId, usage: { usage: newer, error: "使用量の上限を読めませんでした。" } });
+
+  const later = fakePeer<HubToClient>(browserId);
+  hub.onClientConnect(later);
+  const snapshot = later.sent[0];
+  assert.deepEqual(snapshot?.type === "snapshot" ? [snapshot.usage, Object.keys(snapshot.codexUsage ?? {})] : undefined, [{}, [machineId]]);
+});
+
 test("a read of the plan usage that the working server leaves unanswered is over when it goes offline", () => {
   const { hub, machineId, machineToken, browserId } = setup();
   const d = fakePeer<HubToDaemon>();

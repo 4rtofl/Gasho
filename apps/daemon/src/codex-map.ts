@@ -1,6 +1,6 @@
 // What Codex's app-server says, in Gasho's terms: a thread's status, the items of its conversation, and the approvals it
 // asks for. Only the fields used here are typed; `codex app-server generate-ts` gives the whole protocol.
-import type { AskedQuestion, PermissionDecision, PermissionRequestInfo, QuestionAnswer, SessionStatus, TokenUsage, TranscriptEntry } from "@gasho/protocol";
+import type { AskedQuestion, CodexUsage, CodexUsageWindow, PermissionDecision, PermissionRequestInfo, QuestionAnswer, SessionStatus, TokenUsage, TranscriptEntry } from "@gasho/protocol";
 import { clip } from "./util.ts";
 
 /** As for Claude Code's transcripts (transcript.ts). */
@@ -280,4 +280,32 @@ export interface CodexTokenUsage {
 export function usageOfBreakdown(b: CodexTokenBreakdown): TokenUsage {
   const cacheWrite = b.cacheWriteInputTokens ?? 0;
   return { input: b.inputTokens - b.cachedInputTokens - cacheWrite, output: b.outputTokens, cacheWrite, cacheRead: b.cachedInputTokens };
+}
+
+interface CodexRateWindow {
+  usedPercent: number;
+  windowDurationMins?: number | null;
+  /** Seconds since the epoch. */
+  resetsAt?: number | null;
+}
+
+export interface CodexRateLimits {
+  limitId?: string | null;
+  planType?: string | null;
+  primary?: CodexRateWindow | null;
+  secondary?: CodexRateWindow | null;
+}
+
+const windowOfRate = (w: CodexRateWindow): CodexUsageWindow => ({
+  percent: w.usedPercent,
+  ...(w.resetsAt ? { resetsAt: w.resetsAt * 1000 } : {}),
+  ...(w.windowDurationMins ? { minutes: w.windowDurationMins } : {}),
+});
+
+/** The limits Codex gave. An update leaves out what it does not know: that stays as it was `before`. */
+export function usageOfRateLimits(r: CodexRateLimits, before: CodexUsage | undefined, now: number): CodexUsage {
+  const planType = r.planType ?? before?.planType;
+  const primary = r.primary ? windowOfRate(r.primary) : before?.primary;
+  const secondary = r.secondary ? windowOfRate(r.secondary) : before?.secondary;
+  return { at: now, available: true, ...(planType ? { planType } : {}), ...(primary ? { primary } : {}), ...(secondary ? { secondary } : {}) };
 }

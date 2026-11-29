@@ -5,7 +5,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
-import type { HookEvent, SessionInfo, TranscriptEntry } from "@gasho/protocol";
+import type { CodexUsage, HookEvent, SessionInfo, TranscriptEntry } from "@gasho/protocol";
 import { WebSocketServer, type WebSocket } from "ws";
 import { CODEX_INSTRUCTIONS } from "../src/agent-worktrees.ts";
 import { CodexConnectionClosed, CodexRpc, CodexRpcError } from "../src/codex-rpc.ts";
@@ -122,6 +122,7 @@ async function setup(t: TestContext) {
   const server = new FakeAppServer(path.join(dir, "s.sock"));
   const events: HookEvent[] = [];
   const appended: TranscriptEntry[] = [];
+  const usages: CodexUsage[] = [];
   const file = path.join(dir, "codex-threads.json");
   const days = new Map<string, Map<string, number>>();
   const folder = { describe: async (): Promise<Partial<SessionInfo>> => ({ gitBranch: "main" }) };
@@ -135,6 +136,7 @@ async function setup(t: TestContext) {
       event: (e) => events.push(e),
       append: (_id, entries) => appended.push(...entries),
       tokens: (id, counted) => void days.set(id, counted),
+      usage: (u) => usages.push(u),
       log: () => undefined,
     });
   t.after(async () => {
@@ -148,7 +150,7 @@ async function setup(t: TestContext) {
     assert.ok(found);
     return found;
   };
-  return { dir, server, sessions, events, appended, days, file, folder, make, info, named: (name: string) => events.filter((e) => e.event === name) };
+  return { dir, server, sessions, events, appended, usages, days, file, folder, make, info, named: (name: string) => events.filter((e) => e.event === name) };
 }
 
 test("losing the reply to a Codex turn with a model switch leaves its outcome unknown", async (t) => {
@@ -173,7 +175,7 @@ test("losing the reply to a Codex turn with a model switch leaves its outcome un
   }));
   const sessions = new CodexSessions({
     file: path.join(dir, "threads.json"), version: "test", startServer: async () => path.join(dir, "unused.sock"),
-    describe: async () => ({}), changed: () => {}, event: () => {}, append: () => {}, tokens: () => {}, log: () => {},
+    describe: async () => ({}), changed: () => {}, event: () => {}, append: () => {}, tokens: () => {}, usage: () => {}, log: () => {},
   });
   await sessions.launch("/work", undefined);
   await until("model catalog", () => sessions.sessions()[0]?.agentConfig !== undefined);
@@ -257,7 +259,7 @@ test("Codex starts the thread with advertised model and effort, and can fall bac
   }));
   const sessions = new CodexSessions({
     file: path.join(dir, "threads.json"), version: "test", startServer: async () => path.join(dir, "unused.sock"),
-    describe: async () => ({}), changed: () => {}, event: () => {}, append: () => {}, tokens: () => {}, log: () => {},
+    describe: async () => ({}), changed: () => {}, event: () => {}, append: () => {}, tokens: () => {}, usage: () => {}, log: () => {},
   });
   const config = () => sessions.sessions()[0]?.agentConfig;
 
@@ -745,4 +747,62 @@ test("a thread kept without its tokens counts only what it uses from then on", a
   server.notify("thread/tokenUsage/updated", tokenUsage([9200, 0, 0, 130], 9330));
   await until("next reply", () => days.has(THREAD));
   assert.deepEqual([...days.get(THREAD)!.values()], [230]);
+});
+
+test("the plan's usage limits are read from the app-server, and a login without a plan has none", async (t) => {
+  const { server, sessions } = await setup(t);
+  server.handlers.set("account/rateLimits/read", () => ({
+    rateLimits: {
+      limitId: "codex",
+      planType: "plus",
+      primary: { usedPercent: 3, windowDurationMins: 300, resetsAt: 1_800_000_000 },
+      secondary: { usedPercent: 21, windowDurationMins: 10_080, resetsAt: null },
+    },
+  }));
+  const { at, ...read } = await sessions.readUsage();
+  assert.ok(at > 0);
+  assert.deepEqual(read, {
+    available: true,
+    planType: "plus",
+    primary: { percent: 3, minutes: 300, resetsAt: 1_800_000_000_000 },
+    secondary: { percent: 21, minutes: 10_080 },
+  });
+
+  server.handlers.set("account/rateLimits/read", () => {
+    throw new Error("chatgpt authentication required to read rate limits");
+  });
+  assert.equal((await sessions.readUsage()).available, false);
+
+  // Not logged in is no plan without limits: it is said as a failure.
+  server.handlers.set("account/rateLimits/read", () => {
+    throw new Error("codex account authentication required to read rate limits");
+  });
+  await assert.rejects(sessions.readUsage(), /codex account authentication required/);
+
+  server.handlers.set("account/rateLimits/read", () => {
+    throw new Error("failed to fetch codex rate limits: offline");
+  });
+  await assert.rejects(sessions.readUsage(), /offline/);
+});
+
+test("a change of the limits told during a turn is merged with those read, and passed on once", async (t) => {
+  const { server, sessions, usages } = await setup(t);
+  await sessions.launch("/work", undefined);
+  server.handlers.set("account/rateLimits/read", () => ({
+    rateLimits: { limitId: "codex", planType: "plus", primary: { usedPercent: 3 }, secondary: { usedPercent: 21 } },
+  }));
+  await sessions.readUsage();
+
+  // An update names no thread, and leaves out what it does not know.
+  const told = (rateLimits: Record<string, unknown>) => server.notify("account/rateLimits/updated", { threadId: undefined, rateLimits });
+  // A model's own limits are not the plan's.
+  told({ limitId: "codex_other", primary: { usedPercent: 99 } });
+  told({ limitId: "codex", planType: null, primary: { usedPercent: 4 }, secondary: null });
+  told({ limitId: "codex", primary: { usedPercent: 4 } });
+  told({ primary: { usedPercent: 5 } });
+  await until("two changes", () => usages.length === 2);
+  assert.deepEqual(
+    usages.map(({ at: _at, ...u }) => u),
+    [4, 5].map((percent) => ({ available: true, planType: "plus", primary: { percent }, secondary: { percent: 21 } })),
+  );
 });

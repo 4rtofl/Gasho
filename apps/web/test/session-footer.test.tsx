@@ -52,3 +52,10 @@ test("a login of Codex without a ChatGPT plan says it has no limits", async () =
   screen.getByRole("button", { name: /コンテキスト/ }).click();
   expect(await screen.findByText(/ChatGPT のプランで使っていないので/)).toBeTruthy();
 });
+
+test("a plan of Codex that has no name of its own is not shown", async () => {
+  await footer(session("other", { agent: "codex", context }), { at: Date.now(), available: true, planType: "self_serve_business_usage_based", primary: { percent: 3, minutes: 300 } });
+  screen.getByRole("button", { name: /コンテキスト/ }).click();
+  expect(await screen.findByText(/Codex から読んだ値/)).toBeTruthy();
+  expect(screen.queryByText(/ChatGPT のプラン/)).toBeNull();
+});

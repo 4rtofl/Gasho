@@ -107,10 +107,20 @@ export function codexLimitsView(usage: CodexUsage | undefined): LimitsView | und
   return { source: "usage", at: usage.at, rows };
 }
 
-/** "Plus", "Self serve business usage based": the plan as Codex names it. */
+/** The plans of Codex's planType that ChatGPT names; the rest ("self_serve_business_usage_based", …) are not shown. */
+const CODEX_PLANS = new Map([
+  ["free", "Free"],
+  ["go", "Go"],
+  ["plus", "Plus"],
+  ["pro", "Pro"],
+  ["team", "Team"],
+  ["business", "Business"],
+  ["enterprise", "Enterprise"],
+  ["edu", "Edu"],
+]);
+
 export function codexPlanName(planType: string | undefined): string | undefined {
-  if (!planType || planType === "unknown") return undefined;
-  return planType.charAt(0).toUpperCase() + planType.slice(1).replaceAll("_", " ");
+  return CODEX_PLANS.get(planType ?? "");
 }
 
 /** The share of a limit to show: none once it has been reset, when the share read before no longer holds. */

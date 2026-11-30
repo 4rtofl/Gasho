@@ -3,7 +3,7 @@
 // plugins and browsers ask again is answered from what gh said before: GitHub's API allows only so much an hour (GraphQL
 // 5000 points). The issues and pull requests themselves are read by the GitHub plugin (GashoPlugins/github).
 import { exec, type ExecResult } from "./exec.ts";
-import type { GitHubAsk } from "./plugin-ipc.ts";
+import type { GitHubAsk } from "@gasho/protocol";
 
 /** Why a `gh` call failed, for the person looking at the screen. */
 export function ghError(e: unknown): string {

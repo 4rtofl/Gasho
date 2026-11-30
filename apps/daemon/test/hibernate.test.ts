@@ -228,11 +228,15 @@ async function setup() {
   const term = { typed: "", entered: [] as string[], ultracode: false, viewers: 0, footer: "  ⏵⏵ auto mode on (shift+tab to cycle)", live: new Map<string, { pid: number; exited?: object }>() };
   const killed: string[] = [];
   const started: TerminalStart[] = [];
+  let ended = false;
   const terminals = {
     start: async (o: TerminalStart) => {
       started.push(o);
       const p = await claudeProcess();
       procs.push(p);
+      // Started after its test ended (one that failed while the session was coming back): it would keep the file's
+      // process running, and node --test waiting for it, for good.
+      if (ended) p.kill("SIGKILL");
       agents([row(p.pid!)]);
       return p.pid;
     },
@@ -283,6 +287,7 @@ async function setup() {
     transcript,
     shown,
     done: async () => {
+      ended = true;
       for (const p of procs) p.kill("SIGKILL");
       await fs.rm(dir, { recursive: true, force: true, maxRetries: 10 });
     },

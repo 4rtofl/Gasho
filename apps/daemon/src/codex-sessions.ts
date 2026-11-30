@@ -98,7 +98,7 @@ interface ThreadState {
   launchedAt: number;
   usage?: ThreadUsage;
   /** Inputs waiting for the thread to become idle, the next one first. */
-  queue: string[];
+  queue: { text: string; images: string[] }[];
   sending: boolean;
   /** The turn going on, and the last one that ended (its turn/start may be answered after it ended). */
   turnId?: string;
@@ -269,13 +269,14 @@ export class CodexSessions {
     return { sessionId: threadId, ...(warnings.length ? { warning: warnings.join(" ") } : {}) };
   }
 
-  async input(sessionId: string, text: string, selection?: AgentInputSelection): Promise<CommandResult> {
+  /** `images`: the paths of the images to show the model with the text. */
+  async input(sessionId: string, text: string, selection?: AgentInputSelection, images: string[] = []): Promise<CommandResult> {
     const t = this.threads.get(sessionId);
     if (!t) return { ok: false, error: "このセッションは見つかりません。" };
     if (selection && (!this.rpc?.open || t.sending || t.turnId || t.info.status !== "idle" || t.queue.length)) {
       return { ok: false, error: "Codex が入力を受け付けられる状態になってから、モデルや Effort を切り替えてください。" };
     }
-    t.queue.push(text);
+    t.queue.push({ text, images });
     if (t.queue.length === 1) {
       const result = await this.flush(t, selection);
       if (result) {
@@ -638,8 +639,8 @@ export class CodexSessions {
 
   private async flush(t: ThreadState, selection?: AgentInputSelection): Promise<CommandResult | undefined> {
     const rpc = this.rpc;
-    const text = t.queue[0];
-    if (t.sending || !rpc || t.info.status !== "idle" || text === undefined) return undefined;
+    const next = t.queue[0];
+    if (t.sending || !rpc || t.info.status !== "idle" || !next) return undefined;
     const config = t.info.agentConfig;
     const model = selection?.model;
     const selectedModel = selection && config?.model?.options.find((m) => m.id === (model ?? config.model?.current));
@@ -654,10 +655,10 @@ export class CodexSessions {
     }
     t.sending = true;
     try {
-      t.sentText = text;
+      t.sentText = next.text;
       const r = await rpc.request<{ turn: CodexTurn }>("turn/start", {
         threadId: t.info.sessionId,
-        input: textInput(text),
+        input: [...textInput(next.text), ...next.images.map((path) => ({ type: "localImage", path }))],
         ...(model !== undefined ? { model } : {}),
         ...(effort !== undefined ? { effort } : {}),
       });

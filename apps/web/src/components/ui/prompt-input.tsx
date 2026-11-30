@@ -143,6 +143,10 @@ export interface PromptInputProps {
   maxFileSizeMB?: number;
   /** Same format as <input accept>, e.g. "image/*,.pdf" */
   accept?: string;
+  /** What to say of the files by their names, under their chips: how some of them are taken, before they are sent. */
+  attachmentNote?: (names: string[]) => string | undefined;
+  /** The attach button's tooltip. */
+  attachTitle?: string;
 
   disabled?: boolean;
   autoFocus?: boolean;
@@ -606,6 +610,8 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
     maxFiles = 5,
     maxFileSizeMB = 10,
     accept,
+    attachmentNote,
+    attachTitle = "ファイルを添付",
     disabled = false,
     autoFocus = false,
     enterToSend,
@@ -1075,6 +1081,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
     : {};
 
   /* --------------------------------- render -------------------------------- */
+  const note = attachmentNote?.(attachments.map((a) => a.name));
   const nearLimit = text.length > maxLength * 0.85;
   const over = text.length > maxLength;
   const sendWord = shellMode ? "でシェルのコマンドを実行" : "で送信";
@@ -1185,6 +1192,12 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
             </motion.ul>
           )}
         </AnimatePresence>
+        {/* There before it has a note: a screen reader reads what comes into it. */}
+        {attachmentNote && (
+          <p role="status" className={note ? "px-2 pb-1 text-[12px] text-neutral-500" : "sr-only"}>
+            {note}
+          </p>
+        )}
 
         {/* the editor (CodeMirror), as tall as its text */}
         <motion.div
@@ -1228,7 +1241,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                   type="button"
                   disabled={disabled || shellMode || attachments.length >= maxFiles}
                   aria-label="ファイルを添付"
-                  title={shellMode ? "シェルのコマンドには添付できません" : "ファイルを添付"}
+                  title={shellMode ? "シェルのコマンドには添付できません" : attachTitle}
                   onClick={() => fileInput.current?.click()}
                   className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-9 sm:w-9 ${softBtn} ${focusRing} disabled:pointer-events-none disabled:opacity-40`}
                 >

@@ -291,6 +291,12 @@ function modelOptions(
 }
 /** Files sent with one input, in all (the Gasho server checks it too). */
 const MAX_FILES_BYTES = 10 * 1024 * 1024;
+/** The files gasho-daemon gives Codex as images; Codex is told only where the others are, as every file. */
+const CODEX_IMAGE_RE = /\.(png|jpe?g|gif|webp)$/i;
+const codexFileNote = (names: string[]) =>
+  names.some((name) => !CODEX_IMAGE_RE.test(name))
+    ? "画像として渡すのは PNG・JPEG・GIF・WebP だけです。ほかのファイルは保存先だけを Codex に伝えます。"
+    : undefined;
 /**
  * The connection closed before a message's result came. A message that comes while Claude works waits on the working
  * server until it is done; this page may not know yet that the session works (it sends nothing while it knows).
@@ -603,6 +609,8 @@ function Composer({ machine, session: s, transcript }: { machine: MachineInfo; s
         allowAttachments={features.includes("files")}
         maxFiles={5}
         maxFileSizeMB={10}
+        attachmentNote={agent === "codex" ? codexFileNote : undefined}
+        attachTitle={agent === "codex" ? "ファイルを添付（画像として渡すのは PNG・JPEG・GIF・WebP）" : undefined}
         maxLength={20_000}
         placeholder="Agent への指示を入力…"
         // A phone leaves out the line of the count (the footer is right below): the count shows in the box near the

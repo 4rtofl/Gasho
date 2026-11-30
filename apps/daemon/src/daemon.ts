@@ -42,7 +42,7 @@ import { GitHubProxy } from "./github.ts";
 import { mayHibernate, type PermissionMode, resumeArgs, resumeModel } from "./hibernate.ts";
 import { TokenDays } from "./token-days.ts";
 import { TokenCounter } from "./tokens.ts";
-import { startHookServer, summarizeHook } from "./hooks.ts";
+import { questionHooks, startHookServer, summarizeHook } from "./hooks.ts";
 import { isInside, NODE_COMMANDS, sessionCommands, statusLineLaunch, statusLineOf, userStatusLine, type SessionCommands } from "./statusline.ts";
 import { agentWorktreeArgs, guardHooks, PLUGIN_DIR } from "./agent-worktrees.ts";
 import { HubClient } from "./hub-client.ts";
@@ -2145,8 +2145,9 @@ export class Daemon {
       secret: this.cfg.hookSecret,
       user: await userStatusLine(dir, this.cfg.claudeDir).catch(() => undefined),
       relay: commands.statusLine,
-      // Work in a worktree goes to a session of its own there, which Gasho shows (agent-worktrees.ts).
-      more: { hooks: guardHooks(commands.guard) },
+      // Work in a worktree goes to a session of its own there, which Gasho shows (agent-worktrees.ts); Claude's
+      // questions are answered in Gasho (hooks.ts).
+      more: { hooks: { ...guardHooks(commands.guard), ...questionHooks(this.cfg.hookPort) } },
     });
     let pid: number;
     try {

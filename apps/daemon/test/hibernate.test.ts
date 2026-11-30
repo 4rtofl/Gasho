@@ -259,8 +259,8 @@ async function setup() {
     },
     builtIn: { hello: async () => ({ viewers: term.viewers }), live: async () => term.live },
   };
-  const make = () => {
-    const d = new Daemon(cfg) as unknown as Record<string, any>;
+  const make = (stateDir = dir) => {
+    const d = new Daemon({ ...cfg, stateDir }) as unknown as Record<string, any>;
     d.canLaunch = true;
     d.terminals = terminals;
     d.readManagedScreens = async () => undefined;
@@ -1379,9 +1379,14 @@ test("the question a session was hibernated with is shown, and its answer brings
       answers: [{ picked: [1] }],
     });
     assert.deepEqual(result, { ok: true, queued: true });
-    // Not answerable twice, and not forgotten over a restart before it is back.
+    // Not answerable twice, and not forgotten over a restart before it is back. The restart reads a copy of what was
+    // saved: the session coming back meanwhile writes the file too, and two daemons in one process would write the same
+    // temporary file.
     assert.equal(shown(again).permissionRequests, undefined);
-    const third = make();
+    const restarted = path.join(again.cfg.stateDir, "restarted");
+    await fs.mkdir(restarted);
+    await fs.copyFile(path.join(again.cfg.stateDir, "managed.json"), path.join(restarted, "managed.json"));
+    const third = make(restarted);
     await third.loadManaged();
     assert.equal(third.managed.get(SID).hibernated.answeredQuestion, "toolu_q");
     assert.match(third.managed.waiting(SID)[0].text, /「どちらの案で進めますか？」→ B 案/);

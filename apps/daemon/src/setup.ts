@@ -8,7 +8,8 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { credentialsPath, loadCredentials } from "./credentials.ts";
 import { hookUrl, installedHookEvents } from "./hooks.ts";
-import { cellarNode, serviceNode, stableNode } from "./node-path.ts";
+import { cliIn, type Layout, packageIn, SERVICE_SCRIPT } from "./install.ts";
+import { cellarNode, serviceArgv, serviceNode, stableNode } from "./node-path.ts";
 import { terminalWorks } from "./terminal.ts";
 
 const execFileP = promisify(execFile);
@@ -319,6 +320,8 @@ export function servicePath(node: string, envPath: string | undefined): string {
 }
 
 const systemdQuote = (s: string) => `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/%/g, "%%")}"`;
+/** ExecStart also expands "$NAME", and makes "$$" a "$" (SERVICE_SCRIPT has "$1" and the like). */
+const execQuote = (s: string) => systemdQuote(s).replace(/\$/g, "$$$$");
 
 /** A systemd user service (~/.config/systemd/user/gasho-daemon.service). */
 export function systemdUnit(o: ServiceInput): string {
@@ -330,7 +333,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=${o.cwd.replace(/%/g, "%%")}
-ExecStart=${o.argv.map(systemdQuote).join(" ")} run
+ExecStart=${o.argv.map(execQuote).join(" ")} run
 Environment=${systemdQuote(`PATH=${o.path}`)}
 # GASHO_HOOK_SECRET などは、ここではなく ${ENV_FILE} に書く（gasho-daemon が起動するときに読む）
 Restart=on-failure
@@ -362,6 +365,24 @@ const LAUNCHD_POLL_S = 0.2;
 /** How many quiet tries of `launchctl bootstrap`, a second apart, come before its last one (whose error is shown). */
 export const LAUNCHD_BOOTSTRAP_RETRIES = 5;
 
+/** A command the service manager is given; one that may fail does so quietly. */
+export interface ServiceStep {
+  argv: string[];
+  mayFail?: boolean;
+}
+
+/**
+ * The form of a service's file for `layout`: "script" runs SERVICE_SCRIPT on `current` (what `service install` writes,
+ * the Rust gasho-daemon's too), which also starts a version without lib/cli.js; "cli" runs Node.js on current's
+ * lib/cli.js, as `service install` wrote before, which cannot. Undefined: neither (changed by hand, or not managed).
+ */
+export function serviceForm(text: string, layout: Layout): "script" | "cli" | undefined {
+  const argv = serviceArgv(text);
+  if (argv?.[0] === "/bin/sh" && argv[1] === "-c" && argv[2] === SERVICE_SCRIPT && argv[5] === packageIn(layout.current)) return "script";
+  if (argv?.length === 3 && argv[1] === cliIn(layout.current) && argv[2] === "run") return "cli";
+  return undefined;
+}
+
 /**
  * launchd's commands that replace a loaded agent with the one in `file`: bootout (it may fail: the agent was not
  * loaded yet), then wait until launchd has let the agent go, then bootstrap. bootout can return while the old agent is
@@ -370,7 +391,7 @@ export const LAUNCHD_BOOTSTRAP_RETRIES = 5;
  * later when it fails anyway, quietly but for the last try. The scripts get their values as arguments, never quoted
  * into them. Shared with gasho-hub's (apps/hub/src/service.ts), which copies it.
  */
-export function launchdReplaceCommands(label: string, file: string, uid: number): { argv: string[]; mayFail?: boolean }[] {
+export function launchdReplaceCommands(label: string, file: string, uid: number): ServiceStep[] {
   const domain = `gui/${uid}`;
   const wait = `i=0; while launchctl print "$1" >/dev/null 2>&1; do i=$((i+1)); [ "$i" -ge ${LAUNCHD_GONE_POLLS} ] && exit 0; sleep ${LAUNCHD_POLL_S}; done`;
   const bootstrap = `n=0; until launchctl bootstrap "$1" "$2" 2>/dev/null; do n=$((n+1)); sleep 1; if [ "$n" -ge ${LAUNCHD_BOOTSTRAP_RETRIES} ]; then exec launchctl bootstrap "$1" "$2"; fi; done`;
@@ -385,7 +406,7 @@ export function launchdReplaceCommands(label: string, file: string, uid: number)
  * The commands that make the service manager read the service's file again and start the daemon with it (stopping
  * the one it runs now).
  */
-export function activateCommands(platform: NodeJS.Platform, file: string, uid: number): { argv: string[]; mayFail?: boolean }[] {
+export function activateCommands(platform: NodeJS.Platform, file: string, uid: number): ServiceStep[] {
   if (platform === "darwin") return launchdReplaceCommands(LAUNCHD_LABEL, file, uid);
   const unit = SYSTEMD_UNIT.replace(/\.service$/, "");
   return [

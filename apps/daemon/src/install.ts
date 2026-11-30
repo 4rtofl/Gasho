@@ -2,6 +2,7 @@
 // GitHub Packages run through npx (kept in npx's cache, which npm may clear), as that package installed for good
 // (npm install -g), or by `service install` in a folder of its own per version (see Layout), which Gasho can update.
 // The commands it suggests and the service that keeps it running depend on it.
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -52,13 +53,37 @@ export function layoutOf(env: NodeJS.ProcessEnv = process.env): Layout {
 /** A version as the package registry has it, and as a folder of `versions` is named: x.y.z. */
 export const VERSION_RE = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
-/** The folder of a version, and the cli.js of the package inside it. */
+/** The folder of a version, the package inside it, and the package's cli.js. */
 export function versionDir(layout: Layout, version: string): string {
   return path.join(layout.versions, version);
 }
 
+export function packageIn(dir: string): string {
+  return path.join(dir, "node_modules", ...PACKAGE_NAME.split("/"));
+}
+
 export function cliIn(dir: string): string {
-  return path.join(dir, "node_modules", ...PACKAGE_NAME.split("/"), "lib", "cli.js");
+  return path.join(packageIn(dir), "lib", "cli.js");
+}
+
+/**
+ * Where a package has gasho-daemon built for this machine, from the package's folder: the Rust gasho-daemon has it in
+ * place of lib/cli.js. This machine as Node.js names it, as pack.ts names the folders of native/.
+ */
+export const BINARY_PATH = path.join("native", `${process.platform}-${process.arch}`, "gasho-daemon");
+
+export function binaryIn(dir: string): string {
+  return path.join(packageIn(dir), BINARY_PATH);
+}
+
+/**
+ * What runs the version installed in `dir`: its binary for this machine if it has one (as the service's SERVICE_SCRIPT
+ * chooses), else its cli.js on Node.js; undefined when it has neither (not a whole install, or none for this machine).
+ */
+export function programIn(dir: string, node: string = process.execPath): string[] | undefined {
+  if (fs.existsSync(binaryIn(dir))) return [binaryIn(dir)];
+  if (fs.existsSync(cliIn(dir))) return [node, cliIn(dir)];
+  return undefined;
 }
 
 /**
@@ -93,9 +118,18 @@ export function commandOf(i: Install): string {
 }
 
 /**
+ * What the service set up by `service install` runs: /bin/sh -c SERVICE_SCRIPT gasho-daemon <node> <package> BINARY_PATH
+ * run, the package being the one in `current`. It runs the package's binary for this machine if it has one, else its
+ * lib/cli.js on Node.js, so that one file starts both gasho-daemon in TypeScript and in Rust, and a version that goes
+ * back by switching `current` starts as it is. The values are arguments, never quoted into it; the Rust gasho-daemon
+ * writes the same.
+ */
+export const SERVICE_SCRIPT = 'n=$1 d=$2 b=$2/$3; shift 3; [ -x "$b" ] && exec "$b" "$@"; exec "$n" "$d/lib/cli.js" "$@"';
+
+/**
  * What the service runs (before "run") and in which folder. npx's cache is not a place to point at, so a service set
  * up from npx runs npx again for the same version, from its cache when it is there (--prefer-offline). One set up by
- * `service install` runs the version that `current` links to.
+ * `service install` runs the version that `current` links to (SERVICE_SCRIPT).
  */
 export function serviceCommand(i: Install, node: string, version: string, home: string, layout: Layout): { argv: string[]; cwd: string } {
   switch (i.kind) {
@@ -106,6 +140,6 @@ export function serviceCommand(i: Install, node: string, version: string, home: 
     case "package":
       return { argv: [node, i.cli], cwd: home };
     case "managed":
-      return { argv: [node, cliIn(layout.current)], cwd: home };
+      return { argv: ["/bin/sh", "-c", SERVICE_SCRIPT, "gasho-daemon", node, packageIn(layout.current), BINARY_PATH], cwd: home };
   }
 }

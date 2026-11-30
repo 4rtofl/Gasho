@@ -212,6 +212,16 @@ npx @4rtofl/gasho-daemon hooks install   # 追記する
 
 公開されている最新の版は、Gasho サーバーが30分ごとに `npm view` で調べる。すぐに調べるときは、画面の「今すぐ調べる」を押す。Gasho サーバーのマシンにも、2 の GitHub Packages の設定が要る。調べなくてよいときは、Gasho サーバーを `GASHO_LATEST_CHECK=off` で起動する。
 
+### 常駐の設定ファイルの形
+
+`service install` が書く設定ファイルは、`/bin/sh` を起動する。`/bin/sh` は、`current` のパッケージにこのマシン用の `native/<platform>-<arch>/gasho-daemon`（Rust で書いた gasho-daemon）があればそれを、無ければ `node` で `lib/cli.js` を起動する。前の版の `service install` が書いた設定ファイルは、`node` で `current` の `lib/cli.js` を直接起動する形で、`lib/cli.js` の無い版を起動できない。
+
+この形を書く版に Gasho から更新すると、その版の試しの期間が終わったときに、前の形の設定ファイルを 1 回だけ今の形に書き換える。前のファイルは `.bak` を付けて残す。
+
+- Ubuntu（systemd）：書き換えたあと `systemctl --user daemon-reload` を流す。gasho-daemon は動かし直さず、次に起動したときから今の形で起動する
+- Mac（launchd）：設定を読み直させるために、gasho-daemon が 1 回起動し直す。Gasho から送るのを待っている入力があれば、送り終えるまで待つ。セッションは止まらない
+- 手で直した設定ファイルは書き換えない。その working server を `lib/cli.js` の無い版に更新しようとすると、更新を止めて、`service install` を実行し直すよう画面に出す
+
 ### 手で更新する
 
 Gasho の画面から更新できないときは、working server で次を実行する。Gasho からの更新に対応する前の版の gasho-daemon、`service print` で常駐させた gasho-daemon、常駐させずに動かしている gasho-daemon がそうで、画面にもこのコマンドが出る。最新の版を入れ、これからは Gasho から更新できる形で常駐させ直す。

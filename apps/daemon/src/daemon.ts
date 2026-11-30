@@ -244,6 +244,8 @@ export interface UpdateSetup {
   layout: Layout;
   /** Run as the service `service install` set up. */
   service: boolean;
+  /** The service's file, and what `service install` writes in it now (Updater.rewriteService). */
+  serviceFile?: { path: string; text: () => string };
 }
 
 interface Tracked {
@@ -710,6 +712,7 @@ export class Daemon {
         if (problem) throw new Error(problem);
         await this.updater.confirm();
         process.off("uncaughtException", fail);
+        void this.updater.rewriteService().catch((e: unknown) => log("could not rewrite the service's file", e));
       })().catch(fail);
     }, ms);
   }

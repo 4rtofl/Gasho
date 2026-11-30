@@ -11,9 +11,20 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { DaemonPluginEntry, DaemonPluginStatus, DaemonToHub, HubToDaemon, PluginStopNotification } from "@gasho/protocol";
+import type {
+  DaemonPluginEntry,
+  DaemonPluginStatus,
+  DaemonToHub,
+  FromHost,
+  GitHubAnswer,
+  HubToDaemon,
+  LocalWire,
+  MachineWire,
+  PluginStopNotification,
+  SessionWire,
+  ToHost,
+} from "@gasho/protocol";
 import type { GitHubProxy } from "./github.ts";
-import type { FromHost, GitHubAnswer, LocalWire, MachineWire, SessionWire, ToHost } from "./plugin-ipc.ts";
 
 /**
  * The plugin API this gasho-daemon runs plugins of. A daemon part runs only where this is at least its manifest's

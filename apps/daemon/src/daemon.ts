@@ -25,6 +25,7 @@ import type {
   SessionModel,
   SessionParent,
   SessionRepo,
+  SessionWire,
   SessionWorktree,
   SwitchField,
   TranscriptEntry,
@@ -138,7 +139,6 @@ import { foldersRepos, RegisteredRepos } from "./repos.ts";
 import { changesProblem, removableWorktree, removeWorktree, worktreeChanges } from "./worktrees.ts";
 import { listSkills } from "./skills.ts";
 import { appendBatches, conversationFacts, emptyMeta, followTranscript, userPrompts, pastConversations, TranscriptTail, type TranscriptMeta } from "./transcript.ts";
-import type { SessionWire } from "./plugin-ipc.ts";
 import { HookRelay } from "./hook-relay.ts";
 import { PluginRunner } from "./plugins.ts";
 import { npmOf, Updater } from "./self-update.ts";

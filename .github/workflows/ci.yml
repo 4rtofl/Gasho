@@ -19,6 +19,9 @@ jobs:
   check:
     name: ${{ matrix.script }}
     runs-on: ubuntu-latest
+    # Each takes a few minutes. A test file whose process does not end (a child process or a timer left running) keeps
+    # node --test waiting for good, and --test-timeout does not cover it: the check is stopped here, not after 6 hours.
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

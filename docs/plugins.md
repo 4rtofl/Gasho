@@ -962,7 +962,7 @@ daemon の部分は、Claude Code を `ctx.dataDir` の中で動かす。gasho-d
 
 ### daemon の部分を動かす場所
 
-daemon の部分は、プラグインごとの子プロセス（`node daemon.js`）で動かす。gasho-daemon とは、Node.js の IPC でやりとりする。子プロセスにするのは、2つの理由による。1つは、プラグインのエラーや重い処理で、gasho-daemon ごと止まらないようにするためである。gasho-daemon は、セッションの端末とのやりとりと hooks の受け取りを、止めずに続ける必要がある。もう1つは、ホットリロードで、新しい版のプロセスに入れ替えられるようにするためである。
+daemon の部分は、プラグインごとの子プロセスで動かす。今の gasho-daemon は、子プロセスで `plugin-host` を動かし、`plugin-host` が `daemon.js` を import して、gasho-daemon と Node.js の IPC でやりとりする。SDK 1.32 からの `gasho-plugin build` でビルドした `daemon.js` は、`node daemon.js` で直接起動しても、同じやりとりを fd 3 の Unix socket でする（「daemon.js の起動のしかたとメッセージ」）。子プロセスにするのは、2つの理由による。1つは、プラグインのエラーや重い処理で、gasho-daemon ごと止まらないようにするためである。gasho-daemon は、セッションの端末とのやりとりと hooks の受け取りを、止めずに続ける必要がある。もう1つは、ホットリロードで、新しい版のプロセスに入れ替えられるようにするためである。
 
 子プロセスは、プラグインが有効なときに起動する。落ちたときは、1秒から倍ずつ延ばして最大60秒待ってから起動し直す。10分間に5回落ちたら起動し直すのをやめ、プラグインの画面に「失敗」と出す。プラグインを更新するか、有効にし直すまで、その状態のままにする。子プロセスの出力は、gasho-daemon のログに書く。子プロセスは、セッションの端末とは違ってスコープの外に出さず、gasho-daemon のサービスの中で動かすので、gasho-daemon と一緒に止まる。
 
@@ -971,6 +971,33 @@ Gasho サーバーは、`daemon.js` を、gasho-daemon に WebSocket で渡す�
 daemon の部分は、プラグインが有効なら、すべての working server で動かす。あとから登録した working server でも動かす。プラグインごとに working server を選ぶことはしない。gasho-daemon を `GASHO_PLUGINS=none` で動かすと、その working server では、どのプラグインの daemon の部分も動かさない。
 
 プラグインに対応した gasho-daemon は、対応するプラグインの API の版を、Gasho サーバーに知らせる。古い gasho-daemon の working server では、daemon の部分を使えない。Gasho サーバーは、そこへの呼び出しに「この working server の gasho-daemon は古いため、プラグインを使えません。gasho-daemon を更新してください。」と返す。画面の部分には、`daemon.ready` が false で届く。
+
+### daemon.js の起動のしかたとメッセージ（SDK 1.32）
+
+`gasho-plugin build` は、`daemon.js` に、daemon の部分を動かす処理（SDK の `src/host.ts`）を入れる。gasho-daemon の `plugin-host.ts` と `exec.ts` と同じ処理で、`daemon.js` のほかのファイルは要らない。この処理は、Node.js が `daemon.js` を直接起動したとき（`import.meta.main`）だけ始まる。import されたときは、今までどおり `export default` の定義を返すだけなので、今の gasho-daemon の `plugin-host` でも動く。
+
+gasho-daemon は、`daemon.js` を次のように起動する。
+
+- `node --max-old-space-size=512 daemon.js` で起動し、fd 3 に Unix socket（stream）の片側を渡す（socketpair など）。標準入力は使わない。標準出力と標準エラー出力は、gasho-daemon がログに書く
+- メッセージは、1行に1つの JSON（UTF-8）で、`\n` で区切る。型は `packages/protocol` の `ToHost`（gasho-daemon から）と `FromHost`（`daemon.js` から）で、Node.js の IPC のときと同じ
+- fd 3 が Unix socket でないときは、理由を標準エラー出力に書き、終了コード1で終わる
+- SDK 1.31 までの `daemon.js` は、直接起動すると、何も送らずに終わる。この場合は、新しい SDK でビルドし直してもらう
+
+| メッセージ | 向き | 中身と、受けたほうがすること |
+|---|---|---|
+| `init` | gasho-daemon → | 最初に1回。プラグインの ID、`machine`、`settings`、`local`（`folders`、`dataDir`）。`start` を呼び、終われば `ready` を、投げれば `failed` を返して、終了コード1で終わる |
+| `call` | gasho-daemon → | `id`、`method`、`params`、`session`（あれば）、そのときの `settings`。`hook: "sessionStop"` のときは `onSessionStop` を呼ぶ。終わると、同じ `id` の `result` を返す |
+| `abort` | gasho-daemon → | `id` の呼び出しの `ctx.signal` を中断する |
+| `settings` | gasho-daemon → | 設定が変わった。`ctx.settings` の中身を入れ替える |
+| `folders` | gasho-daemon → | `ctx.folders()` が返すフォルダーが変わった |
+| `github.result` | gasho-daemon → | `github` の `id` への答え。`ok: true` なら `stdout`、`stderr`。`ok: false` なら `error`、`code`、`killed`、`stdout`、`stderr`、`user`（`PluginError` にするか） |
+| `stop` | gasho-daemon → | 受けている呼び出しを中断し、`stop` を呼んで、終了コード0で終わる。5秒たっても `stop` が終わらなければ、そのまま終わる |
+| `ready` / `failed` | → gasho-daemon | `start` が終わった / 動き始められなかった（`error`） |
+| `result` | → gasho-daemon | `call` の答え。`ok: true` と `data`、または `ok: false` と `error`、`user`（`PluginError` のメッセージか）。15MB を超える答えは、`daemon.js` が失敗にする |
+| `github` | → gasho-daemon | `ctx.github` の問い合わせ。`id`、呼び出しの中なら `call`、`write`、`args`、`repo`、`maxAgeSeconds`、`timeoutMs`、`maxBuffer`。gasho-daemon は gh を実行して `github.result` を返す。`write` は、`kind` が `write` のメソッドの呼び出しの中でだけ受け付ける |
+| `event` | → gasho-daemon | `ctx.emit` のイベント。`topic`、`data`、`retain`。topic と大きさは `daemon.js` が確かめてから送る |
+
+socket が閉じたとき（gasho-daemon が落ちたとき）と、SIGTERM・SIGINT を受けたときも、`stop` を受けたときと同じように終わる。
 
 ### イベント（P8、API 1.5）
 

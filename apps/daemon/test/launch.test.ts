@@ -15,6 +15,7 @@ import { Daemon } from "../src/daemon.ts";
 import { chromeOnboardingOpen, dialogOpen, mcpQuestionOpen, plainScreen, trustQuestion, typedInBox } from "../src/managed.ts";
 import { NODE_COMMANDS, RELAY_FILE, shellQuote } from "../src/statusline.ts";
 import { GUARD_FILE, GUARD_MATCHER, guardHooks, PLUGIN_DIR, SYSTEM_PROMPT } from "../src/agent-worktrees.ts";
+import { questionHooks } from "../src/hooks.ts";
 import type { TerminalStart } from "../src/terminal.ts";
 
 const RULE = "─".repeat(50);
@@ -279,7 +280,7 @@ test("with trust, the cursor is moved to yes before the one Enter, and the sessi
     assert.equal(started.length, 1);
     assert.deepEqual(started[0]?.args.slice(0, 2), ["--remote-control=clone-test", "--settings"]);
     assert.deepEqual(JSON.parse(started[0]?.args[2] ?? ""), {
-      hooks: guardHooks(),
+      hooks: { ...guardHooks(), ...questionHooks(0) },
       statusLine: { type: "command", command: `${shellQuote(process.execPath)} ${shellQuote(RELAY_FILE)}` },
     });
     assert.equal(started[0]?.env.GASHO_STATUSLINE_URL, "http://127.0.0.1:0/statusline");

@@ -2,12 +2,17 @@
 // or it was spent): shown from the transcript, and answered by closing Claude Code's dialog with Esc and sending the
 // answers as the next message. Against a fake Claude Code terminal (no claude, no zellij).
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { Daemon } from "../src/daemon.ts";
+import { QUESTION_HOOK_FILE, startHookServer } from "../src/hooks.ts";
 import { readScreen } from "../src/managed.ts";
+import { PermissionRequests } from "../src/permissions.ts";
 
 const RULE = "─".repeat(50);
 const SID = "11111111-2222-3333-4444-555555555555";
@@ -163,6 +168,59 @@ test("declining only closes the dialog; a wrong answer, another question or a sc
     assert.deepEqual(c.keys, ["Esc"]);
     assert.equal(d.managed.pending(SID), 0);
   } finally {
+    await done();
+  }
+});
+
+// While the question is open, the transcript may have no record of it yet (the dialog opens before Claude's reply has
+// ended): the hook that the sessions Gasho starts bring is then the only way the question reaches Gasho.
+test("a question the transcript does not have yet is shown and answered through the session's own hook", async () => {
+  const c = new FakeClaude();
+  const { d, done } = await setup(c);
+  const permissions = new PermissionRequests(() => undefined);
+  let asked = 0;
+  let arrived = () => undefined as void;
+  const both = new Promise<void>((r) => (arrived = r));
+  const server = startHookServer({
+    host: "127.0.0.1",
+    port: 0,
+    secret: "s3cret",
+    onEvent: () => {
+      if (++asked === 2) arrived();
+    },
+    onPermissionRequest: (payload, reply) => {
+      permissions.add(payload, reply);
+      return undefined;
+    },
+  });
+  try {
+    await once(server, "listening");
+    delete d.tracked.get(SID).meta.question;
+    assert.equal(d.openQuestion(d.tracked.get(SID)), undefined);
+
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/hooks`;
+    const payload = JSON.stringify({ hook_event_name: "PermissionRequest", session_id: SID, tool_name: "AskUserQuestion", tool_input: input });
+    // Twice: the person's own HTTP hook brings the same question as the session's.
+    const ask = () => {
+      const p = spawn(process.execPath, [QUESTION_HOOK_FILE, url], { env: { GASHO_STATUSLINE_SECRET: "s3cret" }, stdio: ["pipe", "pipe", "inherit"] });
+      let out = "";
+      p.stdout.on("data", (b) => (out += b));
+      p.stdin.end(payload);
+      return once(p, "close").then(() => out);
+    };
+    const printed = [ask(), ask()];
+    await both;
+    const cards = permissions.of(SID) ?? [];
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0]?.questions?.[0]?.header, "版の番号");
+
+    assert.equal(permissions.answer(SID, cards[0]!.id, "allow", { answers: [{ picked: [1] }] }), undefined);
+    for (const out of await Promise.all(printed)) {
+      assert.deepEqual(JSON.parse(out).hookSpecificOutput.decision.updatedInput.answers, { [QUESTION]: "PR #8 を先に待つ" });
+    }
+    assert.equal(permissions.of(SID), undefined);
+  } finally {
+    server.close();
     await done();
   }
 });

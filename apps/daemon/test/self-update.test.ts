@@ -253,6 +253,10 @@ test("a GASHO_DAEMON_PROBATION_MS that is no length of time, or over an hour, le
   }
   assert.equal(loadConfig(creds, { GASHO_DAEMON_PROBATION_MS: "20000" }).trialMs, 20_000);
   assert.equal(loadConfig(creds, { GASHO_DAEMON_PROBATION_MS: "3600000" }).trialMs, 3600_000);
+  // A fraction is rounded to whole milliseconds; one that rounds to 0 is no length of time.
+  assert.equal(loadConfig(creds, { GASHO_DAEMON_PROBATION_MS: "20000.6" }).trialMs, 20_001);
+  assert.equal(loadConfig(creds, { GASHO_DAEMON_PROBATION_MS: "1.5" }).trialMs, 2);
+  assert.equal(loadConfig(creds, { GASHO_DAEMON_PROBATION_MS: "0.4" }).trialMs, TRIAL_MS);
 });
 
 test("a version on trial is confirmed even when the versions no longer used cannot be removed", async (t) => {

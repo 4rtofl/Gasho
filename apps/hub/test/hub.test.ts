@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { HubToClient, HubToDaemon, MachineHookEvent, ServerInfo, SessionInfo } from "@gasho/protocol";
+import type { ClientToHub, HubToClient, HubToDaemon, MachineHookEvent, ServerInfo, SessionInfo } from "@gasho/protocol";
 import {
   agentsOf,
   CLOSE_INVALID_CREDENTIALS,
@@ -149,6 +149,43 @@ test("transcript.get is relayed to the daemon and the page goes back to the aski
   assert.equal(page.machine, machineId);
   assert.equal(page.entries.length, 1);
   assert.ok(!other.sent.some((m) => m.type === "transcript.page"));
+});
+
+test("transcript.get with a start or a count that is not a whole number is refused, not relayed", () => {
+  const { hub, machineId, machineToken, browserId } = setup();
+  const d = fakePeer<HubToDaemon>();
+  hub.onDaemonMessage(d, { type: "hello", machineId, token: machineToken, daemonVersion: "0.1.0" });
+  const c = fakePeer<HubToClient>(browserId);
+  hub.onClientConnect(c);
+  const relayed = () => d.sent.filter((m) => m.type === "transcript.get");
+  const bad: { before?: unknown; limit: unknown }[] = [
+    { limit: 2.5 },
+    { limit: "80" },
+    { limit: Number.NaN },
+    { before: 10.5, limit: 80 },
+    { before: "10", limit: 80 },
+    { before: -1, limit: 80 },
+    { before: null, limit: 80 },
+  ];
+  for (const b of bad) {
+    hub.onClientMessage(c, { type: "transcript.get", machine: machineId, sessionId: "s1", ...b } as ClientToHub);
+    const page = c.sent.at(-1);
+    assert.ok(page?.type === "transcript.page", JSON.stringify(b));
+    assert.equal(page.error, "読む範囲の指定が正しくありません。");
+  }
+  assert.equal(relayed().length, 0);
+  // Whole numbers go on as before: the count within 1 to 500.
+  hub.onClientMessage(c, { type: "transcript.get", machine: machineId, sessionId: "s1", before: 160, limit: 80 });
+  hub.onClientMessage(c, { type: "transcript.get", machine: machineId, sessionId: "s1", limit: 1000 });
+  hub.onClientMessage(c, { type: "transcript.get", machine: machineId, sessionId: "s1", before: 0, limit: 0 });
+  assert.deepEqual(
+    relayed().map((m) => m.type === "transcript.get" && [m.before, m.limit]),
+    [
+      [160, 80],
+      [undefined, 500],
+      [0, 1],
+    ],
+  );
 });
 
 test("transcript.get for an offline machine answers with an error", () => {

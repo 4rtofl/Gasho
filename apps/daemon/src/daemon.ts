@@ -25,6 +25,7 @@ import type {
   SessionModel,
   SessionParent,
   SessionRepo,
+  SessionWire,
   SessionWorktree,
   SwitchField,
   TranscriptEntry,
@@ -41,7 +42,7 @@ import { GitHubProxy } from "./github.ts";
 import { mayHibernate, type PermissionMode, resumeArgs, resumeModel } from "./hibernate.ts";
 import { TokenDays } from "./token-days.ts";
 import { TokenCounter } from "./tokens.ts";
-import { startHookServer, summarizeHook } from "./hooks.ts";
+import { questionHooks, startHookServer, summarizeHook } from "./hooks.ts";
 import { isInside, NODE_COMMANDS, sessionCommands, statusLineLaunch, statusLineOf, userStatusLine, type SessionCommands } from "./statusline.ts";
 import { agentWorktreeArgs, guardHooks, PLUGIN_DIR } from "./agent-worktrees.ts";
 import { HubClient } from "./hub-client.ts";
@@ -138,14 +139,13 @@ import { foldersRepos, RegisteredRepos } from "./repos.ts";
 import { changesProblem, removableWorktree, removeWorktree, worktreeChanges } from "./worktrees.ts";
 import { listSkills } from "./skills.ts";
 import { appendBatches, conversationFacts, emptyMeta, followTranscript, userPrompts, pastConversations, TranscriptTail, type TranscriptMeta } from "./transcript.ts";
-import type { SessionWire } from "./plugin-ipc.ts";
 import { HookRelay } from "./hook-relay.ts";
 import { PluginRunner } from "./plugins.ts";
 import { npmOf, Updater } from "./self-update.ts";
 import { log, str } from "./util.ts";
 import { CLAUDE_TMP_SWEEP_MS, prepareClaudeTmp, removeSessionTmp, sessionOfTmpFile, sweepClaudeTmp } from "./claude-tmp.ts";
 
-export const DAEMON_VERSION = "0.39.0";
+export const DAEMON_VERSION = "0.40.1";
 const GITHUB_CACHE_MS = 5 * 60_000;
 /** How long the worktree a folder is in, or the repositories inside it, and their branches are reused. */
 const REPOS_CACHE_MS = 60_000;
@@ -2117,8 +2117,9 @@ export class Daemon {
       secret: this.cfg.hookSecret,
       user: await userStatusLine(dir, this.cfg.claudeDir).catch(() => undefined),
       relay: commands.statusLine,
-      // Work in a worktree goes to a session of its own there, which Gasho shows (agent-worktrees.ts).
-      more: { hooks: guardHooks(commands.guard) },
+      // Work in a worktree goes to a session of its own there, which Gasho shows (agent-worktrees.ts); Claude's
+      // questions are answered in Gasho (hooks.ts).
+      more: { hooks: { ...guardHooks(commands.guard), ...questionHooks(this.cfg.hookPort) } },
     });
     let pid: number;
     try {

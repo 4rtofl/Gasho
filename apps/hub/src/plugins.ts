@@ -230,7 +230,8 @@ export function checkManifest(raw: unknown, folder: string | undefined, files: R
       if (t !== undefined && (typeof t !== "number" || !Number.isFinite(t) || t <= 0 || t > MAX_TIMEOUT_SECONDS)) {
         return { error: `methods.${key}.timeoutSeconds は ${MAX_TIMEOUT_SECONDS} までの秒数です。` };
       }
-      out[key] = { kind: spec.kind, ...(t !== undefined ? { timeoutSeconds: t } : {}) };
+      // A whole number of seconds, at least 1: a manifest may say 1.5 or 0.5, and what goes to gasho-daemon is whole.
+      out[key] = { kind: spec.kind, ...(t !== undefined ? { timeoutSeconds: Math.max(1, Math.round(t)) } : {}) };
     }
     if (Object.keys(out).length > 0 && !manifest.daemon) return { error: "methods があるのに daemon がありません。" };
     manifest.methods = out;

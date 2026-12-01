@@ -1,8 +1,11 @@
 // Receives Claude Code hooks (type: "http") on 127.0.0.1 and produces the settings snippet that registers them.
 import fs from "node:fs/promises";
 import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { HookEvent } from "@gasho/protocol";
 import type { HookReply } from "./permissions.ts";
+import { shellQuote } from "./statusline.ts";
 import { clip, inputSummary, log, str } from "./util.ts";
 
 /**
@@ -46,6 +49,19 @@ export function hooksConfig(port: number, secret?: string): Record<string, unkno
   return Object.fromEntries(
     HOOK_EVENTS.map((e) => [e, [{ hooks: [e === "PermissionRequest" ? { ...handler, timeout: PERMISSION_TIMEOUT_S } : handler] }]]),
   );
+}
+
+/** The question hook's script, next to this file (.ts when run from the repository, .js in the npm package). */
+export const QUESTION_HOOK_FILE = fileURLToPath(new URL(`./question-hook${path.extname(fileURLToPath(import.meta.url))}`, import.meta.url));
+
+/**
+ * The PermissionRequest hook to put in the `--settings` of the sessions Gasho starts, so that Claude's questions reach
+ * Gasho without "hooks install". The transcript cannot stand in for it: a question's dialog may open before Claude's
+ * reply has ended, and the transcript then has no record of the question until it is answered (2.1.332).
+ */
+export function questionHooks(port: number): Record<string, unknown> {
+  const command = [process.execPath, QUESTION_HOOK_FILE, hookUrl(port)].map(shellQuote).join(" ");
+  return { PermissionRequest: [{ matcher: "AskUserQuestion", hooks: [{ type: "command", command, timeout: PERMISSION_TIMEOUT_S }] }] };
 }
 
 /**

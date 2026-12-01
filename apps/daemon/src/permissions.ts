@@ -370,6 +370,20 @@ export class PermissionRequests {
     }
     const raw = payload.tool_input ?? {};
     const input = (typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
+    // A question comes twice where the person's own hooks reach Gasho as well as the one its sessions bring (see
+    // questionHooks): one card, and its answer goes to both.
+    if (toolName === "AskUserQuestion") {
+      const key = callKey(toolName, raw);
+      const same = [...this.held.values()].find((h) => h.sessionId === sessionId && h.toolName === toolName && h.callKey === key);
+      if (same) {
+        const first = same.reply;
+        same.reply = (body) => {
+          first(body);
+          reply(body);
+        };
+        return same.info.id;
+      }
+    }
     const suggestions = alwaysSuggestions(Array.isArray(payload.permission_suggestions) ? payload.permission_suggestions : []);
     const id = randomUUID();
     const always = alwaysLabel(suggestions);

@@ -137,7 +137,7 @@ test("Codex settings explain how to get the first catalog without starting a ses
   expect(button.getAttribute("aria-expanded")).toBe("false");
   expect(within(screen.getByRole("region", { name: "Codex の既定値" })).getByText("Codex の既定", { exact: true })).toBeTruthy();
   await userEvent.setup().click(button);
-  expect(screen.getByText("Codex のセッションを一度開くと選べます。")).toBeTruthy();
+  expect(screen.getByText("Codex のセッションを開くと選べます。")).toBeTruthy();
   expect(hub.commands()).toEqual([]);
 });
 
@@ -189,12 +189,14 @@ test("before any candidate arrives, the saved defaults are shown by their ids", 
   setSettingsSectionOpen("default-codex", false);
   render(<SettingsView />);
   const section = within(screen.getByRole("region", { name: "Codex の既定値" }));
-  expect(section.getByText("saved-model-id・saved-effort-id（候補を受け取る前です）", { exact: true })).toBeTruthy();
+  expect(section.getByText("saved-model-id・saved-effort-id（Codex のセッションを開くと選べます）", { exact: true })).toBeTruthy();
 
   await userEvent.setup().click(section.getByRole("button", { name: "Codex の既定値" }));
-  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定のモデル" }).selectedOptions[0]?.textContent).toBe("saved-model-id（候補を受け取る前です）");
-  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定の Effort" }).selectedOptions[0]?.textContent).toBe("saved-effort-id（候補を受け取る前です）");
-  expect(section.queryByText(/いまは選べません/)).toBeNull();
+  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定のモデル" }).selectedOptions[0]?.textContent).toBe("saved-model-id（Codex のセッションを開くと選べます）");
+  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定の Effort" }).selectedOptions[0]?.textContent).toBe("saved-effort-id（Codex のセッションを開くと選べます）");
+  expect(section.queryByText(/いまは選べません|候補を受け取る前/)).toBeNull();
+  // The notes already say it, so the line below the fields stays out.
+  expect(section.queryByText("Codex のセッションを開くと選べます。")).toBeNull();
 });
 
 test("the shared default explains Fable's fallback when any working server is on Pro", async () => {
@@ -325,7 +327,7 @@ test("Codex models use their own Effort options and a rejected switch restores t
   await waitFor(() => expect(hub.commands().at(-1)).not.toBe(previous));
   await hub.answer({ ok: false, unknown: true }, hub.commands().at(-1));
   const restore = await screen.findByRole("button", { name: "入力欄に戻す" });
-  expect(screen.getByText("Gasho サーバーとの接続が切れたので、送れたか分かりません。会話に出ているか確認してください。出なければ、入力欄に戻して、もう一度送ってください。")).toBeTruthy();
+  expect(screen.getByText("接続が切れたので、送れたか分かりません。会話に出ているか確認してください。出なければ、入力欄に戻して、もう一度送ってください。")).toBeTruthy();
   expect(written()).toBe("");
   await user.click(restore);
   expect(written()).toBe("続けて");

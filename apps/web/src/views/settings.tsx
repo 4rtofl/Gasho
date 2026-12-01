@@ -336,7 +336,8 @@ function CodexDefaultsSection() {
     const missing = value !== "" && selected === undefined;
     // Without any candidate for this field, nothing says that the saved value cannot be picked.
     const note = !missing || choices.size ? undefined
-      : field === "effort" && savedModelGone ? "モデルを選び直すと選べます" : "候補を受け取る前です";
+      : field === "effort" && savedModelGone ? "モデルを選び直すと選べます"
+      : catalogs.length ? "候補を受け取る前です" : `${name} のセッションを開くと選べます`;
     const unlisted = !missing ? undefined : note
       ? `${value}（${note}）`
       : `前に選んだ${field === "model" ? "モデル" : " Effort"}（いまは選べません）`;
@@ -372,9 +373,9 @@ function CodexDefaultsSection() {
           </select>
         </label>
       ))}
-      {!catalogs.length && (
+      {!catalogs.length && !summaryNote && (
         <p className="text-xs text-muted-foreground">
-          {name} のセッションを一度開くと選べます。
+          {name} のセッションを開くと選べます。
         </p>
       )}
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}

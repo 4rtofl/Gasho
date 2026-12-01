@@ -1006,6 +1006,12 @@ export class Hub {
       case "transcript.get": {
         const daemon = this.daemons.get(msg.machine);
         const reply = { type: "transcript.page" as const, machine: msg.machine, sessionId: msg.sessionId, entries: [], start: 0, total: 0 };
+        // Whole numbers, as the screen sends (the start of the page before, and how many): what is sent on is too.
+        const before = msg.before as unknown;
+        if ((before !== undefined && !(Number.isSafeInteger(before) && (before as number) >= 0)) || !Number.isSafeInteger(msg.limit)) {
+          peer.send({ ...reply, error: "読む範囲の指定が正しくありません。" });
+          return;
+        }
         if (!daemon) {
           peer.send({ ...reply, error: "working server がオフラインです。" });
           return;

@@ -71,6 +71,26 @@ test("a read with other limits does not wait for gh run with another's, so that 
   );
 });
 
+test("the limits a plugin gives with a fraction are rounded to whole numbers", async () => {
+  const { p, runs, tick, later } = proxy();
+  const list = ["pr", "list", "--repo", "o/n"];
+  void p.read({ args: list, timeoutMs: 1500.4, maxBuffer: 2048.5 });
+  assert.deepEqual(runs[0]?.limits, { timeoutMs: 1500, maxBuffer: 2049 });
+  // The same limits as whole numbers wait for the same gh.
+  void p.read({ args: list, timeoutMs: 1500, maxBuffer: 2049 });
+  assert.equal(runs.length, 1);
+  runs[0]?.answer();
+  await tick();
+  // 0.4 seconds is 0 (gh runs again), 9.6 is 10.
+  void p.read({ args: list, maxAgeSeconds: 0.4 });
+  assert.equal(runs.length, 2);
+  runs[1]?.answer();
+  await tick();
+  later(9_800);
+  void p.read({ args: list, maxAgeSeconds: 9.6 });
+  assert.equal(runs.length, 2);
+});
+
 test("a write drops what is kept of its repository, and a read that ran across it is not kept", async () => {
   const { p, runs, tick } = proxy();
   const pulls = ["pr", "list", "--repo", "o/n"];

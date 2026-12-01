@@ -57,6 +57,12 @@ test("checkManifest takes a good manifest and says what is wrong with a bad one"
   const ok = checkManifest(manifest, "hello", files);
   assert.ok("manifest" in ok);
   assert.equal(ok.manifest.methods?.save?.timeoutSeconds, 30);
+  // A number of seconds with a fraction is still taken, as a whole number of at least 1.
+  for (const [t, whole] of [[1.005, 1], [2.5, 3], [0.4, 1], [119.6, 120], [120, 120]] as const) {
+    const r = checkManifest({ ...manifest, methods: { save: { kind: "write", timeoutSeconds: t } } }, "hello", files);
+    assert.ok("manifest" in r, String(t));
+    assert.equal(r.manifest.methods?.save?.timeoutSeconds, whole, String(t));
+  }
   assert.equal(ok.manifest.genre, undefined);
   // A genre is kept whatever its id, as long as it is of the right form: which genres there are is up to the catalog.
   const withGenre = checkManifest({ ...manifest, genre: "devtools" }, "hello", files);
@@ -175,6 +181,17 @@ async function setup(...more: object[]) {
   return { hub, store, registry, client, daemon, machineId: machine.device.id };
 }
 
+test("a method's timeoutSeconds with a fraction goes to gasho-daemon as whole milliseconds", async () => {
+  const odd = { ...manifest, id: "odd", methods: { slow: { kind: "read", timeoutSeconds: 1.005 } } };
+  const { client, daemon, hub, machineId } = await setup(odd);
+  hub.onDaemonMessage(daemon, { type: "plugin.status", api: "1.2", plugins: [{ id: "odd", state: "running" }] });
+  hub.onClientMessage(client, { type: "plugin.request", requestId: "r1", plugin: "odd", machine: machineId, method: "slow", params: {} });
+  const relayed = daemon.sent.find((m) => m.type === "plugin.request");
+  assert.ok(relayed?.type === "plugin.request");
+  // 1.005 * 1000 would be 1004.9999999999999.
+  assert.equal(relayed.timeoutMs, 1000);
+});
+
 const lastPlugins = (sent: HubToClient[]): PluginInfo[] | undefined => {
   for (let i = sent.length - 1; i >= 0; i--) {
     const m = sent[i];
@@ -250,6 +267,7 @@ test("calls of a plugin are relayed to the working server and the answer goes ba
   assert.ok(store.recentEvents().some((e) => e.event === "Gasho:plugin.call" && e.summary?.includes("メモを保存")));
   const save = daemon.sent.filter((m) => m.type === "plugin.request").at(-1);
   assert.ok(save?.type === "plugin.request" && save.method === "save" && save.write === true);
+  assert.equal(save.timeoutMs, 30_000);
 
   // Disabled; enabled again.
   hub.onClientMessage(client, { type: "plugin.enable", requestId: "e1", plugin: "hello", enabled: false });

@@ -40,7 +40,9 @@ const MAX_STORED_BYTES = 64 * 1024 * 1024;
 /** The tag of answers whose repository is not known: any write drops them. */
 const ANY = "";
 
-const clamp = (v: unknown, min: number, max: number, fallback: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(Math.max(v, min), max) : fallback);
+/** `v` rounded to a whole number between `min` and `max`, when it is a finite number; `fallback` otherwise. */
+const clamp = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === "number" && Number.isFinite(v) ? Math.min(Math.max(Math.round(v), min), max) : fallback;
 const limitsOf = (ask: GitHubAsk) => ({
   timeoutMs: clamp(ask.timeoutMs, 1000, MAX_TIMEOUT_MS, TIMEOUT_MS),
   maxBuffer: clamp(ask.maxBuffer, 1024, MAX_BUFFER_LIMIT, MAX_BUFFER),

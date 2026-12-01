@@ -61,10 +61,10 @@ export function loadConfig(creds: Credentials, env: NodeJS.ProcessEnv = process.
 }
 
 /**
- * A length of time in milliseconds set in the environment, when it is one up to `max`: empty or not a number would be
- * none at all, and setTimeout takes one over about 24 days for 1 ms.
+ * A length of time in milliseconds set in the environment, rounded to a whole number, when it is one up to `max`: empty or
+ * not a number would be none at all, and setTimeout takes one over about 24 days for 1 ms.
  */
 function msUpTo(value: string | undefined, max: number): number | undefined {
-  const n = Number(value);
+  const n = Math.round(Number(value));
   return value && n > 0 && n <= max ? n : undefined;
 }

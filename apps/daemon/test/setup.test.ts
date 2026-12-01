@@ -9,7 +9,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { saveCredentials } from "../src/credentials.ts";
 import { hookUrl, installHooks } from "../src/hooks.ts";
-import { BINARY_PATH, cliIn, commandOf, installOf, layoutOf, packageIn, SERVICE_SCRIPT, serviceCommand } from "../src/install.ts";
+import { BINARY_PATH, cliIn, commandOf, installOf, layoutOf, packageIn, programIn, SERVICE_SCRIPT, serviceCommand } from "../src/install.ts";
 import { serviceArgv, serviceNode } from "../src/node-path.ts";
 import {
   activateCommands,
@@ -24,6 +24,7 @@ import {
   serviceFile,
   serviceForm,
   servicePath,
+  rewrittenService,
   systemdUnit,
   versionOf,
 } from "../src/setup.ts";
@@ -161,6 +162,14 @@ test("the service runs the binary for this machine of the package in current if 
   fs.mkdirSync(path.dirname(binary), { recursive: true });
   fs.writeFileSync(binary, '#!/bin/sh\necho binary "$@"\n', { mode: 0o755 });
   assert.equal(started(), "binary run");
+  // A binary that may not be run is passed over, by the service as by the check before an update.
+  fs.chmodSync(binary, 0o644);
+  assert.equal(started(), "cli run");
+  assert.deepEqual(programIn(layout.current), [process.execPath, cliIn(layout.current)]);
+  fs.rmSync(path.join(pkg, "lib"), { recursive: true });
+  assert.equal(programIn(layout.current), undefined);
+  fs.chmodSync(binary, 0o755);
+  assert.deepEqual(programIn(layout.current), [binary]);
 
   // The form `service install` wrote before; one changed by hand, or for another layout, is neither.
   const before = { ...input, argv: [process.execPath, cliIn(layout.current)] };
@@ -168,6 +177,27 @@ test("the service runs the binary for this machine of the package in current if 
   assert.equal(serviceForm(launchdPlist(before), layout), "cli");
   assert.equal(serviceForm(launchdPlist({ ...before, argv: [process.execPath, "--inspect", cliIn(layout.current)] }), layout), undefined);
   assert.equal(serviceForm(systemdUnit(input), layoutOf({ GASHO_DAEMON_HOME: "/elsewhere" })), undefined);
+
+  // Rewritten to the form now only when the whole file is what `service install` wrote before, its Node.js and PATH
+  // (Homebrew's folder of a version, which service install wrote before stableNode) kept as they are.
+  const o = (platform: NodeJS.Platform) => ({ platform, layout, home: dir });
+  assert.equal(rewrittenService(systemdUnit(before), o("linux")), systemdUnit(input));
+  assert.equal(rewrittenService(launchdPlist(before), o("darwin")), launchdPlist(input));
+  const cellar = "/opt/homebrew/Cellar/node/24.1.0/bin/node";
+  const theirs = { ...before, node: cellar, argv: [cellar, cliIn(layout.current)], path: "/opt/homebrew/Cellar/node/24.1.0/bin:/usr/bin" };
+  const rewritten = rewrittenService(launchdPlist(theirs), o("darwin"));
+  assert.equal(rewritten, launchdPlist({ ...theirs, argv: serviceCommand({ kind: "managed", version: "0.40.0" }, cellar, "0.40.0", dir, layout).argv }));
+  assert.equal(serviceNode(rewritten ?? ""), cellar);
+  for (const [text, platform] of [
+    [systemdUnit(before).replace("Restart=on-failure", "Restart=always"), "linux"],
+    [systemdUnit(before).replace(/^(Environment=.*)$/m, '$1\nEnvironment="HTTPS_PROXY=http://proxy:8080"'), "linux"],
+    [launchdPlist(before).replace("<key>PATH</key>", "<key>HTTPS_PROXY</key>\n    <string>http://proxy:8080</string>\n    <key>PATH</key>"), "darwin"],
+    [systemdUnit({ ...before, cwd: "/elsewhere" }), "linux"],
+    [launchdPlist(before), "linux"],
+    [systemdUnit(before), "win32"],
+  ] as const) {
+    assert.equal(rewrittenService(text, o(platform)), undefined, text);
+  }
 });
 
 test("service install writes the unit where systemd or launchd reads it, and restarts the daemon with it", () => {

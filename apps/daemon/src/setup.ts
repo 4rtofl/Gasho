@@ -8,7 +8,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { credentialsPath, loadCredentials } from "./credentials.ts";
 import { hookUrl, installedHookEvents } from "./hooks.ts";
-import { cliIn, type Layout, packageIn, SERVICE_SCRIPT } from "./install.ts";
+import { cliIn, type Layout, managedArgv, packageIn, SERVICE_SCRIPT } from "./install.ts";
 import { cellarNode, serviceArgv, serviceNode, stableNode } from "./node-path.ts";
 import { terminalWorks } from "./terminal.ts";
 
@@ -381,6 +381,29 @@ export function serviceForm(text: string, layout: Layout): "script" | "cli" | un
   if (argv?.[0] === "/bin/sh" && argv[1] === "-c" && argv[2] === SERVICE_SCRIPT && argv[5] === packageIn(layout.current)) return "script";
   if (argv?.length === 3 && argv[1] === cliIn(layout.current) && argv[2] === "run") return "cli";
   return undefined;
+}
+
+/** The PATH a service's file gives gasho-daemon: systemd's Environment="PATH=…", or launchd's EnvironmentVariables. */
+function servicePathIn(text: string): string | undefined {
+  const env = /^Environment="PATH=((?:[^"\\]|\\.)*)"$/m.exec(text);
+  if (env) return env[1]!.replace(/\\(.)/g, "$1").replace(/%%/g, "%");
+  const plist = /<key>EnvironmentVariables<\/key>\s*<dict>\s*<key>PATH<\/key>\s*<string>([^<]*)<\/string>/.exec(text);
+  return plist?.[1]!.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+
+/**
+ * A service's file of the form before (serviceForm "cli") rewritten to the form `service install` writes now, with the
+ * same Node.js, PATH and folders: only when the whole file is what `service install` wrote before with them, so that
+ * nothing put in by hand (an Environment= line, launchd's HTTPS_PROXY, another Restart=) is lost. Undefined otherwise.
+ */
+export function rewrittenService(text: string, o: { platform: NodeJS.Platform; layout: Layout; home: string }): string | undefined {
+  const write = o.platform === "linux" ? systemdUnit : o.platform === "darwin" ? launchdPlist : undefined;
+  const node = serviceArgv(text)?.[0];
+  const p = servicePathIn(text);
+  if (!write || node === undefined || p === undefined) return undefined;
+  const input = { node, cwd: o.home, path: p, home: o.home };
+  if (write({ ...input, argv: [node, cliIn(o.layout.current)] }) !== text) return undefined;
+  return write({ ...input, argv: managedArgv(node, o.layout) });
 }
 
 /**

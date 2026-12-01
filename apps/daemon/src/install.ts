@@ -76,12 +76,21 @@ export function binaryIn(dir: string): string {
   return path.join(packageIn(dir), BINARY_PATH);
 }
 
+function executable(file: string): boolean {
+  try {
+    fs.accessSync(file, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * What runs the version installed in `dir`: its binary for this machine if it has one (as the service's SERVICE_SCRIPT
- * chooses), else its cli.js on Node.js; undefined when it has neither (not a whole install, or none for this machine).
+ * What runs the version installed in `dir`: its binary for this machine if it has one that may be run (as the
+ * service's SERVICE_SCRIPT chooses, with `[ -x ]`), else its cli.js on Node.js; undefined when it has neither (not a whole install, or none for this machine).
  */
 export function programIn(dir: string, node: string = process.execPath): string[] | undefined {
-  if (fs.existsSync(binaryIn(dir))) return [binaryIn(dir)];
+  if (executable(binaryIn(dir))) return [binaryIn(dir)];
   if (fs.existsSync(cliIn(dir))) return [node, cliIn(dir)];
   return undefined;
 }
@@ -126,6 +135,11 @@ export function commandOf(i: Install): string {
  */
 export const SERVICE_SCRIPT = 'n=$1 d=$2 b=$2/$3; shift 3; [ -x "$b" ] && exec "$b" "$@"; exec "$n" "$d/lib/cli.js" "$@"';
 
+/** What the service set up by `service install` runs (before "run"), with `node` for a version without the binary. */
+export function managedArgv(node: string, layout: Layout): string[] {
+  return ["/bin/sh", "-c", SERVICE_SCRIPT, "gasho-daemon", node, packageIn(layout.current), BINARY_PATH];
+}
+
 /**
  * What the service runs (before "run") and in which folder. npx's cache is not a place to point at, so a service set
  * up from npx runs npx again for the same version, from its cache when it is there (--prefer-offline). One set up by
@@ -140,6 +154,6 @@ export function serviceCommand(i: Install, node: string, version: string, home: 
     case "package":
       return { argv: [node, i.cli], cwd: home };
     case "managed":
-      return { argv: ["/bin/sh", "-c", SERVICE_SCRIPT, "gasho-daemon", node, packageIn(layout.current), BINARY_PATH], cwd: home };
+      return { argv: managedArgv(node, layout), cwd: home };
   }
 }

@@ -244,8 +244,8 @@ export interface UpdateSetup {
   layout: Layout;
   /** Run as the service `service install` set up. */
   service: boolean;
-  /** The service's file, and what `service install` writes in it now (Updater.rewriteService). */
-  serviceFile?: { path: string; text: () => string };
+  /** The service's file, and the home folder `service install` wrote it with (Updater.rewriteService). */
+  serviceFile?: { path: string; home: string };
 }
 
 interface Tracked {

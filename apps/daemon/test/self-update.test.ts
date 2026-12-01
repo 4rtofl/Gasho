@@ -1,7 +1,7 @@
 // Updating gasho-daemon from Gasho: the versions are installed with a fake npm (which "installs" a cli.js that prints
 // its version), in a layout in a temporary folder; nothing is downloaded and no process ends.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import os from "node:os";
@@ -17,6 +17,8 @@ import {
   installedVersions,
   readTrial,
   runServiceCommands,
+  serviceCommandsArgv,
+  type ServiceUndo,
   startOnTrial,
   stoppedOnTrial,
   switchTo,
@@ -89,9 +91,9 @@ function updater(
     waiting?: () => number;
     waitMs?: number;
     now?: () => number;
-    serviceFile?: { path: string; text: () => string };
+    serviceFile?: { path: string; home: string };
     platform?: NodeJS.Platform;
-    serviceCommands?: (steps: ServiceStep[], detached: boolean) => Promise<void>;
+    serviceCommands?: (steps: ServiceStep[], detached: boolean, undo?: ServiceUndo) => Promise<void>;
     log?: (s: string) => void;
   },
 ): Run {
@@ -494,7 +496,7 @@ test("a version without lib/cli.js is installed when it has the binary for this 
   await switchTo(layout, "0.40.0");
   const file = path.join(dir, "gasho-daemon.service");
   const { now, before } = serviceTexts("linux", layout, dir);
-  const serviceFile = { path: file, text: () => now };
+  const serviceFile = { path: file, home: dir };
   const binary = { FAKE_BINARY: BINARY_PATH };
 
   // The service's file of the form before would start lib/cli.js, which is not there: refused before the switch.
@@ -515,7 +517,7 @@ test("a version without lib/cli.js is installed when it has the binary for this 
   const other = updater({ layout, npm, version: "0.40.0", env: { FAKE_BINARY: path.join("native", "plan9-mips", "gasho-daemon") }, serviceFile });
   other.updater.start("0.43.0");
   assert.equal(await settled(other), "failed");
-  assert.match(other.states.at(-1)?.failed?.error ?? "", /lib\/cli\.js も、このマシンの native\/.+\/gasho-daemon もありません/);
+  assert.match(other.states.at(-1)?.failed?.error ?? "", /lib\/cli\.js も、このマシンの実行できる native\/.+\/gasho-daemon もありません/);
 
   const r = updater({ layout, npm, version: "0.40.0", env: binary, serviceFile });
   r.updater.start("0.41.0");
@@ -543,7 +545,7 @@ test("once confirmed as the service, a service's file of the form before is rewr
   // systemd: read again at once; the inputs still to be typed do not matter, as nothing restarts.
   const linux = serviceTexts("linux", layout, dir);
   await fs.writeFile(file, linux.before);
-  const onLinux = updater({ layout, npm, version: "0.40.0", platform: "linux", serviceFile: { path: file, text: () => linux.now }, serviceCommands, waiting: () => 3 });
+  const onLinux = updater({ layout, npm, version: "0.40.0", platform: "linux", serviceFile: { path: file, home: dir }, serviceCommands, waiting: () => 3 });
   await onLinux.updater.rewriteService();
   assert.equal(await fs.readFile(file, "utf8"), linux.now);
   assert.equal(await fs.readFile(`${file}.bak`, "utf8"), linux.before);
@@ -556,7 +558,7 @@ test("once confirmed as the service, a service's file of the form before is rewr
   const mac = serviceTexts("darwin", layout, dir);
   await fs.writeFile(file, mac.before);
   let left = 3;
-  const onMac = updater({ layout, npm, version: "0.40.0", platform: "darwin", serviceFile: { path: file, text: () => mac.now }, serviceCommands, waiting: () => (left > 0 ? left-- : 0) });
+  const onMac = updater({ layout, npm, version: "0.40.0", platform: "darwin", serviceFile: { path: file, home: dir }, serviceCommands, waiting: () => (left > 0 ? left-- : 0) });
   await onMac.updater.rewriteService();
   assert.equal(left, 0);
   assert.equal(await fs.readFile(file, "utf8"), mac.now);
@@ -566,7 +568,7 @@ test("once confirmed as the service, a service's file of the form before is rewr
   await fs.writeFile(file, mac.before);
   calls.length = 0;
   const logged: string[] = [];
-  const waits = updater({ layout, npm, version: "0.40.0", platform: "darwin", serviceFile: { path: file, text: () => mac.now }, serviceCommands, waiting: () => 1, waitMs: 50, log: (s) => logged.push(s) });
+  const waits = updater({ layout, npm, version: "0.40.0", platform: "darwin", serviceFile: { path: file, home: dir }, serviceCommands, waiting: () => 1, waitMs: 50, log: (s) => logged.push(s) });
   const rewrite = waits.updater.rewriteService();
   await new Promise((r) => setTimeout(r, 30));
   waits.updater.start("0.41.0");
@@ -582,15 +584,31 @@ test("once confirmed as the service, a service's file of the form before is rewr
   await onMac.updater.rewriteService();
   assert.equal(await fs.readFile(file, "utf8"), byHand);
   assert.deepEqual(calls, []);
+  // So is one whose command is as service install wrote it, but with more put in by hand: it is not rewritten whole.
+  const handLogged: string[] = [];
+  const proxied = mac.before.replace("<key>PATH</key>", "<key>HTTPS_PROXY</key>\n    <string>http://proxy:8080</string>\n    <key>PATH</key>");
+  const onLinuxByHand = updater({ layout, npm, version: "0.40.0", platform: "linux", serviceFile: { path: file, home: dir }, serviceCommands, log: (s) => handLogged.push(s) });
+  const onMacByHand = updater({ layout, npm, version: "0.40.0", platform: "darwin", serviceFile: { path: file, home: dir }, serviceCommands, log: (s) => handLogged.push(s) });
+  for (const [text, run] of [
+    [proxied, onMacByHand],
+    [linux.before.replace("Restart=on-failure", "Restart=always"), onLinuxByHand],
+    [linux.before.replace(/^(Environment=.*)$/m, '$1\nEnvironment="HTTPS_PROXY=http://proxy:8080"'), onLinuxByHand],
+  ] as const) {
+    await fs.writeFile(file, text);
+    await run.updater.rewriteService();
+    assert.equal(await fs.readFile(file, "utf8"), text);
+  }
+  assert.deepEqual(calls, []);
+  assert.equal(handLogged.filter((s) => /is not as service install wrote it, so it is left as it is/.test(s)).length, 3);
   await fs.writeFile(file, linux.before);
-  const failing = updater({ layout, npm, version: "0.40.0", platform: "linux", serviceFile: { path: file, text: () => linux.now }, serviceCommands: async () => {
+  const failing = updater({ layout, npm, version: "0.40.0", platform: "linux", serviceFile: { path: file, home: dir }, serviceCommands: async () => {
     throw new Error("Failed to connect to bus");
   } });
   await assert.rejects(failing.updater.rewriteService(), /Failed to connect to bus/);
   assert.equal(await fs.readFile(file, "utf8"), linux.before);
 
   // Not run as the service: nothing is rewritten.
-  const byHandRun = updater({ layout, npm, version: "0.40.0", platform: "linux", service: false, serviceFile: { path: file, text: () => linux.now }, serviceCommands });
+  const byHandRun = updater({ layout, npm, version: "0.40.0", platform: "linux", service: false, serviceFile: { path: file, home: dir }, serviceCommands });
   await byHandRun.updater.rewriteService();
   assert.equal(await fs.readFile(file, "utf8"), linux.before);
 });
@@ -615,6 +633,68 @@ test("the service manager's commands that stop gasho-daemon run in a process gro
   // Waited for: a step that fails stops them, with why.
   await assert.rejects(runServiceCommands([{ argv: ["/bin/sh", "-c", "echo 'Failed to connect to bus' >&2; exit 1"] }], false), /Failed to connect to bus/);
   await runServiceCommands([{ argv: ["/bin/sh", "-c", "exit 1"], mayFail: true }], false);
+});
+
+/**
+ * A stand-in for launchctl: the agent it has loaded is the file FAKE_LAUNCHD (a copy of the plist bootstrapped; none
+ * when it is not there). FAKE_BOOTOUT_FAILS: bootout fails and the agent stays; FAKE_REFUSE: bootstrap fails for a
+ * plist with that text. With a sleep that does not wait, as launchdReplaceCommands' scripts sleep.
+ */
+const FAKE_LAUNCHCTL = `#!/bin/sh
+case "$1" in
+  print) [ -f "$FAKE_LAUNCHD" ] ;;
+  bootout) [ -n "$FAKE_BOOTOUT_FAILS" ] && exit 5; rm -f "$FAKE_LAUNCHD" ;;
+  bootstrap)
+    if [ -f "$FAKE_LAUNCHD" ] || { [ -n "$FAKE_REFUSE" ] && grep -qF -- "$FAKE_REFUSE" "$3"; }; then
+      echo "Bootstrap failed: 5: Input/output error" >&2
+      exit 5
+    fi
+    cp "$3" "$FAKE_LAUNCHD" ;;
+esac
+`;
+
+test("when launchd cannot load the rewritten agent, its file goes back and launchd loads that, so gasho-daemon is neither left stopped nor run in the form before against its file", async () => {
+  const { dir, layout, npm } = await setup();
+  await installed(layout, "0.40.0");
+  await switchTo(layout, "0.40.0");
+  const file = path.join(dir, `${LAUNCHD_LABEL}.plist`);
+  const loaded = path.join(dir, "loaded");
+  const bin = path.join(dir, "bin");
+  await fs.mkdir(bin);
+  await fs.writeFile(path.join(bin, "launchctl"), FAKE_LAUNCHCTL, { mode: 0o755 });
+  await fs.writeFile(path.join(bin, "sleep"), "#!/bin/sh\n", { mode: 0o755 });
+  const mac = serviceTexts("darwin", layout, dir);
+
+  /** rewriteService on launchd, with the agent of the form before loaded; its steps run as their own process would. */
+  async function rewrite(fake: NodeJS.ProcessEnv): Promise<{ file: string; loaded?: string; status: number | null; stderr: string }> {
+    await fs.writeFile(file, mac.before);
+    await fs.writeFile(loaded, mac.before);
+    let ran: { status: number | null; stderr: string } = { status: null, stderr: "" };
+    const serviceCommands = async (steps: ServiceStep[], detached: boolean, undo?: ServiceUndo) => {
+      assert.equal(detached, true);
+      const [cmd = "", ...args] = serviceCommandsArgv(steps, undo);
+      const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, FAKE_LAUNCHD: loaded, ...fake };
+      ran = spawnSync(cmd, args, { env, encoding: "utf8" });
+    };
+    const r = updater({ layout, npm, version: "0.40.0", platform: "darwin", serviceFile: { path: file, home: dir }, serviceCommands });
+    await r.updater.rewriteService();
+    return { file: await fs.readFile(file, "utf8"), loaded: await fs.readFile(loaded, "utf8").catch(() => undefined), ...ran };
+  }
+
+  const done = await rewrite({});
+  assert.deepEqual([done.file, done.loaded, done.status], [mac.now, mac.now, 0]);
+
+  // bootstrap fails for the file now, after bootout: the file goes back, and launchd loads it (not left stopped).
+  const refused = await rewrite({ FAKE_REFUSE: "<string>/bin/sh</string>" });
+  assert.deepEqual([refused.file, refused.loaded, refused.status], [mac.before, mac.before, 1]);
+  assert.match(refused.stderr, /launchctl bootstrap .* failed: [\s\S]*put .* back as it was[\s\S]*has loaded .* again/);
+  assert.equal(await fs.readFile(`${file}.bak`, "utf8"), mac.before);
+
+  // bootout fails quietly and the agent of the form before stays: its file goes back to that form too, so that a
+  // version without lib/cli.js is still refused (checkServiceStartsBinary reads the file).
+  const stayed = await rewrite({ FAKE_BOOTOUT_FAILS: "1" });
+  assert.deepEqual([stayed.file, stayed.loaded, stayed.status], [mac.before, mac.before, 1]);
+  assert.match(stayed.stderr, /put .* back as it was/);
 });
 
 test("the versions no longer used are removed, but not the one to go back to nor one a session's terminal runs from", async () => {

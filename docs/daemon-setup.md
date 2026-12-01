@@ -216,11 +216,11 @@ npx @4rtofl/gasho-daemon hooks install   # 追記する
 
 `service install` が書く設定ファイルは、`/bin/sh` を起動する。`/bin/sh` は、`current` のパッケージにこのマシン用の `native/<platform>-<arch>/gasho-daemon`（Rust で書いた gasho-daemon）があればそれを、無ければ `node` で `lib/cli.js` を起動する。前の版の `service install` が書いた設定ファイルは、`node` で `current` の `lib/cli.js` を直接起動する形で、`lib/cli.js` の無い版を起動できない。
 
-この形を書く版に Gasho から更新すると、その版の試しの期間が終わったときに、前の形の設定ファイルを 1 回だけ今の形に書き換える。前のファイルは `.bak` を付けて残す。
+この形を書く版に Gasho から更新すると、その版の試しの期間が終わったときに、前の形の設定ファイルを 1 回だけ今の形に書き換える。変えるのは起動するコマンドだけで、`node` のパスと `PATH` は前のファイルのままにする。前のファイルは `.bak` を付けて残す。
 
 - Ubuntu（systemd）：書き換えたあと `systemctl --user daemon-reload` を流す。gasho-daemon は動かし直さず、次に起動したときから今の形で起動する
-- Mac（launchd）：設定を読み直させるために、gasho-daemon が 1 回起動し直す。Gasho から送るのを待っている入力があれば、送り終えるまで待つ。セッションは止まらない
-- 手で直した設定ファイルは書き換えない。その working server を `lib/cli.js` の無い版に更新しようとすると、更新を止めて、`service install` を実行し直すよう画面に出す
+- Mac（launchd）：設定を読み直させるために、gasho-daemon が 1 回起動し直す。Gasho から送るのを待っている入力があれば、送り終えるまで待つ。セッションは止まらない。launchd が今の形のファイルを読み込めなかったときは、ファイルを前の形に戻して launchd に読み込ませ直す（gasho-daemon は前の形で起動し、`lib/cli.js` の無い版への更新は、`service install` を実行し直すよう画面に出す）。そのことは `~/Library/Logs/gasho-daemon.log` に出る
+- 書き換えるのは、ファイルの全体が前の版の `service install` の書く形と同じとき（コマンド・`node`・`PATH` のほかを変えていないとき）だけである。手で直した設定ファイル（`Environment=` や `Restart=` を足した unit、`EnvironmentVariables` に `HTTPS_PROXY` を足した plist など）は書き換えない。その working server を `lib/cli.js` の無い版に更新しようとすると、更新を止めて、`service install` を実行し直すよう画面に出す
 
 ### 手で更新する
 

@@ -11,13 +11,13 @@
 // before and ends, for the service to start that one. The Gasho server has a launcher of the last good version do this
 // (apps/hub/src/launcher.ts); gasho-daemon's service runs `current` itself, so that the services set up before need no
 // new `service install`. A version that cannot even be loaded is caught by the check before the switch.
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import type { CommandResult, DaemonUpdateInfo, DaemonUpdateStep } from "@gasho/protocol";
-import { cliIn, type Install, type Layout, PACKAGE_NAME, VERSION_RE, versionDir } from "./install.ts";
-import { LAUNCHD_LABEL, SYSTEMD_UNIT } from "./setup.ts";
+import { BINARY_PATH, cliIn, type Install, type Layout, PACKAGE_NAME, programIn, VERSION_RE, versionDir } from "./install.ts";
+import { LAUNCHD_LABEL, launchdReplaceCommands, rewrittenService, serviceForm, type ServiceStep, SYSTEMD_UNIT } from "./setup.ts";
 
 /** How gasho-daemon ends to be started again as another version (EX_TEMPFAIL: the service manager restarts it). */
 export const UPDATE_EXIT_CODE = 75;
@@ -82,7 +82,7 @@ export function npmOf(env: NodeJS.ProcessEnv, node: string): string {
  */
 export async function installVersion(layout: Layout, version: string, o: { npm: string; env: NodeJS.ProcessEnv }): Promise<string> {
   const dir = versionDir(layout, version);
-  if (fs.existsSync(cliIn(dir))) return dir;
+  if (programIn(dir)) return dir;
   await fsp.mkdir(layout.versions, { recursive: true });
   const tmp = path.join(layout.versions, `.${version}-${process.pid}-${Date.now().toString(36)}`);
   try {
@@ -96,7 +96,7 @@ export async function installVersion(layout: Layout, version: string, o: { npm: 
     }).catch((e: unknown) => {
       throw new Error(`npm で ${PACKAGE_NAME}@${version} を入れられませんでした：${e instanceof Error ? e.message : String(e)}`);
     });
-    if (!fs.existsSync(cliIn(tmp))) throw new Error(`npm で入れた ${PACKAGE_NAME}@${version} に lib/cli.js がありません。`);
+    if (!programIn(tmp)) throw new Error(`npm で入れた ${PACKAGE_NAME}@${version} に、lib/cli.js も、このマシンの実行できる ${BINARY_PATH} もありません。`);
     // A folder left without a whole install (by hand) is replaced.
     await fsp.rm(dir, { recursive: true, force: true });
     await fsp.rename(tmp, dir);
@@ -106,9 +106,13 @@ export async function installVersion(layout: Layout, version: string, o: { npm: 
   return dir;
 }
 
-/** Runs the installed version once (`version`, which loads all of it) and checks that it says it is `version`. */
+/**
+ * Runs the installed version once as the service would (programIn), with `version`, which loads all of it, and checks
+ * that it says it is `version`.
+ */
 export async function checkVersion(dir: string, version: string, o: { node: string; env: NodeJS.ProcessEnv }): Promise<void> {
-  const out = await run(o.node, [cliIn(dir), "version"], { cwd: dir, env: o.env, timeout: CHECK_TIMEOUT_MS }).catch((e: unknown) => {
+  const [cmd = "", ...args] = programIn(dir, o.node) ?? [o.node, cliIn(dir)];
+  const out = await run(cmd, [...args, "version"], { cwd: dir, env: o.env, timeout: CHECK_TIMEOUT_MS }).catch((e: unknown) => {
     throw new Error(`入れた gasho-daemon ${version} が起動しませんでした：${e instanceof Error ? e.message : String(e)}`);
   });
   const said = out.trim().split("\n").pop()?.trim();
@@ -134,7 +138,7 @@ export async function currentVersion(layout: Layout): Promise<string | undefined
 /** The versions installed in `versions`, oldest first. */
 export async function installedVersions(layout: Layout): Promise<string[]> {
   const names = await fsp.readdir(layout.versions).catch(() => [] as string[]);
-  return names.filter((n) => VERSION_RE.test(n) && fs.existsSync(cliIn(versionDir(layout, n)))).sort(compareVersions);
+  return names.filter((n) => VERSION_RE.test(n) && programIn(versionDir(layout, n))).sort(compareVersions);
 }
 
 export function compareVersions(a: string, b: string): number {
@@ -164,10 +168,80 @@ async function readRecord(file: string): Promise<UpdateRecord | undefined> {
 }
 
 /** Written aside and renamed over the file, so that it is never read half written; at once (also as the process ends). */
-function writeJson(file: string, value: unknown): void {
+function writeWhole(file: string, text: string): void {
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`);
+  fs.writeFileSync(tmp, text);
   fs.renameSync(tmp, file);
+}
+
+function writeJson(file: string, value: unknown): void {
+  writeWhole(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+/**
+ * When runServiceCommands' steps fail: the service's file is put back as `text`, and `steps` (the service manager
+ * loading it again) are run, so that the service manager is not left without the service, nor with another form of it
+ * than its file has.
+ */
+export interface ServiceUndo {
+  file: string;
+  text: string;
+  steps: ServiceStep[];
+}
+
+/** runServiceCommands' steps in a process of their own: node -e, the steps (and the undo) as JSON in its argument. */
+const RUN_STEPS = `const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const { steps, undo } = JSON.parse(process.argv[1]);
+const log = (...a) => console.error(new Date().toISOString(), "[gasho-daemon]", ...a);
+const runAll = (steps) => steps.every((s) => {
+  try {
+    execFileSync(s.argv[0], s.argv.slice(1), { stdio: s.mayFail ? "ignore" : "inherit" });
+  } catch (e) {
+    if (!s.mayFail) {
+      log(s.argv.join(" "), "failed:", e.message);
+      return false;
+    }
+  }
+  return true;
+});
+if (!runAll(steps)) {
+  if (undo) {
+    const tmp = undo.file + "." + process.pid + ".tmp";
+    fs.writeFileSync(tmp, undo.text);
+    fs.renameSync(tmp, undo.file);
+    log("put", undo.file, "back as it was");
+    if (runAll(undo.steps)) log("the service manager has loaded", undo.file, "again");
+  }
+  process.exit(1);
+}`;
+
+/** The command that runs `steps` (and `undo` when they fail) in turn, as runServiceCommands' process of their own. */
+export function serviceCommandsArgv(steps: ServiceStep[], undo?: ServiceUndo): string[] {
+  return [process.execPath, "-e", RUN_STEPS, JSON.stringify({ steps, undo })];
+}
+
+/**
+ * Runs the service manager's commands in turn, as `service install` does. `detached`: in a process and process group
+ * of its own, not waited for, its output going where this one's goes; for commands that stop this process. Nothing
+ * learns here whether they failed, so that process does the `undo` itself (detached only: otherwise they throw).
+ */
+export async function runServiceCommands(steps: ServiceStep[], detached: boolean, undo?: ServiceUndo): Promise<void> {
+  if (detached) {
+    const [cmd = "", ...args] = serviceCommandsArgv(steps, undo);
+    const child = spawn(cmd, args, { detached: true, stdio: ["ignore", "inherit", "inherit"] });
+    await new Promise<void>((resolve, reject) => {
+      child.once("spawn", resolve);
+      child.once("error", reject);
+    });
+    child.unref();
+    return;
+  }
+  for (const step of steps) {
+    await run(step.argv[0] ?? "", step.argv.slice(1), { cwd: "/", env: process.env, timeout: CHECK_TIMEOUT_MS }).catch((e: unknown) => {
+      if (!step.mayFail) throw new Error(`${step.argv.join(" ")} failed: ${e instanceof Error ? e.message : String(e)}`);
+    });
+  }
 }
 
 export function readTrial(file: string): Trial | undefined {
@@ -219,7 +293,7 @@ export async function startOnTrial(layout: Layout, version: string, log: (s: str
   if (plan.action === "try") writeJson(layout.trialFile, { ...plan.trial, starts: plan.trial.starts + 1 });
   if (plan.action !== "rollback") return undefined;
   const { from, to } = plan.trial;
-  if (!fs.existsSync(cliIn(versionDir(layout, from)))) {
+  if (!programIn(versionDir(layout, from))) {
     log(`${to} did not start well, but ${from} is not installed any more; staying with ${to}`);
     await fsp.rm(layout.trialFile, { force: true });
     return undefined;
@@ -315,6 +389,11 @@ export interface UpdaterOptions {
   /** Ends the process, for the service to start the new version. */
   exit: (code: number) => void;
   log: (s: string) => void;
+  /** The service's file, and the home folder `service install` wrote it with (cli.ts): see rewriteService. */
+  serviceFile?: { path: string; home: string };
+  platform?: NodeJS.Platform;
+  /** Runs the service manager's commands (runServiceCommands). */
+  serviceCommands?: (steps: ServiceStep[], detached: boolean, undo?: ServiceUndo) => Promise<void>;
   /** How long a version started by an update is on trial (TRIAL_MS). */
   trialMs?: number;
   waitMs?: number;
@@ -432,6 +511,8 @@ export class Updater {
     try {
       this.step(version, "install");
       const dir = await installVersion(layout, version, { npm, env });
+      // A service's file of the form before runs lib/cli.js alone: the version would neither start nor go back.
+      if (!fs.existsSync(cliIn(dir))) await this.checkServiceStartsBinary(version);
       this.step(version, "check");
       await checkVersion(dir, version, { node, env });
       await this.load();
@@ -469,6 +550,77 @@ export class Updater {
     this.o.changed();
     // Confirmed already: a folder that cannot be removed is no reason to end this version.
     await this.prune(list).catch((e: unknown) => this.o.log(`could not remove the versions no longer used: ${e instanceof Error ? e.message : String(e)}`));
+  }
+
+  private updating(): boolean {
+    return this.progress !== undefined && this.progress.step !== "trial";
+  }
+
+  private async checkServiceStartsBinary(version: string): Promise<void> {
+    const file = this.o.serviceFile?.path;
+    const text = file ? await fsp.readFile(file, "utf8").catch(() => undefined) : undefined;
+    if (text !== undefined && serviceForm(text, this.o.layout) === "script") return;
+    throw new Error(
+      `gasho-daemon ${version} には lib/cli.js が無いので、この working server の常駐の設定（${file ?? "不明"}）では起動できません。working server で ${INSTALL_COMMAND} を実行してから、もう一度更新してください。`,
+    );
+  }
+
+  /**
+   * Once this version is confirmed as the service: a service's file of the form `service install` wrote before (Node.js
+   * on current's lib/cli.js), which cannot start a version without lib/cli.js, is rewritten to the form it writes now
+   * (serviceForm), once, the rest of it as it was (rewrittenService). systemd starts gasho-daemon with it from its next
+   * start (daemon-reload). launchd reads it only when the agent is loaded again, which stops this gasho-daemon: that
+   * waits for the inputs still to be typed, and runs in a process group of its own, which launchd does not stop with
+   * the agent (AbandonProcessGroup in launchd.plist(5)); when launchd cannot load it, that process puts the file back
+   * and has launchd load it (ServiceUndo), so that gasho-daemon is not left stopped, nor run by launchd in the form
+   * before while its file says the form now (checkServiceStartsBinary reads the file). An update begun meanwhile leaves
+   * it to the next version; a file not wholly as `service install` wrote it (changed by hand) is left as it is.
+   */
+  async rewriteService(): Promise<void> {
+    const s = this.o.serviceFile;
+    if (!s || !this.o.service || this.o.install.kind !== "managed") return;
+    const platform = this.o.platform ?? process.platform;
+    const before = await fsp.readFile(s.path, "utf8").catch(() => undefined);
+    if (before !== undefined && serviceForm(before, this.o.layout) === "script") return;
+    const after = before === undefined ? undefined : rewrittenService(before, { platform, layout: this.o.layout, home: s.home });
+    if (before === undefined || after === undefined) {
+      this.o.log(`${s.path} is not as service install wrote it, so it is left as it is; versions without lib/cli.js cannot be updated to`);
+      return;
+    }
+    const launchd = platform === "darwin";
+    let told = false;
+    for (;;) {
+      if (this.updating()) {
+        this.o.log(`an update began, so ${s.path} is left to the next version to rewrite`);
+        return;
+      }
+      if (!launchd || this.o.waiting() === 0) break;
+      if (!told) this.o.log(`waiting for the inputs still to be typed, before launchd loads ${s.path} again (gasho-daemon restarts)`);
+      told = true;
+      await new Promise((r) => setTimeout(r, this.o.pollMs ?? WAIT_POLL_MS));
+    }
+    if ((await fsp.readFile(s.path, "utf8").catch(() => undefined)) !== before) {
+      this.o.log(`${s.path} changed while waiting, so it is left as it is`);
+      return;
+    }
+    writeWhole(`${s.path}.bak`, before);
+    writeWhole(s.path, after);
+    const uid = process.getuid?.() ?? 0;
+    const steps = launchd ? launchdReplaceCommands(LAUNCHD_LABEL, s.path, uid) : [{ argv: ["systemctl", "--user", "daemon-reload"] }];
+    // launchd's bootstrap alone: when bootout failed, the agent of the form before is still loaded, and stays.
+    const undo = launchd ? { file: s.path, text: before, steps: launchdReplaceCommands(LAUNCHD_LABEL, s.path, uid).slice(-1) } : undefined;
+    try {
+      await (this.o.serviceCommands ?? runServiceCommands)(steps, launchd, undo);
+    } catch (e) {
+      // Not read again: back as it was, so that a version without lib/cli.js is still refused.
+      writeWhole(s.path, before);
+      throw e;
+    }
+    this.o.log(
+      launchd
+        ? `rewrote ${s.path} to start a version without lib/cli.js too (the file before is ${s.path}.bak); launchd loads it again, which restarts gasho-daemon`
+        : `rewrote ${s.path} to start a version without lib/cli.js too (the file before is ${s.path}.bak); systemd starts gasho-daemon with it from its next start`,
+    );
   }
 
   /** On trial, why this version is ending (an exception): its next start goes back to the version before, with it. */

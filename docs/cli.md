@@ -12,7 +12,7 @@ gasho-daemon worktree remove <フォルダー> [--force]
 gasho-daemon worktree name <フォルダー> (<名前> | --clear)
 ```
 
-`service install` で入れたときは PATH に `gasho-daemon` が無いので、`node ~/.local/share/gasho/daemon/current/node_modules/@4rtofl/gasho-daemon/lib/cli.js session …` で呼ぶ。
+`service install` で入れたときは PATH に `gasho-daemon` が無いので、`~/.local/share/gasho/daemon/current/node_modules/@4rtofl/gasho-daemon/bin/gasho-daemon session …` で呼ぶ。`bin/gasho-daemon` が無い版（TypeScript の gasho-daemon）では、`node ~/.local/share/gasho/daemon/current/node_modules/@4rtofl/gasho-daemon/lib/cli.js session …` で呼ぶ。
 
 ## 仕組み
 

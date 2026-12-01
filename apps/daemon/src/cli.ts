@@ -97,7 +97,9 @@ try {
       // After an update, a version on trial that ended before it was confirmed goes back first (self-update.ts).
       if (counted && (await startOnTrial(layout, DAEMON_VERSION, log))) process.exit(UPDATE_EXIT_CODE);
       const creds = await loadCredentials(credentialsPath());
-      daemon = new Daemon(loadConfig(creds), { update: { install, layout, service } });
+      const file = serviceFile(process.platform, os.homedir());
+      const rewrite = file && install.kind === "managed" ? { serviceFile: { path: file, home: os.homedir() } } : {};
+      daemon = new Daemon(loadConfig(creds), { update: { install, layout, service, ...rewrite } });
       await daemon.start();
       break;
     }

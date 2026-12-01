@@ -192,11 +192,10 @@ test("before any candidate arrives, the saved defaults are shown by their ids", 
   expect(section.getByText("saved-model-id・saved-effort-id（Codex のセッションを開くと選べます）", { exact: true })).toBeTruthy();
 
   await userEvent.setup().click(section.getByRole("button", { name: "Codex の既定値" }));
-  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定のモデル" }).selectedOptions[0]?.textContent).toBe("saved-model-id（Codex のセッションを開くと選べます）");
-  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定の Effort" }).selectedOptions[0]?.textContent).toBe("saved-effort-id（Codex のセッションを開くと選べます）");
+  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定のモデル" }).selectedOptions[0]?.textContent).toBe("saved-model-id");
+  expect(section.getByRole<HTMLSelectElement>("combobox", { name: "既定の Effort" }).selectedOptions[0]?.textContent).toBe("saved-effort-id");
   expect(section.queryByText(/いまは選べません|候補を受け取る前/)).toBeNull();
-  // The notes already say it, so the line below the fields stays out.
-  expect(section.queryByText("Codex のセッションを開くと選べます。")).toBeNull();
+  expect(section.getByText("Codex のセッションを開くと選べます。")).toBeTruthy();
 });
 
 test("the shared default explains Fable's fallback when any working server is on Pro", async () => {

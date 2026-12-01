@@ -630,7 +630,7 @@ function Composer({ machine, session: s, transcript }: { machine: MachineInfo; s
       )}
       {unsent.length > 0 && (
         <p className="mt-1.5 px-3 text-xs text-amber-400">
-          {agent === "claude" ? UNKNOWN_SENT_HEAD : "Gasho サーバーとの接続が切れたので、送れたか分かりません。会話に出ているか確認してください。"}
+          {agent === "claude" ? UNKNOWN_SENT_HEAD : "接続が切れたので、送れたか分かりません。会話に出ているか確認してください。"}
           {transcript && (unsent[0]?.sent.after ?? 0) < transcript.start ? UNKNOWN_SENT_UNREAD : UNKNOWN_SENT}
           <button
             type="button"

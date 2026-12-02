@@ -4,6 +4,7 @@
 // of them instead. A Node.js put in by hand (~/.local/opt/node-v24.22.2-linux-x64) stays until its owner removes it,
 // so its path is kept as it is. apps/hub/src/node-path.ts has the same stableNode.
 import fs from "node:fs";
+import { SERVICE_SCRIPT } from "./install.ts";
 
 /** Homebrew's folder of a version of its node formula: the prefix it is under, and the formula (node, node@24). */
 export function cellarNode(node: string): { prefix: string; formula: string } | undefined {
@@ -37,11 +38,26 @@ export function stableNode(node: string, realpath: (file: string) => string | un
   return node;
 }
 
-/** The Node.js a service's file runs: the first word of systemd's ExecStart, or the first of launchd's ProgramArguments. */
-export function serviceNode(text: string): string | undefined {
-  const exec = /^ExecStart=(?:"((?:[^"\\]|\\.)*)"|(\S+))/m.exec(text);
-  if (exec) return exec[1] !== undefined ? exec[1].replace(/\\(.)/g, "$1").replace(/%%/g, "%") : exec[2];
-  const plist = /<key>ProgramArguments<\/key>\s*<array>\s*<string>([^<]*)<\/string>/.exec(text);
+/** The command a service's file runs: the words of systemd's ExecStart, or launchd's ProgramArguments. */
+export function serviceArgv(text: string): string[] | undefined {
+  const exec = /^ExecStart=(.*)$/m.exec(text);
+  if (exec) {
+    return [...exec[1]!.matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/g)].map((m) =>
+      m[1] !== undefined ? m[1].replace(/\\(.)/g, "$1").replace(/%%/g, "%").replace(/\$\$/g, "$") : m[2]!,
+    );
+  }
+  const plist = /<key>ProgramArguments<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(text);
   if (!plist) return undefined;
-  return plist[1]!.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return [...plist[1]!.matchAll(/<string>([^<]*)<\/string>/g)].map((m) =>
+    m[1]!.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"),
+  );
+}
+
+/**
+ * The Node.js a service's file runs: the one SERVICE_SCRIPT is given (install.ts), or the first word of the command.
+ */
+export function serviceNode(text: string): string | undefined {
+  const argv = serviceArgv(text);
+  if (argv?.[0] === "/bin/sh" && argv[1] === "-c" && argv[2] === SERVICE_SCRIPT) return argv[4];
+  return argv?.[0];
 }

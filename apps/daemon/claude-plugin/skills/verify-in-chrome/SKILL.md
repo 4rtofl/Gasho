@@ -20,7 +20,9 @@ Claude in Chrome は、利用者の本物の Chrome を、そのプロファイ�
 ## 1. gasho-daemon の呼び方を決める
 
 ```sh
-GD="node ${GASHO_DAEMON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/gasho/daemon}/current/node_modules/@4rtofl/gasho-daemon/lib/cli.js"
+D=${GASHO_DAEMON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/gasho/daemon}/current/node_modules/@4rtofl/gasho-daemon
+GD="node $D/lib/cli.js"
+[ -x "$D/bin/gasho-daemon" ] && GD=$D/bin/gasho-daemon
 command -v gasho-daemon >/dev/null && GD=gasho-daemon
 $GD session list --json
 ```

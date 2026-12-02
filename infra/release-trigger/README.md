@@ -1,58 +1,103 @@
 # gasho-release-trigger
 
-GitHub Actions のワークフローを、決まった時刻に動かす Cloudflare Worker。次の 2 つを動かす。
+GitHub Actions のワークフローを、決まった時刻に動かす Cloudflare Worker。今は次の 1 つを動かす。
 
-- Gasho の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
-- Gasho と GashoPlugins の E2E（どちらも `e2e.yml`）：毎日 5:00（日本時間。Cron は UTC で `0 20 * * *`）
+- Gasho.Daemon の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 
 GitHub Actions の `schedule` は、遅れたり動かなかったりする。Gasho でも、`schedule` で一度も動かなかった。そこで、Cloudflare の Cron Trigger でこの Worker を動かし、GitHub の API（`POST /repos/<リポジトリ>/actions/workflows/<ワークフロー>/dispatches`）で、main のワークフローを `workflow_dispatch` として起動する。どの Cron で何を動かすかは、`wrangler.jsonc` の `vars.DISPATCHES` に、Cron の式ごとに書く。式は `triggers.crons` と同じ文字列にする。
 
-公開するかどうかは、これまでどおりワークフローの中の `scripts/release.ts plan` が決める。この Worker は起動するだけである。GitHub が起動を断ったとき（トークンの期限切れなど）は、例外を投げる。同じ Cron のほかのワークフローは、それでも起動する。Cloudflare のダッシュボードで、この Worker のログと Cron の実行結果を見るとわかる。
+GitHub は、GitHub App `gasho-release-cron-app` として呼ぶ。Cron が動くたびに、App の秘密鍵で JWT（10 分足らずで切れる）を作り、それで installation のトークン（1 時間で切れる）をもらう。トークンは、その Cron が起動するリポジトリと、Actions の書き込みだけに絞ってもらう。そのトークンで各ワークフローを起動する。期限のあるトークンを Worker に置かないので、期限ごとに作り直す手間はない。
 
-GashoPlugins の `e2e.yml` は 4rtofl/GashoPlugins#135 で足す。それまでは GitHub が 404 を返すので、`mayBeMissing` を付けて、404 を失敗にせずログに書くだけにしている。#135 が main に入ったら、`mayBeMissing` を外す（外さないと、ワークフローの名前を変えたときなどの 404 に気付けない）。
+公開するかどうかは、ワークフローの中で決める。この Worker は起動するだけである。トークンをもらえなかったとき、GitHub が起動を断ったときは、例外を投げる。起動を断られたときは、同じ Cron のほかのワークフローはそれでも起動する（トークンをもらえなかったときは、その Cron のどれも起動しない）。Cloudflare のダッシュボードで、この Worker のログと Cron の実行結果を見るとわかる。
+
+Gasho.Daemon の `release.yml` は、4rtofl/Gasho.Daemon#23（PR は 4rtofl/Gasho.Daemon#27）で gasho-daemon を GitHub Releases に公開する形にする。**この Worker は、その PR が Gasho.Daemon の main にマージされてからデプロイする。** それより前の `release.yml` は起動させない。
+
+### Gasho の Release は起動しない
+
+Gasho（モノレポ）の Release と E2E、GashoPlugins の E2E は、この Worker からは起動しなくなった。ポリレポに移ったあとの Gasho には App を入れないためである。Gasho をアーカイブするまで、Gasho から公開したいときは、手で起動する。
+
+```sh
+gh workflow run release.yml -R 4rtofl/Gasho
+```
+
+### ワークフローを足す
+
+Gasho.Hub・Gasho.Web などの Release や E2E は、それぞれのリポジトリにワークフローができたときに `vars.DISPATCHES` に足す（今は足していない）。新しい時刻で動かすときは、`triggers.crons` にも同じ式を足す。
+
+足す前に、そのリポジトリを App の Repository access に入れておく（下の「1. GitHub App」）。入っていないリポジトリを DISPATCHES に足すと、その Cron のトークンをもらえず、同じ Cron のほかの起動もすべて失敗する。
+
+まだワークフローが無いリポジトリを先に足すときは、その項目に `"mayBeMissing": true` を付ける。GitHub の 404 を失敗にせず、ログに書くだけにする。ワークフローが main に入ったら外す（外さないと、ワークフローの名前を変えたときなどの 404 に気付けない）。
 
 ## 準備
 
-### 1. トークンを作る
+### 1. GitHub App
 
-GitHub の Settings → Developer settings → Personal access tokens → Fine-grained tokens で作る。
+使う App は `gasho-release-cron-app`（持ち主は 4rna-y の個人アカウント）。4rtofl に入れてあり、その入れた先（installation）の ID が `188211228` である。権限は Repository permissions の Actions の Read and write と、Metadata の Read だけにする。
 
-- Resource owner：`4rtofl`
-- Expiration：組織が認める最長
-- Repository access：Only select repositories → `4rtofl/Gasho` と `4rtofl/GashoPlugins`
-- Permissions：Repository permissions の Actions を Read and write にする。ほかは足さない（Metadata の Read-only は自動で付く）
+App が入っているのは、4rtofl の Gasho.Daemon・Gasho.Hub・Gasho.Web・Gasho.Mobile・Gasho.GPUI である。App の Client ID と installation の ID は秘密ではないので、`wrangler.jsonc` の `vars`（`GITHUB_APP_CLIENT_ID`・`GITHUB_APP_INSTALLATION_ID`）に書いてある。
 
-組織が fine-grained PAT に承認を求めているときは、組織のオーナーが承認するまで使えない。
+4rtofl の Settings → GitHub Apps → `gasho-release-cron-app` の Configure で、Repository access に `vars.DISPATCHES` にあるリポジトリが全部入っていることを確かめる（今は `4rtofl/Gasho.Daemon`）。DISPATCHES にリポジトリを足すときは、先にここに足す。
 
-Release だけを動かしていたころのトークンは、`4rtofl/Gasho` にしか権限がない。GitHub の画面でそのトークンを開き、Repository access に `4rtofl/GashoPlugins` を足す（作り直さなくてよい）。足すまでは、GashoPlugins の E2E の起動を GitHub が断り、Cloudflare のログに失敗が出る。
+### 2. 秘密鍵を入れる
 
-### 2. デプロイする
+App の画面（4rna-y の Settings → Developer settings → GitHub Apps → `gasho-release-cron-app`）の Private keys で、Generate a private key を押すと、鍵の `.pem` が落ちてくる。この鍵は PKCS#1（`-----BEGIN RSA PRIVATE KEY-----`）で、Worker の WebCrypto は読めない。PKCS#8 に変換し、変換したものはファイルに残さずに、そのまま Worker の secret に入れる。
 
 Cloudflare には `npx wrangler login` でログインしておく。
 
 ```sh
 cd infra/release-trigger
-npm install
-npx wrangler deploy
-npx wrangler secret put GITHUB_TOKEN   # 1 で作ったトークンを貼る
+openssl pkcs8 -topk8 -nocrypt -in <落とした鍵>.pem | npx wrangler secret put GITHUB_APP_PRIVATE_KEY
 ```
 
-`npx wrangler tail` を開いておくと、次の15分の区切りで起動したことがわかる。GitHub 側では `gh run list --workflow release.yml` に、`workflow_dispatch` の実行が15分ごとに並ぶ。E2E は、毎日 5:00（日本時間）のあとに `gh run list --workflow e2e.yml` に並ぶ。
+入れたら、落とした鍵のファイルを消す。鍵は Worker の secret にあれば足りる。失くしても、App の画面で新しく作れる。PKCS#1 のまま入れてしまうと、Cron ごとに、変換の仕方を書いたエラーが Cloudflare のログに出る。
+
+### 3. デプロイする
+
+先に 2 の secret を入れてから、デプロイする。secret を入れる前にデプロイすると、次の Cron が鍵が無いために失敗する。
+
+```sh
+cd infra/release-trigger
+npm install
+npx wrangler deploy
+```
+
+`npx wrangler tail` を開いておくと、次の15分の区切りで起動したことがわかる。GitHub 側では `gh run list -R 4rtofl/Gasho.Daemon --workflow release.yml` に、`workflow_dispatch` の実行が15分ごとに並ぶ。
+
+### personal access token から移るとき
+
+この Worker は以前、fine-grained personal access token を secret の `GITHUB_TOKEN` に入れて使っていた。App に移ったら、新しい Worker で Gasho.Daemon の Release が `workflow_dispatch` で起動したのを確かめてから、古いトークンを消す。
+
+- GitHub の Settings → Developer settings → Personal access tokens → Fine-grained tokens で、そのトークンを Delete する
+- Worker の secret からも消す：`npx wrangler secret delete GITHUB_TOKEN`
+
+## 失敗したとき
+
+Cloudflare のダッシュボードで、この Worker のログ（または `npx wrangler tail`）を見る。
+
+- `installation token of … failed: HTTP 401`：JWT が通っていない。Worker の鍵が、App の画面にある鍵のどれとも合わない（消した鍵を入れたままなど）か、`GITHUB_APP_CLIENT_ID` が違う。2 の手順で鍵を入れ直す
+- `installation token of … failed: HTTP 404`：`GITHUB_APP_INSTALLATION_ID` が違うか、App が 4rtofl から外されている。4rtofl の Settings → GitHub Apps で、入れた先の URL の末尾の数字が `188211228` かを見る
+- `installation token of … failed: HTTP 422`（または 403）：トークンを頼んだリポジトリが、App の Repository access に入っていないか、App の権限に Actions の Read and write が無い。1 の Repository access と権限を見る
+- `workflow_dispatch of … failed: HTTP 403`・`HTTP 404`：トークンはもらえたが、起動を断られた。ワークフローのファイル名や、ワークフローが止められていないか（下の「公開を止める」）、Repository access を見る
 
 ## 公開を止める
 
-main にマージすると、最長15分で公開される。マージしても公開したくないときは、ワークフローを止める。
+main にマージすると、最長15分で公開される。マージしても公開したくないときは、そのリポジトリのワークフローを止める。
 
 ```sh
-gh workflow disable release.yml   # 止める
-gh workflow enable release.yml    # 戻す
+gh workflow disable release.yml -R 4rtofl/Gasho.Daemon   # 止める
+gh workflow enable release.yml -R 4rtofl/Gasho.Daemon    # 戻す
 ```
 
-止めているあいだも Worker は起動を頼むが、GitHub が断るので Cloudflare のログに失敗が出る。長く止めるときは、Cloudflare のダッシュボードでこの Worker の Cron を外す。
+止めているあいだも Worker は起動を頼むが、GitHub が断るので Cloudflare のログに失敗が出る（同じ Cron のほかのワークフローは起動する）。長く止めるときは、Cloudflare のダッシュボードでこの Worker の Cron を外す。ただし Cron を外すと、その Cron で動かすワークフローがすべて止まる。
 
-## トークンを替える
+## 鍵を替える
 
-期限が来る前に、1 と同じ手順で新しいトークンを作り、`npx wrangler secret put GITHUB_TOKEN` で入れ替える。期限が切れると、Release ワークフローは起動しなくなる（Cloudflare のログに `HTTP 401` が出る）。
+App の秘密鍵に期限は無い。漏れたかもしれないとき、また替えたいときは、次の順で替える。
+
+1. App の画面の Private keys で、Generate a private key を押して新しい鍵を作る（古い鍵もしばらく使えたままになる）
+2. 「2. 秘密鍵を入れる」と同じく、変換して `npx wrangler secret put GITHUB_APP_PRIVATE_KEY` で入れ、落とした鍵のファイルを消す
+3. 次の15分の区切りで、Gasho.Daemon の Release が `workflow_dispatch` で起動したのを確かめる
+4. App の画面で、古い鍵を Delete する
 
 ## テスト
 

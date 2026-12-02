@@ -26,6 +26,7 @@ import type {
   SessionModel,
   SessionParent,
   SessionRepo,
+  SessionWire,
   SessionWorktree,
   SwitchField,
   TranscriptEntry,
@@ -139,14 +140,13 @@ import { foldersRepos, RegisteredRepos } from "./repos.ts";
 import { changesProblem, removableWorktree, removeWorktree, worktreeChanges } from "./worktrees.ts";
 import { listSkills } from "./skills.ts";
 import { appendBatches, conversationFacts, emptyMeta, followTranscript, userPrompts, pastConversations, TranscriptTail, type TranscriptMeta } from "./transcript.ts";
-import type { SessionWire } from "./plugin-ipc.ts";
 import { HookRelay } from "./hook-relay.ts";
 import { PluginRunner } from "./plugins.ts";
 import { npmOf, Updater } from "./self-update.ts";
 import { log, str } from "./util.ts";
 import { CLAUDE_TMP_SWEEP_MS, prepareClaudeTmp, removeSessionTmp, sessionOfTmpFile, sweepClaudeTmp } from "./claude-tmp.ts";
 
-export const DAEMON_VERSION = "0.39.0";
+export const DAEMON_VERSION = "0.41.0";
 const GITHUB_CACHE_MS = 5 * 60_000;
 /** How long the worktree a folder is in, or the repositories inside it, and their branches are reused. */
 const REPOS_CACHE_MS = 60_000;
@@ -249,6 +249,8 @@ export interface UpdateSetup {
   layout: Layout;
   /** Run as the service `service install` set up. */
   service: boolean;
+  /** The service's file, and the home folder `service install` wrote it with (Updater.rewriteService). */
+  serviceFile?: { path: string; home: string };
 }
 
 interface Tracked {
@@ -730,6 +732,7 @@ export class Daemon {
         if (problem) throw new Error(problem);
         await this.updater.confirm();
         process.off("uncaughtException", fail);
+        void this.updater.rewriteService().catch((e: unknown) => log("could not rewrite the service's file", e));
       })().catch(fail);
     }, ms);
   }

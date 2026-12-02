@@ -8,7 +8,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { exec, type ExecOptions, type ExecResult } from "./exec.ts";
-import type { FromHost, GitHubAnswer, GitHubAsk, SessionWire, ToHost } from "./plugin-ipc.ts";
+import type { FromHost, GitHubAnswer, GitHubAsk, SessionWire, ToHost } from "@gasho/protocol";
 
 interface Definition {
   methods: Record<string, (params: unknown, ctx: unknown) => unknown>;

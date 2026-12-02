@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dispatch, type Env, runCron } from "../src/index.ts";
 
+const EVERY15 = "*/15 * * * *";
 const DAILY = "0 20 * * *";
 const env: Env = {
 	DISPATCHES: {
-		"*/15 * * * *": [{ repo: "4rtofl/Gasho", workflow: "release.yml", ref: "main" }],
+		[EVERY15]: [
+			{ repo: "4rtofl/Gasho", workflow: "release.yml", ref: "main" },
+			{ repo: "4rtofl/Gasho.Daemon", workflow: "release.yml", ref: "main" },
+		],
 		[DAILY]: [
 			{ repo: "4rtofl/Gasho", workflow: "e2e.yml", ref: "main" },
 			{ repo: "4rtofl/GashoPlugins", workflow: "e2e.yml", ref: "main", mayBeMissing: true },
@@ -50,8 +54,11 @@ test("throws with GitHub's answer when the dispatch is refused", async () => {
 
 test("each cron dispatches its own workflows", async () => {
 	const every15 = github();
-	await runCron("*/15 * * * *", env, every15.fetcher);
-	assert.deepEqual(every15.urls, ["https://api.github.com/repos/4rtofl/Gasho/actions/workflows/release.yml/dispatches"]);
+	await runCron(EVERY15, env, every15.fetcher);
+	assert.deepEqual(every15.urls.sort(), [
+		"https://api.github.com/repos/4rtofl/Gasho.Daemon/actions/workflows/release.yml/dispatches",
+		"https://api.github.com/repos/4rtofl/Gasho/actions/workflows/release.yml/dispatches",
+	]);
 	const daily = github();
 	await runCron(DAILY, env, daily.fetcher);
 	assert.deepEqual(daily.urls.sort(), [
@@ -70,4 +77,16 @@ test("a workflow that may be missing is only logged when GitHub has none; any ot
 	const both = github({ "4rtofl/Gasho": 404 });
 	await assert.rejects(runCron(DAILY, env, both.fetcher, () => undefined), /4rtofl\/Gasho e2e.yml failed: HTTP 404/);
 	assert.equal(both.urls.length, 2);
+});
+
+test("a refused Release does not keep the other from being dispatched, and the cron fails", async () => {
+	// Until the token has Gasho.Daemon, GitHub refuses its dispatch; Gasho's Release is still dispatched.
+	const daemonRefused = github({ "4rtofl/Gasho.Daemon": 403 });
+	await assert.rejects(runCron(EVERY15, env, daemonRefused.fetcher, () => undefined), /4rtofl\/Gasho\.Daemon release.yml failed: HTTP 403/);
+	assert.equal(daemonRefused.urls.length, 2);
+	const gashoRefused = github({ "4rtofl/Gasho": 401 });
+	await assert.rejects(runCron(EVERY15, env, gashoRefused.fetcher, () => undefined), /4rtofl\/Gasho release.yml failed: HTTP 401/);
+	assert.equal(gashoRefused.urls.length, 2);
+	// Neither may be missing: a 404 fails the cron too.
+	await assert.rejects(runCron(EVERY15, env, github({ "4rtofl/Gasho.Daemon": 404 }).fetcher, () => undefined), /Gasho\.Daemon release.yml failed: HTTP 404/);
 });

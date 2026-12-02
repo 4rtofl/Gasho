@@ -1,7 +1,7 @@
-// Runs GitHub Actions workflows by workflow_dispatch on Cloudflare's Cron Triggers: Gasho's Release workflow
-// (.github/workflows/release.yml) every 15 minutes, and the end-to-end tests of Gasho and GashoPlugins (e2e.yml) once a
-// day. GitHub Actions' own schedule did not fire, so Cloudflare keeps the rhythm instead. Whether anything gets
-// published is still decided by scripts/release.ts in the workflow; this Worker only starts the workflows.
+// Runs GitHub Actions workflows by workflow_dispatch on Cloudflare's Cron Triggers: the Release workflows of Gasho and
+// Gasho.Daemon (.github/workflows/release.yml) every 15 minutes, and the end-to-end tests of Gasho and GashoPlugins
+// (e2e.yml) once a day. GitHub Actions' own schedule did not fire, so Cloudflare keeps the rhythm instead. Whether
+// anything gets published is still decided by scripts/release.ts in each workflow; this Worker only starts the workflows.
 
 /** A workflow to dispatch. */
 export interface Dispatch {

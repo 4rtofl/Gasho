@@ -22,8 +22,7 @@
 		"DISPATCHES": {
 			"*/15 * * * *": [
 				{ "repo": "4rtofl/Gasho.Daemon", "workflow": "release.yml", "ref": "main" },
-				// Gasho.Hub の release.yml は 4rtofl/Gasho.Hub#4 の段 5 で足す。main に入ったら mayBeMissing を外す
-				{ "repo": "4rtofl/Gasho.Hub", "workflow": "release.yml", "ref": "main", "mayBeMissing": true }
+				{ "repo": "4rtofl/Gasho.Hub", "workflow": "release.yml", "ref": "main" }
 			]
 		}
 	},

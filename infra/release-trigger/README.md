@@ -3,7 +3,7 @@
 GitHub Actions のワークフローを、決まった時刻に動かす Cloudflare Worker。今は次の 2 つを動かす。
 
 - Gasho.Daemon の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
-- Gasho.Hub の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと。4rtofl/Gasho.Hub#4 の段 5 で作るので、main に入るまでは `"mayBeMissing": true` を付けてある。入ったら外す
+- Gasho.Hub の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 
 GitHub Actions の `schedule` は、遅れたり動かなかったりする。Gasho でも、`schedule` で一度も動かなかった。そこで、Cloudflare の Cron Trigger でこの Worker を動かし、GitHub の API（`POST /repos/<リポジトリ>/actions/workflows/<ワークフロー>/dispatches`）で、main のワークフローを `workflow_dispatch` として起動する。どの Cron で何を動かすかは、`wrangler.jsonc` の `vars.DISPATCHES` に、Cron の式ごとに書く。式は `triggers.crons` と同じ文字列にする。
 

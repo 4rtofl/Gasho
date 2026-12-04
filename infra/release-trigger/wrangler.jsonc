@@ -1,7 +1,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	// GitHub Actions のワークフローを、Cloudflare の Cron から workflow_dispatch で動かす。
-	// 今は Gasho.Daemon の Release（.github/workflows/release.yml）を15分ごとに動かす。
+	// 今は Gasho.Daemon と Gasho.Hub の Release（.github/workflows/release.yml）を15分ごとに動かす。
 	// GitHub Actions の schedule は動かないことがあるため。README.md を参照
 	"name": "gasho-release-trigger",
 	"main": "src/index.ts",
@@ -20,7 +20,10 @@
 		// Cron の式（triggers.crons と同じ文字列）ごとに、動かすワークフロー。
 		// ここに書くリポジトリは、先に App の Repository access に入れておく。入っていないと、その Cron の起動がどれも失敗する
 		"DISPATCHES": {
-			"*/15 * * * *": [{ "repo": "4rtofl/Gasho.Daemon", "workflow": "release.yml", "ref": "main" }]
+			"*/15 * * * *": [
+				{ "repo": "4rtofl/Gasho.Daemon", "workflow": "release.yml", "ref": "main" },
+				{ "repo": "4rtofl/Gasho.Hub", "workflow": "release.yml", "ref": "main" }
+			]
 		}
 	},
 	// App の秘密鍵（PKCS#8 の PEM）。GitHub から落とした PKCS#1 の鍵を openssl pkcs8 -topk8 -nocrypt で変換して、

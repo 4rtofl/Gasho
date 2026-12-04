@@ -188,11 +188,16 @@ test("a refused dispatch does not keep the other from being dispatched, and the 
 	await assert.rejects(runCron(EVERY15, env, github({ "4rtofl/Gasho.Daemon": 404 }).fetcher, () => undefined), /Gasho\.Daemon release.yml failed: HTTP 404/);
 });
 
-test("wrangler.jsonc dispatches only Gasho.Daemon's Release, every 15 minutes, with a cron for every DISPATCHES entry", () => {
+test("wrangler.jsonc dispatches Gasho.Daemon's and Gasho.Hub's Releases, every 15 minutes, with a cron for every DISPATCHES entry", () => {
 	const jsonc = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
 	const config = JSON.parse(jsonc.replace(/^\s*\/\/.*$/gm, "")) as { triggers: { crons: string[] }; vars: Env };
 	assert.deepEqual(config.triggers.crons, [EVERY15]);
-	assert.deepEqual(config.vars.DISPATCHES, { [EVERY15]: [{ repo: "4rtofl/Gasho.Daemon", workflow: "release.yml", ref: "main" }] });
+	assert.deepEqual(config.vars.DISPATCHES, {
+		[EVERY15]: [
+			{ repo: "4rtofl/Gasho.Daemon", workflow: "release.yml", ref: "main" },
+			{ repo: "4rtofl/Gasho.Hub", workflow: "release.yml", ref: "main" },
+		],
+	});
 	assert.equal(config.vars.GITHUB_APP_CLIENT_ID, CLIENT_ID);
 	assert.equal(config.vars.GITHUB_APP_INSTALLATION_ID, INSTALLATION_ID);
 });

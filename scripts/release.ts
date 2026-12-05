@@ -1,9 +1,10 @@
-// Publishes gasho-daemon (@4rtofl/gasho-daemon), the Gasho server with its screen (@4rtofl/gasho-hub) and the plugin
-// SDK (@4rtofl/gasho-plugin-sdk) from main. The workflow .github/workflows/release.yml runs it every 15 minutes. A
-// package is released when what goes into it changed since its last tag (daemon-v<version>, hub-v<version>,
-// plugin-sdk-v<version>); a package without any tag yet is released at the version in its source (its first release).
+// Publishes the Gasho server with its screen (@4rtofl/gasho-hub) and the plugin SDK (@4rtofl/gasho-plugin-sdk) from
+// main. The workflow .github/workflows/release.yml runs it. A package is released when what goes into it changed since
+// its last tag (hub-v<version>, plugin-sdk-v<version>); a package without any tag yet is released at the version in its
+// source (its first release). gasho-daemon is no longer released here: the Rust gasho-daemon (1.x) is released from
+// 4rtofl/Gasho.Daemon, and the TypeScript one in apps/daemon (@4rtofl/gasho-daemon 0.x) is not published any more (#382).
 //
-// Versions are x.y.z. x is fixed: 0 for gasho-daemon and gasho-hub, and for the SDK the plugin API's major (1). y goes up for a new
+// Versions are x.y.z. x is fixed: 0 for gasho-hub, and for the SDK the plugin API's major (1). y goes up for a new
 // feature and z for a fix; z goes back to 0 when y goes up. A release is a feature when a pull request merged since the
 // last tag has the label "enhancement", or when the plugin API's version (PLUGIN_API) changed. Pull requests do not
 // touch versions: the release writes them into the source, commits that to main and tags the commit.
@@ -15,8 +16,7 @@
 //   node scripts/release.ts publish   builds each tag still to publish and publishes it to GitHub Packages
 //
 // The steps after plan read the plan from $PLAN, and publish the new tags from $TAGS. In GitHub Actions, plan and commit
-// write their results to $GITHUB_OUTPUT; plan also says whether gasho-daemon's Rust terminal hosts are to be built
-// (native), from the commit it was made on (base), before the other steps run on that commit.
+// write their results to $GITHUB_OUTPUT; plan also gives the commit it was made on (base), for the other steps to run on.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -30,7 +30,7 @@ export const FEATURE_LABEL = "enhancement";
 export type Bump = "minor" | "patch" | "first";
 
 interface Package {
-  id: "daemon" | "hub" | "sdk";
+  id: "hub" | "sdk";
   /** The name in messages and in the commit. */
   title: string;
   /** The name on GitHub Packages. */
@@ -55,8 +55,6 @@ interface Package {
   otherChanges?(tag: string): string[];
 }
 
-const DAEMON_TS = "apps/daemon/src/daemon.ts";
-const DAEMON_VERSION_RE = /^export const DAEMON_VERSION = "([^"]*)";$/m;
 const HUB_TS = "apps/hub/src/version.ts";
 const HUB_VERSION_RE = /^export const HUB_VERSION = "([^"]*)";$/m;
 const SDK_JSON = "packages/plugin-sdk/package.json";
@@ -83,35 +81,6 @@ export function registryPackages(lockText: string): string | undefined {
 }
 
 export const PACKAGES: Package[] = [
-  {
-    id: "daemon",
-    title: "gasho-daemon",
-    name: "@4rtofl/gasho-daemon",
-    nameFile: "apps/daemon/src/install.ts",
-    tagPrefix: "daemon-v",
-    major: 0,
-    // @gasho/protocol is left out: gasho-daemon uses only its types, which are gone in the JavaScript.
-    sources: [
-      "apps/daemon/src",
-      "apps/daemon/claude-plugin",
-      "apps/daemon/scripts",
-      "apps/daemon/terminal-host",
-      "apps/daemon/package.json",
-      "apps/daemon/tsconfig.json",
-      "apps/daemon/tsconfig.build.json",
-      "tsconfig.base.json",
-    ],
-    apiFile: "apps/daemon/src/plugins.ts",
-    versionFiles: [DAEMON_TS],
-    readVersion: () => DAEMON_VERSION_RE.exec(read(DAEMON_TS))?.[1] ?? fail(`DAEMON_VERSION not found in ${DAEMON_TS}`),
-    writeVersion(version) {
-      const text = read(DAEMON_TS);
-      if (!DAEMON_VERSION_RE.test(text)) fail(`DAEMON_VERSION not found in ${DAEMON_TS}`);
-      write(DAEMON_TS, text.replace(DAEMON_VERSION_RE, `export const DAEMON_VERSION = "${version}";`));
-    },
-    packScript: "apps/daemon/scripts/pack.ts",
-    out: "apps/daemon/dist/package",
-  },
   {
     id: "hub",
     title: "gasho-hub",
@@ -474,10 +443,8 @@ if (import.meta.main) {
     output({
       plan: JSON.stringify(plan),
       release: String(plan.releases.length > 0),
-      daemon: String(plan.releases.some((r) => r.id === "daemon")),
       hub: String(plan.releases.some((r) => r.id === "hub")),
       todo: String(plan.releases.length > 0 || plan.pending.length > 0),
-      native: String(plan.releases.some((r) => r.id === "daemon") || plan.pending.some((t) => t.startsWith(pkgOf("daemon").tagPrefix))),
       base: plan.base,
     });
   } else if (step === "apply") {

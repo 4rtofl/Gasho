@@ -1,7 +1,7 @@
 // Builds the npm package of gasho-daemon (@4rtofl/gasho-daemon on GitHub Packages) in dist/package: the TypeScript
 // compiled to JavaScript (Node.js does not run TypeScript inside node_modules), the Rust terminal hosts built in
 // native/ (terminal-host.ts), a package.json and a README. The version is DAEMON_VERSION, the one gasho-daemon tells the
-// Gasho server. Publish with `npm publish dist/package`. With GASHO_NATIVE_REQUIRED=1 (the release), a terminal host
+// Gasho server. The release no longer publishes it (#382). With GASHO_NATIVE_REQUIRED=1, a terminal host
 // missing for one of RELEASE_TARGETS fails the build.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

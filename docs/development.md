@@ -57,19 +57,21 @@ npm run hub:plugin -- remove github
 
 ## 公開
 
-gasho-daemon（`@4rtofl/gasho-daemon`）、Gasho サーバー（`@4rtofl/gasho-hub`。画面も入る）、プラグインの SDK（`@4rtofl/gasho-plugin-sdk`）は、GitHub Actions（`.github/workflows/release.yml`）が GitHub Packages に公開する。15分ごとに main を見て、前に公開してから中身が変わったパッケージだけを公開する。まだ一度も公開していないパッケージ（タグが無いもの）は、ソースに書いてある版のまま公開する。
+Gasho サーバー（`@4rtofl/gasho-hub`。画面も入る）とプラグインの SDK（`@4rtofl/gasho-plugin-sdk`）は、GitHub Actions（`.github/workflows/release.yml`）が GitHub Packages に公開する。15分ごとに main を見て、前に公開してから中身が変わったパッケージだけを公開する。まだ一度も公開していないパッケージ（タグが無いもの）は、ソースに書いてある版のまま公開する。
+
+gasho-daemon は、ここでは公開しない。Rust 版（1.x）は [4rtofl/Gasho.Daemon](https://github.com/4rtofl/Gasho.Daemon) の GitHub Releases から配る。TypeScript 版（`apps/daemon`、npm の `@4rtofl/gasho-daemon` 0.x）は、全部の working server が Rust 版に切り替わったので、公開をやめた（#382）。`apps/daemon` を変えても、新しい版は出ない。
 
 ワークフローを15分ごとに起動するのは、Cloudflare Worker（`infra/release-trigger`）である。GitHub Actions の `schedule` では動かなかったため、Cron Trigger から `workflow_dispatch` で起動している。Worker のデプロイと、使うトークンの作り方・替え方は、[infra/release-trigger/README.md](../infra/release-trigger/README.md) に書いた。
 
 版は x.y.z の形にする。
 
-- x は変えない。gasho-daemon と Gasho サーバーは 0、SDK はプラグインの API のメジャーと同じ 1
+- x は変えない。Gasho サーバーは 0、SDK はプラグインの API のメジャーと同じ 1
 - 機能を足したときは y を上げ、z を 0 に戻す。前に公開してからマージした PR に `enhancement` のラベルが付いているとき、またはプラグインの API の版（`PLUGIN_API`）が変わったときを、機能の追加とする
 - それ以外は直しとして、z を上げる
 
-機能を足す PR には `enhancement` のラベルを付ける。PR では版を変えない。公開するときに、GitHub Actions が新しい版を `apps/daemon/src/daemon.ts` の `DAEMON_VERSION`、`apps/hub/src/version.ts` の `HUB_VERSION`、`packages/plugin-sdk/package.json` に書いて main にコミットし、そのコミットに `daemon-v<版>`・`hub-v<版>`・`plugin-sdk-v<版>` のタグを付けてから公開する。タグを付けたあとで公開に失敗したときは、次の回にそのタグから公開し直す。Gasho サーバーは、画面（`apps/web`）や SDK の名前と見た目（`packages/plugin-sdk` の `src` と `theme.css`）が変わったときと、`package-lock.json` で外の依存の版が変わったときにも公開する。
+機能を足す PR には `enhancement` のラベルを付ける。PR では版を変えない。公開するときに、GitHub Actions が新しい版を `apps/hub/src/version.ts` の `HUB_VERSION`、`packages/plugin-sdk/package.json` に書いて main にコミットし、そのコミットに `hub-v<版>`・`plugin-sdk-v<版>` のタグを付けてから公開する。タグを付けたあとで公開に失敗したときは、次の回にそのタグから公開し直す。Gasho サーバーは、画面（`apps/web`）や SDK の名前と見た目（`packages/plugin-sdk` の `src` と `theme.css`）が変わったときと、`package-lock.json` で外の依存の版が変わったときにも公開する。
 
-15分を待たずに公開するときは、`gh workflow run release.yml` で動かす。次に何が公開されるかは、最新の main を checkout して `node scripts/release.ts plan` を実行すると見られる（何も変えない）。パッケージの中身を確かめるときは、`npm run pack -w @gasho/daemon`、`npm run pack -w @gasho/hub`、`npm run pack -w @gasho/plugin-sdk` で、それぞれの `dist/package` に作る。
+15分を待たずに公開するときは、`gh workflow run release.yml` で動かす。次に何が公開されるかは、最新の main を checkout して `node scripts/release.ts plan` を実行すると見られる（何も変えない）。パッケージの中身を確かめるときは、`npm run pack -w @gasho/hub`、`npm run pack -w @gasho/plugin-sdk` で、それぞれの `dist/package` に作る。
 
 ## nakamaba/
 

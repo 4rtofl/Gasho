@@ -1,9 +1,10 @@
 # gasho-release-trigger
 
-GitHub Actions のワークフローを、決まった時刻に動かす Cloudflare Worker。今は次の 2 つを動かす。
+GitHub Actions のワークフローを、決まった時刻に動かす Cloudflare Worker。今は次の 3 つを動かす。
 
 - Gasho.Daemon の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 - Gasho.Hub の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
+- Gasho.Web の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 
 GitHub Actions の `schedule` は、遅れたり動かなかったりする。Gasho でも、`schedule` で一度も動かなかった。そこで、Cloudflare の Cron Trigger でこの Worker を動かし、GitHub の API（`POST /repos/<リポジトリ>/actions/workflows/<ワークフロー>/dispatches`）で、main のワークフローを `workflow_dispatch` として起動する。どの Cron で何を動かすかは、`wrangler.jsonc` の `vars.DISPATCHES` に、Cron の式ごとに書く。式は `triggers.crons` と同じ文字列にする。
 
@@ -23,7 +24,7 @@ gh workflow run release.yml -R 4rtofl/Gasho
 
 ### ワークフローを足す
 
-Gasho.Web などの Release や E2E は、それぞれのリポジトリにワークフローができたときに `vars.DISPATCHES` に足す（Gasho.Hub の Release は足した）。新しい時刻で動かすときは、`triggers.crons` にも同じ式を足す。
+Gasho.Mobile などの Release や E2E は、それぞれのリポジトリにワークフローができたときに `vars.DISPATCHES` に足す（Gasho.Hub と Gasho.Web の Release は足した）。新しい時刻で動かすときは、`triggers.crons` にも同じ式を足す。
 
 足す前に、そのリポジトリを App の Repository access に入れておく（下の「1. GitHub App」）。入っていないリポジトリを DISPATCHES に足すと、その Cron のトークンをもらえず、同じ Cron のほかの起動もすべて失敗する。
 
@@ -37,7 +38,7 @@ Gasho.Web などの Release や E2E は、それぞれのリポジトリにワ�
 
 App が入っているのは、4rtofl の Gasho.Daemon・Gasho.Hub・Gasho.Web・Gasho.Mobile・Gasho.GPUI である。App の Client ID と installation の ID は秘密ではないので、`wrangler.jsonc` の `vars`（`GITHUB_APP_CLIENT_ID`・`GITHUB_APP_INSTALLATION_ID`）に書いてある。
 
-4rtofl の Settings → GitHub Apps → `gasho-release-cron-app` の Configure で、Repository access に `vars.DISPATCHES` にあるリポジトリが全部入っていることを確かめる（今は `4rtofl/Gasho.Daemon`・`4rtofl/Gasho.Hub`）。DISPATCHES にリポジトリを足すときは、先にここに足す。
+4rtofl の Settings → GitHub Apps → `gasho-release-cron-app` の Configure で、Repository access に `vars.DISPATCHES` にあるリポジトリが全部入っていることを確かめる（今は `4rtofl/Gasho.Daemon`・`4rtofl/Gasho.Hub`・`4rtofl/Gasho.Web`）。DISPATCHES にリポジトリを足すときは、先にここに足す。
 
 ### 2. 秘密鍵を入れる
 

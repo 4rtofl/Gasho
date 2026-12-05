@@ -250,3 +250,109 @@ code.claude.com の次のページを、2026年11月11日に読んだ。
 - Hooks、Hooks guide
 - Legal and compliance、Headless
 - Agent SDK（overview、sessions、permissions、streaming input）
+
+## Codex のモデル・Effort（#347）
+
+Codex CLI 0.172.0 の app-server スキーマでは、`model/list` が各モデルの表示名、非表示かどうか、既定かどうか、選べる Effort と既定の Effort を返す。スキーマの `TurnStartParams` には、`model` と `effort` の指定はそのターンと後続ターンに適用するとある。初回と再接続時の現在値は、それぞれ `ThreadStartResponse`・`ThreadResumeResponse` の `model` と `reasoningEffort` で受け取れる。
+
+Codex の RPC をプロセス内で置き換えた確認では、複数ページの候補の読み取り、非表示モデルの除外、Effort の検証、発言時の指定と後続の発言で指定を省く動作を確かめた。
+
+本物の Codex に対し、Gasho の画面から切り替える動作は未確認。Codex の偽 app-server を使うテストとブラウザーの E2E は、元の作業時のサンドボックスでソケットを待ち受けられず未確認だった。
+
+## Codex の確認の「今後も許可」（#355）
+
+2026年11月28日に `codex-cli 0.172.0` の app-server スキーマを読んだ。
+
+- コマンドの確認は `acceptForSession`、`acceptWithExecpolicyAmendment`、`applyNetworkPolicyAmendment` を、ファイルの変更は `acceptForSession` を受け付け、追加の権限は `scope: "session"` を指定できる。これまでの Gasho は実行ポリシーの追加だけを出していた
+- 受け付ける値のすべてがコマンドの確認で提示されるわけではない。公開されているソース（[openai/codex](https://github.com/openai/codex) の `rust-v0.172.0`）では、app-server は確認ごとの選択肢を `availableDecisions` で送る。これは実験的なフィールドで、生成した安定版のスキーマには載らないが、`experimentalApi` を宣言しないクライアントから落とすのは `additionalPermissions` だけである。既定の一覧では、ネットワークの確認は一回・セッション中・（許可の提案があれば）規則の追加、ほかのコマンドは一回・（提案があれば）実行ポリシーの追加である
+
+応答の組み立ては単体テストで確かめた。本物の Codex の app-server が送る `availableDecisions` と、`acceptForSession`、`scope: "session"`、`applyNetworkPolicyAmendment` を返したときの動きは確かめていない。ファイルの変更の `grantRoot` はスキーマに「UNSTABLE」とある。
+
+## Codex のコンテキストとトークン（#349）
+
+`codex-cli 0.172.0` の `app-server generate-json-schema` では、`thread/tokenUsage/updated` が `threadId`、`turnId`、`tokenUsage`（`total`、`last`、`modelContextWindow`）を持つ。数え方はスキーマに書かれていないので、公開されているソース（[openai/codex](https://github.com/openai/codex) の `rust-v0.172.0`）を読んで確かめた。
+
+- `total` は応答ごとの使用量をスレッドで足したもの。`last` は最後の応答で、要約のあとは `totalTokens` が見積もりになり、ほかの項目は0になる
+- `cachedInputTokens` と書き込みのトークンは、Responses API の `input_tokens_details` から来るので、`inputTokens` の内数である
+- コンテキストがあふれると、`total` は `totalTokens` だけを持つ値に置き換わり、内訳はゼロからになる
+- 同じ使用量は、プランの上限の更新などでも再送される
+- `thread/resume` で使用量が再送されるのは、ターンを含めて読み込むときと、ページに分けて読み込むときだけである。Gasho の `excludeTurns: true` では届かない
+- Codex の端末は、固定の 12,000 トークンを引いた残りの割合を出す。Gasho は `last.totalTokens` ÷ `modelContextWindow` を出す
+
+### 確かめていないこと
+
+- 本物の Codex の app-server が実際に送る値と、画面の表示。テストは偽の app-server で行った
+- Codex のサブエージェントの使用量が、親のスレッドの `total` に入らないこと（ソースの作りからの判断で、実機では見ていない）。サブエージェントのスレッドの通知は数えていない
+
+## Codex のプランの使用量の上限（#350）
+
+2026年11月29日に、`codex-cli 0.172.0` の `app-server generate-json-schema`、公開されているソース（`rust-v0.172.0`）、手元の Codex で確かめた。
+
+- `account/rateLimits/read` は `rateLimits`（`limitId` が `codex` のもの）と、枠ごとの `rateLimitsByLimitId` を返す。ChatGPT のログインでないと「chatgpt authentication required to read rate limits」（ログインがなければ「codex account authentication required to read rate limits」）で断る
+- `account/rateLimits/updated` は、トークンの使用量の通知と一緒に、そのスレッドを購読している接続にだけ届く。`threadId` はなく、スキーマには「欠けうる値は直前の読み取りに重ねる」とある。中身はそのスレッドが最後に受け取った API の返答の枠で、`codex` 以外の枠のこともある
+- 利用者の ChatGPT（Plus）のログインで、別の `codex app-server` を stdio で起動して1回読んだ。`planType` は `plus`、`primary` は 300 分、`secondary` は 10080 分で、`usedPercent` は整数、`resetsAt` は秒だった
+
+### 確かめていないこと
+
+- 本物の app-server の `account/rateLimits/updated`。テストは偽の app-server で行った
+- 本物の Codex につないだ Gasho の画面。表示は、偽の working server と Chromium（パソコンの幅とスマホの幅）で確かめた。WebKit と iPhone の実機では確かめていない
+- Plus 以外のプランの窓の長さと、API キーのログインでの実際の応答（ソースの文言で判定している）
+- 0.172.0 以外の版
+
+## Codex の worktree のルール（#357）
+
+2026年11月28日に、codex-cli 0.172.0 の公開されているソース（`rust-v0.172.0`）と手元の Codex で確かめた。
+
+- `developerInstructions` は、config の `developer_instructions` の代わりになる（足されない）
+- 読み込み済みのスレッドへの `thread/resume` の `developerInstructions` は無視される。購読者がいなくなったスレッドは、既定で60秒後に読み込みから外れる
+
+手元の Codex では、利用者の `~/.codex` を使わず、一時の `CODEX_HOME` と `HOME`、偽の Responses API を使った。`developerInstructions` を渡すと、config の `developer_instructions` は developer の指示に入らなかった。利用者の `developer_instructions` の後ろに Gasho のルールを足して渡すと、両方が入った。
+
+2026年11月29日に、一時の `CODEX_HOME` と `HOME` で、codex-cli 0.172.0 の `codex sandbox`（Linux）から、サンドボックスの外で待ち受ける Unix ソケット（`gasho-daemon` の control socket の代わりの使い捨て）につないだ。
+
+| 設定 | 結果 |
+|---|---|
+| `sandbox_mode = "read-only"` | `EPERM` |
+| `sandbox_mode = "workspace-write"`（ネットワークは既定の不許可） | `EPERM` |
+| `workspace-write` と `sandbox_workspace_write.network_access = true` | つながった |
+
+`gasho-daemon session` は control socket を使うので、上の2つの設定では、サンドボックスの外で実行する承認が要る。
+
+### 確かめていないこと
+
+- 本物のモデルと ChatGPT のログインでの動作、Gasho の画面からの起動
+- Codex が worktree のルールに従うか、`gasho-daemon session launch` の実行の承認を求めて、起動できるか
+- macOS の Codex のサンドボックス
+- 0.172.0 以外の版
+
+## Codex への添付（#351）
+
+2026年11月29日に、codex-cli 0.172.0 の `app-server generate-json-schema` と手元の Codex で確かめた。
+
+スキーマの `UserInput` は、`text`、`image`、`localImage`（`path`）、`audio`、`localAudio`、`skill`、`mention`（`name`、`path`）の形を持つ。任意のファイルを渡す形はない。
+
+一時の `CODEX_HOME` を使い、モデルの接続先を偽の Responses API にした `codex app-server` で、モデルに届く内容を記録した。
+
+| 渡したもの | モデルに届いたもの |
+|---|---|
+| `localImage`：PNG、JPEG、WebP | 画像（`input_image`）と、パスを書いた `<image>` の印 |
+| `localImage`：GIF | PNG に変えた画像 |
+| `localImage`：拡張子のない PNG | 画像（中身で判定する） |
+| `localImage`：BMP、TIFF、SVG、HEIC、AVIF、画像でない中身 | 画像の代わりに「image content omitted because it could not be processed」。ターンは成功し、エラーは返らない |
+| `mention`：PDF、テキストのパス | 何も届かない（エラーも返らない） |
+
+`model/list` の `inputModalities` は、手元の11モデルすべてが `text` と `image` だった。
+
+本物のモデル（利用者の ChatGPT のログイン、`gpt-6-luna`、Effort は low）では、別に起動した `codex app-server` に、gasho-daemon の `session.input` の処理から2回送った。
+
+- 赤い円と文字を描いた PNG：図形の色と形、文字を正しく答えた
+- テキストファイル：発言の `@パス` を `cat` で読み、書かれた合言葉を答えた（承認の確認は出なかった）
+
+### 確かめていないこと
+
+- 本物の Codex につないだ Gasho の画面からの添付。画面は偽の working server と Chromium で確かめた
+- PDF などのテキストでないファイルを Codex が読めるか
+- `inputModalities` に `image` のないモデル（別のプロバイダーを設定した場合）。画面では区別しない
+- 読み取りを添付フォルダーに許さないサンドボックスの設定
+- 0.172.0 以外の版
+

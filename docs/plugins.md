@@ -388,11 +388,11 @@ composerFooter: [{ id: "draft", component: DraftTokens }],
 
 部品が受け取るものと、`when` と `order` の決まりは、会話の末尾（P13）と同じである。プラグインが複数あるときは、`order` の小さいものから左に並べる。部品がエラーを投げたときは、行が狭いので「もう一度」を出さず、部品を出さない。エラーは、プラグインの画面に出す。
 
-Gasho から起動したセッションの `SessionInfo` には、Claude Code がステータスラインに渡す値が入る。入れるのは、プラグインの API 1.4 に対応した gasho-daemon である。
+Gasho から起動した Claude Code のセッションの `SessionInfo` には、Claude Code がステータスラインに渡す値が入る。Codex のセッションにも、app-server が知らせれば `context` が入る（`limits` は入らない）。入れるのは、プラグインの API 1.4 に対応した gasho-daemon である。
 
 | フィールド | 中身 |
 |---|---|
-| `context` | Context Window。いま使っているトークン数（`used`）、大きさ（`size`）、使用率（`percent`、0〜100 の整数）と、Claude Code が知らせた時刻（`at`）。最初の返答の前はない |
+| `context` | Context Window。いま使っているトークン数（`used`）、大きさ（`size`）、使用率（`percent`、0〜100 の整数）と、エージェントが知らせた時刻（`at`）。最初の返答の前はない |
 | `limits` | Claude.ai のプランの使用量の上限。5時間の上限（`fiveHour`）と、すべてのモデルを合わせた週の上限（`sevenDay`）で、それぞれ使用率（`percent`）とリセットの時刻（`resetsAt`）を持つ。そのセッションの最後の返答の時点の値で、`at` はその時刻。最初の返答の前と、API キーで使っているセッションではない。5時間の上限は、プランによってない |
 
 値は、Claude Code がステータスラインのコマンドに渡す JSON の `context_window` と `rate_limits` から、gasho-daemon が取る。gasho-daemon は、セッションを起動するとき（フォークを含む）、`--settings` で、ステータスラインのコマンドを gasho-daemon の中継のコマンド（`statusline-relay`）にする。中継のコマンドは、受け取った値を、hooks を受けているのと同じ 127.0.0.1 のポート（`/statusline`）に、hooks と同じ秘密の値を付けて送る。そして、利用者がそのフォルダーに設定していたステータスラインのコマンドを同じ JSON で実行し、その出力を返す。`--settings` は利用者とプロジェクトの設定より優先されるので、こうしないと、利用者のステータスラインが消える。`padding` と `refreshInterval` も引き継ぐ。値の変わらない報告では `at` を変えないので、`at` は、値が変わった返答の時刻になる。
@@ -762,7 +762,7 @@ function Meaning({ text, answer, start, end }: AnswerSelectionProps) {
 | `useSharedState(key, 初期値)` | Gasho サーバーに保存する JSON の値と、値を変える関数（API 1.9）。すべてのブラウザーで同じ値を読み書きする。下の「すべてのブラウザーで共通の値」を参照 |
 | `useNavigation()` | このプラグインのページとパネルを開く・閉じる・戻る。ホームのタイルのようにセッションの外からは、セッションを指定してパネルを開く。`<a href>` に入れる URL も作る。`openSession(machine, sessionId)` と `sessionHref(…)` で、Gasho のセッションの画面に移る（API 1.1）。`openWorktreeView(画面, 引数, at)` と `worktreeHref(…)` で、worktree のタブの画面を開く（API 1.5、P15） |
 | `useSendInput()` | セッションに発言を送る関数を返す。引数は `{ machine, sessionId, text }`。`permissions` に `session.input` が要る。入力欄から送ったときと同じく、会話の末尾にすぐ出し、操作のログに残す。API 1.12 から、引数に `model`・`effort`・`ultracode` も渡せる。入力欄のピッカーと同じく、送る前にそのセッションだけ切り替える。切り替えられるのは Gasho から起動したセッションで、gasho-daemon が `MachineInfo.features` にその項目を挙げているとき（0.6.0 以降）だけである。結果の `data` には、待ってから入力されるか（`queued`）、切り替えられなかった項目（`unapplied`）とその理由（`warning`）が入る。切り替えられなくても、文はそのまま送る。休止中のセッション（`SessionInfo.hibernation`）に送ると、gasho-daemon が再開してから入力する（`queued` は true）。API 1.17 から、結果が届く前に Gasho サーバーとの接続が切れると `{ ok: false, error, unknown: true }` を返す。文はセッションに入力されたかもしれないので、送り直すと 2 回届くことがある。Claude の作業中に届いた文は、今の手順が終わったところで会話に出る。`/`・`!` で始まる文と、切り替えを付けた文は、gasho-daemon が作業が終わるまで待たせる（`queued` は true） |
-| `useLaunchSession()` | working server のフォルダーでセッションを起動する関数を返す（API 1.1）。引数は `{ machine, cwd, name, trust, agent }`。`agent`（API 1.16）に `"codex"` を渡すと Codex のセッションを起動し、渡さなければ Claude Code を起動する。設定の既定のエージェントは使わない。Claude Code は、設定の既定のモデルと既定の Effort で起動する。`permissions` に `session.launch` が要る。「新しいセッション」と同じく起動し、操作のログに残す。Claude Code がフォルダーを信頼するかを聞いたときは起動せず、`needsTrust` を返す。利用者に確かめてから `trust: true` で呼び直す。 |
+| `useLaunchSession()` | working server のフォルダーでセッションを起動する関数を返す（API 1.1）。引数は `{ machine, cwd, name, trust, agent }`。`agent`（API 1.16）に `"codex"` を渡すと Codex のセッションを起動し、渡さなければ Claude Code を起動する。設定の既定のエージェントは使わない。Claude Code と Codex は、それぞれ設定の既定のモデルと既定の Effort で起動する。`permissions` に `session.launch` が要る。「新しいセッション」と同じく起動し、操作のログに残す。Claude Code がフォルダーを信頼するかを聞いたときは起動せず、`needsTrust` を返す。利用者に確かめてから `trust: true` で呼び直す。 |
 | `useRemoveSession()` | Gasho が起動したセッションを削除する関数を返す（API 1.14）。引数は `{ machine, sessionId }`、結果は `{ ok: true }` か `{ ok: false, error }`。`permissions` に `session.remove` が要る。セッションのメニューの「削除」と同じく、Claude Code を終了して Gasho の一覧から外し、操作のログに残す。確認のダイアログは出さず、作業の途中でも止めるので、呼ぶ前にプラグインが `status` を確かめる。会話の記録は working server に残る。画面がそのセッションを出していれば、隣のタブか worktree へ移る |
 | `useRemoveWorktree()` | worktree を、中のセッションとともに削除する関数を返す（API 1.10）。`permissions` に `worktree.remove` が要る。サイドバーの worktree の行の「削除…」と同じく、gasho-daemon が中のセッションを終え（Gasho の外で起動したものも）、`git worktree remove` で消し、操作のログに残す。下の「worktree の削除」を参照 |
 | `removeWorktreeProblem(machine, { path, repo })` | worktree を削除できない理由（人に見せる文）。削除できるなら `undefined`（API 1.10）。リポジトリの外（`repo` が無い）、リポジトリの main の worktree（`path` が `repo`）、オフラインの working server、worktree を削除できない古い gasho-daemon（`MachineInfo.canRemoveWorktree` が無い）のときに理由を返す。サイドバーのメニューも、これで項目を押せなくする |

@@ -2,7 +2,11 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type {
+  AgentChoice,
   AgentInfo,
+  AgentInputSelection,
+  AgentModelChoice,
+  AgentSelector,
   AgentKind,
   AgentOperation,
   AgentStatus,
@@ -22,6 +26,7 @@ import type {
   MachineMemory,
   MachineUsage,
   PlanUsage,
+  CodexUsage,
   TokenDay,
   MediaPart,
   PermissionRequestInfo,
@@ -141,8 +146,37 @@ const DEFAULT_AGENT_KEY = "default_agent";
 const DEFAULT_EFFORT_KEY = "default_effort";
 /** Where the model a new session of Claude Code starts with is kept (meta; "" for Claude Code's own default). */
 const DEFAULT_MODEL_KEY = "default_model";
+/** Where the model and effort level a new session of Codex starts with are kept (meta; "" for Codex's own). */
+const CODEX_DEFAULT_KEYS = { model: "default_model_codex", effort: "default_effort_codex" } as const;
 /** An agent's version: x.y.z, with a pre-release after it. */
 const AGENT_VERSION_RE = /^\d{1,9}\.\d{1,9}\.\d{1,9}(?:[-+][0-9A-Za-z.+-]{1,40})?$/;
+
+function choiceId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 256;
+}
+
+function choiceOf(value: unknown): AgentChoice | undefined {
+  const c = value as Partial<AgentChoice> | null;
+  if (!choiceId(c?.id) || typeof c.name !== "string" || !c.name) return undefined;
+  return { id: c.id, name: c.name, description: typeof c.description === "string" ? c.description : undefined };
+}
+
+function selectorOf<T extends AgentChoice>(
+  selector: AgentSelector<T> | undefined, parse: (value: T) => T | undefined,
+): AgentSelector<T> | undefined {
+  if (!Array.isArray(selector?.options)) return undefined;
+  return { current: choiceId(selector.current) ? selector.current : undefined, options: selector.options.flatMap((value) => parse(value) ?? []) };
+}
+
+function modelChoiceOf(value: AgentModelChoice): AgentModelChoice | undefined {
+  const choice = choiceOf(value);
+  if (!choice) return undefined;
+  return {
+    ...choice,
+    efforts: Array.isArray(value.efforts) ? value.efforts.flatMap((effort) => choiceOf(effort) ?? []) : undefined,
+    isDefault: value.isDefault === true || undefined,
+  };
+}
 
 /** The agents a gasho-daemon says it found, kept to what is expected (they are shown to browsers). */
 export function agentsOf(u: unknown): MachineAgents | undefined {
@@ -153,11 +187,17 @@ export function agentsOf(u: unknown): MachineAgents | undefined {
     if (!a || !AGENT_STATUSES.has(a.status)) continue;
     const version = typeof a.version === "string" && AGENT_VERSION_RE.test(a.version) ? a.version : undefined;
     const operations = Array.isArray(a.operations) ? [...new Set(a.operations.filter((o) => AGENT_OPERATIONS.has(o)))] : undefined;
+    const launchCatalog = a.canUseLaunchDefaults === true && a.launchCatalog && typeof a.launchCatalog === "object"
+      ? { model: selectorOf(a.launchCatalog.model, modelChoiceOf), effort: selectorOf(a.launchCatalog.effort, choiceOf) }
+      : undefined;
     agents[kind] = {
       status: a.status as AgentStatus,
       ...(version ? { version } : {}),
       ...(a.canLaunch === true ? { canLaunch: true } : {}),
       ...(operations ? { operations } : {}),
+      ...(a.canUseLaunchDefaults === true ? { canUseLaunchDefaults: true } : {}),
+      ...(a.canReadUsage === true ? { canReadUsage: true } : {}),
+      ...(launchCatalog ? { launchCatalog } : {}),
     };
   }
   return agents;
@@ -400,8 +440,85 @@ export function isPlanUsage(v: unknown): v is PlanUsage {
   );
 }
 
+const isCodexWindow = (w: unknown): boolean => {
+  const minutes = (w as { minutes?: unknown } | undefined)?.minutes;
+  return isWindow(w) && (minutes === undefined || (typeof minutes === "number" && Number.isFinite(minutes)));
+};
+
+/** Whether a working server's Codex usage (codex.usage) has what the browsers read of it. */
+function isCodexUsage(v: unknown): v is CodexUsage {
+  const u = v as CodexUsage | undefined;
+  return (
+    typeof u?.at === "number" &&
+    typeof u.available === "boolean" &&
+    (u.planType === undefined || (typeof u.planType === "string" && u.planType.length <= 64)) &&
+    [u.primary, u.secondary].every((w) => w === undefined || isCodexWindow(w))
+  );
+}
+
 /** How long a read of the plan usage (usage.get) may take before the Gasho server stops waiting: gasho-daemon gives it 90 s. */
 export const USAGE_WAIT_MS = 100_000;
+
+/** What is known of one agent's plan usage on the working servers: in memory only, kept while one is offline. */
+class UsageReads<U> {
+  readonly known = new Map<string, MachineUsage<U>>();
+  /** The reads under way, by machine id: given up after USAGE_WAIT_MS. */
+  private readonly waiting = new Map<string, NodeJS.Timeout>();
+  /** When each working server last answered, by the Gasho server's clock (its own may be off). */
+  private readonly answered = new Map<string, number>();
+  private readonly tell: (machine: string, usage: MachineUsage<U> | undefined) => void;
+
+  constructor(tell: (machine: string, usage: MachineUsage<U> | undefined) => void) {
+    this.tell = tell;
+  }
+
+  /**
+   * Asks a working server to read its limits again, unless what is known is younger than `maxAgeMs` or a read is under
+   * way. Every browser is told how it goes.
+   */
+  read(id: string, maxAgeMs: number, ask: () => void): void {
+    if (this.waiting.has(id)) return;
+    const known = this.known.get(id);
+    const answered = this.answered.get(id);
+    // A failure is asked again sooner: within a minute at most.
+    const maxAge = known?.error ? Math.min(maxAgeMs, 60_000) : maxAgeMs;
+    if (answered !== undefined && Date.now() - answered < Math.max(0, maxAge)) return;
+    const timer = setTimeout(() => this.answer(id, undefined, "使用量の上限を、時間内に読めませんでした。"), USAGE_WAIT_MS);
+    timer.unref?.();
+    this.waiting.set(id, timer);
+    this.known.set(id, { ...known, reading: true });
+    this.tell(id, this.known.get(id));
+    ask();
+  }
+
+  /** What a working server said: the limits, or why there are none (what was read before stays). */
+  answer(id: string, usage: U | undefined, error?: string): void {
+    const before = this.known.get(id)?.usage;
+    this.answered.set(id, Date.now());
+    this.set(id, usage ? { usage } : { ...(before ? { usage: before } : {}), error: error ?? "使用量の上限を読めませんでした。" });
+  }
+
+  /** A read under way will not be answered; what was read stays, shown as of its time. */
+  offline(id: string): void {
+    if (!this.waiting.has(id)) return;
+    const { reading: _r, ...known } = this.known.get(id) ?? {};
+    this.set(id, known);
+  }
+
+  forget(id: string): void {
+    clearTimeout(this.waiting.get(id));
+    this.waiting.delete(id);
+    this.known.delete(id);
+    this.answered.delete(id);
+  }
+
+  private set(id: string, usage: MachineUsage<U>): void {
+    clearTimeout(this.waiting.get(id));
+    this.waiting.delete(id);
+    this.known.set(id, usage);
+    this.tell(id, usage);
+  }
+}
 
 function isMemory(v: unknown): v is MachineMemory {
   const m = v as MachineMemory | undefined;
@@ -449,6 +566,7 @@ export function validateCommand(cmd: SessionCommand): string | undefined {
   }
   switch (cmd.type) {
     case "session.launch":
+      if (cmd.launchDefaults !== undefined) return "起動時の既定値は設定画面で指定してください。";
       if (typeof cmd.cwd !== "string" || !cmd.cwd.startsWith("/") || cmd.cwd.length > 1024) return "フォルダーを絶対パスで指定してください。";
       if (cmd.name !== undefined && (typeof cmd.name !== "string" || cmd.name.length > 60)) return "名前は60文字までです。";
       if (cmd.trust !== undefined && typeof cmd.trust !== "boolean") return "信頼の指定が正しくありません。";
@@ -472,6 +590,15 @@ export function validateCommand(cmd: SessionCommand): string | undefined {
       if (cmd.effort !== undefined && !EFFORTS.has(cmd.effort)) return "Effort の指定が正しくありません。";
       if (cmd.ultracode !== undefined && typeof cmd.ultracode !== "boolean") return "Ultracode の指定が正しくありません。";
       if (cmd.via !== undefined && (typeof cmd.via !== "string" || !/^[a-z][a-z0-9-]{1,31}$/.test(cmd.via))) return "送ったプラグインの指定が正しくありません。";
+      if (cmd.agentSelection !== undefined) {
+        const { agentSelection: selection } = cmd;
+        if (!selection || typeof selection !== "object" || Array.isArray(selection) ||
+            (selection.model === undefined && selection.effort === undefined) ||
+            [selection.model, selection.effort].some((v) => v !== undefined && (typeof v !== "string" || !v))) {
+          return "モデルまたは Effort の指定が正しくありません。";
+        }
+        if (cmd.model !== undefined || cmd.effort !== undefined || cmd.ultracode !== undefined) return "切り替えの指定が正しくありません。";
+      }
       // These change Claude Code's defaults for every new session; the chat box switches them for this session.
       if (/^\s*\/model(?=\s|$)/i.test(cmd.text)) {
         return "モデルは、入力欄のモデルの選択で切り替えてください。/model で切り替えると、これから始めるすべてのセッションの既定のモデルも変わります。";
@@ -591,12 +718,8 @@ export class Hub {
   private machines = new Map<string, MachineInfo>();
   /** The connected working servers' latest memory: never written to the database, it changes at every reading. */
   private memory = new Map<string, MachineMemory>();
-  /** What is known of the working servers' plan usage (usage.get): in memory only, kept while one is offline. */
-  private usage = new Map<string, MachineUsage>();
-  /** The reads of the plan usage under way, by machine id: given up after USAGE_WAIT_MS. */
-  private usageReads = new Map<string, NodeJS.Timeout>();
-  /** When each working server last answered usage.get, by the Gasho server's clock (its own may be off). */
-  private usageAnswered = new Map<string, number>();
+  private usage = new UsageReads<PlanUsage>((machine, usage) => this.broadcast({ type: "machine.usage", machine, usage }));
+  private codexUsage = new UsageReads<CodexUsage>((machine, usage) => this.broadcast({ type: "machine.codexUsage", machine, usage }));
   /** The working servers that told their tokens per day since the Gasho server started. */
   private tellTokenDays = new Set<string>();
   private daemons = new Map<string, DaemonPeer>();
@@ -671,11 +794,12 @@ export class Hub {
       // Said again by its capabilities and plugin.status; an update that ended with the restart is over.
       m.update = undefined;
       m.pluginApi = undefined;
+      if (m.agents?.codex) delete m.agents.codex.operations;
       this.store.saveMachine(m);
       this.store.touchDevice(device.id);
       peer.send({ type: "welcome" });
-      // Nothing to tell when neither is set: gasho-daemon starts each connection without them.
-      if (this.defaultEffort() || this.defaultModel()) peer.send(this.launchDefaults());
+      // Nothing to tell when none is set: gasho-daemon starts each connection without them.
+      if (this.defaultEffort() || this.defaultModel() || this.codexDefaults()) peer.send(this.launchDefaults());
       this.broadcast({ type: "machine", machine: m });
       // What the connection it replaces told: this gasho-daemon may be one that does not tell it.
       this.forgetMemory(device.id);
@@ -704,13 +828,12 @@ export class Hub {
           this.broadcast({ type: "machine.memory", machine: id, memory: msg.memory });
         } else this.forgetMemory(id);
         break;
-      case "usage": {
-        const before = this.usage.get(id);
-        this.usageAnswered.set(id, Date.now());
-        if (isPlanUsage(msg.usage)) this.setUsage(id, { usage: msg.usage });
-        else this.setUsage(id, { ...(before?.usage ? { usage: before.usage } : {}), error: typeof msg.error === "string" ? msg.error.slice(0, 300) : "使用量の上限を読めませんでした。" });
+      case "usage":
+        this.usage.answer(id, isPlanUsage(msg.usage) ? msg.usage : undefined, typeof msg.error === "string" ? msg.error.slice(0, 300) : undefined);
         break;
-      }
+      case "codex.usage":
+        this.codexUsage.answer(id, isCodexUsage(msg.usage) ? msg.usage : undefined, typeof msg.error === "string" ? msg.error.slice(0, 300) : undefined);
+        break;
       case "token.days": {
         const days = tokenDaysOf(msg.days);
         this.tellTokenDays.add(id);
@@ -848,11 +971,8 @@ export class Hub {
       this.broadcast({ type: "machine", machine: m });
     }
     this.forgetMemory(id);
-    // A read under way will not be answered; what was read stays, shown as of its time.
-    if (this.usageReads.has(id)) {
-      const { reading: _r, ...known } = this.usage.get(id) ?? {};
-      this.setUsage(id, known);
-    }
+    this.usage.offline(id);
+    this.codexUsage.offline(id);
     const error = "working server との接続が切れました。";
     this.failPending((req) => req.machine === id, error);
     this.failCommands((c) => c.machine === id, error);
@@ -910,7 +1030,8 @@ export class Hub {
       ...(this.push ? { push: this.push.info(peer.deviceId) } : {}),
       heartbeat: true,
       memory: Object.fromEntries(this.memory),
-      usage: Object.fromEntries(this.usage),
+      usage: Object.fromEntries(this.usage.known),
+      codexUsage: Object.fromEntries(this.codexUsage.known),
     });
   }
 
@@ -950,8 +1071,10 @@ export class Hub {
   private serverInfo(server: ServerSource): ServerInfo {
     const effort = this.defaultEffort();
     const model = this.defaultModel();
+    const codex = this.codexDefaults();
     return {
       ...server.info(),
+      ...(codex ? { agentDefaults: { codex } } : {}),
       defaultAgent: this.store.getMeta(DEFAULT_AGENT_KEY) === "codex" ? "codex" : "claude",
       ...(effort ? { defaultEffort: effort } : {}),
       ...(model ? { defaultModel: model } : {}),
@@ -969,10 +1092,17 @@ export class Hub {
     return effort && EFFORTS.has(effort) ? (effort as EffortLevel) : undefined;
   }
 
+  private codexDefaults(): AgentInputSelection | undefined {
+    const model = this.store.getMeta(CODEX_DEFAULT_KEYS.model) || undefined;
+    const effort = this.store.getMeta(CODEX_DEFAULT_KEYS.effort) || undefined;
+    return model || effort ? { model, effort } : undefined;
+  }
+
   private launchDefaults(): HubToDaemon {
     const effort = this.defaultEffort();
     const model = this.defaultModel();
-    return { type: "launch.defaults", ...(effort ? { effort } : {}), ...(model ? { model } : {}) };
+    const codex = this.codexDefaults();
+    return { type: "launch.defaults", ...(effort ? { effort } : {}), ...(model ? { model } : {}), ...(codex ? { codex } : {}) };
   }
 
   private sendLaunchDefaults(): void {
@@ -1074,7 +1204,16 @@ export class Hub {
         if (this.latest) void this.latest.check(true);
         break;
       case "usage.get":
-        if (typeof msg.machine === "string" && typeof msg.maxAgeMs === "number") this.readUsage(msg.machine, msg.maxAgeMs);
+        if (typeof msg.machine === "string" && typeof msg.maxAgeMs === "number" && this.machines.get(msg.machine)?.canReadUsage) {
+          const daemon = this.daemons.get(msg.machine);
+          if (daemon) this.usage.read(msg.machine, msg.maxAgeMs, () => daemon.send({ type: "usage.get" }));
+        }
+        break;
+      case "codex.usage.get":
+        if (typeof msg.machine === "string" && typeof msg.maxAgeMs === "number" && this.machines.get(msg.machine)?.agents?.codex?.canReadUsage) {
+          const daemon = this.daemons.get(msg.machine);
+          if (daemon) this.codexUsage.read(msg.machine, msg.maxAgeMs, () => daemon.send({ type: "codex.usage.get" }));
+        }
         break;
       case "token.days.get": {
         const days = this.store.tokenDays();
@@ -1109,6 +1248,20 @@ export class Hub {
         }
         this.store.setMeta(DEFAULT_AGENT_KEY, msg.agent);
         this.broadcastServer();
+        peer.send({ type: "server.result", requestId: msg.requestId, result: { ok: true } });
+        break;
+      }
+      case "agentDefault.set": {
+        if (typeof msg.requestId !== "string" || !msg.requestId || msg.requestId.length > 100) return;
+        const { agent, field, value } = msg;
+        if (agent !== "codex" || (field !== "model" && field !== "effort") ||
+            (value !== undefined && !choiceId(value))) {
+          peer.send({ type: "server.result", requestId: msg.requestId, result: { ok: false, error: "モデルまたは Effort の指定が正しくありません。" } });
+          break;
+        }
+        this.store.setMeta(CODEX_DEFAULT_KEYS[field], value ?? "");
+        this.broadcastServer();
+        this.sendLaunchDefaults();
         peer.send({ type: "server.result", requestId: msg.requestId, result: { ok: true } });
         break;
       }
@@ -1189,7 +1342,9 @@ export class Hub {
     // A listing changes nothing: it goes on while an update waits.
     const listing = cmd.type === "session.history" || cmd.type === "session.skills";
     if (this.holding !== undefined && !listing) return reply({ ok: false, error: this.holding });
-    const invalid = validateCommand(cmd) ?? this.unsupported(machine, cmd);
+    const sessionId = "sessionId" in cmd ? cmd.sessionId : undefined;
+    const agent = sessionId ? this.machines.get(machine)?.sessions.find((s) => s.sessionId === sessionId)?.agent : undefined;
+    const invalid = validateCommand(cmd) ?? this.unsupported(machine, cmd, agent);
     if (invalid) return reply({ ok: false, error: invalid });
     // Every launch of Claude Code from Gasho (the screen's, a plugin's) starts with the default effort level and model.
     if (cmd.type === "session.launch" && cmd.agent !== "codex") {
@@ -1199,6 +1354,10 @@ export class Hub {
       if (cmd.model === undefined && model && (model !== "fable" || this.machines.get(machine)?.claudeSubscriptionType !== "pro")) {
         cmd = { ...cmd, model };
       }
+    }
+    if (cmd.type === "session.launch" && cmd.agent === "codex" && this.machines.get(machine)?.agents?.codex?.canUseLaunchDefaults) {
+      const launchDefaults = this.codexDefaults();
+      if (launchDefaults) cmd = { ...cmd, launchDefaults };
     }
     const daemon = this.daemons.get(machine);
     if (!daemon) return reply({ ok: false, error: "この working server はオフラインです。" });
@@ -1264,6 +1423,8 @@ export class Hub {
           cmd.text.slice(0, 300),
           cmd.model && `[model: ${cmd.model}]`,
           cmd.effort && `[effort: ${cmd.effort}]`,
+          cmd.agentSelection?.model && `[model: ${cmd.agentSelection.model.slice(0, 100)}]`,
+          cmd.agentSelection?.effort && `[effort: ${cmd.agentSelection.effort.slice(0, 100)}]`,
           cmd.ultracode !== undefined && `[ultracode: ${cmd.ultracode ? "on" : "off"}]`,
           ...(cmd.files ?? []).map((f) => `[file: ${f.name.slice(0, 100)}, ${Math.ceil(base64Bytes(f.data) / 1024)}KB]`),
           cmd.via && `[via: ${cmd.via}]`,
@@ -1352,7 +1513,7 @@ export class Hub {
   }
 
   /** A command that asks for more than the working server's gasho-daemon can do: the error to show, or undefined. */
-  private unsupported(machine: string, cmd: SessionCommand): string | undefined {
+  private unsupported(machine: string, cmd: SessionCommand, agent?: AgentKind): string | undefined {
     const m = this.machines.get(machine);
     if (cmd.type === "daemon.update") return m?.update?.canUpdate ? undefined : (m?.update?.reason ?? UPDATE_TOO_OLD);
     // A gasho-daemon that does not read `agent` (0.30.0 reports Codex, but cannot start it) would start Claude Code instead.
@@ -1403,6 +1564,13 @@ export class Hub {
         : "この working server の gasho-daemon は古いため、フォルダーの作成と clone を扱えません。gasho-daemon を更新してください。";
     }
     if (cmd.type !== "session.input") return undefined;
+    if (cmd.agentSelection !== undefined) {
+      const operations = agent === "codex" ? m?.agents?.codex?.operations : undefined;
+      if ((cmd.agentSelection.model !== undefined && !operations?.includes("model")) ||
+          (cmd.agentSelection.effort !== undefined && !operations?.includes("effort"))) {
+        return "このセッションではモデルや Effort を切り替えられません。gasho-daemon の版を確認してください。";
+      }
+    }
     const features = m?.features ?? legacyFeatures(m?.daemonVersion);
     const missing = [
       cmd.model !== undefined && !features.includes("model") && "モデル",
@@ -1477,10 +1645,8 @@ export class Hub {
       }
       // The daemon was taken out of `daemons` before it was closed, so onDaemonClose leaves this to be done here.
       this.memory.delete(id);
-      clearTimeout(this.usageReads.get(id));
-      this.usageReads.delete(id);
-      this.usage.delete(id);
-      this.usageAnswered.delete(id);
+      this.usage.forget(id);
+      this.codexUsage.forget(id);
       this.tellTokenDays.delete(id);
       if (this.machines.delete(id)) {
         const error = "working server の登録が外されました。";
@@ -1516,41 +1682,6 @@ export class Hub {
       this.machines.set(id, m);
     }
     return m;
-  }
-
-  /**
-   * Asks a working server to read its plan usage again (get_usage), unless what is known is younger than `maxAgeMs`
-   * (by the working server's clock, as `at` is) or a read is under way. Every browser is told how it goes.
-   */
-  private readUsage(id: string, maxAgeMs: number): void {
-    const daemon = this.daemons.get(id);
-    const m = this.machines.get(id);
-    if (!daemon || !m?.canReadUsage || this.usageReads.has(id)) return;
-    const known = this.usage.get(id);
-    const answered = this.usageAnswered.get(id);
-    // A failure is asked again sooner: within a minute at most.
-    const maxAge = known?.error ? Math.min(maxAgeMs, 60_000) : maxAgeMs;
-    if (answered !== undefined && Date.now() - answered < Math.max(0, maxAge)) return;
-    const timer = setTimeout(() => {
-      this.usageReads.delete(id);
-      this.usageAnswered.set(id, Date.now());
-      this.setUsage(id, { ...(this.usage.get(id)?.usage ? { usage: this.usage.get(id)?.usage } : {}), error: "使用量の上限を、時間内に読めませんでした。" });
-    }, USAGE_WAIT_MS);
-    timer.unref?.();
-    this.usageReads.set(id, timer);
-    this.usage.set(id, { ...known, reading: true });
-    this.broadcast({ type: "machine.usage", machine: id, usage: this.usage.get(id) });
-    daemon.send({ type: "usage.get" });
-  }
-
-  /** What is known of a working server's plan usage, to every browser; a read under way is over. */
-  private setUsage(id: string, usage: MachineUsage): void {
-    clearTimeout(this.usageReads.get(id));
-    this.usageReads.delete(id);
-    const next: MachineUsage = { ...usage };
-    delete next.reading;
-    this.usage.set(id, next);
-    this.broadcast({ type: "machine.usage", machine: id, usage: next });
   }
 
   /** Stops telling a working server's memory, to the browsers too, when it was known. */

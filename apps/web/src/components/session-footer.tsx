@@ -1,22 +1,28 @@
 // The footer of a session's screen (4rtofl/Gasho#298): one line at the bottom of the session's column with the
 // connection to the Gasho server and this browser's name, the memory of the session's working server, the plugins'
-// parts (P21), the session's context window, and the Claude.ai plan's usage limits. Pressing the context window or a
-// limit opens the details, as the usage plugin's popover did. On a phone the line is short (numbers only), each item
-// opens the details (with the memory), and what does not fit the width is left out. The footer keeps the iPhone's home
+// parts (P21), the session's context window, and the usage limits of the plan its agent uses (Claude.ai's, or ChatGPT's for Codex).
+// Pressing the context window or a limit opens the details, as the usage plugin's popover did. On a phone the line is
+// short (numbers only), each item opens the details (with the memory), and what does not fit the width is left out. The footer keeps the iPhone's home
 // indicator clear (its safe area), right under the chat box.
 //
 // The limits come from the status line of the working server's sessions (SessionInfo.limits) and from Claude Code's
 // get_usage, which gasho-daemon reads when a browser asks (usage.get): every 5 minutes while the footer is on screen,
 // every minute while the details are open. The newer of the two is shown; the models' weekly limits come only from
 // get_usage.
+//
+// Codex's limits come from its app-server (account/rateLimits): read as often as Claude's, and also told while a turn of
+// Codex goes on.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Popover } from "radix-ui";
-import type { MachineInfo, MachineMemory, MachineUsage, SessionInfo } from "@gasho/protocol";
+import type { CodexUsage, MachineInfo, MachineMemory, MachineUsage, PlanUsage, SessionInfo } from "@gasho/protocol";
 import { MEMORY_LEVELS, memoryAmount, memoryLevel, memoryPercent } from "@/components/memory-meters";
+import { sessionAgent } from "@/lib/agents";
 import { relativeTime } from "@/lib/format";
 import { DESKTOP, useMediaQuery, usePageVisible } from "@/lib/media";
 import {
   clampPercent,
+  codexLimitsView,
+  codexPlanName,
   footerRows,
   latestStatusLineLimits,
   limitsView,
@@ -53,29 +59,33 @@ const TONE_BAR: Record<Tone, string> = {
   danger: "bg-red-500",
 };
 
+const canReadLimits = (machine: MachineInfo, claude: boolean): boolean => (claude ? machine.canReadUsage : machine.agents?.codex?.canReadUsage) === true;
+
 /**
  * Asks the Gasho server to have the working server read its plan usage again when what is known is too old: while the
  * page is on screen, and sooner while the details are open.
  */
-function useUsageReads(machine: MachineInfo, open: boolean): void {
+function useUsageReads(machine: MachineInfo, claude: boolean, open: boolean): void {
   const visible = usePageVisible();
   const tick = useNow(ASK_EVERY_MS);
-  const can = machine.connected && machine.canReadUsage === true;
+  const can = machine.connected && canReadLimits(machine, claude);
   useEffect(() => {
-    if (can && visible) sendToHub({ type: "usage.get", machine: machine.id, maxAgeMs: open ? DETAILS_MAX_AGE_MS : FOOTER_MAX_AGE_MS });
-  }, [can, visible, open, tick, machine.id]);
+    if (can && visible) sendToHub({ type: claude ? "usage.get" : "codex.usage.get", machine: machine.id, maxAgeMs: open ? DETAILS_MAX_AGE_MS : FOOTER_MAX_AGE_MS });
+  }, [can, claude, visible, open, tick, machine.id]);
 }
 
 export function SessionFooter({ machine, session }: { machine: MachineInfo; session: SessionInfo }) {
-  const { connected, me, memory, usage } = useAppState();
+  const { connected, me, memory, usage, codexUsage } = useAppState();
   const phone = !useMediaQuery(DESKTOP);
   const now = useNow(30_000);
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
-  useUsageReads(machine, open);
+  // A session spends the limits of its own agent's plan only.
+  const claude = sessionAgent(session) === "claude";
+  useUsageReads(machine, claude, open);
 
-  const known = usage[machine.id];
-  const view = limitsView(known?.usage, latestStatusLineLimits(machine));
+  const known = (claude ? usage : codexUsage)[machine.id];
+  const view = claude ? limitsView(usage[machine.id]?.usage, latestStatusLineLimits(machine)) : codexLimitsView(codexUsage[machine.id]?.usage);
   const mem = machine.connected ? memory[machine.id] : undefined;
   const context = session.context;
   const rows = footerRows(view).flatMap((row) => {
@@ -371,13 +381,15 @@ export function UsageDetails({
   machine: MachineInfo;
   session: SessionInfo;
   view: LimitsView | undefined;
-  known: MachineUsage | undefined;
+  known: MachineUsage<PlanUsage | CodexUsage> | undefined;
   /** On a phone, what its footer shows only by a dot or a share: the connection, this browser's name and the memory. */
   phone?: { connected: boolean; deviceName?: string; memory?: MachineMemory };
 }) {
   const memory = phone?.memory;
   const now = useNow(30_000);
-  const data = known?.usage;
+  const claude = sessionAgent(session) === "claude";
+  // Claude's: Codex's are drawn by CodexLimits.
+  const data = known?.usage as PlanUsage | undefined;
   const reading = known?.reading === true;
   const outdated = machine.connected && !machine.canReadUsage;
   const problem = outdated ? "この working server の gasho-daemon は古いため、モデルごとの週の上限を読めません。" : known?.error;
@@ -403,6 +415,7 @@ export function UsageDetails({
         ? "この working server の Claude Code は Claude.ai のプランで使っていないので、使用量の上限はありません。"
         : modelsNote;
   const context = session.context;
+  const offline = !machine.connected && <p className="text-xs text-muted-foreground">working server がオフラインです。最後に受け取った値を出しています。</p>;
   return (
     <div className="flex flex-col gap-3">
       {phone && (
@@ -428,7 +441,8 @@ export function UsageDetails({
           <p className="text-xs text-muted-foreground">最後の返答の時点（{relativeTime(context.at, now)}）</p>
         </section>
       )}
-      <section className={cn("flex flex-col gap-2", (context || memory) && "border-t border-border pt-3")}>
+      {!claude && <CodexLimits machine={machine} view={view} known={known as MachineUsage<CodexUsage> | undefined} divided={Boolean(context || memory)} offline={offline} />}
+      {claude && <section className={cn("flex flex-col gap-2", (context || memory) && "border-t border-border pt-3")}>
         {view && view.source !== "none" && (
           <>
             {view.rows
@@ -458,20 +472,84 @@ export function UsageDetails({
                 {view && view.source !== "none" && !hasUsage && !outdated ? " モデルごとの週の上限は出せません。" : ""}
               </p>
               {known?.error && !outdated && machine.connected && (
-                <button
-                  type="button"
-                  disabled={reading}
-                  onClick={() => sendToHub({ type: "usage.get", machine: machine.id, maxAgeMs: 0 })}
-                  className="h-6 shrink-0 cursor-pointer rounded-md border border-border bg-surface px-2 text-xs font-medium text-foreground outline-none hover:border-border-hover hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
-                >
-                  読み直す
-                </button>
+                <ReadAgain reading={reading} onRead={() => sendToHub({ type: "usage.get", machine: machine.id, maxAgeMs: 0 })} />
               )}
             </div>
           )}
         </div>
-        {!machine.connected && <p className="text-xs text-muted-foreground">working server がオフラインです。最後に受け取った値を出しています。</p>}
-      </section>
+        {offline}
+      </section>}
     </div>
+  );
+}
+
+function ReadAgain({ reading, onRead }: { reading: boolean; onRead: () => void }) {
+  return (
+    <button
+      type="button"
+      disabled={reading}
+      onClick={onRead}
+      className="h-6 shrink-0 cursor-pointer rounded-md border border-border bg-surface px-2 text-xs font-medium text-foreground outline-none hover:border-border-hover hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+    >
+      読み直す
+    </button>
+  );
+}
+
+/** The limits of the ChatGPT plan Codex uses, in the details of a session of Codex. */
+function CodexLimits({
+  machine,
+  view,
+  known,
+  divided,
+  offline,
+}: {
+  machine: MachineInfo;
+  view: LimitsView | undefined;
+  known: MachineUsage<CodexUsage> | undefined;
+  divided: boolean;
+  offline: ReactNode;
+}) {
+  const now = useNow(30_000);
+  const reading = known?.reading === true;
+  const outdated = machine.connected && !canReadLimits(machine, false);
+  const problem = outdated ? "この working server の gasho-daemon は古いため、Codex の使用量の上限を読めません。" : known?.error;
+  const plan = codexPlanName(known?.usage?.planType);
+  const note =
+    view === undefined
+      ? reading
+        ? "使用量の上限を読んでいます…"
+        : problem
+          ? undefined
+          : "使用量の上限は、まだ読んでいません。"
+      : view.source === "none"
+        ? "この working server の Codex は ChatGPT のプランで使っていないので、使用量の上限はありません。"
+        : view.rows.length === 0
+          ? "Codex は、このプランの使用量の上限を返していません。"
+          : undefined;
+  return (
+    <section className={cn("flex flex-col gap-2", divided && "border-t border-border pt-3")}>
+      {view && view.source !== "none" && (
+        <>
+          {plan && <p className="text-xs text-muted-foreground">ChatGPT のプラン：{plan}</p>}
+          {view.rows.map((row) => (
+            <Limit key={row.key} row={row} now={now} />
+          ))}
+          <p className="text-xs text-muted-foreground">Codex から読んだ値（{relativeTime(view.at, now)}）</p>
+        </>
+      )}
+      <div aria-live="polite" className="flex flex-col gap-2 empty:-mt-2">
+        {note && <p className="text-xs text-muted-foreground">{note}</p>}
+        {problem && (
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs text-amber-600 dark:text-amber-400">{problem}</p>
+            {known?.error && !outdated && machine.connected && (
+              <ReadAgain reading={reading} onRead={() => sendToHub({ type: "codex.usage.get", machine: machine.id, maxAgeMs: 0 })} />
+            )}
+          </div>
+        )}
+      </div>
+      {offline}
+    </section>
   );
 }

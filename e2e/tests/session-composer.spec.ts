@@ -578,3 +578,65 @@ test.describe("Mac の Chrome", () => {
     await expect(page.getByRole("button", { name: "サイドバーを開く" })).toHaveCount(0);
   });
 });
+
+test("Codex では送信時に選んだモデルと、そのモデルの Effort を指定する", async ({ page, hub }) => {
+  const standard = { id: "codex-standard", name: "Codex Standard", efforts: [{ id: "regular", name: "Regular" }] };
+  const pro = {
+    id: "codex-pro", name: "Codex Pro", defaultEffort: "balanced",
+    efforts: [{ id: "balanced", name: "Balanced" }, { id: "deeper", name: "Deeper" }],
+  };
+  const model = { current: standard.id, options: [standard, pro] };
+  const daemon = await openSession(page, hub, {
+    session: { agent: "codex", agentConfig: { model, effort: { current: "regular", options: [] } } },
+    daemon: { capabilities: { agents: { codex: { status: "available", operations: ["model", "effort"] } } } },
+  });
+  await expect(page.getByRole("button", { name: /^Effort：Regular/ })).toBeVisible();
+  await page.getByRole("button", { name: /^モデル：Codex Standard/ }).click();
+  const current = page.getByRole("option", { name: /Codex Standard/ });
+  await expect(current.getByText("いま", { exact: true })).toBeVisible();
+  await page.getByRole("option", { name: /Codex Pro/ }).click();
+  await page.getByRole("button", { name: /^Effort：Balanced/ }).click();
+  await expect(page.getByRole("menuitemradio", { name: /Regular/ })).toHaveCount(0);
+  await page.getByRole("menuitemradio", { name: /Deeper/ }).click();
+  expect(daemon.received.filter((m) => m.type === "session.input")).toHaveLength(0);
+  await chatBox(page).fill("新しいモデルで見て");
+  await sendButton(page).click();
+  expect(await daemon.waitFor("session.input")).toMatchObject({
+    text: "新しいモデルで見て", agentSelection: { model: "codex-pro", effort: "deeper" },
+  });
+  daemon.updateSession(SESSION_ID, { agentConfig: { model: { ...model, current: pro.id }, effort: { current: "deeper", options: [] } } });
+  await expect(page.getByRole("button", { name: "Effort：Deeper", exact: true })).toBeVisible();
+  await chatBox(page).fill("続けて");
+  await sendButton(page).click();
+  const next = await daemon.waitFor("session.input", (m) => m.text === "続けて");
+  expect(next.agentSelection).toBeUndefined();
+});
+
+test("Codex にもファイルを添付して送れる。画像として渡らないファイルは、送る前にそう出す", async ({ page, hub }) => {
+  const daemon = await openSession(page, hub, {
+    session: { agent: "codex" },
+    daemon: { capabilities: { agents: { codex: { status: "available", operations: ["files"] } } } },
+  });
+  const note = page.getByRole("status").filter({ hasText: "画像として渡すのは PNG・JPEG・GIF・WebP だけです。" });
+  await expect(page.getByRole("button", { name: "ファイルを添付" })).toHaveAttribute("title", /PNG・JPEG・GIF・WebP/);
+  await attach(page, [{ name: "shot.png" }]);
+  await expect(attachments(page)).toHaveCount(1);
+  await expect(note).toHaveCount(0);
+  await attach(page, [{ name: "memo.pdf" }]);
+  await expect(note).toBeVisible();
+  await sendButton(page).click();
+  const msg = await daemon.waitFor("session.input");
+  expect(msg.files?.map((f) => f.name)).toEqual(["shot.png", "memo.pdf"]);
+  await expect(note).toHaveCount(0);
+});
+
+test("古い daemon の Codex ではモデルと Effort の選択と添付を出さない", async ({ page, hub }) => {
+  await openSession(page, hub, {
+    session: { agent: "codex" },
+    daemon: { version: "0.38.1", capabilities: { agents: { codex: { status: "available", operations: [] } } } },
+  });
+  await expect(chatBox(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^モデル：/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Effort：/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "ファイルを添付" })).toHaveCount(0);
+});

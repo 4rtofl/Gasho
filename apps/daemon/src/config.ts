@@ -7,6 +7,11 @@ import { TRIAL_MAX_MS, TRIAL_MS } from "./self-update.ts";
 
 export interface DaemonConfig {
   hubUrl: string;
+  /**
+   * The Gasho server in daemon.json, where the daemon asks where it went when `hubUrl` does not answer as one
+   * (hub-client.ts); absent when GASHO_HUB_URL names the connection.
+   */
+  server?: string;
   machineId: string;
   token: string;
   hookPort: number;
@@ -40,6 +45,7 @@ export function loadConfig(creds: Credentials, env: NodeJS.ProcessEnv = process.
   const stateDir = path.dirname(credentialsPath(env));
   return {
     hubUrl: env.GASHO_HUB_URL ?? daemonUrl(creds.server),
+    server: env.GASHO_HUB_URL === undefined ? creds.server : undefined,
     machineId: creds.machineId,
     token: creds.token,
     hookPort: Number(env.GASHO_HOOK_PORT ?? 7741),

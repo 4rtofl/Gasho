@@ -45,6 +45,7 @@ import { TokenCounter } from "./tokens.ts";
 import { questionHooks, startHookServer, summarizeHook } from "./hooks.ts";
 import { isInside, NODE_COMMANDS, sessionCommands, statusLineLaunch, statusLineOf, userStatusLine, type SessionCommands } from "./statusline.ts";
 import { agentWorktreeArgs, guardHooks, PLUGIN_DIR } from "./agent-worktrees.ts";
+import { credentialsPath, moveServer } from "./credentials.ts";
 import { HubClient } from "./hub-client.ts";
 import { type Install, type Layout, layoutOf } from "./install.ts";
 import { type MediaFailed, readMediaPart } from "./media.ts";
@@ -497,6 +498,14 @@ export class Daemon {
         this.plugins.connected();
       },
       onMessage: (m) => void this.onHubMessage(m),
+      server: cfg.server,
+      onMoved: (server) => {
+        const file = credentialsPath();
+        moveServer(file, cfg.machineId, server).then(
+          () => log(`${file}: the Gasho server is now ${server}`),
+          (e: unknown) => log("could not write the Gasho server's new URL", e),
+        );
+      },
       onRejected: (reason) => {
         log(`the Gasho server rejected this machine (${reason}). Its registration was revoked or is unknown;`);
         log("register again: node src/cli.ts register --server <url> --code <code>");
@@ -1269,6 +1278,7 @@ export class Daemon {
       canRemoveWorktree: true,
       canListSkills: true,
       canReadUsage: true,
+      canFollowHub: this.cfg.server !== undefined,
       agents: this.agentsFound(),
       update: this.updater.info(),
     });

@@ -2,8 +2,8 @@
 // it and pack.ts takes it into the npm package. Needs cargo.
 //
 //   node apps/daemon/scripts/terminal-host.ts                       for this machine
-//   node apps/daemon/scripts/terminal-host.ts <platform>-<arch>     for one of RELEASE_TARGETS (the release builds each
-//                                                                   on a runner of its own: .github/workflows/release.yml)
+//   node apps/daemon/scripts/terminal-host.ts <platform>-<arch>     for one of RELEASE_TARGETS (each on a runner of its
+//                                                                   own; the release no longer builds them: #382)
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";

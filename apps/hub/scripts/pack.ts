@@ -1,8 +1,8 @@
 // Builds the npm package of the Gasho server (@4rtofl/gasho-hub on GitHub Packages) in dist/package: the TypeScript
 // compiled to JavaScript (lib/; Node.js does not run TypeScript inside node_modules), the screen built for this version
 // (web/), a package.json and a README. The version is HUB_VERSION (src/version.ts), the one the Gasho server tells
-// browsers; GASHO_PACK_VERSION packs a trial package under another one (a release checks that it was built with its
-// own, scripts/release.ts). Publish with `npm publish dist/package`.
+// browsers; GASHO_PACK_VERSION packs a trial package under another one. The release no longer publishes it (#343):
+// gasho-hub is released from 4rtofl/Gasho.Hub, and the screen from 4rtofl/Gasho.Web.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

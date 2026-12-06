@@ -4,7 +4,7 @@ import { after, test } from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { latestTag, namedAs, nextVersion, PACKAGES, parseVersion, type Plan, pluginApi, registryPackages } from "./release.ts";
+import { latestTag, namedAs, nextVersion, PACKAGES, parseVersion, type Plan, pluginApi } from "./release.ts";
 
 test("a feature raises y and puts z back to 0; a fix raises z", () => {
   assert.equal(nextVersion("0.13.0", "minor", 0), "0.14.0");
@@ -25,9 +25,9 @@ test("versions are x.y.z", () => {
 });
 
 test("the last tag is the highest version, not the last in the list", () => {
-  const tags = ["hub-v0.9.0", "hub-v0.10.2", "hub-v0.10.10", "plugin-sdk-v1.2.0", "hub-vx", "hub-v0.11.0-rc.1"];
-  assert.equal(latestTag(tags, "hub-v"), "hub-v0.10.10");
-  assert.equal(latestTag(tags, "plugin-sdk-v"), "plugin-sdk-v1.2.0");
+  const tags = ["plugin-sdk-v1.9.0", "plugin-sdk-v1.10.2", "plugin-sdk-v1.10.10", "hub-v0.12.0", "plugin-sdk-vx", "plugin-sdk-v1.11.0-rc.1"];
+  assert.equal(latestTag(tags, "plugin-sdk-v"), "plugin-sdk-v1.10.10");
+  assert.equal(latestTag(tags, "hub-v"), "hub-v0.12.0");
   assert.equal(latestTag(tags, "none-v"), undefined);
 });
 
@@ -36,33 +36,16 @@ test("the plugin API's version is read from the source", () => {
   assert.equal(pluginApi("nothing here"), undefined);
 });
 
-test("a change of a package from the registry in the lockfile counts; the workspace's own versions do not", () => {
-  const lock = (sdk: string, ws: string) =>
-    JSON.stringify({
-      packages: {
-        "": { name: "gasho" },
-        "packages/plugin-sdk": { version: sdk },
-        "node_modules/@4rtofl/gasho-plugin-sdk": { resolved: "packages/plugin-sdk", link: true },
-        "node_modules/ws": { version: ws },
-      },
-    });
-  assert.equal(registryPackages(lock("1.8.0", "8.18.0")), registryPackages(lock("1.8.1", "8.18.0")));
-  assert.notEqual(registryPackages(lock("1.8.0", "8.18.0")), registryPackages(lock("1.8.0", "8.18.3")));
-  assert.equal(registryPackages("not json"), undefined);
-});
-
-test("the tag prefixes do not overlap, so that publish finds each tag's package", () => {
-  for (const a of PACKAGES) {
-    for (const b of PACKAGES) if (a !== b) assert.ok(!a.tagPrefix.startsWith(b.tagPrefix), `${a.tagPrefix} / ${b.tagPrefix}`);
-  }
+test("only the SDK is released from here", () => {
+  assert.deepEqual(PACKAGES.map((p) => p.name), ["@4rtofl/gasho-plugin-sdk"]);
 });
 
 test("each package's name is in its name file, and a tag from before a rename is told apart", () => {
   const root = path.resolve(import.meta.dirname, "..");
   for (const pkg of PACKAGES) assert.ok(namedAs(fs.readFileSync(path.join(root, pkg.nameFile), "utf8"), pkg.name), pkg.nameFile);
-  assert.ok(namedAs('export const PACKAGE_NAME = "@4rtofl/gasho-hub";', "@4rtofl/gasho-hub"));
-  assert.ok(!namedAs('export const PACKAGE_NAME = "@old-owner/gasho-hub";', "@4rtofl/gasho-hub"));
-  assert.ok(!namedAs("", "@4rtofl/gasho-hub"));
+  assert.ok(namedAs('const name = "@4rtofl/gasho-plugin-sdk";', "@4rtofl/gasho-plugin-sdk"));
+  assert.ok(!namedAs('const name = "@old-owner/gasho-plugin-sdk";', "@4rtofl/gasho-plugin-sdk"));
+  assert.ok(!namedAs("", "@4rtofl/gasho-plugin-sdk"));
 });
 
 // plan and apply, run in a repository of their own: the files the release reads, release.ts itself, and stand-ins for
@@ -156,40 +139,49 @@ function releaseRepo() {
   return { repo, change, publish, step, read: (file: string) => fs.readFileSync(path.join(repo, file), "utf8") };
 }
 
-test("plan releases each package changed since its tag: a feature (enhancement or a new plugin API) raises y, a fix z", () => {
+test("plan releases the SDK when it changed since its tag: a feature (enhancement or a new plugin API) raises y, a fix z", () => {
   const r = releaseRepo();
-  r.change("apps/hub/src/server.ts", "export {};\n", 'pr:[{"number":12,"labels":["enhancement"]}]');
   r.change("packages/protocol/src/types.ts", "export {};\n", 'pr:[{"number":13,"labels":["bug"]},{"number":14,"labels":[]}]');
   r.change("README.md", "Gasho\n", "pr:[]");
   const { output } = r.step("plan");
   const plan = JSON.parse(output.plan ?? "{}") as Plan;
-  assert.deepEqual(
-    plan.releases.map((x) => [x.id, x.from, x.version, x.bump, x.pulls]),
-    [
-      ["hub", "0.3.0", "0.4.0", "minor", [12]],
-      ["sdk", "1.4.0", "1.4.1", "patch", [13, 14]],
-    ],
-  );
-  assert.equal(plan.releases[0]?.why, "機能の追加。enhancement: #12");
+  assert.deepEqual(plan.releases.map((x) => [x.id, x.from, x.version, x.bump, x.pulls]), [["sdk", "1.4.0", "1.4.1", "patch", [13, 14]]]);
+  assert.equal(plan.releases[0]?.why, "修正");
   assert.deepEqual(plan.pending, []);
-  assert.deepEqual([output.release, output.hub, output.todo], ["true", "true", "true"]);
+  assert.deepEqual([output.release, output.todo], ["true", "true"]);
 
-  // A new plugin API is a feature of the SDK and of the screen the hub serves.
+  r.change("packages/plugin-sdk/src/index.ts", "export {};\n", 'pr:[{"number":15,"labels":["enhancement"]}]');
+  assert.deepEqual(
+    (JSON.parse(r.step("plan").output.plan ?? "{}") as Plan).releases.map((x) => [x.id, x.version, x.why]),
+    [["sdk", "1.5.0", "機能の追加。enhancement: #15"]],
+  );
+
+  // A new plugin API is a feature of the SDK.
   r.change("packages/plugin-sdk/src/exports.js", 'export const PLUGIN_API = "1.5";\n', "pr:[]");
   const again = JSON.parse(r.step("plan").output.plan ?? "{}") as Plan;
-  assert.deepEqual(
-    again.releases.map((x) => [x.id, x.version, x.why]),
-    [
-      ["hub", "0.4.0", "機能の追加。PLUGIN_API 1.4 → 1.5、enhancement: #12"],
-      ["sdk", "1.5.0", "機能の追加。PLUGIN_API 1.4 → 1.5"],
-    ],
-  );
+  assert.deepEqual(again.releases.map((x) => [x.id, x.version, x.why]), [["sdk", "1.5.0", "機能の追加。PLUGIN_API 1.4 → 1.5、enhancement: #15"]]);
 
-  // apply writes the versions where each package keeps it, the SDK's in the lockfile too.
+  // apply writes the version into the SDK's package.json and the lockfile.
   r.step("apply", { PLAN: JSON.stringify(again) });
-  assert.equal(r.read("apps/hub/src/version.ts"), 'export const HUB_VERSION = "0.4.0";\n');
   assert.equal((JSON.parse(r.read("packages/plugin-sdk/package.json")) as { version: string }).version, "1.5.0");
   assert.equal((JSON.parse(r.read("package-lock.json")) as { packages: Record<string, { version: string }> }).packages["packages/plugin-sdk"]?.version, "1.5.0");
+  assert.equal(r.read("apps/hub/src/version.ts"), 'export const HUB_VERSION = "0.3.0";\n');
+});
+
+test("plan does not release gasho-hub (the TypeScript one in apps/hub, with the screen in apps/web) any more, nor publish its tags", () => {
+  const r = releaseRepo();
+  r.change("apps/hub/src/server.ts", "export {};\n", 'pr:[{"number":12,"labels":["enhancement"]}]');
+  r.change("apps/web/src/main.tsx", "export {};\n", 'pr:[{"number":16,"labels":[]}]');
+  r.change("package-lock.json", `${JSON.stringify({ packages: { "packages/plugin-sdk": { version: "1.4.0" }, "node_modules/react": { version: "19.1.0" } } }, null, 2)}\n`, "pr:[]");
+  // Its last tag is not on GitHub Packages: it stays so.
+  r.publish("@4rtofl/gasho-hub", []);
+  const { stdout, output } = r.step("plan");
+  const plan = JSON.parse(output.plan ?? "{}") as Plan;
+  assert.deepEqual(plan.releases, []);
+  assert.deepEqual(plan.pending, []);
+  assert.deepEqual([output.release, output.todo, output.hub], ["false", "false", undefined]);
+  assert.doesNotMatch(stdout, /gasho-hub|hub-v/);
+  assert.equal(r.read("apps/hub/src/version.ts"), 'export const HUB_VERSION = "0.3.0";\n');
 });
 
 test("plan does not release gasho-daemon (the TypeScript one in apps/daemon) any more, nor publish its tags", () => {
@@ -214,11 +206,14 @@ test("plan releases nothing without a change, counts a commit not on GitHub as a
   assert.deepEqual([none.output.release, none.output.todo], ["false", "false"]);
 
   r.change("packages/protocol/src/types.ts", "export {};\n", "pushed by hand");
-  r.publish("@4rtofl/gasho-hub", []);
   const { stdout, output } = r.step("plan");
   const plan = JSON.parse(output.plan ?? "{}") as Plan;
   assert.deepEqual(plan.releases.map((x) => [x.id, x.version, x.bump]), [["sdk", "1.4.1", "patch"]]);
   assert.match(stdout, /::warning::[0-9a-f]{7} is not on GitHub; it counts as a fix/);
-  assert.deepEqual(plan.pending, ["hub-v0.3.0"]);
-  assert.equal(output.hub, "false");
+  assert.deepEqual(plan.pending, []);
+
+  // A tag whose version is not on GitHub Packages yet is published again.
+  r.publish("@4rtofl/gasho-plugin-sdk", []);
+  const failed = JSON.parse(r.step("plan").output.plan ?? "{}") as Plan;
+  assert.deepEqual(failed.pending, ["plugin-sdk-v1.4.0"]);
 });

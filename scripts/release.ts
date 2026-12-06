@@ -1,13 +1,14 @@
-// Publishes the Gasho server with its screen (@4rtofl/gasho-hub) and the plugin SDK (@4rtofl/gasho-plugin-sdk) from
-// main. The workflow .github/workflows/release.yml runs it. A package is released when what goes into it changed since
-// its last tag (hub-v<version>, plugin-sdk-v<version>); a package without any tag yet is released at the version in its
-// source (its first release). gasho-daemon is no longer released here: the Rust gasho-daemon (1.x) is released from
-// 4rtofl/Gasho.Daemon, and the TypeScript one in apps/daemon (@4rtofl/gasho-daemon 0.x) is not published any more (#382).
+// Publishes the plugin SDK (@4rtofl/gasho-plugin-sdk) from main, until it moves to 4rtofl/Gasho.Web (4rtofl/Gasho.Web#2).
+// The workflow .github/workflows/release.yml runs it. The SDK is released when what goes into it changed since its last
+// tag (plugin-sdk-v<version>); without any tag yet, it is released at the version in its source (its first release).
+// Nothing else is released here any more (#343): gasho-hub (1.x, in Go) is released from 4rtofl/Gasho.Hub, the screen
+// from 4rtofl/Gasho.Web, and gasho-daemon (1.x, in Rust) from 4rtofl/Gasho.Daemon. The TypeScript ones in apps/hub with
+// apps/web (@4rtofl/gasho-hub 0.x) and apps/daemon (@4rtofl/gasho-daemon 0.x, #382) are not published any more.
 //
-// Versions are x.y.z. x is fixed: 0 for gasho-hub, and for the SDK the plugin API's major (1). y goes up for a new
-// feature and z for a fix; z goes back to 0 when y goes up. A release is a feature when a pull request merged since the
-// last tag has the label "enhancement", or when the plugin API's version (PLUGIN_API) changed. Pull requests do not
-// touch versions: the release writes them into the source, commits that to main and tags the commit.
+// Versions are x.y.z. x is fixed: the plugin API's major (1). y goes up for a new feature and z for a fix; z goes back to
+// 0 when y goes up. A release is a feature when a pull request merged since the last tag has the label "enhancement", or
+// when the plugin API's version (PLUGIN_API) changed. Pull requests do not touch versions: the release writes them into
+// the source, commits that to main and tags the commit.
 //
 //   node scripts/release.ts plan      what to release, and the tags not published yet (also fine to run by hand)
 //   node scripts/release.ts apply     writes the new versions into the source
@@ -30,7 +31,7 @@ export const FEATURE_LABEL = "enhancement";
 export type Bump = "minor" | "patch" | "first";
 
 interface Package {
-  id: "hub" | "sdk";
+  id: "sdk";
   /** The name in messages and in the commit. */
   title: string;
   /** The name on GitHub Packages. */
@@ -55,8 +56,6 @@ interface Package {
   otherChanges?(tag: string): string[];
 }
 
-const HUB_TS = "apps/hub/src/version.ts";
-const HUB_VERSION_RE = /^export const HUB_VERSION = "([^"]*)";$/m;
 const SDK_JSON = "packages/plugin-sdk/package.json";
 const LOCK = "package-lock.json";
 
@@ -69,59 +68,7 @@ export function namedAs(source: string, name: string): boolean {
   return source.includes(`"${name}"`);
 }
 
-/** The versions of the packages from the registry in a lockfile (not the workspace's own), to tell when they changed. */
-export function registryPackages(lockText: string): string | undefined {
-  try {
-    const lock = JSON.parse(lockText) as { packages?: Record<string, { version?: string; link?: boolean }> };
-    const entries = Object.entries(lock.packages ?? {}).filter(([key, p]) => key.startsWith("node_modules/") && !p.link);
-    return JSON.stringify(entries.map(([key, p]) => [key, p.version ?? ""]).sort());
-  } catch {
-    return undefined;
-  }
-}
-
 export const PACKAGES: Package[] = [
-  {
-    id: "hub",
-    title: "gasho-hub",
-    name: "@4rtofl/gasho-hub",
-    nameFile: "apps/hub/src/install.ts",
-    tagPrefix: "hub-v",
-    major: 0,
-    // The Gasho server and the screen it serves (built into the package); @gasho/protocol is only types. The screen
-    // takes the SDK's names (exports.js) and its theme (theme.css).
-    sources: [
-      "apps/hub/src",
-      "apps/hub/scripts",
-      "apps/hub/package.json",
-      "apps/hub/tsconfig.json",
-      "apps/hub/tsconfig.build.json",
-      "apps/web/src",
-      "apps/web/public",
-      "apps/web/index.html",
-      "apps/web/package.json",
-      "apps/web/vite.config.ts",
-      "apps/web/tsconfig.json",
-      "packages/plugin-sdk/src",
-      "packages/plugin-sdk/theme.css",
-      "tsconfig.base.json",
-    ],
-    // The hub's own PLUGIN_API is made from two numbers; the SDK's exports.js holds the same version as a string.
-    apiFile: "packages/plugin-sdk/src/exports.js",
-    versionFiles: [HUB_TS],
-    readVersion: () => HUB_VERSION_RE.exec(read(HUB_TS))?.[1] ?? fail(`HUB_VERSION not found in ${HUB_TS}`),
-    writeVersion(version) {
-      const text = read(HUB_TS);
-      if (!HUB_VERSION_RE.test(text)) fail(`HUB_VERSION not found in ${HUB_TS}`);
-      write(HUB_TS, text.replace(HUB_VERSION_RE, `export const HUB_VERSION = "${version}";`));
-    },
-    packScript: "apps/hub/scripts/pack.ts",
-    out: "apps/hub/dist/package",
-    // The packages from the registry decide what goes into the screen's bundle and the server's dependencies.
-    otherChanges(tag) {
-      return registryPackages(showIfThere(tag, LOCK)) === registryPackages(show("HEAD", LOCK)) ? [] : [LOCK];
-    },
-  },
   {
     id: "sdk",
     title: "SDK",
@@ -443,7 +390,6 @@ if (import.meta.main) {
     output({
       plan: JSON.stringify(plan),
       release: String(plan.releases.length > 0),
-      hub: String(plan.releases.some((r) => r.id === "hub")),
       todo: String(plan.releases.length > 0 || plan.pending.length > 0),
       base: plan.base,
     });

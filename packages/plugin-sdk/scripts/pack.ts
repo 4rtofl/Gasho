@@ -2,7 +2,8 @@
 // and the daemon part's helpers compiled to JavaScript (Node.js does not run TypeScript inside node_modules), Gasho's
 // protocol types put inside it (the protocol is not published), the build command (gasho-plugin) and the stylesheets.
 // Plugins install it under the name the SDK has in Gasho: "@gasho/plugin-sdk": "npm:@4rtofl/gasho-plugin-sdk@^1".
-// The version is the one in packages/plugin-sdk/package.json. Publish with `npm publish dist/package`.
+// The version is the one in packages/plugin-sdk/package.json. The SDK is published from 4rtofl/Gasho.Web, not from here
+// (4rtofl/Gasho.Epic#98): this copy builds it only to look at.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

@@ -1,7 +1,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	// GitHub Actions のワークフローを、Cloudflare の Cron から workflow_dispatch で動かす。
-	// 今は Gasho.Daemon・Gasho.Hub・Gasho.Web の Release（.github/workflows/release.yml）を15分ごとに、Gasho.Epic の Epic
+	// 今は Gasho.Daemon・Gasho.Hub・Gasho.Web の Release（.github/workflows/release.yml。Gasho.Web のものはプラグインの SDK も公開する）を15分ごとに、Gasho.Epic の Epic
 	// （.github/workflows/epic.yml。submodule の更新の bot）を10分ごとに動かす。
 	// GitHub Actions の schedule は動かないことがあるため。README.md を参照
 	"name": "gasho-release-trigger",

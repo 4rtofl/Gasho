@@ -4,7 +4,7 @@ GitHub Actions のワークフローを、決まった時刻に動かす Cloudfl
 
 - Gasho.Daemon の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 - Gasho.Hub の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
-- Gasho.Web の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
+- Gasho.Web の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと。画面（gasho-web）と、プラグインの SDK（`@4rtofl/gasho-plugin-sdk`、4rtofl/Gasho.Epic#98）を公開する
 - Gasho.Epic の Epic ワークフロー（`.github/workflows/epic.yml`）：10分ごと。submodule の更新の bot で、手で親の Issue につないだ sub-issue を拾う（GitHub には、つないだときに動くきっかけが無い。4rtofl/Gasho.Epic#26）。Release と別の Cron にしてあるので、こちらの起動が失敗しても Release は止まらない
 
 GitHub Actions の `schedule` は、遅れたり動かなかったりする。Gasho でも、`schedule` で一度も動かなかった。そこで、Cloudflare の Cron Trigger でこの Worker を動かし、GitHub の API（`POST /repos/<リポジトリ>/actions/workflows/<ワークフロー>/dispatches`）で、main のワークフローを `workflow_dispatch` として起動する。どの Cron で何を動かすかは、`wrangler.jsonc` の `vars.DISPATCHES` に、Cron の式ごとに書く。式は `triggers.crons` と同じ文字列にする。
@@ -15,13 +15,9 @@ GitHub は、GitHub App `gasho-release-cron-app` として呼ぶ。Cron が動�
 
 Gasho.Daemon の `release.yml` は、4rtofl/Gasho.Daemon#23（PR は 4rtofl/Gasho.Daemon#27）で gasho-daemon を GitHub Releases に公開する形にする。**この Worker は、その PR が Gasho.Daemon の main にマージされてからデプロイする。** それより前の `release.yml` は起動させない。
 
-### Gasho の Release は起動しない
+### Gasho の Release は無い
 
-Gasho（モノレポ）の Release と E2E、GashoPlugins の E2E は、この Worker からは起動しなくなった。ポリレポに移ったあとの Gasho には App を入れないためである。Gasho をアーカイブするまで、Gasho から公開したいときは、手で起動する。
-
-```sh
-gh workflow run release.yml -R 4rtofl/Gasho
-```
+Gasho（モノレポ）からは、もう何も公開しない。最後まで残っていたプラグインの SDK の公開も Gasho.Web に移り（4rtofl/Gasho.Epic#98）、Gasho の `release.yml` は消した。Gasho の E2E と、GashoPlugins の E2E も、この Worker からは起動しない。ポリレポに移ったあとの Gasho には App を入れないためである。
 
 ### ワークフローを足す
 

@@ -57,24 +57,15 @@ npm run hub:plugin -- remove github
 
 ## 公開
 
-プラグインの SDK（`@4rtofl/gasho-plugin-sdk`）は、GitHub Actions（`.github/workflows/release.yml`）が GitHub Packages に公開する。ワークフローを起動すると、main を見て、前に公開してから SDK の中身が変わっていれば公開する。まだ一度も公開していない（タグが無い）ときは、ソースに書いてある版のまま公開する。SDK の公開は、4rtofl/Gasho.Web#2 で [4rtofl/Gasho.Web](https://github.com/4rtofl/Gasho.Web) に移すまで、ここから行う。
+Gasho（このリポジトリ）からは、もう何も公開しない。公開のワークフロー（`.github/workflows/release.yml`）と `scripts/release.ts` は消した。
 
-SDK のほかは、ここでは公開しない（#343）。
-
-- Gasho サーバー（gasho-hub）は、Go 版（1.x）を [4rtofl/Gasho.Hub](https://github.com/4rtofl/Gasho.Hub) の GitHub Releases から配る。Gasho の画面は [4rtofl/Gasho.Web](https://github.com/4rtofl/Gasho.Web) から配る。TypeScript 版（`apps/hub` と画面の `apps/web`、npm の `@4rtofl/gasho-hub` 0.x）は、公開をやめた。`apps/hub` や `apps/web` を変えても、新しい版は出ない
+- プラグインの SDK（`@4rtofl/gasho-plugin-sdk`）は、[4rtofl/Gasho.Web](https://github.com/4rtofl/Gasho.Web) から GitHub Packages に公開する（4rtofl/Gasho.Epic#98）。1.33.0 まではここから公開した。`plugin-sdk-v1.33.0` までのタグは、このリポジトリに残してある。SDK の変更は Gasho.Web に入れる。ここの `packages/plugin-sdk` や `packages/protocol` を変えても、新しい版は出ない
+- Gasho サーバー（gasho-hub）は、Go 版（1.x）を [4rtofl/Gasho.Hub](https://github.com/4rtofl/Gasho.Hub) の GitHub Releases から配る。Gasho の画面は [4rtofl/Gasho.Web](https://github.com/4rtofl/Gasho.Web) から配る。TypeScript 版（`apps/hub` と画面の `apps/web`、npm の `@4rtofl/gasho-hub` 0.x）は、公開をやめた（#343）。`apps/hub` や `apps/web` を変えても、新しい版は出ない
 - gasho-daemon は、Rust 版（1.x）を [4rtofl/Gasho.Daemon](https://github.com/4rtofl/Gasho.Daemon) の GitHub Releases から配る。TypeScript 版（`apps/daemon`、npm の `@4rtofl/gasho-daemon` 0.x）は、全部の working server が Rust 版に切り替わったので、公開をやめた（#382）。`apps/daemon` を変えても、新しい版は出ない
 
-Gasho の Release は、Cloudflare Worker（`infra/release-trigger`）からは起動しなくなった。公開したいときは、`gh workflow run release.yml -R 4rtofl/Gasho` で手で起動する。Worker のことは [infra/release-trigger/README.md](../infra/release-trigger/README.md) に書いた。
+各リポジトリの Release は、Cloudflare Worker（`infra/release-trigger`）が定期的に起動する。Worker のことは [infra/release-trigger/README.md](../infra/release-trigger/README.md) に書いた。
 
-版は x.y.z の形にする。
-
-- x は変えない。プラグインの API のメジャーと同じ 1
-- 機能を足したときは y を上げ、z を 0 に戻す。前に公開してからマージした PR に `enhancement` のラベルが付いているとき、またはプラグインの API の版（`PLUGIN_API`）が変わったときを、機能の追加とする
-- それ以外は直しとして、z を上げる
-
-機能を足す PR には `enhancement` のラベルを付ける。PR では版を変えない。公開するときに、GitHub Actions が新しい版を `packages/plugin-sdk/package.json` に書いて main にコミットし、そのコミットに `plugin-sdk-v<版>` のタグを付けてから公開する。タグを付けたあとで公開に失敗したときは、次の回にそのタグから公開し直す。SDK は、`packages/protocol/src` の型が変わったときと、画面（`apps/web/package.json`）でビルドの道具の版が変わったときにも公開する。
-
-次に何が公開されるかは、最新の main を checkout して `node scripts/release.ts plan` を実行すると見られる（何も変えない）。パッケージの中身を確かめるときは、`npm run pack -w @gasho/plugin-sdk` で `packages/plugin-sdk/dist/package` に作る。
+SDK のパッケージの中身を手元で確かめるときは、`npm run pack -w @gasho/plugin-sdk` で `packages/plugin-sdk/dist/package` に作れる（公開はしない）。
 
 ## nakamaba/
 

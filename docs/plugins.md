@@ -20,7 +20,7 @@ Gasho のプラグインは、Gasho の画面の決まった場所に、項目�
 | daemon の部分 | gasho-daemon が working server の子プロセスで動かす ES モジュール（`daemon.js`）。画面の部分から呼ばれて、コマンドを実行したりファイルを読んだりする |
 | 拡張点 | プラグインが部品を足せる、画面の決まった場所。サイドバー、ページ、セッションのヘッダー、セッションのパネル、設定、ホームのタイル、会話の末尾、入力欄の下、worktree のタブ、サイドバーのセッションの一覧、サイドバーの worktree の一覧の分け方の11個 |
 | ホットリロード | 動いている Gasho で、プラグインを新しい版に入れ替えること。ページの読み込み直しも、Gasho サーバーと gasho-daemon の起動し直しも要らない |
-| SDK | プラグインを書くための npm パッケージ。Gasho のリポジトリの `packages/plugin-sdk/` で作り、GitHub Packages に `@4rtofl/gasho-plugin-sdk` として公開する。プラグインのコードでは `@gasho/plugin-sdk` の名前で使う |
+| SDK | プラグインを書くための npm パッケージ。[4rtofl/Gasho.Web](https://github.com/4rtofl/Gasho.Web) の `packages/plugin-sdk/` で作り、GitHub Packages に `@4rtofl/gasho-plugin-sdk` として公開する。プラグインのコードでは `@gasho/plugin-sdk` の名前で使う |
 
 ## 前提
 

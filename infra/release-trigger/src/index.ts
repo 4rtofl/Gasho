@@ -1,5 +1,5 @@
 // Runs GitHub Actions workflows by workflow_dispatch on Cloudflare's Cron Triggers: for now, the Release workflows of
-// Gasho.Daemon, Gasho.Hub and Gasho.Web every 15 minutes, and Gasho.Epic's submodule bot every 10 minutes
+// Gasho.Daemon, Gasho.Hub, Gasho.Web, Gasho.Plugins and Gasho.GPUI every 15 minutes, and Gasho.Epic's submodule bot every 10 minutes
 // (wrangler.jsonc). GitHub Actions' own schedule did not fire, so Cloudflare keeps the rhythm instead. Whether anything
 // gets published is still decided by the workflow itself; this Worker only starts the workflows.
 //

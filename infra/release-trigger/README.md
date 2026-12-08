@@ -1,10 +1,12 @@
 # gasho-release-trigger
 
-GitHub Actions のワークフローを、決まった時刻に動かす Cloudflare Worker。今は次の 4 つを動かす。
+GitHub Actions のワークフローを、決まった時刻に動かす Cloudflare Worker。今は次の 6 つを動かす。
 
 - Gasho.Daemon の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 - Gasho.Hub の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 - Gasho.Web の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと。画面（gasho-web）と、プラグインの SDK（`@4rtofl/gasho-plugin-sdk`、4rtofl/Gasho.Epic#98）を公開する
+- Gasho.Plugins の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと。版の上がったプラグインと catalog.json を公開する
+- Gasho.GPUI の Release ワークフロー（`.github/workflows/release.yml`）：15分ごと
 - Gasho.Epic の Epic ワークフロー（`.github/workflows/epic.yml`）：10分ごと。submodule の更新の bot で、手で親の Issue につないだ sub-issue を拾う（GitHub には、つないだときに動くきっかけが無い。4rtofl/Gasho.Epic#26）。Release と別の Cron にしてあるので、こちらの起動が失敗しても Release は止まらない
 
 GitHub Actions の `schedule` は、遅れたり動かなかったりする。Gasho でも、`schedule` で一度も動かなかった。そこで、Cloudflare の Cron Trigger でこの Worker を動かし、GitHub の API（`POST /repos/<リポジトリ>/actions/workflows/<ワークフロー>/dispatches`）で、main のワークフローを `workflow_dispatch` として起動する。どの Cron で何を動かすかは、`wrangler.jsonc` の `vars.DISPATCHES` に、Cron の式ごとに書く。式は `triggers.crons` と同じ文字列にする。
@@ -12,6 +14,8 @@ GitHub Actions の `schedule` は、遅れたり動かなかったりする。Ga
 GitHub は、GitHub App `gasho-release-cron-app` として呼ぶ。Cron が動くたびに、App の秘密鍵で JWT（10 分足らずで切れる）を作り、それで installation のトークン（1 時間で切れる）をもらう。トークンは、その Cron が起動するリポジトリと、Actions の書き込みだけに絞ってもらう。そのトークンで各ワークフローを起動する。期限のあるトークンを Worker に置かないので、期限ごとに作り直す手間はない。
 
 公開するかどうかは、ワークフローの中で決める。この Worker は起動するだけである。トークンをもらえなかったとき、GitHub が起動を断ったときは、例外を投げる。起動を断られたときは、同じ Cron のほかのワークフローはそれでも起動する（トークンをもらえなかったときは、その Cron のどれも起動しない）。Cloudflare のダッシュボードで、この Worker のログと Cron の実行結果を見るとわかる。
+
+Release はどれも、各リポジトリの main の先頭ではなく、Gasho.Epic の main の submodule が指すコミット（gitlink）から出す（4rtofl/Gasho.Epic#232）。sub PR が main に入っても、Epic の PR がマージされるまでは公開されない。Epic の PR がマージされると、次の15分の区切りで公開される。**Gasho.Plugins・Gasho.GPUI を足したこの設定は、両方の `release.yml` が gitlink から出す形になって（4rtofl/Gasho.Epic#232 の Epic の PR がマージされて）からデプロイする。** それより前の GPUI の `release.yml` は main の先頭から出してしまう。
 
 Gasho.Daemon の `release.yml` は、4rtofl/Gasho.Daemon#23（PR は 4rtofl/Gasho.Daemon#27）で gasho-daemon を GitHub Releases に公開する形にする。**この Worker は、その PR が Gasho.Daemon の main にマージされてからデプロイする。** それより前の `release.yml` は起動させない。
 
@@ -33,9 +37,9 @@ Gasho.Mobile などの Release や E2E は、それぞれのリポジトリに�
 
 使う App は `gasho-release-cron-app`（持ち主は 4rna-y の個人アカウント）。4rtofl に入れてあり、その入れた先（installation）の ID が `188211228` である。権限は Repository permissions の Actions の Read and write と、Metadata の Read だけにする。
 
-App が入っているのは、4rtofl の Gasho.Daemon・Gasho.Hub・Gasho.Web・Gasho.Mobile・Gasho.GPUI・Gasho.Epic である。App の Client ID と installation の ID は秘密ではないので、`wrangler.jsonc` の `vars`（`GITHUB_APP_CLIENT_ID`・`GITHUB_APP_INSTALLATION_ID`）に書いてある。
+App が入っているのは、4rtofl の Gasho.Daemon・Gasho.Hub・Gasho.Web・Gasho.Mobile・Gasho.GPUI・Gasho.Epic である。Gasho.Plugins は 4rtofl/Gasho.Epic#232 で足す（デプロイの前に入れる）。App の Client ID と installation の ID は秘密ではないので、`wrangler.jsonc` の `vars`（`GITHUB_APP_CLIENT_ID`・`GITHUB_APP_INSTALLATION_ID`）に書いてある。
 
-4rtofl の Settings → GitHub Apps → `gasho-release-cron-app` の Configure で、Repository access に `vars.DISPATCHES` にあるリポジトリが全部入っていることを確かめる（今は `4rtofl/Gasho.Daemon`・`4rtofl/Gasho.Hub`・`4rtofl/Gasho.Web`・`4rtofl/Gasho.Epic`）。DISPATCHES にリポジトリを足すときは、先にここに足す。
+4rtofl の Settings → GitHub Apps → `gasho-release-cron-app` の Configure で、Repository access に `vars.DISPATCHES` にあるリポジトリが全部入っていることを確かめる（今は `4rtofl/Gasho.Daemon`・`4rtofl/Gasho.Hub`・`4rtofl/Gasho.Web`・`4rtofl/Gasho.Plugins`・`4rtofl/Gasho.GPUI`・`4rtofl/Gasho.Epic`）。DISPATCHES にリポジトリを足すときは、先にここに足す。
 
 ### 2. 秘密鍵を入れる
 
@@ -80,7 +84,7 @@ Cloudflare のダッシュボードで、この Worker のログ（または `np
 
 ## 公開を止める
 
-main にマージすると、最長15分で公開される。マージしても公開したくないときは、そのリポジトリのワークフローを止める。
+Gasho.Epic の PR がマージされると、最長15分で公開される。マージしても公開したくないときは、そのリポジトリのワークフローを止める。
 
 ```sh
 gh workflow disable release.yml -R 4rtofl/Gasho.Daemon   # 止める

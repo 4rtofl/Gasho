@@ -189,7 +189,7 @@ test("a refused dispatch does not keep the other from being dispatched, and the 
 	await assert.rejects(runCron(EVERY15, env, github({ "4rtofl/Gasho.Daemon": 404 }).fetcher, () => undefined), /Gasho\.Daemon release.yml failed: HTTP 404/);
 });
 
-test("wrangler.jsonc dispatches Gasho.Daemon's, Gasho.Hub's and Gasho.Web's Releases every 15 minutes and Gasho.Epic's bot every 10, with a cron for every DISPATCHES entry", () => {
+test("wrangler.jsonc dispatches Gasho.Daemon's, Gasho.Hub's, Gasho.Web's, Gasho.Plugins' and Gasho.GPUI's Releases every 15 minutes and Gasho.Epic's bot every 10, with a cron for every DISPATCHES entry", () => {
 	const jsonc = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
 	const config = JSON.parse(jsonc.replace(/^\s*\/\/.*$/gm, "")) as { triggers: { crons: string[] }; vars: Env };
 	assert.deepEqual(config.triggers.crons, [EVERY15, EVERY10]);
@@ -198,6 +198,8 @@ test("wrangler.jsonc dispatches Gasho.Daemon's, Gasho.Hub's and Gasho.Web's Rele
 			{ repo: "4rtofl/Gasho.Daemon", workflow: "release.yml", ref: "main" },
 			{ repo: "4rtofl/Gasho.Hub", workflow: "release.yml", ref: "main" },
 			{ repo: "4rtofl/Gasho.Web", workflow: "release.yml", ref: "main" },
+			{ repo: "4rtofl/Gasho.Plugins", workflow: "release.yml", ref: "main" },
+			{ repo: "4rtofl/Gasho.GPUI", workflow: "release.yml", ref: "main" },
 		],
 		[EVERY10]: [{ repo: "4rtofl/Gasho.Epic", workflow: "epic.yml", ref: "main" }],
 	});

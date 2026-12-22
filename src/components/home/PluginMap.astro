@@ -1,0 +1,609 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Switches for the plugins, and a drawing of the session screen with the places plugins can put parts in.
+// Turning a plugin on fills its places. The app has 18 kinds of places: the 11 below, and 7 on other screens.
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleDot from "@lucide/astro/icons/circle-dot";
+import Eye from "@lucide/astro/icons/eye";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import GitPullRequestArrow from "@lucide/astro/icons/git-pull-request-arrow";
+import MessageCircle from "@lucide/astro/icons/message-circle";
+import MessagesSquare from "@lucide/astro/icons/messages-square";
+import Plus from "@lucide/astro/icons/plus";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import { worktrees } from "./sample.ts";
+
+const plugins = [
+	{ id: "github-implement", name: "GitHub Implement", does: "worktree の Issue と PR を、タブで開く", on: true },
+	{ id: "kaimami", name: "KAIMAMI", does: "作業中の様子を、会話に残さずに覗く", on: true },
+	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", on: true },
+	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を、一言で出す" },
+	{ id: "session-list-rewind", name: "Session List Rewind", does: "worktree の一覧を、セッションの一覧に替える" },
+	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする" },
+	{ id: "github-review", name: "GitHub Review", does: "頼まれたレビューを、まとめて任せる" },
+	{ id: "conversession", name: "Conversession", does: "複数の AI に会議をさせ、議事録まで作る" },
+	{ id: "just-chat", name: "Just Chat", does: "フォルダーを選ばずに、AI とチャットする" },
+];
+/** The parts of the plugins that start turned off are hidden until the script below shows them. */
+const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
+
+const menuItems = [
+	{ id: "github-review", icon: GitPullRequestArrow, label: "レビュー" },
+	{ id: "conversession", icon: MessagesSquare, label: "Conversession" },
+	{ id: "just-chat", icon: MessageCircle, label: "Chat" },
+];
+const sessions = [
+	{ repository: "sample-app", names: ["ログインのエラー", "レビューの返事", "README"] },
+	{ repository: "sample-site", names: ["トップページ"] },
+];
+const suggestions = ["CI の結果を教えて", "PR をマージして"];
+---
+
+<div class="plugins">
+	<p class="hint">カタログにある 14 個のうちの 9 個です。入れたり外したりすると、下の図で、変わる場所が分かります。</p>
+	<div class="switches">
+		{
+			plugins.map(({ id, name, does, on }) => (
+				<label>
+					<input type="checkbox" role="switch" name={id} checked={on} />
+					<span class="name">{name}</span>
+					<span class="switch" aria-hidden="true" />
+					<span class="does">{does}</span>
+				</label>
+			))
+		}
+	</div>
+
+	<div
+		class="app"
+		role="img"
+		aria-label="Gasho のセッションの画面の図。プラグインの部品を置ける 11 か所を点線で囲み、入れたプラグインの部品を実線で囲む"
+	>
+		<div class="sidebar" aria-hidden="true">
+			<span class="brand">Gasho</span>
+			<span class="menu">ホーム</span><span class="menu">端末</span><span class="menu">プラグイン</span>
+			<div class="place">
+				<span class="empty">サイドバーの項目</span>
+				{menuItems.map(({ id, icon: Icon, label }) => <span class="part item" {...part(id)}><Icon size={15} />{label}</span>)}
+			</div>
+			<div class="heading"><span>worktree</span><div class="place small"><span class="empty">分け方</span></div></div>
+			<div class="place list">
+				<div class="empty">
+					一覧の並べ方
+					{worktrees.map(({ name }) => <span class="row">{name}</span>)}
+				</div>
+				<div class="part" {...part("session-list-rewind")}>
+					{
+						sessions.map(({ repository, names }) => (
+							<>
+								<span class="repository"><ChevronDown size={12} />{repository}<Plus size={12} /></span>
+								{names.map((name) => <span class="row">{name}</span>)}
+							</>
+						))
+					}
+				</div>
+			</div>
+		</div>
+
+		<div class="main" aria-hidden="true">
+			<div class="tabs">
+				<span class="tab open">ログインのエラー</span><span class="tab">レビューの返事</span>
+				<div class="place">
+					<span class="empty">タブ</span>
+					<span class="part" {...part("github-implement")}>
+						<span class="item"><CircleDot size={14} />#12</span><span class="item"><GitPullRequest size={14} />#42</span>
+					</span>
+				</div>
+			</div>
+			<div class="header">
+				<span class="title">ログインのエラー</span>
+				<div class="place"><span class="empty">ヘッダー</span><span class="part item" {...part("kaimami")}><Eye size={14} />覗く</span></div>
+			</div>
+			<div class="page">
+				<span>ログインでパスワードが違うときに落ちるのを直して、PR を出して</span>
+				<div class="answer">
+					<span class="title">ログインのエラーを直して PR #42 を出した</span>
+					<span>パスワードが違うときに LoginForm が <span class="selected">undefined</span> を読んで落ちていました。</span>
+					<div class="place selection">
+						<span class="empty">選んだ文のそば</span>
+						<span class="part meaning" {...part("word-meaning")}><small>undefined</small>値がまだ入っていないことを表す値。</span>
+					</div>
+					<div class="place">
+						<span class="empty">回答のカード</span>
+						<span class="part suggestions" {...part("ok")}>
+							<Sparkles size={14} />
+							{suggestions.map((text, i) => <span class="suggestion"><b>{i + 1}</b>{text}</span>)}
+						</span>
+					</div>
+				</div>
+				<div class="place"><span class="empty">会話の末尾</span></div>
+			</div>
+			<div class="composer">続けて指示する</div>
+			<div class="place under"><span class="empty">入力欄の下</span></div>
+			<div class="place bottom"><span class="empty">いちばん下の行</span></div>
+		</div>
+
+		<div class="panel" aria-hidden="true">
+			<div class="place">
+				<span class="empty">会話の横のパネル</span>
+				<div class="part look" {...part("kaimami")}>
+					<b class="item"><Eye size={15} />覗く</b>
+					<span class="question">質問（任意）</span>
+					<span class="ask"><small>会話には何も残さず、セッションも止めない</small><span class="go">覗く</span></span>
+					<span class="reply"><small>質問: あとどれくらい？</small>テストを 2 件足し終えて、PR の本文を書いています。PR を出したら、CI を待つだけです。</span>
+					<span class="reply"><small>いまの様子</small>落ちる原因は、LoginForm が undefined を読むことでした。いまは直し方を決めています。</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="key">
+		<span><i></i>プラグインの部品を置ける場所</span>
+		<span><i class="filled"></i>入れたプラグインの部品</span>
+		<span class="more">ほかに、新しいページ・ホームのタイル・設定・ファイルの表示など、7 か所に置けます。</span>
+	</div>
+</div>
+
+<script>
+	for (const input of document.querySelectorAll<HTMLInputElement>(".switches input")) {
+		const parts = [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)];
+		const show = () => {
+			for (const part of parts) part.hidden = !input.checked;
+		};
+		const point = (on: boolean) => {
+			for (const part of parts) part.closest(".place")?.toggleAttribute("data-pointed", on);
+		};
+		input.addEventListener("change", show);
+		input.addEventListener("pointerenter", () => point(true));
+		input.addEventListener("pointerleave", () => point(false));
+		// After a reload, some browsers put the switches back to where they were.
+		show();
+	}
+</script>
+
+<style>
+	.hint {
+		margin-bottom: 12px;
+		color: var(--ink-soft);
+		font-size: 13.5px;
+	}
+	.switches {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 36px;
+		border-top: 1px solid var(--rule);
+	}
+	label {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 34px;
+		gap: 2px 12px;
+		align-content: start;
+		align-items: center;
+		padding: 13px 0 14px;
+		border-bottom: 1px solid var(--rule);
+	}
+	label:has(:focus-visible) {
+		border-radius: 4px;
+		outline: 1.5px solid var(--ink);
+		outline-offset: 4px;
+	}
+	input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.name {
+		font-size: 17px;
+		font-weight: 620;
+		line-height: 1.5;
+		letter-spacing: -0.025em;
+	}
+	.does {
+		grid-column: 1 / -1;
+		color: var(--ink-soft);
+		font-size: 13.5px;
+		line-height: 1.6;
+	}
+	.switch {
+		width: 34px;
+		height: 20px;
+		padding: 3px;
+		border: 1px solid var(--ink-faint);
+		border-radius: 10px;
+	}
+	.switch::before {
+		display: block;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: var(--ink-faint);
+		content: "";
+		transition: transform 0.16s;
+	}
+	:checked ~ .switch {
+		border-color: var(--ink);
+		background: var(--ink);
+	}
+	:checked ~ .switch::before {
+		background: var(--paper);
+		transform: translateX(14px);
+	}
+
+	.app {
+		display: grid;
+		grid-template-columns: 212px minmax(0, 1fr) 244px;
+		height: 536px;
+		margin-top: 30px;
+		overflow: hidden;
+		border-radius: 14px;
+		background: var(--paper);
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: var(--ink-faint);
+		font-size: 13px;
+		line-height: 20px;
+		transition: background 0.2s;
+	}
+	.place {
+		min-width: 0;
+		padding: 5px 10px;
+		border: 1px dashed var(--ink-faint);
+		border-radius: 8px;
+		color: var(--ink-soft);
+	}
+	.place.small {
+		padding: 2px 9px;
+		font-size: 12px;
+	}
+	.place:has(> .part:not([hidden])) {
+		border: 1px solid var(--ink);
+		background: color-mix(in srgb, var(--ink) 9%, transparent);
+		color: var(--ink);
+	}
+	.place:has(> .part:not([hidden])) > .empty {
+		display: none;
+	}
+	.place[data-pointed] {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
+	.empty {
+		white-space: nowrap;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	.item {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		white-space: nowrap;
+	}
+	.title {
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		font-weight: 640;
+	}
+	small {
+		color: var(--ink-soft);
+		font-size: 11.5px;
+		line-height: 1.55;
+	}
+
+	.sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+		padding: 16px 12px 14px;
+		border-right: 1px solid var(--rule);
+	}
+	.sidebar .item {
+		height: 26px;
+	}
+	.brand {
+		padding: 0 8px 4px;
+		color: var(--ink-soft);
+		font-size: 15px;
+		font-weight: 650;
+		letter-spacing: -0.03em;
+	}
+	.menu {
+		padding: 3px 8px;
+	}
+	.heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 6px;
+		padding-left: 8px;
+	}
+	.list {
+		flex: 1;
+		padding: 8px 10px;
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		height: 27px;
+		white-space: nowrap;
+	}
+	.empty .row {
+		color: var(--ink-faint);
+	}
+	.empty .row:first-child {
+		margin-top: 4px;
+	}
+	.row::before {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: currentColor;
+		content: "";
+		opacity: 0.7;
+	}
+	.repository {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		height: 28px;
+		font-size: 12px;
+		font-weight: 600;
+	}
+	.repository > :global(svg:last-child) {
+		margin-left: auto;
+	}
+
+	.main {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.tabs {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		height: 47px;
+		padding: 0 16px;
+		border-bottom: 1px solid var(--rule);
+		white-space: nowrap;
+	}
+	.tab.open {
+		color: var(--ink-soft);
+	}
+	.tabs .part {
+		display: flex;
+		gap: 16px;
+		font-weight: 560;
+	}
+	.header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 14px;
+		height: 53px;
+		padding: 0 16px;
+		border-bottom: 1px solid var(--rule);
+	}
+	.page {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 12px;
+		padding: 16px 28px 14px;
+	}
+	.answer {
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+		padding: 14px 16px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+	}
+	.selected {
+		padding-bottom: 1px;
+		border-bottom: 1.5px solid var(--ink);
+		color: var(--ink);
+	}
+	.selection {
+		align-self: flex-start;
+		margin-left: 192px;
+	}
+	.meaning {
+		display: flex;
+		flex-direction: column;
+	}
+	.suggestions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+	}
+	.suggestion {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		height: 26px;
+		padding: 0 12px 0 4px;
+		border-radius: 13px;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 12.5px;
+		font-weight: 560;
+		white-space: nowrap;
+	}
+	.suggestion b {
+		display: grid;
+		place-items: center;
+		width: 18px;
+		height: 18px;
+		border: 1.5px solid;
+		border-radius: 50%;
+		font-size: 10.5px;
+		font-weight: inherit;
+		line-height: 1;
+	}
+	.composer {
+		display: flex;
+		align-items: center;
+		height: 46px;
+		margin: 0 28px;
+		padding: 0 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 12px;
+	}
+	.under {
+		margin: 8px 28px 0;
+	}
+	.bottom {
+		margin: 14px 12px 12px;
+	}
+
+	.panel {
+		display: flex;
+		padding: 12px;
+		border-left: 1px solid var(--rule);
+	}
+	.panel .place {
+		flex: 1;
+		padding: 12px 14px;
+	}
+	.look,
+	.reply {
+		display: flex;
+		flex-direction: column;
+	}
+	.look {
+		gap: 12px;
+	}
+	.look > .item {
+		font-size: 14px;
+		font-weight: 620;
+	}
+	.question {
+		padding: 8px 11px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 9px;
+		color: var(--ink-soft);
+	}
+	.ask {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+	.go {
+		flex: none;
+		height: 26px;
+		padding: 0 12px;
+		border-radius: 7px;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 12.5px;
+		font-weight: 600;
+		line-height: 26px;
+	}
+	.reply {
+		gap: 6px;
+		margin-top: 2px;
+		padding-top: 13px;
+		border-top: 1px solid var(--rule-strong);
+		line-height: 1.75;
+	}
+
+	/* What a plugin changes beyond its own places: ayu Dark is the theme of vscode-ayu, and Session List Rewind does
+	   without the tabs. */
+	.plugins:has([name="ayu-dark"]:checked) .app {
+		--paper: #0d1017;
+		--ink: #e6b450;
+		--ink-soft: #cbc6ba;
+		--ink-faint: #7384a6;
+		--rule: #c4d6fe24;
+		--rule-strong: #c4d6fe4d;
+	}
+	.plugins:has([name="session-list-rewind"]:checked) .tab {
+		display: none;
+	}
+
+	.key {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 26px;
+		margin-top: 18px;
+		color: var(--ink-soft);
+		font-size: 13.5px;
+	}
+	.key span {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+	}
+	.key i {
+		width: 22px;
+		height: 14px;
+		border: 1px dashed var(--ink-faint);
+		border-radius: 4px;
+	}
+	.key .filled {
+		border: 1px solid var(--ink);
+		background: color-mix(in srgb, var(--ink) 14%, transparent);
+	}
+	.more {
+		margin-left: auto;
+	}
+
+	@media (max-width: 1140px) {
+		.app {
+			grid-template-columns: 184px minmax(0, 1fr) 216px;
+			height: auto;
+		}
+		.tab:not(.open) {
+			display: none;
+		}
+		.page {
+			padding-inline: 20px;
+		}
+		.selection {
+			margin-left: 0;
+		}
+		.composer,
+		.under {
+			margin-inline: 20px;
+		}
+		.more {
+			margin-left: 0;
+		}
+	}
+	@media (max-width: 860px) {
+		.switches,
+		.app {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.sidebar {
+			border-right: 0;
+			border-bottom: 1px solid var(--rule);
+		}
+		.menu {
+			display: none;
+		}
+		.page {
+			padding: 14px 12px;
+		}
+		.composer,
+		.under {
+			margin-inline: 12px;
+		}
+		.panel {
+			min-height: 180px;
+			border-top: 1px solid var(--rule);
+			border-left: 0;
+		}
+	}
+</style>

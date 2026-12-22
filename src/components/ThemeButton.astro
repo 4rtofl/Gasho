@@ -1,0 +1,61 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Moon from "@lucide/astro/icons/moon";
+import Sun from "@lucide/astro/icons/sun";
+---
+
+<button type="button" aria-label="明るい色にする" aria-pressed="false">
+	<Moon size={16} class="moon" fill="currentColor" />
+	<Sun size={16} class="sun" />
+</button>
+
+<script>
+	const root = document.documentElement;
+	const button = document.querySelector<HTMLButtonElement>("button[aria-pressed]");
+	const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+	const show = (light: boolean) => {
+		if (light) root.dataset["theme"] = "light";
+		else delete root.dataset["theme"];
+		button?.setAttribute("aria-pressed", String(light));
+		if (bar) bar.content = getComputedStyle(root).getPropertyValue("--paper").trim();
+	};
+	show(root.dataset["theme"] === "light");
+	button?.addEventListener("click", () => {
+		const light = root.dataset["theme"] !== "light";
+		show(light);
+		try {
+			localStorage.setItem("theme", light ? "light" : "dark");
+		} catch {
+			// The colors still change for this visit.
+		}
+	});
+</script>
+
+<style>
+	button {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		padding: 0;
+		border: 1px solid var(--rule-strong);
+		border-radius: 50%;
+		background: none;
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	button:hover {
+		color: var(--ink);
+	}
+	button:focus-visible {
+		border-radius: 50%;
+	}
+	:global([data-theme="light"]) button > :global(.moon),
+	:global(:root:not([data-theme="light"])) button > :global(.sun) {
+		display: none;
+	}
+</style>

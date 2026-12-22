@@ -1,0 +1,74 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import ThemeButton from "./ThemeButton.astro";
+
+const links = [
+	{ label: "Docs", href: "/docs/" },
+	{ label: "Change log", href: "/changelog/" },
+	{ label: "料金", href: "/pricing/" },
+	{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
+];
+---
+
+<header class="wrap">
+	<a class="home" href="/"><img src="/icon.svg" alt="" width="26" height="26" />Gasho</a>
+	<nav aria-label="サイトのページ">{links.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+	<ThemeButton />
+	<a class="button" href="/download/">ダウンロード</a>
+</header>
+
+<style>
+	header {
+		display: flex;
+		align-items: center;
+		gap: 28px;
+		height: 76px;
+	}
+	.home {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		font-size: 19px;
+		font-weight: 650;
+		letter-spacing: -0.035em;
+	}
+	nav {
+		display: flex;
+		gap: 30px;
+		margin-left: auto;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	nav a {
+		padding: 10px 0;
+	}
+	nav a:hover {
+		color: var(--ink);
+	}
+	.button {
+		height: 38px;
+		padding: 0 15px;
+		font-size: 14px;
+	}
+	/* The links get a row of their own. */
+	@media (max-width: 860px) {
+		header {
+			flex-wrap: wrap;
+			gap: 4px 12px;
+			height: auto;
+			padding-top: 16px;
+		}
+		.home {
+			margin-right: auto;
+		}
+		nav {
+			order: 1;
+			gap: 24px;
+			width: 100%;
+			margin: 0;
+		}
+	}
+</style>

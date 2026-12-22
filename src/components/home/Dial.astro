@@ -1,0 +1,218 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The first screen's drawing: what the reader can decide, each with a line that goes into the app.
+import { type DialShape, drawDial } from "./dial.ts";
+
+const shapes: { fit: "wide" | "slim"; shape: DialShape }[] = [
+	{
+		fit: "wide",
+		shape: {
+			width: 632,
+			height: 470,
+			firstLine: 18.5,
+			lineGap: 12,
+			centerBelow: 8,
+			ring: 388,
+			dots: 296,
+			fork: 18,
+			turn: 14,
+			nameSize: 18.5,
+			namePad: 14,
+			choiceSize: 13,
+			groups: [
+				{ label: "場所", angles: [4, 26.5] },
+				{ label: "動き", angles: [41, 55] },
+				{ label: "画面", angles: [69.5, 83.5] },
+			],
+		},
+	},
+	{
+		fit: "slim",
+		shape: {
+			width: 350,
+			height: 262,
+			firstLine: 12.5,
+			lineGap: 3,
+			centerBelow: 5,
+			ring: 208,
+			dots: 158,
+			fork: 9,
+			turn: 8,
+			nameSize: 13.5,
+			namePad: 9,
+			choiceSize: 0,
+			groups: [{ angles: [4, 28] }, { angles: [43, 56] }, { angles: [69, 84] }],
+		},
+	},
+];
+const dials = shapes.map(({ fit, shape }) => ({ fit, shape, drawing: drawDial(shape) }));
+
+// The lines light up one after another in no visible order: steps of the golden ratio keep their starts apart.
+const LOOP = 4.2; // s, as in `.pulse`
+const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFixed(2)}s`;
+---
+
+<nav class="dial" aria-label="自分で決められること">
+	<p class="caption" aria-hidden="true">自分で決められること</p>
+	{
+		dials.map(({ fit, shape, drawing }) => (
+			<svg class={fit} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`}>
+				<linearGradient id={`ring-${fit}`} gradientUnits="userSpaceOnUse" x1={-shape.ring} x2="0">
+					<stop /><stop offset="1" />
+				</linearGradient>
+				<g transform={`translate(${drawing.center.join(" ")})`}>
+					<path class="ring" d={drawing.ring} stroke={`url(#ring-${fit})`} />
+					<path class="ticks" d={drawing.ticks} />
+					{drawing.lines.map(({ topic, path, lead, dot, name, choice }, line) => (
+						<a href={`#${topic.id}`} data-line={line}>
+							<path class="line" d={path} />
+							<path class="lead" d={lead} />
+							<path class="pulse" d={path} style={delay(line)} />
+							<circle class="dot" cx={dot[0].toFixed(1)} cy={dot[1].toFixed(1)} r="5.2" />
+							<text class="name" x={name[0].toFixed(1)} y={name[1].toFixed(1)} font-size={shape.nameSize}>
+								{topic.name}
+							</text>
+							{shape.choiceSize > 0 && (
+								<text class="choice" x={choice[0].toFixed(1)} y={choice[1].toFixed(1)} font-size={shape.choiceSize}>
+									{topic.choice}
+								</text>
+							)}
+						</a>
+					))}
+					{drawing.labels.map(({ text, at, turn }) => (
+						<text class="group" transform={`translate(${at.map((n) => n.toFixed(1)).join(" ")}) rotate(${turn.toFixed(1)})`} text-anchor="middle" dy="4.5">
+							{text}
+						</text>
+					))}
+				</g>
+			</svg>
+		))
+	}
+</nav>
+
+<script>
+	// Pointing at a topic leaves only its line bright, here and below the window.
+	const lines = document.querySelectorAll<HTMLElement | SVGElement>("[data-line]");
+	const trace = (line?: string) => {
+		for (const element of lines) {
+			element.toggleAttribute("data-dim", line !== undefined && element.dataset.line !== line);
+		}
+	};
+	for (const topic of document.querySelectorAll<SVGAElement>(".dial a")) {
+		topic.addEventListener("pointerenter", () => trace(topic.dataset.line));
+		topic.addEventListener("focus", () => trace(topic.dataset.line));
+		topic.addEventListener("pointerleave", () => trace());
+		topic.addEventListener("blur", () => trace());
+	}
+</script>
+
+<style>
+	.dial {
+		position: relative;
+	}
+	.caption {
+		position: absolute;
+		top: -6px;
+		left: 0;
+		font-size: 16px;
+		font-weight: 560;
+		line-height: 1.5;
+	}
+	svg {
+		display: block;
+		overflow: visible;
+	}
+	.slim {
+		display: none;
+	}
+	a:focus-visible {
+		outline: none;
+	}
+	a:focus-visible .name {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.ring,
+	.ticks,
+	.line,
+	.lead,
+	.pulse {
+		fill: none;
+	}
+	/* On a wide screen the ring ends beside the window, so it fades out on that side. */
+	stop {
+		stop-color: var(--rule-strong);
+	}
+	stop:first-child {
+		stop-opacity: 0;
+	}
+	.ticks {
+		stroke: var(--ink);
+	}
+	.line {
+		stroke: var(--line);
+		stroke-width: 1.15;
+	}
+	.lead {
+		stroke: var(--ink-faint);
+		stroke-dasharray: 1 3.2;
+		stroke-linecap: round;
+	}
+	.dot {
+		fill: var(--ink);
+		stroke: var(--paper);
+		stroke-width: 3.5;
+		paint-order: stroke;
+	}
+	.name {
+		fill: var(--ink);
+		font-weight: 640;
+		letter-spacing: -0.01em;
+		font-feature-settings: "palt";
+	}
+	.choice,
+	.group {
+		fill: var(--ink-soft);
+	}
+	.group {
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+	}
+	/* A lit stretch runs along each line. With motion reduced it would stand still as an orange dash, so it is not drawn. */
+	.pulse {
+		display: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.pulse {
+			display: inline;
+			stroke: var(--busy);
+			stroke-width: 2.2;
+			stroke-linecap: round;
+			stroke-dasharray: 22 1600;
+			animation: run 4.2s linear var(--delay) infinite;
+		}
+	}
+	@keyframes run {
+		from {
+			stroke-dashoffset: 22;
+		}
+		to {
+			stroke-dashoffset: -700;
+		}
+	}
+	@media (max-width: 860px) {
+		.wide {
+			display: none;
+		}
+		.slim {
+			display: block;
+		}
+		.caption {
+			font-size: 14px;
+		}
+	}
+</style>

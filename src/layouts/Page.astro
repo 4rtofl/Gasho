@@ -1,0 +1,48 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import "@fontsource-variable/geist";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/noto-sans-jp";
+import "../styles/global.css";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+
+interface Props {
+	title: string;
+	description: string;
+}
+const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#0e0f11" />
+		<link rel="canonical" href={url} />
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Gasho" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={url} />
+		<script is:inline>
+			// The site starts dark. A saved light theme goes on before the first paint.
+			try {
+				if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<SiteHeader />
+		<main><slot /></main>
+		<SiteFooter />
+	</body>
+</html>

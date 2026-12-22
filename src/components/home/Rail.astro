@@ -1,0 +1,53 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The lines of the dial at the left edge of a section, below the app's window. Their places come from `.story`.
+interface Props {
+	/** The lines that run past, from the left. */
+	past: number;
+	/** The next line turns and arrives here. */
+	arrives?: boolean;
+}
+const { past, arrives = false } = Astro.props;
+---
+
+{Array.from({ length: past }, (_, line) => <span class="past" data-line={line} style={`--line-number: ${line}`} aria-hidden="true" />)}
+{
+	arrives && (
+		<>
+			<span class="arrival" data-line={past} style={`--line-number: ${past}`} aria-hidden="true" />
+			<span class="dot" aria-hidden="true" />
+		</>
+	)
+}
+
+<style>
+	.past,
+	.arrival {
+		position: absolute;
+		top: 0;
+		left: calc(var(--first-line) + var(--line-number) * var(--line-gap));
+		border-left: 1.25px solid var(--line);
+	}
+	.past {
+		bottom: 0;
+	}
+	.arrival {
+		width: calc(var(--indent) - 27px - var(--first-line) - var(--line-number) * var(--line-gap));
+		height: var(--arrival);
+		border-bottom: 1.25px solid var(--line);
+		border-bottom-left-radius: var(--bend);
+	}
+	.dot {
+		position: absolute;
+		top: calc(var(--arrival) - 6px);
+		left: calc(var(--indent) - 27px);
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: var(--ink);
+		box-shadow: 0 0 0 4px var(--paper);
+	}
+</style>

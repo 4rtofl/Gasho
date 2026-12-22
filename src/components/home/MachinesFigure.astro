@@ -1,0 +1,352 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The sessions of three machines go through one Gasho server and arrive at the same list on two computers.
+// Narrow screens get a second drawing with one computer, whose letters are large enough to read there.
+import { worktrees } from "./sample.ts";
+
+type Point = [x: number, y: number];
+
+/** In the order of the list on the computers. */
+const sessions = worktrees.map((worktree, place) => ({ ...worktree, place }));
+const machines = [
+	{ name: "mac-mini", os: "macOS", sessions: sessions.slice(0, 2) },
+	{ name: "build-server", os: "Ubuntu", sessions: sessions.slice(2, 6) },
+	{ name: "gpu-server", os: "Ubuntu", sessions: sessions.slice(6) },
+];
+const computers = ["自宅の Mac", "会社の Windows"];
+const label = `${machines.map(({ name }) => name).join("・")} で動く ${sessions.length} つのセッションが、自分の Gasho サーバーを通って、${computers.join("と")}の同じ一覧に並ぶ図`;
+
+/** Goes right, turns up or down at `knee`, and goes right again. */
+function step([x, y]: Point, [endX, endY]: Point, knee: number, firstCorner: number, secondCorner = firstCorner) {
+	const height = Math.abs(endY - y);
+	const way = endY > y ? 1 : -1;
+	const sweep = way > 0 ? 1 : 0;
+	const corner = (radius: number, turn: number, dx: number, dy: number) =>
+		`a${radius} ${radius} 0 0 ${turn} ${dx} ${dy}`;
+	if (height === 0) return `M${x} ${y}H${endX}`;
+	if (height < firstCorner + secondCorner) {
+		// Too close for two whole corners: they meet halfway.
+		const width = Number(Math.sqrt(firstCorner ** 2 - (firstCorner - height / 2) ** 2).toFixed(2));
+		const half = (way * height) / 2;
+		return `M${x} ${y}H${knee - width}${corner(firstCorner, sweep, width, half)}${corner(firstCorner, 1 - sweep, width, half)}H${endX}`;
+	}
+	return [
+		`M${x} ${y}H${knee - firstCorner}`,
+		corner(firstCorner, sweep, firstCorner, way * firstCorner),
+		`V${endY - way * secondCorner}`,
+		corner(secondCorner, 1 - sweep, secondCorner, way * secondCorner),
+		`H${endX}`,
+	].join("");
+}
+
+/** `count` places, `gap` apart, around a middle. */
+const spread = (count: number, gap: number, middle: number) =>
+	Array.from({ length: count }, (_, i) => middle + (i - (count - 1) / 2) * gap);
+
+interface Layout {
+	middle: number;
+	/** The machines one above the other, with the dots of their sessions. */
+	machineGap: number;
+	dotX: number;
+	dotGap: number;
+	/** The lines side by side through the server. */
+	hub: number;
+	lineGap: number;
+	/** Where the lines turn: those of the machine in the middle have less far to go. */
+	knee: number;
+	corner: number;
+	middleKnee: number;
+	middleCorner: number;
+	windows: number[];
+	windowWidth: number;
+	windowHeight: number;
+	/** The rows of the list in the windows. */
+	rows: number[];
+}
+
+function lay(layout: Layout) {
+	const { knee, corner, lineGap } = layout;
+	const throughHub = spread(sessions.length, lineGap, layout.middle);
+	const heights = spread(machines.length, layout.machineGap, layout.middle);
+	return {
+		...layout,
+		throughHub,
+		top: layout.middle - layout.windowHeight / 2,
+		bottom: layout.middle + layout.windowHeight / 2,
+		machines: machines.map((machine, m) => {
+			const y = heights[m] as number;
+			const dots = spread(machine.sessions.length, layout.dotGap, y);
+			const lines = machine.sessions.map((session, i) => {
+				const dot: Point = [layout.dotX, dots[i] as number];
+				const end: Point = [layout.hub, throughHub[session.place] as number];
+				if (y === layout.middle) return { session, dot, path: step(dot, end, layout.middleKnee, layout.middleCorner) };
+				// The lines of one machine turn around the same points, one inside the other.
+				const last = machine.sessions.length - 1;
+				const outside = y < layout.middle ? last - i : i;
+				const path = step(
+					dot,
+					end,
+					knee + outside * lineGap,
+					corner + outside * lineGap,
+					corner + (last - outside) * lineGap,
+				);
+				return { session, dot, path };
+			});
+			return { ...machine, y, lines };
+		}),
+	};
+}
+
+const wide = lay({
+	middle: 196,
+	machineGap: 150,
+	dotX: 300,
+	dotGap: 24,
+	hub: 480,
+	lineGap: 12,
+	knee: 392,
+	corner: 14,
+	middleKnee: 358,
+	middleCorner: 24,
+	windows: [582, 802],
+	windowWidth: 199,
+	windowHeight: 316,
+	rows: spread(sessions.length, 23, 204),
+});
+const slim = lay({
+	middle: 170,
+	machineGap: 128,
+	dotX: 100,
+	dotGap: 12,
+	hub: 176,
+	lineGap: 8,
+	knee: 134,
+	corner: 9,
+	middleKnee: 124,
+	middleCorner: 8,
+	windows: [232],
+	windowWidth: 108,
+	windowHeight: 192,
+	rows: spread(sessions.length, 16, 176),
+});
+const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
+---
+
+<svg class="wide" viewBox="0 0 1001 386" role="img" aria-label={label}>
+	{
+		wide.machines.map(({ name, os, y, lines }) => (
+			<>
+				<text class="machine" y={y + 3}>{name}</text>
+				<text class="note" y={y + 22}>{os}</text>
+				{lines.map(({ session, dot, path }) => (
+					<>
+						<path class="line" d={path} />
+						<circle class:list={["dot", { idle: !session.busy }]} cx={dot[0]} cy={dot[1]} r="4.6" />
+						<text class="session" x={dot[0] - 14} y={dot[1] + 4.6} text-anchor="end">{session.name}</text>
+					</>
+				))}
+			</>
+		))
+	}
+	{wide.throughHub.map((y, i) => <path class="line" d={step([wide.hub, y], [818, wide.rows[i] ?? y], 540, 30)} />)}
+	<rect class="hub" x={wide.hub - 8} y={hubTop(wide) - 20} width="16" height="124" rx="8"></rect>
+	<text class="note" x={wide.hub} y={hubTop(wide) - 50} text-anchor="middle">Gasho サーバー</text>
+	<text class="note small" x={wide.hub} y={hubTop(wide) - 33} text-anchor="middle">自宅の Mac か VPS</text>
+	{
+		wide.windows.map((x, computer) => (
+			<>
+				<rect class="window" x={x} y={wide.top} width={wide.windowWidth} height={wide.windowHeight} rx="11" />
+				<path class="rule" d={`M${x + 100} ${wide.top}V${wide.bottom}M${x + 100} ${wide.top + 32}h${wide.windowWidth - 100}`} />
+				<text class="brand" x={x + 14} y={wide.top + 25}>Gasho</text>
+				<path class="words" d={`M${x + 112} ${wide.top + 17}h38M${x + 121} ${wide.top + 78}h42m-42 16h52m-52 14h47m-47 14h28`} />
+				<rect class="card" x={x + 111} y={wide.top + 58} width={wide.windowWidth - 122} height="112" rx="8" />
+				<rect class="card" x={x + 111} y={wide.bottom - 58} width={wide.windowWidth - 122} height="42" rx="8" />
+				<circle class="dot" cx={x + wide.windowWidth - 24} cy={wide.bottom - 30} r="6.5" />
+				{sessions.map(({ name, busy, place }) => (
+					<>
+						<circle class:list={["state", { busy }]} cx={x + 17} cy={wide.rows[place]} r="3.4" />
+						<text class="row" x={x + 27} y={wide.rows[place]} dy="3.7">{name}</text>
+					</>
+				))}
+				<text class="note" x={x + wide.windowWidth / 2} y={wide.bottom + 27} text-anchor="middle">{computers[computer]}</text>
+			</>
+		))
+	}
+</svg>
+
+<svg class="slim" viewBox="0 0 340 318" role="img" aria-label={label}>
+	{
+		slim.machines.map(({ name, os, y, lines }) => (
+			<>
+				<text class="machine" y={y + 1}>{name}</text>
+				<text class="note" y={y + 17}>{os}</text>
+				{lines.map(({ session, dot, path }) => (
+					<>
+						<path class="line" d={path} />
+						<circle class:list={["dot", { idle: !session.busy }]} cx={dot[0]} cy={dot[1]} r="3.6" />
+					</>
+				))}
+			</>
+		))
+	}
+	{slim.throughHub.map((y, i) => <path class="line" d={step([slim.hub, y], [240, slim.rows[i] ?? y], 208, 17)} />)}
+	<rect class="hub" x={slim.hub - 7} y={hubTop(slim) - 15} width="14" height="86" rx="7"></rect>
+	<text class="note" x={slim.hub} y={hubTop(slim) - 43} text-anchor="middle">Gasho</text>
+	<text class="note" x={slim.hub} y={hubTop(slim) - 28} text-anchor="middle">サーバー</text>
+	{
+		slim.windows.map((x) => (
+			<>
+				<rect class="window" x={x} y={slim.top} width={slim.windowWidth} height={slim.windowHeight} rx="9" />
+				<path class="rule" d={`M${x} ${slim.top + 31}h${slim.windowWidth}`} />
+				<text class="brand" x={x + 12} y={slim.top + 20}>Gasho</text>
+				{sessions.map(({ name, busy, place }) => (
+					<>
+						<circle class:list={["state", { busy }]} cx={x + 15} cy={slim.rows[place]} r="3.2" />
+						<text class="row" x={x + 25} y={slim.rows[place]} dy="3.7">{name}</text>
+					</>
+				))}
+				{computers.map((computer, i) => (
+					<text class="note small" x={x + slim.windowWidth / 2} y={slim.bottom + 20 + 16 * i} text-anchor="middle">{computer} でも</text>
+				))}
+			</>
+		))
+	}
+</svg>
+
+<p class="key" aria-hidden="true">
+	<span><i class="dot"></i><i class="state busy"></i>作業中</span><span><i class="dot idle"></i><i class="state"></i>待機中</span>
+</p>
+
+<style>
+	svg {
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.slim {
+		display: none;
+		max-width: 440px;
+	}
+	.machine,
+	.row,
+	.brand {
+		fill: var(--ink);
+	}
+	.machine {
+		font-size: 18.5px;
+		font-weight: 620;
+		letter-spacing: -0.03em;
+	}
+	.session,
+	.note {
+		fill: var(--ink-soft);
+	}
+	.session {
+		font-size: 14px;
+		letter-spacing: -0.01em;
+	}
+	.note {
+		font-size: 12.5px;
+	}
+	.small {
+		font-size: 11.5px;
+	}
+	.row {
+		font-size: 11px;
+	}
+	.brand {
+		font-size: 12px;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+	}
+	.line,
+	.rule,
+	.card,
+	.words {
+		fill: none;
+	}
+	.line {
+		stroke: var(--line);
+		stroke-width: 1.15;
+	}
+	.rule {
+		stroke: var(--rule);
+	}
+	.card {
+		stroke: var(--rule-strong);
+	}
+	.words {
+		stroke: var(--ink-faint);
+		stroke-width: 2.4;
+	}
+	.window,
+	.hub {
+		fill: var(--paper);
+		stroke: var(--rule-strong);
+	}
+	.hub {
+		stroke: var(--ink);
+		stroke-width: 1.25;
+	}
+	.dot {
+		fill: var(--ink);
+	}
+	.dot.idle {
+		fill: var(--paper);
+		stroke: var(--ink);
+		stroke-width: 1.3;
+	}
+	.state {
+		fill: var(--idle);
+	}
+	.state.busy {
+		fill: var(--busy);
+	}
+	.key {
+		display: flex;
+		gap: 22px;
+		margin-top: 18px;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+	}
+	.key span {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	i {
+		width: 9px;
+		height: 9px;
+		border: 1.3px solid;
+		border-radius: 50%;
+		color: var(--ink);
+	}
+	i.dot:not(.idle) {
+		background: currentColor;
+	}
+	i.state {
+		margin-right: 3px;
+		color: var(--idle);
+		background: currentColor;
+	}
+	i.state.busy {
+		color: var(--busy);
+	}
+	@container (max-width: 660px) {
+		.wide {
+			display: none;
+		}
+		.slim {
+			display: block;
+		}
+		.machine {
+			font-size: 15.5px;
+		}
+		.row {
+			font-size: 10.5px;
+		}
+	}
+</style>

@@ -1,0 +1,429 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// An ordinary pricing page, except that every plan is the same and free. The lines of the three plans arrive together.
+import Check from "@lucide/astro/icons/check";
+import Rail from "../components/Rail.astro";
+import Page from "../layouts/Page.astro";
+
+const plans = [
+	{ name: "Free", who: "まず試したい人に", has: ["すべての機能", "マシンは何台でも", "プラグインも、自動処理も"] },
+	{ name: "Pro", who: "毎日使う人に", has: ["Free のすべて", "以上です"], recommended: true },
+	{ name: "Enterprise", who: "仕事で使う人に", has: ["Pro のすべて", "見積もりと契約は不要"] },
+];
+const features = [
+	"worktree ごとのセッションの一覧",
+	"作業の工程と、いまの様子の表示",
+	"複数のアカウントの切り替え",
+	"レビュー・CI・時刻をきっかけにした自動処理",
+	"カタログのプラグインと、自作のプラグイン",
+	"別のマシンでの実行",
+	"自分で持つ Gasho サーバー",
+];
+---
+
+<Page title="料金 — Gasho" description="Gasho は、どの機能も無料で使えます。登録も、クレジットカードも要りません。">
+	<div class="rails wrap">
+		<div class="intro">
+			<h1>料金</h1>
+			<p class="lead">使い方に合わせて、3 つのプランから選べます。</p>
+			<fieldset>
+				<legend>支払い方</legend>
+				<label><input type="radio" name="billing" value="month" checked />月払い</label>
+				<label><input type="radio" name="billing" value="year" />年払い<small>2 か月分お得</small></label>
+			</fieldset>
+		</div>
+
+		<div class="plans">
+			{
+				plans.map(({ name, who, has, recommended }, i) => (
+					<section class="plan" style={`--plan: ${i}`}>
+						<h2>{name}{recommended && <span class="badge">おすすめ</span>}</h2>
+						<p>{who}</p>
+						<p class="price">¥0<span class="month">/ 月</span><span class="year">/ 年</span></p>
+						<a class:list={["button", { filled: recommended }]} href="/download/">ダウンロード</a>
+						<ul>{has.map((feature) => <li><Check size={16} />{feature}</li>)}</ul>
+					</section>
+				))
+			}
+			{plans.map((_, i) => <><span class="drop" style={`--plan: ${i}`} aria-hidden="true" /><span class="run" style={`--plan: ${i}`} aria-hidden="true" /></>)}
+		</div>
+
+		<section class="compare">
+			<Rail past={plans.length} />
+			<h2>プランの比較</h2>
+			<table>
+				<thead>
+					<tr><td></td>{plans.map(({ name }) => <th scope="col">{name}</th>)}</tr>
+				</thead>
+				<tbody>
+					{
+						features.map((feature) => (
+							<tr><th scope="row">{feature}</th>{plans.map(() => <td><Check size={18} role="img" aria-label="あり" /></td>)}</tr>
+						))
+					}
+					<tr><th scope="row">プランごとの違い</th>{plans.map(() => <td>なし</td>)}</tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section class="same">
+			{plans.map((_, i) => <span class="arrival" style={`--plan: ${i}`} aria-hidden="true" />)}
+			<span class="join" aria-hidden="true"></span>
+			<h2><span class="phrase">どれを選んでも、</span><span class="phrase">同じです。</span></h2>
+			<p>Gasho は無料です。登録も、クレジットカードも要りません。ダウンロードすると、すべての機能が使えます。コードは MPL-2.0 で公開していて、仕事でも使えます。</p>
+			<a class="button filled" href="/download/">ダウンロード</a>
+			<h3>Gasho のほかに、かかるもの</h3>
+			<dl>
+				<div>
+					<dt>エージェントの料金</dt>
+					<dd>Claude Code や Codex などを動かすには、それぞれの会社のプランか、API の料金がかかります。</dd>
+				</div>
+				<div>
+					<dt>マシンの費用</dt>
+					<dd>手元の Mac や Linux のマシンで動かせます。VPS を借りるときは、その料金がかかります。</dd>
+				</div>
+			</dl>
+		</section>
+	</div>
+</Page>
+
+<style>
+	.rails {
+		--turn: 20px;
+		--gap: 36px;
+	}
+	.intro {
+		padding: 60px 0 48px var(--indent);
+	}
+	.lead {
+		margin-top: 16px;
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.9;
+	}
+	fieldset {
+		display: inline-flex;
+		margin: 30px 0 0;
+		padding: 4px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 10px;
+		font-size: 14.5px;
+		font-weight: 560;
+	}
+	legend {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		height: 36px;
+		padding: 0 16px;
+		border-radius: 7px;
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	label:has(:checked) {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	label:has(:focus-visible) {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 3px;
+	}
+	input {
+		position: absolute;
+		opacity: 0;
+	}
+	small {
+		font-size: 12.5px;
+		font-weight: 500;
+	}
+
+	h2 {
+		font-weight: 700;
+		font-feature-settings: "palt";
+		letter-spacing: -0.035em;
+	}
+	.plans {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 var(--gap);
+		padding: 0 0 108px var(--indent);
+	}
+	.plan {
+		padding-top: 24px;
+		border-top: 1px solid var(--rule-strong);
+		color: var(--ink-soft);
+		font-size: 15px;
+	}
+	.plan h2 {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		color: var(--ink);
+		font-size: 25px;
+		line-height: 1.4;
+	}
+	.badge {
+		padding: 0 9px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 6px;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+		font-weight: 560;
+		line-height: 23px;
+		letter-spacing: 0;
+	}
+	.price {
+		margin: 22px 0 24px -0.04em;
+		color: var(--ink);
+		font-size: 76px;
+		font-weight: 660;
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+	.price span {
+		margin-left: 10px;
+		color: var(--ink-soft);
+		font-size: 16px;
+		font-weight: 500;
+		letter-spacing: 0;
+	}
+	.year,
+	.rails:has([value="year"]:checked) .month {
+		display: none;
+	}
+	.rails:has([value="year"]:checked) .year {
+		display: inline;
+	}
+	.button:not(.filled) {
+		border: 1px solid var(--rule-strong);
+		background: none;
+		color: var(--ink);
+	}
+	.button:not(.filled):hover {
+		border-color: var(--ink-soft);
+	}
+	.plan .button {
+		width: 100%;
+	}
+	ul {
+		margin-top: 22px;
+	}
+	.plan li {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 5px 0;
+	}
+	li > :global(svg) {
+		flex: none;
+	}
+
+	/* A plan's line drops from its column, goes left, and turns down at the left edge. */
+	.drop,
+	.run {
+		--line-x: calc(var(--first-line) + var(--plan) * var(--line-gap));
+		--line-y: calc(32px + var(--plan) * var(--line-gap));
+		position: absolute;
+		border: 0 solid var(--line);
+	}
+	.drop {
+		top: calc(100% - 80px);
+		left: calc(var(--line-x) + var(--turn));
+		width: calc(var(--indent) + var(--plan) * (100% - var(--indent) + var(--gap)) / 3 - var(--line-x) - var(--turn));
+		height: var(--line-y);
+		border-width: 0 1.25px 1.25px 0;
+		border-bottom-right-radius: var(--turn);
+	}
+	.run {
+		top: calc(100% - 80px + var(--line-y) - 1.25px);
+		bottom: 0;
+		left: var(--line-x);
+		width: var(--turn);
+		border-width: 1.25px 0 0 1.25px;
+		border-top-left-radius: var(--turn);
+	}
+
+	.compare {
+		position: relative;
+		padding: 28px 0 110px var(--indent);
+	}
+	.compare h2,
+	.same h2 {
+		font-size: clamp(27px, 3.3vw, 42px);
+		line-height: 1.4;
+	}
+	table {
+		width: 100%;
+		margin-top: 28px;
+		border-collapse: collapse;
+		font-size: 15px;
+	}
+	tr {
+		border-bottom: 1px solid var(--rule);
+	}
+	thead tr {
+		border-color: var(--rule-strong);
+	}
+	th,
+	td {
+		padding: 13px 0;
+		text-align: left;
+	}
+	th {
+		font-weight: 560;
+	}
+	thead th {
+		width: 16%;
+	}
+	td {
+		color: var(--ink-soft);
+	}
+
+	.same {
+		position: relative;
+		padding: 40px 0 150px var(--indent);
+	}
+	.arrival {
+		position: absolute;
+		top: 0;
+		left: calc(var(--first-line) + var(--plan) * var(--line-gap));
+		width: calc(var(--indent) - 40px - var(--first-line) - var(--plan) * var(--line-gap));
+		height: calc(80px - var(--plan) * var(--line-gap));
+		border: 0 solid var(--line);
+		border-width: 0 0 1.25px 1.25px;
+		border-bottom-left-radius: calc(56px - var(--plan) * var(--line-gap));
+	}
+	/* As the Gasho server in the top page's drawing of the machines. */
+	.join {
+		position: absolute;
+		top: calc(68px - var(--line-gap) - 9px);
+		left: calc(var(--indent) - 41px);
+		width: 15px;
+		height: calc(2 * var(--line-gap) + 18px);
+		border: 1.25px solid var(--ink);
+		border-radius: 8px;
+	}
+	.same p {
+		max-width: 620px;
+		margin: 18px 0 28px;
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.9;
+	}
+	h3 {
+		margin-top: 84px;
+		font-size: 20px;
+		font-weight: 680;
+		letter-spacing: -0.02em;
+		font-feature-settings: "palt";
+	}
+	dl {
+		max-width: 760px;
+		margin-top: 16px;
+		border-top: 1px solid var(--rule);
+		font-size: 15px;
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 200px minmax(0, 1fr);
+		padding: 15px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	dt {
+		font-weight: 560;
+	}
+	dd {
+		color: var(--ink-soft);
+	}
+
+	@media (max-width: 860px) {
+		.rails {
+			--turn: 9px;
+		}
+		.intro {
+			padding: 36px 0 40px;
+		}
+		.lead {
+			font-size: 15.5px;
+		}
+		/* The plans are one above the other, and each line starts beside its plan's name. */
+		.plans {
+			grid-template-columns: minmax(0, 1fr);
+			padding-bottom: 0;
+		}
+		.plan {
+			grid-row: calc(var(--plan) + 1);
+			grid-column: 1;
+			padding-bottom: 48px;
+		}
+		.drop {
+			display: none;
+		}
+		.run {
+			position: relative;
+			inset: auto;
+			grid-row: calc(var(--plan) + 1) / 5;
+			grid-column: 1;
+			width: calc(var(--indent) - var(--line-x) - 12px);
+			height: calc(100% - 41px);
+			margin: 41px 0 0 calc(var(--line-x) - var(--indent));
+		}
+		.compare {
+			padding-top: 12px;
+			padding-bottom: 72px;
+		}
+		thead th {
+			width: 17%;
+			font-size: 12px;
+		}
+		tbody th {
+			padding-right: 12px;
+			font-size: 14px;
+			line-height: 1.6;
+		}
+		.same {
+			padding: 26px 0 96px var(--indent);
+		}
+		.arrival {
+			width: calc(var(--indent) - 30px - var(--first-line) - var(--plan) * var(--line-gap));
+			height: calc(48px - var(--plan) * var(--line-gap));
+			border-bottom-left-radius: calc(16px - var(--plan) * var(--line-gap));
+		}
+		.join {
+			top: 33px;
+			left: calc(var(--indent) - 31px);
+			width: 12px;
+			height: 23px;
+		}
+		.same p {
+			font-size: 15.5px;
+		}
+		dl div {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 389px) {
+		th:not(:last-child),
+		td:not(:last-child) {
+			padding-right: 8px;
+		}
+		thead th {
+			width: auto;
+			font-size: 11px;
+		}
+		tbody th {
+			font-size: 13px;
+		}
+		td {
+			font-size: 12px;
+		}
+	}
+</style>

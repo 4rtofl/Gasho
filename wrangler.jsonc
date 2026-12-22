@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// The same as the Worker's name on Cloudflare. The build there fails when the two differ.
+	"name": "gasho-site",
+	"compatibility_date": "2026-12-22",
+	"assets": { "directory": "./dist" },
+	// Until all the pages are made, the site is only at gasho-site.<account>.workers.dev. To open https://gasho.app, put this
+	// in place of workers_dev:
+	//   "routes": [{ "pattern": "gasho.app", "custom_domain": true }]
+	"workers_dev": true,
+	// Every pull request gets its own URL. `wrangler preview` stops with an error when "previews" is missing.
+	"preview_urls": true,
+	"previews": {}
+}

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # Gasho
 
-Gasho の公式サイト（ https://gasho.4rtofl.org ）です。まだ公開していません。
+Gasho の公式サイト（ https://gasho.app ）です。まだ公開していません。
 
 - アプリやサーバーのコードと Issue は、[Gasho.Epic](https://github.com/4rtofl/Gasho.Epic) にあります
 - リポジトリを分ける前（2026 年 11 月から 12 月）の Gasho の Issue と PR は、[Gasho.Legacy](https://github.com/4rtofl/Gasho.Legacy) にあります。`4rtofl/Gasho#123` のように書いてある古い番号は、Gasho.Legacy の番号です
@@ -35,6 +35,23 @@ npm run check    # 書式（Biome）と型の検査
   - `topics.ts`：「自分で決められること」の 6 つ。円の図の名前も、窓の上と下でつながる線の順番も、ここから作る。並べ替えるときは、`index.astro` の節の順もそろえる
   - `sample.ts`：図に出す架空の worktree。どの図も同じ worktree を使う
   - `AppWindow.astro`：アプリの画面。Gasho の画面が変わったら、合わせて直す
+
+## デプロイ
+
+[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) に置きます。設定は `wrangler.jsonc` と `public/_headers` です。
+
+- main に入ると、Cloudflare がビルドしてデプロイします（[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)）
+- PR は、ブランチごとの確認用の URL に出ます。URL は、Cloudflare が PR にコメントします
+- ページがそろうまでは `gasho.app` につながず、`gasho-site.<アカウントの名前>.workers.dev` に出します。つなぐときは、`wrangler.jsonc` の `workers_dev` を、そこに書いてある `routes` に替えます
+
+### 最初の 1 回だけすること
+
+`gasho.app` のある Cloudflare のアカウントで行います。
+
+1. [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) で「Create application」→「GitHub」と進み、`4rtofl/Gasho` を選ぶ。一覧に無ければ、組織 4rtofl の owner が、GitHub App「[Cloudflare Workers and Pages](https://github.com/apps/cloudflare-workers-and-pages)」にこのリポジトリを読ませる
+2. 名前を `gasho-site`、Build command を `npm run build` にする。Deploy command（`npx wrangler deploy`）と Preview command（`npx wrangler preview`）は、初めから入っている値のままにする
+3. 「Save and Deploy」を押す
+4. 「Settings」→「Build」→「Branch control」の「Enable Preview Builds」が付いていることを確かめる。付いていないと、PR ごとの確認用の URL が出ない
 
 ## 手で書いている数
 

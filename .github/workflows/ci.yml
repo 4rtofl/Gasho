@@ -29,3 +29,5 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      # Cloudflare へのデプロイは main に入ってから動く。設定の誤りは、その前に見つける
+      - run: npx wrangler deploy --dry-run

@@ -5,6 +5,7 @@ version = 1
 path = [
   "**/*.json",
   "public/grain.png",
+  "public/og-gasho.jpg",
 ]
 SPDX-FileCopyrightText = "2026 4rtofl"
 SPDX-License-Identifier = "MPL-2.0"

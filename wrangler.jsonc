@@ -6,7 +6,7 @@
 	// The same as the Worker's name on Cloudflare. The build there fails when the two differ.
 	"name": "gasho-site",
 	"compatibility_date": "2026-12-22",
-	"assets": { "directory": "./dist" },
+	"assets": { "directory": "./dist", "not_found_handling": "404-page" },
 	// Until all the pages are made, the site is only at gasho-site.<account>.workers.dev. To open https://gasho.app, put this
 	// in place of workers_dev:
 	//   "routes": [{ "pattern": "gasho.app", "custom_domain": true }]

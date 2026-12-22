@@ -33,10 +33,24 @@ npm run check    # 書式（Biome）と型の検査
 - `src/styles/global.css`：色（Dark と Light）・字体・ボタン
 - `src/components/home/`：トップページの部品
   - `topics.ts`：「自分で決められること」の 6 つ。円の図の名前も、窓の上と下でつながる線の順番も、ここから作る。並べ替えるときは、`index.astro` の節の順もそろえる
-  - `sample.ts`：図に出す架空の worktree。どの図も同じ worktree を使う
-  - `AppWindow.astro`：アプリの画面。Gasho の画面が変わったら、合わせて直す
+  - `sample.ts`・`board.ts`：図に出す架空の worktree と、カンバンのカード。どの図も同じものを使う
+- `src/components/window/`：トップページのアプリの窓。Gasho の画面が変わったら、合わせて直す
+  - `scenes.ts`：窓の中で、何がいつ起きるか。部品は `during` で、いつからいつまで出ているかを書く
+- `src/components/plugins/catalog.ts`：プラグインのページと、窓の中のカタログに出す一覧
+- `docs/`：Docs の本文。下の「Docs を直す」を見る
 - `src/data/changelog.yaml`：Change log のページに出す変更。ページは `src/pages/changelog.astro`、部品は `src/components/changelog/`
+- `src/pages/gasho.astro`・`src/gasho/`：🙏 Gasho のページ。前の置き場所から書式を変えずに移したので、Biome の対象から外している
+- `public/og.jpg`：リンクを共有したときに出る画像。トップページの上を 1200×630 で撮ったもの。見出しを変えたら撮り直す
 - `src/authors.ts`：作者。下の帯と、Change log に出す
+
+## Docs を直す
+
+`docs/` の Markdown を直します。GitHub で読んでも、リンクと表がそのまま使えます。
+
+- 1 行目の `#` の見出しがページの題、その下の 1 段落が一覧の説明です
+- ほかのページへは `[使い方](usage.md#見出し)` のように書きます。行き先が無いと、ビルドが止まります
+- ページを足したら、`src/components/docs/pages.ts` の並びに入れます
+- コードは 1 行 70 字までにします。長いと、横に送らないと読めません
 
 ## Change log にバージョンを足す
 
@@ -81,13 +95,19 @@ v1.122:
 
 元の値が変わったら直します。
 
-| 数                                               | 書いてある所                     | 元の値                                                                                                                                  |
-| ------------------------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| サイドバーを描き直す時間 3.8 ms                  | `index.astro`                    | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/issues/329) の計測                                                         |
-| macOS 用の大きさ 26.1 MB                         | `index.astro`                    | [Gasho.GPUI の Releases](https://github.com/4rtofl/Gasho.GPUI/releases)（1.118.0）の表示。1024 で割った値で、Finder では 27.4 MB と出る |
-| 休止までの 90 分                                 | `index.astro`                    | Gasho.Daemon の `DEFAULT_HIBERNATE_MINUTES`                                                                                             |
-| カタログのプラグイン 14 個                       | `topics.ts`・`PluginMap.astro`   | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                     |
-| 部品を置ける場所 18 か所（図の 11 と、ほかの 7） | `index.astro`・`PluginMap.astro` | プラグインの SDK の `PluginDefinition`                                                                                                  |
+| 数や名前                                         | 書いてある所                                                   | 元の値                                                                                                                                                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| サイドバーを描き直す時間 3.8 ms                  | `index.astro`                                                  | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/issues/329) の計測                                                                                                              |
+| macOS 用の大きさ 26.6 MB                         | `index.astro`                                                  | [Gasho.GPUI の Releases](https://github.com/4rtofl/Gasho.GPUI/releases)（1.122.0）の表示。1024 で割った値で、Finder では 27.9 MB と出る                                                      |
+| インストーラーの大きさ                           | `download.astro`                                               | [Gasho.Installer の Releases](https://github.com/4rtofl/Gasho.Installer/releases)                                                                                                            |
+| 図の中の、最新のバージョン 1.122.0               | `Dashboard.astro`                                              | Gasho.GPUI の Releases                                                                                                                                                                       |
+| アプリの Linux の条件（glibc 2.43 以降）         | `download.astro`                                               | [4rtofl/Gasho.GPUI#780](https://github.com/4rtofl/Gasho.GPUI/pull/780) が出たら、glibc 2.35 以降に直す                                                                                       |
+| macOS 用のアプリのファイル                       | `download.astro`・`docs/getting-started.md`                    | [4rtofl/Gasho.Epic#1441](https://github.com/4rtofl/Gasho.Epic/issues/1441) が出たら、`Gasho Canary.app` の入った zip に直す                                                                  |
+| 1 台だけで使うときの入れ方（コマンドで入れる）   | `download.astro`・`Dashboard.astro`・`docs/getting-started.md` | [4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190) で、開いたパソコンにも gasho-daemon と Gasho サーバーを入れられるようになったら、インストーラーで入れる手順に直す |
+| 休止までの 90 分                                 | `index.astro`・`docs/`                                         | Gasho.Daemon の `DEFAULT_HIBERNATE_MINUTES`                                                                                                                                                  |
+| カタログのプラグイン 14 個                       | `topics.ts`・`PluginMap.astro`・`catalog.ts`                   | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                                                                          |
+| いまアプリで動くプラグイン 3 つ                  | `catalog.ts` の `inApp`・`plugins.astro`・`docs/plugins.md`    | [4rtofl/Gasho.Epic#1177](https://github.com/4rtofl/Gasho.Epic/issues/1177) が終わると、ほかのプラグインの画面もアプリに出る                                                                  |
+| 部品を置ける場所 18 か所（図の 11 と、ほかの 7） | `index.astro`・`PluginMap.astro`                               | プラグインの SDK の `PluginDefinition`                                                                                                                                                       |
 
 ## ライセンス
 

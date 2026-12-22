@@ -34,6 +34,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={url} />
+		<meta property="og:image" content={new URL("/og.jpg", Astro.site)} />
+		<meta name="twitter:card" content="summary_large_image" />
 		<script is:inline>
 			// The site starts dark. A saved light theme goes on before the first paint.
 			try {

@@ -5,7 +5,7 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-	site: "https://gasho.4rtofl.org",
+	site: "https://gasho.app",
 	trailingSlash: "always",
 	// The pictures of the authors. The build copies them, so that visitors' browsers do not ask GitHub.
 	image: { domains: ["avatars.githubusercontent.com"] },

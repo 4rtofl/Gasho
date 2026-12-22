@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# The names in _astro/ change with the contents.
+/_astro/*
+	Cache-Control: public, max-age=31536000, immutable
+
+# Search engines are to find the site at gasho.app only.
+https://:worker.:account.workers.dev/*
+	X-Robots-Tag: noindex

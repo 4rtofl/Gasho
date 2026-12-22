@@ -1,0 +1,121 @@
+<!--
+SPDX-FileCopyrightText: 2026 4rtofl
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+# gasho-daemon
+
+エージェントを動かすマシンに入れて、Claude Code や Codex などのセッションを起動するプログラムです。何台に入れてもよく、どのマシンのセッションも、同じアプリに並びます。
+
+入れるマシンは、macOS（Apple シリコン）か Linux（x86_64）です。アプリの画面では、`gasho-daemon` を入れたマシンを「working server」と呼びます。
+
+## 入れる
+
+先に、[Gasho サーバー](hub-setup.md)で登録コードを出します（`gasho-hub pair`）。続けて、エージェントを動かすマシンで流します。
+
+```sh
+curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
+  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>
+```
+
+登録が済むと、裏で動き始めます。マシンを起動し直したあとは、ログインすると自動で始まります。
+
+- アプリに出る名前は、ホスト名になります。`--name <名前>` で変えられます
+- Linux では、`loginctl enable-linger <ユーザー>` を一度流しておきます。ログインしていないあいだも動きます
+- 登録コードを付けずに流すと、`gasho-daemon` のコマンドだけが入ります。あとで `gasho-daemon register --server <URL> --code <登録コード>` を流すと、登録して動き始めます
+- `http://` を使ってよい場面は、「[外からもつなぐ](hub-setup.md#外からもつなぐ)」にまとめています。公の IP アドレスへの `http://` では、`--allow-http` を付けないと登録できません
+
+## 足りないものを確かめる
+
+入れ終わったときと、`gasho-daemon doctor` を流したときに、要るものがそろっているかの一覧が出ます。
+
+| 印 | 意味 |
+| --- | --- |
+| `✓` | そろっている |
+| `!` | 無くても動くが、書いてある機能が使えない |
+| `✗` | 直さないと動かない |
+
+| 要るもの | 使うところ |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/ja/overview) | 無いと `✗` になります。先に `claude` を起動して、ログインしておきます |
+| `git` | ブランチグラフ、worktree の一覧 |
+| [GitHub CLI](https://cli.github.com/)（`gh`） | GitHub からの clone、[自動処理](automations.md)、GitHub のプラグイン |
+| Node.js 24 以上 | プラグインの、working server で動く部分 |
+| hooks | 通知と、権限の確認への回答（次の「[通知を使う](#通知を使う)」） |
+
+Codex・Antigravity・Qwen Code は、使うものだけを、それぞれの手順で入れてログインしておきます。
+
+## 通知を使う
+
+応答が終わったことや確認待ちを通知で受け取り、権限の確認にアプリから答えるには、Claude Code の hooks に Gasho の行を足します。1 台につき 1 回だけ流します。
+
+```sh
+gasho-daemon hooks install
+```
+
+- `~/.claude/settings.json` に足します。前のファイルは、写しを残します
+- 足す中身は、`gasho-daemon hooks print` で先に見られます
+- 動いているセッションにも、数秒で反映されます
+- 質問への回答は、hooks が無くてもアプリからできます
+
+## アカウントを足す
+
+Claude Code・Codex・Antigravity は、そのマシンでログインしているアカウントで動きます。別のアカウントは、アプリの「アカウント」で足します。使い分け方は、「[アカウントを使い分ける](usage.md#アカウントを使い分ける)」にあります。
+
+- ログインは、それぞれの公式のコマンドが行います。認証情報は、そのコマンドがマシンの中に保存します。`gasho-daemon` は、読むことも、送ることもしません
+- Gasho サーバーに送るのは、メールアドレス・プラン・ログインしているかどうかです
+- API 接続のキーは、そのマシンの、本人だけが読めるファイルに置きます。アプリから足すと Gasho サーバーを通りますが、Gasho サーバーは保存しません
+
+## 更新する
+
+自動では更新しません。新しい版が出ると、アプリの「端末」の画面に出ます。「すべて更新」を押すか、そのマシンの右の「…」から更新します。ターミナルからもできます。
+
+```sh
+gasho-daemon update            # 最新の版に
+gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
+```
+
+- セッションは止まりません。Claude Code を動かしているのは、`gasho-daemon` とは別のプログラムです
+- 送るのを待っている指示があれば、送り終えてから切り替えます。5 分たっても残っているときは、更新をやめます
+- 新しい版が起動しなければ、自動で前の版に戻ります
+
+## 設定
+
+`~/.config/gasho/daemon.env` に、1 行に 1 つ、`名前=値` の形で書きます。書いたら、`gasho-daemon service install` で起動し直します。
+
+| 名前 | 決めること |
+| --- | --- |
+| `GASHO_CLAUDE_BIN`・`GASHO_CODEX_BIN`・`GASHO_AGY_BIN`・`GASHO_QWEN_BIN` | それぞれのエージェントのコマンドの場所。PATH に無いときに書く |
+| `GASHO_GH_BIN` | `gh` の場所 |
+| `GASHO_HIBERNATE_AFTER_MINUTES` | 使っていないセッションを休止するまでの分（90） |
+| `GASHO_HIBERNATE` | `off` で、休止しない |
+| `GASHO_PLUGINS` | `none` で、このマシンではプラグインを動かさない |
+| `GASHO_HOOK_PORT` | hooks を受けるポート（7741）。変えたら、`gasho-daemon hooks install` を流し直す |
+| `GASHO_HOOK_SECRET` | hooks の送り手を確かめる値。ほかの人もログインするマシンでは、長いでたらめな文字を書く |
+
+## 動かないとき
+
+- **まず `gasho-daemon doctor` を流す**：登録・Gasho サーバーとの接続・Claude Code・hooks を順に見て、直し方を出します
+- **ログを見る**：Linux は `journalctl --user -u gasho-daemon -n 100`、macOS は `~/Library/Logs/gasho-daemon.log`
+- **権限の確認がアプリに出ない**：`gasho-daemon hooks install` を流し、セッションを起動し直します
+- **「まだ Claude Code に信頼されていません」と出る**：そのフォルダーの中身を確かめて、「信頼して起動する」を押します
+
+## ファイルの場所
+
+| もの | 場所 |
+| --- | --- |
+| プログラム | `~/.local/share/gasho/daemon/versions/<版>/`、`~/.local/bin/gasho-daemon` |
+| 登録 | `~/.config/gasho/daemon.json`。本人だけが読める |
+| 足したアカウント | `~/.config/gasho/accounts/`。本人だけが読める |
+| 常駐の設定（Linux） | `~/.config/systemd/user/gasho-daemon.service` |
+| 常駐の設定（macOS） | `~/Library/LaunchAgents/local.gasho.daemon.plist` |
+
+配っているファイルが GitHub Actions で作られたことは、GitHub CLI で確かめられます。
+
+```sh
+curl -fsSLO https://gasho.4rtofl.org/daemon/<版>/gasho-daemon-linux-x64.tar.gz
+gh attestation verify gasho-daemon-linux-x64.tar.gz -R 4rtofl/Gasho.Daemon
+```
+
+プラグインの SDK を GitHub Packages から入れる設定は、「[SDK を入れる](plugins.md#1-sdk-を入れる)」にあります。

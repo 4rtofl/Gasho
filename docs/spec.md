@@ -1,0 +1,61 @@
+<!--
+SPDX-FileCopyrightText: 2026 4rtofl
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+# 仕組み
+
+Gasho は、アプリ・Gasho サーバー・`gasho-daemon` に分かれています。セッションはエージェントを動かすマシンで動き、アプリはその様子を見て、指示を送ります。
+
+## それぞれがすること
+
+| 名前 | 動くところ | すること |
+| --- | --- | --- |
+| アプリ | 手元のパソコン | 画面を出し、押したことや書いた指示を Gasho サーバーに送る |
+| `gasho-hub` | Gasho サーバー（ポート 7742） | アプリと `gasho-daemon` のあいだでやり取りを渡す。登録・通知・設定を保存する |
+| `gasho-web` | Gasho サーバー（ポート 7740） | ブラウザーで開く画面を配る |
+| `gasho-daemon` | エージェントを動かすマシン | セッションを起動し、会話・Git・ファイルを読んで送る |
+| `gasho-terminal-host` | エージェントを動かすマシン | ターミナルの代わりに Claude Code を動かす。`gasho-daemon` とは別に動くので、`gasho-daemon` を更新してもセッションは止まらない |
+| `gasho-senju` | 画面のあるパソコン | 画面を撮り、マウスとキーボードの操作を送る（Beta） |
+
+アプリも `gasho-daemon` も、自分から Gasho サーバーにつなぎます。外からの接続を受けるのは、Gasho サーバーのマシンだけです。
+
+## 指示を送ってから、回答が出るまで
+
+1. アプリが、指示を Gasho サーバーに送る
+2. Gasho サーバーが、そのセッションのあるマシンの `gasho-daemon` に渡す
+3. `gasho-daemon` が、エージェントに送る。Claude Code には、ターミナルに打つのと同じように入れる。Codex・Antigravity・Qwen Code には、公式のコマンドがほかのプログラム向けに用意している方法（Codex は app-server、ほかの 2 つは ACP）で送る
+4. エージェントが会話の記録に書き足した分を、`gasho-daemon` が読んで Gasho サーバーに送る
+5. Gasho サーバーが、その会話を開いている画面に渡す
+
+Claude Code も Codex も、公式のコマンドをそのまま動かします。使えるモデルや使用量の上限は、いつもの使い方と同じです。
+
+## どこに何が残るか
+
+| もの | 残るところ |
+| --- | --- |
+| コードと worktree、会話の記録 | エージェントを動かすマシン。Claude Code の会話は `~/.claude/projects/` |
+| エージェントのログイン | エージェントを動かすマシン。それぞれの公式のコマンドが保存する |
+| 登録、通知、操作の記録、worktree に付けた名前 | Gasho サーバーの `~/.local/share/gasho/hub.db` |
+| 文字の大きさや、送信のキーなどの設定 | アプリを使うパソコン |
+
+## Gasho から起動したセッションに付くもの
+
+Gasho から起動した Claude Code には、次のものが付きます。付くのはそのセッションだけで、`~/.claude/settings.json` は変えません。
+
+- **スキル**：worktree を作ってセッションを起動する、自動処理を作る、worktree を片付ける、Chrome で動きを確かめる、の 4 つ
+- **道具（MCP）**：作業の段取りを「作業工程」に出す、回答の中に図を出す、Senju のあるパソコンの画面を使う
+- **hook**：質問と計画の承認をアプリに出す。また、Claude が別の worktree で Subagent（Claude Code の中から動かす別の Claude）を動かそうとしたら止めて、代わりに Gasho のセッションを起動させる。どの作業も、アプリの一覧に並ぶようにするためです
+
+Codex・Antigravity・Qwen Code にも、同じ道具と、worktree では Gasho のセッションを起動するという決まりを渡します。
+
+## 休止
+
+90 分使わなかったセッションは、メモリーを空けるために終わらせます。会話は残っていて、次に指示を送ると、続きから起動し直します。作業中のセッションや、確認を待っているセッションは休止しません。
+
+## もっとくわしく
+
+- [Gasho.Hub の docs](https://github.com/4rtofl/Gasho.Hub/tree/main/docs)：入れ方、更新の流れ、アプリや `gasho-daemon` とやり取りするメッセージ
+- [Gasho.Daemon の docs](https://github.com/4rtofl/Gasho.Daemon/tree/main/docs)：入れ方、アカウントの守り方、エージェントごとの動かし方
+- [Gasho.Legacy の docs](https://github.com/4rtofl/Gasho.Legacy/tree/main/docs)：今の形に分ける前の設計と調査の記録

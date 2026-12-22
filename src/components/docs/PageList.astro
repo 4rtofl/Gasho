@@ -1,0 +1,72 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { docs } from "./pages.ts";
+
+const groups = await docs();
+---
+
+<nav aria-label="Docs のページ">
+	{
+		groups.map(({ name, docs }) => (
+			<>
+				<p>{name}</p>
+				<ul>
+					{docs.map(({ title, href }) => <li><a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{title}</a></li>)}
+				</ul>
+			</>
+		))
+	}
+</nav>
+
+<style>
+	nav {
+		position: relative;
+		display: flow-root;
+		padding: 0 0 8px 30px;
+		overflow: clip;
+	}
+	p {
+		margin: 30px 0 6px;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+	}
+	a {
+		position: relative;
+		display: block;
+		padding: 5px 0;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	a:hover,
+	[aria-current] {
+		color: var(--ink);
+	}
+	[aria-current] {
+		font-weight: 600;
+	}
+	/* The line from the top of the page turns and arrives at the page that is open. */
+	[aria-current]::before {
+		position: absolute;
+		bottom: 50%;
+		left: -29px;
+		width: 18px;
+		height: 200vh;
+		border-bottom: 1.25px solid var(--line);
+		border-left: 1.25px solid var(--line);
+		border-bottom-left-radius: 12px;
+		content: "";
+	}
+	[aria-current]::after {
+		position: absolute;
+		top: calc(50% - 4px);
+		left: -13px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--ink);
+		content: "";
+	}
+</style>

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { defineCollection } from "astro:content";
-import { file } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { authors } from "./authors.ts";
 
@@ -42,4 +42,6 @@ export const collections = {
 			internal: z.strictObject({ by, refs }).optional(),
 		}),
 	}),
+	/** GitHub shows these too: a page's title is its heading, and what it is about is its first paragraph. */
+	docs: defineCollection({ loader: glob({ pattern: "*.md", base: "docs" }) }),
 };

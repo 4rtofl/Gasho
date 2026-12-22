@@ -91,6 +91,15 @@ img,
 svg {
 	display: block;
 }
+/* What opens has a plus, which is a minus while it is open. */
+summary {
+	cursor: pointer;
+	list-style: none;
+}
+summary::-webkit-details-marker,
+[open] > summary path:last-child {
+	display: none;
+}
 
 /* The width of the page, in every section. */
 .wrap {

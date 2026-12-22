@@ -1,0 +1,2517 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+v1.122:
+  date: 2026-12-22
+  summary: プラグインを、Gasho サーバーの中でも動かせる
+  added:
+    - text: 全部のマシンをまとめるプラグインを、触れるファイルや通信を限った形（wasm）で、サーバーの中で動かせる。Session List Rewind を最初に移した
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [1176]
+    - text: アプリの会話・サイドバー・タブ・プラグインの画面などを、Tab と Enter で操作できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1236]
+  fixed:
+    - text: 答えを待つあいだに接続が切れると、書いた文や操作の結果が消えるのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1235]
+
+v1.121:
+  date: 2026-12-22
+  summary: Mythos など、アカウントで使えるモデルを選べる
+  added:
+    - text: Claude Code で使えるモデルをアカウントごとに読み、Mythos や前のバージョンのモデルも選べる
+      in: [Gasho Canary, Web 版]
+      by: [4rna-y]
+      refs: [1159]
+    - text: 設定で、サイドバーの上の項目をアイコンだけのタイルにできる
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1231]
+    - text: アプリの会話にスクロールバーが出て、ツールの結果や図の文字も選んでコピーできる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1237]
+    - text: アプリのダイアログの選択肢とボタンを、キーボードで使える
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1236]
+    - text: Antigravity の使用量と上限を、正規版の Gasho（まだ配っていない）にも入れた
+      in: [アプリ]
+      by: [totosuki]
+      refs: [1077]
+  fixed:
+    - text: macOS で Word Meaning プラグインを使うと、daemon が再起動を繰り返すのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1319]
+    - text: アプリを開いたときにサーバーにつながらないと、自動でつなぎ直さないのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1235]
+    - text: 図・設定・サイドバーなどで、アプリと Web 版の差を直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1238, 1239]
+
+v1.120:
+  date: 2026-12-22
+  summary: 番号だけが上がった。中身は 1.119 と同じ
+
+v1.119:
+  date: 2026-12-22
+  summary: リポジトリを、サイドバーから追加できる
+  added:
+    - text: サイドバーの「リポジトリを追加」から、リポジトリの登録と clone を始められる
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1225]
+  fixed:
+    - text: 許可のカードが出ているときにファイルの編集欄で「1」を打つと許可されるなど、アプリの誤操作と誤った表示を直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1234]
+  internal:
+    by: [totosuki]
+    refs: [870]
+
+v1.118:
+  date: 2026-12-22
+  summary: 週の上限の棒で、今が何日目かが分かる
+  added:
+    - text: 使用量の週の上限の棒に、今の時点の縦線と「7日中3日目」が出る
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1223]
+    - text: 返答に図を置く前に、エージェントが図の書き方を必ず調べるようにした
+      in: [daemon]
+      by: [totosuki]
+      refs: [996]
+  fixed:
+    - text: Word Meaning プラグインが動かないのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1254]
+    - text: プラグイン API 1.31 を使うプラグインを、サーバーが断るのを直した
+      in: [サーバー]
+      by: [totosuki]
+      refs: [1100]
+    - text: Antigravity が auto モードにならなかったとき、知らせが出ないことがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1038]
+
+v1.117:
+  date: 2026-12-21
+  summary: 配るアプリが、試す機能入りの Gasho Canary になった
+  added:
+    - text: アプリを Gasho と Gasho Canary（試す機能入り。今配っているのはこちら）に分け、機能ごとのオン・オフと Beta・Stable の切り替えをやめた
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [1016]
+  fixed:
+    - text: ファイル・入力欄・狭いウィンドウなどで、アプリと Web 版の差を直した
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [1194, 1217, 1218]
+
+v1.116:
+  date: 2026-12-21
+  summary: インストーラーを公開した
+  added:
+    - text: macOS・Linux・Windows のインストーラーを、GitHub Releases で公開した
+      in: [インストーラー]
+      by: [totosuki]
+      refs: [Installer#8]
+    - text: アプリと Senju を、gasho.4rtofl.org から配る
+      in: [アプリ, Senju]
+      by: [totosuki]
+      refs: [1117]
+    - text: Windows の Senju を、ダブルクリックで常駐させ、メニューから設定を変えられる
+      in: [Senju]
+      by: [4rna-y]
+      refs: [1087]
+  fixed:
+    - text: タブの固定を断られたとき、タブの並びが元に戻らないのを直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [800]
+  internal:
+    by: [4rna-y]
+    refs: [1200]
+
+v1.115:
+  date: 2026-12-21
+  summary: Claude の CVP を使うセッションが、モデル名で分かる
+  added:
+    - text: CVP（サイバーセキュリティの仕事で断られにくくなる Claude の制度）をアカウントごとに設定すると、モデル名に CVP と出る
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [1069]
+
+v1.114:
+  date: 2026-12-21
+  summary: プラグインを、できることを限った形（wasm）で動かせる
+  added:
+    - text: プラグインの daemon で動く部分を wasm で作ると、触れるファイルや通信が限られる。Word Meaning を最初に移した
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [1175]
+  fixed:
+    - text: 長い段落を送ると、セッションに送れなくなるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1205]
+  internal:
+    by: [4rna-y]
+    refs: [1211]
+
+v1.113:
+  date: 2026-12-21
+  summary: インストーラーで、まとめて更新できる（1.116 で公開）
+  added:
+    - text: インストーラーで新しいバージョンを調べて、まとめて更新できる
+      in: [インストーラー]
+      by: [totosuki]
+      refs: [1120]
+
+v1.112:
+  date: 2026-12-21
+  summary: daemon を更新しても、Codex などの作業が続く
+  added:
+    - text: Codex・Antigravity・Qwen Code のセッションが、daemon を起動し直しても続く
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1179]
+
+v1.111:
+  date: 2026-12-21
+  summary: インストーラーで、全部のマシンを一覧できる（1.116 で公開）
+  added:
+    - text: インストーラーの表にマシンを足し、空いた所から Gasho を入れられる
+      in: [インストーラー]
+      by: [totosuki]
+      refs: [1119]
+    - text: Ctrl+Enter で送信するかどうかを、設定で選べる
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [1035]
+  fixed:
+    - text: daemon を更新するたびに、macOS がフォルダーの許可を聞き直すのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1192]
+
+v1.110:
+  date: 2026-12-21
+  summary: インストーラーで、Gasho を順に入れられる（1.116 で公開）
+  added:
+    - text: Daemon・Hub・アプリ・Senju を、インストーラーの画面の順に入れられる
+      in: [インストーラー]
+      by: [totosuki]
+      refs: [1118]
+
+v1.109:
+  date: 2026-12-21
+  summary: 返答に出た Issue の番号で、題と状態が見える
+  added:
+    - text: 返答の中の Issue・PR の番号にポインターを置くと、題・状態・行数のカードが出る
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1156]
+
+v1.108:
+  date: 2026-12-20
+  summary: GitHub のプラグインに、コードへのコメントが出る
+  added:
+    - text: GitHub Implement の PR の会話に、コードの行へのコメントと返信が出る
+      in: [プラグイン]
+      by: [totosuki]
+      refs: [907]
+    - text: タブの固定・質問の吹き出し・Reactions・裏での削除・作業の工程を、アプリでも使える
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1132, 1133, 1134, 1135, 1136]
+    - text: macOS のアプリに署名し、Apple の公証を通した
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1161]
+  fixed:
+    - text: アカウントの選択・ファイルの編集・予約の一覧などで、アプリと Web 版の差を直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1137, 1138, 1139, 1140, 1141]
+    - text: Claude Code 2.1.353 の質問に、Gasho から答えられないことがあるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1183]
+    - text: Windows のアプリで、右上のボタンの図の大きさがそろわないのを直した
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1160]
+  internal:
+    by: [4rna-y]
+    refs: [1165]
+
+v1.107:
+  date: 2026-12-20
+  summary: アプリで、タブと画面をキーで切り替えられる
+  added:
+    - text: Ctrl+Tab と ⌘1〜⌘9 でタブを移り、⌘N で起動の画面、⌘, で設定を開ける
+      in: [アプリ]
+      by: [totosuki]
+      refs: [1097]
+    - text: アプリの入力欄で、macOS の Emacs 風の Ctrl キーを使える
+      in: [アプリ]
+      by: [totosuki]
+      refs: [1096]
+  fixed:
+    - text: Claude の Ultra プランのアカウントが「Max」と出るのを直した
+      in: [アプリ, Web 版]
+      by: [totosuki]
+      refs: [1122]
+
+v1.106:
+  date: 2026-12-20
+  summary: 作業中のセッションの様子を、会話に残さず聞ける
+  added:
+    - text: KAIMAMI プラグインで、作業中のセッションの様子を、会話に残さずに聞ける
+      in: [Web 版, プラグイン]
+      by: [yu1sh]
+      refs: [1043]
+    - text: プラグインのチャットの入力欄から、ファイルを付けて送れる
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [1002]
+  fixed:
+    - text: 2 回目からの送信で、Effort が切り替わらないのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1094]
+
+v1.105:
+  date: 2026-12-20
+  summary: 画面を操作する Senju が、Hyprland に対応した
+  added:
+    - text: エージェントが、Linux の Hyprland（Wayland）の画面も見て操作できる
+      in: [Senju]
+      by: [yu1sh]
+      refs: [1078]
+  fixed:
+    - text: アプリで、Codex と Antigravity の会話がめくる形にならないのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1090]
+  internal:
+    by: [totosuki]
+    refs: [985]
+
+v1.104:
+  date: 2026-12-19
+  summary: Antigravity の使用量と上限が出る
+  added:
+    - text: Antigravity（agy）のプランの使用量と上限が、Gasho の画面に出る
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [1053]
+    - text: Senju を、macOS・Linux・Windows 向けに公開した
+      in: [Senju]
+      by: [4rna-y]
+      refs: [Senju#12]
+  fixed:
+    - text: 返答のカードが入力欄より狭く、端がそろわないのを直した
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [1055]
+
+v1.103:
+  date: 2026-12-19
+  summary: メッセージを、日時を決めて送れる
+  added:
+    - text: 入力欄の「＋」から、メッセージを指定した日時に送る予約ができる
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [849]
+  fixed:
+    - text: 返答のローソク足の図に、書いていない会社名が出るのを直した
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [1073]
+
+v1.102:
+  date: 2026-12-19
+  summary: 動いているセッションのアカウントを切り替えられる
+  added:
+    - text: 入力欄の「＋」から、動いているセッションを別の Claude Code のアカウントに切り替えられる
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [994]
+    - text: アプリでも、返答のグラフと表が Web 版と同じ形で出る
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [670]
+
+v1.101:
+  date: 2026-12-18
+  summary: 返答の表を、並べ替えて見られる
+  added:
+    - text: エージェントが、並べ替えと検索のできる表を返答に置ける
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [851]
+    - text: Windows のアプリにアイコンを付け、ウィンドウの枠を Gasho の見た目にした
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [992, 1058]
+    - text: macOS と Linux のアプリに、Gasho のアイコンが出る
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1059]
+  fixed:
+    - text: 送信ボタンが Tab で止まらず、ホームのタイルの枠が途切れるのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1037]
+    - text: やりとりが多いと、会話のページの位置を示す丸が重なるのを直した
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1056]
+    - text: Reactions の丸いアイコンで、絵文字が真ん中に来ないのを直した
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1057]
+  internal:
+    by: [totosuki]
+    refs: [982, 984]
+
+v1.100:
+  date: 2026-12-18
+  summary: 回答待ちのセッションを、タブの吹き出しで知らせる
+  added:
+    - text: セッションが回答待ちになると、タブから「✋質問」の吹き出しが出る
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [958]
+    - text: Codex と Antigravity の会話も、1 往復ずつめくって読める
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [853]
+    - text: macOS の daemon とサーバーに署名し、Apple の公証を通した
+      in: [サーバー, daemon]
+      by: [4rna-y]
+      refs: [1046]
+    - text: チャット画面の下の線をなくし、背景を透明にした
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [952]
+  fixed:
+    - text: 待ったあとのページで、前から続く工程がすべて「止まりました」と出るのを直した
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [1005]
+    - text: 開き直した直後に「このセッションは見つかりません。」と出るのを直した
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [1006]
+    - text: 狭い画面で、端末の画面の「今すぐ調べる」のボタンの位置がずれるのを直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [970]
+
+v1.99:
+  date: 2026-12-17
+  summary: Antigravity が、編集のたびに確認しなくなった
+  added:
+    - text: Gasho から起動する Antigravity（agy）が、既定で auto モード（編集と安全なコマンドは確認しない）になる
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1033]
+
+v1.98:
+  date: 2026-12-17
+  summary: エージェントが、パソコンの画面を操作できる
+  added:
+    - text: Senju で、エージェントが Windows・macOS・Linux の画面を見て操作できる（Senju の公開は 1.104）
+      in: [アプリ, Web 版, プラグイン, Senju]
+      by: [4rna-y]
+      refs: [782]
+    - text: アプリでも、Qwen Code のセッションを起動できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1014]
+    - text: アプリの会話の文字を選んでコピーでき、会話の中をキーボードで操作できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [670]
+    - text: アプリの端末の画面をカードの形にし、設定などの画面を Tab で操作できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [674]
+    - text: Reaction が起動したセッションのタブを、「＋」の右に分けて並べる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [955]
+    - text: 画面へ送るデータを圧縮する
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [924]
+  fixed:
+    - text: 入力欄・図のカード・ホームのタイルの枠が描かれないのを直した
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [1000, 1011]
+    - text: パネルの縁を選んでいるときに、← → でページがめくれるのを直した
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [1003]
+    - text: 古いページの読み込みに失敗すると「読み込み中…」のまま止まるのを直した
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [1004]
+  internal:
+    by: [totosuki, 4rna-y]
+    refs: [976, 979, 981]
+
+v1.97:
+  date: 2026-12-17
+  summary: Ultracode と Fast を、入力欄で選べる
+  added:
+    - text: 入力欄の Effort の横のボタンから、Ultracode と Fast を選べる
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [780]
+
+v1.96:
+  date: 2026-12-17
+  summary: OK プラグインが、過去の指示を手本に次の指示の候補を出す
+  added:
+    - text: OK プラグインが、利用者の送った指示を記録し、次に出す候補の手本に使う
+      in: [プラグイン]
+      by: [4rna-y, totosuki]
+      refs: [806]
+
+v1.95:
+  date: 2026-12-17
+  summary: worktree の削除を待たずに、作業を続けられる
+  added:
+    - text: worktree の削除を裏で進め、削除中も Gasho を使える
+      in: [Web 版]
+      by: [totosuki]
+      refs: [804]
+    - text: Reactions の会話の上の帯を消し、サイドバーの Reactions を畳めるようにした
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [950]
+
+v1.94:
+  date: 2026-12-17
+  summary: 返答の中に、グラフと図が出る
+  added:
+    - text: エージェントが、返答の文中にグラフや数のカードを置ける
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [647]
+    - text: サーバーと daemon が、送るデータと保存するデータを減らした
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [919, 923, 927, 932]
+    - text: 何も届かないあいだと、見えていないタブで、画面が動き続けるのをやめた
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [914, 931]
+    - text: 長い会話を初めて読むあいだも、ほかのセッションの状態が届く
+      in: [daemon]
+      by: [4rna-y]
+      refs: [921]
+    - text: Claude Code を起動したあと、決まって 0.5 秒待つのをやめた
+      in: [daemon]
+      by: [4rna-y]
+      refs: [928]
+  internal:
+    by: [4rna-y, totosuki]
+    refs: [925, 960]
+
+v1.93:
+  date: 2026-12-16
+  summary: アカウントを全部、1 つの一覧で見られる
+  added:
+    - text: Claude Code・Codex・Antigravity・API 接続のアカウントを、マシンごとの一覧で見て、「＋」から登録できる
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [777]
+    - text: 会話のページの位置を示す印を、確認のやりとりでも縦線にした
+      in: [Web 版]
+      by: [totosuki]
+      refs: [883]
+    - text: 1 つのセッションが変わるたびに、サイドバーとホームの全部を描き直すのをやめた
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [918]
+  fixed:
+    - text: 読むのが遅い画面が 1 つあると、ほかの画面への配信が遅れるのを直した
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [912]
+    - text: 「＋」のあとに別のタブを閉じると、起動したセッションが開かないのを直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [885]
+  internal:
+    by: [4rna-y, totosuki]
+    refs: [854, 879, 894]
+
+v1.92:
+  date: 2026-12-16
+  summary: 自動処理「Reactions」を、会話で作って結果も見られる
+  added:
+    - text: 自動処理の名前を Reactions に改め、1 つずつの会話で作り、動いた結果もその会話に出す
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [823]
+    - text: daemon が、変わっていない情報を何度も読み直したり送ったりするのをやめた
+      in: [daemon]
+      by: [4rna-y]
+      refs: [639, 911, 913, 917]
+  fixed:
+    - text: 開けるファイル数の上限に達し、エージェントの状態を確かめられなくなるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [847]
+    - text: Claude Code の一時フォルダーが、1 日に約 2.5 GB ずつ残るのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [915]
+    - text: 起動した直後のセッションで、入力欄の Effort が選ばれないのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [857]
+    - text: ~/.config が git リポジトリだと、Reaction の会話を始められないのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [892]
+  internal:
+    by: [4rna-y]
+    refs: [843]
+
+v1.91:
+  date: 2026-12-15
+  summary: サイドバーの項目を、並べ替えられる
+  added:
+    - text: サイドバーの項目を設定で並べ替え、プラグインの項目を「その他のツール」にしまえる
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [768]
+  internal:
+    by: [totosuki]
+    refs: [766]
+
+v1.90:
+  date: 2026-12-15
+  summary: Qwen Code のセッションを使える
+  added:
+    - text: Qwen Code のセッションを Gasho から起動し、Effort を選べる
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [793]
+    - text: セッションのタブを、右クリックで固定できる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [800]
+    - text: コマンドでセッションを起動するとき、モデルを選べる
+      in: [daemon]
+      by: [totosuki]
+      refs: [833]
+  fixed:
+    - text: Qwen Code が有効にならない、API キーが届かない、Effort が出ないのを直した
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [826, 835, 837]
+  internal:
+    by: [4rna-y]
+    refs: [788]
+
+v1.89:
+  date: 2026-12-15
+  summary: エージェントが待つあいだも、作業の工程が出る
+  added:
+    - text: エージェントが続きの作業を待つあいだ、返答の右に工程が出る
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [734]
+    - text: 更新で起動し直した時点で、画面が更新済みになる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [791]
+  fixed:
+    - text: 画像のプレビューの ← → で、前後の画像に移れないのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [758]
+
+v1.88:
+  date: 2026-12-15
+  summary: レビューを頼まれたら、セッションを自動で起動できる
+  added:
+    - text: レビューを頼まれたときに、Chrome つきのセッションを起動する自動処理を作れる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [730]
+  fixed:
+    - text: リポジトリの登録の画面で、手で入力する欄が隠れるのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [Web#54]
+
+v1.87:
+  date: 2026-12-15
+  summary: 複数の AI と会議ができるプラグインを足した
+  added:
+    - text: Conversession プラグインで、複数の AI と人間が、制限時間つきの会議で議論できる
+      in: [プラグイン]
+      by: [yu1sh]
+      refs: [723]
+
+v1.86:
+  date: 2026-12-15
+  summary: アプリで、セッションのターミナルを開ける
+  added:
+    - text: 組み込みのプラグインから、セッションのフォルダーのターミナルを開ける
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [397]
+    - text: Beta 機能のうち 23 件を、正規の機能にした
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [750]
+    - text: アプリの起動・ファイル・設定・プラグイン・端末の画面を、Web 版と同じにした
+      in: [アプリ]
+      by: [4rna-y, yu1sh]
+      refs: [673, 674]
+  fixed:
+    - text: 返答に画像を出す機能が、有効にならないのを直した
+      in: [サーバー, daemon]
+      by: [4rna-y]
+      refs: [725]
+    - text: 前のやりとりを開いたとき、「最新に戻る」の周りで会話が隠れるのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [732]
+
+v1.85:
+  date: 2026-12-14
+  summary: 更新のたびに、Mac が許可を聞くのを直した
+  fixed:
+    - text: Gasho を更新したとき、macOS がフォルダーへのアクセスの許可を聞き直すのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [349]
+
+v1.84:
+  date: 2026-12-14
+  summary: 作業が、どの工程まで進んだかが出る
+  added:
+    - text: エージェントの作業中、作業の工程が 1 つずつ出る
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [702]
+  fixed:
+    - text: 返答の図で、項目名が欠けたり、同じ月が並んだりするのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [726]
+
+v1.83:
+  date: 2026-12-14
+  summary: チャットのプラグインで、Claude・GPT・Gemini を選べる
+  added:
+    - text: Just Chat で、Claude・GPT・Gemini のボタンからチャットを始め、入力欄でモデルと Effort を変えられる
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [649]
+
+v1.82:
+  date: 2026-12-14
+  summary: API の接続を、アカウントとして登録できる
+  added:
+    - text: API 接続を Claude Code のアカウントとして登録し、セッションごとに選べる
+      in: [Web 版]
+      by: [yu1sh]
+      refs: [715]
+    - text: アプリの部品・サイドバー・会話の画面・入力欄・ホームを、Web 版に合わせた
+      in: [アプリ]
+      by: [yu1sh, 4rna-y]
+      refs: [668, 669, 670, 671, 672]
+  internal:
+    by: [4rna-y]
+    refs: [717]
+
+v1.81:
+  date: 2026-12-13
+  summary: Beta 機能の画面が、一覧と詳細になった
+  added:
+    - text: Beta 機能の画面で、左の一覧から選ぶと、右に詳細が出る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [659]
+    - text: セッションのタブを、マウスのホイールで横にスクロールできる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [707]
+    - text: アプリのチャットを、Just Chat の新しい API に合わせた
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [695]
+
+v1.80:
+  date: 2026-12-13
+  summary: プラグインの画面を、別のウィンドウで開ける
+  added:
+    - text: カンバンなどのプラグインの画面を、サイドバーの無い専用のウィンドウで開ける
+      in: [Web 版]
+      by: [totosuki]
+      refs: [316]
+    - text: 端末の登録コードを 1 文字ずつの欄に入れ、ボタンでコピーできる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [700, 704]
+    - text: 作業中の表示で、前の作業を開く場所を「ほか N 件の作業」だけにした
+      in: [Web 版]
+      by: [totosuki]
+      refs: [655]
+    - text: アプリで、件数の多い一覧とコマンドパレットを速く描く
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [698]
+
+v1.79:
+  date: 2026-12-12
+  summary: 送った指示が、すぐ画面に出る
+  added:
+    - text: 指示を送った瞬間に、新しいページとして出る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [582]
+    - text: 「いまの様子」の本文を畳める
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [628]
+    - text: アプリの描画と入力を速くし、使うメモリーを減らした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [691, 693]
+    - text: アプリのコマンドパレットとタブに出るセッションの点を、Web 版と同じにした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [661]
+  internal:
+    by: [yu1sh]
+    refs: [597]
+
+v1.78:
+  date: 2026-12-12
+  summary: アプリの待ち時間に、動くアイコンが出る
+  added:
+    - text: worktree の起動中と「すべて更新」のあいだ、回るアイコンが出る
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [634]
+  internal:
+    by: [4rna-y, yu1sh]
+    refs: [614, 636]
+
+v1.77:
+  date: 2026-12-12
+  summary: アプリの動きを、Web 版と同じにした
+  added:
+    - text: ダイアログやサイドバーなどのアニメーションを、Web 版と同じにした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [588]
+
+v1.76:
+  date: 2026-12-11
+  summary: アプリのフォントを、Web 版とそろえた
+  added:
+    - text: アプリのフォントを、Web 版と同じ Gen Interface JP にした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [604]
+  fixed:
+    - text: Just Chat で、チャットを始められないことがあるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [625]
+  internal:
+    by: [4rna-y]
+    refs: [612]
+
+v1.75:
+  date: 2026-12-11
+  summary: アプリの描画を速くした
+  added:
+    - text: アプリの描画とデータの処理を、機能と見た目を変えずに速くした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [587]
+  fixed:
+    - text: 送るときに、モデルと Effort が切り替わらないのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [599]
+    - text: アプリの設定の画面で、中身がカードの幅に収まらないのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [603]
+
+v1.74:
+  date: 2026-12-11
+  summary: 番号だけが上がった。中身は 1.73 と同じ
+
+v1.73:
+  date: 2026-12-11
+  summary: アプリで、「:」から絵文字を選べる
+  added:
+    - text: 入力欄で「:」に続けて打つと、絵文字を選んで入れられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [381]
+
+v1.72:
+  date: 2026-12-11
+  summary: アカウントごとに、使用量と上限が出る
+  added:
+    - text: Claude Code と Codex のプランの使用量と上限が、アカウントごとに出る
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [500]
+  fixed:
+    - text: Claude Code 2.1.345 で、2 回目からの指示が届かないのを直した
+      in: [daemon]
+      by: [yu1sh]
+      refs: [590]
+  internal:
+    by: [yu1sh]
+    refs: [482]
+
+v1.71:
+  date: 2026-12-11
+  summary: 返答のカードに、画像が出ないのを直した
+  fixed:
+    - text: 返答のカードの中で、画像が表示されないのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [576]
+
+v1.70:
+  date: 2026-12-11
+  summary: Codex も、アカウントごとに並行して動かせる
+  added:
+    - text: Codex のセッションも、アカウントごとに分けて並行して動かせる
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [499]
+
+v1.69:
+  date: 2026-12-11
+  summary: 違うアカウントのセッションを、同時に動かせる
+  added:
+    - text: セッションごとに Claude Code のアカウントを選び、並行して動かせる
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [498]
+    - text: 端末の画面を、全体の状態とカードで見せる形に変えた
+      in: [Web 版]
+      by: [totosuki]
+      refs: [337]
+    - text: セッションの削除の案内文を、Web 版とそろえた
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [449]
+  fixed:
+    - text: 会話の途中で足したスキルの名前が、開き直すまで会話に出ないのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [546]
+  internal:
+    by: [yu1sh]
+    refs: [448, 453, 458, 459, 464, 478, 480, 481, 495, 522, 523, 526, 527, 528, 533, 540, 542]
+
+v1.68:
+  date: 2026-12-11
+  summary: 作業中は何をしているかを、終わったら回答を出す
+  added:
+    - text: 作業中は作業の様子だけを出し、完了したら回答のカードを出す
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [548]
+  fixed:
+    - text: アカウントの認証情報のファイルを守り、ログでは伏せ字にした
+      in: [サーバー, daemon]
+      by: [yu1sh]
+      refs: [497]
+
+v1.67:
+  date: 2026-12-11
+  summary: アプリの設定を、検索できる一覧に分けた
+  added:
+    - text: 設定を、検索できる分類の一覧と詳細に分けた
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [401]
+    - text: 送った画像を、発言の中に縮小して表示する
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [403]
+    - text: 使ったスキルの名前が、会話のページに出る
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [405]
+    - text: Git グラフの作成者とコミット ID の位置を、パネルの幅に合わせる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [393]
+    - text: Claude からの質問のカードを、タスクのパネルと同じ見た目にした
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [549]
+
+v1.66:
+  date: 2026-12-11
+  summary: 返答のカードに、見出しと次の指示の候補が入った
+  added:
+    - text: 返答のカードの中に、見出し・作業中の様子・次の指示の候補を入れた
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [471]
+    - text: 会話のページに、保留中の指示と確認のカードが出る
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [404]
+
+v1.65:
+  date: 2026-12-11
+  summary: アプリでも、会話を 1 往復ずつめくれる
+  added:
+    - text: Claude の会話を、指示と回答の組でめくれる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [402]
+    - text: ホームのタイルを、ドラッグとキーで並べ替えられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [395]
+    - text: 複数の worktree を消す前に、消す対象と除いた理由を確かめられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [377]
+    - text: Antigravity の既定のモデルと Effort を決められる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [380]
+    - text: 狭いウィンドウで、ファイルと Git グラフを 1 画面で開ける
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [387]
+    - text: ダイアログを Tab で操作でき、閉じると元の場所に戻る
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [388]
+    - text: Beta と Stable の切り替えと、Beta 機能のオン・オフを、設定で変えられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [398, 399]
+
+v1.64:
+  date: 2026-12-11
+  summary: アプリのホームで、起動の画面がタイルの上に開く
+  added:
+    - text: ホームの新規セッションの起動フォームが、タイルの上に開く
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [394]
+    - text: サーバーのバージョンが合わないとき、更新の案内に移れる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [396]
+
+v1.63:
+  date: 2026-12-11
+  summary: カンバンのプラグインを、Claude と話して作れる
+  added:
+    - text: カンバン用のプラグインを、Claude と話しながら作れる
+      in: [プラグイン]
+      by: [totosuki]
+      refs: [351]
+    - text: フックに止められる前の回答も、ページに全文で出す
+      in: [Web 版]
+      by: [totosuki]
+      refs: [469]
+    - text: プラグインの画面から、入れ方の説明と読み込みの時刻を消した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [491, 493]
+    - text: プラグインを入れるボタンを、アイコンだけにした
+      in: [Web 版]
+      by: [totosuki]
+      refs: [492]
+  fixed:
+    - text: プラグインのカードで、「操作 N」の文字が縦に折り返すのを直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [490]
+
+v1.62:
+  date: 2026-12-10
+  summary: アプリで、ホームの通知の種類を選べる
+  added:
+    - text: ホームに出す通知の種類を、サーバーの設定として変えられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [391]
+
+v1.61:
+  date: 2026-12-10
+  summary: リポジトリの clone を、1 本の入力欄で進められる
+  added:
+    - text: リポジトリ・置き場所・名前を、1 本の入力欄で順に選んで clone できる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [335]
+    - text: サイドバーから、マシンごとのアカウントを見て操作できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [373]
+    - text: Antigravity が使えるマシンを示し、セッションを見分けられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [379]
+    - text: Claude の作業時間・トークン数・実行中のツールが、会話の末尾に出る
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [367]
+    - text: ホームの通知が重なって出て、広げたりドラッグしたりできる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [390]
+    - text: 狭いウィンドウでは、サイドバーを一時的に開ける
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [384]
+    - text: 送った画像を会話から開き、拡大できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [385]
+    - text: ファイルのパネルで、SVG のソースとプレビューを切り替えられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [386]
+    - text: 端末の名前変更と登録の取り消しを、画面の中のダイアログで行える
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [389]
+
+v1.60:
+  date: 2026-12-10
+  summary: アプリで、プラグインをまとめて更新できる
+  added:
+    - text: 更新できるプラグインを確かめて、まとめて更新できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [392]
+  fixed:
+    - text: 返答のカードを使えるバージョンの条件を直した
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [455]
+
+v1.59:
+  date: 2026-12-10
+  summary: アプリで、worktree の名前をまとめて変えられる
+  added:
+    - text: 複数の worktree を選び、変更の前後を確かめてから名前を変えられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [374]
+    - text: フォルダーに属さないチャット（Just Chat）を使える
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [177]
+    - text: ファイルのパネルで画像を拡大し、同じフォルダーの画像に切り替えられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [382]
+    - text: サイドバーの worktree を、自分で付けた見出しに移せる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [376]
+    - text: 会話を上にさかのぼると、前の発言を自動で読み込む
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [375]
+
+v1.58:
+  date: 2026-12-10
+  summary: Claude の返答が、1 回ごとのカードで出る
+  added:
+    - text: Claude の返答を、1 回のやりとりごとにカードで表示する
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [361]
+    - text: 質問の選択肢と自由記述を、キーボードで操作できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [366]
+    - text: 開いている会話の通知が、自動で既読になる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [368]
+    - text: 送った指示を、会話の上端から見返せる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [369]
+    - text: サイドバーの worktree を、リポジトリ別・作業の状態別に並べられる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [372]
+    - text: Codex の既定のモデルと Effort を決められる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [378]
+    - text: 開いているセッションの削除の確認を、ショートカットとコマンドパレットから開ける
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [364]
+
+v1.57:
+  date: 2026-12-10
+  summary: 設定とプラグインの画面を作り直した
+  added:
+    - text: 設定の画面を、分類の一覧と中身に分けた
+      in: [Web 版]
+      by: [totosuki]
+      refs: [320]
+    - text: プラグインの画面を、絞り込めるカードの一覧と、カードから開く詳細に変えた
+      in: [Web 版]
+      by: [totosuki]
+      refs: [331]
+    - text: ホームの通知を、まとめて既読にできる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [342]
+    - text: 新しいセッションを起動するとき、エージェントを選べる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [365]
+    - text: 会話の表・リンク・タスクリストを表示する
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [370]
+    - text: Gasho から答えられない質問に、ターミナルで答える案内を出す
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [363]
+
+v1.56:
+  date: 2026-12-10
+  summary: GitHub の出来事で、セッションを自動で起動できる
+  added:
+    - text: GitHub の出来事をきっかけにセッションを起動し、文を送る自動処理を、会話で作れる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [251]
+  fixed:
+    - text: ホームの通知のカードで、題が短く切れるのを直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [341]
+
+v1.55:
+  date: 2026-12-10
+  summary: 使ったスキルの名前が、会話に出る
+  added:
+    - text: エージェントがスキルを使うと、会話にその名前が出る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [322]
+
+v1.54:
+  date: 2026-12-10
+  summary: 送った画像が、発言の中に小さく出る
+  added:
+    - text: 添付した画像を、発言の中に縮小して表示する
+      in: [Web 版]
+      by: [totosuki]
+      refs: [328]
+
+v1.53:
+  date: 2026-12-10
+  summary: GitHub のプラグインの画面が、2 列になった
+  added:
+    - text: GitHub Implement の Issue・PR の画面で、担当やラベルを右の列に出す
+      in: [プラグイン]
+      by: [totosuki]
+      refs: [324]
+
+v1.52:
+  date: 2026-12-10
+  summary: 会話を、1 往復ずつページをめくって読める
+  added:
+    - text: 1 回の指示とその回答を 1 ページにし、ページをめくって過去のやりとりに移れる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [312]
+
+v1.51:
+  date: 2026-12-10
+  summary: カンバンのカードを「Blocked」に置ける
+  added:
+    - text: カンバンで、カードを手動で「Blocked」の列に置ける
+      in: [プラグイン]
+      by: [totosuki]
+      refs: [314]
+
+v1.50:
+  date: 2026-12-10
+  summary: 画像を、拡大・縮小して見られる
+  added:
+    - text: ファイルのパネルと会話の画像を、拡大・縮小して見られる
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [222]
+
+v1.49:
+  date: 2026-12-10
+  summary: 会話の添付ファイルを、プラグインで開ける
+  added:
+    - text: 会話に付いたファイルを、プラグインの表示画面で開ける
+      in: [Web 版, プラグイン]
+      by: [totosuki]
+      refs: [162]
+    - text: 「Beta 機能」の画面から、試し用の機能と説明の文を消した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [307]
+  fixed:
+    - text: 実行中のツールが「結果なし」と出ることがあるのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [289]
+  internal:
+    by: [4rna-y]
+    refs: [285, 287]
+
+v1.48:
+  date: 2026-12-10
+  summary: 端末の名前変更が、Gasho のダイアログになった
+  added:
+    - text: 端末の名前変更と取り消しを、ブラウザー標準の窓から Gasho のダイアログに変えた
+      in: [Web 版]
+      by: [totosuki]
+      refs: [304]
+
+v1.47:
+  date: 2026-12-10
+  summary: アプリが、前に開いていた worktree を開き直す
+  added:
+    - text: 起動したとき、最後に開いていた worktree とセッションを開き直す
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [284]
+  fixed:
+    - text: iPhone の幅で、サイドバーのメニューが収まらないのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [276]
+
+v1.46:
+  date: 2026-12-10
+  summary: 試している機能（Beta 機能）を、1 つずつオンにできる
+  added:
+    - text: サイドバーの「Beta 機能」の画面で、使う機能を選べる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [262]
+
+v1.45:
+  date: 2026-12-10
+  summary: 新しい機能を先に試せる Beta チャネルを作った
+  added:
+    - text: 新しいバージョンはまず Beta に出て、試し終えたものを人が Stable に移す
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [261]
+
+v1.44:
+  date: 2026-12-10
+  summary: アプリのサイドバーの並びが、次に開いても残る
+  added:
+    - text: サイドバーの worktree を並べ替えられ、並びと表示の設定が次に開いたときも残る
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [171, GPUI#65]
+
+v1.43:
+  date: 2026-12-10
+  summary: セッションのタブを、ドラッグで並べ替えられる
+  added:
+    - text: セッションのタブをドラッグで左右に動かし、並べる順を変えられる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [269]
+    - text: GitHub Implement の画面で、ほかの Issue・PR へのリンクを Gasho の中で開ける
+      in: [プラグイン]
+      by: [totosuki]
+      refs: [166]
+    - text: 端末の画面の「すべて更新」で、サーバーと Web 版も更新できる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [253]
+
+v1.42:
+  date: 2026-12-09
+  summary: 作業中の経過時間とトークン数が、会話に出る
+  added:
+    - text: Claude の作業中に、経過時間・トークン数・動いているツールが会話の末尾に出る
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [220]
+    - text: 返答を読んでいる間も、直近に送った文が会話の上端に出る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [247]
+    - text: 続けて呼んだツールを、状態のアイコンつきで順に並べて見られる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [255]
+    - text: 入力欄で「:」に続けて名前を打つと、絵文字の候補が出る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [241]
+    - text: 非公開リポジトリの Issue・PR に貼った画像が、GitHub のプラグインに出る
+      in: [Web 版, プラグイン]
+      by: [totosuki]
+      refs: [240]
+    - text: Issue・PR の本文のチェックボックスを、プラグインの画面で切り替えられる
+      in: [Web 版, プラグイン]
+      by: [totosuki]
+      refs: [245]
+  internal:
+    by: [4rna-y]
+    refs: [257]
+
+v1.41:
+  date: 2026-12-09
+  summary: アプリで、プラグインを入れられる
+  added:
+    - text: プラグインの画面で、カタログからの追加・更新・削除・設定ができる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [173, GPUI#66, GPUI#68]
+
+v1.40:
+  date: 2026-12-09
+  summary: Codex の過去の会話を開き直せる
+  added:
+    - text: Codex の過去の会話を開き直し、フォークできる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [59]
+
+v1.39:
+  date: 2026-12-09
+  summary: Codex に、画像とファイルを送れる
+  added:
+    - text: Codex のセッションに、画像とファイルを付けて送れる
+      in: [daemon]
+      by: [totosuki]
+      refs: [57]
+
+v1.38:
+  date: 2026-12-09
+  summary: Codex で、スキルとコマンドの候補が出る
+  added:
+    - text: Codex の入力欄で、スキルとコマンドの候補が出て、! でシェルを使える
+      in: [daemon]
+      by: [totosuki]
+      refs: [58]
+
+v1.37:
+  date: 2026-12-09
+  summary: Codex の使用量が出る
+  added:
+    - text: Codex のセッションに、コンテキストとトークンの使用量が出る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [55]
+
+v1.36:
+  date: 2026-12-09
+  summary: サイドバーを、リポジトリや作業の状態で分けられる
+  added:
+    - text: サイドバーの worktree を「リポジトリごと」「作業中・待機中」に分けて並べられる
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [219]
+
+v1.35:
+  date: 2026-12-09
+  summary: アプリで、前に送った指示を ↑ で呼び出せる
+  added:
+    - text: 入力欄の ↑/↓ で前の指示を呼び出し、Gasho の外で開いた会話をまとめて終了できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [168, GPUI#57]
+    - text: OS の通知が出て、通知の種類を設定で選べる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [GPUI#64]
+    - text: 既定のエージェントの設定と、Codex のセッションの操作と履歴に対応した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [GPUI#62]
+    - text: 一覧の更新や、まとめて更新する動きを、Web 版とそろえた
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [GPUI#63]
+
+v1.34:
+  date: 2026-12-09
+  summary: 既定のモデルを、エージェントごとに決められる
+  added:
+    - text: 設定の既定のモデルと Effort を、Claude Code や Codex ごとに決められる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [54]
+
+v1.33:
+  date: 2026-12-09
+  summary: Codex のモデルと Effort を、入力欄で選べる
+  added:
+    - text: Codex のセッションの入力欄で、モデルと Effort を選べる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [53]
+
+v1.32:
+  date: 2026-12-09
+  summary: ホームに出す通知の種類を選べる
+  added:
+    - text: 設定で、ホームに出す通知の種類を選べる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [165]
+
+v1.31:
+  date: 2026-12-09
+  summary: worktree を、自分で作った見出しに分けられる
+  added:
+    - text: サイドバーに見出しを作り、worktree をドラッグで入れて分けられる
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [221]
+
+v1.30:
+  date: 2026-12-09
+  summary: Antigravity のセッションを使える
+  added:
+    - text: Antigravity CLI（agy）のセッションを、Gasho から起動して使える
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [79]
+  fixed:
+    - text: 質問に 1 時間答えずにいると、あとから答えても届かないのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [228]
+
+v1.29:
+  date: 2026-12-09
+  summary: Antigravity が、worktree の外に書く前に確認する
+  added:
+    - text: Antigravity のセッションが、/tmp など worktree の外にファイルを書くとき、確認を出す
+      in: [daemon]
+      by: [4rna-y]
+      refs: [156]
+
+v1.28:
+  date: 2026-12-09
+  summary: デスクトップアプリを公開した
+  added:
+    - text: macOS・Linux・Windows のアプリを、GitHub Releases で公開した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [GPUI#25]
+    - text: レビューを通った変更だけを、リリースに出す
+      in: [アプリ, Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [232]
+  fixed:
+    - text: アカウントのメニューの文言を直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [230]
+
+v1.27:
+  date: 2026-12-08
+  summary: Codex の会話の見え方を、Claude Code にそろえた
+  added:
+    - text: Codex の会話の表示と作業中の様子が、Claude Code と同じ形で出る
+      in: [daemon]
+      by: [totosuki]
+      refs: [60]
+
+v1.26:
+  date: 2026-12-08
+  summary: メッセージを打ち込む前の、待ち時間をなくした
+  added:
+    - text: セッションに入力するたびに、0.15 秒待つのをやめた
+      in: [daemon]
+      by: [totosuki]
+      refs: [48]
+
+v1.25:
+  date: 2026-12-08
+  summary: アプリで、画像とファイルを送れる
+  added:
+    - text: 画像とファイルを付けて送り、送られてきたファイルを保存できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [167]
+
+v1.24:
+  date: 2026-12-08
+  summary: サイドバーから、アカウントを切り替えられる
+  added:
+    - text: マシンごとに、Claude と Codex のアカウントの確認・ログイン・切り替えができる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [161]
+    - text: Just Chat で、記録の消えたチャットを続きから開ける
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [209, Hub#97]
+  fixed:
+    - text: iPhone の Safari で、日本語が変換されないことがあるのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [212]
+    - text: チャットで「!」から始まる文が、コマンドとして実行されるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [Daemon#146]
+  internal:
+    by: [4rna-y]
+    refs: [175]
+
+v1.23:
+  date: 2026-12-08
+  summary: フォルダーを選ばずに、AI とチャットできる
+  added:
+    - text: Just Chat プラグインで、フォルダーに属さないチャットを Claude Code・Codex と始められる
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [176, Daemon#142, Web#91]
+    - text: 端末・設定・worktree の画面を、Web 版と同じにした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [148]
+  fixed:
+    - text: 時間切れになった監視が「バックグラウンドで実行中」に残るのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [160]
+
+v1.22:
+  date: 2026-12-08
+  summary: アプリで、Git グラフとファイルを見られる
+  added:
+    - text: 右のパネルで、コミットのグラフをたどり、ファイルを読んで編集できる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [147]
+  internal:
+    by: [4rna-y]
+    refs: [154]
+
+v1.21:
+  date: 2026-12-08
+  summary: アプリのホームが、Web 版と同じになった
+  added:
+    - text: ホームと、起動・リポジトリ・メニューのダイアログを、Web 版と同じにした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [144]
+
+v1.20:
+  date: 2026-12-08
+  summary: 長く置いた会話に送ると、止まるのを直した
+  added:
+    - text: 会話の続きを、その会話を開いている画面にだけ送る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [43]
+    - text: Codex のセッションにも、worktree のルールを渡す
+      in: [daemon]
+      by: [totosuki]
+      refs: [63]
+  fixed:
+    - text: 長く置いた会話に送ると、再開の確認で止まって続けられないのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [66]
+
+v1.19:
+  date: 2026-12-08
+  summary: Codex の確認で「今後も許可」を選べる
+  added:
+    - text: Codex の権限の確認に「今後も許可」で答えられる
+      in: [Web 版]
+      by: [totosuki]
+      refs: [61]
+
+v1.18:
+  date: 2026-12-08
+  summary: Codex のプランの使用量の上限が出る
+  added:
+    - text: Codex のセッションに、プランの使用量の上限が出る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [56]
+    - text: トークンの数が変わるたびに、セッションの一覧を丸ごと送るのをやめた
+      in: [Web 版]
+      by: [totosuki]
+      refs: [42]
+    - text: メッセージが届くたびに、会話の全部を描き直すのをやめた
+      in: [Web 版]
+      by: [totosuki]
+      refs: [39]
+
+v1.17:
+  date: 2026-12-08
+  summary: アプリの見た目を、Web 版にそろえ始めた
+  added:
+    - text: 配色・アイコン・サイドバー・コマンドパレットを、Web 版と同じにした
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [141]
+
+v1.16:
+  date: 2026-12-08
+  summary: 画面をつなぐときに送るデータを減らした
+  added:
+    - text: 画面がつながるたびに、操作の記録を 2000 件送るのをやめた
+      in: [Web 版]
+      by: [totosuki]
+      refs: [45]
+
+v1.15:
+  date: 2026-12-08
+  summary: 権限の確認が、Gasho に出ないことがあるのを直した
+  added:
+    - text: Claude Code の発言を、1 秒ごとの読み取りを待たずに画面へ送る
+      in: [daemon]
+      by: [totosuki]
+      refs: [49]
+    - text: コマンドでセッションを起動するとき、Effort を指定できる
+      in: [daemon]
+      by: [totosuki]
+      refs: [51]
+    - text: 知らせが届くたびに、Claude Code の一覧を読み直すのをやめた
+      in: [daemon]
+      by: [totosuki]
+      refs: [36]
+  fixed:
+    - text: Claude Code からの知らせが daemon に届かず、権限の確認が出ないことがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [64]
+    - text: 送るのを待っているメッセージが、daemon を起動し直すと消えるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [35]
+    - text: DB への書き込みに失敗すると、画面の更新と通知が止まるのを直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [40]
+    - text: /resume などのスラッシュコマンドを送ると、セッションが止まるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [67]
+
+v1.14:
+  date: 2026-12-08
+  summary: 1 か所のエラーで、画面全体が消えるのを直した
+  fixed:
+    - text: 1 か所でエラーが起きても、画面のほかの部分は残る
+      in: [Web 版]
+      by: [totosuki]
+      refs: [46]
+
+v1.13:
+  date: 2026-12-08
+  summary: Codex のセッションに名前を付け、休止できる
+  added:
+    - text: Codex のセッションの名前と休止が、Claude Code と同じように使える
+      in: [daemon]
+      by: [totosuki]
+      refs: [62]
+
+v1.12:
+  date: 2026-12-08
+  summary: DB に書く記録を減らし、画面のファイルを圧縮した
+  added:
+    - text: ツールの記録を、DB に 7 日分ためるのをやめた
+      in: [サーバー]
+      by: [totosuki]
+      refs: [44]
+    - text: 画面のファイルを圧縮して返す
+      in: [Web 版]
+      by: [totosuki]
+      refs: [47]
+  fixed:
+    - text: 動いているセッションが、一覧から消えることがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [34]
+
+v1.11:
+  date: 2026-12-08
+  summary: アプリの会話が、Markdown で整って出る
+  added:
+    - text: 会話を Markdown で整え、ツールの呼び出しを折りたたみ、送られた画像を出す
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [114]
+  fixed:
+    - text: daemon を起動し直した直後に、会話が読み込めなくなるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [37]
+    - text: 応答しないターミナルが 1 つあると、全部のセッションの更新が遅れるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [38]
+    - text: 作業中のセッションの画面で、送信ボタンの動きが処理を重くするのを直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [50]
+
+v1.10:
+  date: 2026-12-08
+  summary: アプリから、セッションの起動と再開ができる
+  added:
+    - text: セッションの起動・再開・操作と、エージェントの質問やプランへの応答ができる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [112]
+
+v1.9:
+  date: 2026-12-08
+  summary: アプリの入力欄で、日本語を入力できる
+  added:
+    - text: 日本語の変換、カーソルの移動、複数行の編集に対応し、画面を 2 つの欄に分けた
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [109]
+  fixed:
+    - text: DB に書き込むたびに、サーバーの処理が止まるのを直した
+      in: [サーバー]
+      by: [totosuki]
+      refs: [41]
+
+v1.8:
+  date: 2026-12-08
+  summary: アプリで会話を読み、メッセージを送れる
+  added:
+    - text: 会話の表示、メッセージの送信、権限の確認への応答ができる
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [107]
+
+v1.7:
+  date: 2026-12-07
+  summary: アプリに、セッションの一覧がリアルタイムで出る
+  added:
+    - text: マシンごとのセッションの一覧が出て、変化がすぐ反映される
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [105]
+
+v1.6:
+  date: 2026-12-07
+  summary: デスクトップアプリからサーバーにつなげる
+  added:
+    - text: サーバーの場所を入れてつなぎ、端末を登録できる（アプリの公開は 1.28）
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [95]
+
+v1.5:
+  date: 2026-12-07
+  summary: エージェントが送ったファイルをダウンロードできる
+  added:
+    - text: エージェントが送ったファイルを、チャット画面からダウンロードできる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [73]
+    - text: ブラウザーで開くターミナル（Remote Control Shell）が、キーを 1 つずつ送る対話シェルになった
+      in: [Web 版, プラグイン]
+      by: [4rna-y]
+      refs: [84, Daemon#101]
+    - text: プラグインの SDK に、ターミナルの部品を足した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [98]
+  fixed:
+    - text: 送られたパスが通常のファイルでないと、読み込みが止まるおそれがあるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [74]
+    - text: コンテキストの使用率の計算を直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [Daemon#103]
+
+v1.4:
+  date: 2026-12-07
+  summary: 作業中のセッションに、添付つきのメッセージを送れる
+  added:
+    - text: 作業中のセッションにも、画像やファイルを付けたメッセージをすぐ送れる
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [77]
+
+v1.3:
+  date: 2026-12-07
+  summary: 全部のリポジトリで、バージョンの番号をそろえた
+  added:
+    - text: すべての変更を Gasho.Epic の Issue から始め、アプリやサーバーのバージョンの番号をそろえた
+      in: [アプリ, Web 版, プラグイン]
+      by: [4rna-y, yu1sh]
+      refs: [6]
+  fixed:
+    - text: トークン数を、いまの使用量から計算するように直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [Daemon#95]
+
+v1.2:
+  date: 2026-12-06
+  summary: ブラウザーの画面を、サーバーとは別のプログラムにした
+  added:
+    - text: 画面は gasho-web が出し、サーバーは 7742 番のポートで動く
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [Hub#34, Hub#37]
+    - text: gasho-daemon を install.sh で入れる案内に変えた
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [Hub#40]
+  internal:
+    by: [4rna-y]
+    refs: [Hub#44]
+
+v1.1:
+  date: 2026-12-06
+  summary: 次の 1.2 の更新に備えて、設定を自動で確かめる
+  added:
+    - text: 1.2 で画面が別のプログラム（gasho-web）に分かれる前に、設定を確かめて gasho-web を用意する
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [Hub#33]
+
+v1.0:
+  date: 2026-12-02
+  summary: サーバーを Go、daemon を Rust で書き直した
+  added:
+    - text: Gasho サーバー（gasho-hub）を Go で書き直した
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [Hub#15, Hub#16, Hub#17, Hub#18, Hub#19, Hub#20, Hub#21, Hub#22, Hub#23, Hub#25]
+    - text: gasho-daemon を Rust で書き直し、新しいバージョンに自分で更新できるようにした
+      in: [daemon]
+      by: [4rna-y]
+      refs: [Daemon#29, Daemon#30]
+    - text: TypeScript で書いた前の daemon と動きをそろえた
+      in: [daemon]
+      by: [4rna-y]
+      refs: [Daemon#34, Daemon#38, Daemon#46, Daemon#49]
+    - text: ブラウザーの画面を出すプログラム（gasho-web）を公開した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [Web#18, Web#21, Web#23, Web#24]
+    - text: サーバーとは別のポートで開いた画面からも、サーバーにつなげる
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [Hub#27, Hub#30]
+    - text: サーバーのポートが変わっても、daemon が見つけ直してつながる
+      in: [daemon]
+      by: [4rna-y]
+      refs: [Daemon#52]
+  fixed:
+    - text: ほかのプログラムが使っているポートを、空いていると見なすことがあるのを直した
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [Hub#32]
+  internal:
+    by: [4rna-y]
+    refs: [Daemon#36, Daemon#41, Daemon#42, Daemon#43, Daemon#44, Daemon#47, Daemon#48, Daemon#57]
+
+hub-v0.28:
+  date: 2026-11-30
+  summary: 休止中のセッションを、待機中と同じ見た目にした
+  added:
+    - text: 休止中のセッションを、待機中と同じ見た目で出す
+      by: [totosuki]
+  fixed:
+    - text: 整数のはずの値が、小数や数でない値になることがあるのを直した
+      by: [4rna-y]
+
+hub-v0.27:
+  date: 2026-11-29
+  summary: ⌘K で、検索と操作ができる
+  added:
+    - text: ⌘K の検索と操作の画面を足し、worktree の移動とセッションの削除をキーでできる
+      by: [totosuki]
+    - text: 入力欄で、Markdown を整えて表示する
+      by: [totosuki]
+    - text: Claude の Pro プランでは、モデルの選択に Fable を出さない
+      by: [yu1sh]
+    - text: 使用量の上限を、1 つの項目にまとめた
+      by: [yu1sh]
+  fixed:
+    - text: 長い名前のツールで、会話が横にはみ出すのを直した
+      by: [4rna-y]
+
+hub-v0.26:
+  date: 2026-11-26
+  summary: 作業中のセッションに、次のメッセージを送れる
+  added:
+    - text: 作業中のセッションにも、次のメッセージを送れる
+      by: [totosuki]
+    - text: エージェントが作った worktree を、元の worktree の下に出す
+      by: [4rna-y]
+
+hub-v0.25:
+  date: 2026-11-26
+  summary: セッション画面の下に、使用量が出る
+  added:
+    - text: セッション画面の下に欄を足し、Usage プラグインの表示を取り込んだ
+      by: [4rna-y]
+
+hub-v0.24:
+  date: 2026-11-26
+  summary: daemon とプラグインを、まとめて更新できる
+  added:
+    - text: 端末とプラグインの画面に「すべて更新」を足した
+      by: [4rna-y]
+    - text: スクロールバーを、テーマの色の細い形にした
+      by: [4rna-y]
+
+hub-v0.23:
+  date: 2026-11-25
+  summary: worktree を、まとめて削除・移動・改名できる
+  added:
+    - text: worktree を Shift キーで範囲選択し、まとめて削除・移動・名前の変更ができる
+      by: [totosuki]
+    - text: 既定の Effort を、半円のゲージから選べる
+      by: [totosuki]
+    - text: タブの右の × で、セッションを削除できる
+      by: [totosuki]
+    - text: 質問と計画の承認で、自分で書いた答えを Cmd + Enter で送れる
+      by: [totosuki]
+
+hub-v0.22:
+  date: 2026-11-19
+  summary: worktree に、好きな名前を付けられる
+  added:
+    - text: サイドバーの worktree に、好きな名前を付けられる
+      by: [totosuki]
+    - text: 設定の画面の区切りを、畳んだり開いたりできる
+      by: [totosuki]
+
+hub-v0.21:
+  date: 2026-11-19
+  summary: セッションに、エージェントのアイコンが付く
+  added:
+    - text: セッションの印を、文字から Claude Code と Codex のアイコンに変えた
+      by: [4rna-y]
+
+hub-v0.20:
+  date: 2026-11-19
+  summary: 接続が切れても、送った指示を取り戻せる
+  added:
+    - text: 接続が切れて送れたか分からない指示を、入力欄に戻せる
+      by: [totosuki]
+    - text: 使っていないセッションを自動で休止し、使うときに再開する
+      by: [4rna-y]
+
+hub-v0.19:
+  date: 2026-11-19
+  summary: 起動するエージェントを選べる
+  added:
+    - text: 起動するエージェントを選べ、端末の画面に Claude Code の状態が出る
+      by: [4rna-y]
+
+hub-v0.18:
+  date: 2026-11-19
+  summary: 日ごとのトークン数が、ホームに出る
+  added:
+    - text: ホームに、日ごとのトークン数のヒートマップが出る
+      by: [4rna-y]
+
+hub-v0.17:
+  date: 2026-11-19
+  summary: Codex のセッションを使える
+  added:
+    - text: Codex のセッションを起動して操作できる
+      by: [4rna-y]
+    - text: セッションを作るとき、使っていないセッションの削除を提案する
+      by: [4rna-y]
+
+hub-v0.16:
+  date: 2026-11-19
+  summary: バックグラウンドの処理があれば、作業中と出す
+  added:
+    - text: バックグラウンドの処理が動いているセッションを、作業中と出す
+      by: [4rna-y]
+    - text: 起動のとき、フォルダーを信頼するかを確かめる
+      by: [4rna-y]
+    - text: プラグインが、応答が終わったときの通知を置き換えられる
+      by: [4rna-y]
+
+hub-v0.15:
+  date: 2026-11-19
+  summary: Codex の状態が、端末の画面に出る
+  added:
+    - text: マシンごとに Codex の状態を調べて、端末の画面に出す
+      by: [4rna-y]
+
+hub-v0.14:
+  date: 2026-11-19
+  summary: サイドバーから、リポジトリを clone できる
+  added:
+    - text: サイドバーの worktree の見出しから、リポジトリを clone できる
+      by: [4rna-y]
+
+hub-v0.13:
+  date: 2026-11-18
+  summary: 日本語の入力と、貼り付けの不具合を直した
+  fixed:
+    - text: 日本語の変換を確定する Enter で、入力欄の操作が動くのを直した
+      by: [totosuki]
+    - text: Safari でコピーしたファイルが、貼り付けで添付されないのを直した
+      by: [totosuki]
+    - text: /clear のあとに、下書きや並び順が残らないのを直した
+      by: [totosuki]
+    - text: プラグインの CSS が、プラグインの外に当たるのを直した
+      by: [totosuki]
+
+hub-v0.12:
+  date: 2026-11-18
+  summary: 狭い画面で、パネルを会話に重ねて出す
+  added:
+    - text: 会話の列が狭すぎるときは、パネルを会話の上に重ねて出す
+      by: [totosuki]
+    - text: プラグインから、Gasho の起動したセッションを削除できる
+      by: [4rna-y]
+
+hub-v0.11:
+  date: 2026-11-18
+  summary: マシンのメモリーの使用率が、ホームに出る
+  added:
+    - text: ホームに、マシンごとのメモリーの使用率のメーターが出る
+      by: [4rna-y]
+
+hub-v0.10:
+  date: 2026-11-18
+  summary: 通知を押すと、そのセッションが開く
+  added:
+    - text: アプリが閉じていても、通知を押すとそのセッションが開く
+      by: [4rna-y]
+
+hub-v0.9:
+  date: 2026-11-18
+  summary: プラグインから、モデルを切り替えて送れる
+  added:
+    - text: プラグインから送る前に、モデルと Effort を切り替えられる
+      by: [4rna-y]
+    - text: プラグインのタブで、Issue・PR の本文の画像と折りたたみを出す
+      by: [totosuki]
+
+hub-v0.8:
+  date: 2026-11-18
+  summary: プラグインの横に、セッションのパネルを開ける
+  added:
+    - text: プラグインのページの横に、セッションと同じパネルを開ける
+      by: [4rna-y]
+  fixed:
+    - text: 日本語の変換を取り消す Esc で、パネルが閉じるのを直した
+      by: [totosuki]
+
+hub-v0.7:
+  date: 2026-11-16
+  summary: スマートフォンに、通知が届く
+  added:
+    - text: ホーム画面に置いた Gasho に、通知が届く
+      by: [4rna-y]
+    - text: ホーム画面に置いたとき、背景が画面のいちばん上まで届く
+      by: [4rna-y]
+    - text: ホームのタイルの列の数を、画面の幅に合わせる
+      by: [totosuki]
+  fixed:
+    - text: 形の壊れた要求を受けると、サーバーが止まることがあるのを直した
+      by: [totosuki]
+
+hub-v0.6:
+  date: 2026-11-16
+  summary: ロゴに、隠し機能を付けた
+  added:
+    - text: サイドバーのロゴに、Gasho のサイトへ移る隠し機能を付けた
+      by: [4rna-y, totosuki]
+
+hub-v0.5:
+  date: 2026-11-16
+  summary: 動いているバージョンを、設定で見られる
+  added:
+    - text: 設定の画面で、いま動いている Gasho のバージョンを見られる
+      by: [totosuki]
+    - text: サイドバーの worktree を、右クリックのメニューから中のセッションとともに削除できる
+      by: [4rna-y]
+
+hub-v0.4:
+  date: 2026-11-16
+  summary: 「/」で、スキルとコマンドの候補が出る
+  added:
+    - text: 入力欄で「/」を打つと、スキルとコマンドの候補が出る
+      by: [totosuki]
+    - text: worktree を、別の分類へドラッグして入れられる
+      by: [totosuki]
+
+hub-v0.3:
+  date: 2026-11-16
+  summary: プラグインで、worktree の分け方を足せる
+  added:
+    - text: プラグインが、サイドバーの worktree の分け方を足せる
+      by: [4rna-y]
+
+hub-v0.2:
+  date: 2026-11-15
+  summary: 見ていない応答があると、ベルが出る
+  added:
+    - text: 見ていない応答がある worktree とセッションに、ベルを出す
+      by: [totosuki]
+    - text: Claude が送った画像と動画を、会話の中に表示する
+      by: [4rna-y]
+
+hub-v0.1:
+  date: 2026-11-15
+  summary: 最初の公開。ブラウザーで、セッションを見て操作できる
+  added:
+    - text: ブラウザーの画面で会話を読み、メッセージや、質問への答えを送れる
+      by: [4rna-y]
+    - text: ホームにタイルを並べ、使ったトークンの量を出す
+      by: [4rna-y]
+    - text: サイドバーの worktree を選び、セッションをタブで切り替えられる
+      by: [totosuki]
+    - text: プラグインを、カタログから追加・更新・削除できる
+      by: [4rna-y]
+    - text: テーマのプラグインで、画面の配色を変えられる
+      by: [totosuki]
+    - text: Gasho サーバーを、端末の画面から更新できる
+      by: [4rna-y]
+
+daemon-v0.42:
+  date: 2026-12-05
+  summary: サーバーのポートが変わっても、つながる
+  added:
+    - text: サーバーのポートが変わったら、daemon が見つけ直してつながる
+      by: [4rna-y]
+
+daemon-v0.41:
+  date: 2026-12-01
+  summary: 手で直した設定ファイルを、書き換えない
+  added:
+    - text: 手で直した常駐の設定ファイルを、更新のときに書き換えない
+      by: [4rna-y]
+    - text: lib/cli.js の無いパッケージにも、端末の画面から更新できる
+      by: [totosuki]
+
+daemon-v0.40:
+  date: 2026-11-30
+  summary: プラグインとのメッセージの型を、1 か所に置いた
+  added:
+    - text: プラグインの daemon の部分とのメッセージの型を、protocol に置いた
+      by: [totosuki]
+  fixed:
+    - text: 整数のはずの値が、小数や数でない値になることがあるのを直した
+      by: [4rna-y]
+
+daemon-v0.39:
+  date: 2026-11-29
+  summary: エージェントを動かすターミナルを、Rust で作り直した
+  added:
+    - text: セッションのターミナルを、Rust で書いた terminal-host で動かす
+      by: [totosuki]
+    - text: 回答の文を選んだ位置に、プラグインの部品を出せる
+      by: [totosuki]
+    - text: Claude の Pro プランでは、モデルの選択に Fable を出さない
+      by: [yu1sh]
+    - text: hooks を入れていなくても、Claude の質問に Gasho で答えられる
+      by: [yu1sh]
+
+daemon-v0.38:
+  date: 2026-11-26
+  summary: 作業中のセッションに、次のメッセージを送れる
+  added:
+    - text: 作業中のセッションにも、次のメッセージを送れる
+      by: [totosuki]
+    - text: エージェントが worktree で作業するとき、別のセッションを立てて指示する
+      by: [4rna-y]
+
+daemon-v0.37:
+  date: 2026-11-26
+  summary: セッション画面の下に、使用量が出る
+  added:
+    - text: セッション画面の下に欄を足し、Usage プラグインの表示を取り込んだ
+      by: [4rna-y]
+
+daemon-v0.36:
+  date: 2026-11-19
+  summary: worktree に、好きな名前を付けられる
+  added:
+    - text: サイドバーの worktree に、好きな名前を付けられる
+      by: [totosuki]
+    - text: セッションを、Claude in Chrome つきで起動できる
+      by: [4rna-y]
+    - text: 既定のモデルと Effort で、セッションを起動する
+      by: [totosuki, 4rna-y]
+
+daemon-v0.35:
+  date: 2026-11-19
+  summary: 使っていないセッションを、自動で休止する
+  added:
+    - text: 使っていないセッションを自動で休止し、使うときに再開する
+      by: [4rna-y]
+
+daemon-v0.34:
+  date: 2026-11-19
+  summary: 起動するエージェントを選べる
+  added:
+    - text: 起動するエージェントを選べ、端末の画面に Claude Code の状態が出る
+      by: [4rna-y]
+
+daemon-v0.33:
+  date: 2026-11-19
+  summary: 日ごとのトークン数が、ホームに出る
+  added:
+    - text: ホームに、日ごとのトークン数のヒートマップが出る
+      by: [4rna-y]
+
+daemon-v0.32:
+  date: 2026-11-19
+  summary: Codex のセッションを使える
+  added:
+    - text: Codex のセッションを起動して操作できる
+      by: [4rna-y]
+
+daemon-v0.31:
+  date: 2026-11-19
+  summary: プラグインが、終わったときの通知を差し替えられる
+  added:
+    - text: プラグインが、セッションの応答が終わったときの通知を置き換えられる
+      by: [4rna-y]
+
+daemon-v0.30:
+  date: 2026-11-19
+  summary: Codex の状態が、端末の画面に出る
+  added:
+    - text: マシンごとに Codex の状態を調べて、端末の画面に出す
+      by: [4rna-y]
+
+daemon-v0.29:
+  date: 2026-11-19
+  summary: Claude Code の一時フォルダーを片付ける
+  added:
+    - text: Claude Code の一時フォルダーを、使わなくなったら消す
+      by: [4rna-y]
+
+daemon-v0.28:
+  date: 2026-11-18
+  summary: 更新に失敗したら、前のバージョンに自動で戻る
+  added:
+    - text: 更新した新しいバージョンがすぐに落ちたら、前のバージョンに戻る
+      by: [totosuki]
+    - text: /clear したあとも、同じセッションとして扱う
+      by: [totosuki]
+  fixed:
+    - text: 権限の確認に、別の呼び出しへの答えを送ることがあるのを直した
+      by: [totosuki]
+
+daemon-v0.27:
+  date: 2026-11-18
+  summary: 作業中かどうかが、すぐ画面に出る
+  added:
+    - text: セッションの状態を Claude Code のファイルから読み、作業中をすぐ出す
+      by: [totosuki]
+    - text: プラグインの設定の変更が、すぐに届く
+      by: [totosuki]
+    - text: プラグインから、Gasho の起動したセッションを削除できる
+      by: [4rna-y]
+
+daemon-v0.26:
+  date: 2026-11-18
+  summary: マシンのメモリーの使用率が、ホームに出る
+  added:
+    - text: ホームに、マシンごとのメモリーの使用率のメーターが出る
+      by: [4rna-y]
+
+daemon-v0.25:
+  date: 2026-11-18
+  summary: セッションに名前を付けても、会話に記録が出ない
+  added:
+    - text: セッションに名前を付けたときの /rename とその結果を、会話に出さない
+      by: [4rna-y]
+
+daemon-v0.24:
+  date: 2026-11-18
+  summary: コマンドで、worktree とセッションを消せる
+  added:
+    - text: コマンドで worktree とセッションを消せるようにし、片付け用の Skill を足した
+      by: [4rna-y]
+
+daemon-v0.23:
+  date: 2026-11-18
+  summary: プラグインから、モデルを切り替えて送れる
+  added:
+    - text: プラグインから送る前に、モデルと Effort を切り替えられる
+      by: [4rna-y]
+
+daemon-v0.22:
+  date: 2026-11-18
+  summary: プラグインの横に、セッションのパネルを開ける
+  added:
+    - text: プラグインのページの横に、セッションと同じパネルを開ける
+      by: [4rna-y]
+  fixed:
+    - text: 取得に失敗したプラグインを、次の一覧で取り直す
+      by: [totosuki]
+
+daemon-v0.21:
+  date: 2026-11-16
+  summary: コマンドで、セッションを起動できる
+  added:
+    - text: gasho-daemon session で、セッションの起動・入力・一覧ができる
+      by: [4rna-y]
+  fixed:
+    - text: 大きな会話をさかのぼると、daemon の処理が止まるのを直した
+      by: [totosuki]
+    - text: ブラウザーで開いたほかのページからの要求を断る
+      by: [totosuki]
+
+daemon-v0.20:
+  date: 2026-11-16
+  summary: worktree を、中のセッションごと削除できる
+  added:
+    - text: サイドバーの worktree を、右クリックのメニューから中のセッションとともに削除できる
+      by: [4rna-y]
+
+daemon-v0.19:
+  date: 2026-11-15
+  summary: Claude が送った画像と動画が、会話に出る
+  added:
+    - text: Claude が送った画像と動画を、会話の中に表示する
+      by: [4rna-y]
+    - text: 入力欄で「/」を打つと、スキルとコマンドの候補が出る
+      by: [totosuki]
+
+daemon-v0.18:
+  date: 2026-11-15
+  summary: リポジトリを、検索して登録できる
+  added:
+    - text: 登録するリポジトリを、検索して選べる
+      by: [totosuki]
+
+daemon-v0.17:
+  date: 2026-11-15
+  summary: リポジトリを登録すると、worktree が全部並ぶ
+  added:
+    - text: 登録したリポジトリの worktree がサイドバーに全部並び、リポジトリで絞り込める
+      by: [totosuki]
+    - text: gasho-daemon を、Gasho の画面から更新できる
+      by: [4rna-y]
+    - text: hooks の無い権限の確認にも、Gasho から答えられる
+      by: [4rna-y]
+    - text: Gasho の外で開いた会話を終了して、Gasho で開き直せる
+      by: [totosuki]
+
+daemon-v0.16:
+  date: 2026-11-15
+  summary: 裏で動いているものを見て、止められる
+  added:
+    - text: バックグラウンドで動いているものを一覧に出し、Gasho から止められる
+      by: [4rna-y]
+
+daemon-v0.15:
+  date: 2026-11-15
+  summary: worktree が並び、セッションをタブで切り替えられる
+  added:
+    - text: サイドバーに worktree を並べ、選んだ worktree のセッションをタブで切り替えられる
+      by: [totosuki]
+    - text: 過去の会話を開き直せる
+      by: [totosuki]
+    - text: コンテキストと使用量の上限を、ステータスラインから読む
+      by: [4rna-y]
+
+daemon-v0.14:
+  date: 2026-11-15
+  summary: プラグインが、GitHub に何度も問い合わせない
+  added:
+    - text: プラグインの同じ問い合わせには、記録した結果を返す
+      by: [totosuki]
+
+daemon-v0.13:
+  date: 2026-11-14
+  summary: プラグインから、セッションを起動できる
+  added:
+    - text: プラグインから、Gasho のセッションを開いたり起動したりできる
+      by: [totosuki]
+
+daemon-v0.12:
+  date: 2026-11-14
+  summary: プラグインで、機能を足せる
+  added:
+    - text: プラグインで機能を足せるようにし、GitHub の Issue と PR をプラグインに移した
+      by: [4rna-y]
+  fixed:
+    - text: パスに「$」があると、セッションが起動しないのを直した
+      by: [4rna-y]
+
+daemon-v0.11:
+  date: 2026-11-14
+  summary: Claude の質問に答え、計画を承認できる
+  added:
+    - text: Gasho から、Claude の質問に答え、計画を承認できる
+      by: [4rna-y]
+    - text: zellij を使わずに、daemon がセッションを動かす
+      by: [4rna-y]
+  fixed:
+    - text: 長い回答が、途中で切れるのを直した
+      by: [4rna-y]
+
+daemon-v0.10:
+  date: 2026-11-14
+  summary: 最初の公開。画面からセッションを起動して入力できる
+  added:
+    - text: Gasho から起動したセッションに、ブラウザーの画面から入力できる
+      by: [4rna-y]
+    - text: 登録コードで端末を登録し、同じネットワークのブラウザーから使える
+      by: [4rna-y]
+    - text: 入力欄でモデルと Effort を選び、ファイルを添付できる
+      by: [4rna-y]
+    - text: daemon を起動し直しても、セッションが止まらない
+      by: [4rna-y]

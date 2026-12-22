@@ -1,0 +1,194 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's window with somebody at work in it (window/scenes.ts), and the buttons that stop it or choose a scene.
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import Rail from "../Rail.astro";
+import AppWindow from "../window/AppWindow.astro";
+import { scenes } from "../window/scenes.ts";
+import { topics } from "./topics.ts";
+---
+
+<div class="rails">
+	<AppWindow />
+	<div class="controls">
+		<Rail past={topics.length} />
+		<button class="toggle" type="button">
+			<span class="play"><Play size={14} fill="currentColor" />再生</span><span class="stop"><Pause size={14} fill="currentColor" />停止</span>
+		</button>
+		{
+			scenes.map(({ name, about }, i) => (
+				<button class="scene" type="button" aria-current={i === 0 ? "true" : undefined}><b>{name}</b><span>{about}</span></button>
+			))
+		}
+	</div>
+</div>
+
+<script>
+	import { drawer } from "../window/draw.ts";
+
+	const screen = document.querySelector<HTMLElement>(".screen");
+	const toggle = document.querySelector<HTMLButtonElement>(".toggle");
+	const buttons = document.querySelectorAll<HTMLButtonElement>(".scene");
+	if (screen && toggle) {
+		const draw = drawer(screen);
+		let scene = 0;
+		/** In ms, from the start of the scene. */
+		let time = 0;
+		// Somebody who has asked their system for less motion starts it themselves.
+		let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+		let seen = false;
+		let frame = 0;
+		let last = 0;
+
+		const begin = (next: number) => {
+			scene = next;
+			time = 0;
+			for (const [i, button] of buttons.entries()) {
+				button.style.removeProperty("--progress");
+				button.setAttribute("aria-current", String(i === scene));
+			}
+		};
+		const cut = (next: number) => {
+			begin(next);
+			for (const part of screen.children) part.animate({ opacity: [0, 1] }, 400);
+		};
+		const step = (now: number) => {
+			// Not more than this, when the tab has been in the background.
+			time += Math.min(now - last, 100);
+			last = now;
+			const progress = draw(scene, time);
+			buttons[scene]?.style.setProperty("--progress", String(progress));
+			if (progress >= 1) scene + 1 < buttons.length ? begin(scene + 1) : cut(0);
+			frame = requestAnimationFrame(step);
+		};
+		const update = () => {
+			const playing = wanted && seen;
+			toggle.toggleAttribute("data-on", wanted);
+			document.documentElement.toggleAttribute("data-still", !wanted);
+			screen.toggleAttribute("data-paused", !playing);
+			cancelAnimationFrame(frame);
+			if (!playing) return;
+			if (!screen.hasAttribute("data-playing")) cut(scene);
+			screen.toggleAttribute("data-playing", true);
+			last = Number(document.timeline.currentTime);
+			frame = requestAnimationFrame(step);
+		};
+
+		const play = () => {
+			wanted = true;
+			update();
+			if (!seen) screen.scrollIntoView({ block: "nearest" });
+		};
+
+		toggle.addEventListener("click", () => {
+			if (!wanted) return play();
+			wanted = false;
+			update();
+		});
+		screen.addEventListener("click", () => toggle.click());
+		for (const [i, button] of buttons.entries()) {
+			button.addEventListener("click", () => {
+				cut(i);
+				play();
+			});
+		}
+		update();
+		new IntersectionObserver(
+			() => {
+				const { top, bottom, height } = screen.getBoundingClientRect();
+				const inView = Math.min(bottom, innerHeight) - Math.max(top, 0);
+				// A phone on its side has no room for all of it.
+				const enough = inView >= Math.min(height, innerHeight) * (seen ? 0.25 : 0.6);
+				if (enough === seen) return;
+				seen = enough;
+				update();
+			},
+			{ threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+		).observe(screen);
+	}
+</script>
+
+<style>
+	.controls {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto repeat(4, minmax(0, 1fr));
+		gap: 0 24px;
+		align-items: start;
+		padding: 24px 0 0 var(--indent);
+	}
+	button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink-soft);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.toggle {
+		height: 38px;
+		margin-right: 8px;
+		padding: 0 16px 0 13px;
+		border-radius: 19px;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		color: var(--ink);
+		font-size: 13.5px;
+		font-weight: 560;
+	}
+	.toggle:hover {
+		background: var(--rule);
+	}
+	.toggle span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.toggle:not([data-on]) .stop,
+	.toggle[data-on] .play {
+		display: none;
+	}
+	.scene {
+		padding-top: 12px;
+		background:
+			linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--progress, 0) * 100%) 2px no-repeat,
+			linear-gradient(var(--rule-strong) 0 0) 0 0 / 100% 1px no-repeat;
+		font-size: 13.5px;
+		line-height: 1.7;
+	}
+	b {
+		display: block;
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	.scene:hover b,
+	[aria-current="true"] b {
+		color: var(--ink);
+	}
+	@media (max-width: 1140px) {
+		.controls {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: 20px;
+		}
+		.toggle {
+			grid-column: 1 / -1;
+			justify-self: start;
+		}
+	}
+	@media (max-width: 860px) {
+		.controls {
+			gap: 16px;
+			padding-top: 18px;
+		}
+		.scene {
+			font-size: 12.5px;
+		}
+		b {
+			font-size: 14.5px;
+		}
+	}
+</style>

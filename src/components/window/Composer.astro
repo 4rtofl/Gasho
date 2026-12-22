@@ -1,0 +1,162 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Where a request is written. Above it are the turns of the conversation so far.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import List from "@lucide/astro/icons/list";
+import Paperclip from "@lucide/astro/icons/paperclip";
+import { during, type Moment } from "./scenes.ts";
+
+interface Props {
+	/** The request that the introduction types, and what the field says before that. */
+	text: string;
+	placeholder: string;
+	/** The part's name for the pointer. */
+	spot: string;
+	/** From when it is typed, and when it is sent. */
+	typing: Moment;
+	sent: Moment;
+	/** Each turn, from when it is there and when it is done. */
+	turns: { from: Moment; done?: Moment }[];
+}
+const { text, placeholder, spot, typing, sent, turns } = Astro.props;
+const done = turns[0]?.done;
+---
+
+<div class="composer">
+	<div class="pager" {...during([sent])}>
+		<ChevronLeft />
+		{
+			turns.map(({ from, done }) => (
+				<>
+					<i class="tick" {...during([from, done])} />
+					{done && <i class="tick done" {...during([done])} />}
+				</>
+			))
+		}
+		{turns.map(({ from }, i) => <span {...during([from, turns[i + 1]?.from])}>{i + 1} / {i + 1}</span>)}
+		<ChevronRight />
+		<span class="list"><List /><span>一覧</span></span>
+	</div>
+	<div class="field">
+		<span class="placeholder" data-spot={spot} {...during(["empty", typing])}>{placeholder}</span>
+		<span class="typed" data-typed {...during([typing, sent])}>{text}</span>
+		<span class="placeholder" {...during([sent, done])}>割り込んで指示する</span>
+		{done && <span class="placeholder" {...during([done])}>続けて指示する</span>}
+	</div>
+	<div class="send">
+		<Paperclip /><span class="model"><span>既定</span><ChevronDown /></span>
+		<span class="submit" {...during(["empty", typing], ...(done ? [[done] as const] : []))}><ArrowUp /></span>
+		<span class="submit ready" data-spot="send" {...during([typing, sent])}><ArrowUp /></span>
+		<span class="submit stop" {...during([sent, done])}><i></i></span>
+	</div>
+</div>
+
+<style>
+	.composer {
+		position: absolute;
+		right: calc(192 * var(--u));
+		bottom: calc(42 * var(--u));
+		left: calc(192 * var(--u));
+		border: 1px solid #ffffff2b;
+		border-radius: calc(22 * var(--u));
+		background: var(--raised);
+	}
+	.pager {
+		--icon: 17;
+		display: flex;
+		align-items: center;
+		gap: calc(16 * var(--u));
+		height: calc(45 * var(--u));
+		padding: 0 calc(17 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		color: #d4d4d4;
+		font-size: calc(13 * var(--u));
+	}
+	.pager > :global(svg) {
+		color: var(--faint);
+	}
+	.pager > :global(svg:first-child) {
+		margin-right: auto;
+	}
+	.tick {
+		width: calc(7 * var(--u));
+		height: calc(23 * var(--u));
+		border-radius: calc(3 * var(--u));
+		background: #e5b13d;
+		box-shadow:
+			0 0 0 calc(2 * var(--u)) var(--raised),
+			0 0 0 calc(3 * var(--u)) #fafafa;
+	}
+	.done {
+		background: #4cc35a;
+	}
+	/* Only the turn on the page has its tick at full height. */
+	.tick:has(~ .tick:not([hidden])) {
+		height: calc(15 * var(--u));
+		box-shadow: none;
+	}
+	.list,
+	.model {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+	}
+	.list {
+		--icon: 16;
+	}
+	.field {
+		min-height: calc(34 * var(--u));
+		padding: calc(13 * var(--u)) calc(20 * var(--u)) 0;
+	}
+	.placeholder {
+		color: #8f8f8f;
+	}
+	.send {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(22 * var(--u));
+		padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u)) calc(17 * var(--u));
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.model {
+		--icon: 14;
+	}
+	.submit {
+		display: grid;
+		place-items: center;
+		width: calc(39 * var(--u));
+		height: calc(39 * var(--u));
+		margin-left: auto;
+		border-radius: 50%;
+		background: #262626;
+		color: #8a8a8a;
+	}
+	.ready,
+	.stop {
+		background: #fafafa;
+		color: #171717;
+	}
+	.stop {
+		border-radius: calc(13 * var(--u));
+	}
+	.stop i {
+		width: calc(12 * var(--u));
+		height: calc(12 * var(--u));
+		border-radius: calc(3 * var(--u));
+		background: #171717;
+	}
+	@container (max-width: 760px) {
+		.composer {
+			right: calc(20 * var(--u));
+			left: calc(20 * var(--u));
+		}
+	}
+</style>

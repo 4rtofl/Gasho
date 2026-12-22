@@ -25,3 +25,10 @@ export const repositories = [
 ];
 
 export const worktrees = repositories.flatMap((repository) => repository.worktrees);
+
+/** What starts sessions by itself. The introduction sets up the first one. */
+export const reactions = [
+	{ emoji: "👀", name: "レビューの返事" },
+	{ emoji: "🩹", name: "CI を直す" },
+	{ emoji: "🔔", name: "朝のまとめ" },
+] as const;

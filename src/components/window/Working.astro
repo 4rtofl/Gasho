@@ -1,0 +1,110 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A turn while the agent works on it: what it is doing now, and the tools it has used so far.
+import Check from "@lucide/astro/icons/check";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import { during, type Moment } from "./scenes.ts";
+
+interface Props {
+	/** Each until the next. */
+	doing: { text: string; from: Moment }[];
+	tools: { name: string; on: string; from: Moment; done?: Moment }[];
+}
+const { doing, tools } = Astro.props;
+---
+
+<div class="now appears">
+	<span class="spinner"><LoaderCircle /></span>
+	<div>
+		<small>いまの様子</small>
+		{doing.map(({ text, from }, i) => <b {...during([from, doing[i + 1]?.from])}>{text}</b>)}
+	</div>
+</div>
+<div class="activity appears"><b>Activity</b><i></i><span>実行中</span></div>
+{
+	tools.map(({ name, on, from, done }) => (
+		<div class="tool appears" {...during([from])}>
+			{done && <span class="mark" {...during([done])}><Check stroke-width={3} /></span>}
+			<span class="mark spinner" {...during([from, done])}><LoaderCircle /></span>
+			<span>{name}</span>
+			<span class="on">{on}</span>
+		</div>
+	))
+}
+
+<style>
+	.now {
+		display: flex;
+		gap: calc(14 * var(--u));
+		margin-top: calc(22 * var(--u));
+		padding: calc(15 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
+		border-radius: calc(16 * var(--u));
+		background: #171717;
+	}
+	.now > .spinner {
+		--icon: 17;
+		height: max-content;
+		margin-top: calc(2 * var(--u));
+		color: #51a2ff;
+	}
+	.spinner {
+		animation: turn 0.9s linear infinite;
+	}
+	@keyframes turn {
+		to {
+			rotate: 1turn;
+		}
+	}
+	small {
+		display: block;
+		margin-bottom: calc(3 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.activity {
+		display: flex;
+		align-items: center;
+		gap: calc(9 * var(--u));
+		margin: calc(24 * var(--u)) 0 calc(10 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	.activity i {
+		width: calc(6 * var(--u));
+		height: calc(6 * var(--u));
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.tool {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(34 * var(--u));
+		font-family: var(--mono);
+		font-size: calc(12.5 * var(--u));
+		white-space: nowrap;
+	}
+	.on {
+		overflow: hidden;
+		color: var(--soft);
+		text-overflow: ellipsis;
+	}
+	.mark {
+		--icon: 12;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+		border-radius: 50%;
+		background: #00bc7d2b;
+		color: #34d399;
+	}
+	.mark.spinner {
+		--icon: 15;
+		background: none;
+		color: #51a2ff;
+	}
+</style>

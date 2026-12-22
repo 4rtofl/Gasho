@@ -1,0 +1,30 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What a turn of a conversation starts with: the request, or the event that started it.
+interface Props {
+	/** The number of the turn, who or what started it, and when. */
+	heading: string;
+}
+const { heading } = Astro.props;
+---
+
+<div class="heading">{heading}</div>
+<div class="request"><slot /></div>
+
+<style>
+	.heading {
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
+	}
+	.request {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		margin-top: calc(7 * var(--u));
+		color: #d4d4d4;
+	}
+</style>

@@ -1,0 +1,250 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A Reaction: the conversation decides when it runs and what it does, and what it did is posted there.
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import Pencil from "@lucide/astro/icons/pencil";
+import Play from "@lucide/astro/icons/play";
+import History from "@lucide/astro/icons/rotate-ccw-clock";
+import SquarePen from "@lucide/astro/icons/square-pen";
+import Trash from "@lucide/astro/icons/trash";
+import Zap from "@lucide/astro/icons/zap";
+import { reactions } from "../home/sample.ts";
+import Answer from "./Answer.astro";
+import Composer from "./Composer.astro";
+import { during } from "./scenes.ts";
+import Turn from "./Turn.astro";
+import Working from "./Working.astro";
+
+const request = "PR にレビューが付いたら、指摘を直して、返事をして";
+const [open, ...others] = reactions;
+---
+
+<div class="reaction">
+	<div class="list">
+		<div class="new"><SquarePen /><span>新しい Reaction</span></div>
+		<div class="row"><History /><span>記録</span></div>
+		<div {...during(["empty", "registered"])}>
+			<small>作りかけ</small>
+			<div class="row open"><span>{open.emoji}</span><b>{open.name}</b></div>
+		</div>
+		<small>有効</small>
+		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b></div>
+		{others.map(({ emoji, name }) => <div class="row"><span>{emoji}</span><span>{name}</span></div>)}
+	</div>
+	<div class="chat">
+		<div class="header">
+			<div><b>{open.emoji} {open.name}</b><span>mac-mini · Claude</span></div>
+			<div class="actions">
+				<i class="switch" {...during(["empty", "registered"])}></i>
+				<i class="switch on" {...during(["registered"])}></i>
+				<Play /><Pencil /><Trash />
+			</div>
+		</div>
+		<div class="facts appears" {...during(["registered"])}>
+			<span>sample-app の PR にレビューが付いたとき</span><span>フォルダー：PR のブランチの worktree</span>
+		</div>
+		<div class="intro" {...during(["empty", "taught"])}>
+			<span class="emoji">{open.emoji}</span>
+			<b>{open.name}</b>
+			<p>この会話で、いつ何をするかを決めます。</p>
+		</div>
+		<div class="page" {...during(["taught", "reviewed"])}>
+			<Turn heading="1 件目 · あなた · 11:26">{request}</Turn>
+			<div {...during(["taught", "registered"])}>
+				<Working doing={[{ text: "きっかけと、することを登録しています。", from: "taught" }]} tools={[]} />
+			</div>
+			<div {...during(["registered"])}>
+				<Answer state="完了 11:26 · 1 分" conclusion="レビューが付いたら、直して返事をするようにした">
+					<p>sample-app の PR にレビューが付くと、そのブランチの worktree でセッションを起動します。結果は、ここに出します。</p>
+				</Answer>
+			</div>
+		</div>
+		<div class="page" {...during(["reviewed"])}>
+			<Turn heading={`2 件目 · ${open.name} が動いた · 11:40`}><Zap /><span>出来事：<u>レビュー #42 ログインのエラーを直す</u></span></Turn>
+			<div {...during(["reviewed", "replied"])}>
+				<Working
+					doing={[
+						{ text: "レビューの指摘を読んでいます。", from: "reviewed" },
+						{ text: "指摘の 2 件を直しています。", from: "replying" },
+					]}
+					tools={[
+						{ name: "Bash", on: "gh pr view 42 --comments", from: "reviewed", done: "replying" },
+						{ name: "Edit", on: "src/LoginForm.tsx", from: "replying" },
+					]}
+				/>
+			</div>
+			<div {...during(["replied"])}>
+				<Answer state="完了 11:44 · 4 分" conclusion="指摘の 2 件を直して、返事をした">
+					<ul>
+						<li>エラーの文を、画面のほかの文にそろえた</li>
+						<li>送っているあいだは、ボタンを押せないようにした</li>
+					</ul>
+					<span slot="action" class="jump">セッションを開く<ArrowUpRight /></span>
+				</Answer>
+			</div>
+		</div>
+		<Composer
+			text={request}
+			placeholder="いつ何をするかを書く"
+			spot="teach"
+			typing="teaching"
+			sent="taught"
+			turns={[
+				{ from: "taught", done: "registered" },
+				{ from: "reviewed", done: "replied" },
+			]}
+		/>
+	</div>
+</div>
+
+<style>
+	.reaction {
+		display: flex;
+		flex: 1;
+	}
+	b {
+		font-weight: 600;
+	}
+	.list {
+		flex: none;
+		width: calc(258 * var(--u));
+		padding: calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		background: var(--raised);
+		color: var(--soft);
+	}
+	.new {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: calc(9 * var(--u));
+		height: calc(37 * var(--u));
+		margin-bottom: calc(8 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(11 * var(--u));
+		background: #0a0a0a;
+		color: #fafafa;
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(34 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border-radius: calc(9 * var(--u));
+	}
+	.row.open {
+		background: #262626;
+		color: #fafafa;
+	}
+	small {
+		display: block;
+		padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(4 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.chat {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+	}
+	.header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(54 * var(--u));
+		padding: 0 calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		line-height: 1.4;
+	}
+	.header div > span {
+		display: block;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: calc(15 * var(--u));
+		color: var(--soft);
+	}
+	.switch {
+		width: calc(36 * var(--u));
+		height: calc(20 * var(--u));
+		border-radius: calc(10 * var(--u));
+		background: radial-gradient(circle at 28% 50%, #a1a1a1 calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) #262626;
+	}
+	.switch.on {
+		background: radial-gradient(circle at 72% 50%, #0a0a0a calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) #e5e5e5;
+	}
+	.facts {
+		display: flex;
+		gap: calc(20 * var(--u));
+		padding: calc(6 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+		white-space: nowrap;
+	}
+	.intro {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: calc(14 * var(--u));
+		padding: calc(108 * var(--u)) calc(20 * var(--u)) 0;
+		color: var(--soft);
+	}
+	.intro b {
+		color: #fafafa;
+		font-size: calc(15 * var(--u));
+	}
+	.emoji {
+		display: grid;
+		place-items: center;
+		width: calc(62 * var(--u));
+		height: calc(62 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: 50%;
+		background: #1c1c1c;
+		font-size: calc(28 * var(--u));
+	}
+	.page {
+		max-width: calc(720 * var(--u));
+		margin: 0 auto;
+		padding: calc(28 * var(--u)) calc(20 * var(--u)) 0;
+		font-size: calc(13.5 * var(--u));
+	}
+	u {
+		text-underline-offset: calc(3 * var(--u));
+	}
+	.jump {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		padding: calc(5 * var(--u)) calc(12 * var(--u));
+		border: 1px solid #ffffff2b;
+		border-radius: calc(12 * var(--u));
+		color: #d4d4d4;
+		font-size: calc(12.5 * var(--u));
+	}
+	.chat > :global(.composer) {
+		right: calc(72 * var(--u));
+		left: calc(72 * var(--u));
+	}
+	@container (max-width: 760px) {
+		.list {
+			display: none;
+		}
+		.facts span + span {
+			display: none;
+		}
+		.chat > :global(.composer) {
+			right: calc(20 * var(--u));
+			left: calc(20 * var(--u));
+		}
+	}
+</style>

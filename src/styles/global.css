@@ -62,6 +62,7 @@ body {
 	font: 400 16px / 1.75 var(--font);
 	-webkit-font-smoothing: antialiased;
 	word-break: auto-phrase;
+	text-wrap: pretty;
 }
 h1,
 h2,
@@ -80,11 +81,6 @@ h1 {
 	font-feature-settings: "palt";
 	line-height: 1.22;
 	letter-spacing: -0.045em;
-}
-p,
-li,
-dd {
-	text-wrap: pretty;
 }
 a {
 	color: inherit;

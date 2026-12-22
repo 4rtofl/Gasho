@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-jp";
 import "../styles/global.css";
@@ -38,6 +39,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
 			try {
 				if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
 			} catch {}
+			// The system that the download buttons name. iPads say they are Macs.
+			const system = !/Android|Mobile/.test(navigator.userAgent) && /Macintosh|Windows|Linux/.exec(navigator.userAgent)?.[0];
+			if (system && !(system === "Macintosh" && navigator.maxTouchPoints > 1))
+				document.documentElement.dataset.os = system === "Macintosh" ? "macos" : system.toLowerCase();
 		</script>
 	</head>
 	<body>

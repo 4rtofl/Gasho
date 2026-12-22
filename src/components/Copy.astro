@@ -1,0 +1,34 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Puts a copy button on every block of code of the page.
+import Check from "@lucide/astro/icons/check";
+import Copy from "@lucide/astro/icons/copy";
+---
+
+<template id="copy-button">
+	<button type="button" aria-label="コピー"><Copy size={16} /><Check size={16} /></button>
+</template>
+
+<script>
+	const template = document.querySelector<HTMLTemplateElement>("#copy-button");
+	for (const pre of document.querySelectorAll("pre")) {
+		const button = template?.content.firstElementChild?.cloneNode(true);
+		if (!(button instanceof HTMLButtonElement)) break;
+		button.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(pre.textContent.trimEnd());
+			button.ariaLabel = "コピーしました";
+			button.classList.add("copied");
+			setTimeout(() => {
+				button.ariaLabel = "コピー";
+				button.classList.remove("copied");
+			}, 1800);
+		});
+		const block = document.createElement("div");
+		block.className = "code";
+		pre.replaceWith(block);
+		block.append(pre, button);
+	}
+</script>

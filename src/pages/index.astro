@@ -9,10 +9,10 @@ import Dial from "../components/home/Dial.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
 import MachinesFigure from "../components/home/MachinesFigure.astro";
 import PluginMap from "../components/home/PluginMap.astro";
-import Rail from "../components/home/Rail.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
 import UsageCard from "../components/home/UsageCard.astro";
+import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
 
 const basics = [
@@ -34,7 +34,10 @@ const basics = [
 			<h1>自分で作り変えられる、<br />次世代の ADE。</h1>
 			<p class="lead">Claude Code や Codex を並べて動かし、画面に足すものも、動き出すきっかけも、動かすマシンも選べます。</p>
 			<div class="action">
-				<a class="button" href="/download/">macOS 用をダウンロード</a><span>Windows と Linux でも使えます</span>
+				<a class="button" href="/download/">
+					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
+				</a>
+				<span data-for="default">macOS・Windows・Linux で使えます</span><span data-for="macos">Windows と Linux でも使えます</span><span data-for="windows">macOS と Linux でも使えます</span><span data-for="linux">macOS と Windows でも使えます</span>
 			</div>
 			<p class="ade">ADE（Agentic Development Environment）：<span class="phrase">AI エージェントと開発するための環境</span></p>
 		</div>
@@ -43,7 +46,7 @@ const basics = [
 
 	<div class="stage wrap"><AppWindow /></div>
 
-	<div class="story wrap">
+	<div class="rails wrap">
 		<div class="claim">
 			<Rail past={topics.length} />
 			<h2>
@@ -171,14 +174,6 @@ const basics = [
 		z-index: 1;
 	}
 
-	/* Where the lines come out below the window: under the ends of the dial's (Dial.astro). */
-	.story {
-		--first-line: 18px;
-		--line-gap: 12px;
-		--indent: 17.714%;
-		--arrival: 36px;
-		--bend: 44px;
-	}
 	.claim {
 		position: relative;
 		padding: 120px 0 96px var(--indent);
@@ -281,12 +276,6 @@ const basics = [
 		}
 		.copy {
 			padding-top: 36px;
-		}
-		.story {
-			--first-line: 12px;
-			--line-gap: 3px;
-			--indent: 62px;
-			--bend: 12px;
 		}
 		.claim {
 			padding: 80px 0 64px var(--indent);

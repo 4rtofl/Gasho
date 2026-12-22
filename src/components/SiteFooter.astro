@@ -3,22 +3,14 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { Image } from "astro:assets";
-
-const authors = ["4rna-y", "totosuki", "yu1sh"];
+import { authors } from "../authors.ts";
+import Author from "./Author.astro";
 ---
 
 <footer class="wrap">
 	<div class="wordmark" aria-hidden="true">Gasho</div>
 	<div class="line">
-		{
-			authors.map((name) => (
-				<a href={`https://github.com/${name}`}>
-					<Image src={`https://avatars.githubusercontent.com/${name}?s=96`} alt="" width={48} height={48} />
-					{name}
-				</a>
-			))
-		}
+		{authors.map((name) => <Author name={name} />)}
 		<span class="rights">© 2026 4rtofl</span>
 		<a href="/licenses.txt">MPL-2.0</a>
 	</div>
@@ -51,19 +43,8 @@ const authors = ["4rna-y", "totosuki", "yu1sh"];
 		color: var(--ink-soft);
 		font-size: 14px;
 	}
-	a {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-	}
 	a:hover {
 		color: var(--ink);
-	}
-	img {
-		width: 24px;
-		height: 24px;
-		border-radius: 50%;
-		filter: grayscale(1) contrast(1.06);
 	}
 	.rights {
 		margin-left: auto;

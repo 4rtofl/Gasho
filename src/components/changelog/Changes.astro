@@ -1,0 +1,73 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import type { Release } from "./releases.ts";
+
+interface Props {
+	title: string;
+	changes: NonNullable<Release["added"]>;
+}
+const { title, changes } = Astro.props;
+
+/** `1176` is an Issue of 4rtofl/Gasho.Epic, and `GPUI#25` a pull request of 4rtofl/Gasho.GPUI. */
+const link = (ref: number | string) => {
+	const [repository, number] = String(ref).split("#");
+	return number === undefined
+		? { label: `#${ref}`, href: `https://github.com/4rtofl/Gasho.Epic/issues/${ref}` }
+		: { label: String(ref), href: `https://github.com/4rtofl/Gasho.${repository}/pull/${number}` };
+};
+---
+
+<h3>{title}</h3>
+<ul>
+	{
+		changes.map(({ text, in: places = [], by, refs = [] }) => (
+			<li>
+				<p>{text}</p>
+				<p class="meta">
+					{places.length > 0 && <span>{places.join("・")}</span>}
+					<span>{by.join("・")}</span>
+					{refs.length > 0 && <span class="refs">{refs.map(link).map(({ label, href }) => <a href={href}>{label}</a>)}</span>}
+				</p>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	h3 {
+		color: var(--ink-soft);
+		font-size: 13.5px;
+		font-weight: 500;
+		line-height: 24px;
+	}
+	ul + :global(h3) {
+		margin-top: 18px;
+	}
+	li {
+		padding: 7px 0;
+	}
+	.meta,
+	.refs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 16px;
+	}
+	.meta {
+		color: var(--ink-soft);
+		font-size: 13.5px;
+	}
+	.refs {
+		column-gap: 8px;
+	}
+	.refs a {
+		text-decoration: underline;
+		text-decoration-color: var(--rule-strong);
+		text-underline-offset: 3px;
+	}
+	.refs a:hover {
+		color: var(--ink);
+	}
+</style>

@@ -1,0 +1,298 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Plus from "@lucide/astro/icons/plus";
+import { type Author as AuthorName, authors } from "../authors.ts";
+import Author from "../components/Author.astro";
+import ReleaseRow from "../components/changelog/ReleaseRow.astro";
+import { changelog } from "../components/changelog/releases.ts";
+import Page from "../layouts/Page.astro";
+
+const rows = await changelog();
+const day = (date: Date) => `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
+/** The row of the first version an author made, which is their last one on the page. Their line ends there. */
+const lineEnd = (author: AuthorName) =>
+	rows.findLastIndex((row) => row.kind === "release" && row.by.includes(author)) + 1;
+
+const words = [
+	["アプリ", "macOS・Linux・Windows のデスクトップアプリ"],
+	["Gasho Canary", "新しい機能を先に入れたアプリ。今配っているのは、こちらです"],
+	["Web 版", "ブラウザーで開く画面"],
+	["サーバー", "アプリや Web 版と、各マシンの daemon をつなぐプログラム（gasho-hub）"],
+	["daemon", "エージェントを動かすマシンに入れるプログラム（gasho-daemon）"],
+	["Senju", "エージェントがパソコンの画面を見て操作するためのプログラム"],
+	["Reactions", "GitHub の出来事や決まった時刻に、セッションを自動で動かす機能"],
+	["Just Chat", "フォルダーを選ばずに AI とチャットするプラグイン"],
+];
+---
+
+<Page
+	title="Change log — Gasho"
+	description="Gasho の全バージョンの変更を、1 バージョン 1 行でまとめています。変更ごとの作成者と、元の Issue や PR も分かります。"
+>
+	<div class="page wrap">
+		<div class="intro">
+			<h1>Change log</h1>
+			<p class="lead">Gasho の全バージョンの変更です。行を押すと、変更ごとの作成者と、元の Issue や PR が出ます。</p>
+			<div class="tools">
+				<button type="button">すべて開く</button>
+				<nav aria-label="バージョン">
+					<a href="#v1.100">1.100</a>
+					<a href="#v1.50">1.50</a>
+					<a href="#v1.0">1.0</a>
+					<a href="#hub">1.0 より前</a>
+				</nav>
+			</div>
+			<details class="words">
+				<summary><Plus size={14} />この一覧に出る名前</summary>
+				<dl>{words.map(([word, meaning]) => <><dt>{word}</dt><dd>{meaning}</dd></>)}</dl>
+			</details>
+		</div>
+
+		<div class="authors">
+			<p>作成者</p>
+			<ul>
+				{
+					authors.map((author, line) => (
+						<li>
+							<span class="start" style={`--line-number: ${line}`} aria-hidden="true" />
+							<Author name={author} />
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div class="list">
+			{authors.map((author, line) => <span class="line" style={`--line-number: ${line}; grid-row: 1 / ${lineEnd(author)}`} aria-hidden="true" />)}
+			{
+				rows.map((row, index) => {
+					const at = `grid-row: ${index + 1}`;
+					if (row.kind === "part") {
+						return (
+							<div class="part" style={at}>
+								<h2 id={row.id}>{row.name}</h2>
+								{row.note && <p>{row.note}</p>}
+							</div>
+						);
+					}
+					if (row.kind === "day") {
+						return (
+							<div class="day" style={`--row: ${index + 1}; --versions: ${row.versions}`}>
+								<h2><time datetime={row.date.toISOString().slice(0, 10)}>{day(row.date)}</time></h2>
+							</div>
+						);
+					}
+					return <div class="release" style={at}><ReleaseRow {...row} /></div>;
+				})
+			}
+		</div>
+	</div>
+</Page>
+
+<script>
+	const releases = document.querySelectorAll<HTMLDetailsElement>(".release > details");
+	const button = document.querySelector<HTMLButtonElement>(".tools button");
+	button?.addEventListener("click", () => {
+		const open = button.textContent === "すべて開く";
+		for (const release of releases) release.open = open;
+		button.textContent = open ? "すべて閉じる" : "すべて開く";
+	});
+
+	const openLinked = () => {
+		const linked = document.getElementById(location.hash.slice(1));
+		if (linked instanceof HTMLDetailsElement) linked.open = true;
+	};
+	openLinked();
+	addEventListener("hashchange", openLinked);
+</script>
+
+<style>
+	/* The lines are where the top page has them below the app's window (index.astro), one for each author. */
+	.page {
+		--first-line: 18px;
+		--line-gap: 16px;
+		--indent: 215px;
+		padding-bottom: 150px;
+	}
+	.intro {
+		padding: 60px 0 52px var(--indent);
+	}
+	.lead {
+		margin-top: 16px;
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.9;
+	}
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 24px;
+		margin-top: 26px;
+	}
+	button {
+		height: 40px;
+		padding: 0 16px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		background: none;
+		color: var(--ink);
+		font: 560 14px / 1 var(--font);
+		cursor: pointer;
+	}
+	button:hover {
+		border-color: var(--ink-soft);
+	}
+	nav {
+		display: flex;
+		gap: 22px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	nav a {
+		padding: 8px 0;
+	}
+	nav a:hover,
+	.words summary:hover {
+		color: var(--ink);
+	}
+	.words {
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.words summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 8px 0;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 6px 24px;
+		margin-top: 8px;
+	}
+	dt {
+		color: var(--ink);
+		font-weight: 560;
+	}
+
+	.authors {
+		position: relative;
+		padding: 0 0 34px var(--indent);
+	}
+	.authors p {
+		color: var(--ink-soft);
+		font-size: 13.5px;
+		line-height: 28px;
+	}
+	.authors li {
+		display: flex;
+		align-items: center;
+		height: 38px;
+		font-size: 15px;
+		font-weight: 560;
+	}
+	/* From the author's picture to the left and down. */
+	.start {
+		position: absolute;
+		top: calc(46px + var(--line-number) * 38px);
+		bottom: 0;
+		left: calc(var(--first-line) + var(--line-number) * var(--line-gap));
+		width: calc(var(--indent) - 9px - var(--first-line) - var(--line-number) * var(--line-gap));
+		border: solid var(--line);
+		border-width: 1.25px 0 0 1.25px;
+		border-top-left-radius: 26px;
+	}
+
+	.list {
+		display: grid;
+		grid-template-columns: var(--indent) minmax(0, 1fr);
+	}
+	/* To the middle of the row it ends in. */
+	.line {
+		grid-column: 1;
+		margin: 0 0 -24px calc(var(--first-line) + var(--line-number) * var(--line-gap));
+		border-left: 1.25px solid var(--line);
+	}
+	.part,
+	.release {
+		grid-column: 2;
+	}
+	.part {
+		padding: 92px 0 24px;
+	}
+	.part h2 {
+		font-size: 25px;
+		font-weight: 680;
+		line-height: 40px;
+		letter-spacing: -0.03em;
+		scroll-margin-top: 24px;
+	}
+	.part p {
+		margin-top: 4px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+	}
+	/* As tall as the versions of the day: the date stays in sight as long as they do. */
+	.day {
+		grid-row: var(--row) / span calc(var(--versions) + 1);
+		grid-column: 1;
+		padding-left: 76px;
+	}
+	.day h2 {
+		position: sticky;
+		top: 0;
+		padding: 13px 0;
+		color: var(--ink-soft);
+		font-size: 13.5px;
+		font-weight: 400;
+		line-height: 24px;
+	}
+	@media (max-width: 860px) {
+		.page {
+			--first-line: 4px;
+			--line-gap: 11px;
+			--indent: 44px;
+			padding-bottom: 96px;
+		}
+		.intro {
+			padding: 36px 0 40px;
+		}
+		.lead {
+			font-size: 15.5px;
+		}
+		dl {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+		}
+		dd {
+			margin-bottom: 10px;
+		}
+		.authors {
+			padding-bottom: 8px;
+		}
+		.start {
+			border-top-left-radius: 14px;
+		}
+		.part {
+			padding: 72px 0 8px;
+		}
+		.part h2 {
+			font-size: 20px;
+			line-height: 32px;
+		}
+		.day {
+			grid-row: var(--row);
+			grid-column: 2;
+			padding: 0;
+		}
+		.day h2 {
+			padding: 26px 0 8px;
+		}
+	}
+</style>

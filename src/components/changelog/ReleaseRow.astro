@@ -1,0 +1,155 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// One version: a line that opens to its changes. The dots are on the lines of those who made it (pages/changelog.astro).
+import Plus from "@lucide/astro/icons/plus";
+import { type Author, authors } from "../../authors.ts";
+import Changes from "./Changes.astro";
+import type { Release } from "./releases.ts";
+
+interface Props {
+	id: string;
+	version: string;
+	release: Release;
+	by: Author[];
+}
+const { id, version, release, by } = Astro.props;
+const { summary, added = [], fixed = [], internal } = release;
+const changes = added.length + fixed.length;
+---
+
+{
+	by.length === 0 ? (
+		<div class="row" id={id}>
+			<span class="version">{version}</span>
+			<span class="nothing">{summary}</span>
+		</div>
+	) : (
+		<details id={id}>
+			<summary class="row">
+				{by.map((author) => <span class="dot" style={`--line-number: ${authors.indexOf(author)}`} aria-hidden="true" />)}
+				<span class="version">{version}</span>
+				<span class="summary">{summary}</span>
+				{changes > 1 && <span class="more">ほか {changes - 1} 件</span>}
+				<span class="by">{by.join("・")}</span>
+				<Plus size={16} />
+			</summary>
+			<div class="changes">
+				{added.length > 0 && <Changes title="追加・改善" changes={added} />}
+				{fixed.length > 0 && <Changes title="修正" changes={fixed} />}
+				{internal && <p class="internal">{changes > 0 && "ほかに、"}開発の仕組みの変更 {internal.refs.length} 件（{internal.by.join("・")}）</p>}
+			</div>
+		</details>
+	)
+}
+
+<style>
+	[id] {
+		scroll-margin-top: 24px;
+	}
+	.row {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template-columns: 62px auto 1fr auto 16px;
+		gap: 0 18px;
+		align-items: baseline;
+		padding: 10px 0 11px;
+		border-top: 1px solid var(--rule);
+	}
+	summary:hover::before {
+		position: absolute;
+		z-index: -1;
+		inset: 0 -14px;
+		border-radius: 8px;
+		background: var(--rule);
+		opacity: 0.6;
+		content: "";
+	}
+	.dot {
+		--size: 9px;
+		position: absolute;
+		top: calc(24.5px - var(--size) / 2);
+		left: calc(var(--first-line) + var(--line-number) * var(--line-gap) + 0.6px - var(--indent) - var(--size) / 2);
+		width: var(--size);
+		height: var(--size);
+		border-radius: 50%;
+		background: var(--ink);
+		box-shadow: 0 0 0 3px var(--paper);
+	}
+	.version {
+		font-size: 15px;
+		font-weight: 640;
+		font-variant-numeric: tabular-nums;
+	}
+	.summary {
+		font-weight: 500;
+	}
+	.nothing,
+	.more,
+	.by,
+	.internal {
+		color: var(--ink-soft);
+	}
+	.more,
+	.by,
+	.internal {
+		font-size: 13.5px;
+	}
+	.more,
+	.by {
+		white-space: nowrap;
+	}
+	.by {
+		grid-column: 4;
+	}
+	.row > :global(svg) {
+		grid-column: 5;
+		align-self: start;
+		margin-top: 6px;
+		color: var(--ink-soft);
+	}
+	summary:hover > :global(svg) {
+		color: var(--ink);
+	}
+	.changes {
+		padding: 6px 34px 28px 80px;
+	}
+	.internal {
+		margin-top: 14px;
+	}
+	@media (max-width: 860px) {
+		.row {
+			grid-template-columns: 44px auto 1fr 16px;
+			gap: 0 12px;
+		}
+		.dot {
+			--size: 7px;
+			box-shadow: 0 0 0 2px var(--paper);
+		}
+		.summary,
+		.nothing {
+			grid-column: 2 / 4;
+		}
+		.by,
+		.more {
+			grid-row: 2;
+			grid-column: 2;
+		}
+		.by {
+			white-space: normal;
+		}
+		.more {
+			grid-column: 3;
+		}
+		.row > :global(svg) {
+			grid-row: 1;
+			grid-column: 4;
+		}
+		.changes {
+			padding: 6px 0 24px;
+		}
+	}
+</style>

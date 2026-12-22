@@ -35,6 +35,30 @@ npm run check    # 書式（Biome）と型の検査
   - `topics.ts`：「自分で決められること」の 6 つ。円の図の名前も、窓の上と下でつながる線の順番も、ここから作る。並べ替えるときは、`index.astro` の節の順もそろえる
   - `sample.ts`：図に出す架空の worktree。どの図も同じ worktree を使う
   - `AppWindow.astro`：アプリの画面。Gasho の画面が変わったら、合わせて直す
+- `src/data/changelog.yaml`：Change log のページに出す変更。ページは `src/pages/changelog.astro`、部品は `src/components/changelog/`
+- `src/authors.ts`：作者。下の帯と、Change log に出す
+
+## Change log にバージョンを足す
+
+`src/data/changelog.yaml` に、系列（x.y）ごとに書きます。x.y.1 からのリリースに入った変更も、その系列に書きます。新しい順に並べるのは、ページが番号を見て行います。
+
+```yaml
+v1.122:
+  date: 2026-12-22 # 系列のリリースが最初に出た日（日本時間）
+  summary: プラグインを、Gasho サーバーの中でも動かせる # 行に出す文。34 字まで
+  added:
+    - text: アプリの会話・サイドバー・タブ・プラグインの画面などを、Tab と Enter で操作できる
+      in: [アプリ] # どこの変更か
+      by: [yu1sh] # PR を書いた人
+      refs: [1236] # Gasho.Epic の Issue。PR は GPUI#25 のように書く（Gasho.GPUI の #25）
+  internal: # 開発の仕組みの変更。ページには、件数と作成者だけが出る
+    by: [4rna-y]
+    refs: [1211]
+```
+
+- 追加・改善は `added`、修正は `fixed` に書きます。`fixed` の書き方は `added` と同じです
+- アプリの変更のうち、Gasho Canary にだけ入れたものは、`in` を `Gasho Canary` にします
+- 使える名前と字数は `src/content.config.ts` で決めています。合わないと、ビルドが止まります
 
 ## デプロイ
 

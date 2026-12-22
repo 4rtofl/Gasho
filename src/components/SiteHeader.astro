@@ -15,7 +15,9 @@ const links = [
 
 <header class="wrap">
 	<a class="home" href="/"><img src="/icon.svg" alt="" width="26" height="26" />Gasho</a>
-	<nav aria-label="サイトのページ">{links.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+	<nav aria-label="サイトのページ">
+		{links.map(({ label, href }) => <a href={href} aria-current={href === Astro.url.pathname ? "page" : undefined}>{label}</a>)}
+	</nav>
 	<ThemeButton />
 	<a class="button" href="/download/">ダウンロード</a>
 </header>
@@ -45,7 +47,8 @@ const links = [
 	nav a {
 		padding: 10px 0;
 	}
-	nav a:hover {
+	nav a:hover,
+	nav a[aria-current] {
 		color: var(--ink);
 	}
 	.button {

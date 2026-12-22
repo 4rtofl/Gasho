@@ -1,0 +1,35 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { Image } from "astro:assets";
+import type { Author } from "../authors.ts";
+
+interface Props {
+	name: Author;
+}
+const { name } = Astro.props;
+---
+
+<a href={`https://github.com/${name}`}>
+	<Image src={`https://avatars.githubusercontent.com/${name}?s=96`} alt="" width={48} height={48} />
+	{name}
+</a>
+
+<style>
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+	a:hover {
+		color: var(--ink);
+	}
+	img {
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		filter: grayscale(1) contrast(1.06);
+	}
+</style>

@@ -51,6 +51,7 @@ npm run check    # 書式（Biome）と型の検査
 1. [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) で「Create application」→「GitHub」と進み、`4rtofl/Gasho` を選ぶ。一覧に無ければ、組織 4rtofl の owner が、GitHub App「[Cloudflare Workers and Pages](https://github.com/apps/cloudflare-workers-and-pages)」にこのリポジトリを読ませる
 2. 名前を `gasho-site`、Build command を `npm run build` にする。Deploy command（`npx wrangler deploy`）と Preview command（`npx wrangler preview`）は、初めから入っている値のままにする
 3. 「Save and Deploy」を押す
+4. 「Settings」→「Build」→「Branch control」の「Enable Preview Builds」が付いていることを確かめる。付いていないと、PR ごとの確認用の URL が出ない
 
 ## 手で書いている数
 

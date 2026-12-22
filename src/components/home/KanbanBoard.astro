@@ -1,0 +1,365 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The Kanban plugin just after a request on the right: Claude has rewritten how the columns are chosen, and one card
+// has moved.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import GitBranch from "@lucide/astro/icons/git-branch";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import GitPullRequestDraft from "@lucide/astro/icons/git-pull-request-draft";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import Zap from "@lucide/astro/icons/zap";
+
+const open = { icon: GitPullRequest, color: "#34d399" };
+const draft = { icon: GitPullRequestDraft, color: "#a3a3a3" };
+const none = { icon: GitBranch, color: "#737373" };
+
+interface Card {
+	pull: typeof open;
+	name: string;
+	ago: string;
+	title: string;
+	/** Why the card is in this column. */
+	why: string;
+	movedFrom?: string;
+	chip: string;
+	busy?: boolean;
+}
+const columns: { name: string; color: string; cards: Card[] }[] = [
+	{
+		name: "自分の番",
+		color: "#fe9a00",
+		cards: [
+			{
+				pull: open,
+				name: "update-deps",
+				ago: "2 分前",
+				title: "依存を更新する",
+				why: "CI が落ちた",
+				movedFrom: "GitHub 待ちから",
+				chip: "PR #44",
+			},
+			{
+				pull: none,
+				name: "og-image",
+				ago: "1 時間前",
+				title: "feat/og-image",
+				why: "PR がまだない",
+				chip: "Issue #31",
+			},
+		],
+	},
+	{
+		name: "エージェント作業中",
+		color: "#00bc7d",
+		cards: [
+			{
+				pull: draft,
+				name: "readme",
+				ago: "4 分前",
+				title: "README を書き直す",
+				why: "Claude が作業している",
+				chip: "PR #41",
+				busy: true,
+			},
+			{
+				pull: none,
+				name: "top-page",
+				ago: "12 分前",
+				title: "feat/top-page",
+				why: "Claude が作業している",
+				chip: "Issue #35",
+				busy: true,
+			},
+		],
+	},
+	{
+		name: "GitHub 待ち",
+		color: "#00a6f4",
+		cards: [
+			{
+				pull: open,
+				name: "login-error",
+				ago: "26 分前",
+				title: "ログインのエラーを直す",
+				why: "CI が動いている",
+				chip: "PR #42",
+			},
+			{
+				pull: open,
+				name: "api-types",
+				ago: "3 時間前",
+				title: "API の型を足す",
+				why: "CI が動いている",
+				chip: "PR #38",
+			},
+		],
+	},
+];
+---
+
+<div
+	class="kanban"
+	role="img"
+	aria-label="カンバンの画面。左に、自分の番・エージェント作業中・GitHub 待ちの列。右に、列の決め方を Claude に頼む欄"
+>
+	<div class="board" aria-hidden="true">
+		{
+			columns.map(({ name, color, cards }) => (
+				<div class="column">
+					<div class="head"><i style={`background: ${color}`} /><b>{name}</b><span>{cards.length}</span></div>
+					{cards.map(({ pull, name, ago, title, why, movedFrom, chip, busy }) => (
+						<div class:list={["card", { moved: movedFrom }]}>
+							<div class="top"><pull.icon size={14} color={pull.color} /><b>{name}</b><span>{ago}</span></div>
+							<div class="title">{title}</div>
+							<div class="why">{why}{movedFrom && <span>{movedFrom}</span>}</div>
+							<div class="chips"><span>{chip}</span>{busy && <span><Zap size={12} color="#34d399" />作業中</span>}</div>
+						</div>
+					))}
+				</div>
+			))
+		}
+	</div>
+	<div class="chat" aria-hidden="true">
+		<div class="bar"><b>my-board</b><span>新しい会話</span></div>
+		<p class="you">CI が落ちている PR のカードを「自分の番」に置いて</p>
+		<p>CI が落ちた PR を「自分の番」に置くようにしました。カードには、理由の「CI が落ちた」も出ます。</p>
+		<p class="reloaded"><RotateCcw size={13} /><span><b>my-board</b> を読み込み直しました。<span class="phrase">1 枚の</span>カードの列が変わりました。</span></p>
+		<div class="field"><span>どのカードを、どの列に置くかを書く</span><i><ArrowUp size={15} /></i></div>
+	</div>
+</div>
+
+<style>
+	.kanban {
+		--soft: #a3a3a3;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 268px;
+		overflow: hidden;
+		border-radius: 14px;
+		background: #0a0a0a;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+		font-family: var(--app-font);
+		font-size: 13px;
+		line-height: 1.5;
+	}
+	b {
+		font-weight: 500;
+	}
+	.board {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+		align-items: start;
+		padding: 16px;
+	}
+	.column {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 0;
+		padding: 4px 8px 10px;
+		border-radius: 16px;
+		box-shadow: 0 0 0 1px #ffffff12;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 36px;
+		padding: 0 6px;
+		white-space: nowrap;
+	}
+	.head b,
+	.top b {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.head i {
+		flex: none;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+	}
+	.head span {
+		margin-left: auto;
+		padding: 0 8px;
+		border-radius: 10px;
+		background: #ffffff0f;
+		color: var(--soft);
+		font-size: 11.5px;
+		line-height: 20px;
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		min-width: 0;
+		padding: 12px;
+		border: 1px solid #ffffff14;
+		border-radius: 12px;
+		background: #ffffff05;
+	}
+	.card.moved {
+		border-color: #60a5fa;
+		box-shadow: 0 0 0 3px #60a5fa21;
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		white-space: nowrap;
+	}
+	.top > :global(svg) {
+		flex: none;
+	}
+	.top span {
+		margin-left: auto;
+		color: #737373;
+		font-size: 11px;
+	}
+	.title {
+		color: var(--soft);
+		font-size: 12px;
+	}
+	.why {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 8px;
+		color: #8a8a8a;
+		font-size: 11px;
+		white-space: nowrap;
+	}
+	.why span {
+		color: #60a5fa;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 5px;
+		margin-top: 3px;
+	}
+	.chips span {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		height: 20px;
+		padding: 0 8px;
+		border-radius: 10px;
+		background: #ffffff0f;
+		color: var(--soft);
+		font-size: 11px;
+		white-space: nowrap;
+	}
+	.chat {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 0 16px 72px;
+		border-left: 1px solid #ffffff1a;
+		color: #d4d4d4;
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 49px;
+		margin: 0 -16px;
+		padding: 0 16px;
+		border-bottom: 1px solid #ffffff1a;
+	}
+	.bar b {
+		color: #fafafa;
+		font-weight: 600;
+	}
+	.bar span {
+		color: var(--soft);
+		font-size: 11.5px;
+	}
+	.you {
+		align-self: flex-end;
+		max-width: 232px;
+		padding: 9px 13px;
+		border-radius: 14px;
+		background: #262626;
+		color: #fafafa;
+	}
+	.reloaded {
+		display: flex;
+		gap: 8px;
+		padding: 9px 11px;
+		border-radius: 10px;
+		box-shadow: 0 0 0 1px #60a5fa40;
+		color: var(--soft);
+		font-size: 11.5px;
+	}
+	.reloaded > :global(svg) {
+		flex: none;
+		margin-top: 2px;
+	}
+	.reloaded b {
+		color: #fafafa;
+	}
+	.field {
+		position: absolute;
+		right: 14px;
+		bottom: 14px;
+		left: 14px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		height: 44px;
+		padding: 0 6px 0 13px;
+		border: 1px solid #ffffff2b;
+		border-radius: 14px;
+		background: #121212;
+		color: #8a8a8a;
+		font-size: 11.5px;
+	}
+	.field span {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.field i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: #fafafa;
+		color: #171717;
+	}
+	@container (max-width: 880px) {
+		.board {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.column:last-child {
+			display: none;
+		}
+	}
+	@container (max-width: 660px) {
+		.kanban {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.chat {
+			border-top: 1px solid #ffffff1a;
+			border-left: 0;
+		}
+	}
+	@container (max-width: 440px) {
+		.board {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.column + .column {
+			display: none;
+		}
+	}
+</style>

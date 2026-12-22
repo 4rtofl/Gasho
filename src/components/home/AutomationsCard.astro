@@ -1,0 +1,52 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Bot from "@lucide/astro/icons/bot";
+
+const automations = [
+	{ when: "レビューが付いたとき", does: "指摘を読んで直し、返事をする" },
+	{ when: "CI が終わったとき", does: "落ちていたら、原因を調べて直す" },
+	{ when: "毎朝 9:00", does: "開いている PR の状況をまとめる" },
+];
+---
+
+<div class="card" role="img" aria-label="自動処理の一覧の画面">
+	{
+		automations.map(({ when, does }) => (
+			<div class="automation" aria-hidden="true"><Bot size={18} /><span><b>{when}</b>{does}</span></div>
+		))
+	}
+</div>
+
+<style>
+	.card {
+		padding: 16px;
+		border: 1px solid #ffffff24;
+		border-radius: 18px;
+		background: #111112;
+		color: #a1a1a1;
+		font-family: var(--app-font);
+		font-size: 15px;
+		line-height: 1.5;
+	}
+	.automation {
+		display: flex;
+		gap: 15px;
+		padding: 15px 7px;
+	}
+	.automation + .automation {
+		border-top: 1px solid #ffffff17;
+	}
+	.automation > :global(svg) {
+		flex: none;
+		margin-top: 4px;
+	}
+	b {
+		display: block;
+		color: #fafafa;
+		font-size: 17px;
+		font-weight: 600;
+	}
+</style>

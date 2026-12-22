@@ -1,0 +1,128 @@
+/*
+ * SPDX-FileCopyrightText: 2026 4rtofl
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+:root {
+	--paper: #0e0f11;
+	--ink: #ecebe6;
+	--ink-soft: #a2a29d;
+	--ink-faint: #6c6c69;
+	--line: #c4c3bf;
+	--rule: #ecebe61f;
+	--rule-strong: #ecebe647;
+	/* The states of a session, in the app's colors. */
+	--busy: #fe9a00;
+	--idle: #00bc7d;
+	--font: "Geist Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+	--app-font: "Inter Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+	--grain: url("/grain.png") 0 0 / 256px;
+	color-scheme: dark;
+}
+@media (min-resolution: 1.5dppx) {
+	:root {
+		--grain: url("/grain.png") 0 0 / 128px;
+	}
+}
+:root[data-theme="light"] {
+	--paper: #f2f1ec;
+	--ink: #121317;
+	--ink-soft: #55565b;
+	--ink-faint: #8f8f8a;
+	--line: #3a3b3f;
+	--rule: #12131721;
+	--rule-strong: #1213174d;
+	/* The grain stands out more on the light paper: two thirds of it show through. */
+	--veil: #f2f1ec54;
+	color-scheme: light;
+}
+
+*,
+::before,
+::after {
+	box-sizing: border-box;
+}
+html {
+	background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
+	color: var(--ink);
+	-webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+body {
+	margin: 0;
+	overflow-x: clip;
+	font: 400 16px / 1.75 var(--font);
+	-webkit-font-smoothing: antialiased;
+	word-break: auto-phrase;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+:focus-visible {
+	border-radius: 4px;
+	outline: 1.5px solid var(--ink);
+	outline-offset: 3px;
+}
+img,
+svg {
+	display: block;
+}
+
+/* The width of the page, in every section. */
+.wrap {
+	position: relative;
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: 32px;
+}
+@media (max-width: 860px) {
+	.wrap {
+		padding-inline: 20px;
+	}
+}
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	padding: 0 21px;
+	border-radius: 8px;
+	background: var(--ink);
+	color: var(--paper);
+	font-size: 15px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.button:hover {
+	background: color-mix(in srgb, var(--ink) 84%, var(--paper));
+}
+/* Words that stay on one line, where the browser does not break Japanese between phrases by itself. */
+.phrase {
+	display: inline-block;
+}
+
+/* The lines of the topics (components/home/Dial.astro) dim while one of them is pointed at. */
+[data-line] {
+	transition: opacity 0.3s;
+}
+[data-dim] {
+	opacity: 0.22;
+}

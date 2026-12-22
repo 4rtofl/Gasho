@@ -1,0 +1,138 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// One section of the story: the words in the default slot, `side` to their right, and `figure` below across the page.
+import Rail from "./Rail.astro";
+import { lineOf, type TopicId, topics } from "./topics.ts";
+
+interface Props {
+	/** The topic whose line arrives here. */
+	topic?: TopicId;
+	/** For a section without a topic: the last topic whose line has already arrived. */
+	after?: TopicId;
+	size?: "full" | "large" | "small" | "last";
+}
+const { topic, after, size = "large" } = Astro.props;
+const line = lineOf(topic ?? after ?? "plugins");
+---
+
+<section class:list={["stop", size]} id={topic}>
+	<Rail past={line} arrives={topic !== undefined} />
+	<div class="words">
+		{topic && <p class="topic">{topics[line]?.name}</p>}
+		<slot />
+	</div>
+	{Astro.slots.has("side") && <div class="side"><slot name="side" /></div>}
+	{Astro.slots.has("figure") && <div class="figure"><slot name="figure" /></div>}
+</section>
+
+<style>
+	.stop {
+		position: relative;
+		display: grid;
+		padding: 22px 0 120px var(--indent);
+	}
+	.large,
+	.small {
+		grid-template-columns: minmax(0, 430px) minmax(0, 531px);
+		justify-content: space-between;
+	}
+	.small {
+		padding-top: 20px;
+		padding-bottom: 84px;
+	}
+	.last {
+		--arrival: 64px;
+		padding-top: 50px;
+	}
+	.topic {
+		color: var(--ink);
+		font-size: 18.5px;
+		font-weight: 640;
+		line-height: 28px;
+		letter-spacing: -0.01em;
+		font-feature-settings: "palt";
+	}
+	.words :global(h3) {
+		font-size: 34px;
+		font-weight: 700;
+		line-height: 50px;
+		letter-spacing: -0.035em;
+		font-feature-settings: "palt";
+	}
+	.small .words :global(h3) {
+		font-size: 25px;
+		font-weight: 680;
+		line-height: 40px;
+		letter-spacing: -0.03em;
+	}
+	.full .words :global(h3) {
+		font-size: clamp(27px, 3.3vw, 42px);
+		line-height: 1.4;
+	}
+	.topic + :global(h3) {
+		margin-top: 10px;
+	}
+	.words :global(p:not(.topic)),
+	.side > :global(p) {
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.9;
+	}
+	.words :global(p:not(.topic)) {
+		margin-top: 16px;
+	}
+	.full .words :global(p) {
+		max-width: 640px;
+	}
+	.last .words :global(p) {
+		max-width: 560px;
+	}
+	.side > :global(p) {
+		padding-top: 44px;
+	}
+	/* The figures change their shape by their own width. */
+	.figure {
+		container-type: inline-size;
+		grid-column: 1 / -1;
+		margin-top: 44px;
+	}
+	@media (max-width: 1140px) {
+		.large,
+		.small {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.side {
+			margin-top: 36px;
+		}
+		.side > :global(p) {
+			margin-top: -20px;
+			padding-top: 0;
+		}
+	}
+	@media (max-width: 860px) {
+		.stop {
+			padding-bottom: 88px;
+		}
+		.small {
+			padding-bottom: 64px;
+		}
+		.topic {
+			font-size: 16.5px;
+		}
+		.words :global(h3) {
+			font-size: 25px;
+			line-height: 38px;
+		}
+		.small .words :global(h3) {
+			font-size: 20px;
+			line-height: 32px;
+		}
+		.words :global(p:not(.topic)),
+		.side > :global(p) {
+			font-size: 15.5px;
+		}
+	}
+</style>

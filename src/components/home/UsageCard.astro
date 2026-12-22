@@ -1,0 +1,85 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+const accounts = [
+	{
+		agent: "Claude Code",
+		account: "仕事用",
+		limits: [
+			{ name: "5時間の上限", used: 62 },
+			{ name: "週の上限（すべてのモデル）", used: 35 },
+		],
+	},
+	{ agent: "Claude Code", account: "個人用", limits: [{ name: "5時間の上限", used: 8 }] },
+	{ agent: "Codex", account: "仕事用", limits: [{ name: "週の上限", used: 21 }] },
+];
+---
+
+<div class="card" role="img" aria-label="アカウントごとの使用量の画面">
+	{
+		accounts.map(({ agent, account, limits }) => (
+			<div class="account" aria-hidden="true">
+				<p><b>{agent}</b> {account}</p>
+				{limits.map(({ name, used }) => (
+					<div class="limit">{name}<span>{used}%</span><i style={`--used: ${used}%`} /></div>
+				))}
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.card {
+		padding: 20px 16px;
+		border: 1px solid #ffffff24;
+		border-radius: 18px;
+		background: #111112;
+		color: #fafafa;
+		font-family: var(--app-font);
+		font-size: 15px;
+		line-height: 1.5;
+	}
+	.account {
+		padding: 0 7px;
+	}
+	.account + .account {
+		margin-top: 16px;
+		padding-top: 16px;
+		border-top: 1px solid #ffffff17;
+	}
+	p {
+		color: #a1a1a1;
+	}
+	b {
+		margin-right: 6px;
+		color: #fafafa;
+		font-size: 16px;
+		font-weight: 600;
+	}
+	.limit {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		padding-top: 8px;
+		font-weight: 500;
+	}
+	.limit + .limit {
+		margin-top: 4px;
+	}
+	i {
+		width: 100%;
+		margin-top: 6px;
+		border-radius: 4px;
+		background: #ffffff1a;
+	}
+	i::before {
+		display: block;
+		width: var(--used);
+		height: 7px;
+		border-radius: inherit;
+		background: var(--idle);
+		content: "";
+	}
+</style>

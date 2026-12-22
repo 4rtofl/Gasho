@@ -1,0 +1,16 @@
+version = 1
+
+# Files that cannot hold a comment.
+[[annotations]]
+path = [
+  "**/*.json",
+  "public/grain.png",
+]
+SPDX-FileCopyrightText = "2026 4rtofl"
+SPDX-License-Identifier = "MPL-2.0"
+
+# The icon is Noto Emoji's 🙏.
+[[annotations]]
+path = "public/icon.svg"
+SPDX-FileCopyrightText = "2013 Google LLC"
+SPDX-License-Identifier = "OFL-1.1"

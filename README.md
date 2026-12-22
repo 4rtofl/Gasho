@@ -1,0 +1,53 @@
+<!--
+SPDX-FileCopyrightText: 2026 4rtofl
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+# Gasho
+
+Gasho の公式サイト（ https://gasho.4rtofl.org ）です。まだ公開していません。
+
+- アプリやサーバーのコードと Issue は、[Gasho.Epic](https://github.com/4rtofl/Gasho.Epic) にあります
+- リポジトリを分ける前（2026 年 11 月から 12 月）の Gasho の Issue と PR は、[Gasho.Legacy](https://github.com/4rtofl/Gasho.Legacy) にあります。`4rtofl/Gasho#123` のように書いてある古い番号は、Gasho.Legacy の番号です
+
+## 動かす
+
+Node.js 24 以上が要ります。
+
+```sh
+npm install
+npm run dev      # http://localhost:4321 で開く。保存すると表示も変わる
+npm run build    # dist/ に書き出す
+npm run check    # 書式（Biome）と型の検査
+```
+
+ビルドは、下の帯に出す作者のアイコンを GitHub から読みます。
+
+## 中身
+
+[Astro](https://astro.build/) で、HTML に書き出します。
+
+- `src/pages/`：ページ。`index.astro` がトップページ
+- `src/layouts/Page.astro`：どのページにも要る head と、上下の帯
+- `src/styles/global.css`：色（Dark と Light）・字体・ボタン
+- `src/components/home/`：トップページの部品
+  - `topics.ts`：「自分で決められること」の 6 つ。円の図の名前も、窓の上と下でつながる線の順番も、ここから作る。並べ替えるときは、`index.astro` の節の順もそろえる
+  - `sample.ts`：図に出す架空の worktree。どの図も同じ worktree を使う
+  - `AppWindow.astro`：アプリの画面。Gasho の画面が変わったら、合わせて直す
+
+## 手で書いている数
+
+元の値が変わったら直します。
+
+| 数                                               | 書いてある所                     | 元の値                                                                                                                                  |
+| ------------------------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| サイドバーを描き直す時間 3.8 ms                  | `index.astro`                    | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/issues/329) の計測                                                         |
+| macOS 用の大きさ 26.1 MB                         | `index.astro`                    | [Gasho.GPUI の Releases](https://github.com/4rtofl/Gasho.GPUI/releases)（1.118.0）の表示。1024 で割った値で、Finder では 27.4 MB と出る |
+| 休止までの 90 分                                 | `index.astro`                    | Gasho.Daemon の `DEFAULT_HIBERNATE_MINUTES`                                                                                             |
+| カタログのプラグイン 14 個                       | `topics.ts`・`PluginMap.astro`   | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                     |
+| 部品を置ける場所 18 か所（図の 11 と、ほかの 7） | `index.astro`・`PluginMap.astro` | プラグインの SDK の `PluginDefinition`                                                                                                  |
+
+## ライセンス
+
+[MPL-2.0](LICENSE) です。サイトが配る字体とアイコンのライセンスは `/licenses.txt` に出ます。

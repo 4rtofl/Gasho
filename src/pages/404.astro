@@ -1,0 +1,72 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="ページがありません — Gasho" description="開こうとしたページは、ありません。">
+	<div class="wrap">
+		<span class="ends" aria-hidden="true"></span>
+		<p class="number">404</p>
+		<h1><span class="phrase">この先に、</span><span class="phrase">ページはありません</span></h1>
+		<p>URL が違っているか、ページの場所が変わっています。</p>
+		<a class="button" href="/">トップページを開く</a>
+	</div>
+</Page>
+
+<style>
+	.wrap {
+		padding-block: 96px 200px;
+		padding-left: calc(32px + 17.714%);
+	}
+	/* A line of the top page that stops here. */
+	.ends {
+		position: absolute;
+		top: 0;
+		left: 50px;
+		width: calc(17.714% - 77px);
+		height: 118px;
+		border: solid var(--line);
+		border-width: 0 0 1.25px 1.25px;
+		border-bottom-left-radius: 44px;
+	}
+	.ends::after {
+		position: absolute;
+		right: -11px;
+		bottom: -6.5px;
+		width: 11px;
+		height: 11px;
+		border: 1.25px solid var(--line);
+		border-radius: 50%;
+		content: "";
+	}
+	p {
+		color: var(--ink-soft);
+	}
+	.number {
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 44px;
+	}
+	h1 {
+		margin: 4px 0 20px;
+		font-size: clamp(30px, 4.2vw, 54px);
+	}
+	.button {
+		margin-top: 36px;
+	}
+	@media (max-width: 860px) {
+		.wrap {
+			padding-block: 60px 120px;
+			padding-left: 74px;
+		}
+		.ends {
+			left: 32px;
+			width: 24px;
+			height: 82px;
+			border-bottom-left-radius: 12px;
+		}
+	}
+</style>

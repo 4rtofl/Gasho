@@ -1,0 +1,359 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The home of the app: the sessions of every machine, and the dialog that starts another one.
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Hand from "@lucide/astro/icons/hand";
+import Layers from "@lucide/astro/icons/layers";
+import Moon from "@lucide/astro/icons/moon";
+import Plus from "@lucide/astro/icons/plus";
+import Send from "@lucide/astro/icons/send";
+import Server from "@lucide/astro/icons/server";
+import X from "@lucide/astro/icons/x";
+import Zap from "@lucide/astro/icons/zap";
+import State from "./State.astro";
+import { during, type Moment } from "./scenes.ts";
+
+const counts = [
+	{ icon: Zap, name: "作業中", count: 5, about: "ログインのエラー ほか 4 件", color: "var(--busy)" },
+	{ icon: Hand, name: "確認待ち", count: 0, about: "なし", color: "#3a2a0d" },
+	{ icon: Moon, name: "待機中", count: 4, about: "API の型 ほか 3 件", color: "var(--idle)" },
+	{ icon: Send, name: "送った指示", count: 38, about: "過去24時間", color: "#2b7fff" },
+];
+const sessions = [
+	{ name: "ログインのエラー", place: "sample-app · mac-mini", agent: "Claude Code", busy: true, ago: "いま" },
+	{ name: "README を書き直す", place: "sample-app · mac-mini", agent: "Claude Code", busy: true, ago: "4 分前" },
+	{ name: "登録の画面", place: "sample-app · build-server", agent: "Codex", busy: true, ago: "6 分前" },
+	{ name: "依存を更新する", place: "sample-app · build-server", agent: "Claude Code", busy: true, ago: "9 分前" },
+	{ name: "トップページの文", place: "sample-site · gpu-server", agent: "Antigravity", busy: true, ago: "12 分前" },
+	{ name: "API の型", place: "sample-app · build-server", agent: "Codex", busy: false, ago: "3 時間前" },
+];
+const machines = [
+	{ name: "mac-mini", system: "macOS", sessions: 3 },
+	{ name: "build-server", system: "Ubuntu", sessions: 4 },
+	{ name: "gpu-server", system: "Ubuntu", sessions: 2 },
+];
+
+/** What is chosen in the dialog, before and after the pointer opens the field and picks another option. */
+interface Field {
+	label: string;
+	before: string;
+	after: string;
+	open?: Moment;
+	picked: Moment;
+	options?: { name: string; about?: string; spot?: string }[];
+	spot?: string;
+}
+const fields: Field[] = [
+	{
+		label: "working server",
+		before: "mac-mini",
+		spot: "machine",
+		open: "machines",
+		picked: "machine",
+		options: machines.map(({ name, system }) => ({ name, about: system, spot: name })),
+		after: "gpu-server",
+	},
+	{
+		label: "エージェント",
+		before: "Claude Code",
+		spot: "agent",
+		open: "agents",
+		picked: "agent",
+		options: [
+			{ name: "Claude Code" },
+			{ name: "Codex", spot: "codex" },
+			{ name: "Antigravity" },
+			{ name: "Qwen Code" },
+		],
+		after: "Codex",
+	},
+	{ label: "フォルダー", before: "/work/sample-app", picked: "machine", after: "/work/sample-site" },
+];
+---
+
+<div class="home">
+	<div class="top">
+		<div><b class="title">ホーム</b><span>3 台の working server • 9 セッション</span></div>
+		<span class="primary" data-spot="new"><Plus />新しいセッション</span>
+	</div>
+	<div class="counts">
+		{
+			counts.map(({ icon: Icon, name, count, about, color }) => (
+				<div class="tile">
+					<span class="label"><Icon />{name}</span>
+					<b>{count}</b>
+					<span>{about}</span>
+					<i style={`background: ${color}`} />
+				</div>
+			))
+		}
+	</div>
+	<div class="tile">
+		<b class="label"><Layers />セッション</b>
+		<div class="sessions">
+			{
+				sessions.map(({ name, place, agent, busy, ago }) => (
+					<div class="session">
+						<span class="state"><State busy={busy} />{ago}</span>
+						<b>{name}</b>
+						<span>{place}</span>
+						<span class="agent">{agent}</span>
+					</div>
+				))
+			}
+		</div>
+	</div>
+	<div class="tile">
+		<b class="label"><Server />working server</b>
+		<div class="sessions">
+			{
+				machines.map(({ name, system, sessions }) => (
+					<div class="machine"><State /><span><b>{name}</b><br />{system} • 接続中 • セッション {sessions}</span></div>
+				))
+			}
+		</div>
+	</div>
+</div>
+<div class="shade" {...during(["launcher"])}>
+	<div class="dialog appears">
+		<div class="heading"><b>新しいセッションを起動する</b><X /></div>
+		{
+			fields.map(({ label, before, after, spot, open, picked, options }) => (
+				<div class="field">
+					<span>{label}</span>
+					<div class="select" data-spot={spot}>
+						<span {...during(["empty", picked])}>{before}</span><span {...during([picked])}>{after}</span>
+						<ChevronDown />
+					</div>
+					{open && (
+						<div class="options" {...during([open, picked])}>
+							{options?.map(({ name, about, spot }) => (
+								<div class="option" data-spot={spot}><span>{name}</span><span>{about}</span></div>
+							))}
+						</div>
+					)}
+				</div>
+			))
+		}
+		<span class="primary" data-spot="launch" {...during(["empty", "launching"])}><Plus />起動する</span>
+		<span class="primary waiting" {...during(["launching"])}>起動しています…</span>
+	</div>
+</div>
+
+<style>
+	b {
+		font-weight: 600;
+	}
+	.home {
+		display: flex;
+		flex-direction: column;
+		gap: calc(14 * var(--u));
+		padding: calc(24 * var(--u));
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.top span {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+		white-space: nowrap;
+	}
+	.title {
+		display: block;
+		font-size: calc(20 * var(--u));
+		font-weight: 700;
+	}
+	.top .primary,
+	.primary {
+		--icon: 15;
+		display: flex;
+		align-items: center;
+		align-self: start;
+		gap: calc(8 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(15 * var(--u));
+		border-radius: calc(10 * var(--u));
+		background: #e5e5e5;
+		color: #171717;
+		font-size: calc(14 * var(--u));
+		font-weight: 600;
+	}
+	.waiting {
+		opacity: 0.6;
+	}
+	.counts {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: calc(14 * var(--u));
+	}
+	.tile {
+		display: flex;
+		flex-direction: column;
+		padding: calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
+	}
+	.tile b {
+		color: #fafafa;
+	}
+	.label {
+		--icon: 15;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	.label + b {
+		font-size: calc(30 * var(--u));
+		line-height: 1.4;
+	}
+	.tile i {
+		height: calc(6 * var(--u));
+		margin-top: calc(34 * var(--u));
+		border-radius: calc(3 * var(--u));
+	}
+	.sessions {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: calc(12 * var(--u));
+		margin-top: calc(14 * var(--u));
+	}
+	.session {
+		display: flex;
+		flex-direction: column;
+		align-items: start;
+		gap: calc(3 * var(--u));
+		padding: calc(15 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: #131313;
+		white-space: nowrap;
+	}
+	.session b {
+		margin-top: calc(9 * var(--u));
+		font-size: calc(14 * var(--u));
+	}
+	.state {
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		justify-content: space-between;
+	}
+	.agent {
+		margin-top: calc(7 * var(--u));
+		padding: calc(1 * var(--u)) calc(8 * var(--u));
+		border-radius: calc(7 * var(--u));
+		background: #262626;
+		font-size: calc(12 * var(--u));
+	}
+	.machine {
+		display: flex;
+		align-items: baseline;
+		gap: calc(12 * var(--u));
+		padding: 0 calc(4 * var(--u)) calc(2 * var(--u));
+	}
+
+	.shade {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: #0009;
+	}
+	.dialog {
+		display: flex;
+		flex-direction: column;
+		gap: calc(18 * var(--u));
+		width: min(calc(560 * var(--u)), 100% - calc(32 * var(--u)));
+		padding: calc(24 * var(--u));
+		border: 1px solid #ffffff2b;
+		border-radius: calc(20 * var(--u));
+		background: #171717;
+		box-shadow: 0 calc(20 * var(--u)) calc(60 * var(--u)) #000a;
+	}
+	.heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: calc(17 * var(--u));
+	}
+	.field {
+		position: relative;
+	}
+	.field > span {
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
+	}
+	.select {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(40 * var(--u));
+		margin-top: calc(6 * var(--u));
+		padding: 0 calc(14 * var(--u));
+		border: 1px solid #ffffff2b;
+		border-radius: calc(11 * var(--u));
+		background: #0a0a0a;
+	}
+	.options {
+		position: absolute;
+		top: calc(100% + 5 * var(--u));
+		right: 0;
+		left: 0;
+		z-index: 1;
+		padding: calc(5 * var(--u));
+		border: 1px solid #ffffff2b;
+		border-radius: calc(13 * var(--u));
+		background: #171717;
+		box-shadow: 0 calc(12 * var(--u)) calc(30 * var(--u)) #000c;
+	}
+	.option {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(37 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-radius: calc(9 * var(--u));
+	}
+	/* The one that was chosen is lit, until the pointer arrives at another. */
+	.option:first-child {
+		animation: light 0.6s step-end;
+	}
+	.option:is([data-spot="gpu-server"], [data-spot="codex"]) {
+		animation: light 0.6s 0.6s step-start forwards;
+	}
+	@keyframes light {
+		from,
+		to {
+			background: #262626;
+		}
+	}
+	.option span + span {
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
+	}
+	@container (max-width: 760px) {
+		.home {
+			padding: calc(20 * var(--u));
+		}
+		.counts,
+		.sessions {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@container (max-width: 520px) {
+		.counts > :nth-child(n + 3) {
+			display: none;
+		}
+		.sessions {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

@@ -5,10 +5,21 @@
 
 import { authors } from "../authors.ts";
 import Author from "./Author.astro";
+
+const links = [
+	{ label: "ダウンロード", href: "/download/" },
+	{ label: "Docs", href: "/docs/" },
+	{ label: "プラグイン", href: "/plugins/" },
+	{ label: "Change log", href: "/changelog/" },
+	{ label: "料金", href: "/pricing/" },
+	{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
+	{ label: "🙏 Gasho", href: "/gasho/" },
+];
 ---
 
 <footer class="wrap">
 	<div class="wordmark" aria-hidden="true">Gasho</div>
+	<nav aria-label="すべてのページ">{links.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
 	<div class="line">
 		{authors.map((name) => <Author name={name} />)}
 		<span class="rights">© 2026 4rtofl</span>
@@ -32,16 +43,23 @@ import Author from "./Author.astro";
 		letter-spacing: -0.03em;
 		white-space: nowrap;
 	}
+	nav,
 	.line {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px 24px;
-		margin-top: 52px;
-		padding-top: 24px;
-		border-top: 1px solid var(--rule);
 		color: var(--ink-soft);
 		font-size: 14px;
+	}
+	nav {
+		gap: 10px 30px;
+		margin-top: 52px;
+		padding-bottom: 22px;
+	}
+	.line {
+		gap: 10px 24px;
+		padding-top: 22px;
+		border-top: 1px solid var(--rule);
 	}
 	a:hover {
 		color: var(--ink);

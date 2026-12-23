@@ -6,7 +6,7 @@
 // The first screen's drawing: what the reader can decide, each with a line that goes into the app.
 import { type DialShape, drawDial } from "./dial.ts";
 
-const shapes: { fit: "wide" | "slim"; shape: DialShape }[] = [
+const shapes: { fit: "wide" | "slim" | "tiny"; shape: DialShape }[] = [
 	{
 		fit: "wide",
 		shape: {
@@ -42,6 +42,24 @@ const shapes: { fit: "wide" | "slim"; shape: DialShape }[] = [
 			fork: 9,
 			turn: 8,
 			nameSize: 13.5,
+			namePad: 9,
+			choiceSize: 0,
+			groups: [{ angles: [4, 28] }, { angles: [43, 56] }, { angles: [69, 84] }],
+		},
+	},
+	{
+		fit: "tiny",
+		shape: {
+			width: 280,
+			height: 216,
+			firstLine: 12.5,
+			lineGap: 3,
+			centerBelow: 5,
+			ring: 164,
+			dots: 122,
+			fork: 9,
+			turn: 8,
+			nameSize: 12.5,
 			namePad: 9,
 			choiceSize: 0,
 			groups: [{ angles: [4, 28] }, { angles: [43, 56] }, { angles: [69, 84] }],
@@ -94,16 +112,13 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 </nav>
 
 <script>
-	// Pointing at a topic leaves only its line bright, here and below the window.
-	const lines = document.querySelectorAll<HTMLElement | SVGElement>("[data-line]");
-	const trace = (line?: string) => {
-		for (const element of lines) {
-			element.toggleAttribute("data-dim", line !== undefined && element.dataset.line !== line);
-		}
-	};
+	import { trace } from "./lines.ts";
+
+	// Pointing at a topic leaves only its line bright.
 	for (const topic of document.querySelectorAll<SVGAElement>(".dial a")) {
-		topic.addEventListener("pointerenter", () => trace(topic.dataset.line));
-		topic.addEventListener("focus", () => trace(topic.dataset.line));
+		const line = Number(topic.dataset.line);
+		topic.addEventListener("pointerenter", () => trace(line));
+		topic.addEventListener("focus", () => trace(line));
 		topic.addEventListener("pointerleave", () => trace());
 		topic.addEventListener("blur", () => trace());
 	}
@@ -125,7 +140,8 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		display: block;
 		overflow: visible;
 	}
-	.slim {
+	.slim,
+	.tiny {
 		display: none;
 	}
 	a:focus-visible {
@@ -182,12 +198,13 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		font-weight: 500;
 		letter-spacing: 0.1em;
 	}
-	/* A lit stretch runs along each line. With motion reduced it would stand still as an orange dash, so it is not drawn. */
+	/* A lit stretch runs along each line. It would stand still as an orange dash, so it is not drawn with motion reduced, or
+	   while the introduction is stopped (Introduction.astro). */
 	.pulse {
 		display: none;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.pulse {
+		:global(:root:not([data-still])) .pulse {
 			display: inline;
 			stroke: var(--busy);
 			stroke-width: 2.2;
@@ -213,6 +230,14 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		}
 		.caption {
 			font-size: 14px;
+		}
+	}
+	@media (max-width: 389px) {
+		.slim {
+			display: none;
+		}
+		.tiny {
+			display: block;
 		}
 	}
 </style>

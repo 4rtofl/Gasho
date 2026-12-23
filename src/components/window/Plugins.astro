@@ -1,0 +1,214 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Check from "@lucide/astro/icons/check";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import Lock from "@lucide/astro/icons/lock";
+import Plus from "@lucide/astro/icons/plus";
+import Search from "@lucide/astro/icons/search";
+import { plugins } from "../plugins/catalog.ts";
+import { during } from "./scenes.ts";
+
+const installed = ["ok", "word-meaning"];
+const found = plugins.filter(({ id }) => !installed.includes(id));
+const tabs = [
+	{ name: "入れているもの", count: installed.length },
+	{ name: "探す", count: found.length },
+	{ name: "更新", count: 0 },
+];
+
+/** The letters on a card, as the app picks them: "GitHub Review" → "GR", "Git", "GitHub" → "GH", "カンバン" → "カ". */
+function monogram(name: string) {
+	const [first = "", second] = name.split(" ");
+	if (second) return `${first.slice(0, 1)}${second.slice(0, 1)}`.toUpperCase();
+	if (first.length <= 3) return first;
+	return first.replace(/[^A-Z]/g, "").slice(0, 2) || first.slice(0, 1);
+}
+---
+
+<div class="top">
+	<div class="title">プラグイン</div>
+	<div class="search"><Search /><span>名前・できることで探す</span></div>
+</div>
+<div class="tabs">
+	{tabs.map(({ name, count }) => <span class:list={{ open: name === "探す" }}>{name}<span class="count">{count}</span></span>)}
+</div>
+<div class="cards">
+	{
+		found.map(({ id, name, does, permissions }) => (
+			<div class="card" style={id === "kanban" && "order: -1"}>
+				<div class="name"><span class="mark">{monogram(name)}</span><b>{name}</b></div>
+				<div class="does">{does}</div>
+				<div class="bottom">
+					{permissions && <span class="chip"><Lock />操作 {permissions.length}</span>}
+					{id === "kanban" ? (
+						<>
+							<span class="add" data-spot="install" {...during(["empty", "installing"])}><Plus /></span>
+							<span class="add busy" {...during(["installing", "installed"])}><LoaderCircle /></span>
+							<span class="add in" {...during(["installed"])}><Check /></span>
+						</>
+					) : (
+						<span class="add"><Plus /></span>
+					)}
+				</div>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(34 * var(--u)) calc(28 * var(--u)) 0;
+	}
+	.title {
+		font-size: calc(21 * var(--u));
+		font-weight: 700;
+	}
+	.search {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		width: calc(300 * var(--u));
+		height: calc(42 * var(--u));
+		padding: 0 calc(15 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(21 * var(--u));
+		background: var(--raised);
+		color: var(--soft);
+	}
+	.tabs {
+		display: flex;
+		align-self: start;
+		margin: calc(20 * var(--u)) calc(28 * var(--u));
+		padding: calc(3 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		background: var(--raised);
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.tabs > span {
+		padding: calc(6 * var(--u)) calc(16 * var(--u));
+		border-radius: calc(17 * var(--u));
+	}
+	.tabs .open {
+		background: #262626;
+		color: #fafafa;
+		font-weight: 600;
+	}
+	.count {
+		margin-left: calc(7 * var(--u));
+		color: var(--soft);
+		font-weight: 400;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: calc(14 * var(--u));
+		padding: 0 calc(28 * var(--u));
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		height: calc(178 * var(--u));
+		padding: calc(18 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		background: var(--raised);
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		gap: calc(13 * var(--u));
+		font-size: calc(16 * var(--u));
+		white-space: nowrap;
+	}
+	.mark {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(38 * var(--u));
+		height: calc(38 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(11 * var(--u));
+		background: #1c1c1c;
+		font-size: calc(13 * var(--u));
+		font-weight: 600;
+	}
+	.does {
+		margin-top: calc(12 * var(--u));
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
+		line-height: 1.65;
+	}
+	.bottom {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: auto;
+	}
+	.chip {
+		--icon: 12;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		padding: calc(3 * var(--u)) calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(13 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.add {
+		display: grid;
+		place-items: center;
+		width: calc(32 * var(--u));
+		height: calc(32 * var(--u));
+		margin-left: auto;
+		border-radius: 50%;
+		background: #e5e5e5;
+		color: #171717;
+	}
+	.in,
+	.busy {
+		border: 1px solid var(--edge);
+		background: none;
+		color: #fafafa;
+	}
+	.busy {
+		border: 0;
+		animation: turn 0.9s linear infinite;
+	}
+	@keyframes turn {
+		to {
+			rotate: 1turn;
+		}
+	}
+	@container (max-width: 760px) {
+		.top {
+			padding: calc(24 * var(--u)) calc(20 * var(--u)) 0;
+		}
+		.search {
+			display: none;
+		}
+		.tabs {
+			margin: calc(16 * var(--u)) calc(20 * var(--u));
+		}
+		.cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			padding: 0 calc(20 * var(--u));
+		}
+	}
+	@container (max-width: 520px) {
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.card {
+			height: calc(158 * var(--u));
+		}
+	}
+</style>

@@ -1,0 +1,433 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Copy from "../components/Copy.astro";
+import Dashboard from "../components/download/Dashboard.astro";
+import Rail from "../components/Rail.astro";
+import Page from "../layouts/Page.astro";
+
+const latest = (repository: string, file: string) =>
+	`https://github.com/4rtofl/${repository}/releases/latest/download/${file}`;
+
+const systems = [
+	{
+		id: "macos",
+		name: "macOS",
+		needs: "Apple シリコンの Mac",
+		file: "gasho-installer-darwin-arm64.zip",
+		size: "zip・7 MB",
+		open: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
+		app: "gasho-gpui-darwin-arm64.tar.gz",
+	},
+	{
+		id: "windows",
+		name: "Windows",
+		needs: "x64",
+		file: "gasho-installer-windows-x64.zip",
+		size: "zip・9 MB",
+		open: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。",
+		app: "gasho-gpui-windows-x64.zip",
+	},
+	{
+		id: "linux",
+		name: "Linux",
+		needs: "x86_64・glibc 2.35 以降",
+		file: "gasho-installer-linux-x64.tar.gz",
+		size: "tar.gz・15 MB",
+		open: "展開して、gasho-installer を開きます。Ubuntu\u00a022.04・Debian\u00a012 以降の、X11 か Wayland で動きます。",
+		app: "gasho-gpui-linux-x64.tar.gz",
+	},
+];
+
+/** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
+const steps = [
+	{
+		name: "エージェントを動かすマシン",
+		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。Mac と Linux のマシンを、何台でも選べます。",
+		what: "gasho-daemon",
+		where: "SSH でつないだことのあるマシン",
+		on: "macOS（Apple シリコン）・Linux（x86_64）",
+	},
+	{
+		name: "Gasho サーバー",
+		text: "各マシンのセッションをまとめて、アプリに渡すプログラムです。選んだマシンのうち、1 台に入れます。",
+		what: "gasho-hub・gasho-web",
+		where: "選んだマシンのうちの 1 台",
+		on: "macOS（Apple シリコン）・Linux（x86_64）",
+	},
+	{
+		name: "手元のパソコン",
+		text: "worktree とセッションを操作するアプリを入れます。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
+		what: "Gasho Canary",
+		where: "インストーラーを開いたパソコン",
+		on: "macOS（Apple シリコン）・Windows・Linux（今は glibc 2.43 以降。Ubuntu 26.04 など）",
+	},
+	{
+		name: "画面を操作させるパソコン",
+		beta: true,
+		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。",
+		what: "Senju",
+		where: "画面のあるパソコン",
+		on: "macOS（Apple シリコン）・Windows・Linux",
+	},
+];
+---
+
+<Page
+	title="ダウンロード — Gasho"
+	description="Gasho のインストーラーを、macOS・Windows・Linux 用に配っています。エージェントを動かすマシンと手元のパソコンに、要るものを順に入れます。"
+>
+	<div class="rails wrap">
+		<div class="intro">
+			<h1>ダウンロード</h1>
+			<p class="lead">インストーラーを開くと、<span class="phrase">エージェントを動かすマシンと</span><span class="phrase">手元のパソコンに、</span><span class="phrase">要るものを順に入れていきます。</span></p>
+			<div class="systems">
+				{
+					systems.map(({ id, name, needs, file, size, open }) => (
+						<section data-system={id}>
+							<h2>{name}</h2>
+							<p class="needs">{needs}</p>
+							<p class="get"><a class="button" href={latest("Gasho.Installer", file)}>ダウンロード</a><span>{size}</span></p>
+							<p>{open}</p>
+						</section>
+					))
+				}
+			</div>
+			<p class="alone">Mac や Linux の 1 台だけで使うときは、インストーラーを使わず、<a href="/docs/">コマンドで入れる手順</a>に沿って進めます。</p>
+			<p class="phone">スマートフォンやタブレットには入れられません。パソコンで、このページを開いてください。</p>
+		</div>
+
+		<div class="heading">
+			<Rail past={steps.length} />
+			<h2>インストーラーが入れるもの</h2>
+			<p>マシンには、このパソコンの SSH の設定で入ります。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。</p>
+		</div>
+		{
+			steps.map(({ name, beta, text, what, where, on }, i) => (
+				<section class:list={["step", { last: i === steps.length - 1 }]}>
+					<Rail past={steps.length - 1 - i} arrives />
+					<div>
+						<h3>{name}{beta && <span class="beta">Beta</span>}</h3>
+						<p>{text}</p>
+					</div>
+					<dl>
+						<div><dt>入れるもの</dt><dd>{what}</dd></div>
+						<div><dt>入れる先</dt><dd>{where}</dd></div>
+						<div><dt>使える OS</dt><dd>{on}</dd></div>
+					</dl>
+				</section>
+			))
+		}
+
+		<section class="part">
+			<h2><span class="phrase">入れたあとは、</span><span class="phrase">1 つの表で更新する</span></h2>
+			<p class="lead">もう一度開くと、どのマシンに何が入っているかが表で出ます。足りないものを入れ、古いものをまとめて更新できます。</p>
+			<div class="figure"><Dashboard /></div>
+		</section>
+
+		<section class="part commands" id="command">
+			<h2>コマンドで入れる</h2>
+			<p class="lead">1 台の Mac や Linux で全部を動かすときや、SSH を使わないときは、それぞれのマシンのターミナルで入れます。</p>
+			<ol>
+				<li>
+					<h3>Gasho サーバーを入れる</h3>
+					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre></div>
+				</li>
+				<li>
+					<h3>登録コードを出す</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-hub pair</code></pre>
+						<p>コードは 10 分間、1 回だけ使えます。マシンやパソコンを足すたびに出します。</p>
+					</div>
+				</li>
+				<li>
+					<h3><span class="phrase">エージェントを動かすマシンに、</span><span class="phrase">gasho-daemon を入れる</span></h3>
+					<div>
+						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code &lt;登録コード&gt;</code></pre>
+						<p>Gasho サーバーと別のマシンに入れるときは、127.0.0.1 を、サーバーのアドレスに替えます。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリを開いて、つなぐ</h3>
+					<div>
+						<p class="apps">{systems.map(({ name, app }) => <a href={latest("Gasho.GPUI", app)}>{name} 用のアプリ</a>)}</p>
+						<p>Gasho サーバーの URL（同じマシンなら http://127.0.0.1:7742）と、新しく出した登録コードを入れます。</p>
+					</div>
+				</li>
+			</ol>
+			<p class="more"><a href="/docs/">入れてから、最初のセッションを始めるまで</a></p>
+		</section>
+	</div>
+	<Copy />
+</Page>
+
+<style>
+	.intro {
+		position: relative;
+		padding: 60px 0 76px var(--indent);
+	}
+	.lead {
+		max-width: 700px;
+		margin-top: 16px;
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.9;
+	}
+	.systems {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 36px;
+		margin-top: 44px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.85;
+	}
+	.systems section {
+		padding-top: 22px;
+		border-top: 1px solid var(--rule-strong);
+	}
+	.systems h2 {
+		color: var(--ink);
+		font-size: 27px;
+		font-weight: 680;
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.get {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin: 20px 0 18px;
+		font-size: 13.5px;
+	}
+	/* One button is filled, that of the visitor's system. Without scripts and on phones, none is. */
+	.systems .button {
+		height: 44px;
+		border: 1px solid var(--rule-strong);
+		background: none;
+		color: var(--ink);
+	}
+	.systems .button:hover {
+		border-color: var(--ink-soft);
+	}
+	:global([data-os="macos"]) [data-system="macos"],
+	:global([data-os="windows"]) [data-system="windows"],
+	:global([data-os="linux"]) [data-system="linux"] {
+		border-color: var(--ink);
+	}
+	:global([data-os="macos"]) [data-system="macos"] .button,
+	:global([data-os="windows"]) [data-system="windows"] .button,
+	:global([data-os="linux"]) [data-system="linux"] .button {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.alone {
+		margin-top: 34px;
+		color: var(--ink-soft);
+		font-size: 15px;
+	}
+	.phone {
+		display: none;
+		margin-top: 16px;
+		font-size: 15px;
+	}
+	@media (hover: none) and (max-width: 860px) {
+		:global(:root:not([data-os])) .phone {
+			display: block;
+		}
+	}
+
+	h2 {
+		font-size: clamp(25px, 2.9vw, 36px);
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.heading {
+		position: relative;
+		padding: 44px 0 64px var(--indent);
+	}
+	/* The installer, where the lines start. */
+	.heading::before {
+		position: absolute;
+		top: 0;
+		right: 0;
+		left: 0;
+		border-top: 1.25px solid var(--line);
+		content: "";
+	}
+	.heading p {
+		max-width: 700px;
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	.step {
+		--arrival: 20px;
+		--bend: 20px;
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 430px) minmax(0, 531px);
+		justify-content: space-between;
+		gap: 22px 40px;
+		padding: 0 0 56px var(--indent);
+	}
+	h3 {
+		font-size: 22px;
+		font-weight: 680;
+		line-height: 40px;
+		letter-spacing: -0.03em;
+		font-feature-settings: "palt";
+	}
+	.step p {
+		margin-top: 6px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	.beta {
+		display: inline-block;
+		margin-left: 10px;
+		padding: 0 8px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 5px;
+		color: var(--ink-soft);
+		font-size: 12px;
+		font-weight: 560;
+		line-height: 20px;
+		letter-spacing: 0;
+		vertical-align: 4px;
+	}
+	dl {
+		font-size: 14.5px;
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 104px minmax(0, 1fr);
+		padding: 9px 0;
+		border-top: 1px solid var(--rule);
+	}
+	dl div:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	dt {
+		color: var(--ink-soft);
+	}
+
+	.part {
+		padding: 72px 0 48px var(--indent);
+	}
+	.figure {
+		container-type: inline-size;
+		margin-top: 40px;
+	}
+	.commands {
+		padding-bottom: 140px;
+	}
+	ol {
+		margin: 40px 0 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: step;
+	}
+	.commands li {
+		display: grid;
+		grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+		gap: 14px 40px;
+		padding: 24px 0 26px;
+		border-top: 1px solid var(--rule);
+		counter-increment: step;
+	}
+	.commands h3 {
+		position: relative;
+		padding-left: 34px;
+		font-size: 17px;
+		line-height: 28px;
+	}
+	.commands h3::before {
+		position: absolute;
+		left: 0;
+		color: var(--ink-soft);
+		content: counter(step);
+	}
+	.commands li p {
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.commands li .apps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 24px;
+		margin-top: 0;
+	}
+	.alone a,
+	.apps a,
+	.more a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.alone a:hover,
+	.apps a:hover,
+	.more a:hover {
+		text-decoration-color: currentColor;
+	}
+	.more {
+		margin-top: 32px;
+		font-size: 15.5px;
+	}
+
+	@media (max-width: 1140px) {
+		.get {
+			flex-direction: column;
+			align-items: start;
+			gap: 8px;
+		}
+		.step {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.commands li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 860px) {
+		.intro {
+			padding: 36px 0 56px;
+		}
+		.systems {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 30px;
+			margin-top: 32px;
+		}
+		.get {
+			flex-direction: row;
+			align-items: center;
+			gap: 14px;
+		}
+		.lead {
+			font-size: 15.5px;
+		}
+		.heading {
+			padding: 32px 0 44px var(--indent);
+		}
+		h3 {
+			font-size: 19px;
+		}
+		dl div {
+			grid-template-columns: 88px minmax(0, 1fr);
+		}
+		.part {
+			padding-top: 48px;
+			padding-left: 0;
+		}
+		.commands {
+			padding-bottom: 96px;
+		}
+	}
+</style>

@@ -4,6 +4,7 @@ version = 1
 [[annotations]]
 path = [
   "**/*.json",
+  "public/*.jpg",
   "public/grain.png",
 ]
 SPDX-FileCopyrightText = "2026 4rtofl"

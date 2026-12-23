@@ -12,11 +12,13 @@
 	--line: #c4c3bf;
 	--rule: #ecebe61f;
 	--rule-strong: #ecebe647;
+	--inset: #16171a;
 	/* The states of a session, in the app's colors. */
 	--busy: #fe9a00;
 	--idle: #00bc7d;
 	--font: "Geist Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
 	--app-font: "Inter Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+	--mono: "Geist Mono Variable", "Noto Sans JP Variable", ui-monospace, "Hiragino Sans", monospace;
 	--grain: url("/grain.png") 0 0 / 256px;
 	color-scheme: dark;
 }
@@ -33,6 +35,7 @@
 	--line: #3a3b3f;
 	--rule: #12131721;
 	--rule-strong: #1213174d;
+	--inset: #fbfaf7;
 	/* The grain stands out more on the light paper: two thirds of it show through. */
 	--veil: #f2f1ec54;
 	color-scheme: light;
@@ -59,6 +62,7 @@ body {
 	font: 400 16px / 1.75 var(--font);
 	-webkit-font-smoothing: antialiased;
 	word-break: auto-phrase;
+	text-wrap: pretty;
 }
 h1,
 h2,
@@ -130,9 +134,104 @@ summary::-webkit-details-marker,
 .button:hover {
 	background: color-mix(in srgb, var(--ink) 84%, var(--paper));
 }
+/* What the visitor's system changes (Page.astro). Only the default is there for a phone, or without scripts. */
+[data-for]:not([data-for="default"]) {
+	display: none;
+}
+[data-os="macos"] [data-for="macos"],
+[data-os="windows"] [data-for="windows"],
+[data-os="linux"] [data-for="linux"] {
+	display: revert;
+}
+[data-os] [data-for="default"] {
+	display: none;
+}
 /* Words that stay on one line, where the browser does not break Japanese between phrases by itself. */
 .phrase {
 	display: inline-block;
+}
+
+code {
+	font-family: var(--mono);
+	font-size: 0.92em;
+	word-break: normal;
+}
+/* A block of code scrolls beside its button (components/Copy.astro). Without scripts, it is a `pre` alone. */
+pre,
+.code {
+	margin: 0;
+	border: 1px solid var(--rule);
+	border-radius: 10px;
+	background: var(--inset);
+}
+pre {
+	padding: 13px 18px;
+	overflow-x: auto;
+	font: 400 13.5px / 1.85 var(--mono);
+}
+pre code {
+	font: inherit;
+}
+/* Highlighted code (Shiki's theme "css-variables") is in the page's inks. */
+.astro-code {
+	--astro-code-foreground: var(--ink);
+	--astro-code-token-constant: var(--ink);
+	--astro-code-token-string: var(--ink);
+	--astro-code-token-string-expression: var(--ink);
+	--astro-code-token-function: var(--ink);
+	--astro-code-token-parameter: var(--ink);
+	--astro-code-token-link: var(--ink);
+	--astro-code-token-keyword: var(--ink-soft);
+	--astro-code-token-punctuation: var(--ink-soft);
+	--astro-code-token-comment: var(--ink-soft);
+}
+.code {
+	display: flex;
+	align-items: start;
+}
+.code pre {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: none;
+}
+.code button {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	margin: 8px;
+	border: 0;
+	border-radius: 7px;
+	background: none;
+	color: var(--ink-soft);
+	cursor: pointer;
+}
+.code button:hover {
+	background: var(--rule);
+	color: var(--ink);
+}
+.code button:not(.copied) svg + svg,
+.code .copied svg:first-child {
+	display: none;
+}
+
+/* Where the lines at the left edge are (components/Rail.astro): on the top page, under the ends of the dial's. */
+.rails {
+	--first-line: 18px;
+	--line-gap: 12px;
+	--indent: 17.714%;
+	--arrival: 36px;
+	--bend: 44px;
+}
+@media (max-width: 860px) {
+	.rails {
+		--first-line: 12px;
+		--line-gap: 3px;
+		--indent: 62px;
+		--bend: 12px;
+	}
 }
 
 /* The lines of the topics (components/home/Dial.astro) dim while one of them is pointed at. */

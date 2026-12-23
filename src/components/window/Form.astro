@@ -1,0 +1,33 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The session that the last scene starts: another agent on another machine, on the same screen.
+import Composer from "./Composer.astro";
+import Session from "./Session.astro";
+import { during } from "./scenes.ts";
+import Turn from "./Turn.astro";
+import Working from "./Working.astro";
+
+const request = "お問い合わせのフォームに、送る前の確認の画面を足して";
+---
+
+<Session name="お問い合わせのフォーム" machine="gpu-server" repository="sample-site" since="continued">
+	<div {...during(["continued"])}>
+		<Turn heading="1 件目 · あなた · 11:52">{request}</Turn>
+		<Working
+			doing={[{ text: "いまのフォームのコードを読んでいます。", from: "continued" }]}
+			tools={[{ name: "Read", on: "src/pages/contact.tsx", from: "continued" }]}
+		/>
+	</div>
+	<Composer
+		slot="composer"
+		text={request}
+		placeholder="Agent への指示を入力…"
+		spot="ask"
+		typing="continuing"
+		sent="continued"
+		turns={[{ from: "continued" }]}
+	/>
+</Session>

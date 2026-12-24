@@ -144,7 +144,7 @@ const { steps } = Astro.props;
 		opacity: 0;
 	}
 	:global([data-playing]) .tool:not(:last-child) {
-		animation: glance 0.6s calc(var(--i) * 0.6s) step-end backwards;
+		animation: glance 0.6s calc(var(--i) * 0.6s) step-end;
 	}
 	@keyframes glance {
 		from {

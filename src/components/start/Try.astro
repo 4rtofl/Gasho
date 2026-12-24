@@ -129,7 +129,7 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 						<p class="request" {...on("working", "ask", "testing", "answer")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
 						<div class="now" {...on("working", "ask", "testing")}>
 							<LoaderCircle class="spinner" />
-							<div><small class="soft">いまの様子</small><b {...on("working")}>落ちる場所を探している</b><b {...on("ask", "testing")}>直したので、試験を流して確かめる</b></div>
+							<div><small class="soft">いまの様子</small><b {...on("working")}>落ちる場所を探している</b><b {...on("ask", "testing")}>直したので、テストを流して確かめる</b></div>
 						</div>
 						<div class="activity" {...on("working", "ask", "testing")}>
 							<b>Activity</b>
@@ -141,7 +141,7 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 							<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
 							<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
 							<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
-							<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力の試験を 2 件足した</li></ul>
+							<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
 						</div>
 						<p class="request" {...on("started", "parallel")}>README を書き直す作業と、会員登録の画面を作る作業を、それぞれ worktree を切って別のセッションで進めて</p>
 						<div class="answer" {...on("started", "parallel")}>

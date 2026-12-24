@@ -63,7 +63,7 @@ export const agents = [
 		name: "Qwen Code",
 		worktree: "update-deps",
 		session: "依存の更新",
-		asked: "依存を新しくして、試験を通して",
+		asked: "依存を新しくして、テストを通して",
 		command: "npm install",
 		limits: [],
 		differs: [

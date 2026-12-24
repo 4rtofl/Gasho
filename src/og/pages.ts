@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { at, box, chip, colors, dot, icon, line, text, width } from "./draw";
+import { at, box, chip, chipWidth, colors, dot, icon, line, text, width } from "./draw";
 
 /** What a page's picture shows, in 560 by 534 at the right bottom of the image. What is wider or higher is cut there. */
 export interface Card {
@@ -245,6 +245,29 @@ export const rows = (all: string[], size = 36) =>
 		)
 		.join("");
 
+const make = () =>
+	at(
+		0,
+		0,
+		box(0, 0, 700, 300, { r: 22, fill: app, stroke: edge }),
+		text("src/web/index.tsx", 34, 54, { size: 24, mono: true, weight: 400, fill: dim }),
+		...["definePlugin({", "  conversationEnd: [", "    { component: Requests },", "  ],", "})"].map((code, i) =>
+			text(code.trimStart(), 34 + (code.length - code.trimStart().length) * 15, 108 + i * 42, {
+				size: 28,
+				mono: true,
+				weight: 500,
+			}),
+		),
+	) +
+	line("M250 316V356M238 344L250 356L262 344", ink, 3) +
+	at(
+		0,
+		372,
+		box(0, 0, 700, 300, { r: 22, fill: app, stroke: edge }),
+		chip("テストを流して", 34, 40, { fill: "none", stroke: ink, h: 66 }),
+		chip("変えた所を説明して", 34 + chipWidth("テストを流して") + 16, 40, { fill: "none", stroke: ink, h: 66 }),
+	);
+
 export const pages = (questions: string[], versions: string[], plugins: string[]): Record<string, Card> => ({
 	index: { title: ["自分で", "作り変えられる、", "次世代の ADE。"], picture: window() },
 	customize: { title: ["どこまで、", "作り変え", "られるか。"], picture: customize() },
@@ -258,4 +281,5 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	pricing: { title: ["料金"], picture: pricing() },
 	changelog: { title: ["Change log"], picture: rows(versions, 52) },
 	plugins: { title: ["プラグイン"], picture: rows(plugins) },
+	"plugins/make": { tag: "プラグイン", title: ["36 行で、", "ボタンを", "1 つ足す。"], picture: make() },
 });

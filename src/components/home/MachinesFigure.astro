@@ -136,9 +136,9 @@ const wide = lay({
 	machineGap: 141,
 	dotGap: 24,
 	dot: 262,
-	hub: 400,
+	hub: 394,
 	end: 513,
-	knee: 322,
+	knee: 312,
 	corner: 12,
 	middleKnee: 320,
 	middleCorner: 24,
@@ -311,10 +311,16 @@ const nth = (place: number) => `--nth: ${place}`;
 	}
 	/* On the page, only what works has a color. */
 	.state {
-		fill: var(--ink-soft);
+		fill: var(--paper);
+		stroke: var(--ink-soft);
+		stroke-width: 1.4;
 	}
 	.state.busy {
 		fill: var(--busy);
+		stroke: none;
+	}
+	g:not(.followed) > .line {
+		opacity: 0.55;
 	}
 	/* The one that finishes in the meantime. */
 	.followed .line {

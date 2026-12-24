@@ -16,18 +16,20 @@ SPDX-License-Identifier: MPL-2.0
 
 - [別のマシンで動かす](https://gasho.app/download/)
 
-  手元のパソコンのインストーラーが、SSH で入れます。アプリがつながったら、このページの 4 に進みます
+  手元のパソコンでインストーラーを開き、SSH でつながるマシンに入れます
 
 - [入れる前に、触ってみる](https://gasho.app/start/)
 
   指示を送る・許可する・並べた作業の質問に答えるまでを、ブラウザーで試せます
+
+アプリがもうつながっているなら、[4 のリポジトリの登録](#4-リポジトリを登録する)から始めます。
 
 ## 用意するもの
 
 - macOS（Apple シリコン）か、Linux（x86_64）のマシン
 - [Claude Code](https://code.claude.com/docs/ja/overview)。先にターミナルで `claude` を起動し、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、それぞれのコマンドも入れてログインします
 - `git`
-- [GitHub CLI](https://cli.github.com/)（`gh`）。先に `gh auth login` でログインしておきます。GitHub からの clone・[自動処理](automations.md)・[プラグイン](plugins.md)の一覧に使うもので、どれも使わなければ要りません
+- [GitHub CLI](https://cli.github.com/)（`gh`）。先に `gh auth login` でログインしておきます。エージェントに PR を作らせるときと、GitHub からの clone・[自動処理](automations.md)・[プラグイン](plugins.md)の一覧に使うもので、どれも使わなければ要りません
 
 ## 入れるもの
 
@@ -109,7 +111,7 @@ tar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho
 
 1. サイドバーで worktree を押し、タブの右の「＋」を押す。その worktree で Claude Code が起動する。Codex などは、「＋」を右クリックして選ぶ
 2. 「このフォルダーは、まだ Claude Code に信頼されていません」と出たら、中身を確かめて「信頼して起動する」を押す
-3. 入力欄に指示を書いて、Enter で送る
+3. 入力欄に指示を書いて、Enter で送る。迷ったら、「このリポジトリが何をするものか、読んでまとめて。ファイルは変えないで」のような、読むだけの指示で試す
 
 作業の途中で確認が要ると、入力欄のところに「許可」「拒否」のボタンが出ます。終わると、最後の回答がそのまま画面に出ます。
 
@@ -117,6 +119,7 @@ tar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho
 
 途中で止まったときは、「[うまく動かないとき](troubleshooting.md)」で、出た文から直し方を探します。
 
+- [使い方の例](https://gasho.app/examples/)：2 つの Issue を同時に進める、レビューの指摘を直す、などの場面で、送る文を見る
 - [使い方](usage.md)：worktree に分けて並行に進める、質問に答える、過去の会話を開く
 - [Gasho サーバー](hub-setup.md)：ほかのマシンやノート PC を、外からもつなぐ
 - [gasho-daemon](daemon-setup.md)：エージェントを動かすマシンを足す

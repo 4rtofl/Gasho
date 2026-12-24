@@ -40,9 +40,12 @@ export const end = (text: string) => {
 	const all = [...words.segment(text)].map(({ segment }) => segment);
 	const taken: string[] = [];
 	const letters = () => taken.join("").match(/[\p{L}\p{N}]/gu)?.length ?? 0;
-	while (all.length > 0 && (letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
+	/** In the middle of a name, "gasho-daemon", which stays whole. */
+	const named = () => taken[0] === "-" || (all.at(-1) === "-" && /^[a-z]/i.test(taken[0] ?? ""));
+	while (all.length > 0 && (named() || letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
+		const inside = named();
 		const word = all.pop() ?? "";
-		if (letters() > 2 && letters() + word.length > 12) break;
+		if (!inside && letters() > 2 && letters() + word.length > 12) break;
 		taken.unshift(word);
 	}
 	return taken.join("").trimStart();

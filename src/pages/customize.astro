@@ -8,6 +8,7 @@ import App from "../components/customize/App.astro";
 import Lines from "../components/customize/Lines.astro";
 import { requests, themes } from "../components/customize/values.ts";
 import Written from "../components/customize/Written.astro";
+import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
 
 const depths = [
@@ -140,12 +141,7 @@ const table = [
 	<div class="back wrap">
 		{depths.map((_, i) => <span class="end" style={`--number: ${i}`} aria-hidden="true" />)}<span class="ends" aria-hidden="true"></span>
 		<h2><span class="phrase">どの段階からでも、</span><span class="phrase">元に戻せる。</span></h2>
-		<table>
-			<thead><tr><th>段階</th>{heads.map((head) => <th>{head}</th>)}</tr></thead>
-			<tbody>
-				{depths.map(({ id, name }, i) => <tr><th scope="row"><a href={`#${id}`}>{name}</a></th>{table[i]?.map((cell, j) => <td data-label={heads[j]}>{cell}</td>)}</tr>)}
-			</tbody>
-		</table>
+		<div class="table"><Table heads={["段階", ...heads]} rows={depths.map(({ id, name }, i) => ({ name, href: `#${id}`, cells: table[i] ?? [] }))} /></div>
 		<div class="action"><a class="button" href="/download/">ダウンロード</a><a class="quiet" href="/plugins/">カタログを見る</a><a class="quiet" href="/docs/plugins/">プラグインを作る</a></div>
 	</div>
 	<Copy />
@@ -355,32 +351,8 @@ const table = [
 		border-radius: 5px;
 		background: var(--ink);
 	}
-	table {
-		width: 100%;
+	.table {
 		margin-top: 44px;
-		border-collapse: collapse;
-		font-size: 14.5px;
-		line-height: 1.7;
-	}
-	th,
-	td {
-		padding: 15px 24px 15px 0;
-		border-bottom: 1px solid var(--rule);
-		text-align: left;
-		vertical-align: top;
-	}
-	thead th {
-		color: var(--ink-soft);
-		font-size: 13px;
-		font-weight: 400;
-	}
-	tbody th {
-		font-size: 15.5px;
-		font-weight: 620;
-		white-space: nowrap;
-	}
-	td {
-		color: var(--ink-soft);
 	}
 	.action {
 		display: flex;
@@ -460,35 +432,6 @@ const table = [
 		}
 		.ends {
 			left: calc(20px + var(--indent) - 24px);
-		}
-		thead {
-			display: none;
-		}
-		table,
-		tbody,
-		tr,
-		th,
-		td {
-			display: block;
-		}
-		tr {
-			padding: 18px 0;
-			border-bottom: 1px solid var(--rule);
-		}
-		th,
-		td {
-			padding: 0;
-			border: 0;
-		}
-		td {
-			display: grid;
-			grid-template-columns: 104px minmax(0, 1fr);
-			margin-top: 6px;
-		}
-		td::before {
-			color: var(--ink-faint);
-			font-size: 13px;
-			content: attr(data-label);
 		}
 	}
 </style>

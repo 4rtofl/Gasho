@@ -192,7 +192,7 @@ export const plugins: Plugin[] = [
 		name: "Session List Rewind",
 		genre: "見た目",
 		does: "サイドバーにセッションを、リポジトリごとに分けて並べる",
-		use: "サイドバーからセッションを 1 回で開く",
+		use: "サイドバーを、セッションの一覧に替える",
 		trouble: "worktree を選び、次にタブを選ばないと、目当ての会話が開かないとき",
 		relief: "サイドバーの一覧に、worktree の代わりにセッションが並びます。押すと、その会話が開きます。",
 		seen: "サイドバーが、すぐに替わります。",

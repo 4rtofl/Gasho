@@ -15,7 +15,7 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 ---
 
 <div class="editor">
-	<p>ソース管理</p>
+	<p><b>VS Code</b></p>
 	<p class="message">型を 1 か所に</p>
 	<p class="commit">コミット</p>
 	<p>変更</p>
@@ -27,7 +27,7 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 			<div class={i ? "half" : "full"}>
 				<div class="screen" style={asStyle(colors)}>
 					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
-					<p class="name">API の型<i /></p>
+					<p class="name">Gasho<i /></p>
 					<div class="answer"><b>型をまとめました</b><div class="source" set:text={source} /></div>
 					<div class="say"><span>続けて指示する</span><i><ArrowUp /></i></div>
 				</div>
@@ -41,7 +41,7 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 		position: absolute;
 		inset: 0 auto 0 0;
 		width: 136px;
-		padding: 16px 0;
+		padding: 13px 0;
 		background: #191a1b;
 		color: #bfbfbf;
 		font-size: 12px;
@@ -50,9 +50,13 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 	.editor p {
 		margin: 0 14px;
 	}
+	.editor b {
+		font-size: 13px;
+		font-weight: 600;
+	}
 	.editor .message {
 		overflow: hidden;
-		margin-top: 10px;
+		margin-top: 12px;
 		padding: 4px 8px;
 		border: 1px solid #333536;
 		border-radius: 4px;

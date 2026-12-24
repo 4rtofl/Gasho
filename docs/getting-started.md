@@ -125,3 +125,4 @@ tar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho
 - [gasho-daemon](daemon-setup.md)：エージェントを動かすマシンを足す
 - [自動処理](automations.md)：レビューが付いたときや毎朝決まった時刻に、セッションを起動する
 - [プラグイン](plugins.md)：足りない画面を自分で作る
+- [llms.txt](https://gasho.app/llms.txt)：Docs の Markdown の一覧。エージェントに Gasho のことを聞くとき、この URL を渡す

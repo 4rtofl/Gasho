@@ -37,6 +37,7 @@ npm run check    # 書式（Biome）と型の検査
 | 図に出てくる架空の worktree・PR・マシン      | `src/components/home/sample.ts`・`board.ts`。どの図も同じものを使う                                                                                            |
 | よくある質問                                 | `src/components/faq/questions.ts`                                                                                                                              |
 | Docs                                         | `docs/`。書き方は下の「Docs を直す」                                                                                                                           |
+| エージェントが読む一覧                       | `src/pages/llms.txt.ts`。Docs の分は `docs/` から作り、Markdown も `/docs/<名前>.md` に出る                                                                    |
 | 検索で出ない言葉                             | `src/components/docs/search.ts` の `also` に、言い換えを足す                                                                                                   |
 | Change log                                   | `src/data/changelog.yaml`。書き方は下の「Change log にバージョンを足す」                                                                                       |
 | プラグインの一覧と、1 つずつのページ         | `src/components/plugins/catalog.ts` と、同じフォルダーの、プラグインの名前のフォルダー                                                                         |

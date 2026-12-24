@@ -18,8 +18,8 @@ import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 		<div class="merge out" style="--at: 1.8s"><i class="mark"><Ban /></i><div><b>マージできません</b><small>修正の依頼が出ています</small></div></div>
 		<div class="merge can in" style="--at: 1.8s"><i class="mark"><CircleCheck /></i><div><b>マージできます</b><small>Squash・ブランチは残す</small></div><span class="kit-button primary"><GitMerge />マージする…</span></div>
 	</div>
-	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><b>mio</b> がレビュー <span class="kit-badge success">承認</span></p><p>分かれていて、読みやすくなりました。</p></div>
-	<div class="review earlier"><i><CircleAlert /></i><p><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span></p><p>通信が切れたときにも、この文が出ます。分けられますか？</p></div>
+	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><b>mio</b> がレビュー <span class="kit-badge success">承認</span><small>2 分前</small></p><p>分かれていて、読みやすくなりました。</p></div>
+	<div class="review earlier"><i><CircleAlert /></i><p><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><small>18 分前</small></p><p>通信が切れたときにも、この文が出ます。分けられますか？</p></div>
 </div>
 
 <style>
@@ -56,7 +56,7 @@ import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 		color: #00d492;
 	}
 	.pull {
-		padding: 18px 22px;
+		padding: 14px 22px;
 	}
 	.title {
 		font-size: 21px;
@@ -66,7 +66,7 @@ import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		margin: 6px 0 16px;
+		margin: 4px 0 13px;
 	}
 	code {
 		color: var(--soft);
@@ -76,7 +76,7 @@ import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		padding: 12px 14px;
+		padding: 10px 14px;
 		border: 1px solid var(--edge);
 		border-radius: 14px;
 		background: var(--surface);
@@ -110,7 +110,7 @@ import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 		display: grid;
 		grid-template-columns: 17px minmax(0, 1fr);
 		gap: 1px 11px;
-		margin-top: 13px;
+		margin-top: 12px;
 		font-size: 13px;
 	}
 	/* It makes room for the one that comes on top of it. */
@@ -142,7 +142,18 @@ import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 	.review .good {
 		color: #00d492;
 	}
-	@media (max-width: 480px) {
+	@container (max-width: 420px) {
+		.pull {
+			padding: 10px 18px;
+		}
+		.title {
+			font-size: 18px;
+		}
+		.review p:last-child {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
 		.merge small {
 			display: none;
 		}

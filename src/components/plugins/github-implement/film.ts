@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const request = "mio の指摘を直して";
 const typed = typing(request);
@@ -15,11 +16,11 @@ export const { scenes, still, during } = film(
 			length: 11400 + typed,
 			beats: [
 				{ at: 0, moment: "talking" },
-				{ at: 600, look: { at: "tabs", zoom: 1.7, phone: 1.08 } },
+				{ at: 600, look: { at: "tabs", zoom: 1.6, phone: 1 } },
 				{ at: 2200, moment: "reviewed", press: "tab" },
 				{ at: 2900, moment: "reading" },
 				{ at: 2900, look: { at: "thread", zoom: 1.7, phone: 1 } },
-				{ at: 6300, look: { at: "tabs", zoom: 1.4, phone: 1 } },
+				{ at: 6300, look: { at: "tabs", zoom: 1.6, phone: 1 } },
 				{ at: 7700, moment: "back", press: "session" },
 				{ at: 7900, look: { at: ["talk", "composer"], zoom: 1.3, phone: 1, over: 900 } },
 				{ at: 9200, moment: "writing", press: "field" },
@@ -34,7 +35,7 @@ export const { scenes, still, during } = film(
 				{ at: 0, moment: "fixed", look: { at: "tabs", zoom: 1.6, phone: 1 } },
 				{ at: 2000, moment: "arrived" },
 				{ at: 3600, moment: "approved", press: "tab" },
-				{ at: 3700, look: { at: ["head", "approval"], zoom: 1.25, phone: 1 } },
+				{ at: 3700, look: { ...beside, at: "review" } },
 				{ at: 6200, moment: "confirming", press: "merge" },
 				{ at: 6300, look: { at: "head", zoom: 1.7, phone: 1, over: 900 } },
 				{ at: 7700, moment: "merging", press: "confirm" },

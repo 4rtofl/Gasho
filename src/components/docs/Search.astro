@@ -95,10 +95,7 @@ const all = (await docs()).flatMap((group) => group.docs);
 			choose(0);
 		};
 
-		for (const button of document.querySelectorAll<HTMLElement>("[data-search-open]")) {
-			button.hidden = false;
-			button.addEventListener("click", open);
-		}
+		for (const button of document.querySelectorAll("[data-search-open]")) button.addEventListener("click", open);
 		dialog.querySelector(".close")?.addEventListener("click", () => dialog.close());
 		dialog.addEventListener("click", (event) => {
 			const { target } = event;
@@ -251,10 +248,10 @@ const all = (await docs()).flatMap((group) => group.docs);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		dialog[open] {
-			animation: come 0.16s ease-out;
+			animation: search-come 0.16s ease-out;
 		}
 	}
-	@keyframes come {
+	@keyframes search-come {
 		from {
 			opacity: 0;
 			translate: 0 -6px;

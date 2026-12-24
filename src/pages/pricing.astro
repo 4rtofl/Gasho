@@ -15,7 +15,7 @@ const plans = [
 ];
 const features = [
 	"worktree ごとのセッションの一覧",
-	"作業の工程と、いまの様子の表示",
+	"作業工程と、いまの様子の表示",
 	"複数のアカウントの切り替え",
 	"レビュー・CI・時刻をきっかけにした自動処理",
 	"カタログのプラグインと、自作のプラグイン",
@@ -69,10 +69,10 @@ const features = [
 			</table>
 		</section>
 
-		<section class="same">
+		<section class="same" id="same">
 			{plans.map((_, i) => <span class="arrival" style={`--plan: ${i}`} aria-hidden="true" />)}
 			<span class="join" aria-hidden="true"></span>
-			<h2><span class="phrase">どれを選んでも、</span><span class="phrase">同じです。</span></h2>
+			<h2><span class="phrase">どれを選んでも、</span><span class="phrase">同じです</span></h2>
 			<p>Gasho は無料です。登録も、クレジットカードも要りません。ダウンロードすると、すべての機能が使えます。コードは MPL-2.0 で公開していて、仕事でも使えます。</p>
 			<a class="button filled" href="/download/">ダウンロード</a>
 			<h3>Gasho のほかに、かかるもの</h3>
@@ -317,6 +317,8 @@ const features = [
 		color: var(--ink-soft);
 		font-size: 16.5px;
 		line-height: 1.9;
+		text-wrap: wrap;
+		word-break: normal;
 	}
 	h3 {
 		margin-top: 84px;
@@ -342,6 +344,8 @@ const features = [
 	}
 	dd {
 		color: var(--ink-soft);
+		text-wrap: wrap;
+		word-break: normal;
 	}
 
 	@media (max-width: 860px) {

@@ -239,12 +239,12 @@ const night = [
 	}
 
 	:global([data-moves]) ol li {
-		animation: come 0.45s calc(0.3s + var(--i) * 0.65s) backwards;
+		animation: night-come 0.45s calc(0.3s + var(--i) * 0.65s) backwards;
 	}
 	:global([data-moves]) .post {
-		animation: come 0.6s 3.1s backwards;
+		animation: night-come 0.6s 3.1s backwards;
 	}
-	@keyframes come {
+	@keyframes night-come {
 		from {
 			opacity: 0;
 			transform: translateY(8px);

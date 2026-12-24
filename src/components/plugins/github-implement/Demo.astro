@@ -37,6 +37,7 @@ const states: Is[] = [
 	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "removed"])}>
 		<div class="kit-tabs" {...during(["talking", "removed"])}>
 			<i class="near" data-spot="tabs"></i>
+			<i class="near review" data-spot="review"></i>
 			<span data-spot="session"><i class="open" {...talking}></i><Dot states={states} />ログインのエラー<X /></span>
 			<span data-spot="tab">
 				<i class="open" {...pull}></i>
@@ -89,9 +90,16 @@ const states: Is[] = [
 	.near {
 		position: absolute;
 		top: 0;
-		left: 0;
-		width: calc(700 * var(--u));
+		left: calc(17 * var(--u));
+		width: calc(840 * var(--u));
 		height: calc(300 * var(--u));
+	}
+	/* All of the pull request, down to the newest review. */
+	.near.review {
+		top: calc(126 * var(--u));
+		left: calc(40 * var(--u));
+		width: calc(100% - 80 * var(--u));
+		height: calc(512 * var(--u));
 	}
 	b {
 		--icon: 14;

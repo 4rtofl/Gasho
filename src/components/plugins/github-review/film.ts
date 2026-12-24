@@ -13,7 +13,7 @@ export const { scenes, still, during } = film(
 			length: 8600,
 			beats: [
 				{ at: 0, moment: "list" },
-				{ at: 300, look: { at: "rows", zoom: 1.35, phone: 1 } },
+				{ at: 300, look: { at: "rows", zoom: 1.33, phone: 1 } },
 				{ at: 1800, moment: "menu", press: "batch" },
 				{ at: 2900, moment: "choosing", press: "template" },
 				{ at: 3000, look: { at: "dialog", zoom: 1.9, phone: 1 } },
@@ -26,11 +26,11 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "終わると、判定と理由が読める",
-			about: "同じ結果が、Pull request のコメントにも残ります。",
+			about: "同じ結果が、PR のコメントにも残ります。",
 			length: 10200,
 			beats: [
 				{ at: 0, moment: "waiting" },
-				{ at: 100, look: { at: "rows", zoom: 1.35, phone: 1 } },
+				{ at: 100, look: { at: "rows", zoom: 1.33, phone: 1 } },
 				{ at: 1500, moment: "good" },
 				{ at: 2700, moment: "bad" },
 				{ at: 4600, moment: "reading", press: "pull-47" },
@@ -48,7 +48,7 @@ export const { scenes, still, during } = film(
 				{ at: 3700, moment: "asked", press: "ask" },
 				{ at: 3900, look: { over: 1200 } },
 				{ at: 5700, moment: "shut", press: "close" },
-				{ at: 6100, look: { at: "rows", zoom: 1.35, phone: 1 } },
+				{ at: 6100, look: { at: "rows", zoom: 1.33, phone: 1 } },
 				{ at: 7900, moment: "cleared" },
 			],
 		},

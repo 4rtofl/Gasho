@@ -6,42 +6,30 @@
 // The two colors that differ from the editor's ayu Dark, as they would have been and as they are (ayu-dark/README.md of
 // 4rtofl/Gasho.Plugins has the contrasts).
 import More from "../kit/More.astro";
-
-const colors = [
-	{ name: "地", value: "#10141c" },
-	{ name: "サイドバー", value: "#0d1017" },
-	{ name: "カード", value: "#141821" },
-	{ name: "枠", value: "#1b1f29" },
-	{ name: "ボタン", value: "#e6b450" },
-];
 ---
 
-<More title="ayu の色のまま、読みにくい 2 か所を替えました" text="色は、エディターの ayu Dark（vscode-ayu）の値をそのまま写しています。替えたのは、Gasho で使うと見分けにくくなる、ボタンの文字と、切ってあるスイッチの色です。">
-	<div class="changes">
-		<div class="change">
+<More title="ayu の色のまま、読みにくい 2 か所を替えました" text="色は、エディターの ayu Dark（vscode-ayu）の値をそのまま写しています。替えたのは、Gasho で使うと見分けにくくなる、ボタンの文字と、切ってあるスイッチの色です。数は背景との明るさの比で、大きいほど見分けやすくなります。">
+	<div class="sides">
+		<div>
 			<div class="pair">
 				<div><span class="button" style="color: #765b24">新しいセッション</span><p>ayu の値<b>3.34 : 1</b></p></div>
 				<div><span class="button" style="color: #10141c">新しいセッション</span><p>このテーマ<b>9.67 : 1</b></p></div>
 			</div>
 			<h3>ボタンの文字</h3>
+			<p class="about">茶色だった文字を、濃い紺にしました。</p>
 		</div>
-		<div class="change">
+		<div>
 			<div class="pair">
 				<div><span class="switch" style="background: #c4d6fe15" /><p>ayu の値<b>1.2 : 1</b></p></div>
 				<div><span class="switch" style="background: #c4d6fe6b" /><p>このテーマ<b>3.17 : 1</b></p></div>
 			</div>
 			<h3>切ってあるスイッチ</h3>
+			<p class="about">背景と見分けられるように、明るくしました。</p>
 		</div>
 	</div>
-	<ul class="colors">{colors.map(({ name, value }) => <li><i style={`background: ${value}`} /><b>{name}</b><code>{value}</code></li>)}</ul>
 </More>
 
 <style>
-	.changes {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 38px;
-	}
 	.pair {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -93,53 +81,10 @@ const colors = [
 		box-shadow: 0 0 0 1px #ffffff14;
 		content: "";
 	}
-	h3 {
-		margin-top: 14px;
-		font-size: 15px;
-		font-weight: 600;
-		letter-spacing: 0;
-	}
-	.colors {
-		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		margin-top: 44px;
-	}
-	.colors li {
-		display: grid;
-		font-size: 14px;
-		line-height: 1.7;
-	}
-	.colors i {
-		height: 72px;
-		margin-bottom: 10px;
-		border-block: 1px solid var(--rule);
-	}
-	.colors li:first-child i {
-		border-left: 1px solid var(--rule);
-		border-radius: 12px 0 0 12px;
-	}
-	.colors li:last-child i {
-		border-radius: 0 12px 12px 0;
-	}
-	.colors b {
-		font-weight: 600;
-	}
-	.colors code {
-		color: var(--ink-soft);
-		font: 400 13px / 1.6 var(--mono);
-	}
 	@media (max-width: 860px) {
-		.changes {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 26px;
-		}
 		.button {
 			padding: 8px 12px;
 			font-size: 13px;
-		}
-		.colors b,
-		.colors code {
-			font-size: 11px;
 		}
 	}
 </style>

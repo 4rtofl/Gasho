@@ -120,14 +120,15 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 	</div>
 
 	<div class="rows">
-		<div class="row heads" aria-hidden="true"><span>見るもの</span><span>通るところ</span><span>残るところ</span><span>外の送り先</span></div>
 		{
 			things.map(({ id, name, goes, kept, outside }) => (
 				<section class:list={["row", { chosen: id === first?.id }]} data-row={id}>
 					<h2>{name}</h2>
-					<p><span>通るところ</span>{goes}</p>
-					<p><span>残るところ</span>{kept}</p>
-					<p><span>外の送り先</span>{outside}</p>
+					<dl>
+						{Object.entries({ 通るところ: goes, 残るところ: kept, 外の送り先: outside }).map(([where, [short, rest]]) => (
+							<div><dt>{where}</dt><dd><b>{short.split(/(?<= →) /).map((stop, i) => <>{i > 0 && " "}<span>{stop}</span></>)}</b>{rest && <p>{rest}</p>}</dd></div>
+						))}
+					</dl>
 				</section>
 			))
 		}
@@ -287,36 +288,57 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		font-weight: 560;
 	}
 
-	.row {
+	/* What is said of each is in one place, so that the height stays as the choice changes. */
+	.rows {
 		display: grid;
-		grid-template-columns: 120px minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
-		gap: 0 32px;
-		padding: 14px 24px;
 		border-top: 1px solid var(--rule);
-		color: var(--ink-soft);
-		font-size: 14px;
-		line-height: 1.75;
-		transition: color 0.25s;
 	}
-	.heads {
-		padding-block: 9px;
-		font-size: 13px;
+	.row {
+		grid-area: 1 / 1;
+		visibility: hidden;
 	}
 	.chosen {
-		background: var(--rule);
-		color: var(--ink);
+		visibility: visible;
 	}
 	.row h2 {
-		font-size: 15px;
-		font-weight: 620;
-		line-height: 1.65;
+		position: absolute;
+		clip-path: inset(50%);
 	}
-	.row p {
+	dl {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		height: 100%;
+		margin: 0;
+	}
+	dl div {
+		padding: 22px 26px 26px;
+	}
+	dl div + div {
+		border-left: 1px solid var(--rule);
+	}
+	dt {
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	dd {
+		margin: 8px 0 0;
+	}
+	dd b {
+		font-size: 17px;
+		font-weight: 620;
+		line-height: 1.6;
+	}
+	/* A way breaks at its arrows only. */
+	dd b span:not(:only-child) {
+		white-space: nowrap;
+	}
+	dd p {
+		margin-top: 8px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.8;
 		text-wrap: wrap;
 		word-break: normal;
-	}
-	.row p span {
-		display: none;
 	}
 	@media (max-width: 1000px) {
 		.wide {
@@ -365,35 +387,50 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		.outside .name {
 			transform: translateY(8.5px);
 		}
-		.heads {
+		/* One under the other they are long, and the longest would leave a gap under the rest. */
+		.row:not(.chosen) {
 			display: none;
 		}
-		.row {
+		dl {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		dl div {
 			padding: 16px;
 		}
-		.rows {
-			display: flex;
-			flex-direction: column;
+		dl div + div {
+			border-top: 1px solid var(--rule);
+			border-left: 0;
 		}
-		.chosen {
-			order: -1;
+		dd {
+			margin-top: 5px;
+		}
+		dd b {
+			font-size: 16px;
+		}
+		dd p {
+			margin-top: 5px;
+			font-size: 14px;
+		}
+	}
+	/* Nothing can be chosen there: all of them, one under the other. */
+	@media (scripting: none), print {
+		.rows .row {
+			display: block;
+			grid-area: auto;
+			visibility: visible;
+		}
+		.row + .row {
+			border-top: 1px solid var(--rule-strong);
+		}
+		dl {
+			height: auto;
 		}
 		.row h2 {
-			color: var(--ink);
-		}
-		.row p {
-			display: grid;
-			grid-template-columns: 74px minmax(0, 1fr);
-			gap: 12px;
-			margin-top: 6px;
-		}
-		.row p span {
-			display: block;
-			color: var(--ink-soft);
-			font-size: 12.5px;
-			line-height: 1.6;
-			padding-top: 2px;
+			position: static;
+			padding: 18px 26px 0;
+			clip-path: none;
+			font-size: 17px;
+			font-weight: 620;
 		}
 	}
 </style>

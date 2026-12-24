@@ -28,7 +28,7 @@ const systems = [
 		needs: "x64 の Windows で動きます。エージェントは、Mac か Linux のマシンで動かします。",
 		here: "この Windows パソコン",
 		installer: { file: "gasho-installer-windows-x64.zip", size: "zip・9 MB" },
-		app: { file: "gasho-gpui-windows-x64.zip", size: "zip・36 MB" },
+		app: { file: "gasho-gpui-windows-x64.zip", size: "zip・37 MB" },
 		run: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。",
 		open: "展開して、<code>gasho-gpui.exe</code> を開きます。",
 	},
@@ -78,7 +78,7 @@ const steps = [
 		on: "macOS（Apple シリコン）・Windows・Linux（x86_64・glibc 2.35 以降）",
 	},
 	{
-		name: "画面を操作させるパソコン",
+		name: "操作されるパソコン",
 		beta: true,
 		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。<a href='/screen/'>どこまで許すかを試す</a>",
 		what: "Senju",
@@ -188,7 +188,7 @@ const steps = [
 					</div>
 				</li>
 			</ol>
-			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。ターミナルで開いている Claude Code の会話は、<a href="/terminal/">続きから移せます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
 		</section>
 
 		<div data-place="there">
@@ -214,7 +214,7 @@ const steps = [
 			))
 		}
 
-		<section class="part">
+		<section class="part" id="updates">
 			<h2><span class="phrase">入れたあとは、</span><span class="phrase">1 つの表で更新する</span></h2>
 			<p class="lead">もう一度開くと、どのマシンに何が入っているかが表で出ます。足りないものを入れ、古いものをまとめて更新できます。</p>
 			<div class="figure"><Dashboard /></div>
@@ -523,11 +523,13 @@ const steps = [
 	}
 	.about {
 		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-		align-items: end;
-		gap: 16px 60px;
+		/* As the steps under it. */
+		grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+		align-items: first baseline;
+		gap: 16px 40px;
 	}
 	.about p {
+		max-width: 620px;
 		color: var(--ink-soft);
 		font-size: 15.5px;
 		line-height: 1.9;

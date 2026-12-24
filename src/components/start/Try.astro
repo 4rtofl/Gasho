@@ -423,7 +423,7 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 			}
 		}
 		[data-moved] :is(.card, .folders, .answer, .permission, .now, .request, .activity .tool, .comes, .start) {
-			animation: come 0.35s ease-out backwards;
+			animation: try-come 0.35s ease-out backwards;
 		}
 		[data-screen="working"] .activity .tool {
 			animation-delay: 0.7s;
@@ -434,7 +434,7 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		.comes.second {
 			animation-delay: 0.5s !important;
 		}
-		@keyframes come {
+		@keyframes try-come {
 			from {
 				opacity: 0;
 				translate: 0 calc(8 * var(--u));

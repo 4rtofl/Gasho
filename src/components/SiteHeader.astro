@@ -59,6 +59,7 @@ const links = [
 		opacity: 0;
 	}
 	:global([data-header="over"]) header::before,
+	header:has([open])::before,
 	header:has(:focus-visible)::before {
 		opacity: 1;
 	}

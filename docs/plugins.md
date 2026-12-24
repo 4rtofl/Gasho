@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Gasho に、ほしい画面や動きを足す仕組みです。公開しているものを入れるほか、TypeScript か Rust で自分でも作れます。
 
-画面に足す部分は、いまはブラウザーで開く Gasho（`http://<Gasho サーバー>:7740`）にだけ出ます。アプリで動くのは、画面の配色を変えるテーマと、フォルダーを選ばずに AI とチャットする Just Chat です。ほかのプラグインの画面をアプリに出す作業は、[4rtofl/Gasho.Epic#1177](https://github.com/4rtofl/Gasho.Epic/issues/1177) で進めています。
+いまアプリで動くのは、画面の配色を変えるテーマ、フォルダーを選ばずに AI とチャットする Just Chat、回答で選んだ語の意味を出す Word Meaning です。ほかのプラグインの画面は、ブラウザーで開く Gasho（`http://<Gasho サーバー>:7740`）に出ます。アプリに出す作業は、[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) で進めています。
 
 どんなものがあるかは、[プラグインのページ](https://gasho.app/plugins/)で見られます。
 
@@ -211,7 +211,7 @@ gasho-hub plugin add --link dist
 
 ## Rust で作る（API 2.x）
 
-プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。いまは、working server で動く部分と、Gasho サーバーで動く部分を作れます。
+プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。working server・Gasho サーバー・アプリで動く部分を作れます。アプリに画面を出せる場所は、いまは、回答の中で選んだ文のそばだけです。
 
 こちらは、できることが限られています。開けるのはそのプラグインのフォルダーだけで、ネットワークにはつながりません。コマンドは、`gasho-plugin.json` に書いたものだけを動かせます。
 

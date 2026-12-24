@@ -48,6 +48,7 @@ const states: Is[] = [
 			<Plus />
 		</div>
 		<div class="screen" {...talking}>
+			<i class="near" data-spot="tabs"></i>
 			<Session
 				name="ログインのエラー"
 				worktree="login-error"
@@ -84,6 +85,14 @@ const states: Is[] = [
 		flex: 1;
 		flex-direction: column;
 		min-height: 0;
+	}
+	/* Where the camera goes to see the tabs: as close as to leave out the sidebar and the answer. */
+	.near {
+		position: absolute;
+		top: calc(28 * var(--u));
+		left: calc(180 * var(--u));
+		width: calc(100 * var(--u));
+		height: calc(100 * var(--u));
 	}
 	b {
 		--icon: 14;

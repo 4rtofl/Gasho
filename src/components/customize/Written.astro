@@ -114,6 +114,7 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 
 <style>
 	.written {
+		container-type: inline-size;
 		overflow: hidden;
 		border: 1px solid var(--rule);
 		border-radius: 10px;
@@ -296,7 +297,7 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 		}
 	}
 
-	@media (max-width: 1080px) {
+	@container (max-width: 560px) {
 		.colors {
 			grid-template-columns: max-content;
 		}

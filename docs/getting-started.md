@@ -27,7 +27,7 @@ SPDX-License-Identifier: MPL-2.0
 ## 用意するもの
 
 - macOS（Apple シリコン）か、Linux（x86_64）のマシン
-- [Claude Code](https://code.claude.com/docs/ja/overview)。先にターミナルで `claude` を起動し、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、それぞれのコマンドも入れてログインします。Claude Code が無くても、Codex のセッションは動きます（会話の見出しが付きません）
+- [Claude Code](https://code.claude.com/docs/ja/overview)。先にターミナルで `claude` を起動し、ログインしておきます。VS Code の拡張だけでは `claude` コマンドが入らないので、別に入れます。Codex・Antigravity・Qwen Code を使うときは、それぞれのコマンドも入れてログインします。Claude Code が無くても、Codex のセッションは動きます（会話の見出しが付きません）
 - `git` と `curl`。Ubuntu では、`sudo apt install git curl` で入ります
 - [GitHub CLI](https://cli.github.com/)（`gh`）。先に `gh auth login` でログインしておきます。エージェントに PR を作らせるときと、GitHub からの clone・[自動処理](automations.md)・[プラグイン](plugins.md)の一覧に使うもので、どれも使わなければ要りません
 
@@ -39,7 +39,7 @@ SPDX-License-Identifier: MPL-2.0
 | Gasho サーバー（`gasho-hub`） | 各マシンのセッションをまとめて、アプリに渡す | いつも動いているマシンのうち 1 台 |
 | `gasho-daemon` | Claude Code や Codex のセッションを動かす | エージェントを動かすマシン。何台でもよい |
 
-3 つとも、同じ 1 台に入れられます。この手順でもそうします。Windows のパソコンから使うときは、1 と 2 を Mac か Linux のマシンで流し、3 を Windows で行います。`gasho-daemon` を入れたマシンを、アプリの画面では「working server」と呼びます。
+3 つとも、同じ 1 台に入れられます。この手順でもそうします。Gasho サーバーと `gasho-daemon` はホームフォルダーに入るので、`sudo` は要りません。Windows のパソコンから使うときは、1 と 2 を Mac か Linux のマシンで流し、3 を Windows で行います。`gasho-daemon` を入れたマシンを、アプリの画面では「working server」と呼びます。
 
 ## 1. Gasho サーバーを入れる
 

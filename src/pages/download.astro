@@ -64,6 +64,16 @@ const programs = [
 	{ name: "Claude Code など", does: "先に入れて、ログインしておく", before: true },
 ];
 
+/** What has to be on the machine of the agents before. */
+const before = [
+	["git", "worktree を作るのに使います。"],
+	[
+		"Claude Code",
+		'<code>claude</code> で起動して、ログインしておきます。VS Code の拡張とは別に入れます。<a href="/faq/#without-claude">Codex だけでも使えます</a>。',
+	],
+	["GitHub CLI", "PR も作らせるときに入れて、<code>gh auth login</code> でログインします。"],
+] as const;
+
 /** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
 const steps = [
 	{
@@ -85,7 +95,7 @@ const steps = [
 	{
 		name: "手元のパソコン",
 		screen: "3　Desktop",
-		text: "worktree とセッションを操作するアプリを入れます。Gasho サーバーへの登録まで済むので、開くとつながります。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
+		text: "worktree とセッションを操作するアプリを入れます。アプリの登録はここで済むので、開くとつながります。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
 		what: "Gasho Canary",
 		where: "インストーラーを開いたパソコン",
 		on: "macOS（Apple シリコン）・Windows・Linux（x86_64・glibc 2.35 以降）",
@@ -160,7 +170,10 @@ const steps = [
 		<section class="commands" id="command" data-place="here">
 			<div class="about">
 				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
-				<p>上から順に進めると、アプリが開いて、つながります。先に、<code>git</code> と Claude Code を入れて、ログインしておきます。Codex などを使うときは、そのコマンドも入れます（<a href="/faq/#without-claude">Codex だけでも使えます</a>）。PR も作らせるなら、GitHub CLI を入れて、<code>gh auth login</code> でログインします。</p>
+				<div>
+					<p>先に、次のものを入れておきます。あとは上から順に進めると、アプリが開いて、つながります。</p>
+					<dl class="first-in">{before.map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
+				</div>
 			</div>
 			<ol>
 				<li>
@@ -209,7 +222,8 @@ const steps = [
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
-			<p>エージェントを動かすマシンには、先に <code>git</code> と Claude Code を入れて、ログインしておきます。PR も作らせるなら、GitHub CLI の <code>gh auth login</code> も済ませます。</p>
+			<p>エージェントを動かすマシンに、先に次のものを入れておきます。</p>
+			<dl class="first-in">{before.map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。一覧に出ないマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れると足せます。</p>
 			<details class="key">
 				<summary><Plus size={16} />まだ、パスワードを打ってつないでいるとき</summary>
@@ -238,7 +252,7 @@ const steps = [
 		<section class="commands" id="after">
 			<div class="about">
 				<h2><span class="phrase">「完了」のあとに、</span><span class="phrase">つなぐ</span></h2>
-				<p>1 と 2 は、エージェントを動かすマシンに <code>ssh</code> でつないで流します。3 は、手元のパソコンで行います。</p>
+				<p>はじめの 2 つは、エージェントを動かすマシンに <code>ssh</code> でつないで流します。アプリは、手元のパソコンで開きます。</p>
 			</div>
 			<ol>
 				<li>
@@ -578,6 +592,7 @@ const steps = [
 	dl div {
 		display: grid;
 		grid-template-columns: 104px minmax(0, 1fr);
+		gap: 0 12px;
 		padding: 9px 0;
 		border-top: 1px solid var(--rule);
 	}
@@ -629,6 +644,10 @@ const steps = [
 		padding: 0;
 		list-style: none;
 		counter-reset: step;
+	}
+	.first-in {
+		max-width: 700px;
+		margin-top: 18px;
 	}
 	.commands li {
 		display: grid;
@@ -771,6 +790,12 @@ const steps = [
 		.intro,
 		.about {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.heading p,
+		.step p,
+		dd {
+			text-wrap: wrap;
+			word-break: normal;
 		}
 		.intro {
 			padding: 36px 0 28px;

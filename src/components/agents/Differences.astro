@@ -16,16 +16,17 @@ import { agents, differences } from "./agents.ts";
 			{agents.map(({ id, name }) => <th scope="col"><AgentMark agent={id} />{name}</th>)}
 		</tr>
 	</thead>
-	<tbody>
-		{
-			differences.map(({ what, about, can }) => (
+	{differences.map(({ name, rows }) => (
+		<tbody>
+			<tr class="group"><th scope="colgroup" colspan="5">{name}</th></tr>
+			{rows.map(({ what, about, can }) => (
 				<tr>
 					<th scope="row"><Fragment set:html={what} />{about && <small set:html={about} />}</th>
 					{can.map((it) => <td class:list={{ no: it === false }}>{it === true ? <><Check size={17} /><span class="said">できる</span></> : it === false ? <><span aria-hidden="true">—</span><span class="said">できない</span></> : it.split("|").map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</td>)}
 				</tr>
-			))
-		}
-	</tbody>
+			))}
+		</tbody>
+	))}
 </table>
 
 <style>
@@ -45,10 +46,27 @@ import { agents, differences } from "./agents.ts";
 	thead > tr > :first-child {
 		width: 38%;
 	}
+	/* The names stay over the answers, under the bar of the site. */
+	thead {
+		position: sticky;
+		top: var(--over, 0px);
+		z-index: 1;
+		background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
+		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.group th {
+		padding: 34px 0 10px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	tbody:first-of-type .group th {
+		padding-top: 18px;
+	}
 	thead th {
 		--u: 1px;
 		--icon: 17;
-		padding-top: 0;
+		padding-top: 16px;
 		font-size: 14px;
 		font-weight: 600;
 		white-space: nowrap;
@@ -114,11 +132,7 @@ import { agents, differences } from "./agents.ts";
 			display: block;
 		}
 		thead {
-			position: sticky;
-			top: var(--over, 0px);
-			z-index: 1;
 			display: block;
-			background: var(--paper);
 		}
 		tr {
 			display: grid;
@@ -146,6 +160,10 @@ import { agents, differences } from "./agents.ts";
 			grid-column: 1 / -1;
 			padding: 13px 0 7px;
 			font-size: 14.5px;
+		}
+		.group th {
+			padding: 26px 0 8px;
+			font-size: 13px;
 		}
 	}
 </style>

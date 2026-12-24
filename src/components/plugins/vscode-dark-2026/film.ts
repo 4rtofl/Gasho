@@ -10,7 +10,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "標準の送信は、白いボタン",
-			about: "隣の VS Code は、コミットが青です。背景の灰色も違います。",
+			about: "隣の VS Code は、「コミット」が青です。",
 			length: 5300,
 			beats: [
 				{ at: 0, moment: "white", look: {} },

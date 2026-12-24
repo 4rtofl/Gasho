@@ -5,25 +5,26 @@
 
 import { authors } from "../authors.ts";
 import Author from "./Author.astro";
+import { pages } from "./site.ts";
 
 const groups = [
 	{
 		name: "Gasho でできること",
 		links: [
-			{ label: "どこまで作り変えられるか", href: "/customize/" },
+			pages.customize,
 			{ label: "プラグイン", href: "/plugins/" },
-			{ label: "エージェントとアカウント", href: "/agents/" },
-			{ label: "動かすマシン", href: "/machines/" },
-			{ label: "自動処理", href: "/automations/" },
-			{ label: "画面の操作", href: "/screen/" },
+			pages.agents,
+			pages.machines,
+			pages.automations,
+			pages.screen,
 		],
 	},
 	{
 		name: "使い始める",
 		links: [
-			{ label: "最初の作業を試す", href: "/start/" },
-			{ label: "使い方の例", href: "/examples/" },
-			{ label: "ターミナルから移る", href: "/terminal/" },
+			pages.start,
+			pages.examples,
+			pages.terminal,
 			{ label: "ダウンロード", href: "/download/" },
 			{ label: "Docs", href: "/docs/" },
 			{ label: "料金", href: "/pricing/" },
@@ -32,9 +33,9 @@ const groups = [
 	{
 		name: "確かめる",
 		links: [
-			{ label: "よくある質問", href: "/faq/" },
+			pages.faq,
 			{ label: "うまく動かないとき", href: "/docs/troubleshooting/" },
-			{ label: "仕組みとデータの行き先", href: "/how-it-works/" },
+			pages.how,
 			{ label: "Change log", href: "/changelog/" },
 		],
 	},

@@ -3,10 +3,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import SiteMenu from "./SiteMenu.astro";
 import ThemeButton from "./ThemeButton.astro";
 
 const links = [
-	{ label: "作り変える", href: "/customize/" },
 	{ label: "プラグイン", href: "/plugins/" },
 	{ label: "Docs", href: "/docs/" },
 	{ label: "Change log", href: "/changelog/" },
@@ -18,6 +18,7 @@ const links = [
 <header class="wrap">
 	<a class="home" href="/"><img src="/icon.svg" alt="" width="26" height="26" />Gasho</a>
 	<nav aria-label="サイトのページ">
+		<SiteMenu />
 		{links.map(({ label, href }) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? "page" : undefined}>{label}</a>)}
 	</nav>
 	<ThemeButton />
@@ -44,6 +45,7 @@ const links = [
 		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 	:global([data-header]) header,
+	header:has([open]),
 	header:has(:focus-visible) {
 		top: 0;
 	}
@@ -75,12 +77,12 @@ const links = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
-	nav a {
+	nav > a {
 		padding: 10px 0;
 		white-space: nowrap;
 	}
-	nav a:hover,
-	nav a[aria-current] {
+	nav > a:hover,
+	nav > a[aria-current] {
 		color: var(--ink);
 	}
 	.button {
@@ -114,7 +116,7 @@ const links = [
 			margin: 0;
 		}
 		/* It is in the footer too. Without it, the others fit in one row. */
-		nav a:last-child {
+		nav > a:last-child {
 			display: none;
 		}
 	}

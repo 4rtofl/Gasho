@@ -149,17 +149,34 @@ const states: Is[] = [
 		position: absolute;
 		inset: 0 0 0 auto;
 		width: calc(2 * var(--u));
-		background: #fff;
+		background: #ffffff59;
 	}
 	.half:has(> .worn:not([hidden])) b {
 		opacity: 0;
 	}
-	:global([data-playing]) .half:has(> .flows:not([hidden])),
+	:global([data-playing]) .half:has(> .flows:not([hidden])) {
+		animation: theme-flow 1.4s cubic-bezier(0.5, 0, 0.1, 1);
+	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) .whole {
-		transition: transform 1.4s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-stay 1.4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) b {
-		transition: opacity 0.2s 1.2s;
+		animation: theme-edge 0.2s 1.2s backwards;
+	}
+	@keyframes theme-flow {
+		from {
+			transform: translateX(-100%);
+		}
+	}
+	@keyframes theme-stay {
+		from {
+			transform: translateX(100%);
+		}
+	}
+	@keyframes theme-edge {
+		from {
+			opacity: 1;
+		}
 	}
 	@container (max-width: 560px) {
 		.left {

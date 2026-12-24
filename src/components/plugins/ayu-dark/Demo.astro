@@ -40,7 +40,7 @@ const fields = [
 	{
 		[undefined, { colors: themes.ayu }].map((theme) => (
 			<div class:list={["window", { over: theme }]}>
-				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "standard"])} /><i class="off" {...during(["standard", "again"])} /></>}
+				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "all"])} /></>}
 				<div class="full">
 					<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={theme}>
 						<div class="fill" {...shelf}><Shelf id="ayu-dark" others={3} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={during(["worn"])} /></div>
@@ -119,11 +119,12 @@ const fields = [
 	.over:has(> .side:not([hidden])) .full {
 		transform: translateX(-50%);
 	}
-	.over:has(> .off:not([hidden])) {
-		transform: translateX(100%);
+	/* What the app mixes from its text color. */
+	.over :global(.now) {
+		background: color-mix(in srgb, var(--paper), var(--text) 4%);
 	}
-	.over:has(> .off:not([hidden])) .full {
-		transform: translateX(-100%);
+	.over :global(.permission) {
+		background: var(--raised);
 	}
 	.over > b {
 		position: absolute;
@@ -132,7 +133,7 @@ const fields = [
 		background: #ffffff59;
 		opacity: 0;
 	}
-	.over:has(> :is(.side, .off):not([hidden])) > b {
+	.over:has(> .side:not([hidden])) > b {
 		opacity: 1;
 	}
 	.fill {

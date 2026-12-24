@@ -13,7 +13,7 @@ export const { scenes, still, during } = film(
 		{
 			name: "落ちた理由を、ログの末尾で読む",
 			about: "落ちたジョブは、開いた状態で出ます。",
-			length: 7900,
+			length: 7200,
 			beats: [
 				{ at: 0, moment: "runs", look: beside },
 				{ at: 1000, moment: "failed", press: "run-82" },
@@ -32,7 +32,7 @@ export const { scenes, still, during } = film(
 				{ at: 4500 + typed, look: beside },
 				{ at: 6200 + typed, moment: "list", press: "back" },
 				{ at: 7300 + typed, moment: "running" },
-				{ at: 7800 + typed, look: { at: "newest", zoom: 2.4, phone: 1, over: 1200 } },
+				{ at: 7800 + typed, look: { at: "newest", zoom: 2.5, phone: 1, over: 1450 } },
 				{ at: 9900 + typed, moment: "passed" },
 				{ at: 11600 + typed, look: { ...beside, over: 1200 } },
 				{ at: 13000 + typed, moment: "answered" },

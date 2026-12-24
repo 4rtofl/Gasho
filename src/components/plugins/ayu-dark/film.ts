@@ -25,13 +25,12 @@ export const { scenes, still, during } = film(
 		{
 			name: "標準の色と、見比べる",
 			about: "左が標準、右が ayu Dark です。押すボタンは、白から黄に変わります。",
-			length: 10600,
+			length: 8200,
 			beats: [
 				{ at: 0, moment: "side" },
-				{ at: 2200, look: { at: ["allow", "send"], zoom: 1.6, phone: 1, over: 1300 } },
-				{ at: 4400, moment: "standard" },
-				{ at: 6600, moment: "again" },
-				{ at: 8600, look: { over: 1300 } },
+				{ at: 1600, look: { at: ["allow", "send"], zoom: 1.6, phone: 1, over: 1300 } },
+				{ at: 4400, moment: "all" },
+				{ at: 6300, look: { over: 1300 } },
 			],
 		},
 	],

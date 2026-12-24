@@ -121,7 +121,7 @@ export const pictures: Record<string, () => string> = {
 			...(
 				[
 					["検索の結果を 20 件ずつ出す", "マージ可能", good],
-					["招待のメールを送り直せるようにする", "要修正", busy],
+					["招待のメールを送り直せるようにする", "要修正", bad],
 					["料金の表を、狭い画面で読めるようにする", "レビュー中", dim],
 				] as const
 			).map(([title, verdict, color], i) =>

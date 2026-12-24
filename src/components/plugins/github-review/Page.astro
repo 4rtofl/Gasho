@@ -25,7 +25,7 @@ import { during } from "./film.ts";
 
 const pulls = [
 	{
-		number: 47,
+		number: 49,
 		repository: "sample-app",
 		title: "招待のメールを送り直せるようにする",
 		by: "sora",
@@ -39,7 +39,7 @@ const pulls = [
 		busy: during(["asked"]),
 	},
 	{
-		number: 45,
+		number: 47,
 		repository: "sample-app",
 		title: "検索の結果を 20 件ずつ出す",
 		by: "mio",
@@ -147,8 +147,8 @@ const findings = [
 	</div>
 </div>
 <div class="panel" {...reading}>
-	<PanelHead about="example/sample-app #47">招待のメールを送り直せるようにする</PanelHead>
-	<div class="content" data-spot="result">
+	<PanelHead about="example/sample-app #49">招待のメールを送り直せるようにする</PanelHead>
+	<div class="content">
 		<div class="card">
 			<small>Open · sora が 3 時間前に開いた · <code>feat/resend-invite</code></small>
 			<p><em class="verdict bad"><i></i>要修正</em><small>今の head をレビューして、マージの前に直すところがあると判定しました</small></p>
@@ -156,6 +156,7 @@ const findings = [
 		</div>
 		<b>レビューの結果</b>
 		<div class="card comment">
+			<i class="read" data-spot="result"></i>
 			<small><b>you</b>たった今</small>
 			<b>🤖 Agent によるレビュー</b>
 			{findings.map(({ level, text, file }) => <p class="finding"><b>{level}</b>{file && <code>{file}</code>}<span>{text}</span></p>)}
@@ -197,7 +198,7 @@ const findings = [
 <div class="shade" {...during(["asking", "asked"])}>
 	<div class="dialog small appears" data-spot="confirm">
 		<b>Agent に差し戻しを頼みますか</b>
-		<p class="soft">#47「招待のメールを送り直せるようにする」の worktree のセッションに指示を送ります。セッションが作業中なら、終わってから入力されます。</p>
+		<p class="soft">#49「招待のメールを送り直せるようにする」の worktree のセッションに指示を送ります。セッションが作業中なら、終わってから入力されます。</p>
 		<ol>
 			<li>レビュー結果のコメントを元に、request changes のレビューを付けます</li>
 			<li>自分では直さず、push もしません</li>
@@ -300,6 +301,13 @@ const findings = [
 		left: calc(42 * var(--u));
 		width: calc(988 * var(--u));
 		height: calc(500 * var(--u));
+	}
+	.comment {
+		position: relative;
+	}
+	.read {
+		position: absolute;
+		inset: calc(12 * var(--u)) 0;
 	}
 	/* From the worktrees in the sidebar to how the reviews are. */
 	.started {

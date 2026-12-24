@@ -137,7 +137,8 @@
 }
 .kit-tabs > .open,
 .kit-tabs > span:has(> .open:not([hidden])) {
-	box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--text);
+	/* Firefox draws an inset shadow at the side as well when the width is a fraction. */
+	background: linear-gradient(var(--text) 0 0) bottom / 100% calc(2 * var(--u)) no-repeat;
 	color: var(--text);
 	font-weight: 600;
 }

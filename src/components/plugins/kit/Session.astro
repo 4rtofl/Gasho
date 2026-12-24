@@ -23,6 +23,8 @@ interface Link {
 	icon: Icon;
 	label: string;
 	spot?: string;
+	/** What is pressed in the panel, for which a phone presses this: there, the panel is not open yet. */
+	thumb?: string;
 	/** While its panel is open. */
 	open?: When;
 	/** Without it, it is always there. */
@@ -87,9 +89,10 @@ const {
 				<span>{repository}</span>
 				{!early && <span><FolderOpen />ファイル</span>}
 				{
-					links.map(({ icon: Icon, label, spot, open, when }) => (
+					links.map(({ icon: Icon, label, spot, thumb, open, when }) => (
 						<span class="link" data-spot={spot} {...when}>
 							{open && <i class="open" {...open} />}
+							{thumb && <i class="thumb" data-spot={thumb} />}
 							<Icon />
 							{label}
 						</span>
@@ -165,6 +168,11 @@ const {
 	}
 	.open:is(i) {
 		position: absolute;
+	}
+	.thumb {
+		position: absolute;
+		inset: 0;
+		display: none;
 	}
 	.now {
 		position: absolute;
@@ -264,6 +272,9 @@ const {
 		}
 		.aside:not([hidden]) + .panel {
 			display: none;
+		}
+		.thumb {
+			display: block;
 		}
 	}
 </style>

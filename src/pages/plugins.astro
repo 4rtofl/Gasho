@@ -7,7 +7,7 @@ import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
 import Copy from "../components/Copy.astro";
 import Card from "../components/plugins/Card.astro";
-import { browserOnly } from "../components/plugins/catalog.ts";
+import { browserOnly, typescriptInApp } from "../components/plugins/catalog.ts";
 import { groups } from "../components/plugins/groups.ts";
 import Make from "../components/plugins/make/Make.astro";
 import Page from "../layouts/Page.astro";
@@ -51,7 +51,7 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 				</li>
 				<li>
 					<h3>Gasho の部品を使える</h3>
-					<p>画面は React と TypeScript、エージェントを動かすマシンで動く部分は Node.js か Rust で書きます。会話、入力欄、ターミナル、Markdown の表示は、SDK の部品を置くだけで使えます。セッションを起動する、発言を送る、といった操作もできます。</p>
+					<p>画面は React と TypeScript、エージェントを動かすマシンで動く部分は Node.js か Rust で書きます。会話、入力欄、ターミナル、Markdown の表示は、SDK の部品を置くだけで使えます。{!typescriptInApp && "TypeScript で書いた画面は、いまはブラウザーで開く Gasho に出ます。"}</p>
 				</li>
 				<li>
 					<h3>自分だけでも、チームでも</h3>
@@ -177,8 +177,8 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		color: var(--ink-soft);
 	}
 	.making {
-		/* Where the button that plays is, clear of the buttons that the film is about. */
-		--above: 87%;
+		/* Where the button that plays is, clear of the buttons that the film is about, and of the end of the window. */
+		--above: min(87%, 100% - 78px);
 		margin-top: 44px;
 	}
 	.points {

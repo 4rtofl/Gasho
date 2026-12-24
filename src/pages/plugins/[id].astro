@@ -186,7 +186,8 @@ const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 	}
 
 	.demo {
-		--above: var(--wide);
+		/* Its place, but never at the very end of a small window. */
+		--above: min(var(--wide), 100% - 78px);
 	}
 	.demo :global(button.start) {
 		justify-items: start;
@@ -387,7 +388,7 @@ const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 			margin: 0;
 		}
 		.demo {
-			--above: var(--phone);
+			--above: min(var(--phone), 100% - 70px);
 		}
 		.demo :global(button.start > span) {
 			left: 50%;

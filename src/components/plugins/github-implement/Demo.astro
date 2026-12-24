@@ -12,6 +12,7 @@ import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Dot, { type Is } from "../kit/Dot.astro";
 import Home from "../kit/Home.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, request, scenes, still } from "./film.ts";
@@ -30,7 +31,7 @@ const states: Is[] = [
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="セッションの隣のタブ #42 で Pull request を開くと、mio がコードの行に付けたコメントが、差分と一緒に出る。会話に戻って直させると、mio の承認が届いてタブに 1 と出る。マージすると「worktree とセッションを削除」が出て、消すとサイドバーから login-error が無くなる"
 >

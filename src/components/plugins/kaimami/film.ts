@@ -20,7 +20,7 @@ export const { scenes, still, during } = film(
 				{ at: 3100, moment: "peeking", press: "ask" },
 				{ at: 4000, moment: "stepped" },
 				{ at: 5000, moment: "answered" },
-				{ at: 5500, look: { at: "answers", zoom: 1.9, phone: 1, over: 1100 } },
+				{ at: 5500, look: { at: "answers", zoom: 1.8, phone: 1, over: 1100 } },
 			],
 		},
 		{
@@ -31,7 +31,7 @@ export const { scenes, still, during } = film(
 				{ at: 0, moment: "checking", look: beside },
 				{ at: 1000, moment: "failed" },
 				{ at: 1900, moment: "looking" },
-				{ at: 3000, moment: "wondering", look: { at: "answers", zoom: 1.9, phone: 1, over: 1100 } },
+				{ at: 3000, moment: "wondering", look: { at: "answers", zoom: 1.8, phone: 1, over: 1100 } },
 				{ at: 5000, moment: "typing", press: "field" },
 				{ at: 6000 + typed, moment: "asking", press: "ask" },
 				{ at: 7300 + typed, moment: "told" },

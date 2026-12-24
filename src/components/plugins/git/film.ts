@@ -33,7 +33,7 @@ export const { scenes, still, during } = film(
 				{ at: 0, moment: "done", look: beside },
 				{ at: 1300, moment: "pulls", press: "pulls" },
 				{ at: 3000, moment: "pull", press: "pull-33" },
-				{ at: 4100, look: { at: ["pull-title", "approval"], zoom: 1.42, phone: 1 } },
+				{ at: 4100, look: { at: ["pull-title", "pull-end"], zoom: 1.42, phone: 1 } },
 				{ at: 7400, moment: "checks", press: "checks" },
 			],
 		},

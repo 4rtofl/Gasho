@@ -65,7 +65,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 					</div>
 					<strong class="title">コミットしました</strong>
 					<p>4 ファイルを <code>chore/update-deps</code> に入れました。</p>
-					<div slot="end" class="end" data-spot="offers">
+					<div slot="end" class="end">
 						<i class="near close" data-spot="ring"></i>
 						<Suggestions
 							predicting={during(["committed", "offered"])}
@@ -101,10 +101,10 @@ const [first, second, third] = pages.map(({ when }) => when);
 	/* Where the camera goes: the end of the conversation. */
 	.near {
 		position: absolute;
-		top: calc(121 * var(--u));
-		left: calc(50% - 400 * var(--u));
-		width: calc(800 * var(--u));
-		height: calc(440 * var(--u));
+		top: calc(150 * var(--u));
+		left: calc(50% - 384 * var(--u));
+		width: calc(768 * var(--u));
+		height: calc(400 * var(--u));
 	}
 	.key {
 		position: absolute;
@@ -176,6 +176,10 @@ const [first, second, third] = pages.map(({ when }) => when);
 		.near.close {
 			left: calc(-40 * var(--u));
 			width: calc(330 * var(--u));
+		}
+		/* Here, the numbers take two lines. */
+		.key {
+			top: 71%;
 		}
 	}
 </style>

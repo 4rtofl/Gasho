@@ -9,6 +9,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, request, scenes, still } from "./film.ts";
@@ -25,7 +26,7 @@ const second = during(["asked"]);
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="会話の横に Issue の一覧を開き、#31 の本文とコメントを読み、「sora の案も入れて、#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
 >

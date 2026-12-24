@@ -3,10 +3,12 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
-import { beside } from "../kit/look.ts";
+import { beside, WINDOW } from "../kit/look.ts";
 
 export const question = "登録済みのメールを断るのは、409 と 422 のどちら？";
 const typed = typing(question, 60);
+/** The chat, without the list of the chats beside it. */
+const zoom = WINDOW[0] / (WINDOW[0] - 248 - 288);
 
 export const { scenes, still, during } = film(
 	[
@@ -17,12 +19,12 @@ export const { scenes, still, during } = film(
 			beats: [
 				{ at: 0, moment: "working" },
 				{ at: 2400, moment: "choosing", press: "menu-Chat" },
-				{ at: 2800, look: { at: "writing", zoom: 1.6, phone: 1, over: 1200 } },
+				{ at: 2800, look: { at: "writing", zoom, phone: 1, over: 1200 } },
 				{ at: 5200, moment: "starting", press: "claude" },
 				{ at: 6000, moment: "started" },
 				{ at: 7600, moment: "typing", press: "field" },
 				{ at: 8600 + typed, moment: "sent", press: "send" },
-				{ at: 8700 + typed, look: { at: "reply", zoom: 1.6, phone: 1 } },
+				{ at: 8700 + typed, look: { at: "reply", zoom, phone: 1 } },
 				{ at: 10100 + typed, moment: "answered" },
 			],
 		},
@@ -35,7 +37,7 @@ export const { scenes, still, during } = film(
 				{ at: 1500, look: { at: "worktree-sign-up", zoom: 1.6, phone: 1, over: 1200 } },
 				{ at: 3500, moment: "done" },
 				{ at: 5200, moment: "back", press: "worktree-sign-up" },
-				{ at: 5600, look: { at: "result", zoom: 1.35, phone: 1 } },
+				{ at: 5600, look: beside },
 			],
 		},
 	],

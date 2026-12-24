@@ -7,6 +7,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
 import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import Shelf from "../kit/Shelf.astro";
@@ -34,7 +35,7 @@ const fields = [
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="会話の画面から「プラグイン」を開き、ayu Dark を入れると、紺の背景に替わる。同じ会話に戻ると、書きかけの指示が残り、白かった送信のボタンが黄になっている"
 >

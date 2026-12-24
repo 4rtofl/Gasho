@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Film from "../../film/Film.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Shelf from "../kit/Shelf.astro";
 import Types from "../kit/Types.astro";
@@ -21,7 +22,7 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 を入れると、背景の色も、コミットと送信のボタンの青も、VS Code と同じになる"
 >
@@ -35,7 +36,7 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 					{theme && <i class="worn" {...worn} />}
 					<div class="full">
 						<Window worktree="api-types" at={{ プラグイン: shelf }} theme={theme}>
-							<div class="fill" {...shelf}><Shelf id="vscode-dark-2026" others={0} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={worn} /></div>
+							<div class="fill shelf" {...shelf}><Shelf id="vscode-dark-2026" others={0} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={worn} /></div>
 							<div class="fill" {...talk}>
 								<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" write={write}>
 									<Types open />
@@ -55,12 +56,12 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 	.right {
 		position: absolute;
 		inset: 0 auto 0 0;
-		width: calc(540 * var(--u));
+		width: calc(460 * var(--u));
 		overflow: hidden;
 	}
 	.right {
 		right: 0;
-		left: calc(540 * var(--u));
+		left: calc(460 * var(--u));
 		width: auto;
 		isolation: isolate;
 		border-left: calc(2 * var(--u)) solid #000;
@@ -77,7 +78,7 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 		position: absolute;
 		top: 0;
 		left: calc(-112 * var(--u));
-		width: calc(972 * var(--u));
+		width: calc(932 * var(--u));
 		height: calc(450 * var(--u));
 	}
 	/* The colors flow in from VS Code: the same window in the theme comes in from the left, and what is in it goes the
@@ -143,6 +144,10 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 			left: 0;
 			border-top: calc(2 * var(--u)) solid #000;
 			border-left: 0;
+		}
+		/* Scrolled down to the second card. */
+		.shelf {
+			margin-top: calc(-72 * var(--u));
 		}
 		.right :global(.source) {
 			display: none;

@@ -124,14 +124,23 @@ const pulls = [
 			<p><b>you</b>6 分前</p>
 			<p>送れたら、ボタンの下に「受け付けました」と受付番号を出す。送っているあいだは、ボタンを押せなくする。</p>
 		</div>
-		<div class="card" data-spot="approval">
+		<div class="card approval">
 			<p><b>mio</b>3 分前<span class="kit-badge success">承認</span></p>
 			<p>手元でも、二度押しできないことを確かめました。</p>
+			<i data-spot="pull-end"></i>
 		</div>
 	</div>
 </div>
 
 <style>
+	/* As far down as this card gets when the checks above it are open. */
+	.approval {
+		position: relative;
+	}
+	.approval > i {
+		position: absolute;
+		inset: 0 0 calc(-72 * var(--u));
+	}
 	.content {
 		padding: calc(16 * var(--u));
 		font-size: calc(14 * var(--u));

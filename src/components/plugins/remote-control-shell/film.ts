@@ -3,11 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
-import { besideIn } from "../kit/look.ts";
+import { beside } from "../kit/look.ts";
 
-/** Small, so that the agent's steps and the log are close to each other. */
-export const WIDTH = 1280;
-const beside = besideIn(WIDTH);
 export const LETTER = 75;
 export const serve = "npm run dev";
 const typed = typing(serve, LETTER);

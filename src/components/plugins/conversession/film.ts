@@ -3,15 +3,18 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
-import { beside } from "../kit/look.ts";
+import { besideIn } from "../kit/look.ts";
 
 export const topic = "ログインの状態を、Cookie とトークンのどちらで持つか";
 export const word = "アプリは来年以降。今はブラウザーだけ";
 const asking = typing(topic, 60);
 const saying = typing(word, 60);
 
-/** The width of the page beside the list of meetings. */
-const zoom = 1400 / (1400 - 248 - 260);
+/** Wider than the other windows: the list of the meetings is beside what is said. */
+export const WIDTH = 1400;
+const beside = besideIn(WIDTH);
+/** Without that list. */
+const zoom = WIDTH / (WIDTH - 248 - 260);
 
 export const { scenes, still, during } = film(
 	[

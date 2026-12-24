@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film } from "../../film/script.ts";
-import { beside } from "../kit/look.ts";
+import { besideIn } from "../kit/look.ts";
+
+const beside = besideIn(1400);
 
 export const { scenes, still, during } = film(
 	[
@@ -23,7 +25,7 @@ export const { scenes, still, during } = film(
 				{ at: 9100, moment: "fourth" },
 				{ at: 9800, moment: "started" },
 				{ at: 11000, moment: "begun", press: "shut" },
-				{ at: 11300, look: { over: 1300 } },
+				{ at: 11300, look: { at: "started", zoom: 1.6, phone: 1, over: 1300 } },
 			],
 		},
 		{
@@ -42,16 +44,15 @@ export const { scenes, still, during } = film(
 		{
 			name: "そのまま、差し戻しまで頼む",
 			about: "判定の理由を添えて修正を依頼し、済んだ worktree は消えます。",
-			length: 14800,
+			length: 13800,
 			beats: [
-				{ at: 0, moment: "read" },
-				{ at: 1500, moment: "asking", press: "send-back" },
-				{ at: 1800, look: { at: ["confirm", "result"], zoom: 1.6, phone: 1 } },
-				{ at: 6200, moment: "asked", press: "ask" },
-				{ at: 7800, look: { over: 1300 } },
-				{ at: 9900, moment: "shut", press: "close" },
-				{ at: 11300, moment: "leaving" },
-				{ at: 11700, moment: "cleared" },
+				{ at: 0, moment: "read", look: beside },
+				{ at: 1700, moment: "asking", press: "send-back" },
+				{ at: 6100, moment: "asked", press: "ask" },
+				{ at: 8000, moment: "shut", press: "close" },
+				{ at: 8400, look: { at: "started", zoom: 1.6, phone: 1, over: 1300 } },
+				{ at: 10300, moment: "leaving" },
+				{ at: 10700, moment: "cleared" },
 			],
 		},
 	],

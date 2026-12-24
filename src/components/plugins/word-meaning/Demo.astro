@@ -5,6 +5,7 @@
 
 import Film from "../../film/Film.astro";
 import Answer from "../kit/Answer.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
@@ -14,7 +15,7 @@ import Word from "./Word.astro";
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="回答の中の「冪等」を選んで「意味を調べる」を押すと、そのすぐ下に、その文での意味が一言で出る"
 >

@@ -40,6 +40,8 @@ export const { scenes, still, during } = film(
 				{ at: send.fix + 2850, moment: "fixed" },
 				{ at: send.fix + 4050, moment: "tested" },
 				{ at: send.fix + 5250, moment: "created" },
+				// Away from the steps before the answer comes, which is wider.
+				{ at: send.fix + 5350, look: { at: ["steps", "composer"], zoom: 1.45, phone: 1.6, over: 850 } },
 				{ at: send.fix + 6200, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
 				{ at: send.fix + 8900, look: {} },
 			],

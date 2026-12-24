@@ -40,6 +40,7 @@ export function run(root: HTMLElement) {
 	root.addEventListener("click", ({ target, detail }) => {
 		const button = target instanceof Element && target.closest<HTMLElement>("[data-next], [data-step], [data-again]");
 		if (!button) return;
+		if (button.dataset.pick) root.dataset.pick = button.dataset.pick;
 		if (button.dataset.step)
 			show(
 				screens.findIndex(({ step }) => step === Number(button.dataset.step)),

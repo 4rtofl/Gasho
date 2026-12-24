@@ -29,21 +29,21 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "指示する",
-			length: send.fix + 10400,
+			length: send.fix + 9400,
 			beats: [
 				{ at: 0, moment: "empty" },
 				{ at: 400, look: { at: "composer", zoom: 1.75, phone: 1.6 } },
 				{ at: 1900, moment: "asking", press: "ask" },
 				{ at: send.fix, moment: "asked", press: "send" },
 				{ at: send.fix + 100, look: { at: "steps", zoom: 2.2, phone: 1.6 } },
-				{ at: send.fix + 1800, moment: "found" },
-				{ at: send.fix + 2850, moment: "fixed" },
-				{ at: send.fix + 4050, moment: "tested" },
-				{ at: send.fix + 5250, moment: "created" },
+				{ at: send.fix + 1600, moment: "found" },
+				{ at: send.fix + 2450, moment: "fixed" },
+				{ at: send.fix + 3450, moment: "tested" },
+				{ at: send.fix + 4450, moment: "created" },
 				// Away from the steps before the answer comes, which is wider.
-				{ at: send.fix + 5350, look: { at: ["steps", "composer"], zoom: 1.45, phone: 1.6, over: 850 } },
-				{ at: send.fix + 6200, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
-				{ at: send.fix + 8900, look: {} },
+				{ at: send.fix + 4550, look: { at: ["steps", "composer"], zoom: 1.45, phone: 1.6, over: 850 } },
+				{ at: send.fix + 5400, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
+				{ at: send.fix + 7900, look: {} },
 			],
 		},
 		{

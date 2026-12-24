@@ -29,33 +29,17 @@ const repositories = [
 	{ name: "Gasho.Hub", does: "Gasho サーバー", language: "Go" },
 	{ name: "Gasho.Daemon", does: "セッションを動かす gasho-daemon", language: "Rust" },
 ];
-const heads = ["変わるもの", "要るもの", "いま動くところ", "元に戻すには"];
+const heads = ["変わるもの", "要るもの", "元に戻すには"];
 const table = [
-	[
-		"画面の地・線・文字・ボタンの色",
-		"Gasho サーバーのマシンで、コマンドを 1 つ",
-		"アプリと、ブラウザーの Gasho",
-		"プラグインの画面で、無効にする",
-	],
-	[
-		"タブ・ボタン・パネル・ページ・一覧の並べ方",
-		"GitHub CLI へのログイン",
-		"ブラウザーの Gasho（一部はアプリ）",
-		"無効にするか、外す",
-	],
-	[
-		"カンバンの列・カードの印・送れる指示",
-		"カンバンと、Claude Code",
-		"ブラウザーの Gasho",
-		"会話で頼むか、別のプラグインを選ぶ",
-	],
+	["画面の地・線・文字・ボタンの色", "Gasho サーバーのマシンで、コマンドを 1 つ", "プラグインの画面で、無効にする"],
+	["タブ・ボタン・パネル・ページ・一覧の並べ方", "GitHub CLI へのログイン", "無効にするか、外す"],
+	["カンバンの列・カードの印・送れる指示", "カンバンと、Claude Code", "会話で頼むか、別のプラグインを選ぶ"],
 	[
 		"18 か所に出す、自分のボタンや画面",
 		"プラグインの SDK と、Node.js 24（Rust で書くなら、Rust の開発環境）",
-		"ブラウザーの Gasho（一部はアプリ）",
 		"プラグインの画面で、外す",
 	],
-	["すべて", "Rust か Go の開発環境", "自分でビルドしたアプリ", "配っているアプリを入れ直す"],
+	["すべて", "Rust か Go の開発環境", "配っているアプリを入れ直す"],
 ];
 ---
 
@@ -102,7 +86,7 @@ const table = [
 					{requests.map(({ id, text }) => <button type="button" data-request={id} data-phrases>{text}</button>)}
 				</div>
 				<div class="inline"><Written depth={3} /></div>
-				<p class="note">会話で作る欄は、カンバンの Beta 機能です。コードを自分で書いても、同じように変わります。</p>
+				<p class="note">カンバンは、いまはブラウザーで開く Gasho に出ます。会話で作る欄は、カンバンの Beta 機能です。コードを自分で書いても、同じように変わります。</p>
 			</section>
 
 			<section id="own-parts" data-depth="4">
@@ -145,7 +129,7 @@ const table = [
 
 	<div class="back wrap">
 		{depths.map((_, i) => <span class="end" style={`--number: ${i}`} aria-hidden="true" />)}<span class="ends" aria-hidden="true"></span>
-		<h2><span class="phrase">どの段階からでも、</span><span class="phrase">元に戻せる。</span></h2>
+		<h2><span class="phrase">どの段階からでも、</span><span class="phrase">元に戻せる</span></h2>
 		<div class="table"><Table heads={["段階", ...heads]} rows={depths.map(({ id, name }, i) => ({ name, href: `#${id}`, cells: table[i] ?? [] }))} /></div>
 		<div class="action"><a class="button" href="/download/">ダウンロード</a><a class="quiet" href="/plugins/">カタログを見る</a><a class="quiet" href="/docs/plugins/">プラグインを作る</a></div>
 	</div>

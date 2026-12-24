@@ -105,28 +105,6 @@ const ways = [
 		cells: ["<code>https://gasho.example.com</code>", "HTTPS の中継を、Gasho サーバーの前に置きます。"],
 	},
 ];
-
-const stops = [
-	{
-		name: "アプリを閉じる",
-		cells: ["動き続けます。", "開き直すと、そのあいだの作業も読めます。"],
-	},
-	{
-		name: "gasho-daemon を更新する",
-		cells: [
-			"Claude Code は動き続けます。Antigravity と Qwen Code は、作業中なら止まります。Codex も、止まることがあります。",
-			"自分でつながり直します。止まったものは、次の指示で続きから始まります。",
-		],
-	},
-	{
-		name: "Gasho サーバーが止まる",
-		cells: ["動き続けます。", "つながり直すまで、アプリから見ることも、指示を送ることもできません。"],
-	},
-	{
-		name: "エージェントのマシンの電源を切る",
-		cells: ["終わります。", "会話の記録は残ります。開き直すと、続きから始められます。"],
-	},
-];
 ---
 
 <Page title="仕組みとデータの行き先 — Gasho" description="指示・回答・コードは、自分のマシンのあいだを通ります。何がどこを通り、どこに残り、開発元に何が届くかを図で見せます。">
@@ -140,7 +118,7 @@ const stops = [
 		<section class="wide">
 			<h2><span class="phrase">AI のサービスに</span><span class="phrase">届くもの</span></h2>
 			<div class="text">
-				<p>Claude Code の会話の記録は、自分のマシンのほかに、Anthropic のサーバーにも残ります。ほかのエージェントの会話も、見出しを付けるときに Anthropic に送ります。</p>
+				<p>どのエージェントも、作った会社のサービスを使って動きます。このうち、Gasho が足しているのは、Remote Control で残る記録と、見出しを付けるために送る文です。</p>
 				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
 			</div>
 			<div>
@@ -171,15 +149,7 @@ const stops = [
 			<Table heads={["つなぐ場所", "URL の例", "通信"]} rows={ways} />
 		</section>
 
-		<section>
-			<div class="text">
-				<h2><span class="phrase">止まると、</span><span class="phrase">どうなるか</span></h2>
-				<p>セッションは、エージェントを動かすマシンで動いています。アプリや Gasho サーバーが止まっても、作業は続きます。</p>
-			</div>
-			<Table heads={["起きること", "セッション", "そのあと"]} rows={stops} />
-		</section>
-
-		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/docs/">1 台で始める手順</a><a href="/docs/spec/">仕組みをくわしく読む</a></div>
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/#stops">止まったときに起きること</a><a href="/docs/spec/">仕組みをくわしく読む</a></div>
 	</div>
 </Page>
 

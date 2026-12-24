@@ -7,7 +7,7 @@ import Card from "./Card.astro";
 import { columns, handed, returned } from "./cards.ts";
 
 const [working, asking] = returned;
-const [mine, agent, github] = columns;
+const [mine, agent, github, ...others] = columns;
 const waiting = [...(github?.cards ?? []), handed[2]];
 ---
 
@@ -25,12 +25,18 @@ const waiting = [...(github?.cards ?? []), handed[2]];
 		<p><i style="background: #00a6f4"></i>GitHub 待ち<small>{waiting.length}</small></p>
 		{waiting.map((card) => <Card card={card} wraps />)}
 	</div>
+	{others.map(({ name, color, cards }) => (
+		<div>
+			<p><i style={`background: ${color}`}></i>{name}<small>{cards.length}</small></p>
+			{cards.map((card) => <Card card={card} wraps />)}
+		</div>
+	))}
 </div>
 
 <style>
 	.board {
 		display: grid;
-		grid-template-columns: repeat(3, 252px);
+		grid-template-columns: repeat(6, 252px);
 		gap: 12px;
 		padding: 20px 22px;
 	}

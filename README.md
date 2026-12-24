@@ -28,24 +28,24 @@ npm run check    # 書式（Biome）と型の検査
 
 [Astro](https://astro.build/) で、HTML に書き出します。
 
-| 直したいもの | 直すファイル |
-| --- | --- |
-| トップページ | `src/pages/index.astro` と、図の `src/components/home/` |
-| 「自分で決められること」の 6 つ | `src/components/home/topics.ts`。円の図の名前と、線の順番もここから作る。並べ替えるときは、`index.astro` の節の順もそろえる |
-| トップページの映像に出るアプリの窓 | `src/components/window/`。何がいつ起きるかは `scenes.ts` |
-| ほかのページ | `src/pages/<ページの名前>.astro` と、図の `src/components/<ページの名前>/`（`how-it-works` の図は `how/`） |
-| 図に出てくる架空の worktree・PR・マシン | `src/components/home/sample.ts`・`board.ts`。どの図も同じものを使う |
-| よくある質問 | `src/components/faq/questions.ts` |
-| Docs | `docs/`。書き方は下の「Docs を直す」 |
-| 検索で出ない言葉 | `src/components/docs/search.ts` の `also` に、言い換えを足す |
-| Change log | `src/data/changelog.yaml`。書き方は下の「Change log にバージョンを足す」 |
-| プラグインの一覧と、1 つずつのページ | `src/components/plugins/catalog.ts` と、同じフォルダーの、プラグインの名前のフォルダー |
-| プラグインが、アプリにも出るようになったとき | `catalog.ts` の `inApp`。TypeScript で作ったものが出るようになったら `typescriptInApp`。「ブラウザーだけ」と書いたページの文は、ここから変わる |
-| 上と下のメニューに出すページの名前 | `src/components/site.ts`。ページを足したら、`SiteMenu.astro` と `SiteFooter.astro` にも足す |
-| 色（Dark と Light）・字の大きさ・ボタン | `src/styles/global.css` |
-| リンクを共有したときに出る画像 | `src/og/pages.ts`。ページの題を変えたら、ここの題も直す。プラグインを足したら `plugins.ts` に絵を足す（無いとビルドが止まる）。Docs の分は、題と見出しから作る |
-| 作者の名前とアイコン | `src/authors.ts`。下の帯と、Change log に出る |
-| 🙏 Gasho のページ | `src/pages/gasho.astro`・`src/gasho/`。前の置き場所から書式を変えずに移したので、Biome の対象から外している |
+| 直したいもの                                 | 直すファイル                                                                                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| トップページ                                 | `src/pages/index.astro` と、図の `src/components/home/`                                                                                                        |
+| 「自分で決められること」の 6 つ              | `src/components/home/topics.ts`。円の図の名前と、線の順番もここから作る。並べ替えるときは、`index.astro` の節の順もそろえる                                    |
+| トップページの映像に出るアプリの窓           | `src/components/window/`。何がいつ起きるかは `scenes.ts`                                                                                                       |
+| ほかのページ                                 | `src/pages/<ページの名前>.astro` と、図の `src/components/<ページの名前>/`（`how-it-works` の図は `how/`）                                                     |
+| 図に出てくる架空の worktree・PR・マシン      | `src/components/home/sample.ts`・`board.ts`。どの図も同じものを使う                                                                                            |
+| よくある質問                                 | `src/components/faq/questions.ts`                                                                                                                              |
+| Docs                                         | `docs/`。書き方は下の「Docs を直す」                                                                                                                           |
+| 検索で出ない言葉                             | `src/components/docs/search.ts` の `also` に、言い換えを足す                                                                                                   |
+| Change log                                   | `src/data/changelog.yaml`。書き方は下の「Change log にバージョンを足す」                                                                                       |
+| プラグインの一覧と、1 つずつのページ         | `src/components/plugins/catalog.ts` と、同じフォルダーの、プラグインの名前のフォルダー                                                                         |
+| プラグインが、アプリにも出るようになったとき | `catalog.ts` の `inApp`。TypeScript で作ったものが出るようになったら `typescriptInApp`。「ブラウザーだけ」と書いたページの文は、ここから変わる                 |
+| 上と下のメニューに出すページの名前           | `src/components/site.ts`。ページを足したら、`SiteMenu.astro` と `SiteFooter.astro` にも足す                                                                    |
+| 色（Dark と Light）・字の大きさ・ボタン      | `src/styles/global.css`                                                                                                                                        |
+| リンクを共有したときに出る画像               | `src/og/pages.ts`。ページの題を変えたら、ここの題も直す。プラグインを足したら `plugins.ts` に絵を足す（無いとビルドが止まる）。Docs の分は、題と見出しから作る |
+| 作者の名前とアイコン                         | `src/authors.ts`。下の帯と、Change log に出る                                                                                                                  |
+| 🙏 Gasho のページ                            | `src/pages/gasho.astro`・`src/gasho/`。前の置き場所から書式を変えずに移したので、Biome の対象から外している                                                    |
 
 アプリの絵は、画面の画像でなく HTML で描いています。Gasho の画面が変わったら、その絵も直します。
 
@@ -126,28 +126,28 @@ v1.122:
 
 元の値が変わったら直します。定数の名前で、そのリポジトリを検索すると見つかります。
 
-| 数や名前 | 書いてある所 | 元の値 |
-| --- | --- | --- |
-| サイドバーを描き直す時間 3.8 ms | `home/Numbers.astro` | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/issues/329) の計測 |
-| アプリの大きさ（macOS 用は約 32 MB） | `index.astro`・`download.astro` | [Gasho.GPUI の Releases](https://github.com/4rtofl/Gasho.GPUI/releases) の表示。1024 で割った値で、Finder では少し大きく出る |
-| インストーラーの大きさ | `download.astro` | [Gasho.Installer の Releases](https://github.com/4rtofl/Gasho.Installer/releases) |
-| 図の中の、プログラムごとの最新の版 | `download/Dashboard.astro` | 各リポジトリの Releases（2026-12-25 の値） |
-| 動く OS の条件（glibc 2.35 以降など） | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro` | Gasho.GPUI の README の「リリース」、Gasho.Senju の README |
-| macOS 用のアプリのファイル（`Gasho Canary.app` の入った zip） | `download.astro`・`docs/getting-started.md` | 正規版の Gasho を配り始めたら、`Gasho.app` のほうに直す（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)） |
-| 1 台だけで使うときの入れ方（コマンドで入れる） | `download.astro`・`docs/getting-started.md` | [4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190) で、開いたパソコンにも gasho-daemon と Gasho サーバーを入れられるようになったら、インストーラーで入れる手順に直す |
-| 登録コードは 10 分・1 回だけ | `download.astro`・`how-it-works.astro`・`docs/` | Gasho.Hub の `PairingCodeTTL` |
-| 休止までの 90 分、縮められるのは 60 分まで | `docs/` | Gasho.Daemon の `DEFAULT_HIBERNATE_MINUTES`・`MIN_HIBERNATE_MINUTES` |
-| 自動処理は 1 分おきに見て、1 日 20 セッションまで | `automations.astro`・`examples.astro`・`automations/Day.astro`・`docs/automations.md` | Gasho.Daemon の `AUTOMATIONS_EVERY`・`DAILY_LIMIT` |
-| アカウントは、エージェントごとに 20 個まで | `agents.astro` | Gasho.Daemon の `MAX_ACCOUNTS` |
-| 添付は 1 回に 5 個、合わせて 10 MB まで | `docs/usage.md` | Gasho.GPUI の `MAX_FILES`・`MAX_TOTAL_BYTES` |
-| 操作の記録は 7 日、通知は 30 日残る | `how/things.ts`・`how-it-works.astro`・`screen.astro` | Gasho.Hub の `eventTTLMs`・`notificationTTLMs` |
-| サーバーに残る文の長さ（指示の 300 文字など） | `how/things.ts`・`screen.astro` | Gasho.Daemon が Gasho サーバーに送る前に切る長さ |
-| 新しい版を調べる間隔（30 分・1 時間・6 時間） | `how/things.ts`・`how-it-works.astro` | Gasho.Hub・Gasho.GPUI。6 時間は Gasho.Hub の `ReadEvery` |
-| エージェントごとの違いの表（1.127） | `agents/agents.ts` | Gasho.Daemon と Gasho.GPUI のコード |
-| 困ったときに出る文と直し方（1.127） | `docs/troubleshooting.md`・`docs/Trouble.astro` | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文を変えたら、見出しも直す |
-| カタログのプラグイン 14 個 | `home/topics.ts`・`plugins.astro`・`customize.astro`・`plugins/catalog.ts` | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ |
-| いまアプリで動くプラグイン 4 つ | `plugins/catalog.ts` の `inApp`・`docs/plugins.md` | [4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) が終わると、ほかのプラグインの画面もアプリに出る |
-| 部品を置ける場所 18 か所 | `customize.astro`・`docs/plugins.md` の表 | プラグインの SDK の `PluginDefinition` |
+| 数や名前                                                      | 書いてある所                                                                          | 元の値                                                                                                                                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| サイドバーを描き直す時間 3.8 ms                               | `home/Numbers.astro`                                                                  | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/issues/329) の計測                                                                                                              |
+| アプリの大きさ（macOS 用は約 32 MB）                          | `index.astro`・`download.astro`                                                       | [Gasho.GPUI の Releases](https://github.com/4rtofl/Gasho.GPUI/releases) の表示。1024 で割った値で、Finder では少し大きく出る                                                                 |
+| インストーラーの大きさ                                        | `download.astro`                                                                      | [Gasho.Installer の Releases](https://github.com/4rtofl/Gasho.Installer/releases)                                                                                                            |
+| 図の中の、プログラムごとの最新の版                            | `download/Dashboard.astro`                                                            | 各リポジトリの Releases（2026-12-25 の値）                                                                                                                                                   |
+| 動く OS の条件（glibc 2.35 以降など）                         | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro`                      | Gasho.GPUI の README の「リリース」、Gasho.Senju の README                                                                                                                                   |
+| macOS 用のアプリのファイル（`Gasho Canary.app` の入った zip） | `download.astro`・`docs/getting-started.md`                                           | 正規版の Gasho を配り始めたら、`Gasho.app` のほうに直す（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                                                        |
+| 1 台だけで使うときの入れ方（コマンドで入れる）                | `download.astro`・`docs/getting-started.md`                                           | [4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190) で、開いたパソコンにも gasho-daemon と Gasho サーバーを入れられるようになったら、インストーラーで入れる手順に直す |
+| 登録コードは 10 分・1 回だけ                                  | `download.astro`・`how-it-works.astro`・`docs/`                                       | Gasho.Hub の `PairingCodeTTL`                                                                                                                                                                |
+| 休止までの 90 分、縮められるのは 60 分まで                    | `docs/`                                                                               | Gasho.Daemon の `DEFAULT_HIBERNATE_MINUTES`・`MIN_HIBERNATE_MINUTES`                                                                                                                         |
+| 自動処理は 1 分おきに見て、1 日 20 セッションまで             | `automations.astro`・`examples.astro`・`automations/Day.astro`・`docs/automations.md` | Gasho.Daemon の `AUTOMATIONS_EVERY`・`DAILY_LIMIT`                                                                                                                                           |
+| アカウントは、エージェントごとに 20 個まで                    | `agents.astro`                                                                        | Gasho.Daemon の `MAX_ACCOUNTS`                                                                                                                                                               |
+| 添付は 1 回に 5 個、合わせて 10 MB まで                       | `docs/usage.md`                                                                       | Gasho.GPUI の `MAX_FILES`・`MAX_TOTAL_BYTES`                                                                                                                                                 |
+| 操作の記録は 7 日、通知は 30 日残る                           | `how/things.ts`・`how-it-works.astro`・`screen.astro`                                 | Gasho.Hub の `eventTTLMs`・`notificationTTLMs`                                                                                                                                               |
+| サーバーに残る文の長さ（指示の 300 文字など）                 | `how/things.ts`・`screen.astro`                                                       | Gasho.Daemon が Gasho サーバーに送る前に切る長さ                                                                                                                                             |
+| 新しい版を調べる間隔（30 分・1 時間・6 時間）                 | `how/things.ts`・`how-it-works.astro`                                                 | Gasho.Hub・Gasho.GPUI。6 時間は Gasho.Hub の `ReadEvery`                                                                                                                                     |
+| エージェントごとの違いの表（1.127）                           | `agents/agents.ts`                                                                    | Gasho.Daemon と Gasho.GPUI のコード                                                                                                                                                          |
+| 困ったときに出る文と直し方（1.127）                           | `docs/troubleshooting.md`・`docs/Trouble.astro`                                       | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文を変えたら、見出しも直す                                                                                                               |
+| カタログのプラグイン 14 個                                    | `home/topics.ts`・`plugins.astro`・`customize.astro`・`plugins/catalog.ts`            | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                                                                          |
+| いまアプリで動くプラグイン 4 つ                               | `plugins/catalog.ts` の `inApp`・`docs/plugins.md`                                    | [4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) が終わると、ほかのプラグインの画面もアプリに出る                                                                  |
+| 部品を置ける場所 18 か所                                      | `customize.astro`・`docs/plugins.md` の表                                             | プラグインの SDK の `PluginDefinition`                                                                                                                                                       |
 
 「書いてある所」の `home/`・`download/` などは、`src/components/` の中です。
 

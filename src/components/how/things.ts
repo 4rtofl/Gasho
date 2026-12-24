@@ -29,12 +29,12 @@ export const things: Thing[] = [
 			many: [["app2-server"], ["server-daemon2"], ["daemon2-agent2"], ["agent2-ai"]],
 		},
 		stays: {
-			few: { server: "はじめの 300 文字", agent: "全文" },
+			few: { server: "はじめの 300 文字", agent: "全文", ai: "会話の記録" },
 			many: { server: "はじめの 300 文字", agent2: "全文" },
 		},
 		goes: "アプリ → Gasho サーバー → gasho-daemon → エージェント",
-		kept: "全文は、エージェントを動かすマシンに。はじめの 300 文字までは、Gasho サーバーの操作の記録に 7 日。",
-		outside: "AI のサービス。公式のコマンドが、ターミナルで使うときと同じように送る。",
+		kept: "全文は、エージェントを動かすマシンに。はじめの 300 文字までは、Gasho サーバーの操作の記録に 7 日。送信を待つあいだは、500 文字までを Gasho サーバーにも置く。",
+		outside: "エージェントの会社。Claude Code では、つながっているあいだの会話の記録が、Anthropic のサーバーにも残る。",
 	},
 	{
 		id: "answer",
@@ -44,12 +44,12 @@ export const things: Thing[] = [
 			many: [["<agent2-ai"], ["<daemon2-agent2"], ["<server-daemon2"], ["<app-server", "<app2-server"]],
 		},
 		stays: {
-			few: { server: "はじめの 300 文字", agent: "全文" },
+			few: { server: "はじめの 300 文字", agent: "全文", ai: "会話の記録" },
 			many: { server: "はじめの 300 文字", agent2: "全文" },
 		},
 		goes: "エージェント → gasho-daemon → Gasho サーバー → その会話を開いているアプリ",
-		kept: "全文は、エージェントを動かすマシンに。はじめの 300 文字までは、Gasho サーバーの通知に 30 日。",
-		outside: "なし。",
+		kept: "全文は、エージェントを動かすマシンに。はじめの 300 文字までは、Gasho サーバーの通知に 30 日。計画の承認を待つあいだは、その計画を Gasho サーバーにも置く。",
+		outside: "指示と同じ記録のほか、見出しを付けるために、どのエージェントの指示と回答も Claude の Haiku に送る。",
 	},
 	{
 		id: "code",
@@ -60,7 +60,7 @@ export const things: Thing[] = [
 		},
 		stays: { few: { agent: "リポジトリ" }, many: { agent: "リポジトリ", agent2: "リポジトリ" } },
 		goes: "アプリで開いたファイルと差分だけが、回答と同じ道を通る",
-		kept: "エージェントを動かすマシンだけ。Gasho サーバーは、開いたファイルの中身を保存しない。",
+		kept: "エージェントを動かすマシンに。開いたファイルの中身は、Gasho サーバーに保存しない。編集の許可を待つあいだは、その編集の 4,000 文字までを Gasho サーバーにも置く。",
 		outside: "エージェントが読んだ所は、AI のサービスに。push したものは、GitHub に。",
 	},
 	{
@@ -68,8 +68,8 @@ export const things: Thing[] = [
 		name: "ログイン",
 		ways: { few: [["agent-ai"]], many: [["agent-ai", "agent2-ai"]] },
 		stays: { few: { agent: "ログインの情報" }, many: { agent: "ログインの情報", agent2: "ログインの情報" } },
-		goes: "通らない。公式のコマンドが、自分で AI のサービスとやり取りする",
-		kept: "エージェントを動かすマシンの、公式のコマンドが決めた場所に。gasho-daemon は、その中身を読まない。",
+		goes: "できあがったログインの情報は通らない。アプリで入れたログインのコードと API キーは、Gasho サーバーを通って、エージェントを動かすマシンに届く",
+		kept: "エージェントを動かすマシンの、公式のコマンドが決めた場所に。gasho-daemon は、その中身を読まない。Gasho サーバーは、コードと API キーを保存しない。",
 		outside: "ログインした AI のサービス。",
 	},
 	{

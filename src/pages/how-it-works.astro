@@ -13,10 +13,19 @@ const asked = [
 	{
 		name: "30 分おき",
 		cells: [
-			"新しい版があるか",
+			"新しい版の確認",
 			"<code>gasho.4rtofl.org</code>",
 			"いまの Gasho サーバーの版",
-			"<code>~/.config/gasho/hub.env</code> に <code>GASHO_LATEST_CHECK=off</code>",
+			"<code>~/.config/gasho/hub.env</code> に <code>GASHO_LATEST_CHECK=off</code> を書き、Gasho サーバーを起動し直す",
+		],
+	},
+	{
+		name: "ブラウザーで「端末」の画面を開いたとき",
+		cells: [
+			"gasho-web の新しい版の確認",
+			"<code>gasho.4rtofl.org</code>",
+			"いまの gasho-web の版",
+			"止める設定は無い。続けて開いても、5 分に 1 回まで",
 		],
 	},
 	{
@@ -36,6 +45,37 @@ const asked = [
 			"<code>gh</code> でリリースを読むのと同じ要求。開発元のサーバーは通らない",
 			"<code>gh</code> でログインしていなければ、読まれない",
 		],
+	},
+];
+
+const services = [
+	{
+		name: "作業しているとき",
+		cells: [
+			"指示・回答と、エージェントが読んだファイルなど",
+			"そのエージェントの会社",
+			"エージェントを動かすのに要るので、止められない",
+		],
+	},
+	{
+		name: "Claude Code のセッションが開いているとき",
+		cells: [
+			"会話の記録。Gasho は、スマートフォンの Claude アプリからも続けられるように、Claude Code を Remote Control つきで起動する",
+			'Anthropic のサーバー。<a href="https://code.claude.com/docs/en/data-usage">残る期間と消し方</a>は、Anthropic が決めている',
+			"Claude Code の設定 <code>disableRemoteControl</code>。API キーで動かしているセッションでは、使われない",
+		],
+	},
+	{
+		name: "やり取りが終わるたび",
+		cells: [
+			"見出しを付けるための、その指示と、回答の 6,000 文字まで。Codex・Antigravity・Qwen Code のセッションでも送る",
+			"Anthropic。Claude Code の Haiku で付ける",
+			"止める設定は、まだ無い。Claude Code を使えないマシンでは、送らない",
+		],
+	},
+	{
+		name: "回答に Web の画像があるとき",
+		cells: ["画像を読む要求。IP アドレスが付く", "その画像を置いているサイト", "止める設定は、まだ無い"],
 	},
 ];
 
@@ -68,7 +108,10 @@ const stops = [
 	},
 	{
 		name: "gasho-daemon を更新する",
-		cells: ["Claude Code は動き続けます。", "自分でつながり直します。"],
+		cells: [
+			"Claude Code は動き続けます。ほかのエージェントは、作業中なら止まることがあります。",
+			"自分でつながり直します。止まったものは、次の指示で続きから始まります。",
+		],
 	},
 	{
 		name: "Gasho サーバーが止まる",
@@ -85,9 +128,21 @@ const stops = [
 	<div class="wrap">
 		<div class="intro">
 			<h1><span class="phrase">何が、</span><span class="phrase">どこを通るか。</span></h1>
-			<p>Gasho は、自分のマシンどうしをつなぎます。指示と回答は、自分のマシンと、契約している AI のサービスのあいだを通ります。Gasho の開発元には届きません。</p>
+			<p>Gasho は、自分のマシンどうしをつなぎます。指示と回答は、自分のマシンと、AI のサービスのあいだを通ります。Gasho の開発元には届きません。</p>
 		</div>
 		<Figure />
+
+		<section class="wide">
+			<h2><span class="phrase">AI のサービスに</span><span class="phrase">届くもの</span></h2>
+			<div class="text">
+				<p>Claude Code の会話の記録は、自分のマシンのほかに、Anthropic のサーバーにも残ります。ほかのエージェントの会話も、見出しを付けるときに Anthropic に送ります。</p>
+				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
+			</div>
+			<div>
+				<Table heads={["いつ", "何が", "どこへ", "止めるには"]} rows={services} />
+				<p class="note"><code>disableRemoteControl</code> は、<a href="https://code.claude.com/docs/en/remote-control">Claude Code の公式の設定</a>です。オンにしたマシンで Gasho がどう動くかは、まだ確かめていません。このほか、使用量は公式のコマンドが AI のサービスに、Issue と PR のカードは <code>gh</code> が GitHub に問い合わせて出します。</p>
+			</div>
+		</section>
 
 		<section class="wide">
 			<h2><span class="phrase">開発元に</span><span class="phrase">届くもの</span></h2>
@@ -97,7 +152,7 @@ const stops = [
 			</div>
 			<div>
 				<Table heads={["いつ", "何のために", "どこへ", "入っているもの", "止めるには"]} rows={asked} />
-				<p class="note">入れたプラグインは、それぞれ外につなぐことがあります。ブラウザーで開く Gasho の通知をオンにすると、通知の文は暗号化されて、ブラウザーの会社の通知サービスを通ります。</p>
+				<p class="note">次に出る版からは、アプリも、開いたときと 1 時間おきに、新しい版があるかを <code>gasho.4rtofl.org</code> に問い合わせます。入れたプラグインは、それぞれ外につなぐことがあります。ブラウザーで開く Gasho の通知をオンにすると、通知の文は暗号化されて、ブラウザーの会社の通知サービスを通ります。</p>
 			</div>
 		</section>
 
@@ -173,6 +228,7 @@ const stops = [
 		line-height: 1.8;
 	}
 	.text a,
+	.note a,
 	.action a:not(.button) {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);

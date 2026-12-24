@@ -10,7 +10,7 @@ import { lineOf, type TopicId, topics } from "./topics.ts";
 interface Props {
 	/** The topic whose line arrives here. */
 	topic: TopicId;
-	size?: "full" | "large" | "small";
+	size?: "full" | "wide" | "large" | "small";
 }
 const { topic, size = "large" } = Astro.props;
 const line = lineOf(topic);
@@ -36,6 +36,16 @@ const line = lineOf(topic);
 	.small {
 		grid-template-columns: minmax(0, 430px) minmax(0, 531px);
 		justify-content: space-between;
+	}
+	/* The one that no other ADE has: its words are the largest, and its figure goes over the lines. */
+	.wide {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+		padding-bottom: 128px;
+	}
+	.wide .words :global(h3) {
+		font-size: 52px;
+		line-height: 1.3;
+		letter-spacing: -0.045em;
 	}
 	.small {
 		padding-top: 20px;
@@ -84,6 +94,7 @@ const line = lineOf(topic);
 		margin-top: 44px;
 	}
 	@media (max-width: 1140px) {
+		.wide,
 		.large,
 		.small {
 			grid-template-columns: minmax(0, 1fr);
@@ -112,6 +123,9 @@ const line = lineOf(topic);
 		.words :global(h3) {
 			font-size: 25px;
 			line-height: 38px;
+		}
+		.wide .words :global(h3) {
+			font-size: 32px;
 		}
 		.words :global(p:not(.topic)),
 		.side > :global(p) {

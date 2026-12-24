@@ -85,6 +85,9 @@ const line = lineOf(topic ?? after ?? "plugins");
 	.side > :global(p) {
 		padding-top: 44px;
 	}
+	.side > :global(p + p) {
+		padding-top: 14px;
+	}
 	/* The figures change their shape by their own width. */
 	.figure {
 		container-type: inline-size;
@@ -103,6 +106,9 @@ const line = lineOf(topic ?? after ?? "plugins");
 		.side > :global(p) {
 			margin-top: -20px;
 			padding-top: 0;
+		}
+		.side > :global(p + p) {
+			margin-top: 0;
 		}
 	}
 	/* No line goes on below the last arrival. */

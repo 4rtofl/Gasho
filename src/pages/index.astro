@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import AccountsCard from "../components/home/AccountsCard.astro";
-import AutomationsCard from "../components/home/AutomationsCard.astro";
+import AutomationsDay from "../components/home/AutomationsDay.astro";
 import Basics from "../components/home/Basics.astro";
 import Begin from "../components/home/Begin.astro";
 import Dial from "../components/home/Dial.astro";
@@ -71,12 +71,12 @@ import Page from "../layouts/Page.astro";
 			<Numbers slot="side" />
 		</Stop>
 
-		<Stop topic="triggers" size="small">
+		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p>「レビューが付いたら、直して返事をする」と会話で伝えておくと、そのときに作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
-			<p>伝えていない作業は始まりません。push の前に確認を出すかどうかも、いつもの Claude Code の設定のとおりです。</p>
-			<p class="more"><a href="/automations/">1 日の動きと、止め方を見る</a></p>
-			<AutomationsCard slot="side" />
+			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
+			<p slot="side">頼んでいない作業は始まりません。push の前に確認を出すかどうかも、いつもの Claude Code の設定のとおりです。</p>
+			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
+			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents" size="small">

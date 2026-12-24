@@ -86,7 +86,7 @@ gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
 
 ## 設定
 
-`~/.config/gasho/daemon.env` に、1 行に 1 つ、`名前=値` の形で書きます。書いたら、`gasho-daemon service install` で起動し直します。
+`~/.config/gasho/daemon.env` に、1 行に 1 つ、`名前=値` の形で書きます。書いたら、`gasho-daemon service install` で起動し直します。Claude Code の作業は続きます。作業中の Codex・Antigravity・Qwen Code は止まるので、終わってから流します。
 
 | 名前 | 決めること |
 | --- | --- |

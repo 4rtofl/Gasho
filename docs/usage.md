@@ -40,7 +40,7 @@ SPDX-License-Identifier: MPL-2.0
 
 - **ファイルを添える**：入力欄にドロップするか、「＋」の「ファイルを添付」で選びます。1 回に 5 個、合わせて 10 MB までです
 - **シェルのコマンドを流す**：`!` で始めます（例：`!git status`）
-- **日時を決めて送る**：「＋」の「メッセージを予約」で選びます。`gasho-daemon` が送るので、アプリを閉じていても届きます。そのマシンが止まっているあいだに時刻を過ぎると、送られません。ファイルを添えた指示は予約できません
+- **日時を決めて送る**：「＋」の「メッセージを予約」で選びます。`gasho-daemon` が送るので、アプリを閉じていても届きます。[マシンが止まっていたとき](https://gasho.app/machines/#stops)は、送られないことがあります。ファイルは添えられません
 - **モデルと Effort を変える**：入力欄の下の段で選びます。次に送るときに切り替わります
 - **止める**：「停止」を押します。最新の指示を見ているときは、Esc でも止まります
 
@@ -149,16 +149,20 @@ git worktree add -b fix/login-error ../my-app-login-error origin/main
 
 画面のあるパソコンに Gasho Senju を入れると、エージェントが、そのパソコンの画面を見て操作できます。作ったアプリを開いて、動きを確かめさせるときなどに使います。
 
-入れるのは、[インストーラー](https://gasho.app/download/)の「Senju」か、次のコマンドです。登録コードは、`gasho-hub pair` で出します。
+操作されるパソコンで、次を流して入れます。登録コードは、`gasho-hub pair` で出します。
 
 ```sh
 curl -fsSL https://gasho.4rtofl.org/senju/install.sh |
   sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>
 ```
 
+- Mac では、このあと、画面収録とアクセシビリティを許し、メニューバーの印から Gasho Senju を終わらせて、もう一度開きます
+- Linux では、先に PipeWire のライブラリーを入れておきます。GNOME や KDE Plasma には、たいてい入っています
+- Windows での入れ方は、[Gasho.Senju の README](https://github.com/4rtofl/Gasho.Senju#readme) にあります
+
 使えるのは、入れたあとに起動したセッションからです。画面を使おうとすると、アプリで許すかを聞かれます。
 
-どこで聞かれ、どう止めるか、何が記録に残るか、OS ごとに何が違うかは、[画面の操作](https://gasho.app/screen/)にあります。Windows での入れ方は、[Gasho.Senju の README](https://github.com/4rtofl/Gasho.Senju#readme) にあります。
+どこで聞かれ、どう止めるか、何が記録に残るか、OS ごとに何が違うかは、[画面の操作](https://gasho.app/screen/)にあります。
 
 ## アプリを更新する
 

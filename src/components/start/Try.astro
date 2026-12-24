@@ -9,35 +9,57 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import Download from "@lucide/astro/icons/download";
+import CircleCheck from "@lucide/astro/icons/circle-check";
 import FolderPlus from "@lucide/astro/icons/folder-plus";
+import Hand from "@lucide/astro/icons/hand";
 import House from "@lucide/astro/icons/house";
 import KeyRound from "@lucide/astro/icons/key-round";
 import ListFilter from "@lucide/astro/icons/list-filter";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import Moon from "@lucide/astro/icons/moon";
+import PencilLine from "@lucide/astro/icons/pencil-line";
 import Plus from "@lucide/astro/icons/plus";
 import Puzzle from "@lucide/astro/icons/puzzle";
-import Search from "@lucide/astro/icons/search";
+import Send from "@lucide/astro/icons/send";
 import Settings from "@lucide/astro/icons/settings";
 import ShieldEllipsis from "@lucide/astro/icons/shield-ellipsis";
+import Zap from "@lucide/astro/icons/zap";
 import { type Screen, steps } from "./steps.ts";
 
-const first: Screen = "pair";
+const first: Screen = "write";
 const on = (...ids: Screen[]) => ({ "data-on": ids.join(" "), hidden: !ids.includes(first) });
-const session: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel"];
-const code = [..."ABCD-2345"];
-const tiles = ["作業中", "確認待ち", "待機中", "送った指示"];
-const folders = ["docs-site", "sample-app", "sample-site"];
+/** The session of the first work, and that of the one that asks. */
+const login: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel", "waits"];
+const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
+const next: Screen[] = ["started", "parallel", "waits"];
+const more =
+	"README を書き直す作業と、会員登録の画面を作る作業を、worktree を分けて、別のセッションで進めて。できたら PR を作って";
+const lengths = [
+	{ id: "8", name: "8 文字以上（推奨）", about: "入力しやすい長さです。" },
+	{ id: "12", name: "12 文字以上", about: "長いぶん、推測されにくくなります。" },
+];
+const tiles = [
+	{ icon: Zap, name: "作業中", count: 0, about: "なし" },
+	{ icon: Hand, name: "確認待ち", count: 0, about: "なし" },
+	{ icon: Moon, name: "待機中", count: 3, about: "会員登録の画面 ほか 2 件", all: true },
+	{ icon: Send, name: "送った指示", count: 4, about: "過去24時間" },
+];
+const sessions = [
+	{ name: "会員登録の画面", branch: "feat/sign-up", ago: "たった今" },
+	{ name: "README の書き直し", branch: "docs/readme", ago: "2 分前" },
+	{ name: "ログインのエラー", branch: "fix/login-error", ago: "8 分前" },
+];
 ---
 
-<div class="try" data-screen={first}>
+<div class="try" data-screen={first} data-pick="8">
 	<ol class="steps">
 		{
-			steps.map(({ title, press, text }, i) => (
+			steps.map(({ title, press, wait, text }, i) => (
 				<li aria-current={i === 0 ? "step" : undefined}>
 					<button type="button" data-step={i}><span class="number">{i + 1}<span class="of"> / {steps.length}</span></span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
 					<div class="about"><div>
-						<p>{press && <b>{press}</b>}<Fragment set:html={text} /></p>
+						<p>{press && <b class="press">{press}</b>}{wait && <b class="wait">{wait}</b>}{text}</p>
 						{i === steps.length - 1 && (
 							<div class="next">
 								<a class="button" href="/download/">ダウンロード</a>
@@ -52,116 +74,147 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 	</ol>
 
 	<div class="window">
-		<div class="pairing" {...on("pair")}>
-			<div class="card">
-				<b class="title"><KeyRound />この端末を登録する</b>
-				<p class="soft">Gasho を使うには、登録コードでこの端末を登録します。</p>
-				<small>登録コード</small>
-				<div class="letters">{code.map((letter) => (letter === "-" ? <span>-</span> : <i>{letter}</i>))}</div>
-				<small>この端末の名前</small>
-				<div class="field">自宅の Mac</div>
-				<small>サーバー URL</small>
-				<div class="field">http://127.0.0.1:7742</div>
-				<button type="button" class="primary wide" data-next>登録する</button>
-			</div>
-		</div>
-
-		<div class="app" {...on("empty", "list", "added", ...session)}>
+		<div class="app">
 			<div class="sidebar">
 				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-				<div class="menu home"><House />ホーム</div>
+				<div class="menu" {...on(...login, "question", "picked", "building", "built")}><House />ホーム</div>
+				<button type="button" class="menu" data-next {...on("done")}><House />ホーム<em>1</em></button>
+				<div class="menu chosen" {...on("home")}><House />ホーム<em>1</em></div>
 				<div class="menu"><KeyRound />端末</div>
 				<div class="menu"><Puzzle />プラグイン</div>
 				<div class="menu"><Settings />設定</div>
 				<div class="heading"><span>Reactions</span><ChevronDown /></div>
 				<p class="no-reaction soft">Reaction はまだありません</p>
 				<div class="heading"><span>worktree</span><ListFilter /><FolderPlus /></div>
-				<div class="none" {...on("empty", "list")}>
-					<span class="soft">リポジトリはまだありません。</span>
-					<button type="button" class="secondary" data-next {...on("empty")}><Plus />リポジトリを追加</button>
-					<span class="secondary" {...on("list")}><Plus />リポジトリを追加</span>
+				<div class="name"><ChevronDown />sample-app<Plus /></div>
+				<div class="worktree chosen" {...on("write")}><i class="state"></i>main</div>
+				<div class="worktree chosen" {...on("working", "testing")}><i class="state busy"></i>main</div>
+				<div class="worktree chosen" {...on("ask")}><i class="state busy"></i>main<em>確認</em></div>
+				<div class="worktree chosen" {...on("answer", ...next)}><i class="state"></i>fix/login-error</div>
+				<div class="worktree" {...on(...signUp, "home")}><i class="state"></i>fix/login-error</div>
+				<div class="worktree comes" {...on(...next, "question", "picked", "building", "built")}><i class="state busy"></i>docs/readme</div>
+				<div class="worktree" {...on("done", "home")}><Bell class="bell" />docs/readme</div>
+				<div class="worktree comes second" {...on("started", "parallel")}><i class="state busy"></i>feat/sign-up</div>
+				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>確認</em></button>
+				<div class="worktree chosen" {...on("question", "picked")}><i class="state busy"></i>feat/sign-up<em>確認</em></div>
+				<div class="worktree chosen" {...on("building")}><i class="state busy"></i>feat/sign-up</div>
+				<div class="worktree chosen" {...on("built", "done")}><i class="state"></i>feat/sign-up</div>
+				<div class="worktree" {...on("home")}><i class="state"></i>feat/sign-up</div>
+			</div>
+
+			<div class="session" {...on(...login)}>
+				<div class="tabs">
+					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>ログインのエラー</span></span>
+					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>ログインのエラー</span>
+					<Plus />
 				</div>
-				<div class="repository" {...on("added", ...session)}>
-					<div class="name"><ChevronDown />sample-app<Plus /></div>
-					<div class="worktree" {...on("added")}><i class="state none-yet"></i>main</div>
-					<div class="worktree chosen" {...on("write")}><i class="state"></i>main</div>
-					<div class="worktree chosen" {...on("working", "testing")}><i class="state busy"></i>main</div>
-					<div class="worktree chosen" {...on("ask")}><Bell class="bell" />main<em>確認</em></div>
-					<div class="worktree chosen" {...on("answer", "started", "parallel")}><i class="state"></i>fix/login-error</div>
-					<div class="worktree comes" {...on("started", "parallel")}><i class="state busy"></i>docs/readme</div>
-					<div class="worktree comes second" {...on("started", "parallel")}><i class="state busy"></i>feat/sign-up</div>
+				<p class="nothing soft" {...on("write")}>まだ会話がありません</p>
+				<div class="talk">
+					<p class="turn soft" {...on("working", "ask", "testing", "answer")}>1 件目 · あなた · 11:09</p>
+					<p class="turn soft" {...on(...next)}>2 件目 · あなた · 11:14</p>
+					<p class="request" {...on("working", "ask", "testing", "answer")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+					<div class="now" {...on("working", "ask", "testing")}>
+						<LoaderCircle class="spinner" />
+						<div><small class="soft">いまの様子</small><b {...on("working")}>落ちる場所を探している</b><b {...on("ask", "testing")}>直したので、テストを流して確かめる</b></div>
+					</div>
+					<div class="activity" {...on("working", "ask", "testing")}>
+						<b>Activity</b>
+						<div class="tool"><Check class="ok" />Read<span>src/LoginForm.tsx</span></div>
+						<div class="tool second"><Check class="ok" />Edit<span>src/LoginForm.tsx</span></div>
+						<div class="tool" {...on("testing")}><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
+					</div>
+					<div class="answer" {...on("answer")}>
+						<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
+						<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
+						<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
+						<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
+					</div>
+					<p class="request" {...on(...next)}>{more}</p>
+					<div class="answer" {...on(...next)}>
+						<div class="from"><b>Claude</b><span class="soft">41 秒</span></div>
+						<b class="conclusion">2 つの worktree を作り、それぞれで始めた</b>
+						<ul><li>docs/readme：README を書き直す</li><li>feat/sign-up：会員登録の画面を作る</li></ul>
+					</div>
+				</div>
+				<div class="permission" {...on("ask")}>
+					<b><ShieldEllipsis />権限の確認</b>
+					<p><strong>Bash</strong><span>npm test</span></p>
+					<div><button type="button" class="primary" data-next>許可</button><span class="secondary">今後も許可（Bash(npm test:*)）</span><span class="refuse">拒否</span></div>
+				</div>
+				<div class="composer">
+					<p {...on("write")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+					<p {...on("answer")}>{more}</p>
+					<p class="soft" {...on("working", "ask", "testing")}>割り込んで指示する</p>
+					<p class="soft" {...on(...next)}>続けて指示する</p>
+					<button type="button" class="send" data-next aria-label="送る" {...on("write", "answer")}><ArrowUp /></button>
+					<span class="send" {...on("working", "ask", "testing", ...next)}><ArrowUp /></span>
 				</div>
 			</div>
 
-			<div class="screen">
-				<div class="start" {...on("empty", "list", "added")}>
-					<b class="page">ホーム</b>
-					<span class="soft">1 台の working server・0 セッション</span>
-					<div class="tiles">{tiles.map((name) => <div><span class="soft">{name}</span><b>0</b></div>)}</div>
-					<div class="sessions soft">Gasho から起動したセッションはまだありません。</div>
+			<div class="session" {...on(...signUp)}>
+				<div class="tabs">
+					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>会員登録の画面</span>
+					<Plus />
 				</div>
-				<div class="folders" {...on("list", "added")}>
-					<div class="search"><Search />リポジトリを探すか、/ から始まるパスを入れる</div>
-					{
-						folders.map((name) =>
-							name === "sample-app" ? (
-								<>
-									<button type="button" class="folder" data-next {...on("list")}><b>{name}</b><span>/work/{name}</span><Plus /></button>
-									<div class="folder" {...on("added")}><Check class="ok" /><b>{name}</b><span class="soft plain">登録しました</span><button type="button" class="secondary" data-next>セッションを始める</button></div>
-								</>
-							) : (
-								<div class="folder"><b>{name}</b><span>/work/{name}</span><Plus /></div>
-							),
-						)
-					}
-					<div class="clone"><Download />GitHub から clone…</div>
+				<div class="talk">
+					<p class="turn soft">1 件目 · あなた · 11:15</p>
+					<p class="request">会員登録の画面を作って、PR を出して</p>
+					<div class="now" {...on("building")}>
+						<LoaderCircle class="spinner" />
+						<div><small class="soft">いまの様子</small><b><span class="eight">8</span><span class="twelve">12</span> 文字より短いと、登録できないようにしている</b></div>
+					</div>
+					<div class="activity" {...on("building")}>
+						<b>Activity</b>
+						<div class="tool"><Check class="ok" />Edit<span>src/SignUpForm.tsx</span></div>
+						<div class="tool second"><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
+					</div>
+					<div class="answer" {...on("built", "done")}>
+						<div class="from"><b>Claude</b><span class="soft">4 分 37 秒</span></div>
+						<b class="conclusion">会員登録の画面を作って、PR #46 を出した</b>
+						<p>メールアドレスとパスワードで登録すると、ログインした状態でホームに移ります。</p>
+						<ul><li>パスワードは <span class="eight">8</span><span class="twelve">12</span> 文字以上。短いときは、入力欄の下で知らせる</li><li>短いパスワードと、使われているアドレスのテストを足した</li></ul>
+					</div>
 				</div>
+				<div class="asking" {...on("question", "picked")}>
+					<b class="kind"><MessageCircleQuestion /><span>Claude からの質問</span></b>
+					<span class="chip">パスワード</span>
+					<b class="asks">パスワードは、何文字以上にしますか？</b>
+					{lengths.map(({ id, name, about }, i) => (
+						<>
+							<button type="button" class="option" data-next data-pick={id} {...on("question")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></button>
+							<div class:list={["option", i === 0 ? "eight-row" : "twelve-row"]} {...on("picked")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></div>
+						</>
+					))}
+					<div class="option"><i><PencilLine /></i><span class="own">その他（自分の言葉で答える）</span></div>
+					<div class="end">
+						<span class="soft"><span {...on("question")}>0</span><span {...on("picked")}>1</span> / 1 問に答えました</span>
+						<span class="soft">答えずに止める</span>
+						<span class="primary off" {...on("question")}>回答する</span>
+						<button type="button" class="primary" data-next {...on("picked")}>回答する</button>
+					</div>
+				</div>
+				<div class="composer" {...on("building", "built", "done")}>
+					<p class="soft"><span {...on("building")}>割り込んで指示する</span><span {...on("built", "done")}>続けて指示する</span></p>
+					<span class="send"><ArrowUp /></span>
+				</div>
+			</div>
 
-				<div class="session" {...on(...session)}>
-					<div class="tabs">
-						<span class="tab" {...on("write", "ask", "answer", "started", "parallel")}><i class="state" {...on("write", "answer", "started", "parallel")}></i><Bell class="bell" {...on("ask")} /><span {...on("write")}>sample-app</span><span {...on("ask", "answer", "started", "parallel")}>ログインのエラー</span></span>
-						<span class="tab" {...on("working", "testing")}><i class="state busy"></i>ログインのエラー</span>
-						<Plus />
-					</div>
-					<div class="talk">
-						<p class="turn soft" {...on("working", "ask", "testing", "answer")}>1 件目 · あなた · 11:09</p>
-						<p class="turn soft" {...on("started", "parallel")}>2 件目 · あなた · 11:14</p>
-						<p class="request" {...on("working", "ask", "testing", "answer")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
-						<div class="now" {...on("working", "ask", "testing")}>
-							<LoaderCircle class="spinner" />
-							<div><small class="soft">いまの様子</small><b {...on("working")}>落ちる場所を探している</b><b {...on("ask", "testing")}>直したので、テストを流して確かめる</b></div>
-						</div>
-						<div class="activity" {...on("working", "ask", "testing")}>
-							<b>Activity</b>
-							<div class="tool"><Check class="ok" />Read<span>src/LoginForm.tsx</span></div>
-							<div class="tool second"><Check class="ok" />Edit<span>src/LoginForm.tsx</span></div>
-							<div class="tool" {...on("testing")}><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
-						</div>
-						<div class="answer" {...on("answer")}>
-							<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
-							<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
-							<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
-							<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
-						</div>
-						<p class="request" {...on("started", "parallel")}>README を書き直す作業と、会員登録の画面を作る作業を、それぞれ worktree を切って別のセッションで進めて</p>
-						<div class="answer" {...on("started", "parallel")}>
-							<div class="from"><b>Claude</b><span class="soft">41 秒</span></div>
-							<b class="conclusion">2 つの worktree を作り、それぞれで始めた</b>
-							<ul><li>docs/readme：README を書き直す</li><li>feat/sign-up：会員登録の画面を作る</li></ul>
+			<div class="home" {...on("home")}>
+				<b class="page">ホーム</b>
+				<span class="soft">1 台の working server・3 セッション</span>
+				<div class="tiles">
+					{tiles.map(({ icon: Icon, name, count, about, all }) => <div class="tile"><span class="soft"><Icon />{name}</span><b>{count}</b><small>{about}</small><i class:list={["meter", { all }]}></i></div>)}
+				</div>
+				<div class="lists">
+					<div class="tile">
+						<b class="list">セッション</b>
+						<div class="cards">
+							{sessions.map(({ name, branch, ago }) => <div class="one"><span><i class="state"></i><small>{ago}</small></span><b>{name}</b><small>sample-app · {branch}</small></div>)}
 						</div>
 					</div>
-					<div class="permission" {...on("ask")}>
-						<b><ShieldEllipsis />権限の確認</b>
-						<p><strong>Bash</strong><span>npm test</span></p>
-						<div><button type="button" class="primary" data-next>許可</button><span class="secondary">今後も許可（Bash(npm test:*)）</span><span class="refuse">拒否</span></div>
-					</div>
-					<div class="composer">
-						<p {...on("write")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
-						<p {...on("answer")}>README を書き直す作業と、会員登録の画面を作る作業を、それぞれ worktree を切って別のセッションで進めて</p>
-						<p class="soft" {...on("working", "ask", "testing")}>割り込んで指示する</p>
-						<p class="soft" {...on("started", "parallel")}>続けて指示する</p>
-						<button type="button" class="send" data-next aria-label="送る" {...on("write", "answer")}><ArrowUp /></button>
-						<span class="send" {...on("working", "ask", "testing", "started", "parallel")}><ArrowUp /></span>
+					<div class="tile">
+						<b class="list"><Bell />通知（1）</b>
+						<div class="one told"><CircleCheck /><span><b>README の書き直し</b><small>README を書き直して、PR #41 を出した</small></span></div>
 					</div>
 				</div>
 			</div>
@@ -252,8 +305,9 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		text-underline-offset: 5px;
 	}
 	/* There is nothing to press until the agent has got that far. */
-	:is([data-screen="working"], [data-screen="testing"]) .about b {
-		opacity: 0.35;
+	[data-waits] .press,
+	.try:not([data-waits]) .wait {
+		display: none;
 	}
 	.number,
 	.steps :global(.done) {
@@ -327,7 +381,6 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		background: #0a0a0a;
 		color: #fafafa;
 	}
-	.pairing,
 	.app {
 		--across: 876;
 		--down: 500;
@@ -394,8 +447,11 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 	.window .send::after {
 		border-radius: 50%;
 	}
-	.window .folder::after {
+	.window .menu::after,
+	.window .worktree::after,
+	.window .option::after {
 		inset: calc(-1 * var(--u));
+		border-radius: calc(9 * var(--u));
 	}
 	.window button:hover::after {
 		inset: calc(-3 * var(--u));
@@ -422,13 +478,13 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 				rotate: 1turn;
 			}
 		}
-		[data-moved] :is(.card, .folders, .answer, .permission, .now, .request, .activity .tool, .comes, .start) {
+		[data-moved] :is(.answer, .permission, .asking, .now, .request, .activity .tool, .comes, .lists .one) {
 			animation: try-come 0.35s ease-out backwards;
 		}
-		[data-screen="working"] .activity .tool {
+		:is([data-screen="working"], [data-screen="building"]) .activity .tool {
 			animation-delay: 0.7s;
 		}
-		[data-screen="working"] .activity .second {
+		:is([data-screen="working"], [data-screen="building"]) .activity .second {
 			animation-delay: 1.6s;
 		}
 		.comes.second {
@@ -442,54 +498,11 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		}
 	}
 
-	.pairing {
-		display: grid;
-		place-items: center;
-	}
-	.card {
-		width: calc(380 * var(--u));
-		padding: calc(24 * var(--u));
-		border: 1px solid var(--edge);
-		border-radius: calc(16 * var(--u));
-		background: #121212;
-	}
-	.title {
-		display: flex;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		font-size: calc(16 * var(--u));
-	}
 	.window small {
 		display: block;
-		margin: calc(16 * var(--u)) 0 calc(6 * var(--u));
 		color: var(--soft);
 		font-size: calc(11.5 * var(--u));
 	}
-	.letters {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	.letters i {
-		display: grid;
-		place-items: center;
-		width: calc(34 * var(--u));
-		height: calc(42 * var(--u));
-		border: 1px solid var(--edge);
-		border-radius: calc(8 * var(--u));
-		font: 600 calc(16 * var(--u)) / 1 var(--mono);
-	}
-	.field {
-		padding: calc(8 * var(--u)) calc(12 * var(--u));
-		border: 1px solid var(--edge);
-		border-radius: calc(8 * var(--u));
-	}
-	.wide {
-		width: 100%;
-		height: calc(36 * var(--u));
-		margin-top: calc(22 * var(--u));
-	}
-
 	.app {
 		display: grid;
 		grid-template-columns: calc(196 * var(--u)) minmax(0, 1fr);
@@ -527,7 +540,6 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		padding: 0 calc(10 * var(--u));
 		border-radius: calc(8 * var(--u));
 	}
-	:is([data-screen="empty"], [data-screen="list"], [data-screen="added"]) .home,
 	.chosen {
 		background: #262626;
 		color: #fafafa;
@@ -546,24 +558,6 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		margin: 0 calc(10 * var(--u));
 		font-size: calc(11.5 * var(--u));
 	}
-	.none {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: calc(12 * var(--u));
-		margin-top: calc(10 * var(--u));
-		padding: calc(16 * var(--u)) 0;
-		border: 1px solid var(--edge);
-		border-radius: calc(10 * var(--u));
-		font-size: calc(11.5 * var(--u));
-	}
-	.repository {
-		border-radius: calc(10 * var(--u));
-	}
-	[data-screen="added"] .repository {
-		outline: 1px solid #00bc7d66;
-		background: #00bc7d1f;
-	}
 	.name {
 		--icon: 12;
 		gap: calc(6 * var(--u));
@@ -581,6 +575,22 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		height: calc(31 * var(--u));
 		padding: 0 calc(12 * var(--u));
 		border-radius: calc(8 * var(--u));
+	}
+	.window button.menu,
+	.window button.worktree {
+		width: 100%;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+	}
+	.menu em {
+		margin-left: auto;
+		padding: 0 calc(7 * var(--u));
+		border-radius: calc(6 * var(--u));
+		background: #ffffff14;
+		font-size: calc(11 * var(--u));
+		font-style: normal;
 	}
 	.worktree em {
 		margin-left: auto;
@@ -605,126 +615,22 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 	.busy {
 		background: #fe9a00;
 	}
-	.none-yet {
-		background: #737373;
+	[data-pick="8"] .twelve,
+	[data-pick="12"] .eight {
+		display: none;
 	}
 
-	.screen {
-		position: relative;
-		min-width: 0;
-	}
-	.start {
-		padding: calc(22 * var(--u)) calc(24 * var(--u));
-	}
-	.start > span,
-	.page {
-		display: block;
-	}
-	.page {
-		font-size: calc(17 * var(--u));
-	}
-	.tiles {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: calc(12 * var(--u));
-		margin: calc(20 * var(--u)) 0 calc(12 * var(--u));
-	}
-	.tiles div,
-	.sessions {
-		border: 1px solid var(--edge);
-		border-radius: calc(12 * var(--u));
-		background: #0f0f0f;
-	}
-	.tiles div {
-		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(18 * var(--u));
-		font-size: calc(11.5 * var(--u));
-	}
-	.tiles b {
-		display: block;
-		font-size: calc(22 * var(--u));
-		line-height: 1.5;
-	}
-	.sessions {
-		display: grid;
-		place-items: center;
-		height: calc(300 * var(--u));
-	}
-	.folders {
-		position: absolute;
-		top: calc(212 * var(--u));
-		left: calc(8 * var(--u));
-		width: calc(420 * var(--u));
-		border: 1px solid #ffffff2e;
-		border-radius: calc(14 * var(--u));
-		background: #171717;
-		box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) #000c;
-	}
-	.search,
-	.clone,
-	.folder {
-		display: flex;
-		align-items: center;
-		gap: calc(12 * var(--u));
-	}
-	.search,
-	.folder b {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.search,
-	.clone {
-		height: calc(48 * var(--u));
-		padding: 0 calc(16 * var(--u));
-		color: var(--soft);
-	}
-	.search {
-		margin-bottom: calc(6 * var(--u));
-		border-bottom: 1px solid var(--edge);
-	}
-	.clone {
-		margin-top: calc(6 * var(--u));
-		border-top: 1px solid var(--edge);
-		color: #d4d4d4;
-	}
-	.window .folder {
-		width: calc(100% - 12 * var(--u));
-		height: calc(44 * var(--u));
-		margin: 0 calc(6 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		border-radius: calc(9 * var(--u));
-		background: none;
-		color: inherit;
-		font-size: calc(13 * var(--u));
-		text-align: left;
-	}
-	.window button.folder {
-		background: #262626;
-	}
-	.folder b {
-		width: calc(110 * var(--u));
-	}
-	.folder span {
-		margin-right: auto;
-		color: var(--soft);
-		font: 400 calc(12 * var(--u)) / 1 var(--mono);
-	}
-	.window .folder .plain {
-		font-family: inherit;
-	}
-	.window .folder :global(.ok) {
-		margin-right: calc(-4 * var(--u));
-	}
-	.window .folder :global(.ok) + b {
-		width: auto;
-	}
 	.window :global(.ok) {
 		color: #34d399;
 	}
-
 	.session {
+		position: relative;
+		min-width: 0;
+	}
+	.window .nothing {
 		position: absolute;
-		inset: 0;
+		inset: calc(180 * var(--u)) 0 auto;
+		text-align: center;
 	}
 	.tabs {
 		--icon: 14;
@@ -806,8 +712,15 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		font-size: calc(16 * var(--u));
 		line-height: 1.5;
 	}
+	.answer li {
+		padding-left: calc(18 * var(--u));
+		text-indent: calc(-18 * var(--u));
+	}
 	.answer li::before {
-		margin: 0 calc(9 * var(--u)) 0 calc(4 * var(--u));
+		display: inline-block;
+		width: calc(18 * var(--u));
+		padding-left: calc(4 * var(--u));
+		text-indent: 0;
 		content: "•";
 	}
 	.answer p + ul {
@@ -849,6 +762,193 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 	.refuse {
 		color: #ff6467;
 		font-size: calc(12 * var(--u));
+	}
+	.home {
+		--icon: 13;
+		padding: calc(20 * var(--u)) calc(22 * var(--u));
+	}
+	.page {
+		display: block;
+		font-size: calc(17 * var(--u));
+		line-height: 1.4;
+	}
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: calc(12 * var(--u));
+		margin: calc(14 * var(--u)) 0 calc(12 * var(--u));
+	}
+	.lists {
+		display: grid;
+		grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+		gap: calc(12 * var(--u));
+		align-items: start;
+	}
+	.tile {
+		min-width: 0;
+		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: #0f0f0f;
+	}
+	.tile > span,
+	.list {
+		display: flex;
+		align-items: center;
+		gap: calc(7 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.tile > span + b {
+		display: block;
+		font-size: calc(22 * var(--u));
+		line-height: 1.5;
+	}
+	.window .tile small {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.meter {
+		display: block;
+		height: calc(4 * var(--u));
+		margin-top: calc(12 * var(--u));
+		border-radius: 99px;
+		background: #ffffff12;
+	}
+	.all {
+		background: #00bc7d;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: calc(10 * var(--u));
+	}
+	.one {
+		min-width: 0;
+		padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+		border: 1px solid #ffffff0f;
+		border-radius: calc(11 * var(--u));
+		background: #ffffff08;
+	}
+	.list + * {
+		margin-top: calc(10 * var(--u));
+	}
+	.one > span:first-child {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.one b {
+		display: block;
+		margin-top: calc(4 * var(--u));
+	}
+	.told {
+		display: flex;
+		gap: calc(9 * var(--u));
+		background: #171717;
+	}
+	.told :global(svg) {
+		margin-top: calc(3 * var(--u));
+	}
+	.told b {
+		margin: 0;
+	}
+	.window .told small {
+		white-space: normal;
+	}
+	.asking {
+		--icon: 15;
+		position: absolute;
+		right: calc(56 * var(--u));
+		bottom: calc(18 * var(--u));
+		left: calc(56 * var(--u));
+		padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(10 * var(--u));
+		border: 1px solid #0b4763;
+		border-radius: calc(16 * var(--u));
+		background: #191919;
+	}
+	.kind {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		color: #00bcff;
+		font-size: calc(12 * var(--u));
+	}
+	.kind span {
+		color: #d4d4d4;
+	}
+	.chip {
+		display: inline-block;
+		margin-top: calc(8 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(7 * var(--u));
+		background: #052f4a;
+		color: #74d4ff;
+		font-size: calc(11.5 * var(--u));
+		font-weight: 600;
+	}
+	.asks {
+		display: block;
+		margin: calc(4 * var(--u)) 0;
+	}
+	.option,
+	.window button.option {
+		display: flex;
+		align-items: center;
+		gap: calc(13 * var(--u));
+		width: 100%;
+		margin-top: calc(5 * var(--u));
+		padding: calc(4 * var(--u)) calc(8 * var(--u));
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		white-space: normal;
+	}
+	.option i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(29 * var(--u));
+		height: calc(29 * var(--u));
+		border: 1px solid #ffffff1a;
+		border-radius: 50%;
+		background: #242424;
+		color: #d4d4d4;
+		font-size: calc(12 * var(--u));
+		font-style: normal;
+	}
+	[data-pick="8"] .eight-row i,
+	[data-pick="12"] .twelve-row i {
+		background: #fafafa;
+		color: #171717;
+	}
+	.option b {
+		font-weight: 560;
+	}
+	.own {
+		flex: 1;
+		padding: calc(5 * var(--u)) calc(12 * var(--u));
+		border: 1px solid #ffffff1a;
+		border-radius: calc(10 * var(--u));
+		background: #0f0f0f;
+		color: #8f8f8f;
+	}
+	.end {
+		display: flex;
+		align-items: center;
+		gap: calc(16 * var(--u));
+		margin: calc(12 * var(--u)) calc(-16 * var(--u)) 0;
+		padding: calc(10 * var(--u)) calc(12 * var(--u)) 0 calc(16 * var(--u));
+		border-top: 1px solid #ffffff14;
+		font-size: calc(12 * var(--u));
+	}
+	.end > :first-child {
+		margin-right: auto;
+	}
+	.off {
+		opacity: 0.4;
 	}
 	.composer {
 		position: absolute;
@@ -922,24 +1022,33 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		[aria-current] .about {
 			min-height: 138px;
 		}
+		[data-screen="write"] [aria-current] .about {
+			min-height: 0;
+			padding-bottom: 4px;
+		}
 		.window {
 			aspect-ratio: 350 / 520;
 			max-height: max(400px, 100svh - 186px);
 		}
-		.pairing,
 		.app {
 			--across: 350;
 			--down: 505;
-		}
-		.card {
-			width: calc(318 * var(--u));
-			padding: calc(20 * var(--u));
-		}
-		.letters i {
-			width: calc(29 * var(--u));
-		}
-		.app {
 			display: block;
+		}
+		/* The first button to press is in sight without going down. */
+		[data-screen="write"] .window {
+			aspect-ratio: 350 / 230;
+		}
+		[data-screen="write"] .app {
+			--down: 230;
+		}
+		.window .nothing {
+			top: calc(78 * var(--u));
+		}
+		.end {
+			gap: calc(12 * var(--u));
+			font-size: calc(11 * var(--u));
+			white-space: nowrap;
 		}
 		.sidebar {
 			position: absolute;
@@ -947,42 +1056,77 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 			inset: 0 auto 0 0;
 			width: calc(214 * var(--u));
 		}
-		:is([data-screen="write"], [data-screen="working"], [data-screen="ask"], [data-screen="testing"], [data-screen="answer"], [data-screen="started"])
-			.sidebar {
+		.try:not([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .sidebar {
 			display: none;
 		}
-		/* The sidebar is over the screen. */
-		:is([data-screen="empty"], [data-screen="list"], [data-screen="added"], [data-screen="parallel"]) .screen::after {
+		/* The sidebar is over the session. */
+		:is([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .session::after {
 			position: absolute;
 			z-index: 1;
 			inset: 0;
 			background: #000000a6;
 			content: "";
 		}
-		.screen {
+		.session {
 			height: 100%;
 		}
-		.folders {
-			z-index: 3;
-			top: calc(238 * var(--u));
-			width: calc(334 * var(--u));
+		.home {
+			padding: calc(16 * var(--u)) calc(14 * var(--u));
 		}
 		.tiles {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: calc(8 * var(--u));
+			margin: calc(10 * var(--u)) 0 calc(8 * var(--u));
 		}
-		.folder b {
-			width: calc(96 * var(--u));
+		.tiles .tile {
+			padding: calc(7 * var(--u)) calc(12 * var(--u));
 		}
-		.window div.folder[data-on] {
+		.tiles .tile > b {
+			line-height: 1.25;
+		}
+		.meter,
+		.tiles small {
+			display: none;
+		}
+		.lists {
+			grid-template-columns: minmax(0, 1fr);
 			gap: calc(8 * var(--u));
 		}
-		.window div.folder[data-on] b {
-			flex: none;
+		.lists .tile {
+			padding: calc(10 * var(--u)) calc(12 * var(--u));
+		}
+		/* What was not seen comes first. */
+		.lists .tile:last-child {
+			order: -1;
+		}
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+			gap: calc(6 * var(--u));
+		}
+		.cards .one {
+			display: flex;
+			align-items: center;
+			gap: calc(10 * var(--u));
+			padding: calc(5 * var(--u)) calc(12 * var(--u));
+		}
+		.cards .one > span {
+			display: contents;
+		}
+		.cards .one b {
+			margin: 0;
+		}
+		.cards .one span small {
+			order: 1;
+			margin-left: auto;
+		}
+		.cards .one > small {
+			display: none;
 		}
 		.talk {
 			padding: calc(16 * var(--u)) calc(14 * var(--u)) 0;
 		}
 		.permission,
+		.asking,
 		.composer {
 			right: calc(12 * var(--u));
 			left: calc(12 * var(--u));

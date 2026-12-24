@@ -12,6 +12,11 @@ const latin = { geist: "Geist Variable", "geist-mono": "Geist Mono Variable", in
 const packages = ["noto-sans-jp", ...Object.keys(latin)].map((name) => `@fontsource-variable/${name}`);
 /** The weights the site uses. */
 const weights = { min: 400, max: 700 };
+/**
+ * The features the site and the browsers use ("halt" closes up Japanese marks side by side). With all of them, half of
+ * Noto Sans JP's glyphs would be for vertical text and for old forms of the letters.
+ */
+const features = ["kern", "palt", "halt", "tnum", "calt", "liga", "ccmp", "locl"];
 
 const written = (html: string) =>
 	html.replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (_, hex, decimal) =>
@@ -74,10 +79,9 @@ export const fonts = (): AstroIntegration => ({
 			const all = [...count].filter(([letter]) => letter >= " ");
 
 			const write = async (name: string, font: Buffer, has: string[]) => {
-				const data = await subset(font, has.sort().join(""), {
-					targetFormat: "woff2",
-					variationAxes: { wght: weights },
-				});
+				// Apart from the call, since the package's types do not have keepFeatures.
+				const options = { targetFormat: "woff2" as const, variationAxes: { wght: weights }, keepFeatures: features };
+				const data = await subset(font, has.sort().join(""), options);
 				const path = `/_astro/${name}.${digest(data).slice(0, 8)}.woff2`;
 				writeFileSync(new URL(`.${path}`, dir), data);
 				return { path, size: data.length };

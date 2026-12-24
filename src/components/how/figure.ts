@@ -58,7 +58,14 @@ export const lines = [
 ] as const;
 export type Line = (typeof lines)[number];
 
-export const size = { wide: [1216, 406], slim: [340, 592] } as const;
+/** The services that are not on a machine of one's own. */
+const services: Part[] = ["ai", "github", "releases"];
+export const outside = (part: Part) => services.includes(part);
+/** The services that none of these lines goes to. */
+export const unreached = (taken: string[]) =>
+	services.filter((part) => !taken.some((line) => line.endsWith(`-${part}`)));
+
+export const size = { wide: [1216, 414], slim: [340, 592] } as const;
 /** Between the own machines and the services outside. */
 export const border = { wide: 946, slim: 434 } as const;
 

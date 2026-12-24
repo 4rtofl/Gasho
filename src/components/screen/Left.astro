@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Where a picture of the screen goes, and where a typed text comes from: what each place keeps is in its frame, in the
-// form that it is kept in. Where nothing stays, the frame is empty.
+// form that it is kept in. Where a picture only passes, it is faint.
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 
 const things = [
@@ -15,7 +15,7 @@ const places = [
 	{
 		name: "操作されるパソコン",
 		program: "Gasho Senju",
-		shot: { word: "残らない", about: "撮って、送るだけです。" },
+		shot: { kept: false, word: "残らない", about: "撮って、送るだけです。" },
 		typed: {
 			kept: '{"type":"type_text",\n "text":"wrong"}',
 			word: "全文が残る",
@@ -25,7 +25,7 @@ const places = [
 	{
 		name: "Gasho サーバー",
 		program: "gasho-hub",
-		shot: { word: "残らない", about: "エージェントのマシンに渡すだけです。" },
+		shot: { kept: false, word: "残らない", about: "エージェントのマシンに渡すだけです。" },
 		typed: { kept: "打つ「wrong」", word: "80 文字まで残る", about: "操作の記録に、7 日残ります。" },
 	},
 	{
@@ -58,13 +58,13 @@ const places = [
 					<h3>{name}<small>{program}</small></h3>
 					<div class="frames" aria-hidden="true">
 						{things.map(({ id }) => {
-							const { kept } = place[id as "shot" | "typed"] as { kept?: true | string };
+							const { kept } = place[id as "shot" | "typed"] as { kept: boolean | string };
 							return (
-								<div class:list={["frame", { empty: !kept }]} data-thing={id}>
-									{kept === true ? (
-										<div class="shot"><div class="window"><i /><b>ログイン</b><span /><span class="dots">•••••</span><em>パスワードが違います。</em><u>ログイン</u></div></div>
+								<div class:list={["frame", { passes: !kept }]} data-thing={id}>
+									{typeof kept === "string" ? (
+										<code>{kept}</code>
 									) : (
-										kept && <code>{kept}</code>
+										<div class="shot"><div class="window"><b>ログイン</b><span>•••••</span><em>パスワードが違います。</em><u>ログイン</u></div></div>
 									)}
 								</div>
 							);
@@ -158,9 +158,12 @@ const places = [
 		border-radius: 10px;
 		background: var(--inset);
 	}
-	.empty {
+	.passes {
 		border-style: dashed;
 		background: none;
+	}
+	.passes .shot {
+		filter: opacity(0.16);
 	}
 	.frame code {
 		padding: 0 6px;
@@ -219,42 +222,31 @@ const places = [
 	.window {
 		display: grid;
 		gap: calc(6 * var(--u));
-		width: calc(132 * var(--u));
-		padding: calc(9 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+		width: calc(168 * var(--u));
+		padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
 		border-radius: calc(5 * var(--u));
 		background: #fff;
 		box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) #0003;
 		color: #18181b;
-		font-size: calc(7 * var(--u));
+		font-size: calc(9.5 * var(--u));
 		line-height: 1.4;
 	}
-	.window i {
-		width: calc(16 * var(--u));
-		height: calc(3 * var(--u));
-		border-radius: 99px;
-		background: #d4d4d8;
-	}
 	.window b {
-		font-size: calc(10 * var(--u));
+		font-size: calc(13 * var(--u));
 	}
 	.window span {
-		height: calc(15 * var(--u));
-		padding: calc(1.5 * var(--u)) calc(5 * var(--u));
-		border: 1px solid #d4d4d8;
+		padding: calc(3 * var(--u)) calc(7 * var(--u));
+		border: 1px solid #dc2626;
 		border-radius: calc(3 * var(--u));
 		letter-spacing: 0.1em;
 	}
-	.window .dots {
-		border-color: #dc2626;
-	}
 	.window em {
-		margin-top: calc(-3 * var(--u));
+		margin-top: calc(-2 * var(--u));
 		color: #dc2626;
-		font-size: calc(6 * var(--u));
 		font-style: normal;
 	}
 	.window u {
-		padding: calc(3 * var(--u)) 0;
+		padding: calc(4 * var(--u)) 0;
 		border-radius: calc(3 * var(--u));
 		background: #18181b;
 		color: #fff;

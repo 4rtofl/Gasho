@@ -57,8 +57,12 @@ Gasho サーバーのマシンでは、`gasho-daemon` を `gasho-hub` に替え�
 | 「:」のあと | 直し方 |
 | --- | --- |
 | `Permission denied` を含む文 | 鍵でつながるようにする（[手順](https://gasho.app/download/#installer)の「まだ、パスワードを打ってつないでいるとき」）。パスフレーズの付いた鍵は、ssh-agent に入れる |
-| `Host key verification failed.` | ターミナルで一度 `ssh` でつなぎ、マシンの鍵を確かめて `yes` と答える |
+| `Host key verification failed.` | マシンの鍵が、前につないだときと変わっている。OS を入れ直したなど、理由が分かるときだけ、`ssh-keygen -R <アドレス>` で前の鍵を消し、`ssh` でつなぎ直す |
 | `timed out`・`refused` を含む文 | マシンが動いているかと、アドレス・ポートを見る |
+
+### 「… は初めて接続するサーバーなので、足せません。」
+
+「＋」で足せるのは、このパソコンから一度 `ssh` でつないだマシンです。ターミナルで `ssh <行き先>` を流し、マシンの鍵を確かめて `yes` と答えてから、もう一度足します。
 
 ### 「入れられませんでした: gasho-hub が 403 を返しました」
 

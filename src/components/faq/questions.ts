@@ -47,7 +47,7 @@ export const groups = [
 				id: "changes",
 				q: "入れると、マシンの何が変わりますか",
 				a: [
-					"ホームフォルダーにプログラムが入り、ログインすると裏で動き始めます。管理者の権限は要りません。シェルの設定に、コマンドの場所を足すことがあります。<code>gasho-daemon hooks install</code> を流すと、Claude Code の設定に行を足します。",
+					"ホームフォルダーにプログラムが入り、ログインすると裏で動き始めます。管理者の権限は要りません。シェルの設定に、コマンドの場所を足すことがあります。<code>gasho-daemon hooks install</code> を流すと、Claude Code の設定に行を足します。Antigravity のセッションを起動したときも、Antigravity の設定に行を足します。",
 					'<a href="/docs/uninstall/">入る場所と、外す手順</a>',
 				],
 			},
@@ -155,7 +155,7 @@ export const groups = [
 				id: "push",
 				q: "確認なしに、push や削除をしませんか",
 				a: [
-					"エージェントの権限の設定のとおりに動きます。Claude Code と Codex は、いまの設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Antigravity は、Gasho が auto モードで起動するので、編集やコマンドのたびには確認が出ません。",
+					"エージェントの権限の設定のとおりに動きます。Claude Code と Codex は、いまの設定を変えずに起動します。設定が確認を出すときは、答えるまで進みません。Claude Code の auto モードでは、作業しているリポジトリへのふつうの push に確認が出ません。Antigravity は Gasho が auto モードで起動し、Qwen Code も、はじめの設定では流してよいかを自分で判断するので、編集やコマンドのたびには確認が出ません。",
 					'<a href="/automations/#ask">push の前に確認を出す設定</a>',
 				],
 			},

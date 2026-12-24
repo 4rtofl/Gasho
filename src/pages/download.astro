@@ -80,7 +80,7 @@ const steps = [
 	{
 		name: "画面を操作させるパソコン",
 		beta: true,
-		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。",
+		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。<a href='/screen/'>どこまで許すかを試す</a>",
 		what: "Senju",
 		where: "画面のあるパソコン",
 		on: "macOS（Apple シリコン）・Windows・Linux",
@@ -203,7 +203,7 @@ const steps = [
 					<Rail past={steps.length - 1 - i} arrives />
 					<div>
 						<h3>{name}{beta && <span class="beta">Beta</span>}</h3>
-						<p>{text}</p>
+						<p set:html={text} />
 					</div>
 					<dl>
 						<div><dt>入れるもの</dt><dd>{what}</dd></div>

@@ -241,7 +241,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				<span class="office"><Monitor /><span>会社の Windows<em>11:40 に開いた</em></span></span>
 			</div>
 		</div>
-		<p class="legend"><i></i><span>作業中</span><i class="idle"></i><span>待機中</span><BellDot size={15} /><span>未読の回答</span></p>
+		<p class="legend"><i></i><span>作業中</span><BellDot size={15} /><span>未読の回答</span></p>
 	</div>
 </Once>
 
@@ -569,10 +569,6 @@ const nth = (place: number) => `--nth: ${place}`;
 		border-radius: 50%;
 		background: var(--busy);
 	}
-	.legend .idle {
-		margin-left: calc(8 * var(--u));
-		background: var(--ink-soft);
-	}
 	.computers {
 		--icon: 17;
 		display: flex;
@@ -592,8 +588,8 @@ const nth = (place: number) => `--nth: ${place}`;
 	}
 	.computers em {
 		margin-left: calc(9 * var(--u));
-		color: var(--ink-soft);
-		font-size: calc(12.5 * var(--u));
+		color: var(--ink);
+		font-size: calc(13 * var(--u));
 		font-style: normal;
 		font-weight: 400;
 	}

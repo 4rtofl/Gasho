@@ -56,7 +56,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。許可していない操作の前では、いつもどおり止まって待ちます。</p>
+			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。push も返信も、許可してあれば進み、許可していなければ、その前で止まって待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
@@ -77,7 +77,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="board">
 			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に頼んで変える。</span></h3>
-			<p slot="side">どのカードをどの列に置くかを頼むと、Claude が決まりのコードを書き、列がすぐに変わります。下の 3 つは、押して試せます（Beta 機能）。<InBrowser plugin="kanban" /></p>
+			<p slot="side">どのカードをどの列に置くかを頼むと、Claude がコードを書き、カードが動きます。下の 3 つは、押して試せます（Beta 機能）。<InBrowser plugin="kanban" /></p>
 			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
 			<KanbanBoard slot="figure" />
 		</Stop>
@@ -117,7 +117,7 @@ import Page from "../layouts/Page.astro";
 	<section class="part wrap">
 		<div class="about">
 			<h2><span class="phrase">入れて、</span><span class="phrase">つないで、</span><span class="phrase">頼む。</span></h2>
-			<p>1&nbsp;台で始めるときの手順です。別のマシンには、<a href="/download/">インストーラー</a>が SSH で入れます。ターミナルで開いている会話も<a href="/terminal/">続きから移せて</a>、<code>claude --resume</code> で戻れます。</p>
+			<p>いまターミナルで開いている会話も、<a href="/terminal/">続きから移せます</a>。<code>claude --resume</code> で、いつでもターミナルに戻れます。別のマシンには、<a href="/download/">インストーラー</a>が SSH で入れます。</p>
 			<p class="more"><a href="/docs/">手順をすべて読む</a></p>
 		</div>
 		<div class="figure"><Begin /></div>

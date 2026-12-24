@@ -42,7 +42,7 @@ const plugins = [
 	},
 ];
 /** The app does not show these yet (catalog.ts). */
-const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "（ブラウザーのみ）" : "");
+const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "ブラウザーのみ" : "");
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
@@ -79,7 +79,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 					<input type="checkbox" role="switch" name={id} checked={on} />
 					<span class="does">{does}</span>
 					<span class="switch" aria-hidden="true" />
-					<span class="name">{name}{where(id)}</span>
+					<span class="name">「{name}」{where(id)}</span>
 					<span class="short">{short}</span>
 					<span class="check"><Check size={14} /></span>
 				</label>
@@ -87,7 +87,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}{where(last.id)}</span></>}</p>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>「{last.name}」{where(last.id)}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label="Gasho のセッションの画面の図。入れたプラグインの部品を、枠で囲む">
@@ -142,8 +142,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 				<div class="answer">
 					<div class="from"><b>Claude</b><small>完了 11:31 · 22 分</small></div>
 					<strong>落ちるのを直して、PR&nbsp;#42 を出した</strong>
-					<p>パスワードが違うときに、LoginForm が <span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>値がまだ入っていないことを表す値。</span></span></span> を読んで落ちていました。</p>
-					<ul><li>エラーの文を、欄の下に出すようにした</li><li>パスワードが違うときのテストを 2 件足した</li></ul>
+					<p>パスワードが違うときに、LoginForm が <span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>値がまだ入っていないこと。</span></span></span> を読んで落ちていました。</p>
+					<ul><li>エラーを、欄の下に出した</li><li>テストを 2 件足した</li></ul>
 					<div class="part suggestions" {...part("ok")}>
 						<Sparkles size={14} />
 						{suggestions.map((text, i) => <span class="offer"><span class="suggestion"><b>{i + 1}</b>{text}</span>{i === suggestions.length - 1 && <X size={13} />}</span>)}
@@ -684,12 +684,12 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	.meaning {
 		position: absolute;
 		top: calc(100% + 7px);
-		left: 50%;
+		/* Next to the list. */
+		left: -46px;
 		z-index: 1;
 		display: grid;
 		width: max-content;
 		padding: 7px 14px 9px;
-		transform: translateX(-50%);
 		background: var(--raised);
 		box-shadow: 0 6px 16px #0009;
 		line-height: 1.65;
@@ -855,6 +855,22 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			0 0 0 2px #0a0a0a;
 	}
 
+	@media (max-width: 1260px) {
+		/* Under the text, from its beginning, and in place of the list: there is no room for both. */
+		.answer p {
+			position: relative;
+		}
+		.word {
+			position: static;
+		}
+		.meaning {
+			top: calc(100% + 7px);
+			left: 0;
+		}
+		.answer:has(.meaning:not([hidden])) ul {
+			visibility: hidden;
+		}
+	}
 	@media (max-width: 1140px) {
 		.sidebar {
 			width: 184px;
@@ -867,21 +883,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 		.page {
 			padding-inline: 18px;
-		}
-		/* Under the text, from its beginning, and in place of the list: there is no room for both. */
-		.answer p {
-			position: relative;
-		}
-		.word {
-			position: static;
-		}
-		.meaning {
-			top: calc(100% + 7px);
-			left: 0;
-			transform: none;
-		}
-		.answer:has(.meaning:not([hidden])) ul {
-			visibility: hidden;
 		}
 		.composer {
 			width: calc(100% - 36px);

@@ -1,0 +1,399 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What goes through which part of Gasho, on whose machine. Pressing a thing lights its way, and pressing a number of
+// machines moves the machines around the parts (script.ts). Without scripts, the first thing's way is lit.
+import {
+	arrange,
+	border,
+	corners,
+	lines,
+	type Machine,
+	machines,
+	owner,
+	type Part,
+	parts,
+	path,
+	type Setup,
+	type Shape,
+	short,
+	size,
+} from "./figure.ts";
+import { things } from "./things.ts";
+
+const setups: { id: Setup; name: string }[] = [
+	{ id: "one", name: "1 台" },
+	{ id: "two", name: "2 台" },
+	{ id: "many", name: "もっと多く" },
+];
+const setup = "two";
+const shapes: Shape[] = ["wide", "slim"];
+const [first] = things;
+const lit = first?.ways.few.flat() ?? [];
+const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
+---
+
+<div class="how" data-setup={setup} >
+	<div class="choices">
+		<div class="group" role="radiogroup" aria-label="見るもの">
+			<span class="label">見るもの</span>
+			{things.map(({ id, name }) => <label><input type="radio" name="thing" value={id} checked={id === first?.id} />{name}</label>)}
+		</div>
+		<div class="group" role="radiogroup" aria-label="マシンの数">
+			<span class="label">マシン</span>
+			{setups.map(({ id, name }) => <label><input type="radio" name="setup" value={id} checked={id === setup} />{name}</label>)}
+		</div>
+	</div>
+
+	<div class="figure">
+		{
+			shapes.map((shape) => {
+				const boxes = arrange(shape, setup);
+				const [width, height] = size[shape];
+				const edge = border[shape];
+				return (
+					<svg class={shape} data-shape={shape} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="アプリ・Gasho サーバー・gasho-daemon・エージェントは自分のマシンにあり、AI のサービス・GitHub・Gasho の配布サーバーはその外にある図">
+						{shape === "wide" ? (
+							<>
+								<path class="border" d={`M${edge} 8V${height - 6}`} />
+								<text class="side" x={edge - 14} y="22" text-anchor="end">自分のマシン</text>
+								<text class="side" x={edge + 14} y="22">外のサービス</text>
+								<path class="flow key" d={`M24 ${height - 10}h26`} />
+								<text class="side" x="60" y={height - 5.5}>選んだものの通り道</text>
+							</>
+						) : (
+							<>
+								<path class="border" d={`M0 ${edge}H${width}`} />
+								<text class="side" x="0" y={edge - 8}>自分のマシン</text>
+								<text class="side" x="0" y={edge + 18}>外のサービス</text>
+							</>
+						)}
+						{(Object.keys(machines) as Machine[]).map((id) => {
+							const [x, y, w, h, shown] = boxes[id];
+							return (
+								<g data-box={id} transform={at(x, y)} opacity={shown}>
+									<rect class="machine" x={-w / 2} y={-h / 2} width={w} height={h} rx="14" />
+								</g>
+							);
+						})}
+						{lines.map((line) => {
+							const d = path(corners(shape, line, boxes), shape === "wide" ? 16 : 11);
+							const [from, to] = line.split("-") as [Part, Part];
+							return (
+								<g data-line-of={line} class:list={{ lit: lit.includes(line) }} opacity={Math.min(boxes[from][4], boxes[to][4])}>
+									<path class="line" d={d} />
+									<path class="flow" d={d} pathLength="1" />
+									<path class="head" d="M-9 -4.6L0 0L-9 4.6Z" />
+								</g>
+							);
+						})}
+						{(Object.keys(machines) as Machine[]).map((id) => {
+							const [x, y, w, h, shown] = boxes[id];
+							return (
+								<g data-box={id} transform={at(x, y)} opacity={shown}>
+									<text class="owner" x={-w / 2 + (shape === "wide" ? 18 : 11)} y={-h / 2 + (shape === "wide" ? 25 : 20)}>{owner(shape, id, setup)}</text>
+								</g>
+							);
+						})}
+						{(Object.keys(parts) as Part[]).map((id) => {
+							const [x, y, w, h, shown] = boxes[id];
+							const outside = id === "ai" || id === "github" || id === "releases";
+							const [name, does] = parts[id];
+							return (
+								<g data-box={id} class:list={["part", { outside }]} transform={at(x, y)} opacity={shown}>
+									<rect class="body" x={-w / 2} y={-h / 2} width={w} height={h} rx="10" />
+									<text class="name" y="-4" text-anchor="middle">{name}</text>
+									<text class="does" y="15" text-anchor="middle">{(shape === "slim" && short[id]) || does}</text>
+									<g class="stay" data-stay={id}>
+										<rect y={h / 2 - (shape === "wide" ? 11 : 6)} height={shape === "wide" ? 22 : 19} rx="6" />
+										<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle"></text>
+									</g>
+								</g>
+							);
+						})}
+					</svg>
+				);
+			})
+		}
+	</div>
+
+	<div class="rows">
+		<div class="row heads" aria-hidden="true"><span>見るもの</span><span>通るところ</span><span>残るところ</span><span>外の送り先</span></div>
+		{
+			things.map(({ id, name, goes, kept, outside }) => (
+				<section class:list={["row", { chosen: id === first?.id }]} data-row={id}>
+					<h2>{name}</h2>
+					<p><span>通るところ</span>{goes}</p>
+					<p><span>残るところ</span>{kept}</p>
+					<p><span>外の送り先</span>{outside}</p>
+				</section>
+			))
+		}
+	</div>
+</div>
+
+<script>
+	import { how } from "./script.ts";
+	for (const figure of document.querySelectorAll<HTMLElement>(".how")) how(figure);
+</script>
+
+<style>
+	.how {
+		overflow: clip;
+		border: 1px solid var(--rule-strong);
+		border-radius: 16px;
+		background: var(--inset);
+	}
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 10px 32px;
+		padding: 16px 24px;
+		border-bottom: 1px solid var(--rule);
+	}
+	.group {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+	.label {
+		margin-right: 8px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	label {
+		position: relative;
+		padding: 5px 13px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		font-size: 14px;
+		line-height: 1.6;
+		cursor: pointer;
+	}
+	label:hover {
+		border-color: var(--ink-soft);
+	}
+	label:has(:checked) {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+		font-weight: 560;
+	}
+	label:has(:focus-visible) {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 3px;
+	}
+	input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	@media (scripting: none) {
+		.choices {
+			display: none;
+		}
+	}
+
+	.figure {
+		padding: 22px 0 14px;
+	}
+	svg {
+		width: 100%;
+		height: auto;
+	}
+	.slim {
+		display: none;
+	}
+	.border {
+		stroke: var(--ink-soft);
+		stroke-width: 1.1;
+		stroke-dasharray: 2 5;
+	}
+	.side,
+	.owner,
+	.does {
+		fill: var(--ink-soft);
+		font-size: 13px;
+	}
+	/* A line that comes in from above goes behind the name. */
+	.owner {
+		stroke: var(--paper);
+		stroke-width: 7px;
+		paint-order: stroke;
+	}
+	.machine {
+		fill: var(--paper);
+		stroke: var(--rule-strong);
+	}
+	.body {
+		fill: var(--inset);
+		stroke: var(--ink-soft);
+		transition: stroke 0.25s;
+	}
+	.outside .body {
+		fill: none;
+		stroke-dasharray: 4 4;
+	}
+	.name {
+		fill: var(--ink);
+		font-size: 15.5px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+	.part {
+		transition: fill-opacity 0.25s;
+	}
+	.line,
+	.flow {
+		fill: none;
+		stroke: var(--line);
+	}
+	.line {
+		stroke-width: 1.15;
+		opacity: 0.4;
+	}
+	.flow {
+		visibility: hidden;
+		stroke: var(--ink);
+		stroke-width: 2.6;
+	}
+	.head {
+		visibility: hidden;
+		fill: var(--ink);
+	}
+	.key,
+	.lit .flow {
+		visibility: visible;
+	}
+	.lit .head {
+		visibility: visible;
+	}
+	.stay {
+		visibility: hidden;
+	}
+	.stay.kept {
+		visibility: visible;
+	}
+	.stay rect {
+		fill: var(--ink);
+	}
+	.stay text {
+		fill: var(--paper);
+		font-size: 12px;
+		font-weight: 560;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: 120px minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
+		gap: 0 32px;
+		padding: 14px 24px;
+		border-top: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.75;
+		transition: color 0.25s;
+	}
+	.heads {
+		padding-block: 9px;
+		font-size: 13px;
+	}
+	.chosen {
+		background: var(--rule);
+		color: var(--ink);
+	}
+	.row h2 {
+		font-size: 15px;
+		font-weight: 620;
+		line-height: 1.65;
+	}
+	.row p {
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.row p span {
+		display: none;
+	}
+	@media (max-width: 1000px) {
+		.wide {
+			display: none;
+		}
+		.slim {
+			display: block;
+			max-width: 440px;
+			margin-inline: auto;
+		}
+		.choices {
+			flex-direction: column;
+			padding: 14px 16px;
+		}
+		.label {
+			width: 62px;
+			margin: 0;
+		}
+		.group {
+			gap: 6px 5px;
+		}
+		label {
+			padding: 4px 10px;
+			font-size: 13.5px;
+		}
+		.figure {
+			padding: 18px 14px 14px;
+		}
+		.name {
+			font-size: 13.5px;
+		}
+		.does,
+		.owner,
+		.side {
+			font-size: 11.5px;
+		}
+		.outside .name {
+			font-size: 12.5px;
+		}
+		.stay text {
+			font-size: 11px;
+		}
+		.outside .does {
+			display: none;
+		}
+		.outside .name {
+			transform: translateY(8.5px);
+		}
+		.heads {
+			display: none;
+		}
+		.row {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 16px;
+		}
+		.rows {
+			display: flex;
+			flex-direction: column;
+		}
+		.chosen {
+			order: -1;
+		}
+		.row h2 {
+			color: var(--ink);
+		}
+		.row p {
+			display: grid;
+			grid-template-columns: 74px minmax(0, 1fr);
+			gap: 12px;
+			margin-top: 6px;
+		}
+		.row p span {
+			display: block;
+			color: var(--ink-soft);
+			font-size: 12.5px;
+			line-height: 1.6;
+			padding-top: 2px;
+		}
+	}
+</style>

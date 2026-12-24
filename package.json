@@ -29,6 +29,8 @@
 	"devDependencies": {
 		"@astrojs/check": "0.9.12",
 		"@biomejs/biome": "2.6.11",
+		"@types/subset-font": "2.3.0",
+		"subset-font": "2.10.0",
 		"typescript": "6.0.3",
 		"wrangler": "4.176.2"
 	}

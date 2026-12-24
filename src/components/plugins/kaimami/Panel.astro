@@ -1,0 +1,145 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The panel that asks a fork of the session how the work is going. The newest answer is on top.
+import Eye from "@lucide/astro/icons/eye";
+import X from "@lucide/astro/icons/x";
+import { during, question } from "./film.ts";
+---
+
+<div class="heading">
+	<div><b>覗く</b><small>mac-mini · README を書き直す</small></div>
+	<X />
+</div>
+<div class="content">
+	<div class="field" data-spot="field">
+		<span {...during(["working", "typing"], ["asking"])} class="hint">質問（任意。空なら、いまの様子だけを聞く。⌘ + Enter で覗く）</span>
+		<span class="typed" data-typed="70" {...during(["typing", "asking"])}>{question}</span>
+	</div>
+	<div class="ask">
+		<span>会話には何も残さず、セッションも止めない</span>
+		<span class="kit-button" data-spot="ask"><Eye />覗く</span>
+	</div>
+	<div class="card appears" {...during(["asking"])}>
+		<div class="about"><span>質問: {question}</span><span {...during(["told"])}>10:26:08 に覗いた</span></div>
+		<div class="wait" {...during(["asking", "told"])}><Eye class="pulse" />覗いています…<X /></div>
+		<div class="told" {...during(["told"])}>
+			<p>例のコマンドの名前が、前の版のままのため。いまの名前に直して、もう一度走らせる予定</p>
+			<ul><li><b>変えたもの</b>: README.md</li></ul>
+		</div>
+	</div>
+	<div class="card appears" {...during(["peeking"])}>
+		<div class="about"><span>いまの様子</span><span {...during(["answered"])}>10:24:31 に覗いた</span></div>
+		<div class="wait" {...during(["peeking", "answered"])}><Eye class="pulse" />覗いています…<X /></div>
+		<div class="told" {...during(["answered"])}>
+			<ul>
+				<li><b>いま</b>: 「使い方」の例を書き直している（README.md）</li>
+				<li><b>済んだこと</b>: 「はじめに」と「入れ方」を書き終えた</li>
+				<li><b>次・残り</b>: 例が動くかをテストで確かめる</li>
+			</ul>
+		</div>
+	</div>
+</div>
+
+<style>
+	.heading {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.heading b {
+		display: block;
+		font-size: calc(16 * var(--u));
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.content {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		padding: calc(16 * var(--u));
+		font-size: calc(14 * var(--u));
+	}
+	.field {
+		height: calc(58 * var(--u));
+		padding: calc(8 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+	}
+	.field[data-hover] {
+		border-color: #fafafa66;
+	}
+	.hint {
+		color: #8a8a8a;
+	}
+	.ask,
+	.about {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.ask {
+		margin-bottom: calc(4 * var(--u));
+	}
+	.ask .kit-button {
+		color: var(--text);
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: calc(6 * var(--u));
+		padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+	}
+	.wait {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		color: var(--soft);
+	}
+	.wait > :global(svg:last-child) {
+		margin-left: auto;
+	}
+	:global([data-playing] .pulse) {
+		animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+	}
+	@keyframes kaimami-pulse {
+		50% {
+			opacity: 0.5;
+		}
+	}
+	.told {
+		line-height: 1.625;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		position: relative;
+		padding-left: calc(16 * var(--u));
+	}
+	li::before {
+		position: absolute;
+		left: calc(3 * var(--u));
+		color: var(--soft);
+		content: "•";
+	}
+	li b {
+		font-weight: 600;
+	}
+</style>

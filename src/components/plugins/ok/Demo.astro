@@ -1,0 +1,125 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Suggestions from "./Suggestions.astro";
+
+const states: Is[] = [
+	{ is: "busy", when: during(["working", "answered"], ["committing", "committed"], ["opening"]) },
+	{ is: "idle", when: during(["answered", "committing"], ["committed", "opening"]) },
+];
+const pages = [
+	{ number: 1, when: during(["working", "committing"]) },
+	{ number: 2, when: during(["committing", "opening"]) },
+	{ number: 3, when: during(["opening"]) },
+];
+const [first, second, third] = pages.map(({ when }) => when);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="返答が終わると、次に送りそうな指示が 3 つ並ぶ。1 つ押すとそのまま送られ、次の作業が始まる。数字のキーを押し続けても送れる"
+>
+	<Window worktree="update-deps" states={{ "update-deps": states }}>
+		<Session name="依存を更新する" worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>
+			<i class="near" data-spot="page"></i>
+			<div {...first}>
+				<Answer at="15:18" request="依存を新しい版に上げて" took="15:31 · 13 分" when={during(["answered", "committing"])}>
+					<div slot="work" {...during(["working", "answered"])}>
+						<Working
+							doing={[{ text: "上げたあとのテストを流しています" }]}
+							tools={[
+								{ name: "Edit", on: "package.json", done: {} },
+								{ name: "Bash", on: "npm install", done: {} },
+								{ name: "Bash", on: "npm test", under: {} },
+							]}
+						/>
+					</div>
+					<strong class="title">6 つの依存を、新しい版に上げました</strong>
+					<p>型のエラーが 2 つ出たので、直してあります。テストはすべて通りました。</p>
+					<p>コミットしますか？</p>
+					<Suggestions
+						slot="end"
+						spot="yes"
+						predicting={during(["answered", "suggested"])}
+						offered={during(["suggested", "committing"])}
+						sending={during(["sending", "committing"])}
+						texts={["はい、コミットして", "変えた所を見せて", "テストも足して"]}
+					/>
+				</Answer>
+			</div>
+			<div {...second}>
+				<Answer turn={2} at="15:32" request="はい、コミットして" took="15:32 · 20 秒" when={during(["committed", "opening"])}>
+					<div slot="work" {...during(["committing", "committed"])}>
+						<Working doing={[{ text: "変えたファイルをコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
+					</div>
+					<strong class="title">コミットしました</strong>
+					<p><code>update-deps</code> に 1 つ足しました。変えたのは 4 ファイルです。</p>
+					<div slot="end" data-spot="offers">
+						<Suggestions
+							predicting={during(["committed", "offered"])}
+							offered={during(["offered", "opening"])}
+							sending={during(["sent", "opening"])}
+							held={during(["holding", "sent"])}
+							texts={["PR を作って", "ほかの依存も上げて", "変更の一覧を書いて"]}
+						/>
+					</div>
+				</Answer>
+			</div>
+			<div {...third}>
+				<Answer turn={3} at="15:33" request="PR を作って" took="" when={during(["working", "working"])}>
+					<div slot="work">
+						<Working doing={[{ text: "PR の本文を書いています" }]} tools={[{ name: "Bash", on: "git push", under: {} }]} />
+					</div>
+				</Answer>
+			</div>
+			<div class="queue" slot="queue" {...during(["sending", "committing"], ["sent", "opening"])}>
+				<span>送った指示 1 件</span>
+				<div><b {...during(["sending", "committing"])}>はい、コミットして</b><b {...during(["sent", "opening"])}>PR を作って</b><small>送っています…</small></div>
+			</div>
+		</Session>
+	</Window>
+</Film>
+
+<style>
+	/* Where the camera goes: the end of the conversation. */
+	.near {
+		position: absolute;
+		top: calc(86 * var(--u));
+		left: calc(50% - 400 * var(--u));
+		width: calc(800 * var(--u));
+		height: calc(440 * var(--u));
+	}
+	.queue {
+		padding: calc(8 * var(--u)) calc(12 * var(--u));
+		border-bottom: 1px solid #ffffff0f;
+		font-size: calc(12 * var(--u));
+	}
+	.queue div {
+		margin-top: calc(6 * var(--u));
+		padding: calc(6 * var(--u)) calc(12 * var(--u));
+		border: 1px dashed #3a3a42;
+		border-radius: calc(10 * var(--u));
+		background: #17171b;
+	}
+	.queue b {
+		display: block;
+		color: #fafafad9;
+		font-size: calc(14 * var(--u));
+		font-weight: 400;
+	}
+	.queue b[hidden] {
+		display: none;
+	}
+</style>

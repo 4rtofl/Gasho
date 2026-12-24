@@ -1,0 +1,153 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The panel with the terminal of the session's folder.
+import X from "@lucide/astro/icons/x";
+import type { When } from "../../film/script.ts";
+import { during, LETTER, look, serve } from "./film.ts";
+
+const lines: { when: When; html: string }[] = [
+	{ when: during(["started"]), html: "&nbsp;" },
+	{ when: during(["started"]), html: "&gt; sample-app@1.4.0 dev" },
+	{ when: during(["started"]), html: "&gt; vite" },
+	{ when: during(["served"]), html: "&nbsp;" },
+	{
+		when: during(["served"]),
+		html: '  <b class="green">VITE</b> <b class="green">ready</b> <b class="dim">in</b> 412 ms',
+	},
+	{ when: during(["served"]), html: '  <b class="green">➜</b>  Local: <b class="cyan">http://localhost:5173/</b>' },
+	{
+		when: during(["again"]),
+		html: '<b class="dim">15:22:41</b> <b class="cyan">[vite]</b> <b class="green">page reload</b> package.json',
+	},
+	{
+		when: during(["again"]),
+		html: '<b class="dim">15:23:07</b> <b class="cyan">[vite]</b> <b class="green">hmr update</b> /src/form.ts',
+	},
+	{
+		when: during(["reloaded"]),
+		html: '<b class="dim">15:23:19</b> <b class="cyan">[vite]</b> <b class="green">hmr update</b> /src/types.ts',
+	},
+];
+---
+
+<div class="heading">
+	<div><b>シェル</b><small>build-server · /work/update-deps</small></div>
+	<span class="kit-button small">終了</span>
+	<span class="close" data-spot="close"><X /></span>
+</div>
+<div class="content">
+	<i class="near" data-spot="terminal"></i>
+	<div class="terminal">
+		<small {...during(["opening", "opened"])}>開いています…</small>
+		<div {...during(["opened"])}>
+			<p>
+				<b class="green">you@build-server</b>:<b class="blue">/work/update-deps</b>$ <i class="cursor" {...during(["opened", "looking"])}></i><span data-typed={LETTER} {...during(["looking", "listed"])}>{look}</span><span {...during(["listed"])}>{look}</span>
+			</p>
+			<div {...during(["listed"])}>
+				<p> <b class="red">M</b> package-lock.json</p>
+				<p> <b class="red">M</b> package.json</p>
+				<p> <b class="red">M</b> src/form.ts</p>
+				<p>
+					<b class="green">you@build-server</b>:<b class="blue">/work/update-deps</b>$ <i class="cursor" {...during(["listed", "serving"])}></i><span data-typed={LETTER} {...during(["serving", "started"])}>{serve}</span><span {...during(["started"])}>{serve}</span>
+				</p>
+			</div>
+			{lines.map(({ when, html }) => <p {...when} set:html={html} />)}
+			<p {...during(["started"])}><i class="cursor"></i></p>
+		</div>
+	</div>
+</div>
+
+<style>
+	.heading {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.heading div {
+		flex: 1;
+	}
+	.heading b {
+		display: block;
+		font-size: calc(16 * var(--u));
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.close {
+		display: grid;
+		place-items: center;
+		width: calc(28 * var(--u));
+		height: calc(28 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.close[data-hover] {
+		background: var(--raised);
+	}
+	.content {
+		height: calc(100% - 67 * var(--u));
+		padding: calc(16 * var(--u));
+	}
+	.terminal {
+		height: 100%;
+		padding: calc(8 * var(--u)) calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: #16171b;
+		color: #e6e6e6;
+		font: calc(13 * var(--u)) / 1.55 var(--mono);
+		white-space: pre;
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: calc(640 * var(--u));
+		height: calc(340 * var(--u));
+	}
+	p {
+		min-height: 1.55em;
+	}
+	.terminal :global(b) {
+		font-weight: 400;
+	}
+	.terminal :global(.green) {
+		color: #86d18b;
+	}
+	.terminal :global(.blue) {
+		color: #6aa8f0;
+	}
+	.terminal :global(.cyan) {
+		color: #5fd1d8;
+	}
+	.terminal :global(.red) {
+		color: #f0716b;
+	}
+	.terminal :global(.dim) {
+		color: #6b7280;
+	}
+	.cursor {
+		display: inline-block;
+		width: calc(8 * var(--u));
+		height: 1.2em;
+		background: #e6e6e6;
+		vertical-align: text-bottom;
+	}
+	:global([data-playing]) .cursor {
+		animation: blink 1.1s steps(1) infinite;
+	}
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+</style>

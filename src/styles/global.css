@@ -64,6 +64,18 @@ body {
 	word-break: auto-phrase;
 	text-wrap: pretty;
 }
+/* Where the browser does not find the phrases, the headings break only where the build marked them (phrases.ts). */
+@supports not (word-break: auto-phrase) {
+	h1,
+	h2,
+	h3,
+	h4,
+	th,
+	dt {
+		overflow-wrap: anywhere;
+		word-break: keep-all;
+	}
+}
 h1,
 h2,
 h3,

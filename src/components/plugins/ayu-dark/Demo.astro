@@ -1,0 +1,44 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Film from "../../film/Film.astro";
+import Display from "../kit/Display.astro";
+import Home from "../kit/Home.astro";
+import Session from "../kit/Session.astro";
+import Types from "../kit/Types.astro";
+import { themes } from "../kit/themes.ts";
+import Window from "../kit/Window.astro";
+import { during, request, scenes, still } from "./film.ts";
+
+const talk = during(["talk"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="設定の「表示」で ayu Dark を選ぶと、紺の地に黄のボタンの配色へ、ホームから会話まで画面の全体が替わる"
+>
+	<Window worktree="api-types" at={{ ホーム: during(["home", "talk"]) }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
+		<div {...during(["plain", "home"])}><Display gasho={during(["plain", "worn"])} ayu={during(["worn"])} /></div>
+		<div {...during(["home", "talk"])}><Home /></div>
+		<div class="fill" {...talk}>
+			<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={[{ is: "idle" }]} turns={[{ number: 1, when: talk }]} write={{ text: request, when: during(["writing"]), empty: during(["talk", "writing"]) }}>
+				<div class="near" data-spot="answer"><Types /></div>
+			</Session>
+		</div>
+	</Window>
+</Film>
+
+<style>
+	.fill {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+</style>

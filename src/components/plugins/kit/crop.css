@@ -1,0 +1,95 @@
+/*
+ * SPDX-FileCopyrightText: 2026 4rtofl
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+/*
+ * The parts of the plugins' screens on the page that lists them (Crop.astro in the folder of each). They stand as they are
+ * in the end; while data-playing is set, they get there by the classes here, each at its --at.
+ */
+.crop {
+	--u: 1px;
+	position: relative;
+	overflow: hidden;
+	background: var(--paper);
+	color: var(--text);
+	font: 14px / 1.55 var(--app-font);
+}
+.crop svg {
+	flex: none;
+	width: calc(var(--icon, 16) * 1px);
+	height: calc(var(--icon, 16) * 1px);
+}
+.crop i {
+	font-style: normal;
+}
+.crop b {
+	font-weight: 600;
+}
+.crop small,
+.crop .soft {
+	color: var(--soft);
+}
+.crop small {
+	font-size: 12px;
+}
+.crop .mono {
+	font-family: var(--mono);
+}
+.crop:not([data-playing]) .kit-spin {
+	animation: none;
+}
+/* One thing in the place of another. */
+.crop .swap {
+	display: grid;
+	align-items: center;
+}
+.crop .swap > * {
+	grid-area: 1 / 1;
+}
+.crop .out {
+	opacity: 0;
+}
+[data-playing] .in {
+	animation: crop-in 0.4s var(--at, 0.6s) backwards cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-playing] .out {
+	animation: crop-out 0.25s var(--at, 0.6s) backwards;
+}
+[data-playing] .pop {
+	animation: crop-pop 0.45s var(--at, 0.6s) backwards cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+/* Text that gets typed: --n letters. */
+.crop .type {
+	display: inline-block;
+	white-space: pre;
+}
+[data-playing] .type {
+	animation: crop-type calc(var(--n) * 60ms) var(--at, 0.6s) steps(var(--n)) backwards;
+}
+@keyframes crop-in {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+}
+@keyframes crop-out {
+	from {
+		opacity: 1;
+	}
+}
+@keyframes crop-pop {
+	from {
+		opacity: 0;
+		scale: 0.4;
+	}
+}
+@keyframes crop-type {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+	to {
+		clip-path: inset(0);
+	}
+}

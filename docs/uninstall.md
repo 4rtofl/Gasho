@@ -24,7 +24,7 @@ SPDX-License-Identifier: MPL-2.0
 
 まず、Claude Code の設定から、Gasho の hooks を消します。`~/.claude/settings.json` を開き、`hooks` の中の、`command` に `gasho-daemon` がある項目を消します。`gasho-daemon hooks install` が残した前の写しは、同じフォルダーの `settings.json.gasho-backup-…` にあります。
 
-Antigravity を使っていたときは、その hooks も外します。
+Antigravity を使っていたときは、`gasho-daemon` が自分で足した hook も外します。
 
 ```sh
 gasho-daemon antigravity-hooks uninstall

@@ -7,9 +7,13 @@ import { docs } from "../../components/docs/pages.ts";
 
 export const getStaticPaths = (async () =>
 	(await docs()).flatMap((group) =>
-		group.docs.map(({ entry }) => ({
+		group.docs.map(({ entry, href }) => ({
 			params: { file: entry.id },
-			props: { body: (entry.body ?? "").replace(/<!--.*?-->\n*/gs, "") },
+			props: {
+				body: (entry.body ?? "")
+					.replace(/<!-- picture: .+? -->/g, `（ここには図があります：https://gasho.app${href}）`)
+					.replace(/<!--.*?-->\n*/gs, ""),
+			},
 		})),
 	)) satisfies GetStaticPaths;
 

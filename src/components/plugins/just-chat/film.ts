@@ -10,20 +10,21 @@ const typed = typing(question, 60);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "作業の途中で、別のことを聞く",
+			name: "作業の会話に混ぜずに聞く",
 			about: "フォルダーも worktree も選びません。AI を選べば始まります。",
-			length: 9600 + typed,
+			length: 11200 + typed,
 			beats: [
-				{ at: 0, moment: "working" },
-				{ at: 2300, moment: "choosing", press: "menu-Chat" },
-				{ at: 2400, look: { at: "start", zoom: 1.75, phone: 1.1 } },
-				{ at: 4000, moment: "starting", press: "claude" },
-				{ at: 4600, moment: "started" },
-				{ at: 4700, look: { at: "writing", zoom: 1.6, phone: 1 } },
-				{ at: 5700, moment: "typing", press: "field" },
-				{ at: 6700 + typed, moment: "sent", press: "send" },
-				{ at: 6900 + typed, look: { at: "reply", zoom: 1.6, phone: 1 } },
-				{ at: 8000 + typed, moment: "answered" },
+				{ at: 0, moment: "working", look: { at: "result", zoom: 1.7, phone: 1.05 } },
+				{ at: 2300, look: {} },
+				{ at: 3900, moment: "choosing", press: "menu-Chat" },
+				{ at: 4000, look: { at: "start", zoom: 1.75, phone: 1.1 } },
+				{ at: 5600, moment: "starting", press: "claude" },
+				{ at: 6200, moment: "started" },
+				{ at: 6300, look: { at: "writing", zoom: 1.6, phone: 1 } },
+				{ at: 7300, moment: "typing", press: "field" },
+				{ at: 8300 + typed, moment: "sent", press: "send" },
+				{ at: 8500 + typed, look: { at: "reply", zoom: 1.6, phone: 1 } },
+				{ at: 9600 + typed, moment: "answered" },
 			],
 		},
 		{

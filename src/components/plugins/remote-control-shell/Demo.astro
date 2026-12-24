@@ -53,7 +53,7 @@ const states: Is[] = [
 							{ name: "Read", on: "src/sign-up.tsx", done: {} },
 							{ name: "Edit", on: "src/sign-up.tsx", under: during(["working", "edited"]), done: during(["edited"]) },
 							{ name: "Edit", on: "src/sign-up.css", when: during(["edited"]), under: during(["edited", "styled"]), done: during(["styled"]) },
-							{ name: "Bash", on: "npm test", when: during(["styled"]), under: during(["styled", "repaired"]), done: during(["repaired"]) },
+							{ name: "Bash", on: "npm test", when: during(["styled"]), under: during(["styled", "repaired"]), failed: during(["repaired"]) },
 							{ name: "Edit", on: "src/strength.ts", when: during(["repaired"]), under: {} },
 						]}
 					/>

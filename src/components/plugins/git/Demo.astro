@@ -51,6 +51,8 @@ const second = during(["asked"]);
 				<Answer at="11:02" request="送信に失敗したら、やり直すようにして" took="11:09 · 7 分">
 					<strong class="title">失敗したら、2 回までやり直します</strong>
 					<p>送り直すときも同じ番号を付けるので、この処理は冪等です。</p>
+					<p>main を取り込んだら、<code>form.ts</code> で衝突したので、新しい書き方に合わせて直しました。</p>
+					<p>テストは 3 つ足し、どれも通っています。</p>
 				</Answer>
 			</div>
 			<div {...second}>

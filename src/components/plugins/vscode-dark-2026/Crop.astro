@@ -24,7 +24,7 @@ const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
 <div class="app">
 	{
 		[themes.gasho, themes.vscode].map((colors, i) => (
-			<div class={i ? "half" : "whole"}>
+			<div class={i ? "half" : "full"}>
 				<div class="screen" style={asStyle(colors)}>
 					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
 					<p class="name">API の型<i /></p>
@@ -77,7 +77,7 @@ const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
 		overflow: hidden;
 		border-left: 1px solid #000;
 	}
-	.whole,
+	.full,
 	.half,
 	.screen {
 		position: absolute;

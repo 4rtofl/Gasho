@@ -1,0 +1,192 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Puts together the words to ask for a Reaction with. Without scripts, those for the first happening are there.
+import { asking, command, kinds } from "./make.ts";
+
+const [first] = kinds;
+const [choice] = first?.choices ?? [];
+---
+
+{
+	first && choice && (
+		<div class="make">
+			<div class="kinds" role="radiogroup" aria-label="きっかけ">
+				{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
+			</div>
+			<div class="words">
+				<div class="choices" role="radiogroup" aria-label="条件">
+					{first.choices.map(({ name }, i) => <label><input type="radio" name="choice" value={i} checked={i === 0} />{name}</label>)}
+				</div>
+				<h3>会話に書く文</h3>
+				<pre data-asking><code>{asking(first, choice)}</code></pre>
+				<h3>同じものを作るコマンド</h3>
+				<pre data-command><code>{command(first, choice)}</code></pre>
+			</div>
+		</div>
+	)
+}
+
+<script>
+	import { asking, command, kinds } from "./make.ts";
+
+	for (const make of document.querySelectorAll<HTMLElement>(".make")) {
+		const choices = make.querySelector(".choices");
+		const template = choices?.querySelector("label");
+		make.addEventListener("change", ({ target }) => {
+			if (!(target instanceof HTMLInputElement) || !choices || !template) return;
+			const kind = kinds.find(({ id }) => id === make.querySelector<HTMLInputElement>("[name=kind]:checked")?.value);
+			if (!kind) return;
+			if (target.name === "kind") {
+				choices.replaceChildren(
+					...kind.choices.map(({ name }, i) => {
+						const label = template.cloneNode(true) as HTMLLabelElement;
+						const input = label.querySelector("input") as HTMLInputElement;
+						input.value = String(i);
+						input.checked = i === 0;
+						label.replaceChildren(input, name);
+						return label;
+					}),
+				);
+			}
+			const choice = kind.choices[Number(make.querySelector<HTMLInputElement>("[name=choice]:checked")?.value ?? 0)];
+			if (!choice) return;
+			for (const [name, text] of [
+				["asking", asking(kind, choice)],
+				["command", command(kind, choice)],
+			] as const) {
+				const code = make.querySelector(`[data-${name}] code`);
+				if (code) code.textContent = text;
+			}
+		});
+	}
+</script>
+
+<style>
+	.make {
+		display: grid;
+		grid-template-columns: 236px minmax(0, 1fr);
+		gap: 24px 36px;
+	}
+	.kinds {
+		border-top: 1px solid var(--rule);
+	}
+	label {
+		position: relative;
+		cursor: pointer;
+	}
+	input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.kinds label {
+		display: block;
+		padding: 11px 4px 11px 18px;
+		border-bottom: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.kinds label::before {
+		position: absolute;
+		top: 20px;
+		left: 0;
+		width: 7px;
+		height: 7px;
+		border: 1.3px solid var(--ink-soft);
+		border-radius: 50%;
+		content: "";
+	}
+	.kinds label:hover {
+		color: var(--ink);
+	}
+	.kinds label:has(:checked) {
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.kinds label:has(:checked)::before {
+		border-color: var(--ink);
+		background: var(--ink);
+	}
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		min-height: 34px;
+	}
+	.choices :global(label) {
+		position: relative;
+		padding: 4px 13px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		font-size: 14px;
+		cursor: pointer;
+	}
+	/* The only one there is. */
+	.choices :global(label:only-child) {
+		visibility: hidden;
+	}
+	.choices :global(label:has(:checked)) {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+		font-weight: 560;
+	}
+	label:has(:focus-visible),
+	.choices :global(label:has(:focus-visible)) {
+		border-radius: 8px;
+		outline: 1.5px solid var(--ink);
+		outline-offset: 3px;
+	}
+	h3 {
+		margin: 22px 0 8px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	[data-asking] code {
+		font: 500 15.5px / 1.9 var(--font);
+		white-space: pre-wrap;
+	}
+	/* The words change under the hand: the boxes keep their heights. */
+	[data-asking] {
+		min-height: 87px;
+	}
+	[data-command] {
+		min-height: 128px;
+	}
+	@media (scripting: none) {
+		.kinds {
+			display: none;
+		}
+	}
+	@media (max-width: 860px) {
+		pre code {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+		.make {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.kinds {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			border: 0;
+		}
+		.kinds label {
+			padding: 4px 11px;
+			border: 1px solid var(--rule-strong);
+			border-radius: 8px;
+			font-size: 13.5px;
+		}
+		.kinds label::before {
+			content: none;
+		}
+		.kinds label:has(:checked) {
+			border-color: var(--ink);
+		}
+	}
+</style>

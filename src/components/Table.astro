@@ -12,7 +12,7 @@ const { heads, rows } = Astro.props;
 const [first, ...rest] = heads;
 ---
 
-<table>
+<table class:list={{ pairs: heads.length === 2 }}>
 	<thead><tr><th scope="col">{first}</th>{rest.map((head) => <th scope="col">{head}</th>)}</tr></thead>
 	<tbody>
 		{
@@ -107,6 +107,13 @@ const [first, ...rest] = heads;
 			color: var(--ink-soft);
 			font-size: 13px;
 			content: attr(data-label);
+		}
+		/* With one cell in a row, nothing has to say which it is. */
+		.pairs td {
+			display: block;
+		}
+		.pairs td::before {
+			content: none;
 		}
 	}
 </style>

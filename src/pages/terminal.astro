@@ -24,7 +24,7 @@ const changes = [
 	},
 	{
 		name: "確認に答える",
-		cells: ["そのターミナルで選ぶ", "ボタンか数字のキーで選ぶ。待っていることは、パソコンの通知でも届く"],
+		cells: ["そのターミナルで選ぶ", "ボタンか数字のキーで選ぶ。通知をオンにすると、パソコンの通知でも届く"],
 	},
 	{
 		name: "作業を始める",
@@ -50,20 +50,28 @@ const same = [
 ];
 const before = [
 	{
+		name: "起動のときに付けたオプション",
+		text: "<code>--add-dir</code> や <code>--mcp-config</code> などは、移した会話に引き継がれません。いつも使うものは、Claude Code の設定に書いておきます。",
+	},
+	{
 		name: "環境変数",
 		text: "シェルで <code>export</code> した変数は届きません。要るものは、Claude Code の <code>settings.json</code> の <code>env</code> に書きます。",
 	},
 	{
 		name: "リポジトリの .mcp.json",
-		text: "Claude Code に「使う」と答えてあるサーバーだけが動きます。まだなら、先にターミナルで <code>claude</code> を起動して答えます。",
+		text: "Claude Code に「使う」と答えてあるサーバーだけが動きます。まだなら、先にターミナルで <code>claude</code> を起動して答えます。先に Gasho で起動したときは、ターミナルの <code>claude</code> で <code>/mcp</code> を開き、有効にします。",
 	},
 	{
 		name: "権限の確認",
-		text: 'アプリで答えるには、Claude Code の設定に Gasho の hooks を足します。いまある hooks は残ります。<a href="/docs/daemon-setup/#通知を使う">足し方</a>',
+		text: 'アプリで答えるには、Claude Code の設定に Gasho の hooks を足します。いまある hooks は残ります。<a href="/docs/daemon-setup/#通知を使う">hooks の足し方</a>',
 	},
 	{
 		name: "会話の記録が残る場所",
 		text: 'Gasho は、公式の Remote Control をオンにして起動します。セッションが開いているあいだの記録は、Anthropic のサーバーにも残ります。<a href="/how-it-works/">仕組みとデータの行き先</a>',
+	},
+	{
+		name: "worktree を使うサブエージェント",
+		text: "Gasho のセッションでは使えません。かわりに Claude が worktree を作り、別のセッションを起動して進めます。どの作業も、左の一覧に並びます。",
 	},
 	{ name: "差分", text: "アプリには出ません。エディターか、GitHub の PR で読みます。" },
 	{
@@ -100,10 +108,12 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		<section class="attach">
 			<div>
 				<h2><span class="phrase">ターミナルで</span><span class="phrase">続けること</span></h2>
-				<p>権限のモードの切り替えと、Claude Code が自分の画面を開くコマンドは、アプリでは使えません。次のコマンドで、動いているセッションをターミナルに開いて使います。Ctrl+] で抜けても、作業は続きます。</p>
+				<p>権限のモードの切り替えと、Claude Code が自分の画面を開くコマンドは、アプリでは使えません。エージェントのマシンで、動いているセッションをターミナルに開いて使います。</p>
+				<p>はじめのコマンドで、動いている端末の名前とフォルダーが並びます。その名前を付けて、もう一度流すと開きます。Ctrl+] で抜けても、作業は続きます。</p>
 				<p class="panels">{panels.map((key) => <kbd>{key}</kbd>)}</p>
+				<p><a href="/docs/usage/#スラッシュコマンドを使う">アプリから送れないコマンドと、かわりの操作</a></p>
 			</div>
-			<pre>gasho-daemon attach</pre>
+			<div class="commands"><pre>gasho-daemon attach</pre><pre>gasho-daemon attach &lt;名前&gt;</pre></div>
 		</section>
 
 		<section>
@@ -200,7 +210,7 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		display: flex;
 		flex-wrap: wrap;
 		gap: 7px;
-		margin-top: 18px;
+		margin: 18px 0;
 	}
 	kbd {
 		padding: 2px 9px 3px;
@@ -209,6 +219,18 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		background: var(--inset);
 		color: var(--ink);
 		font: 500 13px / 1.6 var(--mono);
+	}
+	.attach p + p {
+		margin-top: 10px;
+	}
+	.attach a {
+		border-bottom: 1px solid var(--rule-strong);
+		color: var(--ink);
+	}
+	.commands {
+		display: grid;
+		gap: 10px;
+		min-width: 0;
 	}
 	.attach :global(pre) {
 		margin: 0;

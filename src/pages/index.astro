@@ -7,6 +7,7 @@ import AgentsFigure from "../components/home/AgentsFigure.astro";
 import AutomationsDay from "../components/home/AutomationsDay.astro";
 import Basics from "../components/home/Basics.astro";
 import Begin from "../components/home/Begin.astro";
+import { onlyInBrowser } from "../components/home/browser.ts";
 import Dial from "../components/home/Dial.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
@@ -54,13 +55,13 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="board" size="wide">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">カンバンは、入れて使うプラグインです。カードをどの列に置くかは、Claude に頼むと変わります。<span class="phrase">下の 3 つを押すと、</span><span class="phrase">試せます。</span></p>
+			<p slot="side">カードをどの列に置くかは、Claude に頼むと変わります。<span class="phrase">下の 3 つを押すと、</span><span class="phrase">試せます。</span>{onlyInBrowser(["kanban"])}</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins" size="full">
 			<h3><span class="phrase">サイドバーから</span><span class="phrase">回答の中まで、</span><span class="phrase">プラグインで変えられる。</span></h3>
-			<p>Issue と PR を開くタブ、次の指示を送るボタン、作業中の様子を聞く欄。足りないものは、カタログから選んで入れるか、TypeScript か Rust で自分で書きます。アプリを起動し直さなくても、画面が変わります。</p>
+			<p>Issue と PR を開くタブ、次の指示を送るボタン、作業中の様子を聞く欄。足りないものは、カタログから選んで入れるか、TypeScript か Rust で自分で書きます。起動し直さなくても、画面が変わります。</p>
 			<PluginMap slot="figure" />
 		</Stop>
 

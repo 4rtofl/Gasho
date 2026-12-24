@@ -1,0 +1,123 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What a review asks for: the templates of the setting, and the words that arrive in the session.
+import More from "../kit/More.astro";
+
+const pull = {
+	number: "44",
+	title: "依存を更新する",
+	branch: "feat/update-deps",
+	url: "https://github.com/example/sample-app/pull/44",
+};
+const templates = [
+	{
+		name: "レビューする",
+		about: "はじめから入っているもの",
+		body: "{url} の Pull request #{number}「{title}」をレビューしてください。ブランチは {branch} です。",
+	},
+	{
+		name: "テストを見る",
+		about: "自分で足した例",
+		body: "#{number} のテストを読んで、足りない場合を挙げてください。コードは直さないでください。",
+	},
+];
+/** The body, cut at its slots. */
+const parts = (body: string) =>
+	body.split(/(\{\w+\})/).map((text) => {
+		const value = pull[text.slice(1, -1) as keyof typeof pull];
+		return { text, value: text.startsWith("{") ? value : undefined };
+	});
+---
+
+<More title="レビューの頼み方を、書いておけます" text="worktree を作るときに、送る文を選びます。{number}・{title}・{branch}・{url} は、その PR の値に替わります。送るときには、結果を PR のコメントに残すよう頼む文も足します。">
+	<div class="templates">
+		<p class="head">書いておく文</p><p class="head">セッションに届く文</p>
+		{
+			templates.map(({ name, about, body }) => (
+				<div class="body"><b>{name}<small>{about}</small></b><p>{parts(body).map(({ text, value }) => value ? <code>{text}</code> : text)}</p></div>
+				<div class="sent"><p>{parts(body).map(({ text, value }) => value ? <mark>{value}</mark> : text)}</p></div>
+			))
+		}
+	</div>
+</More>
+
+<style>
+	.templates {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 38px;
+	}
+	.head {
+		padding-bottom: 12px;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	.body,
+	.sent {
+		padding: 20px 0 26px;
+		border-top: 1px solid var(--rule-strong);
+		font-size: 15px;
+		line-height: 1.95;
+	}
+	.body b {
+		display: flex;
+		gap: 12px;
+		align-items: baseline;
+		margin-bottom: 6px;
+		font-weight: 620;
+	}
+	small {
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	.body p {
+		color: var(--ink-soft);
+	}
+	code {
+		padding: 1px 5px;
+		border-radius: 5px;
+		background: var(--rule);
+		color: var(--ink);
+		font: 400 0.88em / 1.6 var(--mono);
+	}
+	.sent {
+		display: flex;
+		align-items: end;
+	}
+	.sent p {
+		width: 100%;
+		padding: 14px 18px;
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+		background: #171717;
+		color: #d4d4d4;
+		font-size: 14px;
+		overflow-wrap: anywhere;
+	}
+	mark {
+		background: none;
+		color: #fff;
+		font-weight: 600;
+		text-decoration: underline 1px #ffffff59;
+		text-underline-offset: 5px;
+	}
+	@media (max-width: 860px) {
+		.templates {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.head {
+			display: none;
+		}
+		.body {
+			padding-bottom: 14px;
+		}
+		.sent {
+			padding: 0 0 28px;
+			border-top: 0;
+		}
+	}
+</style>

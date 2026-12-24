@@ -1,0 +1,103 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The two ways to run a command beside a conversation: 「!」 in the field, which Claude reads, and the shell, which it does not.
+import More from "../kit/More.astro";
+---
+
+<More title="入力欄の「!」との使い分け" text="Gasho では、入力欄に「!」から始まる文を送っても、コマンドを動かせます。Claude に結果を見せたいかどうかで選びます。">
+	<div class="ways">
+		<div>
+			<div class="field">! npm test</div>
+			<h3>Claude に読ませたい</h3>
+			<ul>
+				<li>コマンドと出力が、会話に入ります。</li>
+				<li>作業中に送ると、終わるまで待ちます。</li>
+				<li>出力は、終わってからまとめて出ます。</li>
+			</ul>
+		</div>
+		<div>
+			<div class="shell"><p><s>sign-up %</s> npm test</p><p><u>✓</u> 148 件通りました</p><p><s>sign-up %</s> <i></i></p></div>
+			<h3>自分だけで確かめたい</h3>
+			<ul>
+				<li>打った文字も出力も、会話には入りません。</li>
+				<li>Claude が作業していても、すぐ動きます。</li>
+				<li>vim のほか、パスワードや y/n を聞くコマンドも使えます。</li>
+			</ul>
+		</div>
+	</div>
+	<p class="note">パネルやブラウザーを閉じても、シェルは動き続けます。終わるのは、<code>exit</code> と打つか、パネルの「終了」を押したときです。</p>
+</More>
+
+<style>
+	.ways {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 48px 38px;
+	}
+	.field,
+	.shell {
+		display: flex;
+		height: 132px;
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+		background: #121212;
+		color: #f5f5f5;
+		font: 400 15px / 1.9 var(--mono);
+	}
+	.field {
+		padding: 18px 22px;
+		border-radius: 20px;
+	}
+	.shell {
+		flex-direction: column;
+		justify-content: center;
+		padding: 0 22px;
+		background: #0a0a0a;
+	}
+	s {
+		color: #8a8a8a;
+		text-decoration: none;
+	}
+	u {
+		color: #00d492;
+		text-decoration: none;
+	}
+	.shell i {
+		display: inline-block;
+		width: 1ch;
+		height: 1.25em;
+		background: #f5f5f5;
+		vertical-align: -0.25em;
+	}
+	h3 {
+		margin: 22px 0 8px;
+		font-size: 17px;
+		font-weight: 640;
+		letter-spacing: -0.01em;
+	}
+	li {
+		padding: 9px 0;
+		border-top: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.8;
+	}
+	.note {
+		margin-top: 30px;
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.9;
+	}
+	code {
+		color: var(--ink);
+		font: 400 0.92em / 1.6 var(--mono);
+	}
+	@media (max-width: 860px) {
+		.ways {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

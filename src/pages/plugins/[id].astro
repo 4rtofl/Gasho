@@ -8,6 +8,7 @@ import ArrowRight from "@lucide/astro/icons/arrow-right";
 import { type Plugin, plugins } from "../../components/plugins/catalog.ts";
 import Detail from "../../components/plugins/Detail.astro";
 import { demos } from "../../components/plugins/demos.ts";
+import { mores } from "../../components/plugins/mores.ts";
 import Picture from "../../components/plugins/Picture.astro";
 import Page from "../../layouts/Page.astro";
 
@@ -31,6 +32,7 @@ const { plugin, previous, next } = Astro.props;
 const { id, name, genre, does, trouble, relief, place, also, runs, inApp, shows } = plugin;
 
 const Demo = demos.get(id);
+const More = mores.get(id);
 ---
 
 <Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${trouble}${relief}`}>
@@ -47,6 +49,8 @@ const Demo = demos.get(id);
 		</div>
 
 		{Demo && <Demo />}
+
+		{More && <More />}
 
 		<div class="facts">
 			<section>

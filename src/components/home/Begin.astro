@@ -5,9 +5,22 @@
 
 // The way from here to the first request, each step with what the reader sees in it.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import KeyRound from "@lucide/astro/icons/key-round";
 import { requests } from "../window/scenes.ts";
 
 const code = [..."ABCD-2345"];
+/** All that is pasted for a single machine, as in docs/getting-started.md. In the parts between which a line may end. */
+const commands = [
+	["curl -fsSL", "https://gasho.4rtofl.org/hub/install.sh | sh"],
+	["gasho-hub pair"],
+	[
+		"curl -fsSL",
+		"https://gasho.4rtofl.org/daemon/install.sh |",
+		"sh -s -- --server http://127.0.0.1:7742",
+		"--code <登録コード>",
+	],
+	["gasho-daemon hooks install"],
+];
 ---
 
 <div class="begin">
@@ -16,18 +29,25 @@ const code = [..."ABCD-2345"];
 	<ol>
 		<li>
 			<b>マシンに入れる</b>
-			<p>1 台で使うなら、ターミナルに 4 つのコマンドを貼ります。別のマシンには、インストーラーが SSH で入れます。</p>
-			<div class="seen command" aria-hidden="true"><code>curl -fsSL https://gasho.4rtofl.org/<wbr />hub/install.sh | sh</code></div>
+			<p>Claude Code にログインしたマシンで、ターミナルに 4 つのコマンドを貼ります。別のマシンで動かすときは、インストーラーが SSH で入れます。</p>
+			<div class="seen commands" aria-hidden="true">{commands.map((parts) => <code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code>)}</div>
 		</li>
 		<li>
 			<b>アプリをつなぐ</b>
-			<p>コマンドで出した登録コードを、アプリに入れます。2 台目からのパソコンも、同じようにつなぎます。</p>
-			<div class="seen letters" aria-hidden="true">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</div>
+			<p>ダウンロードしたアプリを開いて、登録コードを入れます。2 台目のパソコンも同じです。</p>
+			<div class="seen pair" aria-hidden="true">
+				<span class="title"><KeyRound size={15} />この端末を登録する</span>
+				<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>
+				<span class="register">登録する</span>
+			</div>
 		</li>
 		<li>
 			<b>repo を選んで、頼む</b>
-			<p>Claude Code で信頼したことのある repo が、一覧に出ます。選んだら、ふだんの言葉で頼みます。</p>
-			<div class="seen request" aria-hidden="true"><span>{requests.fix}</span><i><ArrowUp size={16} /></i></div>
+			<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。ふだんの言葉で頼みます。</p>
+			<div class="seen work" aria-hidden="true">
+				<span class="place"><i />login-error<small>sample-app</small></span>
+				<span class="request">{requests.fix}<i><ArrowUp size={16} /></i></span>
+			</div>
 		</li>
 	</ol>
 </div>
@@ -56,7 +76,7 @@ const code = [..."ABCD-2345"];
 	}
 	ol {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: 466px repeat(2, minmax(0, 1fr));
 		grid-column: 1 / -1;
 		gap: 26px;
 		margin: 0;
@@ -93,10 +113,12 @@ const code = [..."ABCD-2345"];
 	}
 	.seen {
 		display: flex;
-		align-items: center;
-		min-height: 66px;
+		flex-direction: column;
+		justify-content: center;
+		gap: 12px;
+		min-height: 152px;
 		margin-top: 18px;
-		padding: 0 16px;
+		padding: 14px 16px;
 		border-radius: 12px;
 		background: var(--inset);
 		box-shadow: inset 0 0 0 1px var(--rule-strong);
@@ -104,52 +126,111 @@ const code = [..."ABCD-2345"];
 	i {
 		font-style: normal;
 	}
-	.command {
-		padding: 9px 14px;
+	.commands {
+		gap: 7px;
 	}
+	code::before {
+		display: inline-block;
+		width: 2ch;
+		color: var(--ink-soft);
+		text-indent: 0;
+		content: "$";
+	}
+	/* What does not fit goes on under the command, not under the `$`. */
 	code {
-		font: 11.6px / 1.6 var(--mono);
-		word-break: keep-all;
-		overflow-wrap: anywhere;
+		padding-left: 4ch;
+		font: 11.4px / 1.6 var(--mono);
+		text-indent: -4ch;
+	}
+	code span {
+		display: inline-block;
+		text-indent: 0;
+	}
+	.title {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-size: 13.5px;
+		font-weight: 620;
 	}
 	.letters {
+		display: flex;
 		justify-content: space-between;
 		gap: 4px;
-		padding: 0 14px;
 	}
 	.letters i {
 		display: grid;
 		flex: 0 1 28px;
 		place-items: center;
-		height: 36px;
+		height: 34px;
 		border-radius: 7px;
 		box-shadow: inset 0 0 0 1px var(--rule-strong);
-		font: 500 16px var(--mono);
+		font: 500 15px var(--mono);
 	}
 	.letters .dash {
 		flex-basis: 8px;
 		box-shadow: none;
 		color: var(--ink-faint);
 	}
+	.register {
+		padding: 7px;
+		border-radius: 7px;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 13px;
+		font-weight: 560;
+		text-align: center;
+	}
+	.place {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13.5px;
+		font-weight: 560;
+	}
+	.place i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	small {
+		color: var(--ink-soft);
+		font-size: 12.5px;
+		font-weight: 400;
+	}
 	.request {
+		display: flex;
+		align-items: center;
 		justify-content: space-between;
-		padding-right: 14px;
-		font-size: 14.5px;
+		gap: 10px;
+		padding: 9px 9px 9px 14px;
+		border-radius: 14px;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		font-size: 13.5px;
 	}
 	.request i {
 		display: grid;
 		flex: none;
 		place-items: center;
-		width: 34px;
-		height: 34px;
+		width: 32px;
+		height: 32px;
 		border-radius: 50%;
 		background: var(--ink);
 		color: var(--paper);
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 960px) {
 		ol {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 30px;
+		}
+		.seen {
+			min-height: 0;
+		}
+		code {
+			padding-left: 2ch;
+			font-size: 10.8px;
+			text-indent: -2ch;
 		}
 	}
 </style>

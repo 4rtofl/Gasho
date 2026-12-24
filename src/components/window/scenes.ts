@@ -29,7 +29,6 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "指示する",
-			about: "頼んだ作業が、どこまで進んだかが見えます。",
 			length: send.fix + 10700,
 			beats: [
 				{ at: 0, moment: "empty" },
@@ -46,7 +45,6 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "画面を変える",
-			about: "カードをどの列に置くかも、会話で決めます。",
 			length: send.arrange + 10900,
 			beats: [
 				{ at: 0, moment: "start" },
@@ -72,7 +70,6 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "動きを決める",
-			about: "レビューが付いたら、直して返事をさせます。",
 			length: send.teach + 12100,
 			beats: [
 				{ at: 0, moment: "calm" },
@@ -93,7 +90,6 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "場所を選ぶ",
-			about: "マシンとエージェントを選びます。返事を待つものは、先頭に出ます。",
 			length: send.add + 8900,
 			beats: [
 				{ at: 0, moment: "pause" },

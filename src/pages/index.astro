@@ -33,7 +33,7 @@ import Page from "../layouts/Page.astro";
 				<a class="button" href="/download/">
 					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
 				</a>
-				<a class="button try" href="/start/">ブラウザーで試す</a>
+				<a class="button try" href="/start/">入れる前に、ブラウザーで試す</a>
 			</div>
 			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux</span><span data-for="macos">Windows と Linux でも</span><span data-for="windows">macOS と Linux でも</span><span data-for="linux">macOS と Windows でも</span><span data-for="default"> で</span>使えます。</span><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
 		</div>
@@ -68,7 +68,7 @@ import Page from "../layouts/Page.astro";
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
 			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
-			<p slot="side">頼んでいない作業は始まりません。push の前に確認を出すかどうかも、いつもの Claude Code の設定のとおりです。</p>
+			<p slot="side">始まるのは Claude Code のセッションです。push の前に確認を出すかどうかも、いつもの設定のとおりです。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
@@ -82,20 +82,20 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="machines">
 			<h3><span class="phrase">どのマシンで動かすかも、</span><span class="phrase">自分で決める。</span></h3>
-			<p>Mac や Linux のマシンに、エージェントを動かす gasho-daemon を入れます。重い作業はそこに任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
+			<p>Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。重い作業は任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
 			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 			<dl slot="side">
-				<div><dt>1 台で使うなら</dt><dd>Mac か Linux に、アプリもサーバーも入れます。</dd></div>
+				<div><dt>1 台で使うなら</dt><dd>アプリ・gasho-daemon・Gasho サーバーの 3 つを、同じ Mac か Linux に入れます。</dd></div>
 				<div><dt>Windows では</dt><dd>アプリを入れて、エージェントは Mac か Linux のマシンで動かします。</dd></div>
-				<div><dt>別のパソコンから</dt><dd>登録コードを入れると、同じ一覧が開きます。</dd></div>
+				<div><dt>別のパソコンから</dt><dd>アプリを入れてつなぐと、同じ一覧が開きます。</dd></div>
 				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Anthropic の Claude アプリでも続けられます。</dd></div>
 			</dl>
 			<MachinesFigure slot="figure" />
 		</Stop>
 
 		<Stop after="machines">
-			<h3><span class="phrase">500 個並べても、</span><span class="phrase">軽いまま。</span></h3>
-			<p slot="side">ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描くので、worktree が増えても、一覧はすぐに動きます。</p>
+			<h3><span class="phrase">worktree が</span> <span class="phrase">500 個でも、</span><span class="phrase">一覧は軽い。</span></h3>
+			<p slot="side">ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。</p>
 			<Numbers slot="figure" />
 		</Stop>
 
@@ -105,12 +105,13 @@ import Page from "../layouts/Page.astro";
 		</Stop>
 
 		<Stop topic="server" size="last">
-			<h2 class="closing">画面からサーバーまで、<br />自分で作り変えられる。</h2>
-			<p>各マシンのセッションをまとめる Gasho サーバーも、自分のマシンに置きます。自宅の Mac でも VPS でも動きます。</p>
+			<h2 class="closing">まとめるサーバーも、<br />自分のマシンに置く。</h2>
+			<p>Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。</p>
 			<div class="action">
-				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで試す</a>
+				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">入れる前に、ブラウザーで試す</a>
 			</div>
 			<dl slot="side">
+				<div><dt>つなげるもの</dt><dd>登録コードで登録した、自分のパソコンとマシンだけです。外からは <a href="/docs/hub-setup/">Tailscale か HTTPS</a> でつなぎます。</dd></div>
 				<div><dt>コード</dt><dd>MPL-2.0 で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
 				<div><dt>やめるとき</dt><dd>repo も会話も、そのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</dd></div>
 			</dl>
@@ -212,7 +213,7 @@ import Page from "../layouts/Page.astro";
 
 	.claim {
 		position: relative;
-		padding: 120px 0 96px var(--indent);
+		padding: 96px 0 84px var(--indent);
 	}
 	.before {
 		display: block;
@@ -229,9 +230,10 @@ import Page from "../layouts/Page.astro";
 		font-size: 15px;
 	}
 	p a,
-	dd code {
+	dd :is(a, code) {
 		white-space: nowrap;
 	}
+	.more a,
 	dd a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);

@@ -14,80 +14,63 @@ import SquarePen from "@lucide/astro/icons/square-pen";
 import Trash from "@lucide/astro/icons/trash";
 import Wrench from "@lucide/astro/icons/wrench";
 import AgentMark from "../kit/AgentMark.astro";
-import { during, other, question } from "./film.ts";
+import { during, question } from "./film.ts";
 
 const agents = [
-	{ agent: "claude", name: "Claude", spot: "claude", busy: during(["starting", "started"]) },
-	{ agent: "codex", name: "GPT", spot: "gpt", busy: during(["waiting", "second"]) },
+	{ agent: "claude", name: "Claude" },
+	{ agent: "codex", name: "GPT" },
 	{ agent: "antigravity", name: "Gemini" },
 ] as const;
-const yesterday = [
-	{ agent: "codex", name: "README の英語の言い回し" },
-	{ agent: "claude", name: "cron の書き方" },
-] as const;
-const chats = [
+const before = [
 	{
-		agent: "claude",
-		name: "Claude Code",
-		title: "409 と 422 の使い分け",
-		question,
-		open: during(["started", "again"]),
-		untitled: during(["started", "answered"]),
-		titled: during(["answered"]),
-		empty: during(["started", "sent"]),
-		blank: during(["started", "typing"], ["sent"]),
-		writing: during(["typing", "sent"]),
-		sent: during(["sent"]),
-		answering: during(["sent", "answered"]),
+		day: "今日",
+		chats: [
+			{ agent: "codex", name: "ボタンの英語の言い方" },
+			{ agent: "claude", name: "正規表現の読み方" },
+		],
 	},
-	{
-		agent: "codex",
-		name: "Codex",
-		title: "ボタンの英語",
-		question: other,
-		open: during(["second"]),
-		untitled: during(["second", "told"]),
-		titled: during(["told"]),
-		empty: during(["second", "asked"]),
-		blank: during(["second", "asking"], ["asked"]),
-		writing: during(["asking", "asked"]),
-		sent: during(["asked"]),
-		answering: during(["asked", "told"]),
-	},
+	{ day: "昨日", chats: [{ agent: "claude", name: "cron の書き方" }] },
 ] as const;
+const starting = during(["starting", "started"]);
+const started = during(["started"]);
+const untitled = during(["started", "answered"]);
+const titled = during(["answered"]);
+const answering = during(["sent", "answered"]);
+const title = "409 と 422 の使い分け";
 ---
 
 <div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
 <div class="page">
 	<div class="list" data-spot="list">
-		<div class="new" data-spot="new"><SquarePen />新しいチャット</div>
-		<div {...during(["started"])}>
-			<small>今日</small>
-			{
-				chats.toReversed().map(({ agent, title, open, untitled, titled }) => (
-					<div class="row appears" {...(agent === "codex" ? open : {})}>
-						<i class="open" {...open}></i>
-						<AgentMark agent={agent} />
-						<span {...untitled}>新しいチャット</span><span class="appears" {...titled}>{title}</span>
-					</div>
-				))
-			}
-		</div>
-		<small>昨日</small>
-		{yesterday.map(({ agent, name }) => <div class="row"><AgentMark agent={agent} />{name}</div>)}
+		<div class="new"><SquarePen />新しいチャット</div>
+		{
+			before.map(({ day, chats }, i) => (
+				<>
+					<small>{day}</small>
+					{i === 0 && (
+						<div class="row appears" {...started}>
+							<i class="open"></i>
+							<AgentMark agent="claude" />
+							<span {...untitled}>新しいチャット</span><span class="appears" {...titled}>{title}</span>
+						</div>
+					)}
+					{chats.map(({ agent, name }) => <div class="row"><AgentMark agent={agent} />{name}</div>)}
+				</>
+			))
+		}
 	</div>
 
-	<div class="start" {...during(["choosing", "started"], ["again", "second"])}>
+	<div class="start" {...during(["choosing", "started"])}>
 		<div class="mark"><MessageCircle /></div>
 		<b>Just Chat</b>
 		<div class="agents" data-spot="start">
-			<i {...during(["starting", "started"], ["waiting", "second"])}></i>
+			<i {...starting}></i>
 			{
-				agents.map((agent) => (
-					<span class="agent" data-spot={"spot" in agent ? agent.spot : undefined}>
-						{"busy" in agent && <i class="busy" {...agent.busy} />}
-						<AgentMark agent={agent.agent} />
-						<span class="label">{agent.name} でチャットを始める</span>
+				agents.map(({ agent, name }) => (
+					<span class="agent" data-spot={agent}>
+						{agent === "claude" && <i class="busy" {...starting} />}
+						<AgentMark agent={agent} />
+						<span class="label">{name} でチャットを始める</span>
 						<span class="starting">起動しています…</span>
 					</span>
 				))
@@ -96,54 +79,40 @@ const chats = [
 		<small>mac-mini で動きます · <u>設定で変える</u></small>
 	</div>
 
-	{
-		chats.map((chat) => (
-			<div class="chat" {...chat.open}>
-				<div class="heading">
-					<div>
-						<b {...chat.untitled}>新しいチャット</b><b class="appears" {...chat.titled}>{chat.title}</b>
-						<small><AgentMark agent={chat.agent} />mac-mini · {chat.name}</small>
-					</div>
-					<Pencil /><Trash />
-				</div>
-				<div class="talk">
-					<p class="none" {...chat.empty}>まだ会話がありません</p>
-					<div class="mine appears" {...chat.sent}>{chat.question}<time>{chat.agent === "claude" ? "16:20" : "16:24"}</time></div>
-					<div class="answer appears" {...chat.titled}>
-						{chat.agent === "claude" ? (
-							<>
-								<div class="tools"><ChevronRight /><Wrench />ツール 2 回</div>
-								<p><b>409</b> は、いまの状態とぶつかるとき。同じ名前がもうある、版が古い、など。</p>
-								<p><b>422</b> は、形は正しくても、中身を受け付けられないとき。終わりの日が、始まりの日より前、など。</p>
-								<p>時間をおいて送り直すと通ることがあるのが 409、直さないと通らないのが 422、と考えると選びやすいです。</p>
-							</>
-						) : (
-							<>
-								<p><b>Get updates</b> が、短くて自然です。続けて届くことが伝わります。</p>
-								<p><b>Notify me</b> は、一度だけ知らせるとき。入荷や公開の知らせに向きます。</p>
-								<p><b>Subscribe</b> は、料金がかかると思われることがあります。</p>
-							</>
-						)}
-					</div>
-				</div>
-				<div class="input" data-spot="field">
-					<i class="glow" {...chat.answering}></i>
-					<div class="text">
-						<span {...chat.blank}>メッセージを入力…</span>
-						<span class="typed" data-typed="60" {...chat.writing}>{chat.question}</span>
-					</div>
-					<div class="row2">
-						<Paperclip />
-						<span class="send" data-spot="send">
-							<i class="ready" {...chat.writing}></i>
-							<ArrowUp />
-							<i class="stop" {...chat.answering}></i>
-						</span>
-					</div>
-				</div>
+	<div class="chat" {...started}>
+		<div class="heading">
+			<div>
+				<b {...untitled}>新しいチャット</b><b class="appears" {...titled}>{title}</b>
+				<small><AgentMark agent="claude" />mac-mini · Claude Code</small>
 			</div>
-		))
-	}
+			<Pencil /><Trash />
+		</div>
+		<div class="talk">
+			<p class="none" {...during(["started", "sent"])}>まだ会話がありません</p>
+			<div class="mine appears" {...during(["sent"])}>{question}<time>16:20</time></div>
+			<div class="answer appears" {...titled}>
+				<div class="tools"><ChevronRight /><Wrench />ツール 2 回</div>
+				<p><b>409</b> は、いまの状態とぶつかるとき。同じ名前がもうある、版が古い、など。</p>
+				<p><b>422</b> は、形は正しくても、中身を受け付けられないとき。終わりの日が、始まりの日より前、など。</p>
+				<p>登録済みのメールなら、409 が合います。</p>
+			</div>
+		</div>
+		<div class="input" data-spot="field">
+			<i class="glow" {...answering}></i>
+			<div class="text">
+				<span {...during(["started", "typing"], ["sent"])}>メッセージを入力…</span>
+				<span class="typed" data-typed="60" {...during(["typing", "sent"])}>{question}</span>
+			</div>
+			<div class="row2">
+				<Paperclip />
+				<span class="send" data-spot="send">
+					<i class="ready" {...during(["typing", "sent"])}></i>
+					<ArrowUp />
+					<i class="stop" {...answering}></i>
+				</span>
+			</div>
+		</div>
+	</div>
 </div>
 
 <style>

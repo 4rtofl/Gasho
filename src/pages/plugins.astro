@@ -163,6 +163,8 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		color: var(--ink-soft);
 	}
 	.making {
+		/* Where the button that plays is, clear of the buttons that the film is about. */
+		--above: 87%;
 		margin-top: 44px;
 	}
 	.points {
@@ -204,6 +206,11 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		}
 		#make {
 			padding: 88px 0 96px;
+		}
+	}
+	@media (max-width: 600px) {
+		.making {
+			--above: 51%;
 		}
 	}
 	@media (max-width: 700px) {

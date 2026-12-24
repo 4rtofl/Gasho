@@ -117,8 +117,10 @@ gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
 配っているファイルが GitHub Actions で作られたことは、GitHub CLI で確かめられます。
 
 ```sh
-curl -fsSLO https://gasho.4rtofl.org/daemon/<版>/gasho-daemon-linux-x64.tar.gz
-gh attestation verify gasho-daemon-linux-x64.tar.gz -R 4rtofl/Gasho.Daemon
+curl -fsSLO \
+  https://gasho.4rtofl.org/daemon/<版>/gasho-daemon-linux-x64.tar.gz
+gh attestation verify \
+  gasho-daemon-linux-x64.tar.gz -R 4rtofl/Gasho.Daemon
 ```
 
 プラグインの SDK を GitHub Packages から入れる設定は、「[SDK を入れる](plugins.md#1-sdk-を入れる)」にあります。

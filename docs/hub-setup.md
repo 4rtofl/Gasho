@@ -54,7 +54,7 @@ gasho-hub revoke <ID>    # 取り消す
 | つなぐ所 | 入れる URL | しておくこと |
 | --- | --- | --- |
 | Gasho サーバーと同じマシン | `http://127.0.0.1:7742` | なし |
-| 自宅の LAN のような、信頼できるネットワークの中 | `http://<LAN のアドレス>:7742` | なし |
+| 自宅などの、信頼できる LAN の中 | `http://<LAN のアドレス>:7742` | なし |
 | 外から、Tailscale で | `http://<Tailscale のアドレス>:7742` | [Tailscale でつなぐ](#tailscale-でつなぐ) |
 | 外から、HTTPS で | `https://<自分の名前>:8443` | [HTTPS でつなぐ](#https-でつなぐ) |
 

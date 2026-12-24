@@ -102,7 +102,8 @@ Linux では、メニューの項目とアイコンも消します。
 
 ```sh
 cd ~/.local/share
-rm -f applications/gasho-gpui.desktop applications/gasho-gpui-canary.desktop
+rm -f applications/gasho-gpui.desktop
+rm -f applications/gasho-gpui-canary.desktop
 rm -f icons/hicolor/256x256/apps/gasho-gpui.png
 rm -f icons/hicolor/256x256/apps/gasho-gpui-canary.png
 ```
@@ -128,7 +129,8 @@ Linux では、次のとおりです。
 
 ```sh
 pkill -x gasho-senju
-rm ~/.local/bin/gasho-senju ~/.config/autostart/local.gasho.senju.desktop
+rm ~/.local/bin/gasho-senju
+rm ~/.config/autostart/local.gasho.senju.desktop
 rm -f ~/.config/gasho/senju.json ~/.local/state/gasho/senju.jsonl
 rm -f ~/.local/state/gasho/senju-wayland.token
 ```
@@ -136,7 +138,8 @@ rm -f ~/.local/state/gasho/senju-wayland.token
 Windows では、Gasho Senju を終わらせてから、`%LOCALAPPDATA%\Programs\gasho-senju\` と、`%APPDATA%\gasho\` の `senju.json`・`senju-settings.json`、`%LOCALAPPDATA%\gasho\senju.jsonl`（操作の記録）を消します。ログオンのときに始まる設定は、次で消します。
 
 ```powershell
-reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v "Gasho Senju" /f
+reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run `
+  /v "Gasho Senju" /f
 ```
 
 Gasho Senju の登録も、5 と同じように、Gasho サーバーで `gasho-hub revoke` を流して消します。

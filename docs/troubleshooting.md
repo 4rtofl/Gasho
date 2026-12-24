@@ -114,7 +114,8 @@ working server は、エージェントを動かすマシンのことです。�
 登録先のポートが違います。登録を受けるのは 7742（`gasho-hub`）で、7740 は、ブラウザーで開く画面のポートです。Gasho サーバーのマシンで `gasho-hub pair` を流してコードを出し、エージェントを動かすマシンで次を流します。
 
 ```sh
-gasho-daemon register --server http://<Gasho サーバー>:7742 --code <登録コード>
+gasho-daemon register \
+  --server http://<Gasho サーバー>:7742 --code <登録コード>
 ```
 
 インストーラー（1.128.0 まで）は 7740 に登録しようとするので、`gasho-daemon` の登録で、この文が出ます。上のコマンドで登録できます。不具合の記録は [4rtofl/Gasho.Epic#1496](https://github.com/4rtofl/Gasho.Epic/issues/1496) にあります。

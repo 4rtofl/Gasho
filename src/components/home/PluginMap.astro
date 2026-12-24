@@ -342,7 +342,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0 24px;
-		border-top: 1px solid var(--rule);
 	}
 	label {
 		position: relative;
@@ -353,6 +352,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		align-items: center;
 		padding: 13px 0 14px;
 		border-bottom: 1px solid var(--rule);
+	}
+	label:nth-child(-n + 3) {
+		border-top: 1px solid var(--rule);
 	}
 	label:has(:focus-visible) {
 		border-radius: 4px;
@@ -378,6 +380,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		color: var(--ink-soft);
 		font-size: 13px;
 		line-height: 1.6;
+		/* The bracket hangs, so that the names start where the lines above do. */
+		text-indent: -0.5em;
 	}
 	.short,
 	.check {
@@ -913,9 +917,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		.switches {
 			grid-template-columns: repeat(auto-fit, minmax(max(110px, 30%), 1fr));
 			gap: 8px;
-			border: 0;
 		}
-		label {
+		label:nth-child(n) {
 			grid-template-columns: minmax(0, 1fr) auto;
 			align-content: center;
 			gap: 4px;

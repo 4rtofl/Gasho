@@ -47,7 +47,8 @@ npm run check    # 書式（Biome）と型の検査
 - `src/components/docs/index.ts`・`search.ts`：Docs の検索。ビルドのときに、Docs とよくある質問の本文を `/docs/search.json` に書き出し、開いた人のブラウザーの中で探す。言い換えの言葉は `search.ts` の `also` に足す
 - `src/data/changelog.yaml`：Change log のページに出す変更。ページは `src/pages/changelog.astro`、部品は `src/components/changelog/`
 - `src/pages/gasho.astro`・`src/gasho/`：🙏 Gasho のページ。前の置き場所から書式を変えずに移したので、Biome の対象から外している
-- `public/og.jpg`：リンクを共有したときに出る画像。トップページの上を 1200×630 で撮ったもの。見出しを変えたら撮り直す
+- `src/og/`・`src/pages/og/`：リンクを共有したときに出る画像。ビルドのときに、ページごとに描く。ページの題を変えたら `pages.ts` の題も直す。プラグインを足したら `plugins.ts` に絵を足す（無いとビルドが止まる）。Docs は題と見出しから作るので、直さなくてよい
+- `src/noto.ts`：字体の Noto Sans JP を取ってくる。`src/fonts.ts`（サイトの字体）と `src/og/` が使う
 - `src/authors.ts`：作者。下の帯と、Change log に出す
 
 ## Docs を直す

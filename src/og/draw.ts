@@ -1,0 +1,158 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import * as hb from "harfbuzzjs";
+import subset from "subset-font";
+import { notoSansJp } from "../noto";
+
+/** The colors of the site, and those of the app's screens on it. */
+export const colors = {
+	paper: "#0e0f11",
+	ink: "#ecebe6",
+	soft: "#a2a29d",
+	rule: "#ecebe633",
+	line: "#c4c3bf",
+	app: "#0a0a0a",
+	raised: "#181818",
+	edge: "#ffffff2e",
+	text: "#fafafa",
+	dim: "#a1a1a1",
+	busy: "#fe9a00",
+	idle: "#00bc7d",
+	good: "#34d399",
+	bad: "#ff6467",
+	asks: "#79b8ff",
+};
+
+interface Written {
+	size?: number;
+	weight?: number;
+	fill?: string;
+	mono?: boolean;
+	/** The end of the text is at x, or its middle. */
+	from?: "end" | "middle";
+	/** Set closer, as the headings of the site are. */
+	tight?: boolean;
+}
+
+const latin = (name: string) =>
+	subset(
+		readFileSync(resolve(`node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`)),
+		Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i))
+			.join("")
+			.concat("·×…“”"),
+		{ targetFormat: "truetype", variationAxes: { wght: { min: 400, max: 700 } } },
+	);
+const faces = Object.fromEntries(
+	Object.entries({ geist: await latin("geist"), mono: await latin("geist-mono"), noto: await notoSansJp() }).map(
+		([name, data]) => [name, new hb.Face(new hb.Blob(new Uint8Array(data).buffer))],
+	),
+) as Record<"geist" | "mono" | "noto", hb.Face>;
+const fonts = new Map<string, hb.Font>();
+const fontOf = (name: keyof typeof faces, weight: number) => {
+	const key = `${name} ${weight}`;
+	const font = fonts.get(key) ?? new hb.Font(faces[name]);
+	if (!fonts.has(key)) {
+		font.setVariations([new hb.Variation("wght", weight)]);
+		fonts.set(key, font);
+	}
+	return font;
+};
+
+/** The letters as outlines, for no font has to be on the machine that builds, and how wide they are. */
+function set(value: string, { size = 30, weight = 500, mono, tight }: Written) {
+	const parts: string[] = [];
+	let x = 0;
+	for (const run of value.match(/[ -~·×…“”]+|[^ -~·×…“”]+/g) ?? []) {
+		const isLatin = /^[ -~·×…“”]/.test(run);
+		const name = isLatin ? (mono ? "mono" : "geist") : "noto";
+		const font = fontOf(name, weight);
+		const scale = size / faces[name].upem;
+		const buffer = new hb.Buffer();
+		buffer.addText(run);
+		buffer.guessSegmentProperties();
+		hb.shape(font, buffer, tight && !isLatin ? [new hb.Feature("palt", 1)] : []);
+		const places = buffer.getGlyphPositions();
+		for (const [i, { codepoint }] of buffer.getGlyphInfos().entries()) {
+			const { xAdvance = 0, xOffset = 0, yOffset = 0 } = places[i] ?? {};
+			const outline = font.glyphToPath(codepoint);
+			if (outline)
+				parts.push(
+					`<path transform="translate(${(x + xOffset * scale).toFixed(2)} ${(-yOffset * scale).toFixed(2)}) scale(${scale.toFixed(5)} ${(-scale).toFixed(5)})" d="${outline}"/>`,
+				);
+			x += xAdvance * scale - (tight ? size * 0.03 : 0);
+		}
+	}
+	return { outlines: parts.join(""), width: x };
+}
+
+export const width = (value: string, how: Written = {}) => set(value, how).width;
+/** Text whose baseline is at y. */
+export const text = (value: string, x: number, y: number, how: Written = {}) => {
+	const { outlines, width } = set(value, how);
+	const left = x - (how.from === "end" ? width : how.from === "middle" ? width / 2 : 0);
+	return `<g transform="translate(${left.toFixed(2)} ${y})" fill="${how.fill ?? colors.text}">${outlines}</g>`;
+};
+
+export const box = (
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	{ r = 14, fill = "none", stroke = "none", thick = 2 } = {},
+) =>
+	`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${thick}"/>`;
+export const dot = (x: number, y: number, r: number, fill: string) =>
+	`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+export const line = (d: string, stroke = colors.rule, thick = 2) =>
+	`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${thick}" stroke-linecap="round" stroke-linejoin="round"/>`;
+export const at = (x: number, y: number, ...parts: string[]) =>
+	`<g transform="translate(${x} ${y})">${parts.join("")}</g>`;
+
+/** An icon of Lucide, whose middle is at x and y. */
+export const icon = (name: string, x: number, y: number, size = 30, stroke = colors.text) => {
+	const source = readFileSync(resolve(`node_modules/@lucide/astro/src/icons/${name}.ts`), "utf8");
+	const { node } = JSON.parse(/iconData: LucideIconData = (\{.*\});/.exec(source)?.[1] ?? "") as {
+		node: [string, Record<string, string>][];
+	};
+	const shapes = node.map(
+		([tag, attributes]) =>
+			`<${tag} ${Object.entries(attributes)
+				.map(([name, value]) => `${name}="${value}"`)
+				.join(" ")}/>`,
+	);
+	return `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 24})" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes.join("")}</g>`;
+};
+
+/** A button or a mark, as wide as its text. Its left top is at x and y. */
+export const chip = (
+	value: string,
+	x: number,
+	y: number,
+	{ fill = "#2a2a2a", stroke = "none", color = colors.text, size = 28, h = 58, pad = 22, r = 14, weight = 600 } = {},
+) => {
+	const how = { size, weight, fill: color };
+	return (
+		box(x, y, width(value, how) + pad * 2, h, { r, fill, stroke }) + text(value, x + pad, y + h / 2 + size * 0.36, how)
+	);
+};
+export const chipWidth = (value: string, { size = 28, pad = 22, weight = 600 } = {}) =>
+	width(value, { size, weight }) + pad * 2;
+
+/** The text on lines of at most `most`. A line does not start with a mark. */
+export const lines = (value: string, most: number, how: Written = {}) => {
+	const all = [""];
+	for (const part of value.match(/[ -~]+?(?= |[^ -~]|$)|[^ -~][、。」）ー]*/g) ?? []) {
+		const last = all.length - 1;
+		if (all[last] && width(all[last] + part, how) > most) all.push(part.trimStart());
+		else all[last] += part;
+	}
+	return all;
+};
+export const block = (value: string, x: number, y: number, most: number, how: Written = {}, step = 1.55) =>
+	lines(value, most, how)
+		.map((line, i) => text(line, x, y + i * (how.size ?? 30) * step, how))
+		.join("");

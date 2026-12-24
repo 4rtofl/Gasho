@@ -8,7 +8,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "入れると、隣の VS Code とそろう",
-			about: "テーマをまだ選んでいなければ、設定は要りません。",
+			about: "入れた時点で画面の全体が替わります。設定は要りません。",
 			length: 9000,
 			beats: [
 				{ at: 0, moment: "shelf" },

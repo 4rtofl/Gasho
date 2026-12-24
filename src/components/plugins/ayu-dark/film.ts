@@ -11,15 +11,18 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "同じ画面が、紺に替わる",
-			about: "設定の「表示」で選びます。いつでも標準に戻せます。",
-			length: 7600,
+			about: "「プラグイン」で有効にします。無効にすれば、標準に戻ります。",
+			length: 9000,
 			beats: [
 				{ at: 0, moment: "plain" },
-				{ at: 1300, moment: "choosing", press: "menu-設定" },
-				{ at: 1400, look: { at: "themes", zoom: 1.5, phone: 1.05 } },
-				{ at: 2900, moment: "worn", press: "theme-ayu" },
-				{ at: 3900, look: {} },
-				{ at: 5100, moment: "back", press: "settings-back" },
+				{ at: 1200, moment: "shelf", press: "menu-プラグイン" },
+				{ at: 2400, moment: "detail", press: "card" },
+				{ at: 2500, look: { at: "detail", zoom: 1.45, phone: 1.05 } },
+				{ at: 4100, moment: "changing", press: "install" },
+				{ at: 4500, moment: "worn" },
+				{ at: 5700, moment: "closed", press: "install-close" },
+				{ at: 5800, look: {} },
+				{ at: 7000, moment: "back", press: "worktree-contact-form" },
 			],
 		},
 		{

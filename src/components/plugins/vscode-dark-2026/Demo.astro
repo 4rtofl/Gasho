@@ -7,14 +7,38 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
+import Shelf from "../kit/Shelf.astro";
 import Types from "../kit/Types.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import Editor from "./Editor.astro";
 import { during, scenes, still } from "./film.ts";
-import Shelf from "./Shelf.astro";
 
 const shelf = during(["shelf", "talk"]);
+const worn = during(["worn"]);
+const plugins = {
+	id: "vscode-dark-2026",
+	shown: [
+		"kanban",
+		"github-review",
+		"vscode-dark-2026",
+		"kaimami",
+		"ok",
+		"word-meaning",
+		"just-chat",
+		"git",
+		"conversession",
+	],
+	tab: "探す",
+	installed: [
+		{ count: 0, when: during(["shelf", "worn"]) },
+		{ count: 1, when: worn },
+	],
+	out: during(["shelf", "worn"]),
+	in: worn,
+	open: during(["detail", "closed"]),
+	detail: { whens: { out: during(["detail", "going"]), going: during(["going", "worn"]), in: worn } },
+} as const;
 const talk = during(["talk"]);
 const before = during(["talk", "sent"]);
 const sent = during(["sent"]);
@@ -43,7 +67,7 @@ const states: Is[] = [
 					{theme && <i class="worn" {...during(["worn"])} />}
 					<div class="whole">
 						<Window worktree="api-types" states={{ "api-types": states }} at={{ プラグイン: shelf }} theme={theme}>
-							<div class="fill" {...shelf}><Shelf /></div>
+							<div class="fill" {...shelf}><Shelf {...plugins} /></div>
 							<div class="fill" {...talk}>
 								<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={states} turns={[{ number: 1, when: before }, { number: 2, when: sent }]} write={write}>
 									<div {...before}><Types open /></div>

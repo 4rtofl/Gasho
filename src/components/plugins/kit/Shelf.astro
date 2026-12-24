@@ -3,42 +3,36 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// 「プラグイン」 of the app: what can be put in, and what one of them asks for before it goes in.
+// 「プラグイン」 of the app: what is in or can go in, and the detail of the one that a film is about.
 import Check from "@lucide/astro/icons/check";
 import Lock from "@lucide/astro/icons/lock";
 import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Search from "@lucide/astro/icons/search";
-import { plugins } from "../catalog.ts";
+import type { ComponentProps } from "astro/types";
+import type { When } from "../../film/script.ts";
+import { monogram, plugins } from "../catalog.ts";
 import Detail from "../Detail.astro";
-import { during } from "./film.ts";
 
-const id = "vscode-dark-2026";
-const theme = plugins.find((plugin) => plugin.id === id);
-const shown = [
-	"kanban",
-	"github-review",
-	id,
-	"kaimami",
-	"ok",
-	"word-meaning",
-	"just-chat",
-	"git",
-	"conversession",
-].flatMap((id) => plugins.find((plugin) => plugin.id === id) ?? []);
-const letters: Record<string, string> = {
-	"just-chat": "JC",
-	"word-meaning": "WM",
-	kanban: "カ",
-	kaimami: "KA",
-	ok: "OK",
-	"github-review": "GR",
-	git: "GI",
-	conversession: "CO",
-	[id]: "VC",
-};
-const out = during(["shelf", "worn"]);
-const worn = during(["worn"]);
+interface Props {
+	id: string;
+	/** Those on the page. */
+	shown: readonly string[];
+	tab: "入れているもの" | "探す";
+	/** How many are in, and when. */
+	installed: readonly { count: number; when: When }[];
+	/** Of the one that the film is about: while it is not in, once it is, and while it is in but off. */
+	out?: When;
+	in?: When;
+	off?: When;
+	/** While its detail is open, and what that shows. */
+	open: When;
+	detail: Omit<ComponentProps<typeof Detail>, "plugin" | "spot">;
+}
+const { id, shown, tab, installed, out, in: put, off, open, detail } = Astro.props;
+const cards = shown.flatMap((id) => plugins.find((plugin) => plugin.id === id) ?? []);
+const one = plugins.find((plugin) => plugin.id === id);
+const all = tab === "入れているもの";
 ---
 
 <div class="shelf">
@@ -47,27 +41,26 @@ const worn = during(["worn"]);
 		<span class="round"><RefreshCw />再読み込み</span>
 		<span class="round wide"><Search /><span class="soft">名前・できることで探す</span></span>
 	</div>
-	<div class="round tabs"><span>入れているもの<small><span {...out}>0</span><span {...worn}>1</span></small></span><span class="open">探す<small>{plugins.length}</small></span><span>更新<small>0</small></span></div>
+	<div class="round tabs"><span class:list={{ open: all }}>入れているもの<small>{installed.map(({ count, when }) => <span {...when}>{count}</span>)}</small></span><span class:list={{ open: !all }}>探す<small>{plugins.length}</small></span><span>更新<small>0</small></span></div>
 	<div class="cards">
 		{
-			shown.map((plugin) => (
-				<div class="card" data-spot={plugin === theme ? "card" : undefined}>
-					<p><i class="letters">{letters[plugin.id]}</i><b>{plugin.name}</b></p>
+			cards.map((plugin) => (
+				<div class="card" data-spot={plugin === one ? "card" : undefined}>
+					<p><i class="letters">{monogram(plugin.name)}</i><b>{plugin.name}</b></p>
 					<p class="soft">{plugin.does}</p>
+					{off && plugin === one && <p class="soft off" {...off}>無効にしています。</p>}
 					<p class="end">
 						{plugin.permissions && <span class="asks"><Lock />操作 {Object.keys(plugin.permissions).length}</span>}
-						<i class="add" {...(plugin === theme ? out : {})}><Plus /></i>
-						{plugin === theme && <i class="add in" {...worn}><Check /></i>}
+						{!all && <i class="add" {...(plugin === one ? out : {})}><Plus /></i>}
+						{(all || plugin === one) && <i class="add in" {...(plugin === one ? put : {})}><Check /></i>}
 					</p>
 				</div>
 			))
 		}
 	</div>
 </div>
-<div class="shade" {...during(["detail", "closed"])}>
-	<div class="dialog appears" data-spot="detail">
-		{theme && <Detail plugin={theme} spot="install" whens={{ out: during(["detail", "going"]), going: during(["going", "worn"]), in: worn }} />}
-	</div>
+<div class="shade" {...open}>
+	<div class="dialog appears" data-spot="detail">{one && <Detail plugin={one} spot="install" {...detail} />}</div>
 </div>
 
 <style>
@@ -169,15 +162,11 @@ const worn = during(["worn"]);
 		font-style: normal;
 		font-weight: 600;
 	}
-	.low {
-		margin-top: auto;
+	.off {
 		font-size: calc(12 * var(--u));
 	}
 	.end {
 		margin-top: auto;
-	}
-	.low + .end {
-		margin-top: 0;
 	}
 	.asks {
 		--icon: 12;

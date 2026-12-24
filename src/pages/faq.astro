@@ -46,6 +46,7 @@ const data = {
 				))
 			}
 			<p class="else">入れたのに動かないときは、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。ここに無いことは、<a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">GitHub の Q&amp;A</a> で聞いてください。</p>
+			<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/start/">最初の作業を試す</a><a href="/docs/">始める手順</a></div>
 		</div>
 	</div>
 </Page>
@@ -150,6 +151,17 @@ const data = {
 		margin-top: 48px;
 		color: var(--ink-soft);
 		font-size: 15px;
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 18px 28px;
+		margin-top: 40px;
+		font-size: 15px;
+	}
+	.action a:not(.button) {
+		border-bottom: 1px solid var(--rule-strong);
 	}
 	@media (max-width: 1000px) {
 		.faq {

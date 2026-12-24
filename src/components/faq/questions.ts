@@ -6,7 +6,7 @@ import { browserOnly } from "../plugins/catalog.ts";
 
 const plugins =
 	browserOnly.length > 0
-		? "カタログのプラグインの多くは、いまはブラウザーで開く Gasho に出るので、使うときにブラウザーでも開きます。"
+		? "プラグインは、まだ多くがブラウザーで開く Gasho に出るので、使うときにブラウザーでも開きます。"
 		: "";
 
 /** The answers are HTML; the first sentence of each is the answer. */
@@ -55,7 +55,7 @@ export const groups = [
 				q: "ブラウザーでも使えますか",
 				a: [
 					"使えます。Gasho サーバーを入れると、ブラウザーで開く画面も入り、<code>http://&lt;Gasho サーバー&gt;:7740</code> で開けます。はじめに、登録コードを入れます。",
-					`ふだんは、アプリを使います。新しい機能は、アプリにだけ足しています。${plugins}どちらにも、同じセッションが並びます。`,
+					`ふだんは、アプリを使います。Gasho そのものの新しい機能は、アプリにだけ足しています。${plugins}どちらにも、同じセッションが並びます。`,
 				],
 			},
 			{
@@ -146,7 +146,7 @@ export const groups = [
 				id: "push",
 				q: "確認なしに、push や削除をしませんか",
 				a: [
-					"エージェントの権限の設定のとおりに動きます。Gasho は、Claude Code の設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Codex は、<code>~/.codex/config.toml</code> の設定のとおりに確認を出します。",
+					"エージェントの権限の設定のとおりに動きます。Gasho は、その設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Codex は、<code>~/.codex/config.toml</code> の設定のとおりに確認を出します。",
 					'<a href="/automations/#ask">push の前に確認を出す設定</a>',
 				],
 			},

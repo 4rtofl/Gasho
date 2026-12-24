@@ -73,16 +73,15 @@ const table = [
 					{themes.map(({ name }) => <button type="button" data-theme-of={name}>{name}</button>)}
 				</div>
 				<div class="inline"><Written depth={1} /></div>
-				<p>コードをコピーして <code>my-theme/gasho-plugin.json</code> に保存し、Gasho サーバーのマシンで次を流すと、アプリとブラウザーの画面が、この色になります。ほかのテーマを入れているときは、アプリの「プラグイン」で、先に無効にします。</p>
+				<p>コードを、上に出ている名前で保存します。Gasho サーバーのマシンで次を流すと、アプリとブラウザーの画面が、この色になります。</p>
 				<pre><code>gasho-hub plugin add my-theme</code></pre>
-				<p class="note">文字や線の一部は、暗い地に合わせた色のまま残ります。いまは、暗い配色が向いています。</p>
+				<p class="note">ほかのテーマを入れているときは、アプリの「プラグイン」で、先に無効にします。文字や線の一部は、暗い地に合わせた色のまま残るので、いまは、暗い配色が向いています。</p>
 			</section>
 
 			<section id="parts" data-depth="2">
 				<Lines depth={2} />
 				<h2>プラグインを足す</h2>
 				<p>タブ・ボタン・パネル・ページは、プラグインで足します。カタログに 14 個あり、入れると、起動し直さずに画面に出ます。スイッチで、入れたり外したりしてみてください。</p>
-				
 				<div class="inline"><Written depth={2} /></div>
 				{away("github-implement", "remote-control-shell", "ok", "kanban") && <p class="note">この 4 つは、いまはブラウザーで開く Gasho に出ます。アプリに出す作業は、<a href={issue}>GitHub の Issue</a> で進めています。</p>}
 				<p class="more"><a href="/plugins/">14 個のプラグインを見る</a></p>

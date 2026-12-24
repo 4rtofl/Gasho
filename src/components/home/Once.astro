@@ -87,6 +87,14 @@ const { silent } = Astro.props;
 	[data-moves="waits"] :global(*) {
 		animation-play-state: paused !important;
 	}
+	/* A pointer is there only for what it does. */
+	.once:not([data-moves="on"]) :global(.pointer) {
+		visibility: hidden;
+	}
+	[data-moves="on"] :global(.pointer) {
+		opacity: 0;
+		transition: opacity 0.4s 5s;
+	}
 	/* Below the figure, in the space before the next section. */
 	button {
 		position: absolute;

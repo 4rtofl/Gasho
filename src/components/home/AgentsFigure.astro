@@ -23,7 +23,7 @@ const after = { account: "個人用", used: 8 };
 			<p>working server でセッションを起動します。Gasho から入力できます。</p>
 			<div class="field machine">working server<span>mac-mini<Chevron size={16} /></span></div>
 			<div class="field">エージェント<span>{agents[0]}<Chevron size={16} /></span></div>
-			<div class="menu">{agents.map((name, i) => <span class:list={{ first: i === 0, picked: name === picked }}>{name}{name === picked && <Pointer size={20} fill="#111" color="#fff" stroke-width={1.6} />}</span>)}</div>
+			<div class="menu">{agents.map((name, i) => <span class:list={{ first: i === 0, picked: name === picked }}>{name}{name === picked && <Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} />}</span>)}</div>
 		</div>
 	</div>
 	<div
@@ -40,7 +40,7 @@ const after = { account: "個人用", used: 8 };
 			<p>このセッションを休止し、選んだアカウントで同じ会話を再開します。</p>
 			<p>今のアカウント：{before.account}</p>
 			<div class="option"><i></i>{after.account}<span>Max</span></div>
-			<div class="buttons"><span>キャンセル</span><span class="press">切り替える<Pointer size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
+			<div class="buttons"><span>キャンセル</span><span class="press">切り替える<Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
 		</div>
 		<div class="limit then" aria-hidden="true">
 			<p><b>5時間の上限</b>{after.account}<span>{after.used}%</span></p>

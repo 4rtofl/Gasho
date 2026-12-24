@@ -6,6 +6,7 @@
 import FolderGit from "@lucide/astro/icons/folder-git";
 import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import Sparkles from "@lucide/astro/icons/sparkles";
 import Undo from "@lucide/astro/icons/undo-2";
 
 const pulls = [
@@ -15,36 +16,57 @@ const pulls = [
 		by: "mio",
 		verdict: "マージ可能",
 		good: true,
-		at: 0.9,
+		at: 1.9,
 		act: "マージしてもらう",
 	},
-	{ number: 44, title: "招待のメールを送り直せるようにする", by: "sora", verdict: "要修正", at: 1.9, act: "差し戻す" },
+	{ number: 44, title: "招待のメールを送り直せるようにする", by: "sora", verdict: "要修正", at: 2.8, act: "差し戻す" },
 	{ number: 30, title: "料金の表を、狭い画面で読めるようにする", by: "ren" },
-	{ number: 28, title: "使わなくなった画像を消す", by: "mio" },
 ];
 ---
 
+<div class="top"><span><b>レビューを頼まれた Pull request</b><small>3 件</small></span><span class="kit-button press"><Sparkles />まとめてレビューさせる</span></div>
 <div class="rows">
 	{
 		pulls.map(({ number, title, by, verdict, good, at, act }) => (
-			<div class="row" style={at && `--at: ${at}s`}>
+			<div class="row">
 				<GitPullRequest />
 				<div>
 					<p>
 						<b>{title}</b>
-						<span class="swap"><em class:list={{ out: verdict }}><i class="pulse" />レビュー中</em>{verdict && <em class:list={["in", good ? "good" : "bad"]}><i />{verdict}</em>}</span>
+						<span class="swap in" style="--at: 0.7s"><em class:list={{ out: verdict }} style={`--at: ${at ?? 0}s`}><i class="pulse" />レビュー中</em>{verdict && <em class:list={["in", good ? "good" : "bad"]} style={`--at: ${at}s`}><i />{verdict}</em>}</span>
 					</p>
-					<small>#{number} · {by} · <FolderGit /><code>review-{number > 40 ? "sample-app" : "sample-site"}-{number}</code></small>
+					<small>#{number} · {by}<span class="in" style="--at: 0.7s"><FolderGit /><code>review-{number > 40 ? "sample-app" : "sample-site"}-{number}</code></span></small>
 				</div>
-				{act && <span class="kit-button primary pop">{good ? <GitMerge /> : <Undo />}{act}</span>}
+				{act && <span class="kit-button primary pop" style={`--at: ${at}s`}>{good ? <GitMerge /> : <Undo />}{act}</span>}
 			</div>
 		))
 	}
 </div>
 
 <style>
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: 20px 24px 14px;
+	}
+	.top > span:first-child {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+	}
+	:global([data-playing]) .press {
+		animation: review-press 0.5s 0.3s;
+	}
+	@keyframes review-press {
+		40% {
+			background: #e5e5e5;
+			color: #171717;
+			scale: 0.96;
+		}
+	}
 	.rows {
-		margin: 24px 24px 0;
+		margin: 0 24px;
 		border: 1px solid var(--edge);
 		border-radius: 14px;
 		background: var(--surface);
@@ -79,12 +101,16 @@ const pulls = [
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	small {
+	small,
+	small span {
 		--icon: 13;
 		display: flex;
 		align-items: center;
 		gap: 5px;
 		white-space: nowrap;
+	}
+	small span {
+		margin-left: 6px;
 	}
 	code {
 		font: 12px var(--mono);
@@ -127,8 +153,19 @@ const pulls = [
 		}
 	}
 	@media (max-width: 480px) {
+		.top {
+			margin: 16px 18px 12px;
+		}
+		.top b,
+		.top small {
+			font-size: 13px;
+		}
+		.top > span:first-child {
+			display: grid;
+			gap: 0;
+		}
 		.rows {
-			margin: 20px 18px 0;
+			margin: 0 18px;
 		}
 		.row {
 			gap: 11px;

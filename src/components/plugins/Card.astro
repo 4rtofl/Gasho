@@ -24,7 +24,7 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありま�
 
 <a href={`/plugins/${id}/`} style={`--span: ${width}`}>
 	<div class="crop" style={asStyle(themes.gasho)} aria-hidden="true"><Crop /></div>
-	<h3>{plugin.name}{plugin.inApp && <span>アプリで動きます</span>}</h3>
+	<h3>{plugin.name}<span>{plugin.inApp ? "アプリ・ブラウザー" : "ブラウザー"}</span></h3>
 	<p>{plugin.does}</p>
 </a>
 

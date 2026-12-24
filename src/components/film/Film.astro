@@ -80,6 +80,15 @@ const [phoneWidth, phoneHeight] = phone;
 		line-height: 1.5;
 		transform-origin: 0 0;
 	}
+	/* A copy of how it was, on its way out (play.ts). */
+	.stage:global(.before) {
+		position: absolute;
+		inset: 0;
+	}
+	.stage:global(.before) :global(*) {
+		animation: none !important;
+		transition: none !important;
+	}
 	/* As in draw.ts. */
 	@container (max-width: 560px) {
 		.stage {

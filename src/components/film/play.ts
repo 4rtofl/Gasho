@@ -63,13 +63,24 @@ export function play(root: HTMLElement) {
 		time = 0;
 		mark(scene);
 	}
-	/** From somewhere else in the film, so the window comes in anew. */
+	/** What is there now stays over the window, and fades away from what comes next. */
+	function fade() {
+		if (!stage) return;
+		const before = stage.cloneNode(true) as HTMLElement;
+		before.classList.add("before");
+		before.style.transform = getComputedStyle(stage).transform;
+		stage.after(before);
+		before
+			.animate({ opacity: [1, 0] }, { duration: 420, easing: "ease-in-out" })
+			.finished.finally(() => before.remove());
+	}
+	/** From somewhere else in the film. */
 	function cut(next: number) {
+		fade();
 		begin(next);
 		started = true;
 		root.toggleAttribute("data-playing", true);
 		show(true);
-		for (const part of stage?.children ?? []) if (part !== pointer) part.animate({ opacity: [0, 1] }, 400);
 	}
 	function step(now: number) {
 		// Not more than this, when the tab has been in the background.

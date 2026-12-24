@@ -8,23 +8,13 @@
 // motion is reduced, the end is what shows. All of it is over within 5 seconds.
 import Play from "@lucide/astro/icons/play";
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
-
-interface Props {
-	/** Without a button of its own: a `play` event does the same. */
-	silent?: boolean;
-}
-const { silent } = Astro.props;
 ---
 
 <div class="once">
 	<slot />
-	{
-		!silent && (
-			<button type="button" hidden>
-				<span class="first"><Play size={13} fill="currentColor" />再生</span><span class="again"><RotateCcw size={13} />もう一度</span>
-			</button>
-		)
-	}
+	<button type="button" hidden>
+		<span class="first"><Play size={13} fill="currentColor" />再生</span><span class="again"><RotateCcw size={13} />もう一度</span>
+	</button>
 </div>
 
 <script>
@@ -69,7 +59,6 @@ const { silent } = Astro.props;
 			run();
 			motion.ask(true);
 		});
-		once.addEventListener("play", run);
 		if (motion.welcome) wait();
 		motion.onChange((welcome) => {
 			const { top, bottom } = once.getBoundingClientRect();

@@ -44,7 +44,16 @@ export const end = (text: string) => {
 	return taken.join("").trimStart();
 };
 /** The last text in what holds a sentence, also when it is of a link. */
-const lasts = /(?<=[>;])([^<>&]{2,})((?:<\/a>)?(?:<\/(?:p|dd|dt|li|td|th|h[1-4]|small|figcaption)>|<\/div><\/td>))/g;
+const lasts =
+	/(?<=>)((?:[^<>]|<wbr>){2,})((?:<\/a>)?(?:<\/(?:p|dd|dt|li|td|th|h[1-4]|small|figcaption)>|<\/div><\/td>))/g;
+/** Keeps the end of a text in one line. The text stays one box, for what lays its texts out side by side (a flex or a grid). */
+const keep = (text: string) => {
+	const said = text.slice(Math.max(text.lastIndexOf(";"), text.lastIndexOf(">")) + 1).trimEnd();
+	const last = end(said);
+	const at = text.lastIndexOf(last);
+	const whole = `<span class="whole">${text.slice(at)}</span>`;
+	return last === "" ? text : at === 0 ? whole : `<span>${text.slice(0, at)}${whole}</span>`;
+};
 
 /**
  * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
@@ -67,12 +76,10 @@ export const breaks = (): AstroIntegration => ({
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
 						close,
 				);
-				const kept = html.replace(lasts, (_, text: string, close) => {
-					const last = end(text.trimEnd());
-					const at = text.lastIndexOf(last);
-					return `${text.slice(0, at)}<span class="whole">${text.slice(at)}</span>${close}`;
-				});
-				writeFileSync(file, kept);
+				writeFileSync(
+					file,
+					html.replace(lasts, (_, text: string, close) => keep(text) + close),
+				);
 			}
 		},
 	},

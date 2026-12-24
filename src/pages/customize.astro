@@ -62,7 +62,7 @@ const table = [
 		<div class="text">
 			<section class="opening" data-depth="0">
 				<h1>色から本体まで、<br />作り変えられる。</h1>
-				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。手間の少ないものから 5 段階で、書くものと、変わる所を見せます。</p>
+				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。手間の少ないものから 5 段階で、書くものと、変わる所を見せます。{browserOnly.length > 0 && "プラグインの多くは、いまはブラウザーで開く Gasho に出ます。"}</p>
 				<ul class="phone">{depths.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
 			</section>
 

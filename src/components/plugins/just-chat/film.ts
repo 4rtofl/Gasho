@@ -29,7 +29,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "答えを読んだら、作業へ戻る",
-			about: "聞いているあいだに、頼んだ作業は終わっています。",
+			about: "聞いているあいだも、頼んだ作業は進みます。",
 			length: 8800,
 			beats: [
 				{ at: 0, moment: "reading" },

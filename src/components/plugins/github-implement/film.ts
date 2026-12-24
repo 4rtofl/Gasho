@@ -11,7 +11,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "指摘を読んで、隣の会話で直させる",
-			about: "レビューがコードに付けたコメントも、差分と一緒に出ます。",
+			about: "レビューした人がコードに付けたコメントも、差分と一緒に出ます。",
 			length: 11400 + typed,
 			beats: [
 				{ at: 0, moment: "talking" },

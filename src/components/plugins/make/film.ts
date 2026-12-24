@@ -32,7 +32,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "もう 1 行で、Gasho につなぐ",
+			name: "ビルドして、Gasho につなぐ",
 			about: "会話の下に、そのまま出ます。押すと送ります。",
 			length: 9400 + linked,
 			beats: [

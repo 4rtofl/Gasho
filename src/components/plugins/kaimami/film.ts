@@ -11,7 +11,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "作業を止めずに、いまを聞く",
-			about: "会話は動いたまま、横のパネルに答えが出ます。",
+			about: "横のパネルに、いま・済んだこと・残りが出ます。",
 			length: 9600,
 			beats: [
 				{ at: 0, moment: "working" },
@@ -26,7 +26,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "落ちた理由も、作業中に聞ける",
-			about: "質問も答えも、会話には残りません。",
+			about: "質問を書いて「覗く」を押すと、答えが上に足されます。",
 			length: 12600 + typed,
 			beats: [
 				{ at: 0, moment: "checking", look: { at: "activity", zoom: 1.9, phone: 1 } },

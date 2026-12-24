@@ -146,8 +146,10 @@ export const kinds: Kind[] = [
 export const asking = (kind: Kind, choice: Choice) => `${choice.when}、\n${kind.where}、${kind.does}`;
 export const command = (kind: Kind, choice: Choice) =>
 	[
-		`gasho-daemon automation add --name '${kind.title}'`,
-		choice.flags,
+		"gasho-daemon automation add",
+		`--name '${kind.title}'`,
+		// An option a line: a phone would break a longer one after its "--".
+		...choice.flags.split(/ (?=--)/),
 		`${kind.folder}`,
 		`--prompt '${kind.prompt}'`,
 	].join(" \\\n  ");

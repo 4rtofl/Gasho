@@ -57,7 +57,7 @@ const table = [
 		<div class="text">
 			<section class="opening" data-depth="0">
 				<h1>どこまで、<br />作り変えられるか。</h1>
-				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。色だけ変えることも、本体を書き換えることもできます。何を書くと、どこが変わるかを、手間の少ないものから 5 段階で見せます。</p>
+				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。色だけ変えることも、本体を書き換えることもできます。手間の少ないものから 5 段階で、書くものと、変わる所を見せます。</p>
 				<ul class="phone">{depths.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
 			</section>
 
@@ -100,7 +100,7 @@ const table = [
 				<p>カタログに無いものは、自分で作れます。画面は React と TypeScript、マシンで動く処理は Node.js で書きます。ボタンや画面は、サイドバーや入力欄の下など、<a href="/docs/plugins/#画面に足せる場所">18 か所</a>に出せます。</p>
 				<p>コードの中のボタンの名前を、書き換えてみてください。作っているフォルダーを Gasho につないでおくと、このように、保存するたびに画面が入れ替わります。</p>
 				<div class="inline"><Written depth={4} /></div>
-				{!typescriptInApp && <p class="note">TypeScript で書いたものは、いまはブラウザーで開く Gasho に出ます。アプリに出すには、Rust で書きます。いま出せるのは、回答の文を選んだときに、そのそばに開く所だけです。</p>}
+				{!typescriptInApp && <p class="note">TypeScript で書いたものは、いまはブラウザーで開く Gasho に出ます。アプリに出すには、Rust で書きます。いま Rust で足せるのは、回答の文を選んだときに、すぐそばに開く小さな画面だけです。</p>}
 				<p class="more"><a href="/docs/plugins/">この「変更」のボタンを作る手順</a></p>
 			</section>
 

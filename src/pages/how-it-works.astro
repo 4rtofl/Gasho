@@ -15,9 +15,8 @@ const services = [
 		what: "指示・回答と、読んだファイル",
 		when: "作業しているとき",
 		to: "そのエージェントの会社",
-		can: false,
-		stop: "止められない",
-		more: ["エージェントが、その会社のサービスで動くためのものです。ターミナルで動かすときも、同じように届きます。"],
+		stop: "エージェントが動くのに要る",
+		more: ["どのエージェントも、その会社のサービスで動きます。ターミナルで動かすときも、同じように届きます。"],
 	},
 	{
 		what: "会話の記録",
@@ -147,7 +146,7 @@ const connections = [
 		<section class="wide" id="services">
 			<h2><span class="phrase">AI のサービスに</span><span class="phrase">届くもの</span></h2>
 			<div class="text">
-				<p>どのエージェントも、その会社のサービスを使って動きます。ターミナルで動かすときと比べて増えるのは、Remote Control で残る記録と、見出しを付けるために送る文と、工程や図をアプリに出すための説明です。</p>
+				<p>どのエージェントも、その会社のサービスを使って動きます。Gasho から動かすと、ターミナルで動かすときに加えて、3 つが届きます。Remote Control で残る会話の記録、見出しを付けるための文、工程や図をアプリに出すための説明です。</p>
 				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
 			</div>
 			<div>

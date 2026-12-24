@@ -320,6 +320,25 @@ pre code {
 	}
 }
 
+/* Where the system sets the colors (the contrast themes of Windows), what only a background said gets one of its colors. */
+@media (forced-colors: active) {
+	.button {
+		border: 1px solid ButtonText;
+	}
+	:root label:has(> input:not([role="switch"]):checked):not(:has(:focus-visible)) {
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
+	}
+	:root:root:root [role="switch"]::before,
+	:root:root:root [role="switch"] + .switch::after {
+		background: ButtonText;
+	}
+	:root:root:root [role="switch"]:checked,
+	:root:root:root [role="switch"]:checked + .switch {
+		background: Highlight;
+	}
+}
+
 /* On paper: the light colors on white, whichever theme is on, and nothing to press. */
 @media print {
 	:root:root {

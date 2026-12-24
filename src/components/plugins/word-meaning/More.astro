@@ -3,109 +3,110 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// How much of the answer goes along with the word (`contextChars`): half before it, half after it.
+// One word, selected in two answers: what comes back fits each of them.
+import Copy from "@lucide/astro/icons/copy";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import X from "@lucide/astro/icons/x";
+import { phrases } from "../../../phrases.ts";
 import More from "../kit/More.astro";
 
-const before =
-	"ログインの状態は、いまは画面を読み込み直すと消えます。トークンをページの変数に置いているためです。直し方は 2 つあります。1 つは、トークンを localStorage に置く方法です。書き換えは少なくて済みますが、ページで動くどのスクリプトからも読めるので、外から入れた部品に問題があると、そのまま持ち出されます。もう 1 つは、サーバーが Cookie に入れて返す方法です。Cookie に HttpOnly を付けると、ページのスクリプトからは読めなくなります。そのかわり、ブラウザーは同じサイトへの通信に Cookie を自動で付けるので、ほかのサイトに置かれたフォームから送られた通信にも付いてしまいます。これを防ぐために、";
-const word = "SameSite";
-const after =
-	" を Lax にします。Lax にすると、ほかのサイトからの POST には Cookie が付かず、リンクを押して開いたときには付くので、メールのリンクから開いてもログインしたままになります。Strict にすると、リンクから開いたときにも付かず、毎回ログインし直すことになるので、この画面には向きません。あわせて、期限を 14 日にして、使うたびに延ばします。期限が切れたら、いま開いているページを覚えておいて、ログインのあとに同じページへ戻します。テストは、読み込み直してもログインしたままになることと、期限が切れたあとにログインの画面へ移ることの 2 つを足しました。既存のテストは、どれも通っています。ほかの画面は変えていません。";
-const amounts = [0, 200, 600];
-/** The characters on each side, as the plugin takes them. */
-const around = (amount: number) => Math.max(0, Math.round((amount - word.length) / 2));
-const [near, far] = [around(200), around(600)];
+const word = "トークン";
+/** `at`: how far to the right the window comes up, which is under the word. */
+const answers = [
+	{
+		name: "ログインの話のとき",
+		at: 168,
+		before: "ログインすると、サーバーが",
+		after: "を返します。画面はこれを覚えておき、通信のたびに付けます。",
+		meaning: "ログインした人だと示す文字列。ここでは、通信のたびに付けて、本人かを確かめるのに使っている。",
+	},
+	{
+		name: "AI に送る文の話のとき",
+		at: 184,
+		before: "この指示は長く、1 回で 9,000 ",
+		after: "を使います。例を 2 つに減らすと、半分ほどになります。",
+		meaning: "AI が文を区切って読むときの、1 区切り。ここでは、指示の長さを数えるのに使っている。",
+	},
+];
 ---
 
-<More title="前後の文と合わせて、意味を聞きます" text="同じ語でも、文によって意味は変わります。選んだ語と一緒に、回答の前後の文も渡すので、その文での意味が返ります。渡す文字数は、設定で変えられます。">
-	<div class="passage">
-		<fieldset>
-			<legend>Claude Code に渡す文字数</legend>
-			{amounts.map((amount) => <label><input type="radio" name="amount" value={amount} checked={amount === 600} />{amount}{amount === 600 && <small>はじめの値</small>}</label>)}
-		</fieldset>
-		<p>{before.slice(0, -far)}<span class="far">{before.slice(-far, -near)}</span><span class="near">{before.slice(-near)}</span><mark>{word}</mark><span class="near">{after.slice(0, near)}</span><span class="far">{after.slice(near, far)}</span>{after.slice(far)}</p>
+<More title="同じ語でも、文に合わせて答えが変わります" text="選んだ語と一緒に、回答の前後の文も Claude Code に渡します。渡すのは合わせて 600 字までで、設定で変えられます。">
+	<div class="sides">
+		{
+			answers.map(({ name, at, before, after, meaning }) => (
+				<div>
+					<div class="answer">
+						<p>{before}<mark>{word}</mark>{after}</p>
+						<div class="popup" style={`--at: ${at}px`}>
+							<small>意味を調べる<X size={13} /></small>
+							<small>{word}</small>
+							<p set:html={phrases(meaning)} />
+							<div class="acts"><span>もう一度調べる<RefreshCw size={13} /></span><span>コピー<Copy size={13} /></span></div>
+						</div>
+					</div>
+					<h3>{name}</h3>
+				</div>
+			))
+		}
 	</div>
 </More>
 
 <style>
-	.passage {
-		padding: 26px 30px 30px;
+	.answer {
+		overflow: hidden;
+		padding: 28px 30px 30px;
 		border: 1px solid #ffffff1a;
 		border-radius: 14px;
 		background: #121212;
-		color: #7d7d7d;
-		font-size: 14.5px;
-		line-height: 2;
-	}
-	fieldset {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px;
-		margin: 0 0 18px;
-		padding: 0;
-		border: 0;
-		color: #a1a1a1;
-		font-size: 13.5px;
-	}
-	legend {
-		float: left;
-		margin-right: 10px;
-		padding: 0;
-	}
-	label {
-		position: relative;
-		display: flex;
-		gap: 8px;
-		align-items: center;
-		padding: 5px 15px;
-		border: 1px solid #ffffff26;
-		border-radius: 18px;
 		color: #d4d4d4;
-		font-variant-numeric: tabular-nums;
-		line-height: 1.6;
-		cursor: pointer;
+		font: 15px / 1.95 var(--app-font);
 	}
-	label:has(:checked) {
-		border-color: #fafafa;
-		background: #fafafa;
-		color: #171717;
-	}
-	label:has(:focus-visible) {
-		outline: 1.5px solid #fafafa;
-		outline-offset: 3px;
-	}
-	input {
-		position: absolute;
-		opacity: 0;
-	}
-	small {
-		font-size: 11.5px;
-		opacity: 0.7;
-	}
-	.near,
-	.far {
-		transition: color 0.35s;
+	.answer > p {
+		min-height: 3.9em;
 	}
 	mark {
-		padding: 2px 4px;
-		border-radius: 4px;
-		background: #264f78;
-		color: #fff;
+		padding: 3px 0;
+		background: #4a4a4a;
+		color: #fafafa;
 	}
-	.passage:has([value="200"]:checked) .near,
-	.passage:has([value="600"]:checked) :is(.near, .far) {
-		color: #f5f5f5;
+	.popup {
+		display: grid;
+		gap: 8px;
+		width: min(340px, 100%);
+		margin: 10px 0 0 clamp(0px, var(--at), 100% - 340px);
+		padding: 13px 16px 11px;
+		border: 1px solid #ffffff1f;
+		border-radius: 14px;
+		background: #1a1a1a;
+		box-shadow: 0 14px 30px #0008;
+		color: #fafafa;
+		font-size: 14px;
+		line-height: 1.7;
+	}
+	small {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		color: #a1a1a1;
+		font-size: 12px;
+	}
+	.acts {
+		display: flex;
+		gap: 24px;
+		font-size: 12.5px;
+		font-weight: 600;
+	}
+	.acts span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 	}
 	@media (max-width: 860px) {
-		.passage {
-			padding: 18px 18px 22px;
-			font-size: 13.5px;
-			line-height: 1.9;
+		.answer {
+			padding: 20px 20px 22px;
 		}
-		legend {
-			float: none;
-			width: 100%;
+		.answer > p {
+			min-height: 0;
 		}
 	}
 </style>

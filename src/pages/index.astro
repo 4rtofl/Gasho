@@ -135,6 +135,7 @@ import Page from "../layouts/Page.astro";
 	@supports not (word-break: auto-phrase) {
 		main :is(p, li, dd, b) {
 			overflow-wrap: break-word;
+			text-wrap: wrap;
 			word-break: keep-all;
 		}
 	}

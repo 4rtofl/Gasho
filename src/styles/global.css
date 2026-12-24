@@ -76,6 +76,8 @@ body {
 	dt,
 	[data-phrases] {
 		overflow-wrap: anywhere;
+		/* Safari draws the end of a line twice where "pretty" meets "keep-all". */
+		text-wrap: wrap;
 		word-break: keep-all;
 	}
 }

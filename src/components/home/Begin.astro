@@ -5,6 +5,7 @@
 
 // The way from here to the first request, each step with what the reader sees in it.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import { phrases } from "../../phrases.ts";
 import { requests } from "../window/scenes.ts";
 
 const code = [..."ABCD-2345"];
@@ -16,17 +17,17 @@ const code = [..."ABCD-2345"];
 	<ol>
 		<li>
 			<b>マシンに入れる</b>
-			<p>Mac か Linux のターミナルで、コマンドを順に流します。ほかのマシンには、インストーラーが SSH で入れます。</p>
+			<p set:html={phrases("Mac か Linux のターミナルで、コマンドを順に流します。ほかのマシンには、インストーラーが SSH で入れます。")} />
 			<div class="seen command" aria-hidden="true"><code>curl -fsSL https://gasho.4rtofl.org/<wbr />hub/install.sh | sh</code></div>
 		</li>
 		<li>
 			<b>アプリをつなぐ</b>
-			<p>コマンドで出した登録コードを、アプリに入れます。2 台目からのパソコンも、同じようにつなぎます。</p>
+			<p set:html={phrases("コマンドで出した登録コードを、アプリに入れます。2 台目からのパソコンも、同じようにつなぎます。")} />
 			<div class="seen letters" aria-hidden="true">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</div>
 		</li>
 		<li>
 			<b>repo を選んで、頼む</b>
-			<p>Claude Code で信頼したことのある repo が、一覧に出ます。選んだら、ふだんの言葉で頼みます。</p>
+			<p set:html={phrases("Claude Code で信頼したことのある repo が、一覧に出ます。選んだら、ふだんの言葉で頼みます。")} />
 			<div class="seen request" aria-hidden="true"><span>{requests.fix}</span><i><ArrowUp size={16} /></i></div>
 		</li>
 	</ol>

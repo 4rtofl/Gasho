@@ -6,7 +6,7 @@
 import AgentMark from "../kit/AgentMark.astro";
 
 const chats = [
-	{ agent: "codex", name: "README の英語の言い回し" },
+	{ agent: "codex", name: "ボタンの英語の言い方" },
 	{ agent: "claude", name: "cron の書き方" },
 	{ agent: "antigravity", name: "色の名前の付け方" },
 ] as const;
@@ -19,7 +19,7 @@ const chats = [
 	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} />{name}</p>)}
 </div>
 <div class="chat">
-	<p class="you">409 と 422 って、どう使い分ける？</p>
+	<p class="you">409 と 422 は、どう使い分ける？</p>
 	<div class="in" style="--at: 0.8s"><AgentMark agent="claude" /><p>いまの状態とぶつかるなら 409、中身が決まりに合わないなら 422 です。</p></div>
 	<div class="in" style="--at: 1.2s"><i></i><p>登録済みのメールなら 409、形が違うなら 422 を返します。</p></div>
 </div>

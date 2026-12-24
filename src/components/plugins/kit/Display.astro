@@ -44,7 +44,7 @@ const defaults = [
 
 <div class="settings">
 	<div class="side">
-		<p class="back"><ChevronLeft />戻る</p>
+		<p class="back" data-spot="settings-back"><ChevronLeft />戻る</p>
 		<b>設定</b>
 		<p class="search"><Search />設定を探す</p>
 		{pages.map(({ icon: Icon, color, name, about, open }) => <div class:list={["page", { open }]}><i style={`background: ${color}`}><Icon /></i><span>{name}<small>{about}</small></span></div>)}

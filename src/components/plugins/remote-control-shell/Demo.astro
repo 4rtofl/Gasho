@@ -6,12 +6,19 @@
 import SquareTerminal from "@lucide/astro/icons/square-terminal";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
 import Terminal from "./Terminal.astro";
 
 const open = during(["opened", "closed"], ["again"]);
+const finished = during(["finished"]);
+const states: Is[] = [
+	{ is: "busy", when: during(["opened", "finished"]) },
+	{ is: "idle", when: finished },
+];
 ---
 
 <Film
@@ -19,61 +26,53 @@ const open = during(["opened", "closed"], ["again"]);
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="作業中のセッションで「シェル」を押すと、同じフォルダーのターミナルが会話の横で開き、コマンドを打てる。閉じても動き続け、開き直すと続きが出る"
+	label="作業中の会話の横のシェルで開発サーバーを動かすと、エージェントがファイルを直すたびに、ログが 1 行増える。パネルを閉じても動き続け、開き直すと、閉じていたあいだの行も出ている"
 >
-	<Window worktree="update-deps">
-		<i class="near both" data-spot="both"></i>
+	<Window worktree="sign-up" states={{ "sign-up": states }}>
+		<i class="near" data-spot="both"></i>
 		<Session
-			name="依存を更新する"
-			worktree="update-deps"
+			name="登録の画面"
+			worktree="sign-up"
 			repository="sample-app"
 			machine="build-server"
-			states={[{ is: "busy" }]}
+			states={states}
 			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
 			panel={open}
 		>
-			<i class="near" data-spot="header"></i>
-			<div class="turn">1 件目 · あなた · 15:18</div>
-			<div class="request">依存を新しい版に上げて</div>
-			<Working
-				doing={[
-					{ text: "型のエラーを直しています", when: during(["opened", "checked"]) },
-					{ text: "上げたあとのテストを流しています", when: during(["checked"]) },
-				]}
-				tools={[
-					{ name: "Edit", on: "package.json", done: {} },
-					{ name: "Bash", on: "npm install", done: {} },
-					{ name: "Edit", on: "src/form.ts", under: during(["opened", "checked"]), done: during(["checked"]) },
-					{ name: "Bash", on: "npm test", when: during(["checked"]), under: {} },
-				]}
-			/>
+			<Answer at="15:18" request="登録の画面に、パスワードの強さを出して" took="15:24 · 6 分" when={finished}>
+				<div slot="work" {...during(["opened", "finished"])}>
+					<Working
+						doing={[
+							{ text: "入力欄の下に、強さを出しています", when: during(["opened", "edited"]) },
+							{ text: "強さの色を付けています", when: during(["edited", "styled"]) },
+							{ text: "テストを流しています", when: during(["styled", "repaired"]) },
+							{ text: "落ちたテストを直しています", when: during(["repaired", "finished"]) },
+						]}
+						tools={[
+							{ name: "Read", on: "src/sign-up.tsx", done: {} },
+							{ name: "Edit", on: "src/sign-up.tsx", under: during(["opened", "edited"]), done: during(["edited"]) },
+							{ name: "Edit", on: "src/sign-up.css", when: during(["edited"]), under: during(["edited", "styled"]), done: during(["styled"]) },
+							{ name: "Bash", on: "npm test", when: during(["styled"]), under: during(["styled", "repaired"]), done: during(["repaired"]) },
+							{ name: "Edit", on: "src/strength.ts", when: during(["repaired"]), under: {} },
+						]}
+					/>
+				</div>
+				<strong class="title">パスワードの強さを、入力欄の下に出しました</strong>
+				<p>3 段階で、弱いときは足りないものも書きます。</p>
+				<p>数字だけのときに落ちたテストは、<code>src/strength.ts</code> で直しました。</p>
+			</Answer>
 			<Terminal slot="panel" />
 		</Session>
 	</Window>
 </Film>
 
 <style>
-	/* Where the camera goes: the header with the start of the conversation, and the conversation beside the panel. */
+	/* Where the camera goes: the conversation beside the panel. */
 	.near {
 		position: absolute;
 		top: 0;
-		left: 0;
-		width: calc(700 * var(--u));
-		height: calc(330 * var(--u));
-	}
-	.near.both {
 		right: 0;
-		left: auto;
 		width: calc(1156 * var(--u));
 		height: calc(590 * var(--u));
-	}
-	.turn {
-		color: var(--soft);
-		font-size: calc(13 * var(--u));
-	}
-	.request {
-		margin-top: calc(4 * var(--u));
-		color: color-mix(in srgb, var(--text) 75%, transparent);
-		font-size: calc(15 * var(--u));
 	}
 </style>

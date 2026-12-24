@@ -151,9 +151,9 @@ const { pull, name, ago, title, why, from, chips, session: state } = card;
 		}
 	}
 	:global([data-playing]) .leaves[hidden] ~ .card {
-		animation: rise 0.7s cubic-bezier(0.4, 0, 0.1, 1);
+		animation: card-rise 0.7s cubic-bezier(0.4, 0, 0.1, 1);
 	}
-	@keyframes rise {
+	@keyframes card-rise {
 		from {
 			translate: 0 calc((var(--height) + 8) * var(--u));
 		}

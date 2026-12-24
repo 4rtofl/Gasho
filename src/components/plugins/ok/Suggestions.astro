@@ -142,9 +142,9 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 		stroke-dasharray: 56.55;
 	}
 	:global([data-playing]) .held {
-		animation: hold var(--hold) linear;
+		animation: ok-hold var(--hold) linear;
 	}
-	@keyframes hold {
+	@keyframes ok-hold {
 		from {
 			stroke-dashoffset: 56.55;
 		}

@@ -17,6 +17,7 @@ import Plus from "@lucide/astro/icons/plus";
 import Send from "@lucide/astro/icons/send";
 import Trash from "@lucide/astro/icons/trash";
 import X from "@lucide/astro/icons/x";
+import { typing } from "../../film/script.ts";
 import { during, topic, word } from "./film.ts";
 
 const members = [
@@ -147,7 +148,7 @@ const raised = during(["raised", "spoke"]);
 	<div class="main" {...form}>
 		<div class="head"><MessagesSquare /><b>新しい会議</b><small>mac-mini で動きます　<u>設定で変える</u></small></div>
 		<div class="form" data-spot="form">
-			<p class="label">議題<small><span {...during(["blank", "topic"])}>0</span><span {...during(["topic", "open"])}>{topic.length}</span> / 4,000</small></p>
+			<p class="label">議題<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic.length}; --typing: ${typing(topic, 60)}ms; --steps: steps(${topic.length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic.length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
 			<div class="field topic" data-spot="topic">
 				<span class="soft" {...during(["blank", "topic"])}>議論したいテーマや迷っている判断を書いてください…</span><span data-typed="60" {...during(["topic", "open"])}>{topic}</span>
 			</div>
@@ -383,6 +384,28 @@ const raised = during(["raised", "spoke"]);
 		margin: 0 auto;
 		padding: calc(22 * var(--u)) calc(24 * var(--u));
 	}
+	/* The numbers are below each other, and go by as the letters get typed. */
+	.count {
+		display: inline-block;
+		height: 1lh;
+		overflow: hidden;
+		vertical-align: bottom;
+	}
+	.count i {
+		display: block;
+		font-style: normal;
+		text-align: right;
+		transform: translateY(calc((1 - var(--letters)) * 1lh));
+		white-space: pre;
+	}
+	:global([data-playing]) .count i {
+		animation: conversession-count var(--typing) var(--steps) backwards;
+	}
+	@keyframes conversession-count {
+		from {
+			transform: none;
+		}
+	}
 	.label {
 		display: flex;
 		align-items: center;
@@ -600,9 +623,9 @@ const raised = during(["raised", "spoke"]);
 		font-size: calc(12 * var(--u));
 	}
 	:global([data-playing]) .comes {
-		animation: comes 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+		animation: say-comes 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
-	@keyframes comes {
+	@keyframes say-comes {
 		from {
 			margin-bottom: calc(-40 * var(--u));
 			opacity: 0;

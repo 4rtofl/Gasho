@@ -130,8 +130,12 @@ export function customize(walk: HTMLElement) {
 		const says = button.querySelector("span");
 		button.addEventListener("click", async () => {
 			const theme = { id: "my-theme", name: "自分の配色", version: "1.0.0", api: "1.6", theme: colors };
-			await navigator.clipboard.writeText(`${JSON.stringify(theme, null, 2)}\n`);
-			if (says) says.textContent = "コピーしました";
+			const copied = navigator.clipboard?.writeText(`${JSON.stringify(theme, null, 2)}\n`);
+			const done = await copied?.then(
+				() => true,
+				() => false,
+			);
+			if (says) says.textContent = done ? "コピーしました" : "コピーできません";
 			setTimeout(() => {
 				if (says) says.textContent = "コピー";
 			}, 1800);

@@ -14,7 +14,7 @@ const all = (await docs()).flatMap((group) => group.docs);
 <dialog class="search" aria-label="Docs を探す" data-parts="/docs/search.json">
 	<div class="field">
 		<SearchIcon size={17} />
-		<input type="text" role="combobox" aria-label="探す言葉" aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder="アカウント、通知、Tailscale…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+		<input name="search" type="text" role="combobox" aria-label="探す言葉" aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder="アカウント、通知、Tailscale…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
 		<button type="button" class="close" aria-label="閉じる"><X size={17} /></button>
 	</div>
 	<div id="found" role="listbox" aria-label="見つかった所">

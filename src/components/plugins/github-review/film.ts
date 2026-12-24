@@ -26,7 +26,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "終わると、判定と理由が読める",
-			about: "同じ結果が、Pull request のコメントにも残ります。",
+			about: "同じ結果が、PR のコメントにも残ります。",
 			length: 10200,
 			beats: [
 				{ at: 0, moment: "waiting" },

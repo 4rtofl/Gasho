@@ -10,7 +10,7 @@ export interface Plugin {
 	does: string;
 	/** What it gets used for, in a few words. */
 	use: string;
-	/** Whose trouble it takes away, and how. */
+	/** When one wants it, and what it does then. */
 	trouble: string;
 	relief: string;
 	/** Reads GitHub with the gh of the machines that run the agents. */
@@ -20,7 +20,9 @@ export interface Plugin {
 	/** What it uses up of the plan of the agent. */
 	usage?: string;
 	/** What one does once it is in, up to the first use. */
-	begin: string[];
+	begin?: string[];
+	/** What one sees at once instead, of a plugin that leaves nothing to do. */
+	seen?: string;
 	/** The same in a few words, for a plugin that does nothing until then. */
 	setup?: string;
 	/** The plugins that one may mistake it for, each with when to take that one instead. */
@@ -58,7 +60,7 @@ export const plugins: Plugin[] = [
 		genre: "連携",
 		does: "worktree の Issue と Pull request を読み、操作する",
 		use: "自分の PR の指摘を読んで、マージまで進める",
-		trouble: "PR を見るたびにブラウザーへ移り、マージしたあとの worktree も手で消している。",
+		trouble: "PR を見るたびにブラウザーへ移り、マージしたあとの worktree も手で消しているとき",
 		relief: "会話の隣のタブで指摘を読み、マージして、要らなくなった worktree まで片付けます。",
 		begin: ["サイドバーで worktree を選び、上に並ぶ PR のタブを押します。"],
 		gh: true,
@@ -82,7 +84,7 @@ export const plugins: Plugin[] = [
 		genre: "連携",
 		does: "リポジトリの開いている Issue と Pull request を読む",
 		use: "Issue と PR を、本文まで読む",
-		trouble: "頼む Issue に何が書いてあったかを、ブラウザーで探し直している。",
+		trouble: "頼む Issue に何が書いてあったかを、ブラウザーで探し直しているとき",
 		relief: "会話を開いたまま、右のパネルで Issue と PR を中身まで読めます。",
 		begin: ["セッションを開き、題の下の「Issues」か「Pull requests」を押します。"],
 		gh: true,
@@ -99,7 +101,7 @@ export const plugins: Plugin[] = [
 		genre: "連携",
 		does: "リポジトリの Actions・Projects・Packages を読む",
 		use: "CI が落ちた理由を、ログで読む",
-		trouble: "CI が落ちるたびに、ブラウザーで実行を開き、ログの末尾を探している。",
+		trouble: "CI が落ちるたびに、ブラウザーで実行を開き、ログの末尾を探しているとき",
 		relief: "赤い実行を押すと、落ちたジョブのログの末尾が、会話の横に出ます。",
 		begin: ["セッションを開き、題の下の「Actions」を押します。"],
 		gh: true,
@@ -116,13 +118,13 @@ export const plugins: Plugin[] = [
 		genre: "作業の管理",
 		does: "worktree と自分の Pull request を、列のボードに並べる",
 		use: "次に自分が動く worktree を、左端に集める",
-		trouble: "worktree が増えて、どれが自分を待っているのか、1 つずつ開かないと分からない。",
+		trouble: "worktree が増えて、どれが自分を待っているのか、1 つずつ開かないと分からないとき",
 		relief: "次に動くのが自分か、エージェントか、GitHub かで列に分かれるので、左端の「自分の番」だけを見れば済みます。",
 		begin: [
 			"サイドバーの「カンバン」を開き、「表示するリポジトリ」でリポジトリを足します。一覧には、Claude Code で一度開いたフォルダーの、GitHub のリポジトリが出ます。",
-			"足したリポジトリの横で、カードをどの列に置くかの決まりを選びます。はじめは「プラグインなし」（決まりなし）で、カードはすべて「自分の番」に並びます。見本の「example」に替えると、列に分かれます。",
+			"足したリポジトリの横で、列の決まりを「example」（見本）に替えます。「プラグインなし」のままだと、カードはすべて「自分の番」に並びます。",
 		],
-		setup: "リポジトリと列の決まりを選ぶ",
+		setup: "入れたら、列の決まりを選びます。",
 		gh: true,
 		permissions: {
 			セッションに発言を送る: "カードを押すと出るメニューで選んだ指示を、その worktree のセッションに送ります。",
@@ -142,9 +144,9 @@ export const plugins: Plugin[] = [
 		genre: "作業の管理",
 		does: "レビューする Pull request の worktree とセッションを作る",
 		use: "頼まれた PR のレビューをエージェントに任せる",
-		trouble: "レビューを頼まれるたびに手を止めて、ブランチを取ってきて、フォルダーを用意している。",
+		trouble: "レビューを頼まれるたびに、ブランチを取ってきて、フォルダーを用意しているとき",
 		relief: "PR を選ぶだけで、worktree とセッションができて、レビューが始まります。",
-		begin: ["サイドバーの「レビュー」を開き、PR の「worktree を作る」のメニューで「レビューする」を選びます。"],
+		begin: ["サイドバーの「レビュー」を開き、PR の「worktree を作る」から「レビューする」を選びます。"],
 		gh: true,
 		permissions: {
 			セッションに発言を送る: "レビュー・マージ・差し戻しを頼む文を送ります。",
@@ -168,7 +170,7 @@ export const plugins: Plugin[] = [
 		genre: "監視",
 		does: "作業中のセッションをフォークして、いまの様子を、会話に何も残さずに右のパネルに出す",
 		use: "作業を止めずに、いまの様子を聞く",
-		trouble: "長い作業の途中を知りたいけれど、聞くと会話に割り込んでしまう。",
+		trouble: "長い作業の途中を知りたいけれど、会話には割り込みたくないとき",
 		relief: "会話を写した別のセッションが答えるので、作業は止まらず、会話にも何も残りません。",
 		begin: [
 			"作業中のセッションを開き、題の下の「覗く」を押します。",
@@ -191,9 +193,9 @@ export const plugins: Plugin[] = [
 		genre: "見た目",
 		does: "サイドバーにセッションを、リポジトリごとに分けて並べる",
 		use: "サイドバーからセッションを 1 回で開く",
-		trouble: "1 つの worktree でいくつも会話していて、目当ての会話を開くまでに 2 回選んでいる。",
+		trouble: "worktree を選び、次にタブを選ばないと、目当ての会話が開かないとき",
 		relief: "サイドバーの一覧に、worktree の代わりにセッションが並びます。押すと、その会話が開きます。",
-		begin: ["サイドバーが、すぐに替わります。"],
+		seen: "サイドバーが、すぐに替わります。",
 		also: ["リポジトリの見出しもセッションも、ドラッグで並べ替えられます。最後に使った順にも戻せます。"],
 		runsOn: "hub",
 	},
@@ -203,7 +205,7 @@ export const plugins: Plugin[] = [
 		genre: "開発ツール",
 		does: "セッションのフォルダーのターミナルを、パネルで開く",
 		use: "会話の横でターミナルを開く",
-		trouble: "開発サーバーのログを見るために、別のターミナルを開いて、同じフォルダーへ移動している。",
+		trouble: "開発サーバーのログを見るために、別のターミナルを開いて、同じフォルダーへ移動しているとき",
 		relief: "セッションのフォルダーのターミナルが、会話の横で開きます。",
 		begin: ["セッションを開き、題の下の「シェル」を押します。"],
 		permissions: {
@@ -221,7 +223,7 @@ export const plugins: Plugin[] = [
 		genre: "その他",
 		does: "次に送りそうな指示をボタンで出し、押すだけで送る",
 		use: "AI が予測した次の指示を、押して送る",
-		trouble: "「はい、コミットして」「PR を作って」と、決まった返事を毎回打っている。",
+		trouble: "「はい、コミットして」「PR を作って」と、決まった返事を毎回打っているとき",
 		relief: "次に送りそうな指示がボタンで出るので、押すだけで送れます。",
 		begin: ["セッションの返答が終わると、回答の下にボタンが出ます。"],
 		needs: "Gasho から始めた、Claude Code のセッションで使えます。",
@@ -242,7 +244,7 @@ export const plugins: Plugin[] = [
 		genre: "その他",
 		does: "回答で選んだ語の意味を、前後の文に合わせて一言で出す",
 		use: "回答の中の語の意味を、その場で調べる",
-		trouble: "回答に知らない言葉が出るたびに、検索して、会話に戻ってきている。",
+		trouble: "回答に知らない言葉が出るたびに、検索して、会話に戻ってきているとき",
 		relief: "選んだその場で、前後の文に合った意味が出ます。",
 		begin: ["回答の中の語を選び、下に出る「意味を調べる」を押します。"],
 		needs: "エージェントを動かすマシン（working server）で、Claude Code にログインしておきます。",
@@ -260,7 +262,7 @@ export const plugins: Plugin[] = [
 		genre: "その他",
 		does: "フォルダーを選ばずに、Claude・GPT・Gemini とチャットする",
 		use: "フォルダーを選ばずに AI に聞く",
-		trouble: "ちょっと聞きたいだけなのに、どのフォルダーで始めるかを選ばされる。",
+		trouble: "ちょっと聞きたいだけなのに、どのフォルダーで始めるかを選ばされるとき",
 		relief: "サイドバーから開いて、フォルダーを選ばずに聞けます。",
 		begin: ["サイドバーの「Chat」を開き、「Claude でチャットを始める」など、使う AI を選びます。"],
 		needs:
@@ -284,16 +286,16 @@ export const plugins: Plugin[] = [
 		genre: "その他",
 		does: "複数の AI と人間が、制限時間つきで会議のように議論し、議事録まで作る",
 		use: "2〜5 体の AI に議論させて、議事録を受け取る",
-		trouble: "設計に迷って 1 つの AI に聞くと、最初に出た案のまま話が進んでしまう。",
+		trouble: "設計に迷って 1 つの AI に聞くと、最初に出た案のまま話が進んでしまうとき",
 		relief: "2〜5 体の AI が違う意見から議論し、決まったことを議事録で受け取れます。",
 		begin: ["サイドバーの「Conversession」を開き、議題を書いて「会議を始める」を押します。"],
 		needs:
 			"エージェントを動かすマシン（working server）で、参加させる AI に合わせて、Claude Code か Codex にログインしておきます。",
 		usage:
-			"発言のたびに AI を 1 回動かし、次に話す AI を決めるのにも 1 回（はじめは Haiku）動かします。発言の上限は、はじめは 80 です。",
+			"1 回の発言ごとに、AI を 2 回動かします（発言と、次に話す AI の選択）。選ぶのは軽い Haiku です。発言の数の上限は、会議の前に決めます。",
 		permissions: {
 			コマンドを動かす:
-				"AI に発言させるために、claude・codex・agy（Antigravity）を動かします。参加する AI は、ファイルを読むことも、コマンドを動かすこともできません。",
+				"AI に発言させるために、claude・codex・agy（Antigravity）を動かします。会議の中の AI にできるのは、話すことと Web を調べることだけです。",
 		},
 		instead: {
 			"just-chat": "1 つの AI に聞けば済むとき",
@@ -311,9 +313,9 @@ export const plugins: Plugin[] = [
 		genre: "テーマ",
 		does: "画面を ayu の暗い配色にする",
 		use: "画面を ayu の紺と黄にする",
-		trouble: "エディターは ayu なのに、Gasho だけ白黒で、行き来するたびに色が変わる。",
+		trouble: "エディターは ayu なのに、Gasho だけ白黒で、行き来するたびに色が変わるとき",
 		relief: "背景は紺、ボタンは黄の配色へ、画面の全体が替わります。",
-		begin: ["画面の色が、すぐに替わります。"],
+		seen: "画面の色が、すぐに替わります。",
 		also: aboutThemes,
 		inApp: true,
 	},
@@ -323,9 +325,9 @@ export const plugins: Plugin[] = [
 		genre: "テーマ",
 		does: "画面を VS Code の Dark 2026 の配色にする",
 		use: "画面を VS Code と同じ灰と青にする",
-		trouble: "VS Code の隣に置くと、Gasho の黒だけが濃く見える。",
+		trouble: "VS Code の隣に置くと、Gasho の黒だけが濃く見えるとき",
 		relief: "背景もボタンの青も、VS Code の Dark 2026 と同じになります。",
-		begin: ["画面の色が、すぐに替わります。"],
+		seen: "画面の色が、すぐに替わります。",
 		also: aboutThemes,
 		inApp: true,
 	},

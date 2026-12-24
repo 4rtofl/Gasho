@@ -12,7 +12,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "落ちた理由を、ログの末尾で読む",
-			about: "落ちたジョブが、はじめから開いて出ます。",
+			about: "落ちたジョブは、開いた状態で出ます。",
 			length: 9000,
 			beats: [
 				{ at: 0, moment: "runs", look: beside },

@@ -37,7 +37,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 				<h1>プラグインを作る</h1>
 			</div>
 			<div>
-				<p class="lead">よく送る指示を、会話の下にボタンで置きます。書くファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
+				<p class="lead">よく送る指示のボタンを会話の下に出すプラグインを、例に作ります。書くファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
 				<p><a href="/docs/hub-setup/">Gasho サーバーを入れた</a>マシンで、上から順に進めます。Node.js 24 以上と、GitHub のアカウントを使います。{!typescriptInApp && "ボタンは、ブラウザーで開く Gasho に出ます。"}</p>
 				<p class="ways"><a href="#write">自分で書く</a><a href="#ask">Claude に頼む</a></p>
 			</div>
@@ -72,7 +72,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 				</li>
 				<li>
 					<h2>ビルドして、Gasho につなぐ</h2>
-					<p>1 行めで <code>built</code>、2 行めで <code>linked</code> と出れば、入っています。</p>
+					<p>次の 2 行を実行します。<code>built</code> と <code>linked</code> が出れば、入っています。</p>
 					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
 					{!typescriptInApp && <p>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。Gasho サーバーと同じマシンなら <code>http://127.0.0.1:7740</code> です。アプリだけを使っていたときは、はじめに登録コードを聞かれます。<code>gasho-hub pair</code> で出したコードを入れます。</p>}
 					<p>セッションを開くと、会話の下にボタンが出ます。出ないときは、エージェントの作業が終わっているかを見ます。</p>
@@ -119,7 +119,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 						<dd>作りたいものに近いものを 1 つ選びます。右のパネルなら Git、サイドバーから開くページならカンバンです。</dd>
 					</div>
 				</dl>
-				<h3>はじめから説明が置いてあるもの</h3>
+				<h3>Claude への説明（AGENTS.md）があるもの</h3>
 				<dl>
 					<div>
 						<dt><a href="/plugins/kanban/">カンバンの列の決まり</a></dt>

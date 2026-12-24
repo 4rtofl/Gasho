@@ -54,7 +54,7 @@ const steps = [
 ];
 ---
 
-<Session name="ログインの画面" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" folder="login-error" idle={during(["empty", "asked"])} busy={during(["asked"])}>
+<Session name="ログインのエラー" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" folder="login-error" idle={during(["empty", "asked"])} busy={during(["asked"])}>
 	<div {...during(["empty", "asked"])}>
 		<Turn heading="1 件目 · あなた · 11:02">ログインの画面を試して</Turn>
 		<Answer state="完了 11:06 · 4 分" conclusion="パスワードが違うと、画面が落ちます">

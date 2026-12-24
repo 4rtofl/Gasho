@@ -155,9 +155,9 @@ const { steps } = Astro.props;
 		}
 	}
 	:global([data-playing]) .tool:last-child {
-		animation: come 1ms calc(var(--i) * 0.6s) backwards;
+		animation: progress-come 1ms calc(var(--i) * 0.6s) backwards;
 	}
-	@keyframes come {
+	@keyframes progress-come {
 		from {
 			opacity: 0;
 		}

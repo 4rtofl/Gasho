@@ -10,16 +10,19 @@ import ArrowUpDown from "@lucide/astro/icons/arrow-up-down";
 import Check from "@lucide/astro/icons/check";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import { phrases } from "../../phrases.ts";
-import { columns } from "./board.ts";
+import { columns, oldest } from "./board.ts";
 import Once from "./Once.astro";
 import { requests, rule } from "./rules.ts";
 import { repositories } from "./sample.ts";
 
 const [pressed] = requests;
 const [first, ...others] = columns;
-const cards = columns.flatMap(({ cards, why, name }) => cards.map((card) => ({ ...card, why, home: name })));
+const cards = columns
+	.flatMap(({ cards, why, name }) => cards.map((card) => ({ ...card, why, home: name })))
+	.sort(oldest)
+	.map((card, order) => ({ ...card, order }));
 const drawn = [
-	{ ...first, cards: cards.filter((card) => card.is === pressed.id || card.home === first?.name).reverse() },
+	{ ...first, cards: cards.filter((card) => card.is === pressed.id || card.home === first?.name) },
 	...others.map((column) => ({
 		...column,
 		cards: cards.filter((card) => card.home === column.name && card.is !== pressed.id),
@@ -51,12 +54,12 @@ const drawn = [
 								<div class="head"><i style={`background: ${color}`} /><b>{name}</b><span>{cards.length}</span></div>
 								<div class="view"><ArrowUpDown size={13} /><span><b>詳細</b><span>簡潔</span></span></div>
 								<div class="cards">
-									{cards.map(({ pull, name, ago, title, why, home, is, chip, session }) => (
-										<div class:list={["card", { moved: is === pressed.id }]} data-home={home} data-is={is}>
+									{cards.map(({ pull, name, ago, title, why, home, is, chip, session, order }) => (
+										<div class:list={["card", { moved: is === pressed.id }]} data-home={home} data-is={is} data-order={order}>
 											<div class="about"><pull.icon size={14} color={pull.color} /><b>{name}</b><span>{ago}</span></div>
 											<div class:list={["title", { branch: title.includes("/") }]}>{title}</div>
 											<div class="why"><span class="stays">{why}</span><span class="moves">{requests.find(({ id }) => id === is)?.why}</span><em>{home}から</em></div>
-											<div class="chips"><span>{chip}</span>{session && <span><i />{session}</span>}</div>
+											<div class="chips">{chip && <span>{chip}</span>}{session && <span><i />{session}</span>}</div>
 										</div>
 									))}
 								</div>
@@ -69,7 +72,7 @@ const drawn = [
 			<div class="chat" aria-hidden="true">
 				<div class="bar"><b>プラグインを作る</b><span>my-board</span></div>
 				<div class="talk">
-					<div data-turn="" hidden><small>1 件目 · あなた</small>作業中・CI 待ち・レビュー待ち・完了に分けて</div>
+					<div data-turn="" hidden><small>1 件目 · あなた</small>カードを、進み具合に合う列に分けて</div>
 					{requests.map(({ id, text }) => <div data-turn={id} hidden={id !== pressed.id}><small>続き · あなた</small>{text}</div>)}
 					<div class="working" hidden><LoaderCircle size={15} /><span><small>いまの様子</small>列の決め方を書き直しています。</span></div>
 					<div class="answer">
@@ -99,13 +102,14 @@ const drawn = [
 	const all = <T extends HTMLElement = HTMLElement>(selector: string) => [
 		...(trial?.querySelectorAll<T>(selector) ?? []),
 	];
-	const cards = all(".card");
+	const cards = all(".card").sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
 	const columns = all(".column");
 	const lists = all(".cards");
 	const buttons = all<HTMLButtonElement>("[data-request]");
 	const [working] = all(".working");
 	const [answer] = all(".answer");
 	const [said] = all(".said");
+	const [conversation] = all(".talk");
 	/** The order on the board without any request. */
 	const homes = columns.map((column) => cards.filter((card) => card.dataset.home === column.dataset.column));
 	/** The requests in the order in which they were pressed. */
@@ -116,11 +120,10 @@ const drawn = [
 	function sort(moves = true) {
 		const from = new Map(cards.map((card) => [card, card.getBoundingClientRect()]));
 		const before = new Map(cards.map((card) => [card, card.parentElement]));
-		const [mine] = lists;
+		const asks = (card: HTMLElement) => asked.some((id) => id === card.dataset.is);
 		homes.forEach((home, i) => {
-			lists[i]?.append(...home);
+			lists[i]?.append(...(i > 0 ? home.filter((card) => !asks(card)) : cards.filter((card) => home.includes(card) || asks(card))));
 		});
-		for (const id of asked) mine?.prepend(...cards.filter((card) => card.dataset.is === id));
 		const moved = cards.filter((card) => card.parentElement !== before.get(card));
 		for (const card of cards) card.classList.toggle("moved", card.dataset.is !== undefined && card.dataset.is === asked.at(-1));
 		for (const [i, column] of columns.entries()) {
@@ -156,6 +159,7 @@ const drawn = [
 		}
 		if (working) working.hidden = !works;
 		if (answer) answer.hidden = works;
+		conversation?.scrollTo(0, conversation.scrollHeight);
 		for (const button of buttons) {
 			button.setAttribute("aria-pressed", `${asked.some((id) => id === button.dataset.request)}`);
 			button.toggleAttribute("data-works", works && button.dataset.request === last);
@@ -278,9 +282,11 @@ const drawn = [
 
 	.kanban {
 		--soft: #a3a3a3;
+		position: relative;
+		margin-left: calc(-1 * var(--over, 0px));
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 304px;
-		height: 584px;
+		height: 500px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: #0a0a0a;
@@ -523,7 +529,10 @@ const drawn = [
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 13px;
+		max-height: 454px;
 		padding: 14px 11px;
+		overflow: hidden;
+		mask: linear-gradient(#0000 2px, #000 14px);
 	}
 	small {
 		display: block;
@@ -570,7 +579,7 @@ const drawn = [
 		color: #7ee2a8;
 		font-family: var(--mono);
 		font-size: 10.5px;
-		line-height: 17.5px;
+		line-height: 16.5px;
 		white-space: pre;
 	}
 	.rule .added:not(.old) {
@@ -621,6 +630,9 @@ const drawn = [
 			height: 34px;
 			padding: 0 10px;
 			border-radius: 9px;
+		}
+		.talk {
+			max-height: none;
 		}
 		.rule span {
 			font-size: min(10.5px, 2.55vw);

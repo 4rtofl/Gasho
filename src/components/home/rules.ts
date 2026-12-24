@@ -11,7 +11,7 @@ export const requests = [
 		now: "update-deps の CI が落ちている",
 		answer: "CI が落ちた PR を、自分の番に置くようにした",
 		lines: ['  if (ci(card, info) === "failure")', '    return { column: "mine" };'],
-		why: "CI が落ちた",
+		why: "CI 失敗",
 	},
 	{
 		id: "draft",
@@ -20,7 +20,7 @@ export const requests = [
 		now: "sign-up は、まだ Draft",
 		answer: "Draft の PR も、自分の番に置くようにした",
 		lines: ["  if (card.pr?.draft)", '    return { column: "mine" };'],
-		why: "PR が Draft",
+		why: "Draft",
 	},
 	{
 		id: "still",
@@ -29,7 +29,7 @@ export const requests = [
 		now: "contact-form が、昨日から止まっている",
 		answer: "1 日止まった PR も、自分の番に置くようにした",
 		lines: ["  if (days(card.updatedAt) >= 1)", '    return { column: "mine" };'],
-		why: "1 日止まっている",
+		why: "昨日のまま",
 	},
 ] as const;
 export type RequestId = (typeof requests)[number]["id"];

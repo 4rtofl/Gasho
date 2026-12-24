@@ -70,7 +70,9 @@ function mover(element: HTMLElement, easing: string) {
  * shown before.
  */
 export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonly Scene[]) {
-	const parts = [...stage.querySelectorAll<HTMLElement>("[data-during]")].map((element) => ({
+	/** With the titles over it. */
+	const picture = stage.parentElement ?? stage;
+	const parts = [...picture.querySelectorAll<HTMLElement>("[data-during]")].map((element) => ({
 		element,
 		spans: (element.dataset.during ?? "").split(" ").map((span) => span.split("-").map(Number)),
 	}));
@@ -165,7 +167,7 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 	/** Brings the window to a time without having played until there: what has moved since has to be on its way, too. */
 	function stand(number: number, time: number) {
 		const born = new Map<Animation, number>();
-		const now = () => stage.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation);
+		const now = () => picture.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation);
 		shown = -1;
 		for (const { at, moment } of changes[number] ?? []) {
 			if (at > time) break;

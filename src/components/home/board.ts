@@ -23,19 +23,26 @@ export interface Card {
 	/** When its open pull request last changed. */
 	ago?: string;
 	title: string;
-	chip: string;
+	/** An issue has one only when its number is in the name of the branch. */
+	chip?: string;
 	/** The session at work on it. */
 	session?: string;
 	/** The request that moves this card. */
 	is?: RequestId;
 }
+const MINUTES: Record<string, number> = { 分前: 1, 時間前: 60 };
+const age = ({ ago }: Card) =>
+	ago === "昨日" ? 1440 : (MINUTES[ago?.split(" ")[1] ?? ""] ?? 0) * Number.parseInt(ago ?? "0", 10);
+/** As the board has them: the pull request that has not changed for the longest first, and cards without one last. */
+export const oldest = (a: Card, b: Card) => age(b) - age(a);
+
 /** The Kanban plugin's board, a while after the introduction: with the rule that Claude wrote there. */
 export const columns: { name: string; color: string; why?: string; cards: Card[] }[] = [
 	{
 		name: "自分の番",
 		color: "#fe9a00",
 		why: "PR がまだない",
-		cards: [{ pull: none, name: "og-image", title: "feat/og-image", chip: "Issue #31" }],
+		cards: [{ pull: none, name: "og-image", title: "feat/og-image" }],
 	},
 	{
 		name: "エージェント作業中",
@@ -43,7 +50,7 @@ export const columns: { name: string; color: string; why?: string; cards: Card[]
 		why: "Claude が作業している",
 		cards: [
 			{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
-			{ pull: none, name: "top-page", title: "feat/top-page", chip: "Issue #35", session: "トップ" },
+			{ pull: none, name: "top-page", title: "feat/top-page", session: "トップ" },
 		],
 	},
 	{

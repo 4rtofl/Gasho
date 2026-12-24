@@ -215,7 +215,7 @@ gasho-hub plugin add --link dist
 | `ctx.emit(topic, data)` | 画面に知らせる。画面では `useEvent` で受け取る |
 
 - 引数はブラウザーから来るので、使う前に確かめます
-- `PluginError` に書いた文は、そのまま画面に出ます。ほかのエラーは「処理に失敗しました」とだけ出て、中身は `gasho-daemon` のログに残ります
+- `PluginError` に書いた文は、そのまま画面に出ます。ほかのエラーでは「処理に失敗しました。」と出て、中身は `gasho-daemon` のログに残ります
 - 呼ばれなくても続ける処理は `start(ctx)` で始め、`stop()` で終えます
 
 ## 設定の画面とテーマ

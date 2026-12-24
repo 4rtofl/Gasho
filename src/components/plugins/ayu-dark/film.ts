@@ -27,11 +27,11 @@ export const { scenes, still, during } = film(
 		{
 			name: "次に押すものが、黄で分かる",
 			about: "白かった送信のボタンが、ayu の黄になります。",
-			length: 5800,
+			length: 5100,
 			beats: [
 				{ at: 0, moment: "ready", look: { at: "composer", zoom: 1.8, phone: 1 } },
-				{ at: 2400, moment: "asked", press: "send" },
-				{ at: 3200, look: { over: 1200 } },
+				{ at: 1700, moment: "asked", press: "send" },
+				{ at: 2500, look: { over: 1200 } },
 			],
 		},
 	],

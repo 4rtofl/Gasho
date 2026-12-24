@@ -16,6 +16,7 @@ import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
 import { menu } from "../window/menu.ts";
+import { onlyInBrowser } from "./browser.ts";
 import Once from "./Once.astro";
 import { repositories } from "./sample.ts";
 
@@ -38,6 +39,7 @@ const plugins = [
 	},
 	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする", short: "ayu の配色" },
 ];
+const browser = onlyInBrowser(plugins.map(({ id }) => id));
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
@@ -67,7 +69,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 <Once>
 <div class="plugins">
-	<div class="hint"><p>カタログにある 14&nbsp;個のうちの 6&nbsp;個です。入れたり外したりすると、下の画面が変わります。</p><a href="/plugins/">14 個のプラグインを見る</a></div>
+	<div class="hint"><p>入れたり外したりすると、<span class="phrase">下の画面が変わります。</span>{browser && <><br />{browser}</>}</p><a href="/plugins/">14 個のプラグインを見る</a></div>
 	<div class="switches">
 		{
 			plugins.map(({ id, name, does, short, on }) => (

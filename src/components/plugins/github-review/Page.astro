@@ -25,30 +25,30 @@ import { during } from "./film.ts";
 
 const pulls = [
 	{
-		number: 45,
-		repository: "sample-app",
-		title: "検索の結果を 20 件ずつ出す",
-		by: "mio",
-		ago: "3 時間前",
-		branch: "feat/search-pages",
-		idle: during(["list", "second"]),
-		started: during(["second"]),
-		reviewing: during(["second", "good"]),
-		good: during(["good"]),
-	},
-	{
 		number: 47,
 		repository: "sample-app",
 		title: "招待のメールを送り直せるようにする",
 		by: "sora",
-		ago: "昨日",
+		ago: "3 時間前",
 		branch: "feat/resend-invite",
-		idle: during(["list", "third"]),
-		started: during(["third"]),
-		reviewing: during(["third", "bad"]),
+		idle: during(["list", "second"]),
+		started: during(["second"]),
+		reviewing: during(["second", "bad"]),
 		bad: during(["bad"]),
 		act: during(["bad", "asked"]),
 		busy: during(["asked"]),
+	},
+	{
+		number: 45,
+		repository: "sample-app",
+		title: "検索の結果を 20 件ずつ出す",
+		by: "mio",
+		ago: "昨日",
+		branch: "feat/search-pages",
+		idle: during(["list", "third"]),
+		started: during(["third"]),
+		reviewing: during(["third", "good"]),
+		good: during(["good"]),
 	},
 	{
 		number: 32,
@@ -82,7 +82,7 @@ const batch = [
 ];
 const choosing = during(["choosing", "first"]);
 const going = during(["first", "started"]);
-const reading = during(["reading"]);
+const reading = during(["reading", "shut"]);
 /** The comment that the Agent has left on the pull request. */
 const findings = [
 	{
@@ -108,7 +108,7 @@ const findings = [
 	</div>
 	<div class="search"><span><Search />is:open</span><span><Search /></span></div>
 	<div class="section">
-		<b>レビューを頼まれた Pull request と自分の Pull request</b><small>4 件</small>
+		<b>レビューを頼まれた Pull request と自分の Pull request</b><small><span {...during(["list", "cleared"])}>4 件</span><span {...during(["cleared"])}>3 件</span></small>
 		<span class="kit-button batch" data-spot="batch"><Sparkles />まとめてレビューさせる<ChevronDown /></span>
 		<div class="menu appears" {...during(["menu", "choosing"])}>
 			<small>開いていて worktree の無い 4 件に送る指示</small><p class="chosen" data-spot="template">レビューする</p>
@@ -117,7 +117,7 @@ const findings = [
 	<div class="rows">
 		{
 			pulls.map(({ number, repository, title, by, ago, branch, idle, started, reviewing, good, bad, act, busy }) => (
-				<div class="row" data-spot={`row-${number}`}>
+				<div class="row" data-spot={`row-${number}`} {...(busy && during(["list", "cleared"]))}>
 					{bad && <i class="shown" {...reading} />}
 					<GitPullRequest class="open" />
 					<div class="text">
@@ -130,7 +130,7 @@ const findings = [
 							{bad && <em class="verdict bad" {...bad}><i />要修正</em>}
 						</p>
 						<small>#{number} · {by} が {ago}{/前$/.test(ago) && "に"}開いた · レビューが必要</small>
-						<small class="worktree appears" {...started}><FolderGit /><code>review-{repository}-{number}</code><code class="soft">{branch}</code></small>
+						<small class="worktree appears" {...started}><FolderGit /><code>review-{repository}-{number}</code><code class="soft">{branch}</code>{busy && <em class="verdict" {...busy}><i />終わったら片付けます</em>}</small>
 					</div>
 					<div class="actions" {...idle}><span class="kit-button primary"><FolderGit />worktree を作る<ChevronDown /></span></div>
 					<div class="actions" {...started}>
@@ -145,10 +145,10 @@ const findings = [
 	</div>
 </div>
 <div class="panel" {...reading}>
-	<PanelHead about="example/sample-app #47">招待のメールを送り直せるようにする</PanelHead>
+	<PanelHead about="example/sample-app #47" close="close">招待のメールを送り直せるようにする</PanelHead>
 	<div class="content" data-spot="result">
 		<div class="card">
-			<small>Open · sora が 昨日開いた · <code>feat/resend-invite</code></small>
+			<small>Open · sora が 3 時間前に開いた · <code>feat/resend-invite</code></small>
 			<p><em class="verdict bad"><i></i>要修正</em><small>今の head をレビューして、マージの前に直すところがあると判定しました</small></p>
 			<span class="kit-button primary" data-spot="send-back" {...during(["reading", "asked"])}><Undo />差し戻す</span>
 			<span class="asked" {...during(["asked"])}><LoaderCircle class="kit-spin" />差し戻してもらっています</span>
@@ -207,6 +207,15 @@ const findings = [
 </div>
 
 <style>
+	/* The ones below move up when it goes. */
+	:global([data-playing]) .rows > .row[hidden] ~ .row {
+		animation: review-rise 0.4s cubic-bezier(0.3, 0, 0.1, 1);
+	}
+	@keyframes review-rise {
+		from {
+			translate: 0 100%;
+		}
+	}
 	.bar {
 		display: flex;
 		flex: none;

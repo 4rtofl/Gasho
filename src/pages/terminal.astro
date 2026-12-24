@@ -27,6 +27,13 @@ const changes = [
 		cells: ["そのターミナルで選ぶ", "ボタンか数字のキーで選ぶ。通知をオンにすると、パソコンの通知でも届く"],
 	},
 	{
+		name: "会話の記録が残る場所",
+		cells: [
+			"<code>~/.claude/projects/</code>",
+			'同じ場所と、セッションが開いているあいだは <a href="/how-it-works/#services">Anthropic のサーバー</a>。公式の Remote Control をオンにして起動するため',
+		],
+	},
+	{
 		name: "作業を始める",
 		cells: [
 			"<code>claude</code> と打つ",
@@ -45,38 +52,45 @@ const same = [
 	},
 	{
 		name: "会話の記録",
-		text: "<code>~/.claude/projects/</code> に、いままでと同じ形で残ります。Gasho をやめても、<code>claude --resume</code> で続けられます。",
+		text: "<code>~/.claude/projects/</code> の記録は、いままでと同じ形です。Gasho をやめても、<code>claude --resume</code> で続けられます。",
 	},
 ];
 const before = [
 	{
-		name: "起動のときに付けたオプション",
-		text: "<code>--add-dir</code> や <code>--mcp-config</code> などは、移した会話に引き継がれません。いつも使うものは、Claude Code の設定に書いておきます。",
+		name: "起動のときに付けるオプション",
+		cells: [
+			"<code>--add-dir</code> や <code>--mcp-config</code> などは、移した会話に引き継がれない",
+			"いつも使うものを、Claude Code の設定に書く",
+		],
 	},
 	{
-		name: "環境変数",
-		text: "シェルで <code>export</code> した変数は届きません。要るものは、Claude Code の <code>settings.json</code> の <code>env</code> に書きます。",
+		name: "シェルの環境変数",
+		cells: [
+			"<code>export</code> した変数は届かない",
+			"Claude Code の <code>settings.json</code> の <code>env</code> に書く",
+		],
 	},
 	{
 		name: "リポジトリの .mcp.json",
-		text: "Claude Code に「使う」と答えてあるサーバーだけが動きます。まだなら、先にターミナルで <code>claude</code> を起動して答えます。先に Gasho で起動したときは、ターミナルの <code>claude</code> で <code>/mcp</code> を開き、有効にします。",
+		cells: [
+			"Claude Code に「使う」と答えてあるサーバーだけが動く",
+			"ターミナルで <code>claude</code> を起動して答える。先に Gasho で起動したときは、ターミナルの <code>claude</code> で <code>/mcp</code> を開き、有効にする",
+		],
 	},
 	{
 		name: "権限の確認",
-		text: 'アプリで答えるには、Claude Code の設定に Gasho の hooks を足します。いまある hooks は残ります。<a href="/docs/daemon-setup/#通知を使う">hooks の足し方</a>',
+		cells: [
+			"Gasho の hooks を足すと、アプリから答えられる。いまある hooks は残る",
+			'<a href="/docs/daemon-setup/#通知を使う">hooks を足す</a>',
+		],
 	},
-	{
-		name: "会話の記録が残る場所",
-		text: 'Gasho は、公式の Remote Control をオンにして起動します。セッションが開いているあいだの記録は、Anthropic のサーバーにも残ります。<a href="/how-it-works/">仕組みとデータの行き先</a>',
-	},
+];
+const lacks = [
+	{ name: "差分", cells: ["エディターか、GitHub の PR で読む"] },
+	{ name: "自分のステータスライン", cells: ["会話の長さ・使用量・費用が、アプリの決まった場所に出る"] },
 	{
 		name: "worktree を使うサブエージェント",
-		text: "Gasho のセッションでは使えません。かわりに Claude が worktree を作り、別のセッションを起動して進めます。どの作業も、左の一覧に並びます。",
-	},
-	{ name: "差分", text: "アプリには出ません。エディターか、GitHub の PR で読みます。" },
-	{
-		name: "自分のステータスライン",
-		text: "アプリには出ません。会話の長さ・使用量・費用は、アプリの決まった場所に出ます。",
+		cells: ["Claude が worktree を作り、別のセッションを起動して進める。どの作業も、左の一覧に並ぶ"],
 	},
 ];
 const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/memory", "/mcp"];
@@ -105,6 +119,11 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 			<Keys />
 		</section>
 
+		<section class="changes" id="lacks">
+			<h2>アプリに無いもの</h2>
+			<Table heads={["もの", "かわりに"]} rows={lacks} />
+		</section>
+
 		<section class="attach" id="attach">
 			<div>
 				<h2><span class="phrase">ターミナルで</span><span class="phrase">続けること</span></h2>
@@ -119,9 +138,9 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 			</div>
 		</section>
 
-		<section id="before">
-			<h2><span class="phrase">移る前に</span><span class="phrase">知っておくこと</span></h2>
-			<dl class="two">{before.map(({ name, text }) => <div><dt>{name}</dt><dd set:html={text} /></div>)}</dl>
+		<section class="changes" id="before">
+			<h2><span class="phrase">移る前に</span><span class="phrase">しておくこと</span></h2>
+			<Table heads={["いま使っているもの", "Gasho では", "しておくこと"]} rows={before} />
 		</section>
 
 		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/examples/">使い方の例</a><a href="/how-it-works/">仕組みとデータの行き先</a></div>
@@ -176,9 +195,6 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 	}
 	.three {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-	.two {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	dl div {
 		padding-top: 16px;
@@ -282,7 +298,6 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		}
 	}
 	@media (max-width: 640px) {
-		.two,
 		.three {
 			grid-template-columns: minmax(0, 1fr);
 		}

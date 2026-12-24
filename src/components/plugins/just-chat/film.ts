@@ -4,7 +4,7 @@
 
 import { film, typing } from "../../film/script.ts";
 
-export const question = "409 と 422 は、どう使い分ける？";
+export const question = "登録済みのメールを断るのは、409 と 422 のどちら？";
 const typed = typing(question, 60);
 
 export const { scenes, still, during } = film(
@@ -28,13 +28,14 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "答えを読んだら、作業へ戻る",
-			about: "聞いているあいだも、作業は進んでいます。",
-			length: 9400,
+			about: "聞いているあいだに、作業は終わっています。",
+			length: 8800,
 			beats: [
 				{ at: 0, moment: "reading" },
-				{ at: 2800, look: { over: 1200 } },
-				{ at: 4800, moment: "back", press: "worktree-sign-up" },
-				{ at: 5600, look: { at: "result", zoom: 1.5, phone: 1.05 } },
+				{ at: 1900, look: { over: 1200 } },
+				{ at: 3600, moment: "done" },
+				{ at: 5100, moment: "back", press: "worktree-sign-up" },
+				{ at: 5600, look: { at: "result", zoom: 1.35, phone: 1.05 } },
 			],
 		},
 	],

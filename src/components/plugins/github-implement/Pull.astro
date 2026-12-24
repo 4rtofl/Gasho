@@ -51,7 +51,7 @@ const merged = during(["merged"]);
 		<div class="state">
 			<span class="kit-badge success" {...open}><GitPullRequest />Open</span>
 			<span class="kit-badge merged appears" {...merged}><GitMerge />Merged</span>
-			<span>you が 40 分前に作成</span><span>更新 2 分前</span>
+			<span>you が 40 分前に作成</span><span {...open}>更新 2 分前</span><span {...merged}>更新 1 分前</span>
 			<span class="actions" {...open}><span class="kit-button small">Draft に戻す</span><span class="kit-button small">Pull request を閉じる</span></span>
 		</div>
 		<div class="row"><span>ブランチ</span><code>fix/login-error <s>→</s> main</code><span class="lines"><b>+48</b> <i>−12</i></span><span class="kit-badge success"><u></u>承認済み</span></div>

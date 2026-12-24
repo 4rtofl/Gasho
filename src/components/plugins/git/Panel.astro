@@ -12,12 +12,19 @@ import PanelHead from "../kit/PanelHead.astro";
 import { during } from "./film.ts";
 
 const bug = { name: "bug", color: "#d73a4a" };
+const wish = { name: "enhancement", color: "#a2eeef" };
+const issues = [
+	{ number: 31, title: "送信したあとに、何も出ない", by: "mio", ago: "2 時間前", label: bug, spot: "issue-31" },
+	{ number: 29, title: "ページごとに、共有の画像を出す", by: "sora", ago: "昨日", label: wish },
+	{ number: 26, title: "トップページの最初の文が長い", by: "ren", ago: "3 日前", label: wish },
+	{ number: 22, title: "返信のメールに、受付番号を入れる", by: "mio", ago: "先週", label: wish },
+];
 const pulls = [
 	{
 		number: 33,
 		title: "送れたことを、その場に出す",
 		by: "you",
-		ago: "4 分前",
+		ago: "3 分前",
 		review: "承認済み",
 		branch: "fix/31-sent → main",
 		spot: "pull-33",
@@ -58,7 +65,26 @@ const pulls = [
 				))
 			}
 		</div>
-		<p class="soft">14:25 に読み込み</p>
+		<p class="soft">14:27 に読み込み</p>
+	</div>
+</div>
+<div {...during(["list", "issue"])}>
+	<PanelHead about="example/sample-site">Issues</PanelHead>
+	<div class="content">
+		<div class="rows">
+			{
+				issues.map(({ number, title, by, ago, label, spot }) => (
+					<div class="row" data-spot={spot}>
+						<CircleDot />
+						<div>
+							{title}
+							<small><span>#{number}</span><span>{by}</span><span>更新 {ago}</span><span class="label"><i style={`background: ${label.color}`} />{label.name}</span></small>
+						</div>
+					</div>
+				))
+			}
+		</div>
+		<p class="soft">14:02 に読み込み</p>
 	</div>
 </div>
 <div {...during(["issue", "pulls"])}>
@@ -86,7 +112,7 @@ const pulls = [
 		<p class="soft back"><ArrowLeft />Pull requests の一覧</p>
 		<div>
 			<strong class="title">送れたことを、その場に出す</strong>
-			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 12 分前に作成<span>更新 4 分前</span></p>
+			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 6 分前に作成<span>更新 3 分前</span></p>
 		</div>
 		<div class="summary soft">
 			<code>fix/31-sent → main</code>
@@ -94,11 +120,11 @@ const pulls = [
 			<p><ChevronRight /><span>チェック： <b class="good">成功 3</b></span></p>
 		</div>
 		<div class="card">
-			<p><b>you</b>12 分前</p>
+			<p><b>you</b>6 分前</p>
 			<p>送れたら、ボタンの下に「受け付けました」と受付番号を出す。送っているあいだは、ボタンを押せなくする。</p>
 		</div>
-		<div class="card">
-			<p><b>mio</b>4 分前<span class="kit-badge success">承認</span></p>
+		<div class="card" data-spot="approval">
+			<p><b>mio</b>3 分前<span class="kit-badge success">承認</span></p>
 			<p>手元でも、二度押しできないことを確かめました。</p>
 		</div>
 	</div>

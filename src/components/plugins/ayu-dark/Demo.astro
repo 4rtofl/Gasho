@@ -16,9 +16,9 @@ import { during, request, scenes, still } from "./film.ts";
 const settings = during(["choosing", "back"]);
 const first = during(["plain", "choosing"], ["back", "asked"]);
 const second = during(["asked"]);
-const busy = during(["asked", "answered"]);
+const busy = during(["asked"]);
 const states: Is[] = [
-	{ is: "idle", when: during(["plain", "asked"], ["answered"]) },
+	{ is: "idle", when: during(["plain", "asked"]) },
 	{ is: "busy", when: busy },
 ];
 const fields = [
@@ -57,10 +57,8 @@ const fields = [
 				</Answer>
 			</div>
 			<div {...second}>
-				<Answer turn={2} at="16:44" request={request} took="16:45 · 1 分" when={during(["answered"])}>
+				<Answer turn={2} at="16:44" request={request} took="" when={during(["plain", "plain"])}>
 					<div slot="work" {...busy}><Working doing={[{ text: "種類の欄を、必須に直しています" }]} tools={[{ name: "Read", on: "src/form.ts", done: {} }, { name: "Edit", on: "src/form.ts", under: {} }]} /></div>
-					<strong class="title">種類も、選ばないと送れないようにしました</strong>
-					<p>選んでいないときは、欄の下に「種類を選んでください」と出します。</p>
 				</Answer>
 			</div>
 		</Session>

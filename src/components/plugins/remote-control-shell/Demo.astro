@@ -16,7 +16,7 @@ import Terminal from "./Terminal.astro";
 const open = during(["opened", "closed"], ["again"]);
 const finished = during(["finished"]);
 const states: Is[] = [
-	{ is: "busy", when: during(["opened", "finished"]) },
+	{ is: "busy", when: during(["working", "finished"]) },
 	{ is: "idle", when: finished },
 ];
 ---
@@ -29,7 +29,7 @@ const states: Is[] = [
 	label="作業中の会話の横のシェルで開発サーバーを動かすと、エージェントがファイルを直すたびに、ログが 1 行増える。パネルを閉じても動き続け、開き直すと、閉じていたあいだの行も出ている"
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
-		<i class="near" data-spot="both"></i>
+		<i class="near" data-spot="both"></i><i class="near pair" data-spot="pair"></i>
 		<Session
 			name="登録の画面"
 			worktree="sign-up"
@@ -39,18 +39,19 @@ const states: Is[] = [
 			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
 			panel={open}
 		>
+			<i class="near header" data-spot="header"></i>
 			<Answer at="15:18" request="登録の画面に、パスワードの強さを出して" took="15:24 · 6 分" when={finished}>
-				<div slot="work" {...during(["opened", "finished"])}>
+				<div slot="work" {...during(["working", "finished"])}>
 					<Working
 						doing={[
-							{ text: "入力欄の下に、強さを出しています", when: during(["opened", "edited"]) },
+							{ text: "入力欄の下に、強さを出しています", when: during(["working", "edited"]) },
 							{ text: "強さの色を付けています", when: during(["edited", "styled"]) },
 							{ text: "テストを流しています", when: during(["styled", "repaired"]) },
 							{ text: "落ちたテストを直しています", when: during(["repaired", "finished"]) },
 						]}
 						tools={[
 							{ name: "Read", on: "src/sign-up.tsx", done: {} },
-							{ name: "Edit", on: "src/sign-up.tsx", under: during(["opened", "edited"]), done: during(["edited"]) },
+							{ name: "Edit", on: "src/sign-up.tsx", under: during(["working", "edited"]), done: during(["edited"]) },
 							{ name: "Edit", on: "src/sign-up.css", when: during(["edited"]), under: during(["edited", "styled"]), done: during(["styled"]) },
 							{ name: "Bash", on: "npm test", when: during(["styled"]), under: during(["styled", "repaired"]), done: during(["repaired"]) },
 							{ name: "Edit", on: "src/strength.ts", when: during(["repaired"]), under: {} },
@@ -59,7 +60,7 @@ const states: Is[] = [
 				</div>
 				<strong class="title">パスワードの強さを、入力欄の下に出しました</strong>
 				<p>3 段階で、弱いときは足りないものも書きます。</p>
-				<p>数字だけのときに落ちたテストは、<code>src/strength.ts</code> で直しました。</p>
+				<p>数字だけのときにテストが落ちたので、<code>src/strength.ts</code> を直しました。</p>
 			</Answer>
 			<Terminal slot="panel" />
 		</Session>
@@ -67,12 +68,25 @@ const states: Is[] = [
 </Film>
 
 <style>
-	/* Where the camera goes: the conversation beside the panel. */
+	/* Where the camera goes: the conversation beside the panel, what is done in one next to the log in the other, and the
+	   header with the start of the conversation. */
 	.near {
 		position: absolute;
 		top: 0;
 		right: 0;
 		width: calc(1156 * var(--u));
 		height: calc(590 * var(--u));
+	}
+	.pair {
+		top: calc(90 * var(--u));
+		right: calc(98 * var(--u));
+		width: calc(982 * var(--u));
+		height: calc(500 * var(--u));
+	}
+	.header {
+		right: auto;
+		left: 0;
+		width: calc(700 * var(--u));
+		height: calc(330 * var(--u));
 	}
 </style>

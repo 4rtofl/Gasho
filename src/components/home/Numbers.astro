@@ -181,15 +181,19 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 	}
 	@container (max-width: 560px) {
 		.numbers {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 28px;
+			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+			gap: 26px 24px;
+			font-size: 14px;
 		}
 		.number {
-			font-size: 64px;
+			font-size: 48px;
+		}
+		.ends {
+			text-align: start;
 		}
 		.number span {
-			margin-left: 6px;
-			font-size: 22px;
+			margin-left: 5px;
+			font-size: 19px;
 		}
 		.list {
 			--row: 29px;

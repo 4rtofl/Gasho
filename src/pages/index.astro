@@ -54,7 +54,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="board">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">カンバンは、プラグインの 1 つです。どのカードをどの列に置くかは、Claude に頼めば変わります。<span class="phrase">下の 3 つを押すと、</span>試せます（Claude を待つ時間は省いています）。</p>
+			<p slot="side">カンバンは、プラグインの 1 つです。カードを置く列は、Claude に頼めば変わります。<span class="phrase">下の 3 つを押すと、</span>試せます（待ち時間は省いています）。</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
@@ -77,6 +77,7 @@ import Page from "../layouts/Page.astro";
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
 			<p>Claude Code・Codex・Antigravity・<span class="phrase">Qwen Code を、</span>セッションごとに選べます。どれも、同じ一覧に並びます。</p>
 			<p>Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
+			<p class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
 			<AccountsCard slot="side" />
 		</Stop>
 
@@ -226,10 +227,10 @@ import Page from "../layouts/Page.astro";
 		font-size: 16.5px;
 		line-height: 1.9;
 	}
-	.more a + a {
-		margin-left: 28px;
-	}
 	.more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 28px;
 		font-size: 15px;
 	}
 	p a,

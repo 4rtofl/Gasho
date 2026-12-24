@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { readFileSync, writeFileSync } from "node:fs";
+import type { AstroIntegration } from "astro";
+
+const words = new Intl.Segmenter("ja", { granularity: "word" });
+/** What ends a phrase, unless what follows belongs to it too. */
+const ends = /^(?:を|は|が|に|で|と|も|の|へ|や|から|まで|より|ので|これまで|それぞれ|[、。・」）：])$/;
+const goesOn = /^[ぁ-ん、。・」）：！？\s]/;
+
+export const phrases = (text: string) => {
+	const all = [...words.segment(text)].map(({ segment }) => segment);
+	return all
+		.map((word, i) => {
+			const next = all[i + 1];
+			// "Claude Code の": a line does not start with a particle.
+			if (word === " ") return next && /^[ぁ-ん]/.test(next) ? "&nbsp;" : word;
+			return next && ends.test(word) && !goesOn.test(next) ? `${word}<wbr>` : word;
+		})
+		.join("");
+};
+
+/**
+ * Marks where the headings may break, for Safari and Firefox, which break Japanese in the middle of a word
+ * (global.css). Chrome finds the phrases by itself.
+ */
+export const breaks = (): AstroIntegration => ({
+	name: "breaks",
+	hooks: {
+		"astro:build:done": ({ dir, pages }) => {
+			for (const { pathname } of pages) {
+				const file = new URL(pathname === "404/" ? "404.html" : `${pathname}index.html`, dir);
+				const html = readFileSync(file, "utf8").replace(
+					/(<(h[1-4]|th|dt)\b[^>]*>)(.*?)(<\/\2>)/gs,
+					(_, open, _name, inside: string, close) =>
+						open +
+						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
+						close,
+				);
+				writeFileSync(file, html);
+			}
+		},
+	},
+});

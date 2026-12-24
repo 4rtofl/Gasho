@@ -1,0 +1,87 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import BookOpen from "@lucide/astro/icons/book-open";
+---
+
+<div class="text">
+	<p>同じリクエストが二度届いても、結果は変わりません。この処理は<span class="word"><i></i><span>冪等</span></span>です。途中で切れても、そのまま送り直せます。</p>
+	<div class="popup">
+		<small><BookOpen />意味を調べる</small>
+		<div class="swap">
+			<p class="soft out" style="--at: 1.8s">意味を調べています…</p>
+			<p class="in" style="--at: 1.8s">何度やっても、1 回やったときと同じ結果になること。ここでは、二度送っても注文が増えないこと</p>
+		</div>
+	</div>
+</div>
+
+<style>
+	.text {
+		padding: 30px 28px;
+		color: #d4d4d4;
+		font-size: 16px;
+		line-height: 1.95;
+	}
+	.word {
+		position: relative;
+		color: #fff;
+	}
+	.word span {
+		position: relative;
+	}
+	.word i {
+		position: absolute;
+		inset: -2px;
+		background: #4a4a4a;
+		transform-origin: left;
+	}
+	:global([data-playing]) .word i {
+		animation: crop-select 0.5s 0.3s backwards cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes crop-select {
+		from {
+			scale: 0 1;
+		}
+	}
+	.popup {
+		position: absolute;
+		right: 24px;
+		bottom: 26px;
+		left: 24px;
+		padding: 14px 18px 15px;
+		border: 1px solid #ffffff1f;
+		border-radius: 14px;
+		background: #1a1a1a;
+		box-shadow: 0 16px 40px #000c;
+		color: var(--text);
+		font-size: 14.5px;
+		line-height: 1.65;
+	}
+	:global([data-playing]) .popup {
+		animation: crop-in 0.35s 0.8s backwards;
+	}
+	small {
+		--icon: 13;
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		margin-bottom: 4px;
+	}
+	.swap {
+		align-items: start;
+	}
+	@media (max-width: 480px) {
+		.text {
+			padding: 20px 22px;
+			font-size: 15px;
+			line-height: 1.8;
+		}
+		.popup {
+			right: 18px;
+			bottom: 18px;
+			left: 18px;
+		}
+	}
+</style>

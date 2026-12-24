@@ -1,0 +1,110 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+const turns = [
+	{
+		mark: "●",
+		name: "GPT-5.4",
+		color: "#00bcff",
+		tint: "0, 166, 244",
+		text: "トークンですね。あとでアプリを作るなら、同じ API を呼べます。",
+	},
+	{
+		mark: "◆",
+		name: "Opus",
+		color: "#ffb900",
+		tint: "254, 154, 0",
+		text: "Cookie に HttpOnly を付けます。スクリプトから読まれないので。",
+		right: true,
+	},
+	{ mark: "▲", name: "Sonnet", color: "#00d492", tint: "0, 188, 125", text: "先に、どこから使うのかを決めませんか。" },
+];
+---
+
+<div class="head"><b>ログインの状態を、Cookie とトークンのどちらで持つか</b><small>序盤・残り 14:51</small></div>
+<div class="log">
+	{
+		turns.map(({ mark, name, color, tint, text, right }, i) => (
+			<div class:list={["turn", { right, in: i > 0 }]} style={`--mark: ${color}; --tint: ${tint}; --at: ${i * 0.9 - 0.3}s`}>
+				<small><i>{mark}</i>{name}</small>
+				<p>{text}</p>
+			</div>
+		))
+	}
+	<div class="you in" style="--at: 2.5s"><b>あなた</b>アプリは来年まで作らない。ブラウザーだけで決めて</div>
+</div>
+
+<style>
+	.head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 13px 24px;
+		border-bottom: 1px solid var(--edge);
+		white-space: nowrap;
+	}
+	.head b {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.log {
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+		padding: 14px 24px;
+	}
+	.turn {
+		align-self: flex-start;
+		max-width: 78%;
+	}
+	.right {
+		align-self: flex-end;
+		text-align: right;
+	}
+	.turn i {
+		margin-right: 6px;
+		color: var(--mark);
+	}
+	.turn small {
+		color: var(--text);
+	}
+	.turn p {
+		margin-top: 2px;
+		padding: 7px 15px;
+		border: 1px solid rgb(var(--tint), 0.4);
+		border-radius: 14px;
+		background: rgb(var(--tint), 0.09);
+		text-align: left;
+	}
+	.you {
+		align-self: center;
+		padding: 7px 18px;
+		border: 2px solid #e5e5e566;
+		border-radius: 14px;
+		background: #1c1c1c;
+	}
+	.you b {
+		margin-right: 12px;
+		font-size: 12px;
+	}
+	@media (max-width: 480px) {
+		.log {
+			gap: 6px;
+			padding: 10px 16px;
+			font-size: 12.5px;
+		}
+		.turn {
+			max-width: 84%;
+		}
+		.turn p,
+		.you {
+			padding: 5px 12px;
+		}
+		.you b {
+			display: none;
+		}
+	}
+</style>

@@ -5,8 +5,8 @@
 
 import { Code } from "astro:components";
 import Copy from "../components/Copy.astro";
+import Card from "../components/plugins/Card.astro";
 import { plugins } from "../components/plugins/catalog.ts";
-import { demos } from "../components/plugins/demos.ts";
 import Picture from "../components/plugins/Picture.astro";
 import Page from "../layouts/Page.astro";
 
@@ -28,6 +28,19 @@ export default definePlugin({
   ],
   sessionPanels: { shell: ShellPanel },
 });`;
+/** The plugins by what they are for, each with how many of twelve columns its card takes. */
+const groups: { name: string; rows: Record<string, number> }[] = [
+	{
+		name: "worktree と PR を、終わるところまで進める",
+		rows: { kanban: 7, "github-implement": 5, github: 5, "github-review": 7 },
+	},
+	{
+		name: "会話のそばに、要るものを出す",
+		rows: { kaimami: 7, ok: 5, git: 4, "word-meaning": 4, "remote-control-shell": 4 },
+	},
+	{ name: "フォルダーを選ばずに、AI と話す", rows: { conversession: 7, "just-chat": 5 } },
+	{ name: "一覧と配色を、替える", rows: { "session-list-rewind": 4, "ayu-dark": 4, "vscode-dark-2026": 4 } },
+];
 const shell = plugins.find(({ id }) => id === "remote-control-shell");
 ---
 
@@ -41,34 +54,21 @@ const shell = plugins.find(({ id }) => id === "remote-control-shell");
 			<div>
 				<p class="lead">Gasho の画面に部品を足したり、一覧や配色を置き換えたりします。要るものだけを入れて、いつでも外せます。</p>
 				<p>
-					入れるときは、アプリの「プラグイン」で「探す」を開き、「入れる」を押します。使う権限がここで出るので、確かめてから入れます。
-				</p>
-				<p class="now">
-					いまアプリで動くのは、テーマ・Just Chat・Word Meaning です。ほかのプラグインの画面は、ブラウザーで開く Gasho（Gasho サーバーの 7740 番のポート）に出ます。アプリに出す作業は、<a
+					いまアプリで動くのは、テーマ・Just Chat・Word Meaning です。ほかは、ブラウザーで開く Gasho に出ます。アプリに出す作業は、<a
 						href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a
 					>で進めています。
 				</p>
 			</div>
 		</div>
 
-		<ul class="cards">
-			{
-				plugins.map(({ id, name, genre, does, permissions, inApp, shows }) => (
-					<li>
-						<a href={demos.has(id) ? `/plugins/${id}/` : `${repository}/tree/main/${id}`}>
-							<Picture shows={shows} />
-							<span class="genre">{genre}{inApp && <span class="badge">アプリで動きます</span>}</span>
-							<h2>{name}</h2>
-							<p>{does}</p>
-							{permissions && <p class="permissions">使う権限：{permissions.join("、")}</p>}
-						</a>
-					</li>
-				))
-			}
-			<li class="own">
-				<a href="#make"><span><span class="phrase">ここに無いものは、</span><span class="phrase">自分で作れます</span></span></a>
-			</li>
-		</ul>
+		{
+			groups.map(({ name, rows }) => (
+				<section class="group">
+					<h2>{name}</h2>
+					<div class="cards">{Object.entries(rows).map(([id, width]) => <Card id={id} width={width} />)}</div>
+				</section>
+			))
+		}
 
 		<section id="make">
 			<h2><span class="phrase">足りないものは、</span><span class="phrase">自分で作る</span></h2>
@@ -110,109 +110,60 @@ const shell = plugins.find(({ id }) => id === "remote-control-shell");
 		display: grid;
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		gap: 20px 40px;
-		padding: 60px 0 72px;
+		padding: 40px 0 48px;
 	}
 	.intro p + p {
-		margin-top: 14px;
+		margin-top: 12px;
 	}
 	.intro p {
 		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
+		font-size: 14.5px;
+		line-height: 1.85;
 	}
 	.intro .lead,
-	section .lead {
+	#make .lead {
 		max-width: 700px;
 		color: var(--ink);
 		font-size: 17px;
 		line-height: 1.9;
 	}
-	.now {
-		padding-left: 18px;
-		border-left: 1.25px solid var(--line);
-	}
-	.now a,
+	.intro a,
 	.more a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	.now a:hover,
+	.intro a:hover,
 	.more a:hover {
 		text-decoration-color: currentColor;
 	}
 
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 60px 38px;
+	.group + .group {
+		margin-top: 104px;
 	}
-	.cards a {
-		display: block;
-		height: 100%;
-	}
-	.cards a:hover h2 {
-		text-decoration: underline 1px;
-		text-underline-offset: 5px;
-	}
-	.genre {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-top: 18px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		line-height: 22px;
-	}
-	.badge {
-		padding: 0 8px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 5px;
-		font-size: 12px;
-		line-height: 20px;
-	}
-	.cards h2 {
-		font-size: 20px;
-		font-weight: 660;
-		line-height: 1.6;
+	.group h2 {
+		margin-bottom: 22px;
+		font-size: 22px;
+		font-weight: 640;
 		letter-spacing: -0.03em;
 	}
-	.cards p {
-		margin-top: 6px;
-		color: var(--ink-soft);
-		font-size: 14.5px;
-		line-height: 1.8;
-	}
-	.cards .permissions {
-		font-size: 13px;
-	}
-	.own a {
+	.cards {
 		display: grid;
-		place-items: center;
-		height: auto;
-		aspect-ratio: 300 / 190;
-		border: 1.25px dashed var(--rule-strong);
-		border-radius: 12px;
-		color: var(--ink-soft);
-		font-size: 15.5px;
-		text-align: center;
-	}
-	.own a:hover {
-		border-color: var(--ink-soft);
-		color: var(--ink);
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 48px 28px;
 	}
 
-	section {
+	#make {
 		padding: 132px 0 140px;
 	}
-	section h2 {
+	#make h2 {
 		font-size: clamp(28px, 3.4vw, 44px);
 		font-weight: 700;
 		font-feature-settings: "palt";
 		line-height: 1.35;
 		letter-spacing: -0.04em;
 	}
-	section .lead {
+	#make .lead {
 		margin-top: 18px;
 		color: var(--ink-soft);
 	}
@@ -256,28 +207,26 @@ const shell = plugins.find(({ id }) => id === "remote-control-shell");
 		font-size: 15.5px;
 	}
 
-	@media (max-width: 1000px) {
-		.cards {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 48px 28px;
-		}
-	}
 	@media (max-width: 860px) {
 		.intro {
 			grid-template-columns: minmax(0, 1fr);
-			padding: 36px 0 56px;
+			padding: 28px 0 40px;
 		}
 		.example,
 		.points {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		section {
+		#make {
 			padding: 88px 0 96px;
 		}
 	}
-	@media (max-width: 600px) {
+	@media (max-width: 700px) {
+		.group + .group {
+			margin-top: 72px;
+		}
 		.cards {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 40px;
 		}
 	}
 </style>

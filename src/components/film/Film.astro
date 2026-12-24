@@ -196,17 +196,10 @@ const [phoneWidth, phoneHeight] = phone;
 		padding: 0 30px 0 26px;
 		border-radius: 30px;
 		background: #fafafa;
-		box-shadow: 0 8px 40px #000a;
+		/* Only what is around it goes back, so that the picture can be read. */
+		box-shadow: 0 0 80px 46px #0a0a0ae0;
 		color: #0e0f11;
 		font: 650 17px / 1 var(--font);
-	}
-	/* The lower part of the picture goes back behind the button. */
-	.start::before {
-		position: absolute;
-		inset: 52% 0 0;
-		z-index: -1;
-		background: linear-gradient(#0a0a0a00, #0a0a0ad9 72%);
-		content: "";
 	}
 	.start:hover span {
 		background: #fff;

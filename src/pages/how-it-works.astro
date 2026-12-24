@@ -60,7 +60,7 @@ const services = [
 	{
 		name: "Claude Code のセッションが開いているとき",
 		cells: [
-			"会話の記録。Gasho は、スマートフォンの Claude アプリからも続けられるように、Claude Code を Remote Control つきで起動する",
+			"会話の記録。Gasho は、公式の Remote Control（スマートフォンの Claude アプリから続ける機能）をオンにして、Claude Code を起動する",
 			'Anthropic のサーバー。<a href="https://code.claude.com/docs/en/data-usage">残る期間と消し方</a>は、Anthropic が決めている',
 			"Claude Code の設定 <code>disableRemoteControl</code>。API キーで動かしているセッションでは、使われない",
 		],
@@ -72,6 +72,11 @@ const services = [
 			"Anthropic。Claude Code の Haiku で付ける",
 			"止める設定は、まだ無い。Claude Code を使えないマシンでは、送らない",
 		],
+	},
+	{
+		name: "画面の操作（Beta）を許したとき",
+		href: "/screen/",
+		cells: ["撮った画面の全体", "そのエージェントの会社", "確認で断るか、そのパソコンの設定を「使わせない」にする"],
 	},
 	{
 		name: "回答に Web の画像があるとき",
@@ -109,7 +114,7 @@ const stops = [
 	{
 		name: "gasho-daemon を更新する",
 		cells: [
-			"Claude Code は動き続けます。ほかのエージェントは、作業中なら止まることがあります。",
+			"Claude Code は動き続けます。Antigravity と Qwen Code は、作業中なら止まります。Codex も、止まることがあります。",
 			"自分でつながり直します。止まったものは、次の指示で続きから始まります。",
 		],
 	},

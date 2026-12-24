@@ -8,7 +8,7 @@ export type Policy = "off" | "ask" | "view" | "operate";
 
 export const policies: { id: Policy; name: string; about: string }[] = [
 	{ id: "off", name: "使わせない", about: "聞きもしません" },
-	{ id: "ask", name: "毎回聞く", about: "見るのも操作するのも、聞きます" },
+	{ id: "ask", name: "毎回聞く", about: "許すまで、見るのも操作するのも、聞きます" },
 	{ id: "view", name: "見るのは聞かない", about: "操作するときは聞きます" },
 	{ id: "operate", name: "聞かずに操作させる", about: "見るのも操作するのも、聞きません" },
 ];

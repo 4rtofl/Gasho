@@ -23,12 +23,12 @@ export const steps = [
 	{
 		title: "アプリをつなぐ",
 		press: "「登録する」を押します。",
-		text: "つなぐ先は、各マシンのセッションをまとめる Gasho サーバーです。登録コードは、そのマシンで <code>gasho-hub pair</code> を流すと出ます。",
+		text: "つなぐ先は、各マシンのセッションをまとめる Gasho サーバーです。登録コードは、Gasho サーバーのマシンで <code>gasho-hub pair</code> を流すと出ます。",
 	},
 	{
 		title: "リポジトリを追加する",
 		press: "「リポジトリを追加」を押し、「sample-app」を選びます。",
-		text: "Claude Code で開いて、信頼したことのあるリポジトリが並びます。手元に無いものは、GitHub から clone できます。",
+		text: "ここに並ぶのは、前に Claude Code で開いて、信頼したリポジトリです。手元に無いものは、GitHub から clone できます。",
 	},
 	{
 		title: "セッションを始める",

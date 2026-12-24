@@ -155,7 +155,7 @@ const start = () =>
 	text("ログインのエラーを直して", 4, 40, { size: 34, weight: 600 }) +
 	row(
 		84,
-		...["原因を調べる", "コードを直す", "試験を流す"].map(
+		...["原因を調べる", "コードを直す", "テストを流す"].map(
 			(name, i) =>
 				(i < 2 ? icon("check", 20, i * 58 + 16, 34, good) : dot(20, i * 58 + 16, 9, busy)) +
 				text(name, 56, i * 58 + 27, { size: 31, weight: 500, fill: i < 2 ? dim : letters }),
@@ -241,6 +241,30 @@ const examples = () =>
 		),
 	].join("");
 
+/** A conversation of a terminal, and the same one in a tab of the app. */
+const terminal = () =>
+	[
+		box(0, 0, 500, 196, { r: 18, fill: "#17181b", stroke: edge }),
+		...[0, 1, 2].map((i) => dot(34 + i * 26, 32, 8, "#ffffff3d")),
+		line("M0 62H500", edge),
+		text("login-error %", 28, 111, { size: 27, weight: 450, fill: soft, mono: true }),
+		text("claude", 252, 111, { size: 27, weight: 450, fill: ink, mono: true }),
+		text("ログインのエラーを直して", 28, 161, { size: 27, weight: 500, fill: ink }),
+		line("M250 214V274M241 263L250 274L259 263", ink, 3),
+		at(
+			0,
+			292,
+			box(0, 0, 500, 208, { r: 18, fill: raised, stroke: edge }),
+			dot(38, 40, 9, idle),
+			text("ログインのエラーを直す", 60, 50, { size: 27, weight: 600, fill: ink }),
+			line("M24 76H362", ink, 3),
+			line("M0 77H500", edge),
+			box(24, 108, 452, 72, { r: 20, stroke: edge }),
+			text("続けて指示する", 50, 154, { size: 27, weight: 450, fill: soft }),
+			icon("arrow-up", 442, 144, 30, ink),
+		),
+	].join("");
+
 const machines = () =>
 	[
 		["mac-mini", "2 つのセッション", busy],
@@ -317,6 +341,7 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	customize: { title: ["どこまで、", "作り変え", "られるか。"], picture: customize() },
 	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
 	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
+	terminal: { title: ["ターミナルの", "会話を、", "続きから。"], picture: terminal() },
 	examples: { title: ["たとえば、", "こう任せる。"], picture: examples() },
 	machines: { title: ["手元を", "閉じても、", "作業は続く。"], picture: machines() },
 	automations: { title: ["レビューが", "付いたら、", "直し始める。"], picture: automations() },

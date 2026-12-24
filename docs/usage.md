@@ -92,7 +92,7 @@ SPDX-License-Identifier: MPL-2.0
 worktree は、エージェントに頼むと作れます。Gasho から起動した Claude Code は、worktree を作り、その中に新しいセッションを起動して、指示を渡す手順（スキル `gasho:launch-gasho-session`）を持っています。
 
 ```text
-Issue #40 と #38 を、それぞれ worktree を切って別のセッションで進めて
+Issue #40 と #35 を、それぞれ worktree を切って別のセッションで進めて
 ```
 
 自分で作るときは、いつもの `git worktree add` を使います。登録したリポジトリの worktree なら、サイドバーに自動で出ます。

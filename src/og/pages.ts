@@ -224,7 +224,7 @@ const agents = () =>
 const examples = () =>
 	[
 		box(0, 0, 500, 104, { r: 18, stroke: edge }),
-		text("#40 と #38 を進めて", 30, 63, { size: 33, weight: 600, fill: ink }),
+		text("#40 と #35 を進めて", 30, 63, { size: 33, weight: 600, fill: ink }),
 		line("M120 104V300M120 104V180Q120 210 150 210H350Q380 210 380 240V300", ink, 3),
 		...[
 			[0, "#42"],

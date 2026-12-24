@@ -21,6 +21,8 @@ export interface Plugin {
 	needs?: string;
 	/** What one does once it is in, up to the first use. */
 	begin: string[];
+	/** The same in a few words, for a plugin that does nothing until then. */
+	setup?: string;
 	/** The plugins that one may mistake it for, each with when to take that one instead. */
 	instead?: Record<string, string>;
 	/** What it does besides what its film and the section below that show. */
@@ -119,18 +121,20 @@ export const plugins: Plugin[] = [
 		relief: "次に動くのが自分か、エージェントか、GitHub かで列に分かれるので、左端の「自分の番」だけを見れば済みます。",
 		place: "サイドバーの「カンバン」から開くページです。",
 		begin: [
-			"サイドバーの「カンバン」を開き、「表示するリポジトリ」でリポジトリを足します。",
-			"足したリポジトリの横の「プラグインなし」を、見本の「example」に替えます。カードをどの列に置くかの決まりです。替えないと、カードはすべて「自分の番」に並びます。",
+			"サイドバーの「カンバン」を開き、「表示するリポジトリ」でリポジトリを足します。一覧には、Claude Code で一度開いたフォルダーの、GitHub のリポジトリが出ます。",
+			"足したリポジトリの横で、カードをどの列に置くかの決まりを選びます。はじめは「プラグインなし」（決まりなし）で、カードはすべて「自分の番」に並びます。見本の「example」に替えると、列に分かれます。",
 		],
+		setup: "リポジトリと列の決まりを選ぶ",
 		gh: true,
 		permissions: {
-			セッションに発言を送る: "カードのメニューで選んだ指示を、その worktree のセッションに送ります。",
+			セッションに発言を送る: "カードを押すと出るメニューで選んだ指示を、その worktree のセッションに送ります。",
 			セッションを起動する:
 				"セッションの無い worktree に指示したときと、列の決まりを会話で書いてもらうときに使います。",
 		},
 		also: [
 			"しばらく動けないカードは、理由を添えて「Blocked」に分けておけます。",
 			"見なくてよい列は「簡潔」にすると、1 枚が 1 行になります。",
+			"カードの中の丸は、緑が作業中、橙が答え待ちです。左のサイドバーの丸は、橙が作業中です。",
 		],
 		runsOn: "machines",
 	},

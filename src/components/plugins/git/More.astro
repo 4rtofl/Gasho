@@ -21,7 +21,7 @@ const rows: [string, string[]][] = [
 ];
 ---
 
-<More title="GitHub のプラグインは、4 つあります" text="することが違うので、要るものだけ入れます。Git と GitHub は読むだけです。4 つを一緒に入れても使えます。">
+<More title="GitHub を使うプラグインは、4 つあります" text="Git という名前ですが、読むのは GitHub の Issue と PR です。Git と GitHub は読むだけで、残りの 2 つはコメントやマージもします。することが違うので、4 つを一緒に入れても使えます。">
 	<table>
 		<thead><tr><td></td>{names.map(({ id, name }) => <th scope="col" class:list={{ here: id === "git" }}>{id === "git" ? name : <a href={`/plugins/${id}/`}>{name}</a>}</th>)}</tr></thead>
 		<tbody>

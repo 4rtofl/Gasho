@@ -41,6 +41,7 @@ const {
 	gh,
 	needs,
 	begin,
+	setup,
 	permissions = {},
 	instead = {},
 	also = [],
@@ -66,7 +67,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			<div>
 				<p class="trouble" set:html={phrases(trouble)} />
 				<p class="lead" set:html={phrases(relief)} />
-				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す</p>
+				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す{setup && `。そのあと、${setup}`}</p>
 			</div>
 		</div>
 
@@ -79,16 +80,16 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			<div class="steps">
 				<div>
 					<Detail plugin={plugin} />
-					<p class="under">「Gasho に頼む操作」は、このプラグインに許すことです。{runsOn === "machines" && "working server は、エージェントを動かすマシンです。"}{runsOn === "hub" && "画面のほかに、並べ方を決める部分が Gasho サーバーで動きます。"}</p>
+					<p class="under">「Gasho に頼む操作」には、このプラグインに許す操作が出ます。{runsOn === "machines" && "working server は、エージェントを動かすマシンです。"}{runsOn === "hub" && "画面のほかに、並べ方を決める部分が Gasho サーバーで動きます。"}</p>
 				</div>
 				<div>
 					<ol>
-						<li>Gasho がまだなら、<a href="/download/">先に入れます</a>。</li>
+						<li>Gasho がまだなら、<a href="/download/">先に入れます</a>。この下の「Gasho サーバーを入れたマシン」と「エージェントを動かすマシン」は、同じ 1&nbsp;台でかまいません。</li>
 						<li>Gasho サーバーを入れたマシンで、<a href="https://cli.github.com/">GitHub CLI</a> にログインします（<code>gh auth login</code>）。プラグインの一覧を読むのに使います。{gh && "エージェントを動かすマシンが別なら、そちらでもログインします。"}</li>
-						{!inApp && <li>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。同じマシンなら <code>http://127.0.0.1:7740</code> です。初めて開くブラウザーでは、<code>gasho-hub pair</code> で出した登録コードを入れます。</li>}
+						{!inApp && <li>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。同じマシンなら <code>http://127.0.0.1:7740</code> です。初めて開くブラウザーでは、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出た登録コードを入れます。</li>}
 						<li>サイドバーの「プラグイン」を開き、「探す」で「{name}」を選びます。</li>
 						<li>「{name}」の画面が出たら、「入れる」を押します。</li>
-						{begin.map((step) => <li>{step}</li>)}
+						{begin.map((step) => <li set:html={phrases(step)} />)}
 					</ol>
 					<p class="out">外すときも、同じ画面の「外す」です。</p>
 				</div>
@@ -100,7 +101,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 					<dd>{place}{!inApp && <>アプリでも使えるようにする開発は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</>}</dd>
 				</div>
 				{uses.length > 0 && <div><dt>権限の使い道</dt><dd><ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul></dd></div>}
-				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
+				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li set:html={phrases(able)} />)}</ul></dd></div>}
 				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
 				<div>
 					<dt>コード</dt>

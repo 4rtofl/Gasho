@@ -23,6 +23,7 @@ const systems = [
 		app: { file: "gasho-gpui-darwin-arm64.zip", size: "zip・32 MB" },
 		run: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
 		open: "展開して、<code>Gasho Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
+		put: "「アプリケーション」フォルダーに入った <code>Gasho Canary</code> を開きます。",
 	},
 	{
 		id: "windows",
@@ -33,8 +34,9 @@ const systems = [
 		key: 'ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub |\n  ssh <ユーザー名>@<アドレス> "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"',
 		installer: { file: "gasho-installer-windows-x64.zip", size: "zip・9 MB" },
 		app: { file: "gasho-gpui-windows-x64.zip", size: "zip・37 MB" },
-		run: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。",
-		open: "展開して、<code>gasho-gpui.exe</code> を開きます。",
+		run: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。出たら、「詳細情報」の「実行」を押します。",
+		open: "展開して、<code>gasho-gpui.exe</code> を開きます。SmartScreen の確認が出たら、「詳細情報」の「実行」を押します。",
+		put: "エクスプローラーの上の欄に <code>%LOCALAPPDATA%\\Programs\\gasho-gpui</code> と入れ、<code>gasho-gpui.exe</code> を開きます。スタートメニューには出ないので、タスクバーにピン留めしておきます。",
 	},
 	{
 		id: "linux",
@@ -46,6 +48,7 @@ const systems = [
 		app: { file: "gasho-gpui-linux-x64.tar.gz", size: "tar.gz・42 MB" },
 		run: "展開して、gasho-installer を開きます。",
 		open: "ダウンロードしたら、次を流すと開きます。1 行めは、画面に要るライブラリーです。",
+		put: "アプリの一覧に入った <code>Gasho</code> を開きます。",
 		command:
 			"sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers\nmkdir -p ~/gasho\ntar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho\n~/gasho/gasho-gpui",
 	},
@@ -74,7 +77,7 @@ const steps = [
 	{
 		name: "Gasho サーバー",
 		screen: "2　Hub",
-		text: "各マシンのセッションをまとめて、アプリに渡すプログラムです。1 台に入れます。いま配っているインストーラーでは、gasho-daemon の行に「registration failed (404)」と出ます。そのまま「次へ」で進み、<a href='#after'>最後に登録します</a>。",
+		text: "各マシンのセッションをまとめて、アプリに渡すプログラムです。1 台に入れます。いま配っているインストーラーでは、入れ終わると「Gasho サーバーに登録できませんでした」と出ます。そのまま「次へ」で進み、<a href='#after'>最後に登録します</a>。",
 		what: "gasho-hub・gasho-web",
 		where: "選んだマシンのうちの 1 台",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
@@ -157,7 +160,7 @@ const steps = [
 		<section class="commands" id="command" data-place="here">
 			<div class="about">
 				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
-				<p>上から 5 つ進めると、アプリが開きます。先に、<code>git</code> と Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも入れておきます。PR も作らせるなら、GitHub CLI を入れて、<code>gh auth login</code> でログインします。</p>
+				<p>上から順に進めると、アプリが開いて、つながります。先に、<code>git</code> と Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも入れておきます。PR も作らせるなら、GitHub CLI を入れて、<code>gh auth login</code> でログインします。</p>
 			</div>
 			<ol>
 				<li>
@@ -168,7 +171,7 @@ const steps = [
 					<h3>登録コードを出す</h3>
 					<div>
 						<pre tabindex="0"><code>gasho-hub pair</code></pre>
-						<p>マシンやアプリを Gasho サーバーにつなぐためのコードです。10 分のあいだ、1 回だけ使えます。</p>
+						<p>マシンやアプリを Gasho サーバーにつなぐためのコードです。10 分のあいだ、1 回だけ使えます。<code>gasho-hub</code> が見つからないと出たら、ターミナルを開き直します。</p>
 						<label class="paste"><span>出たコードをここに貼ると、次のコマンドに入ります</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
 					</div>
 				</li>
@@ -206,6 +209,7 @@ const steps = [
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
+			<p>エージェントを動かすマシンには、先に <code>git</code> と Claude Code を入れて、ログインしておきます。PR も作らせるなら、GitHub CLI の <code>gh auth login</code> も済ませます。</p>
 			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。一覧に出ないマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れると足せます。</p>
 			<details class="key">
 				<summary><Plus size={16} />まだ、パスワードを打ってつないでいるとき</summary>
@@ -233,8 +237,8 @@ const steps = [
 
 		<section class="commands" id="after">
 			<div class="about">
-				<h2><span class="phrase">「完了」のあとに、</span><span class="phrase">マシンで流す</span></h2>
-				<p>エージェントを動かすマシンに <code>ssh</code> でつないで流します。</p>
+				<h2><span class="phrase">「完了」のあとに、</span><span class="phrase">つなぐ</span></h2>
+				<p>1 と 2 は、エージェントを動かすマシンに <code>ssh</code> でつないで流します。3 は、手元のパソコンで行います。</p>
 			</div>
 			<ol>
 				<li>
@@ -256,6 +260,13 @@ const steps = [
 					</div>
 				</li>
 				<li>
+					<h3>アプリを開く</h3>
+					<div>
+						{systems.map(({ id, put }) => <p class="first" data-system={id}><Fragment set:html={put} /></p>)}
+						<p>「ホーム」に、そのマシンの名前と「接続中」が出れば、つながっています。</p>
+					</div>
+				</li>
+				<li>
 					<h3>外からもつなぐ</h3>
 					<div>
 						<p class="first">はじめは、同じ LAN の中からだけつながります。会社や外出先からも使うときは、<a href="/docs/hub-setup/#tailscale-でつなぐ">Tailscale を入れて、アプリの URL を変えます</a>。マシンは、自動でスリープしない設定にしておきます。</p>
@@ -274,7 +285,7 @@ const steps = [
 			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。</p>
 		</div>
 
-		<section class="files">
+		<section class="files" id="files">
 			<h2>すべてのファイル</h2>
 			<table>
 				<thead><tr><th scope="col">OS</th><th scope="col">アプリ</th><th scope="col">インストーラー<span class="phrase">（別のマシンに入れる）</span></th></tr></thead>

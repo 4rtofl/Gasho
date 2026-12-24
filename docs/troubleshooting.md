@@ -265,7 +265,7 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 - **Mac**：Apple シリコンの Mac で動きます。Apple の公証を受けたアプリなので、初めて開くときの確認では「開く」を押します
 - **Linux**：Ubuntu 22.04 か、それより新しいものが要ります。`sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` で、画面に要るライブラリーを入れます。それでも開かないときは、ターミナルで `~/gasho/gasho-gpui` のように打って開き、出た文を Issue で知らせてください
-- **Windows**：署名がまだ無いので、SmartScreen の確認が出ることがあります
+- **Windows**：署名がまだ無いので、SmartScreen の確認が出ることがあります。「詳細情報」の「実行」を押すと開きます。インストーラーで入れたアプリは、`%LOCALAPPDATA%\Programs\gasho-gpui\` の `gasho-gpui.exe` です。スタートメニューには出ません
 
 ## それでも直らないとき
 

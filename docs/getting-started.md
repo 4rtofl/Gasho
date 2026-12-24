@@ -76,10 +76,10 @@ gasho-daemon hooks install
 
 ## 3. アプリを開いて、つなぐ
 
-[ダウンロードのページ](https://gasho.app/download/#command)の「アプリを開いて、つなぐ」から、OS に合うアプリを取り、展開します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。
+[ダウンロードのページの「すべてのファイル」](https://gasho.app/download/#files)から、OS に合うアプリを取り、展開します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。
 
 - Mac：`Gasho Canary.app` を「アプリケーション」フォルダーに移して、開きます
-- Windows：`gasho-gpui.exe` を開きます
+- Windows：`gasho-gpui.exe` を開きます。SmartScreen の確認が出たら、「詳細情報」の「実行」を押します
 - Linux（Ubuntu 22.04 か、それより新しいもの）：次を流します。1 行めは、画面に要るライブラリーです。一度開くと、アプリの一覧にも並びます
 
 ```sh

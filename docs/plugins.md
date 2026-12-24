@@ -39,7 +39,7 @@ TypeScript で書いたプラグインは、Gasho と同じ権限で動きます
 | `worktree.remove` | worktree を削除する |
 | `terminal` | ターミナルを開く |
 
-プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、`gasho-daemon service install` で起動し直します。
+プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、`gasho-daemon service install` で起動し直します。作業中の Codex・Antigravity・Qwen Code は止まるので、終わってから流します。
 
 ## 作ってみる
 
@@ -227,7 +227,7 @@ gasho-hub plugin add --link dist
 
 ## Rust で作る（API 2.x）
 
-プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。エージェントを動かすマシン・Gasho サーバー・アプリで動く部分を作れます。アプリに画面を出せる場所は、いまは、回答の中で選んだ文のそばだけです。
+プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。エージェントを動かすマシン・Gasho サーバー・アプリで動く部分を作れます。自分で作ったものがアプリに画面を出せる場所は、いまは、回答の中で選んだ文のそばだけです。
 
 こちらは、できることが限られています。開けるのはそのプラグインのフォルダーだけで、ネットワークにはつながりません。コマンドは、`gasho-plugin.json` に書いたものだけを動かせます。
 

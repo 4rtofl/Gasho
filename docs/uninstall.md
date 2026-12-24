@@ -131,7 +131,7 @@ rm -f ~/.config/gasho/senju.json ~/.local/state/gasho/senju.jsonl
 rm -f ~/.local/state/gasho/senju-wayland.token
 ```
 
-Windows では、Gasho Senju を終わらせてから、`%LOCALAPPDATA%\Programs\gasho-senju\` と、`%APPDATA%\gasho\` の `senju.json`・`senju-settings.json` を消します。ログオンのときに始まる設定は、次で消します。
+Windows では、Gasho Senju を終わらせてから、`%LOCALAPPDATA%\Programs\gasho-senju\` と、`%APPDATA%\gasho\` の `senju.json`・`senju-settings.json`、`%LOCALAPPDATA%\gasho\senju.jsonl`（操作の記録）を消します。ログオンのときに始まる設定は、次で消します。
 
 ```powershell
 reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v "Gasho Senju" /f

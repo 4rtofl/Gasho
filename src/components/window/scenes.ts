@@ -63,10 +63,10 @@ export const { scenes, still, during } = film(
 				{ at: send.arrange + 1300, moment: "rewriting" },
 				{ at: send.arrange + 2300, moment: "arrangement" },
 				{ at: send.arrange + 2400, look: { at: "code", zoom: 2.7, phone: 1.9 } },
-				{ at: send.arrange + 5400, look: { at: "columns", zoom: 1.215, phone: 1.59 } },
-				{ at: send.arrange + 6000, moment: "closed", press: "close" },
-				{ at: send.arrange + 6700, moment: "moved" },
-				{ at: send.arrange + 9800, look: {} },
+				{ at: send.arrange + 4700, look: { at: "columns", zoom: 1.215, phone: 1.59 } },
+				{ at: send.arrange + 5400, moment: "moved" },
+				{ at: send.arrange + 8300, moment: "closed", press: "close" },
+				{ at: send.arrange + 9500, look: {} },
 			],
 		},
 		{
@@ -113,6 +113,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "waiting", look: { at: "sessions", zoom: 1, phone: 1.6 } },
+	// What has been asked for next to what has come of it.
+	{ moment: "moved", look: { at: "columns", zoom: 1.215, phone: 1.59 } },
 );
 export type Moment = Parameters<typeof during>[number][0];

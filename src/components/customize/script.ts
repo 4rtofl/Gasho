@@ -115,8 +115,12 @@ export function customize(walk: HTMLElement) {
 	});
 	// The line comes in from the right, over the app as it is.
 	if (motion.welcome) {
+		window.dataset.held = "";
 		window.style.setProperty("--split", "100");
-		setTimeout(split, 700);
+		setTimeout(() => {
+			delete window.dataset.held;
+			split();
+		}, 700);
 	} else split();
 
 	let first: ReturnType<typeof setTimeout> | undefined;
@@ -188,12 +192,23 @@ export function customize(walk: HTMLElement) {
 			return [chapter, ...(number === "0" ? [line.parentElement] : []), stage.querySelector(`[data-of="${number}"]`)];
 		});
 		const i = chapters.findIndex((parts) => parts.some((part) => part?.contains(at)));
-		if (i < 0) return;
+		// The opening has nothing to stop at but what is in and under the window.
+		const before = within(document.body).filter(
+			(stop) => stop.compareDocumentPosition(walk) === Node.DOCUMENT_POSITION_FOLLOWING,
+		);
+		const opening = chapters[0]?.flatMap(within) ?? [];
+		if (i < 0) {
+			if (at !== before.at(-1) || event.shiftKey || depth > 0 || !opening[0]) return;
+			event.preventDefault();
+			opening[0].focus();
+			return;
+		}
 		const [chapter, ...beneath] = chapters[i] ?? [];
 		const [read, change] = [within(chapter), beneath.flatMap(within)];
 		const here = [...read, ...change];
 		const step = here.indexOf(at as HTMLElement) + (event.shiftKey ? -1 : 1);
-		const beside = within(chapters[i + (event.shiftKey ? -1 : 1)]?.[0]);
+		const beside =
+			event.shiftKey && i <= 1 ? (i === 0 ? before : opening) : within(chapters[i + (event.shiftKey ? -1 : 1)]?.[0]);
 		const after = i === chapters.length - 1 ? within(walk.nextElementSibling) : beside;
 		const next = here[step] ?? (event.shiftKey ? beside.at(-1) : after[0]);
 		if (change.length === 0 || !next) return;

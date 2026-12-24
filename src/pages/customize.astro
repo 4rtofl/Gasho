@@ -518,9 +518,6 @@ const table = [
 		.under {
 			display: none;
 		}
-		.line > * {
-			bottom: 14px;
-		}
 		.phone {
 			display: flex;
 			flex-wrap: wrap;
@@ -548,6 +545,11 @@ const table = [
 		}
 		.ends {
 			left: calc(20px + var(--indent) - 24px);
+		}
+	}
+	@media (max-width: 640px) {
+		.line > * {
+			bottom: 14px;
 		}
 	}
 	/* On a tablet, all of the app. On a phone, half of its width (App.astro). */

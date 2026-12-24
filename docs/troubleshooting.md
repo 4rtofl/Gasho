@@ -147,6 +147,22 @@ Claude Code が、答えを待つ画面を出したまま止まっているこ�
 
 セッションは動いています。その MCP サーバーを使うときは、フォルダーのターミナルで `claude` を起動し、`/mcp` から有効にします。
 
+### 環境変数が、セッションに届かない
+
+シェルで `export` した変数は、Gasho から起動したセッションには渡りません。渡るのは、`PATH`・`HOME`・`SHELL`・`LANG` など、決まったものだけです。
+
+Claude Code に要る変数は、`~/.claude/settings.json` か、リポジトリの `.claude/settings.json` の `env` に書きます。
+
+```json
+{
+  "env": {
+    "NODE_ENV": "development"
+  }
+}
+```
+
+リポジトリの `.claude/settings.json` は commit されるので、キーやトークンは `~/.claude/settings.json` か `.claude/settings.local.json` に書きます。
+
 ## 確認や通知が来ない
 
 ### 権限の確認がアプリに出ない

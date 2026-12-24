@@ -125,6 +125,7 @@ pkill -x gasho-senju
 rm -r "/Applications/Gasho Senju.app"
 rm ~/Library/LaunchAgents/org.4rtofl.gasho-senju.login.plist
 rm -f ~/.config/gasho/senju.json ~/.local/state/gasho/senju.jsonl
+rm -f ~/.local/state/gasho/senju.jsonl.1
 ```
 
 Linux では、次のとおりです。
@@ -135,10 +136,11 @@ rm ~/.local/bin/gasho-senju
 rm ~/.config/autostart/local.gasho.senju.desktop
 rm -f ~/.local/share/applications/local.gasho.senju.desktop
 rm -f ~/.config/gasho/senju.json ~/.local/state/gasho/senju.jsonl
+rm -f ~/.local/state/gasho/senju.jsonl.1
 rm -f ~/.local/state/gasho/senju-wayland.token
 ```
 
-Windows では、Gasho Senju を終わらせてから、`%LOCALAPPDATA%\Programs\gasho-senju\` と、`%APPDATA%\gasho\` の `senju.json`・`senju-settings.json`、`%LOCALAPPDATA%\gasho\senju.jsonl`（操作の記録）を消します。ログオンのときに始まる設定は、次で消します。
+Windows では、Gasho Senju を終わらせてから、`%LOCALAPPDATA%\Programs\gasho-senju\` と、`%APPDATA%\gasho\` の `senju.json`・`senju-settings.json`、`%LOCALAPPDATA%\gasho\` の `senju.jsonl` と `senju.jsonl.1`（操作の記録）を消します。ログオンのときに始まる設定は、次で消します。
 
 ```powershell
 reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run `

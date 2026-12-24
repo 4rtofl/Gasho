@@ -72,7 +72,7 @@ SPDX-License-Identifier: MPL-2.0
 | 質問 | 選んで「回答する」。自分の言葉でも答えられる |
 | 計画の承認 | 「はい、auto モードで進める」「はい、編集はその都度承認する」「直してほしいところを伝える」「止める」 |
 
-Claude Code の権限の確認と計画の承認は、[`gasho-daemon hooks install`](daemon-setup.md#通知を使う) を流したマシンのものが、アプリに出ます。
+Claude Code の権限の確認と計画の承認は、[`gasho-daemon hooks install`](daemon-setup.md#確認と通知をアプリで受ける) を流したマシンのものが、アプリに出ます。
 
 「端末で答えてください」と出る質問は、エージェントを動かすマシンのターミナルで答えます。そこに出るコマンド（`gasho-daemon attach <名前>`）を流すと、Claude Code の画面が開きます。Ctrl+] で抜けても、セッションは動き続けます。
 

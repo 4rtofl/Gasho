@@ -49,7 +49,9 @@ Gasho から起動した Claude Code には、次のものが付きます。付�
 - **Remote Control**：[スマートフォンの Claude アプリから続ける](iphone.md)ための、Claude Code の公式の機能
 - **スキル**：worktree を作ってセッションを起動する、自動処理を作る、worktree を片付ける、Chrome で動きを確かめる、の 4 つ
 - **MCP のツール**：作業の工程を「作業工程」に出す、回答の中に図を出す、Senju のあるパソコンの画面を使う
-- **hook**：質問をアプリに出す（権限の確認と計画の承認は、[`gasho-daemon hooks install`](daemon-setup.md#通知を使う) を流したマシンで出ます）。また、Claude が別の worktree で Subagent（Claude Code の中から動かす別の Claude）を動かそうとしたら止めて、代わりに Gasho のセッションを起動させる。どの作業も、アプリの一覧に並ぶようにするためです
+- **hook**：質問をアプリに出す。また、Claude が別の worktree で Subagent（Claude Code の中から動かす別の Claude）を動かそうとしたら止めて、代わりに Gasho のセッションを起動させる。どの作業も、アプリの一覧に並びます
+
+権限の確認と計画の承認をアプリに出す hooks は、これとは別に、[`gasho-daemon hooks install`](daemon-setup.md#確認と通知をアプリで受ける) で `~/.claude/settings.json` に足します。
 
 Codex・Antigravity・Qwen Code にも、同じツールを渡し（画面を使うツールは、Qwen Code には渡しません）、worktree で作業するときは Gasho のセッションを起動するよう伝えます。
 

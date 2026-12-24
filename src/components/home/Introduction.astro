@@ -50,6 +50,12 @@ import { topics } from "./topics.ts";
 	.introduction :global(.start span) {
 		box-shadow: none;
 	}
+	@media (max-width: 900px) {
+		.introduction {
+			--above: 76%;
+			--aside: 22%;
+		}
+	}
 	@media (max-width: 560px) {
 		.introduction {
 			--above: 87%;

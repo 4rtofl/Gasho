@@ -878,6 +878,18 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			width: calc(100% - 36px);
 		}
 	}
+	@media (min-width: 861px) and (max-width: 1140px) {
+		.suggestions {
+			gap: 5px;
+			padding-inline: 8px;
+		}
+		.suggestion {
+			padding-right: 10px;
+		}
+		.suggestions > :global(svg:first-child) {
+			display: none;
+		}
+	}
 	/* Names to press, and one part of the app at a time, at a size to read. */
 	@media (max-width: 860px) {
 		/* One row to swipe, so that the screen that changes stays in sight. */

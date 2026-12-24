@@ -114,6 +114,6 @@ export const { scenes, still, during } = film(
 		},
 	],
 	// When it runs and what is asked for, and what has come of it.
-	{ moment: "replied", look: { at: "rule", zoom: 1, phone: 1.6 } },
+	{ moment: "replied", look: { at: "rule", zoom: 1, tablet: 1.217, phone: 1.6 } },
 );
 export type Moment = Parameters<typeof during>[number][0];

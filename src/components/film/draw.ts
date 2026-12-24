@@ -115,10 +115,10 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 		}
 		return { left, top, right: left + part.offsetWidth, bottom: top + part.offsetHeight };
 	}
-	function frame({ at, zoom: wide = 1, phone = wide }: Look): string | undefined {
+	function frame({ at, zoom: wide = 1, phone = wide, tablet = wide }: Look): string | undefined {
 		const { offsetWidth: width, offsetHeight: height } = stage;
 		// As in the container query of Film.astro.
-		const zoom = width <= 560 ? phone : wide;
+		const zoom = width <= 560 ? phone : width <= 860 ? tablet : wide;
 		const names = typeof at === "string" ? [at] : (at ?? []);
 		if (names.length === 0) return "none";
 		const boxes = names.flatMap((name) => find(name) ?? []).map(box);

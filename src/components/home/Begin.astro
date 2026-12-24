@@ -263,7 +263,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		background: var(--ink);
 		color: var(--paper);
 	}
-	@container (max-width: 960px) {
+	@container (max-width: 1200px) {
 		ol {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 30px 26px;
@@ -271,6 +271,8 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		li:first-child {
 			grid-column: 1 / -1;
 		}
+	}
+	@container (max-width: 560px) {
 		code {
 			padding-left: 2ch;
 			font-size: min(11px, 3.3cqw);

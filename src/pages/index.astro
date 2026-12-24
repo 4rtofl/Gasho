@@ -64,21 +64,21 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。確認が要る操作の前では、ふだんと同じように止まって、答えを待ちます。</p>
+			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。確認が要る操作の前では、ふだんと同じように止まって、答えを待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。ターミナルで使っていた Claude Code の設定とスキルは、どのアカウントでもそのまま使えます。</p>
+			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。ターミナルで使っていた Claude&nbsp;Code の設定とスキルは、どのアカウントでもそのまま使えます。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins">
 			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
-			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で自分で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
+			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
 			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
@@ -92,7 +92,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
+			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude&nbsp;Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
 			<p slot="side" class="more"><a href="/machines/">マシンの選び方を見る</a></p>
 			<MachinesFigure slot="figure" />
 		</Stop>
@@ -128,7 +128,7 @@ import Page from "../layouts/Page.astro";
 
 	<section class="part end wrap">
 		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
-		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめるときも、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。<a href="/docs/uninstall/">消し方を見る</a></p>
+		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />repo も会話もそのまま残るので、いつでもターミナルの <code>claude --resume</code> に戻れます。<a href="/docs/uninstall/">消し方を見る</a></p>
 		<div class="action">
 			<a class="button" href="/download/"><span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード</a><a class="button try" href="/start/">入れずに試す</a>
 		</div>

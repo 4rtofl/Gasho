@@ -51,7 +51,7 @@ const [open, ...others] = reactions;
 		</div>
 		<div class="facts" {...during(["empty", "registered"])}>いつ何をするかは、まだ決まっていません。下の会話で決めます。</div>
 		<div class="facts" {...during(["registered"])}>
-			<span>sample-app の PR にレビューが付いたとき</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘を直して、返事をして</span>
+			<span>sample-app の PR にレビューが付いたとき</span><span>条件：判定が変更の要求</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘を直して、返事をして</span>
 		</div>
 		<div class="intro" {...during(["empty", "taught"])}>
 			<span class="emoji">{open.emoji}</span>
@@ -63,12 +63,12 @@ const [open, ...others] = reactions;
 			<div {...during(["taught", "registered"])}>
 				<Working
 					doing={[{ text: "いつ動かすかと、送る文を決めています。" }]}
-					tools={[{ name: "Bash", on: "gasho-daemon automation edit レビューの返事 --on review", under: {} }]}
+					tools={[{ name: "Bash", on: "gasho-daemon automation edit レビューの返事 --on review --state changes_requested", under: {} }]}
 				/>
 			</div>
 			<div {...during(["registered"])}>
-				<Answer state="完了 11:37 · 1 分" conclusion="レビューが付いたら、直して返事をします">
-					<p>sample-app の PR にレビューが付くと、そのブランチの worktree でセッションを起動します。</p>
+				<Answer state="完了 11:37 · 1 分" conclusion="変更の要求が付いたら、直して返事をします">
+					<p>sample-app の PR に変更の要求のレビューが付くと、そのブランチの worktree でセッションを起動します。</p>
 					<p>直したことと返事は、ここに出します。</p>
 				</Answer>
 			</div>

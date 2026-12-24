@@ -55,7 +55,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 										<>
 											{!gone(card, name) && (
 												<div class:list={["card", { moved: card.is === pressed.id }]} data-home={card.home} data-is={card.is} data-order={card.order}>
-													<div class="about"><card.pull.icon size={14} color={card.pull.color} /><b>{card.name}</b><span>{card.ago}</span></div>
+													<div class="about"><card.pull.icon size={14} color={card.pull.color} /><b>{card.name}</b>{card.session && <i />}<span>{card.ago}</span></div>
 													<div class:list={["title", { branch: card.title.includes("/") }]}>{card.title}</div>
 													<div class="why"><span class="stays">{card.why}</span><span class="moves">{requests.find(({ id }) => id === card.is)?.why}</span><em>{card.home}から</em></div>
 													<div class="chips">{card.chip && <span>{card.chip}</span>}{card.session && <span><i />{card.session}</span>}</div>
@@ -83,9 +83,9 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id} set:html={phrases(answer)} />)}
 						<div class="rule">
 							<small>my-board/index.ts</small>
-							{rule.before.map((line) => <span>{line}</span>)}
+							{rule.before.slice(-2).map((line) => <span>{line}</span>)}
 							{requests.map(({ id, lines }) => <span class="added" data-line={id} hidden={id !== pressed.id}>{lines.join("\n")}</span>)}
-							{rule.after.map((line) => <span>{line}</span>)}
+							{rule.after.slice(0, 2).map((line) => <span>{line}</span>)}
 						</div>
 					</div>
 				</div>
@@ -308,7 +308,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) calc(318 * var(--u));
-		height: calc(486 * var(--u));
+		height: calc(410 * var(--u));
 		overflow: hidden;
 		border-radius: calc(14 * var(--u));
 		background: #0a0a0a;
@@ -352,7 +352,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	/* The last one goes on behind the conversation, as in the app. */
 	.columns {
 		display: grid;
-		grid-template-columns: repeat(6, calc(161 * var(--u)));
+		grid-template-columns: calc(184 * var(--u)) calc(160 * var(--u)) calc(152 * var(--u)) repeat(3, calc(163 * var(--u)));
 		gap: calc(7 * var(--u));
 		align-items: start;
 		padding: 0 calc(10 * var(--u));
@@ -378,7 +378,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		height: calc(34 * var(--u));
 		padding: 0 1px 0 calc(4 * var(--u));
 		font-size: calc(12 * var(--u));
-		letter-spacing: -0.03em;
+		letter-spacing: -0.05em;
 		white-space: nowrap;
 	}
 	.head b,
@@ -453,7 +453,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		display: flex;
 		align-items: center;
 		gap: calc(5 * var(--u));
-		font-size: calc(12.5 * var(--u));
+		font-size: calc(13 * var(--u));
 		letter-spacing: -0.015em;
 		white-space: nowrap;
 	}
@@ -463,12 +463,34 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.about span {
 		margin-left: auto;
 		color: #8a8a8a;
-		font-size: calc(11 * var(--u));
+		font-size: calc(11.5 * var(--u));
+	}
+	.about i,
+	.chips i {
+		flex: none;
+		width: calc(7 * var(--u));
+		height: calc(7 * var(--u));
+		border-radius: 50%;
+		background: #fe9a00;
+	}
+	.column:first-child .about i {
+		display: none;
+	}
+	/* The other columns are set to one line for each card, which the plugin calls 簡潔. */
+	@container not (max-width: 760px) {
+		.column:not(:first-child) .card {
+			justify-content: center;
+			height: calc(37 * var(--u));
+			padding: 0 calc(7 * var(--u));
+		}
+		.column:not(:first-child) :is(.title, .why, .chips) {
+			display: none;
+		}
 	}
 	.title {
 		overflow: hidden;
 		color: var(--soft);
-		font-size: calc(12 * var(--u));
+		font-size: calc(12.5 * var(--u));
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -479,8 +501,8 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.why {
 		display: flex;
 		gap: calc(5 * var(--u));
-		color: #8a8a8a;
-		font-size: calc(11 * var(--u));
+		color: #a3a3a3;
+		font-size: calc(12 * var(--u));
 		letter-spacing: -0.05em;
 		white-space: nowrap;
 	}
@@ -520,12 +542,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		font-size: calc(11 * var(--u));
 		white-space: nowrap;
 	}
-	.chips i {
-		width: calc(7 * var(--u));
-		height: calc(7 * var(--u));
-		border-radius: 50%;
-		background: #fe9a00;
-	}
 
 	.chat {
 		position: relative;
@@ -554,7 +570,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: calc(13 * var(--u));
-		max-height: calc(446 * var(--u));
+		max-height: calc(364 * var(--u));
 		padding: calc(14 * var(--u)) calc(11 * var(--u));
 		overflow: hidden;
 		mask: linear-gradient(#0000 2px, #000 14px);
@@ -606,8 +622,8 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.rule span {
 		color: #7ee2a8;
 		font-family: var(--mono);
-		font-size: calc(11 * var(--u));
-		line-height: calc(17 * var(--u));
+		font-size: calc(12 * var(--u));
+		line-height: calc(20 * var(--u));
 		white-space: pre;
 	}
 	/* The rest goes back behind the lines that have come. */

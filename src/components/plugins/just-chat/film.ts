@@ -5,7 +5,9 @@
 import { film, typing } from "../../film/script.ts";
 
 export const question = "409 と 422 は、どう使い分ける？";
+export const other = "「お知らせを受け取る」のボタン、英語だと？";
 const typed = typing(question, 60);
+const typedAfter = typing(other, 60);
 
 export const { scenes, still, during } = film(
 	[
@@ -28,14 +30,18 @@ export const { scenes, still, during } = film(
 		{
 			name: "相手を替えても、同じ一覧に並ぶ",
 			about: "GPT との会話も、Claude との会話の隣に残ります。",
-			length: 7200,
+			length: 9800 + typedAfter,
 			beats: [
 				{ at: 0, moment: "done" },
 				{ at: 100, look: { at: "both", zoom: 1.3, phone: 1 } },
-				{ at: 1800, moment: "again", press: "new" },
-				{ at: 3300, moment: "waiting", press: "gpt" },
-				{ at: 4300, moment: "second" },
-				{ at: 4700, look: { at: "chats", zoom: 1.9, phone: 1 } },
+				{ at: 1500, moment: "again", press: "new" },
+				{ at: 2800, moment: "waiting", press: "gpt" },
+				{ at: 3700, moment: "second" },
+				{ at: 3800, look: { at: "writing", zoom: 1.6, phone: 1 } },
+				{ at: 4900, moment: "asking", press: "field" },
+				{ at: 5800 + typedAfter, moment: "asked", press: "send" },
+				{ at: 6000 + typedAfter, look: { at: "both", zoom: 1.3, phone: 1 } },
+				{ at: 7100 + typedAfter, moment: "told" },
 			],
 		},
 	],

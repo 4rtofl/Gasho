@@ -662,10 +662,6 @@ const ideas = [
 			width: auto;
 			border: 0;
 		}
-		/* In the still picture, there is no way to see what is behind it. */
-		:global(.film:not([data-playing])) :is(.panel, .make i) {
-			display: none;
-		}
 		:global([data-playing]) .sorted {
 			animation-name: sort-below;
 		}

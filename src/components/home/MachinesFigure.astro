@@ -176,8 +176,8 @@ const nth = (place: number) => `--nth: ${place}`;
 				))
 			}
 			<rect class="hub" x={wide.hub - 8} y={wide.middle - 62} width="16" height="124" rx="8" />
-			<text class="note" x={wide.hub} y={wide.middle - 92} text-anchor="middle">Gasho サーバー</text>
-			<text class="note small" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅のマシンか VPS</text>
+			<text class="server" x={wide.hub} y={wide.middle - 94} text-anchor="middle">Gasho サーバー</text>
+			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅のマシンか VPS</text>
 		</svg>
 		<svg class="slim" viewBox="0 0 330 200" aria-hidden="true">
 			{slim.machines.map(({ name, os, place }) => <><text class="machine" x={place} y="13" text-anchor="middle">{name}</text><text class="note" x={place} y="31" text-anchor="middle">{os}</text></>)}
@@ -194,7 +194,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				}
 				<rect class="hub" x={slim.hub - 7} y={slim.middle - 56} width="14" height="112" rx="7" />
 			</g>
-			<text class="note" y={slim.hub + 4.5}>Gasho サーバー</text>
+			<text class="server" y={slim.hub + 4.5}>Gasho サーバー</text>
 			<text class="note small" x="330" y={slim.hub + 4} text-anchor="end">自宅のマシンか VPS</text>
 		</svg>
 
@@ -228,7 +228,7 @@ const nth = (place: number) => `--nth: ${place}`;
 						</div>
 						<div class="card after">
 							<div><b>Claude</b><small>完了 11:22 · 13 分</small></div>
-							<strong>登録の画面を作り、PR&nbsp;#46 を出した</strong>
+							<strong>登録の画面を作り、<span class="phrase">PR&nbsp;#46 を出した</span></strong>
 							<p>登録済みのメールアドレスには、欄の下でログインを勧めます。</p>
 						</div>
 					</div>
@@ -262,6 +262,12 @@ const nth = (place: number) => `--nth: ${place}`;
 	.machine {
 		fill: var(--ink);
 		font-size: 18.5px;
+		font-weight: 620;
+		letter-spacing: -0.03em;
+	}
+	.server {
+		fill: var(--ink);
+		font-size: 15px;
 		font-weight: 620;
 		letter-spacing: -0.03em;
 	}
@@ -666,6 +672,9 @@ const nth = (place: number) => `--nth: ${place}`;
 		}
 		.machine {
 			font-size: 15px;
+		}
+		.server {
+			font-size: 13px;
 		}
 		.screen {
 			position: relative;

@@ -30,8 +30,8 @@ export function run(root: HTMLElement) {
 		if (says) says.textContent = "goesOn" in screen ? wait : `${title}。${press}`;
 		if ("goesOn" in screen) waiting = window.setTimeout(() => show(at + 1, focus), screen.goesOn);
 		const button = [...root.querySelectorAll<HTMLElement>("[data-next]")].find((button) => button.offsetParent);
-		// Who goes on with the keys finds the next one to press.
-		if (focus) button?.focus({ preventScroll: true });
+		// Who goes on with the keys finds the next one to press, and at the end where to go from here.
+		if (focus) (button ?? items[screen.step]?.querySelector<HTMLElement>(".next a"))?.focus({ preventScroll: true });
 		if ([button, items[screen.step]].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
 			root.scrollIntoView({
 				behavior: motion.welcome ? "smooth" : "auto",

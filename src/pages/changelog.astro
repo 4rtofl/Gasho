@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Plus from "@lucide/astro/icons/plus";
+import Rss from "@lucide/astro/icons/rss";
+import Search from "@lucide/astro/icons/search";
 import { type Author as AuthorName, authors } from "../authors.ts";
 import Author from "../components/Author.astro";
 import ReleaseRow from "../components/changelog/ReleaseRow.astro";
@@ -36,6 +38,10 @@ const words = [
 		<div class="intro">
 			<h1>Change log</h1>
 			<p class="lead">Gasho の全バージョンの変更です。行を押すと、変更ごとの作成者と、元の Issue や PR が出ます。</p>
+			<search>
+				<label class="field"><Search size={16} /><input type="search" placeholder="変更を探す" aria-label="変更を探す" autocomplete="off" spellcheck="false" /></label>
+				<p class="count" role="status"></p>
+			</search>
 			<div class="tools">
 				<button type="button">すべて開く</button>
 				<nav aria-label="バージョン">
@@ -45,10 +51,13 @@ const words = [
 					<a href="#hub">1.0 より前</a>
 				</nav>
 			</div>
+			<div class="about">
 			<details class="words">
 				<summary><Plus size={14} />この一覧に出る名前</summary>
 				<dl>{words.map(([word, meaning]) => <><dt>{word}</dt><dd>{meaning}</dd></>)}</dl>
 			</details>
+			<a class="feed" href="/changelog/rss.xml"><Rss size={14} />RSS</a>
+			</div>
 		</div>
 
 		<div class="authors">
@@ -93,6 +102,8 @@ const words = [
 </Page>
 
 <script>
+	import { find } from "../components/changelog/find.ts";
+
 	const releases = document.querySelectorAll<HTMLDetailsElement>(".release > details");
 	const button = document.querySelector<HTMLButtonElement>(".tools button");
 	button?.addEventListener("click", () => {
@@ -100,6 +111,32 @@ const words = [
 		for (const release of releases) release.open = open;
 		button.textContent = open ? "すべて閉じる" : "すべて開く";
 	});
+
+	const page = document.querySelector<HTMLElement>(".page");
+	const list = document.querySelector<HTMLElement>(".list");
+	const input = document.querySelector<HTMLInputElement>("search input");
+	const count = document.querySelector<HTMLElement>(".count");
+	if (list && input && count) {
+		const show = () => {
+			const { versions, changes } = find(list, input.value);
+			const typed = input.value.trim() !== "";
+			if (button) button.textContent = typed && changes > 0 ? "すべて閉じる" : "すべて開く";
+			if (!typed) count.textContent = "";
+			else if (versions === 0) count.textContent = "見つかりませんでした。別の言葉で探してください。";
+			else count.textContent = `${versions} 個のバージョンで見つかりました`;
+			// The links to versions lead to rows that may be hidden now.
+			page?.setAttribute("data-found", typed ? String(versions) : "all");
+			const url = new URL(location.href);
+			if (typed) url.searchParams.set("q", input.value.trim());
+			else url.searchParams.delete("q");
+			history.replaceState(null, "", url);
+		};
+		input.addEventListener("input", show);
+		const asked = new URLSearchParams(location.search).get("q");
+		// What the browser kept of the field when the page is opened again counts too.
+		if (asked) input.value = asked;
+		if (input.value) show();
+	}
 
 	const openLinked = () => {
 		const linked = document.getElementById(location.hash.slice(1));
@@ -126,12 +163,66 @@ const words = [
 		font-size: 16.5px;
 		line-height: 1.9;
 	}
+	search {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 20px;
+		margin-top: 28px;
+	}
+	@media (scripting: none) {
+		search,
+		button {
+			display: none;
+		}
+	}
+	.field {
+		display: flex;
+		flex: 0 1 420px;
+		align-items: center;
+		gap: 11px;
+		padding: 0 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		background: var(--inset);
+		color: var(--ink-soft);
+	}
+	.field:focus-within {
+		border-color: var(--ink);
+	}
+	input {
+		width: 100%;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		font-size: 16px;
+		appearance: none;
+	}
+	input::placeholder {
+		color: var(--ink-soft);
+		opacity: 1;
+	}
+	.count {
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	:global(::highlight(found)) {
+		text-decoration: underline 2px;
+		text-underline-offset: 4px;
+	}
+	.list :global([hidden]) {
+		display: none;
+	}
 	.tools {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px 24px;
-		margin-top: 26px;
+		margin-top: 18px;
 	}
 	button {
 		height: 40px;
@@ -159,8 +250,31 @@ const words = [
 	.words summary:hover {
 		color: var(--ink);
 	}
+	.feed {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 8px 0;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.feed:hover {
+		color: var(--ink);
+	}
+	.about {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 26px;
+		margin-top: 8px;
+	}
+	.words[open] {
+		width: 100%;
+	}
+	[data-found]:not([data-found="all"]) :is(nav, .about),
+	[data-found="0"] :is(.tools, .authors, .list) {
+		display: none;
+	}
 	.words {
-		margin-top: 14px;
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
@@ -201,12 +315,14 @@ const words = [
 	.start {
 		position: absolute;
 		top: calc(46px + var(--line-number) * 38px);
-		bottom: 0;
+		bottom: -1px;
 		left: calc(var(--first-line) + var(--line-number) * var(--line-gap));
-		width: calc(var(--indent) - 9px - var(--first-line) - var(--line-number) * var(--line-gap));
+		width: calc(var(--indent) - 8px - var(--first-line) - var(--line-number) * var(--line-gap));
 		border: solid var(--line);
 		border-width: 1.25px 0 0 1.25px;
 		border-top-left-radius: 26px;
+		/* Without its sides that have no border: a browser may draw a faint line there. */
+		clip-path: inset(0 1px 1px 0);
 	}
 
 	.list {

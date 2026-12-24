@@ -8,7 +8,7 @@ import { type CollectionEntry, getEntry } from "astro:content";
 const groups = [
 	{ name: "はじめる", files: ["getting-started"] },
 	{ name: "使う", files: ["usage", "automations", "plugins", "iphone"] },
-	{ name: "入れる・管理する", files: ["hub-setup", "daemon-setup", "cli"] },
+	{ name: "入れる・管理する", files: ["hub-setup", "daemon-setup", "cli", "uninstall"] },
 	{ name: "仕組みと開発", files: ["spec", "development"] },
 ];
 

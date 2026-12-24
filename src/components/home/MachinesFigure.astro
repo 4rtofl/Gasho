@@ -133,7 +133,7 @@ const middle = ((rows[0] ?? 0) + (rows.at(-1) ?? 0)) / 2;
 
 const wide = lay({
 	middle,
-	machineGap: 150,
+	machineGap: 141,
 	dotGap: 24,
 	dot: 262,
 	hub: 400,
@@ -197,7 +197,7 @@ const nth = (place: number) => `--nth: ${place}`;
 			</g>
 			{slim.sessions.map(({ place, at }) => place === finished?.place && <g class="bell"><BellDot x={at - 7} y={slim.dot - 12} width="14" height="14" /></g>)}
 			<text class="server" x="11" y={slim.hub + 4.5}>Gasho サーバー</text>
-			<text class="note small" x="330" y={slim.hub + 4} text-anchor="end">自宅か VPS</text>
+			<text class="note small" x="11" y={slim.hub + 21}>自宅か VPS</text>
 		</svg>
 
 		<div class="screen" aria-hidden="true">

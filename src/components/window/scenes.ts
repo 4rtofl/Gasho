@@ -115,6 +115,8 @@ export const { scenes, still, during } = film(
 				{ at: send.add + 2400, moment: "overview", press: "home" },
 				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.25, phone: 1.66 } },
 				{ at: send.add + 4600, moment: "waiting" },
+				// As it started, for when it starts again.
+				{ at: send.add + 6700, look: { over: 900 } },
 			],
 		},
 	],

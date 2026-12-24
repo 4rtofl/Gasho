@@ -1,0 +1,1037 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What every ADE has, each with a piece of the app's window that moves once as it comes into view, and again when it is
+// pointed at. One button plays all of them.
+import BellDot from "@lucide/astro/icons/bell-dot";
+import Check from "@lucide/astro/icons/check";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import List from "@lucide/astro/icons/list";
+import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import Play from "@lucide/astro/icons/play";
+import Plus from "@lucide/astro/icons/plus";
+import History from "@lucide/astro/icons/rotate-ccw-clock";
+import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import X from "@lucide/astro/icons/x";
+import Once from "./Once.astro";
+
+const worktrees = [
+	{ name: "login-error", state: "busy" },
+	{ name: "readme", state: "answered" },
+	{ name: "sign-up", state: "starts" },
+	{ name: "api-types", state: "idle" },
+	{ name: "update-deps", state: "waits" },
+];
+const steps = ["原因を調べる", "落ちないように直す", "テストを足す", "PR を出す", "CI を待つ"];
+const NOW = 3;
+/** In ms, before and after. */
+const pages = [
+	{ name: "トップ", times: [310, 180] },
+	{ name: "ログイン", times: [240, 150] },
+	{ name: "登録", times: [380, 160] },
+	{ name: "設定", times: [200, 170] },
+];
+const HIGHEST = 400;
+const turns = [
+	{ n: 2, at: "11:09", asked: "落ちるのを直して、PR を出して", said: "落ちるのを直して、PR #42 を出した" },
+	{ n: 3, at: "11:31", asked: "レビューの返事も書いて", said: "2 件のコメントに返事をした" },
+];
+const conversations = [
+	{ name: "ログインの画面の下調べ", ago: "2 時間前" },
+	{ name: "README の書き直し", ago: "5 時間前" },
+	{ name: "依存の更新", ago: "昨日" },
+];
+---
+
+<div class="basics">
+	<dl>
+		<div>
+			<dd class="picture" aria-hidden="true">
+				<Once silent>
+					<div class="crop list">
+						<div class="repository"><ChevronDown size={13} />sample-app<Plus size={14} /></div>
+						{worktrees.map(({ name, state }) => (
+							<div class:list={["worktree", state]}><span class="mark"><i />{state === "answered" && <BellDot size={15} />}</span>{name}{state === "waits" && <small>確認</small>}</div>
+						))}
+					</div>
+				</Once>
+			</dd>
+			<dt>worktree ごとの一覧</dt>
+			<dd>動いている作業は点の色で、まだ読んでいない回答はベルで分かります。</dd>
+		</div>
+		<div>
+			<dd class="picture" aria-hidden="true">
+				<Once silent>
+					<div class="crop steps">
+						<div class="count"><b>作業の工程</b><span>{steps.length} 件中 <span class="counts">{[0, 1, 2, 3].map((n) => <span style={`--n: ${n}`}>{n}</span>)}</span> 件完了</span></div>
+						{steps.map((name, i) => (
+							<div class:list={["step", { done: i < NOW, now: i === NOW }]} style={`--n: ${i}`}><span class="mark"><b>{i + 1}</b>{i < NOW && <i><Check size={12} stroke-width={3} /></i>}</span>{name}</div>
+						))}
+					</div>
+				</Once>
+			</dd>
+			<dt>作業の工程</dt>
+			<dd>どこまで進んだかと、いま何を待っているかを、会話の横に出します。</dd>
+		</div>
+		<div>
+			<dd class="picture" aria-hidden="true">
+				<Once silent>
+					<div class="crop asks">
+						<div class="permission">
+							<div class="kind"><ShieldAlert size={14} />権限の確認</div>
+							<p><b>Bash</b>npm test</p>
+							<div class="answers"><b>許可</b><span>今後も許可（Bash(npm test:*)）</span></div>
+						</div>
+						<div class="question">
+							<div class="kind"><MessageCircleQuestion size={14} />Claude からの質問</div>
+							<b>エラーの文は、どこに出しますか？</b>
+							<div class="choice chosen"><i>1</i><span>入力欄の下（推奨）</span></div>
+							<div class="choice"><i>2</i><span>画面の上</span></div>
+							<div class="send"><small><span class="none">0</span><span class="one">1</span> / 1 問に答えました</small><b>回答する</b></div>
+						</div>
+						<svg class="pointer" viewBox="0 0 16 22" width="15"><path d="M1.5 1.5v15.2l3.6-3.4 2.6 6 2.7-1.2-2.6-5.8h5z" /></svg>
+					</div>
+				</Once>
+			</dd>
+			<dt>確認と質問への返事</dt>
+			<dd>コマンドの許可も、Claude からの質問も、会話の中で答えます。</dd>
+		</div>
+		<div>
+			<dd class="picture" aria-hidden="true">
+				<Once silent>
+					<div class="crop chart">
+						<p>登録の画面が、いちばん速くなりました。</p>
+						<div class="card">
+							<b>画面を開く時間（ms）</b>
+							<div class="plot">
+								{[400, 200, 0].map((value) => <span class="value" style={`bottom: ${(value / HIGHEST) * 100}%`}>{value}</span>)}
+								{pages.map(({ name, times }, i) => (
+									<div class="pair">{times.map((time, k) => <i style={`height: ${(time / HIGHEST) * 100}%; --n: ${i + k * 5}`} />)}<span>{name}</span></div>
+								))}
+							</div>
+							<div class="legend"><span>直す前</span><span>直した後</span></div>
+						</div>
+					</div>
+				</Once>
+			</dd>
+			<dt>回答の中の図と表</dt>
+			<dd>数の比較や推移を、文の途中に図で出します。</dd>
+		</div>
+		<div>
+			<dd class="picture" aria-hidden="true">
+				<Once silent>
+					<div class="crop turns">
+						<div class="pages">
+							{turns.map(({ n, at, asked, said }) => (
+								<div class:list={["turn", `turn-${n}`]}>
+									<small>{n} 件目 · あなた · {at}</small>
+									<p>{asked}</p>
+									<div class="card"><small>Claude</small><b>{said}</b></div>
+								</div>
+							))}
+						</div>
+						<div class="pager"><ChevronLeft size={16} /><i /><i class="open" /><i class="last" /><span class="of"><span>2 / 3</span><span>3 / 3</span></span><ChevronRight size={16} /><span class="all"><List size={14} />一覧</span></div>
+						<svg class="pointer" viewBox="0 0 16 22" width="15"><path d="M1.5 1.5v15.2l3.6-3.4 2.6 6 2.7-1.2-2.6-5.8h5z" /></svg>
+					</div>
+				</Once>
+			</dd>
+			<dt>指示ごとにめくる会話</dt>
+			<dd>指示と回答を、1 組ずつ読みます。前の指示にも、すぐに戻れます。</dd>
+		</div>
+		<div>
+			<dd class="picture" aria-hidden="true">
+				<Once silent>
+					<div class="crop past">
+						<div class="tabs"><History size={15} /><span><i />README の手順<X size={12} /></span><Plus size={15} /></div>
+						<div class="menu">
+							<small>過去の会話</small>
+							{conversations.map(({ name, ago }) => <div>{name}<small>{ago}</small></div>)}
+						</div>
+						<svg class="pointer" viewBox="0 0 16 22" width="15"><path d="M1.5 1.5v15.2l3.6-3.4 2.6 6 2.7-1.2-2.6-5.8h5z" /></svg>
+					</div>
+				</Once>
+			</dd>
+			<dt>過去の会話</dt>
+			<dd>閉じた会話も、選ぶと続きから始まります。会話を引き継いだ、別のセッションも作れます。</dd>
+		</div>
+	</dl>
+	<button type="button" hidden><Play size={13} fill="currentColor" />再生</button>
+</div>
+
+<script>
+	import { motion } from "../film/motion.ts";
+
+	const basics = document.querySelector<HTMLElement>(".basics");
+	const button = basics?.querySelector<HTMLButtonElement>(":scope > button");
+	const pieces = [...(basics?.querySelectorAll<HTMLElement>(".once") ?? [])];
+	const play = (piece: HTMLElement) => piece.dispatchEvent(new Event("play"));
+
+	if (button) {
+		button.hidden = motion.welcome;
+		button.addEventListener("click", () => {
+			for (const piece of pieces) play(piece);
+			motion.ask(true);
+		});
+		motion.onChange((welcome) => {
+			button.hidden = welcome;
+		});
+	}
+	for (const piece of pieces) {
+		piece.addEventListener("pointerenter", () => {
+			const moves = piece.getAnimations({ subtree: true }).some(({ playState }) => playState === "running");
+			if (motion.welcome && !moves) play(piece);
+		});
+	}
+</script>
+
+<style>
+	dl {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 48px 28px;
+	}
+	dl > div {
+		display: flex;
+		flex-direction: column;
+	}
+	dt {
+		margin-top: 18px;
+		font-size: 16.5px;
+		font-weight: 620;
+	}
+	dd:not(.picture) {
+		margin-top: 4px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.75;
+	}
+	button {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		height: 34px;
+		margin-top: 14px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink-soft);
+		font: 560 13px / 1 var(--font);
+		cursor: pointer;
+	}
+	button[hidden] {
+		display: none;
+	}
+	button:hover {
+		color: var(--ink);
+	}
+
+	/* Pieces of the app, which is dark also on a light page. */
+	.crop {
+		--soft: #a3a3a3;
+		--edge: #ffffff1a;
+		--start: 0.2s;
+		position: relative;
+		height: 226px;
+		overflow: hidden;
+		border-radius: 14px;
+		background: #0a0a0a;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+		font-family: var(--app-font);
+		font-size: 13px;
+		line-height: 1.5;
+		white-space: nowrap;
+	}
+	.crop :global(svg) {
+		flex: none;
+	}
+	small {
+		color: var(--soft);
+		font-size: 11.5px;
+	}
+	.crop b {
+		font-weight: 600;
+	}
+	.card {
+		border: 1px solid var(--edge);
+		border-radius: 14px;
+		background: #121212;
+	}
+	.kind {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-size: 12px;
+	}
+	.pointer {
+		position: absolute;
+		top: 0;
+		left: 0;
+		overflow: visible;
+		fill: #0a0a0a;
+		stroke: #fafafa;
+		stroke-width: 1.4;
+	}
+
+	/* The list: one is done and rings, and another sets to work. */
+	.list {
+		padding: 14px 14px 0;
+	}
+	.repository,
+	.worktree {
+		display: flex;
+		align-items: center;
+		height: 33px;
+		padding: 0 10px;
+	}
+	.repository {
+		gap: 9px;
+		color: var(--soft);
+		font-size: 12px;
+	}
+	.repository > :global(svg:last-child) {
+		margin-left: auto;
+	}
+	.worktree {
+		gap: 11px;
+		border-radius: 9px;
+		color: #d4d4d4;
+	}
+	.worktree:nth-child(2) {
+		background: #262626;
+		color: #fafafa;
+	}
+	.worktree small {
+		margin-left: auto;
+		color: #d4d4d4;
+	}
+	.worktree .mark {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 16px;
+		height: 16px;
+	}
+	.mark > :global(*) {
+		grid-area: 1 / 1;
+	}
+	.worktree i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--busy);
+	}
+	.idle i {
+		background: var(--idle);
+	}
+	.answered i {
+		opacity: 0;
+	}
+	.answered :global(svg) {
+		color: var(--busy);
+	}
+	.worktree:is(.busy, .starts, .waits) .mark::after {
+		grid-area: 1 / 1;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--busy);
+		opacity: 0;
+		content: "";
+	}
+	:global([data-moves]) .worktree:is(.busy, .starts, .waits) .mark::after {
+		animation: basic-ping 1.4s ease-out 3;
+	}
+	:global([data-moves]) .worktree.starts .mark::after {
+		animation-delay: 2.2s;
+		animation-iteration-count: 2;
+	}
+	:global([data-moves]) .worktree.waits .mark::after {
+		animation-delay: 3s;
+		animation-iteration-count: 1;
+	}
+	@keyframes basic-ping {
+		from {
+			opacity: 0.6;
+		}
+		75%,
+		to {
+			opacity: 0;
+			scale: 2.6;
+		}
+	}
+	:global([data-moves]) .answered i {
+		animation: gone 0.2s 1.2s backwards;
+	}
+	:global([data-moves]) .answered :global(svg) {
+		transform-origin: 50% 10%;
+		animation:
+			seen 0.2s 1.2s backwards,
+			ring 0.9s 1.25s ease-out;
+	}
+	:global([data-moves]) .starts i {
+		animation: from-idle 0.2s 2.2s backwards;
+	}
+	:global([data-moves]) .waits i {
+		animation: from-idle 0.2s 3s backwards;
+	}
+	:global([data-moves]) .waits small {
+		animation: seen 0.2s 3s backwards;
+	}
+	@keyframes gone {
+		from {
+			opacity: 1;
+		}
+	}
+	@keyframes seen {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes from-idle {
+		from {
+			background: var(--idle);
+		}
+	}
+	@keyframes ring {
+		15%,
+		45% {
+			rotate: 16deg;
+		}
+		30%,
+		60% {
+			rotate: -14deg;
+		}
+	}
+
+	/* The steps: three are done, one after another. */
+	.steps {
+		padding: 18px 20px 0;
+	}
+	.count {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		margin-bottom: 11px;
+	}
+	.count > span {
+		color: var(--soft);
+		font-size: 12px;
+	}
+	.counts {
+		display: inline-grid;
+	}
+	.counts > span {
+		grid-area: 1 / 1;
+	}
+	.counts > span:not(:last-child) {
+		opacity: 0;
+	}
+	.step {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		height: 34px;
+		color: var(--soft);
+	}
+	.step:is(.done, .now) {
+		color: #fafafa;
+	}
+	.step:not(:last-child)::after {
+		position: absolute;
+		top: 29px;
+		left: 11px;
+		width: 1px;
+		height: 10px;
+		background: var(--edge);
+		content: "";
+	}
+	.step.done::after {
+		background: #fafafa;
+	}
+	.step .mark {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 23px;
+		height: 23px;
+		border: 1px solid var(--edge);
+		border-radius: 50%;
+		font-size: 11px;
+	}
+	.step .mark b {
+		font-weight: 500;
+	}
+	.step:is(.done, .now) .mark {
+		border-color: #fafafa;
+	}
+	.step .mark i {
+		display: grid;
+		place-items: center;
+		width: 23px;
+		height: 23px;
+		border-radius: 50%;
+		background: #fafafa;
+		color: #0a0a0a;
+	}
+	.now .mark {
+		box-shadow: 0 0 0 4px #0a0a0a, 0 0 0 5px #fafafa55;
+	}
+	:global([data-moves]) .step:is(.done, .now) {
+		animation: from-soft 0.25s calc(var(--n) * 1s - 0.1s) backwards;
+	}
+	:global([data-moves]) .step.done .mark {
+		animation: from-edge 0.25s calc(var(--n) * 1s - 0.1s) backwards;
+	}
+	:global([data-moves]) .step i {
+		animation: pop 0.3s calc(0.9s + var(--n) * 1s) cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+	}
+	:global([data-moves]) .step.done::after {
+		transform-origin: top;
+		animation: grow-down 0.25s calc(1s + var(--n) * 1s) backwards;
+	}
+	:global([data-moves]) .now .mark {
+		animation: no-halo 0.3s 2.9s backwards;
+	}
+	:global([data-moves]) .counts > span {
+		animation: count 1s calc(0.9s + (var(--n) - 1) * 1s) step-end;
+	}
+	:global([data-moves]) .counts > span:last-child {
+		animation: seen 1ms 2.9s backwards;
+	}
+	@keyframes from-soft {
+		from {
+			color: #a3a3a3;
+		}
+	}
+	@keyframes pop {
+		from {
+			opacity: 0;
+			scale: 0.4;
+		}
+	}
+	@keyframes grow-down {
+		from {
+			scale: 1 0;
+		}
+	}
+	@keyframes from-edge {
+		from {
+			border-color: #ffffff1a;
+		}
+	}
+	@keyframes no-halo {
+		from {
+			border-color: #ffffff1a;
+			box-shadow: 0 0 0 0 #0a0a0a, 0 0 0 0 #fafafa55;
+		}
+	}
+	@keyframes count {
+		from {
+			opacity: 1;
+		}
+		to {
+			opacity: 0;
+		}
+	}
+
+	/* What Claude asks: a permission, and then a question. */
+	.permission,
+	.question {
+		position: absolute;
+		right: 16px;
+		left: 16px;
+		padding: 13px 15px;
+		border: 1px solid var(--edge);
+		border-radius: 14px;
+		background: #121212;
+	}
+	.permission {
+		top: 46px;
+		border-color: #fe9a0059;
+		opacity: 0;
+	}
+	.permission .kind {
+		color: #ffb900;
+	}
+	.permission p {
+		display: flex;
+		gap: 8px;
+		margin: 3px 0 11px 21px;
+		color: var(--soft);
+		font-family: var(--mono);
+		font-size: 12px;
+	}
+	.permission p b {
+		color: #fafafa;
+	}
+	.answers {
+		display: flex;
+		gap: 8px;
+		font-size: 12px;
+		line-height: 28px;
+	}
+	.answers > * {
+		padding: 0 12px;
+		border-radius: 8px;
+		background: #262626;
+	}
+	.answers span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.answers b {
+		flex: none;
+		background: #fafafa;
+		color: #171717;
+	}
+	.question {
+		top: 13px;
+		padding-bottom: 0;
+	}
+	.question .kind {
+		margin-bottom: 7px;
+		color: var(--soft);
+	}
+	.question .kind > :global(svg) {
+		color: #00bcff;
+	}
+	.choice {
+		display: flex;
+		align-items: center;
+		gap: 11px;
+		margin-top: 7px;
+	}
+	.choice i {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border: 1px solid var(--edge);
+		border-radius: 50%;
+		background: #1c1c1c;
+		color: var(--soft);
+		font-size: 12px;
+		font-style: normal;
+	}
+	.chosen i {
+		border-color: #00bcff4d;
+		background: #00a6f426;
+		color: #74d4ff;
+	}
+	.send {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 45px;
+		margin: 11px -15px 0;
+		padding: 0 9px 0 15px;
+		border-top: 1px solid var(--edge);
+	}
+	.none {
+		position: absolute;
+		opacity: 0;
+	}
+	.send b {
+		padding: 0 12px;
+		border-radius: 8px;
+		background: #fafafa;
+		color: #171717;
+		font-size: 12px;
+		line-height: 28px;
+	}
+	.asks .pointer {
+		translate: 48px 97px;
+	}
+	:global([data-moves]) .permission {
+		animation: permission 2.2s 0.2s backwards;
+	}
+	:global([data-moves]) .answers b {
+		animation: basic-press 0.25s 1.65s ease-in-out;
+	}
+	:global([data-moves]) .question {
+		animation: rise 0.4s 2.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .chosen i {
+		animation: not-chosen 0.2s 4.2s backwards;
+	}
+	:global([data-moves]) .none {
+		animation: gone 1ms 4.2s backwards;
+	}
+	:global([data-moves]) .one {
+		animation: seen 1ms 4.2s backwards;
+	}
+	:global([data-moves]) .send b {
+		animation: cannot-send 0.2s 4.2s backwards;
+	}
+	:global([data-moves]) .asks .pointer {
+		animation: answer 4.4s ease-in-out backwards;
+	}
+	@keyframes permission {
+		from,
+		80% {
+			opacity: 1;
+			translate: 0;
+		}
+		to {
+			opacity: 0;
+			translate: 0 -14px;
+		}
+	}
+	@keyframes basic-press {
+		50% {
+			scale: 0.92;
+		}
+	}
+	@keyframes rise {
+		from {
+			opacity: 0;
+			translate: 0 24px;
+		}
+	}
+	@keyframes not-chosen {
+		from {
+			border-color: var(--edge);
+			background: #1c1c1c;
+			color: #a3a3a3;
+		}
+	}
+	@keyframes cannot-send {
+		from {
+			background: #262626;
+			color: #8a8a8a;
+		}
+	}
+	@keyframes answer {
+		from,
+		14% {
+			translate: 210px 200px;
+		}
+		34%,
+		64% {
+			translate: 50px 136px;
+		}
+		90% {
+			translate: 48px 97px;
+		}
+	}
+
+	/* The chart in an answer. */
+	.chart {
+		padding: 16px 18px 0;
+	}
+	.chart p {
+		color: #e5e5e5;
+	}
+	.chart .card {
+		margin-top: 10px;
+		padding: 12px 14px 0;
+		background: #0a0a0a;
+		font-size: 12px;
+	}
+	.plot {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		height: 74px;
+		margin: 13px 0 24px 32px;
+		background: linear-gradient(var(--edge), var(--edge)) top / 100% 1px, linear-gradient(var(--edge), var(--edge)) center /
+			100% 1px, linear-gradient(#ffffff40, #ffffff40) bottom / 100% 1px;
+		background-repeat: no-repeat;
+	}
+	.value {
+		position: absolute;
+		right: calc(100% + 9px);
+		color: #737373;
+		font-size: 11px;
+		line-height: 0;
+	}
+	.pair {
+		position: relative;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		gap: 3px;
+		height: 100%;
+	}
+	.pair i {
+		width: 13px;
+		border-radius: 3px 3px 0 0;
+		background: #358ef1;
+		transform-origin: bottom;
+	}
+	.pair i + i {
+		background: #e76623;
+	}
+	.pair span {
+		position: absolute;
+		top: calc(100% + 5px);
+		color: #8a8a8a;
+		font-size: 11px;
+	}
+	.legend {
+		display: flex;
+		gap: 18px;
+		padding-bottom: 11px;
+		color: #d4d4d4;
+		font-size: 11.5px;
+	}
+	.legend span::before {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		margin-right: 7px;
+		border-radius: 50%;
+		background: #358ef1;
+		content: "";
+	}
+	.legend span + span::before {
+		background: #e76623;
+	}
+	:global([data-moves]) .pair i {
+		animation: grow-up 0.6s calc(0.4s + var(--n) * 0.12s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	@keyframes grow-up {
+		from {
+			scale: 1 0.1;
+		}
+	}
+
+	/* The turns: back from the last one to the one before. */
+	.pages {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		padding: 18px 20px 0;
+	}
+	.turn {
+		grid-area: 1 / 1;
+	}
+	.turn p {
+		margin: 2px 0 11px;
+		color: #d4d4d4;
+	}
+	.turn .card {
+		padding: 11px 15px 15px;
+	}
+	.turn .card b {
+		display: block;
+		white-space: normal;
+		margin-top: 2px;
+		font-size: 14px;
+	}
+	.turn-3 {
+		opacity: 0;
+	}
+	.pager {
+		position: absolute;
+		right: 16px;
+		bottom: 16px;
+		left: 16px;
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		height: 42px;
+		padding: 0 14px;
+		border: 1px solid #ffffff2b;
+		border-radius: 14px;
+		background: #121212;
+		color: #d4d4d4;
+		font-size: 12px;
+	}
+	.pager > :global(svg:first-child) {
+		margin-right: auto;
+	}
+	.pager i {
+		width: 6px;
+		height: 13px;
+		border-radius: 3px;
+		background: #56d364;
+	}
+	.pager .open {
+		height: 19px;
+		box-shadow: 0 0 0 2px #121212, 0 0 0 3px #fafafa;
+	}
+	.of {
+		display: grid;
+		margin-left: 6px;
+		font-variant-numeric: tabular-nums;
+	}
+	.of > span {
+		grid-area: 1 / 1;
+	}
+	.of > span + span {
+		opacity: 0;
+	}
+	.all {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding-left: 6px;
+	}
+	.turns .pointer {
+		translate: 38px 190px;
+	}
+	:global([data-moves]) .turns .pointer {
+		animation: to-back 1.5s 0.3s ease-in-out backwards;
+	}
+	:global([data-moves]) .turn-3 {
+		animation: leave 0.45s 1.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .turn-2 {
+		animation: enter 0.45s 1.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .pager .open {
+		animation: shut 0.25s 1.9s backwards;
+	}
+	:global([data-moves]) .pager .last {
+		animation: opened 0.25s 1.9s backwards;
+	}
+	:global([data-moves]) .of > span {
+		animation: seen 1ms 1.95s backwards;
+	}
+	:global([data-moves]) .of > span + span {
+		animation: gone 1ms 1.95s backwards;
+	}
+	@keyframes to-back {
+		from {
+			translate: 190px 120px;
+		}
+	}
+	@keyframes leave {
+		from {
+			opacity: 1;
+		}
+		to {
+			translate: 46px 0;
+		}
+	}
+	@keyframes enter {
+		from {
+			opacity: 0;
+			translate: -46px 0;
+		}
+	}
+	@keyframes shut {
+		from {
+			height: 13px;
+			box-shadow: 0 0 0 0 #121212, 0 0 0 0 #fafafa;
+		}
+	}
+	@keyframes opened {
+		from {
+			height: 19px;
+			box-shadow: 0 0 0 2px #121212, 0 0 0 3px #fafafa;
+		}
+	}
+
+	/* The past conversations, from the button on the left of the tabs. */
+	.tabs {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		height: 42px;
+		padding: 0 16px;
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+	}
+	.tabs > span {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		height: 42px;
+		padding: 0 8px;
+		border-bottom: 2px solid #fafafa;
+		color: #fafafa;
+		font-size: 12.5px;
+	}
+	.tabs i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.menu {
+		position: absolute;
+		top: 48px;
+		left: 12px;
+		width: 238px;
+		padding: 7px;
+		border: 1px solid var(--edge);
+		border-radius: 13px;
+		background: #171717;
+		transform-origin: 12px 0;
+	}
+	.menu > small {
+		display: block;
+		padding: 2px 9px 4px;
+	}
+	.menu > div {
+		padding: 4px 9px 5px;
+		border-radius: 9px;
+		line-height: 1.4;
+	}
+	.menu > div small {
+		display: block;
+	}
+	.menu > div:nth-of-type(2) {
+		background: #262626;
+	}
+	.past .pointer {
+		translate: 178px 138px;
+	}
+	:global([data-moves]) .past .pointer {
+		animation: to-past 3s 0.2s ease-in-out backwards;
+	}
+	:global([data-moves]) .menu {
+		animation: open 0.22s 1.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .menu > div:nth-of-type(2) {
+		animation: unlit 0.15s 2.7s backwards;
+	}
+	@keyframes to-past {
+		from {
+			translate: 210px 170px;
+		}
+		32%,
+		55% {
+			translate: 24px 22px;
+		}
+	}
+	@keyframes open {
+		from {
+			opacity: 0;
+			scale: 0.94;
+		}
+	}
+	@keyframes unlit {
+		from {
+			background: #26262600;
+		}
+	}
+
+	@media (max-width: 1140px) {
+		dl {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 700px) {
+		dl {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 36px;
+		}
+		dt {
+			margin-top: 14px;
+		}
+	}
+	/* As wide inside as on other phones. */
+	@media (max-width: 374px) {
+		.crop {
+			zoom: 0.8;
+		}
+	}
+</style>

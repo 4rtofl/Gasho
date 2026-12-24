@@ -121,9 +121,9 @@ const { past, arrives = false } = Astro.props;
 		clip-path: inset(0 100% 0 0);
 	}
 	[data-lands] .turn {
-		animation: turn 0.55s cubic-bezier(0.3, 0, 0.5, 1);
+		animation: rail-turn 0.55s cubic-bezier(0.3, 0, 0.5, 1);
 	}
-	@keyframes turn {
+	@keyframes rail-turn {
 		from {
 			clip-path: inset(0 100% 0 -90px);
 		}
@@ -132,9 +132,9 @@ const { past, arrives = false } = Astro.props;
 		}
 	}
 	[data-lands] + .dot {
-		animation: land 1.4s 0.4s ease-out;
+		animation: rail-land 1.4s 0.4s ease-out;
 	}
-	@keyframes land {
+	@keyframes rail-land {
 		20% {
 			background: var(--busy);
 			box-shadow:

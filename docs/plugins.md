@@ -49,15 +49,22 @@ TypeScript で書いたプラグインは、Gasho と同じ権限で動きます
 
 ### 1. SDK を入れる
 
-Node.js 24 以上を使います。SDK は GitHub Packages にあり、公開のパッケージでも、読むのに GitHub のトークンが要ります。GitHub CLI にログインしていれば、次の 3 行で設定できます。
+Node.js 24 以上を使います。SDK は GitHub Packages にあり、公開のパッケージでも、読むのに GitHub のトークンが要ります。`read:packages` だけを付けた [personal access token（classic）](https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)を作り、`<トークン>` と置き換えます。
+
+```sh
+npm config set @4rtofl:registry https://npm.pkg.github.com
+npm config set //npm.pkg.github.com/:_authToken "<トークン>"
+```
+
+トークンは `~/.npmrc` に保存されます。GitHub Packages のトークンをもう設定してあれば、置き換わります。
+
+GitHub CLI にログインしていれば、トークンを作らずに、次のようにも設定できます。`~/.npmrc` に入るのは GitHub CLI が使っているトークンで、リポジトリの読み書きなど、GitHub CLI に許した権限をすべて持っています。
 
 ```sh
 gh auth refresh -s read:packages
 npm config set @4rtofl:registry https://npm.pkg.github.com
 npm config set //npm.pkg.github.com/:_authToken "$(gh auth token)"
 ```
-
-トークンは `~/.npmrc` に保存されます。GitHub CLI を使わないときは、`read:packages` だけを付けた [personal access token（classic）](https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)を作り、3 行目の `$(gh auth token)` と置き換えます。
 
 フォルダーを作って、SDK とアイコンを入れます。
 

@@ -2,6 +2,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { browserOnly } from "../plugins/catalog.ts";
+
+const plugins =
+	browserOnly.length > 0
+		? "カタログのプラグインの多くは、いまはブラウザーで開く Gasho に出るので、使うときにブラウザーでも開きます。"
+		: "";
+
 /** The answers are HTML; the first sentence of each is the answer. */
 export const groups = [
 	{
@@ -41,7 +48,7 @@ export const groups = [
 				q: "ブラウザーでも使えますか",
 				a: [
 					"使えます。Gasho サーバーを入れると、ブラウザーで開く画面もいっしょに入り、<code>http://&lt;Gasho サーバー&gt;:7740</code> で開けます。はじめに、登録コードを入れます。",
-					"ふだんは、アプリを使います。新しい機能は、アプリにだけ足しています。カタログのプラグインの多くは、いまはブラウザーで開く Gasho に出るので、使うときにブラウザーでも開きます。どちらにも、同じセッションが並びます。",
+					`ふだんは、アプリを使います。新しい機能は、アプリにだけ足しています。${plugins}どちらにも、同じセッションが並びます。`,
 				],
 			},
 			{

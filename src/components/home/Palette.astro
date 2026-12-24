@@ -91,10 +91,10 @@ const picture = 16.7;
 					<p class="number">{time}<span>ms</span></p>
 					<p class="what"><span class="phrase">{there}</span><span class="phrase">{what}</span></p>
 					<div class="time" aria-hidden="true"><i></i></div>
+					<small class="end" aria-hidden="true">{picture} ms</small>
 				</div>
 			))}
-			<p class="whole"><span class="phrase">棒の右端は {picture}&nbsp;ms。</span><span class="phrase">60&nbsp;Hz の画面が、</span><span class="phrase">次に描き変わるまでの時間です。</span></p>
-			<p class="whole"><span class="phrase">Linux のリリースビルドの</span><span class="phrase">中央値で、</span><span class="phrase">GPU が描く時間は</span><span class="phrase">除きます。</span></p>
+			<p class="whole"><span class="phrase">{picture}&nbsp;ms は、</span><span class="phrase">60&nbsp;Hz の画面が</span><span class="phrase">次に描き変わるまでの時間です。</span><br /><span class="phrase">Linux のリリースビルドの</span><span class="phrase">中央値で、</span><span class="phrase">GPU が描く時間は</span><span class="phrase">除きます。</span></p>
 		</div>
 	</div>
 </Once>
@@ -254,7 +254,8 @@ const picture = 16.7;
 	.times {
 		display: flex;
 		flex-direction: column;
-		gap: 40px;
+		justify-content: space-between;
+		gap: 32px;
 		color: var(--ink-soft);
 	}
 	.times p {
@@ -305,11 +306,11 @@ const picture = 16.7;
 		font-size: 13px;
 		line-height: 1.7;
 	}
-	.times .whole:first-of-type {
-		margin-top: auto;
-	}
-	.times .whole + .whole {
-		margin-top: -34px;
+	.end {
+		display: block;
+		margin-top: 6px;
+		font-size: 13px;
+		text-align: end;
 	}
 	@container (max-width: 1000px) {
 		.both {

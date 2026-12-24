@@ -178,7 +178,7 @@ const nth = (place: number) => `--nth: ${place}`;
 			}
 			<rect class="hub" x={wide.hub - 8} y={wide.middle - 62} width="16" height="124" rx="8" />
 			<text class="server" x={wide.hub} y={wide.middle - 94} text-anchor="middle">Gasho サーバー</text>
-			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅のマシンか VPS</text>
+			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅の Mac か VPS</text>
 		</svg>
 		<svg class="slim" viewBox="0 0 330 200" aria-hidden="true">
 			{slim.machines.map(({ name, os, place }) => <><text class="machine" x={place} y="13" text-anchor="middle">{name}</text><text class="note" x={place} y="31" text-anchor="middle">{os}</text></>)}

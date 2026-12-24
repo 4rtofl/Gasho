@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const question = "登録済みのメールを断るのは、409 と 422 のどちら？";
 const typed = typing(question, 60);
@@ -40,5 +41,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "answered", look: { at: "both", zoom: 1.2, phone: 1 } },
+	{ moment: "answered", look: beside },
 );

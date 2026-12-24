@@ -33,5 +33,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "sessions", look: { at: "left", zoom: 1.3, phone: 1 } },
+	{ moment: "sessions" },
 );

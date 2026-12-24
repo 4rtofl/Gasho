@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 /** How long a number has to be held, as in the plugin. */
 export const HOLD = 2500;
@@ -39,5 +40,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "suggested", look: { at: "page", zoom: 1.4, phone: 1 } },
+	{ moment: "suggested", look: beside },
 );

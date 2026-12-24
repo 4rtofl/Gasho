@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const request = "日付がタイムゾーンで 1 日ずれている。直して";
 const typed = typing(request, 60);
@@ -28,7 +29,7 @@ export const { scenes, still, during } = film(
 				{ at: 700, moment: "ready", look: { at: "composer", zoom: 1.8, phone: 1 } },
 				{ at: 2200, moment: "writing", press: "field" },
 				{ at: 3000 + typed, moment: "asked", press: "send" },
-				{ at: 3300 + typed, look: { at: "both", zoom: 1.2, phone: 1 } },
+				{ at: 3300 + typed, look: beside },
 				{ at: 5100 + typed, moment: "list", press: "back" },
 				{ at: 5900 + typed, moment: "running" },
 				{ at: 6100 + typed, look: { at: "panel-top", zoom: 1.8, phone: 1 } },
@@ -36,5 +37,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "failed", look: { at: "both", zoom: 1.2, phone: 1 } },
+	{ moment: "failed", look: beside },
 );

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const topic = "ログインの状態を、Cookie とトークンのどちらで持つか";
 export const word = "アプリは来年以降。今はブラウザーだけ";
@@ -60,5 +61,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "three", look: { at: "log", zoom: 1.42, phone: 1 } },
+	{ moment: "three", look: beside },
 );

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const request = "sora の案も入れて、#31 をやって";
 const typed = typing(request, 60);
@@ -22,7 +23,7 @@ export const { scenes, still, during } = film(
 				{ at: 6300, moment: "ready", look: { at: ["composer", "comment"], zoom: 1.5, phone: 1 } },
 				{ at: 7400, moment: "writing", press: "field" },
 				{ at: 8300 + typed, moment: "asked", press: "send" },
-				{ at: 8500 + typed, look: { at: "both", zoom: 1.2, phone: 1 } },
+				{ at: 8500 + typed, look: beside },
 			],
 		},
 		{
@@ -38,5 +39,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "issue", look: { at: "both", zoom: 1.2, phone: 1 } },
+	{ moment: "issue", look: beside },
 );

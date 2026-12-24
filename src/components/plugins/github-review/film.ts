@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const { scenes, still, during } = film(
 	[
@@ -52,5 +53,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "reading", look: { at: ["result", "row-47"], zoom: 1.2, phone: 1 } },
+	{ moment: "reading", look: beside },
 );

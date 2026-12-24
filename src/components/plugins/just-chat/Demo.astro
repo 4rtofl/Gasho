@@ -30,7 +30,7 @@ const states: Is[] = [
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat" }} at={{ Chat: chat }}>
 		<i class="writing" data-spot="writing"></i><i class="reply" data-spot="reply"></i>
-		<i class="both" data-spot="both"></i><i class="result" data-spot="result"></i>
+		<i class="result" data-spot="result"></i>
 		<div class="fill" {...chat}><Chat /></div>
 		<div class="fill" {...during(["working", "choosing"], ["back"])}>
 			<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 2, when: {} }]}>
@@ -61,8 +61,7 @@ const states: Is[] = [
 		flex-direction: column;
 		min-height: 0;
 	}
-	/* Where the camera goes: where to write, the start of the chat, the list with what is next to it, and the answer of
-	   the session. */
+	/* Where the camera goes: where to write, the start of the chat, and the answer of the session. */
 	i {
 		position: absolute;
 		top: 0;
@@ -77,10 +76,6 @@ const states: Is[] = [
 	.writing {
 		top: auto;
 		bottom: 0;
-	}
-	.both {
-		width: calc(1060 * var(--u));
-		height: calc(540 * var(--u));
 	}
 	.result {
 		left: calc(20 * var(--u));

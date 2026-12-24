@@ -22,7 +22,7 @@ const opened = during(["opened"]);
 	label="作業中のセッションで「覗く」を押すと、会話が動いている横のパネルに、いま・済んだこと・次と残りが出る。質問を書いて聞いても、会話には何も増えない"
 >
 	<Window worktree="readme">
-		<i class="near both" data-spot="both"></i><i class="near answers" data-spot="answers"></i>
+		<i class="near answers" data-spot="answers"></i>
 		<i class="near activity" data-spot="activity"></i>
 		<Session
 			name="README を書き直す"
@@ -61,12 +61,6 @@ const opened = during(["opened"]);
 		left: 0;
 		width: calc(700 * var(--u));
 		height: calc(330 * var(--u));
-	}
-	.near.both {
-		right: 0;
-		left: auto;
-		width: calc(1156 * var(--u));
-		height: calc(590 * var(--u));
 	}
 	.near.activity {
 		top: calc(120 * var(--u));

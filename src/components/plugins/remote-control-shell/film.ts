@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const LETTER = 75;
 export const serve = "npm run dev";
@@ -32,7 +33,7 @@ export const { scenes, still, during } = film(
 			about: "開き直すと、閉じていたあいだの出力も残っています。",
 			length: 9000,
 			beats: [
-				{ at: 0, moment: "ready", look: { at: "both", zoom: 1.2, phone: 1 } },
+				{ at: 0, moment: "ready", look: beside },
 				{ at: 1300, moment: "closed", press: "close" },
 				{ at: 2300, moment: "repaired" },
 				{ at: 3600, moment: "finished" },
@@ -41,5 +42,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "styled", look: { at: "both", zoom: 1.2, phone: 1 } },
+	{ moment: "styled", look: beside },
 );

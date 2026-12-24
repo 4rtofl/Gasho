@@ -55,5 +55,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "approved", look: { at: ["head", "approval"], zoom: 1.25, phone: 1 } },
+	{ moment: "approved" },
 );

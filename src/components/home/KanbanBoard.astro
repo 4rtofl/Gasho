@@ -74,7 +74,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			<div class="chat" aria-hidden="true">
 				<div class="bar"><b>プラグインを作る</b><span>my-board</span></div>
 				<div class="talk">
-					<div data-turn="" hidden><small>1 件目 · あなた</small>カードを、進み具合に合う列に分けて</div>
+					<div data-turn="" hidden><small>1 件目 · あなた</small>全部「自分の番」にあるので、進み具合で列に分けて</div>
 					{requests.map(({ id, text }) => <div data-turn={id} hidden={id !== pressed.id}><small>続き · あなた</small>{text}</div>)}
 					<div class="working" hidden><LoaderCircle /><span><small>いまの様子</small>列の決め方を書き直しています。</span></div>
 					<div class="answer">

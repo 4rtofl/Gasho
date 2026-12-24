@@ -10,7 +10,7 @@ const about = (topic: TopicId) => topic;
 /** What is typed in the introduction. */
 export const requests = {
 	fix: "落ちるのを直して、PR を出して",
-	arrange: "カードを、進み具合に合う列に分けて",
+	arrange: "全部「自分の番」にあるので、進み具合で列に分けて",
 	teach: "レビューが付いたら、直して返事をして",
 	add: "送る前に、確認の画面を出して",
 } as const;
@@ -48,7 +48,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "画面を変える",
-			length: send.arrange + 9700,
+			length: send.arrange + 10800,
 			beats: [
 				{ at: 0, moment: "start" },
 				{ at: 900, moment: "plugins", press: "plugins" },
@@ -64,13 +64,13 @@ export const { scenes, still, during } = film(
 				{ at: 7000, look: { at: "request", zoom: 2.6, phone: 1.59, over: 1500 } },
 				{ at: 9000, moment: "arranging", press: "arrange" },
 				{ at: send.arrange, moment: "arranged", press: "send" },
-				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.7, phone: 1.59, over: 700 } },
+				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.4, phone: 1.59, over: 950 } },
 				{ at: send.arrange + 1400, moment: "rewriting" },
-				{ at: send.arrange + 2400, moment: "arrangement", look: { at: "code", zoom: 3, phone: 1.9, over: 800 } },
-				{ at: send.arrange + 4600, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1300 } },
+				{ at: send.arrange + 2400, moment: "arrangement", look: { at: "code", zoom: 2.6, phone: 1.9, over: 800 } },
+				{ at: send.arrange + 4300, look: { at: "sorting", zoom: 1.8, phone: 1.59, over: 1600 } },
 				{ at: send.arrange + 5900, moment: "moved" },
-				{ at: send.arrange + 8200, moment: "closed", press: "close" },
-				{ at: send.arrange + 8300, look: {} },
+				{ at: send.arrange + 8100, look: { over: 900 } },
+				{ at: send.arrange + 9600, moment: "closed", press: "close" },
 			],
 		},
 		{

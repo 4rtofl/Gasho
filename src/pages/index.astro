@@ -65,12 +65,6 @@ import Page from "../layouts/Page.astro";
 			<PluginMap slot="figure" />
 		</Stop>
 
-		<Stop after="plugins">
-			<h3><span class="phrase">500 個並べても、</span><span class="phrase">軽いまま。</span></h3>
-			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描くので、worktree が増えても、一覧はすぐに動きます。</p>
-			<Numbers slot="side" />
-		</Stop>
-
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
 			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
@@ -97,6 +91,12 @@ import Page from "../layouts/Page.astro";
 				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Claude のアプリでも続けられます。</dd></div>
 			</dl>
 			<MachinesFigure slot="figure" />
+		</Stop>
+
+		<Stop after="machines">
+			<h3><span class="phrase">500 個並べても、</span><span class="phrase">軽いまま。</span></h3>
+			<p slot="side">ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描くので、worktree が増えても、一覧はすぐに動きます。</p>
+			<Numbers slot="figure" />
 		</Stop>
 
 		<Stop after="machines" size="full">

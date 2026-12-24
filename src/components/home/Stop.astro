@@ -85,7 +85,10 @@ const line = lineOf(topic ?? after ?? "plugins");
 	.side > :global(p) {
 		padding-top: 44px;
 	}
-	.side > :global(p + p) {
+	.words:not(:has(.topic)) + .side > :global(p) {
+		padding-top: 9px;
+	}
+	.words + .side > :global(p + p) {
 		padding-top: 14px;
 	}
 	/* The figures change their shape by their own width. */

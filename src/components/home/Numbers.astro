@@ -12,7 +12,7 @@ const picture = 16.7;
 
 const COUNT = 500;
 /** As many as fit into the picture. */
-const SHOWN = 9;
+const SHOWN = 10;
 /** Those at both ends, and between them some of the others, which go by too fast to be read. */
 const numbers = Array.from({ length: COUNT }, (_, i) => i + 1).filter(
 	(n) => n <= 2 * SHOWN || n > COUNT - 2 * SHOWN || n % 12 === 0,
@@ -22,23 +22,21 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 
 <Once>
 	<div class="numbers" style={`--drawn: ${drawn / picture}; --away: ${rows.length - SHOWN}; --shown: ${SHOWN}`}>
-		<div>
-			<p class="number">{drawn}<span>ms</span></p>
-			<p>worktree 500&nbsp;個の<span class="phrase">一覧を</span><span class="phrase">描き直す時間</span></p>
-		</div>
-		<div>
-			<p class="number">31.6<span>MB</span></p>
-			<p>macOS 用の<span class="phrase">ダウンロードの</span><span class="phrase">大きさ</span></p>
-		</div>
 		<div class="list" aria-hidden="true">
 			<div class="rows">{rows.map(({ name, busy }) => <div><i class:list={{ busy }} />{name}</div>)}</div>
 			<b class="thumb"></b>
 		</div>
-		<div class="frame">
+		<div class="fact">
+			<p class="number">{drawn}<span>ms</span></p>
+			<p class="what">worktree 500&nbsp;個の<span class="phrase">一覧を</span><span class="phrase">描き直す時間</span></p>
 			<div class="time" aria-hidden="true"><i></i></div>
 			<p class="ends" aria-hidden="true"><b>{drawn} ms</b><span>{picture} ms</span></p>
 			<p><span class="phrase">60 Hz の画面が</span><span class="phrase">次の絵に替わるまでの</span><span class="phrase">{picture} ms の、</span><span class="phrase">4 分の 1 もかかりません。</span></p>
 			<p class="measured"><span class="phrase">Linux のリリースビルドの</span><span class="phrase">中央値で、</span><span class="phrase">GPU が描く時間は</span><span class="phrase">除きます。</span></p>
+		</div>
+		<div class="fact">
+			<p class="number">31.6<span>MB</span></p>
+			<p class="what">macOS 用の<span class="phrase">ダウンロードの</span><span class="phrase">大きさ</span></p>
 		</div>
 	</div>
 </Once>
@@ -46,9 +44,8 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 <style>
 	.numbers {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 34px 32px;
-		padding-top: 4px;
+		grid-template-columns: minmax(0, 320px) minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 34px 56px;
 		color: var(--ink-soft);
 		font-size: 15px;
 		line-height: 1.8;
@@ -56,8 +53,15 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 	p {
 		margin: 0;
 	}
+	.fact {
+		padding-top: 22px;
+		border-top: 1px solid var(--rule);
+	}
+	.what {
+		color: var(--ink);
+	}
 	.number {
-		margin: 0 0 12px -0.05em;
+		margin: 0 0 14px -0.05em;
 		color: var(--ink);
 		font-size: 84px;
 		font-weight: 660;
@@ -134,11 +138,6 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 		}
 	}
 
-	.frame {
-		align-self: end;
-		font-size: 14px;
-		line-height: 1.75;
-	}
 	.ends {
 		display: flex;
 		justify-content: space-between;
@@ -152,7 +151,7 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 	/* The time of one picture, of which this much is needed. */
 	.time {
 		height: 10px;
-		margin-bottom: 6px;
+		margin: 24px 0 6px;
 		overflow: hidden;
 		border-radius: 5px;
 		background: var(--rule);
@@ -173,28 +172,34 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 			transform: scaleX(0);
 		}
 	}
-	.frame .measured {
+	.measured {
 		margin-top: 10px;
 		font-size: 13px;
 		line-height: 1.7;
 	}
-	@media (max-width: 560px) {
+	@container (max-width: 860px) {
 		.numbers {
-			gap: 28px 20px;
-			font-size: 14px;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 34px 32px;
+		}
+		.list {
+			grid-column: 1 / -1;
+		}
+	}
+	@container (max-width: 560px) {
+		.numbers {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
 		}
 		.number {
-			font-size: min(54px, 13.8vw);
+			font-size: 64px;
 		}
 		.number span {
 			margin-left: 6px;
-			font-size: 20px;
-		}
-		.list,
-		.frame {
-			grid-column: 1 / -1;
+			font-size: 22px;
 		}
 		.list {
+			--row: 29px;
 			margin-left: calc(-1 * var(--over, 0px));
 		}
 	}

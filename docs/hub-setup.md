@@ -56,7 +56,7 @@ gasho-hub revoke <ID>    # 取り消す
 | Gasho サーバーと同じマシン | `http://127.0.0.1:7742` | なし |
 | 自宅の LAN のような、信頼できるネットワークの中 | `http://<LAN のアドレス>:7742` | なし |
 | 外から、Tailscale で | `http://<Tailscale のアドレス>:7742` | [Tailscale でつなぐ](#tailscale-でつなぐ) |
-| 外から、HTTPS で | `https://<自分の名前>` | [HTTPS でつなぐ](#https-でつなぐ) |
+| 外から、HTTPS で | `https://<自分の名前>:8443` | [HTTPS でつなぐ](#https-でつなぐ) |
 
 `http://` の通信は暗号化されません（Tailscale の中では、Tailscale が暗号化します）。ノート PC のように持ち出すパソコンは、LAN の中で使うときも、Tailscale か HTTPS の URL で登録します。
 
@@ -117,7 +117,7 @@ gasho-hub revoke <ID>    # 取り消す
 ホストの名前やアドレスを変えたときは、次のようにします。
 
 - **アプリ**：つながらなくなると「サーバー URL」の欄が出ます。新しい URL に変えて、「再接続」を押します。登録は残ります
-- **エージェントを動かすマシン**：登録し直します。Gasho サーバーで `gasho-hub pair` を流してコードを出し、そのマシンで次を流します
+- **エージェントを動かすマシン**：Gasho サーバーと同じマシンは、`http://127.0.0.1:7742` のままで動きます。ほかのマシンは登録し直します。Gasho サーバーで `gasho-hub pair` を流してコードを出し、そのマシンで次を流します
 
 ```sh
 gasho-daemon register --server <新しい URL> --code <登録コード>

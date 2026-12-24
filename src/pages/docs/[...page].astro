@@ -411,6 +411,10 @@ const trail = {
 				margin-top: 5px;
 				color: var(--ink-soft);
 			}
+			/* A line can end between two of them, also before a "/". */
+			td > code {
+				display: inline-block;
+			}
 			td[data-label]::before {
 				content: attr(data-label) "：";
 			}

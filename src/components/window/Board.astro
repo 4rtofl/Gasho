@@ -3,92 +3,295 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The Kanban plugin's page: a request on the right changes how the cards are put into columns, and one of them moves.
-import ArrowUp from "@lucide/astro/icons/arrow-up";
-import LoaderCircle from "@lucide/astro/icons/loader-circle";
-import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+// The Kanban plugin's page. A request in the panel on its right changes the rule by which a card gets into a column, and
+// one of the cards moves.
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import Plus from "@lucide/astro/icons/plus";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import Settings2 from "@lucide/astro/icons/settings-2";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import X from "@lucide/astro/icons/x";
 import Zap from "@lucide/astro/icons/zap";
 import { columns } from "../home/board.ts";
-import { during } from "./scenes.ts";
+import Answer from "./Answer.astro";
+import Composer from "./Composer.astro";
+import { during, requests } from "./scenes.ts";
+import Turn from "./Turn.astro";
+import Working from "./Working.astro";
 
-const board = columns.map(({ cards, ...column }) => ({
+const open = { icon: GitPullRequest, color: "#34d399" };
+const merged = { icon: GitMerge, color: "#a684ff" };
+const board = [
+	...columns,
+	{
+		name: "レビュー待ち",
+		color: "#a684ff",
+		cards: [
+			{
+				pull: open,
+				name: "sign-up",
+				ago: "2 時間前",
+				title: "登録の画面を足す",
+				why: "レビューを待っている",
+				chip: "PR #39",
+			},
+			{
+				pull: open,
+				name: "contact-form",
+				ago: "昨日",
+				title: "フォームの文を直す",
+				why: "レビューを待っている",
+				chip: "PR #37",
+			},
+		],
+	},
+	{
+		name: "完了",
+		color: "#737373",
+		cards: [
+			{ pull: merged, name: "PR #36", ago: "昨日", title: "検索を速くする", why: "マージした", chip: "worktree なし" },
+			{ pull: merged, name: "PR #34", ago: "2 日前", title: "色をそろえる", why: "マージした", chip: "worktree なし" },
+			{
+				pull: merged,
+				name: "PR #30",
+				ago: "3 日前",
+				title: "登録の文を直す",
+				why: "マージした",
+				chip: "worktree なし",
+			},
+		],
+	},
+].map(({ cards, ...column }: (typeof columns)[number]) => ({
 	...column,
 	cards: cards.map((card) => ({ card, move: "stays" })),
 }));
+board[0]?.cards.push({
+	card: {
+		pull: open,
+		name: "PR #45",
+		ago: "昨日",
+		title: "手順に図を足す",
+		why: "レビューを頼まれた",
+		chip: "worktree なし",
+	},
+	move: "stays",
+});
+const count = board.reduce((sum, { cards }) => sum + cards.length, 0);
 const [arrival] = board[0]?.cards ?? [];
 if (arrival) {
 	const { movedFrom, ...card } = arrival.card;
 	arrival.move = "arrives";
-	board[2]?.cards.unshift({ card: { ...card, why: "レビューを待っている" }, move: "leaves" });
+	board[2]?.cards.unshift({ card, move: "leaves" });
 }
 const when: Record<string, object> = { arrives: during(["moved"]), leaves: during(["empty", "moved"]) };
+
+/** The rule, as Claude writes it into the plugin of the board. */
+const rule = [
+	'if (open?.ci === "failure") {',
+	"  return {",
+	'    column: "mine",',
+	'    reason: "CI が落ちた",',
+	"  };",
+	"}",
+];
 ---
 
 <div class="kanban">
 	<div class="board">
-		{
-			board.map(({ name, color, cards }) => (
-				<div class="column">
-					<div class="head">
-						<i style={`background: ${color}`} /><b>{name}</b>
-						<span {...when["leaves"]}>{cards.filter(({ move }) => move !== "arrives").length}</span>
-						<span {...when["arrives"]}>{cards.filter(({ move }) => move !== "leaves").length}</span>
-					</div>
-					{cards.map(({ card: { pull, name, ago, title, why, movedFrom, chip, busy }, move }) => (
-						<div class:list={["card", move]} {...when[move]}>
-							<div class="top"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
-							<div class="title">{title}</div>
-							<div class="why">{why}{movedFrom && <span>{movedFrom}</span>}</div>
-							<div class="chips"><span>{chip}</span>{busy && <span><Zap color="#34d399" />作業中</span>}</div>
-						</div>
-					))}
-				</div>
-			))
-		}
-	</div>
-	<div class="chat" data-spot="chat">
-		<div class="bar"><b>my-board</b><span>新しい会話</span></div>
-		<p class="soft" {...during(["empty", "arranged"])}>この会話で、どのカードをどの列に置くかを決めます。</p>
-		<p class="you appears" {...during(["arranged"])}>CI が落ちている PR のカードを「自分の番」に置いて</p>
-		<p class="soft appears wait" {...during(["arranged", "moved"])}><span class="spinner"><LoaderCircle /></span>決め方を書き直しています…</p>
-		<div class="appears" {...during(["moved"])}>
-			<p>CI が落ちた PR を「自分の番」に置くようにしました。</p>
-			<p class="reloaded"><RotateCcw /><span><b>my-board</b> を読み込み直しました。1 枚のカードの列が変わりました。</span></p>
+		<div class="top">
+			<div><b>カンバン</b><span>2 個の repo・{count} 枚のカード</span></div>
+			<div class="buttons">
+				<span class="push extra"><Settings2 />表示するリポジトリ</span>
+				<span class="push make" data-spot="make"><i {...during(["making"])}></i><Sparkles color="#51a2ff" />プラグインを作る</span>
+				<span class="push extra"><RefreshCw />今すぐ見直す</span>
+			</div>
 		</div>
-		<div class="field">
-			<span class="soft" data-spot="arrange" {...during(["empty", "arranging"], ["arranged"])}>どの列に置くかを書く</span>
-			<span data-typed {...during(["arranging", "arranged"])}>CI が落ちている PR のカードを「自分の番」に置いて</span>
-			<i data-spot="send"><ArrowUp /></i>
+		<div class="below">
+			<i class="upper" data-spot="columns"></i>
+			<div class="reloaded appears" {...during(["moved"])}><i></i><span><b>my-board</b> を読み込み直しました。1 枚のカードの列が変わりました。</span><X /></div>
+			<div class="columns">
+				{
+					board.map(({ name, color, cards }) => (
+						<div class="column">
+							<div class="head">
+								<i style={`background: ${color}`} /><b>{name}</b>
+								<span {...when["leaves"]}>{cards.filter(({ move }) => move !== "arrives").length}</span>
+								<span {...when["arrives"]}>{cards.filter(({ move }) => move !== "leaves").length}</span>
+							</div>
+							{cards.map(({ card: { pull, name, ago, title, why, movedFrom, chip, busy }, move }) => (
+								<div class:list={["card", move]} {...when[move]}>
+									<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
+									<div class="title">{title}</div>
+									<div class="why">{why}{movedFrom && <span>{movedFrom}</span>}</div>
+									<div class="chips"><span>{chip}</span>{busy && <span><Zap color="#34d399" />作業中</span>}</div>
+								</div>
+							))}
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</div>
+	<div class="panel" {...during(["making"])}>
+		<div class="bar">
+			<div class="row"><b>プラグインを作る</b><span class="push">新しい会話</span><X /></div>
+			<small>プラグイン</small>
+			<div class="row"><span class="select">my-board<ChevronDown /></span><span class="push"><Plus />新しく作る</span></div>
+			<small>使っている repo：sample-app・sample-site</small>
+		</div>
+		<div class="talk">
+			<div class="turns">
+				<Turn heading="1 件目 · あなた · 昨日 18:30">エージェントが動いているカードを、1 つの列に集めて</Turn>
+				<div class="told"><p>「エージェント作業中」に置くようにしました。質問で止まっているときは「自分の番」に置きます。</p></div>
+				<div class="turn" data-spot="arrangement" {...during(["arranged"])}>
+					<Turn heading="2 件目 · あなた · 11:31">{requests.arrange}</Turn>
+					<div {...during(["arranged", "arrangement"])}>
+						<Working
+							doing={[
+								{ text: "列の決め方を読んでいます。", when: during(["arranged", "rewriting"]) },
+								{ text: "決め方を書き換えています。", when: during(["rewriting"]) },
+							]}
+							tools={[
+								{ name: "Read", on: "my-board/index.ts", under: during(["arranged", "rewriting"]), done: during(["rewriting"]) },
+								{ name: "Edit", on: "my-board/index.ts", when: during(["rewriting"]), under: during(["rewriting"]) },
+							]}
+						/>
+					</div>
+					<div {...during(["arrangement"])}>
+						<Answer state="完了 11:32 · 1 分" conclusion="CI が落ちた PR を「自分の番」に置くようにした">
+							<div class="rule">
+								<small>my-board/index.ts</small>
+								{rule.map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
+							</div>
+						</Answer>
+					</div>
+				</div>
+			</div>
+			<Composer
+				text={requests.arrange}
+				placeholder="どのカードを、どの列に置くかを書く"
+				spot="arrange"
+				empty={during(["empty", "arranging"])}
+				typing={during(["arranging", "arranged"])}
+				working={during(["arranged", "arrangement"])}
+				done={during(["arrangement"])}
+				turns={[
+					{ last: during(["empty", "arranged"]), done: {} },
+					{ last: during(["arranged"]), under: during(["arranged", "arrangement"]), done: during(["arrangement"]) },
+				]}
+			/>
 		</div>
 	</div>
 </div>
 
 <style>
 	.kanban {
-		display: grid;
+		display: flex;
 		flex: 1;
-		grid-template-columns: minmax(0, 1fr) calc(304 * var(--u));
+		min-height: 0;
 		overflow: hidden;
-		font-size: calc(14 * var(--u));
 	}
 	b {
 		font-weight: 500;
 	}
-	.soft {
+	.board {
+		flex: 1;
+		min-width: 0;
+		padding: calc(24 * var(--u)) 0 0 calc(24 * var(--u));
+		overflow: hidden;
+	}
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: calc(12 * var(--u));
+		margin: 0 calc(24 * var(--u)) calc(16 * var(--u)) 0;
+		white-space: nowrap;
+	}
+	.top b {
+		display: block;
+		font-size: calc(20 * var(--u));
+		font-weight: 600;
+	}
+	.top div > span {
 		color: var(--soft);
 	}
-	.board {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+	.buttons,
+	.row {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.push,
+	.top .push {
+		--icon: 14;
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(7 * var(--u));
+		height: calc(32 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		color: #fafafa;
+		font-size: calc(13 * var(--u));
+		white-space: nowrap;
+	}
+	/* The border of the button whose panel is open. */
+	.make i {
+		position: absolute;
+		inset: -1px;
+		border: 1px solid #51a2ff;
+		border-radius: inherit;
+	}
+	.below {
+		position: relative;
+	}
+	/* What the camera looks at. */
+	.upper {
+		position: absolute;
+		inset: 0;
+		height: calc(480 * var(--u));
+	}
+	.reloaded {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		margin: 0 calc(24 * var(--u)) calc(14 * var(--u)) 0;
+		padding: calc(9 * var(--u)) calc(14 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: var(--raised);
+		color: var(--soft);
+	}
+	.reloaded b {
+		color: #fafafa;
+	}
+	.reloaded i {
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		border-radius: 50%;
+		background: #51a2ff;
+	}
+	.reloaded > :global(svg) {
+		margin-left: auto;
+	}
+	.columns {
+		display: flex;
+		align-items: start;
 		gap: calc(12 * var(--u));
-		padding: calc(18 * var(--u)) calc(16 * var(--u));
 	}
 	.column {
 		display: flex;
+		flex: none;
 		flex-direction: column;
-		gap: calc(9 * var(--u));
-		min-width: 0;
-		padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(10 * var(--u));
+		gap: calc(8 * var(--u));
+		width: calc(226 * var(--u));
+		padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u));
 		border-radius: calc(16 * var(--u));
 		box-shadow: 0 0 0 1px #ffffff12;
 	}
@@ -98,6 +301,7 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 		gap: calc(8 * var(--u));
 		height: calc(38 * var(--u));
 		padding: 0 calc(6 * var(--u));
+		font-size: calc(13 * var(--u));
 		white-space: nowrap;
 	}
 	.head i {
@@ -107,12 +311,12 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 	}
 	.head span,
 	.chips span {
-		padding: 0 calc(9 * var(--u));
-		border-radius: calc(11 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(10 * var(--u));
 		background: #ffffff0f;
 		color: var(--soft);
-		font-size: calc(12 * var(--u));
-		line-height: calc(21 * var(--u));
+		font-size: calc(11 * var(--u));
+		line-height: calc(20 * var(--u));
 		white-space: nowrap;
 	}
 	.head span {
@@ -120,59 +324,69 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 	}
 	/* Of one height, so that the others can make room for the one that moves. */
 	.card {
-		--height: 121;
+		--height: 114;
 		display: flex;
 		flex-direction: column;
-		gap: calc(4 * var(--u));
+		gap: calc(3 * var(--u));
 		height: calc(var(--height) * var(--u));
-		padding: calc(12 * var(--u));
+		padding: calc(11 * var(--u)) calc(12 * var(--u));
 		border: 1px solid #ffffff14;
 		border-radius: calc(12 * var(--u));
 		background: #111;
+		font-size: calc(13 * var(--u));
 	}
 	.arrives {
 		z-index: 1;
-		border-color: #60a5fa;
-		box-shadow: 0 0 0 calc(3 * var(--u)) #60a5fa21;
-		animation: arrive 0.7s cubic-bezier(0.3, 0, 0.1, 1);
+		border-color: #51a2ff;
+		box-shadow: 0 0 0 calc(3 * var(--u)) #51a2ff26;
+	}
+	/* From the third column to the first: it lifts, goes over the second, and is set down. */
+	:global([data-playing]) .arrives {
+		animation: arrive 1.15s cubic-bezier(0.45, 0, 0.15, 1);
 	}
 	@keyframes arrive {
 		from {
-			translate: calc(200% + 56 * var(--u)) 0;
+			translate: calc((226 + 12) * 2 * var(--u)) 0;
+			box-shadow: 0 0 0 0 #51a2ff00;
+		}
+		50% {
+			rotate: -1.6deg;
+			scale: 1.05;
+			box-shadow: 0 calc(22 * var(--u)) calc(40 * var(--u)) #000d;
 		}
 	}
-	.arrives:not([hidden]) ~ .card {
-		animation: sink 0.7s cubic-bezier(0.3, 0, 0.1, 1);
+	:global([data-playing]) .arrives:not([hidden]) ~ .card {
+		animation: sink 0.55s 0.3s cubic-bezier(0.3, 0, 0.1, 1) backwards;
 	}
 	@keyframes sink {
 		from {
-			translate: 0 calc((var(--height) + 9) * -1 * var(--u));
+			translate: 0 calc((var(--height) + 8) * -1 * var(--u));
 		}
 	}
-	.leaves[hidden] ~ .card {
-		animation: rise 0.7s cubic-bezier(0.3, 0, 0.1, 1);
+	:global([data-playing]) .leaves[hidden] ~ .card {
+		animation: rise 0.55s 0.25s cubic-bezier(0.3, 0, 0.1, 1) backwards;
 	}
 	@keyframes rise {
 		from {
-			translate: 0 calc((var(--height) + 9) * var(--u));
+			translate: 0 calc((var(--height) + 8) * var(--u));
 		}
 	}
-	.top {
+	.about {
 		--icon: 15;
 		display: flex;
 		align-items: center;
 		gap: calc(8 * var(--u));
 		white-space: nowrap;
 	}
-	.top span {
+	.about span {
 		margin-left: auto;
-		color: #737373;
-		font-size: calc(11.5 * var(--u));
+		color: #8a8a8a;
+		font-size: calc(11 * var(--u));
 	}
 	.title {
 		overflow: hidden;
 		color: var(--soft);
-		font-size: calc(13 * var(--u));
+		font-size: calc(12 * var(--u));
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -180,11 +394,11 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 		display: flex;
 		gap: calc(8 * var(--u));
 		color: #8a8a8a;
-		font-size: calc(12 * var(--u));
+		font-size: calc(11 * var(--u));
 		white-space: nowrap;
 	}
 	.why span {
-		color: #60a5fa;
+		color: #51a2ff;
 	}
 	.chips {
 		--icon: 12;
@@ -197,128 +411,143 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 		align-items: center;
 		gap: calc(4 * var(--u));
 	}
-	.chat {
-		position: relative;
+
+	.panel {
 		display: flex;
+		flex: none;
 		flex-direction: column;
-		gap: calc(14 * var(--u));
-		padding: 0 calc(16 * var(--u));
+		width: calc(400 * var(--u));
 		border-left: 1px solid var(--edge);
-		color: #d4d4d4;
-		font-size: calc(13.5 * var(--u));
-		line-height: 1.65;
+		background: #0a0a0a;
 	}
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: calc(54 * var(--u));
-		margin: 0 calc(-16 * var(--u));
-		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid var(--edge);
+	:global([data-playing]) .panel {
+		animation: slide 0.45s cubic-bezier(0.2, 0, 0, 1);
 	}
-	.bar b,
-	.reloaded b {
-		color: #fafafa;
-		font-weight: 600;
-	}
-	.bar span {
-		color: var(--soft);
-		font-size: calc(12 * var(--u));
-	}
-	.you {
-		align-self: flex-end;
-		max-width: calc(248 * var(--u));
-		padding: calc(9 * var(--u)) calc(14 * var(--u));
-		border-radius: calc(15 * var(--u));
-		background: #262626;
-		color: #fafafa;
-	}
-	.wait {
-		display: flex;
-		align-items: center;
-		gap: calc(9 * var(--u));
-	}
-	.spinner {
-		color: #51a2ff;
-		animation: turn 0.9s linear infinite;
-	}
-	@keyframes turn {
-		to {
-			rotate: 1turn;
+	@keyframes slide {
+		from {
+			translate: 100% 0;
 		}
 	}
-	.reloaded {
-		--icon: 13;
-		display: flex;
-		gap: calc(8 * var(--u));
-		margin-top: calc(14 * var(--u));
-		padding: calc(9 * var(--u)) calc(12 * var(--u));
-		border-radius: calc(10 * var(--u));
-		box-shadow: 0 0 0 1px #60a5fa40;
+	.bar {
+		padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.bar b {
+		margin-right: auto;
+		font-size: calc(15 * var(--u));
+		font-weight: 600;
+	}
+	small {
+		display: block;
+		margin: calc(9 * var(--u)) 0 calc(4 * var(--u));
 		color: var(--soft);
-		font-size: calc(12 * var(--u));
+		font-size: calc(11.5 * var(--u));
 	}
-	.reloaded > :global(svg) {
-		margin-top: calc(3 * var(--u));
-	}
-	.field {
-		position: absolute;
-		right: calc(14 * var(--u));
-		bottom: calc(14 * var(--u));
-		left: calc(14 * var(--u));
+	.select {
+		--icon: 14;
 		display: flex;
-		align-items: end;
+		flex: 1;
+		align-items: center;
 		justify-content: space-between;
-		gap: calc(8 * var(--u));
-		min-height: calc(46 * var(--u));
-		padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
-		border: 1px solid #ffffff2b;
-		border-radius: calc(16 * var(--u));
+		height: calc(32 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(8 * var(--u));
 		background: var(--raised);
 		font-size: calc(13 * var(--u));
 	}
-	.field span {
-		align-self: center;
+	/* What was said last is right over the field. */
+	.talk {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: end;
+		gap: calc(16 * var(--u));
+		min-height: 0;
+		overflow: hidden;
+		padding: 0 calc(16 * var(--u)) calc(16 * var(--u));
+		font-size: calc(13.5 * var(--u));
 	}
-	.field i {
-		--icon: 15;
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: calc(29 * var(--u));
-		height: calc(29 * var(--u));
-		border-radius: 50%;
-		background: #fafafa;
-		color: #171717;
+	.turns {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: end;
+		min-height: 0;
 	}
+	/* As high as the answer, so that nothing moves when it comes. */
+	.turn {
+		height: calc(394 * var(--u));
+		margin-top: calc(26 * var(--u));
+	}
+	.told p {
+		margin-top: calc(10 * var(--u));
+		color: #fafafa;
+		line-height: 1.75;
+	}
+	.panel :global(.composer) {
+		position: relative;
+		inset: 0;
+	}
+	.rule {
+		margin-top: calc(12 * var(--u));
+		padding: calc(3 * var(--u)) calc(14 * var(--u)) calc(11 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: #0a0a0a;
+	}
+	.line {
+		--after: 2;
+		display: block;
+		color: #7ee2b8;
+		font-family: var(--mono);
+		font-size: calc(12.5 * var(--u));
+		line-height: 1.65;
+		white-space: pre;
+	}
+
+	/* On a phone the columns are one below the other, and the panel covers them, until a card has moved. */
 	@container (max-width: 560px) {
 		.board {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			padding: calc(18 * var(--u)) calc(16 * var(--u)) 0;
 		}
-		.column:last-child {
+		.top,
+		.reloaded {
+			margin-right: 0;
+		}
+		.extra,
+		.column:nth-child(2),
+		.column:nth-child(4) {
 			display: none;
 		}
-	}
-	@container (max-width: 560px) {
-		.kanban {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
+		.columns {
+			flex-direction: column;
 		}
 		.column {
-			min-height: calc(312 * var(--u));
+			width: 100%;
 		}
-		.chat {
-			border-top: 1px solid var(--edge);
-			border-left: 0;
+		.panel {
+			position: absolute;
+			inset: 0;
+			width: auto;
+			border: 0;
 		}
-	}
-	@container (max-width: 560px) {
-		.board {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.column + .column {
+		:global(.film[data-moment="moved"]) .panel {
 			display: none;
+		}
+		:global([data-playing]) .arrives {
+			animation-name: arrive-below;
+		}
+		@keyframes arrive-below {
+			from {
+				translate: 0 calc((var(--height) * 3 + 87) * var(--u));
+				box-shadow: 0 0 0 0 #51a2ff00;
+			}
+			50% {
+				rotate: -1.2deg;
+				scale: 1.04;
+				box-shadow: 0 calc(22 * var(--u)) calc(40 * var(--u)) #000d;
+			}
 		}
 	}
 </style>

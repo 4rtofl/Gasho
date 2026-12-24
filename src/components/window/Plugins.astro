@@ -38,7 +38,7 @@ function monogram(name: string) {
 <div class="cards">
 	{
 		found.map(({ id, name, does, permissions }) => (
-			<div class="card" style={id === "kanban" && "order: -1"}>
+			<div class="card" style={id === "kanban" && "order: -1"} data-spot={id}>
 				<div class="name"><span class="mark">{monogram(name)}</span><b>{name}</b></div>
 				<div class="does">{does}</div>
 				<div class="bottom">

@@ -6,81 +6,146 @@
 // The session of the first scene: the agent goes through its steps, and answers with a pull request.
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
+import Progress from "./Progress.astro";
 import Session from "./Session.astro";
 import Steps from "./Steps.astro";
-import { during } from "./scenes.ts";
+import { during, requests } from "./scenes.ts";
 import Turn from "./Turn.astro";
-import Working from "./Working.astro";
 
-const request = "ログインでパスワードが違うときに落ちるのを直して、PR を出して";
+const steps = [
+	{
+		name: "落ちる原因を調べる",
+		now: during(["asked", "found"]),
+		done: during(["found"]),
+		tools: [
+			{ name: "Read", on: "src/LoginForm.tsx" },
+			{ name: "Read", on: "src/api/login.ts" },
+			{ name: "Bash", on: "npm test -- login" },
+		],
+	},
+	{
+		name: "エラーを直す",
+		later: during(["empty", "found"]),
+		now: during(["found", "fixed"]),
+		done: during(["fixed"]),
+		tools: [{ name: "Edit", on: "src/LoginForm.tsx" }],
+	},
+	{
+		name: "テストを足す",
+		later: during(["empty", "fixed"]),
+		now: during(["fixed", "tested"]),
+		done: during(["tested"]),
+		tools: [
+			{ name: "Edit", on: "src/LoginForm.test.tsx" },
+			{ name: "Bash", on: "npm test" },
+		],
+	},
+	{
+		name: "PR を出す",
+		later: during(["empty", "tested"]),
+		now: during(["tested", "opened"]),
+		done: during(["opened"]),
+		tools: [
+			{ name: "Bash", on: "git push" },
+			{ name: "Bash", on: "gh pr create" },
+		],
+	},
+	{ name: "CI を待つ", later: during(["empty", "opened"]), now: during(["opened"]), tools: [] },
+];
 ---
 
-<Session name="ログインのエラー" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" idle={during(["empty", "asked"])} busy={during(["asked"])}>
-	<div data-spot="working" {...during(["asked"])}>
-		<Turn heading="1 件目 · あなた · 11:09">{request}</Turn>
-		<div {...during(["asked", "opened"])}>
-			<Working
-				doing={[
-					{ text: "失敗の原因を調べています。", when: during(["asked", "found"]) },
-					{ text: "LoginForm を直しています。", when: during(["found", "fixed"]) },
-					{ text: "テストを足しています。", when: during(["fixed", "tested"]) },
-					{ text: "PR の本文を書いています。", when: during(["tested"]) },
-				]}
-				tools={[
-					{ name: "Read", on: "src/LoginForm.tsx", when: during(["asked"]), under: during(["asked", "found"]), done: during(["found"]) },
-					{ name: "Edit", on: "src/LoginForm.tsx", when: during(["found"]), under: during(["found", "fixed"]), done: during(["fixed"]) },
-					{ name: "Bash", on: "npm test", when: during(["fixed"]), under: during(["fixed", "tested"]), done: during(["tested"]) },
-					{ name: "Bash", on: "gh pr create", when: during(["tested"]), under: during(["tested"]) },
-				]}
-			/>
-		</div>
-		<div {...during(["opened"])}>
-			<Answer state="作業中 · 11:22 から" conclusion="ログインのエラーを直して PR #42 を出した">
-				<p>パスワードが違うときに <code>LoginForm</code> が <code>undefined</code> を読んで落ちていました。</p>
-				<ul>
-					<li><code>error</code> が無いときは、何も出さないようにした</li>
-					<li>パスワードが違うときと、送り直したときのテストを 2 件足した</li>
-					<li>PR #42 を出した</li>
-				</ul>
-				<p class="last">CI が終わったら、結果を報告します。</p>
-			</Answer>
-		</div>
+<Session name="ログインの画面" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" idle={during(["empty", "asked"])} busy={during(["asked"])}>
+	<div {...during(["empty", "asked"])}>
+		<Turn heading="1 件目 · あなた · 11:02">ログインの画面を試して</Turn>
+		<Answer state="完了 11:06 · 4 分" conclusion="パスワードが違うと、画面が落ちます">
+			<p>ログインの画面を、3 とおり試しました。</p>
+			<table>
+				<tbody>
+					<tr><th>試したこと</th><th>結果</th></tr>
+					<tr><td>正しいパスワードを入れる</td><td>ログインできた</td></tr>
+					<tr><td>何も入れずに送る</td><td>欄の下にエラーが出た</td></tr>
+					<tr><td>違うパスワードを入れる</td><td><b>画面が落ちた</b></td></tr>
+				</tbody>
+			</table>
+		</Answer>
 	</div>
-	<div slot="beside" class="beside" {...during(["asked"])}>
-		<Steps
-			steps={[
-				{ name: "失敗の原因を調べる", now: during(["asked", "found"]), done: during(["found"]) },
-				{ name: "ログインのエラーを直す", later: during(["empty", "found"]), now: during(["found", "fixed"]), done: during(["fixed"]) },
-				{ name: "テストを足す", later: during(["empty", "fixed"]), now: during(["fixed", "tested"]), done: during(["tested"]) },
-				{ name: "PR を出す", later: during(["empty", "tested"]), now: during(["tested", "opened"]), done: during(["opened"]) },
-				{
-					name: "CI を待つ",
-					later: during(["empty", "opened"]),
-					now: during(["opened"]),
-					waits: { on: "PR #42 の CI が終わる", then: "CI の結果を報告する", when: during(["opened"]) },
-				},
-				{ name: "結果を報告する", later: {} },
-			]}
-		/>
+	<div class="working" data-spot="steps" {...during(["asked", "opened"])}>
+		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
+		<Progress steps={steps} />
+	</div>
+	<div {...during(["opened"])}>
+		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
+		<div class="answered" data-spot="answer">
+			<Answer state="作業中 · 11:22 から" conclusion="落ちるのを直して、PR #42 を出した">
+				<p>パスワードが違うときに、<code>LoginForm</code> が無い値を読んで落ちていました。</p>
+				<ul>
+					<li>エラーの文を、欄の下に出すようにした</li>
+					<li>パスワードが違うときのテストを 2 件足した</li>
+				</ul>
+				<p>CI が終わったら、結果を報告します。</p>
+			</Answer>
+			<div class="beside">
+				<Steps
+					steps={steps.map(({ name }) => name)}
+					waits={{ on: "PR #42 の CI が終わる", then: "CI の結果を報告する" }}
+				/>
+			</div>
+		</div>
 	</div>
 	<Composer
 		slot="composer"
-		text={request}
+		text={requests.fix}
 		empty={during(["empty", "asking"])}
 		typing={during(["asking", "asked"])}
 		working={during(["asked"])}
-		paged={during(["asked"])}
-		turns={[{ under: during(["asked"]) }]}
+		paged={during(["empty"])}
+		turns={[{ last: during(["empty", "asked"]), done: during(["empty"]) }, { last: during(["asked"]), under: during(["asked"]) }]}
 	/>
 </Session>
 
 <style>
+	table {
+		width: 100%;
+		margin-top: calc(14 * var(--u));
+		border-spacing: 0;
+		text-align: left;
+	}
+	:is(th, td) {
+		height: calc(37 * var(--u));
+		padding: 0;
+		border-top: 1px solid var(--edge);
+	}
+	th {
+		height: calc(30 * var(--u));
+		border: 0;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	td b {
+		color: #ff6467;
+		font-weight: 600;
+	}
+	.working {
+		width: max-content;
+	}
+	/* The answer makes room for the steps, which go beyond the column. */
+	.answered {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) calc(300 * var(--u));
+		align-items: start;
+		gap: calc(24 * var(--u));
+		margin-right: calc(-176 * var(--u));
+	}
 	.beside {
-		flex: 1;
+		margin-top: calc(22 * var(--u));
 	}
 	@container (max-width: 560px) {
-		.beside,
-		.last {
+		.answered {
+			display: block;
+			margin-right: 0;
+		}
+		.beside {
 			display: none;
 		}
 	}

@@ -38,9 +38,8 @@ const { name, others = [], machine, repository, busy, idle } = Astro.props;
 	<div class="links"><span>{repository}</span><span class="link"><FolderOpen /><span>ファイル</span></span></div>
 	<div class="state"><State busy={busy} idle={idle} /></div>
 </div>
-<div class="session">
+<div class="session" data-spot="session">
 	<div class="page"><slot /></div>
-	<slot name="beside" />
 </div>
 <slot name="composer" />
 <div class="footer"><State /><span>接続中</span><span>{machine}</span></div>
@@ -113,13 +112,9 @@ const { name, others = [], machine, repository, busy, idle } = Astro.props;
 		gap: calc(6 * var(--u));
 	}
 	.session {
-		display: flex;
-		gap: calc(24 * var(--u));
-		padding: calc(28 * var(--u)) 0 0 calc(192 * var(--u));
+		padding: calc(28 * var(--u)) calc(192 * var(--u)) 0;
 	}
 	.page {
-		flex: none;
-		width: calc(620 * var(--u));
 		font-size: calc(13.5 * var(--u));
 	}
 	.footer {
@@ -135,12 +130,7 @@ const { name, others = [], machine, repository, busy, idle } = Astro.props;
 	}
 	@container (max-width: 560px) {
 		.session {
-			padding: calc(24 * var(--u)) calc(20 * var(--u)) 0;
-		}
-		.page {
-			flex: 1;
-			width: auto;
-			min-width: 0;
+			padding: calc(20 * var(--u)) calc(16 * var(--u)) 0;
 		}
 	}
 </style>

@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// How large the app is, and how fast it draws: a sidebar that goes from the first of 500 worktrees to the last.
+// How large the app is, and how fast it draws: 500 worktrees as strokes, and the app's sidebar, which goes from the first
+// ones to the last.
 import Once from "./Once.astro";
 
 const drawn = 3.8;
@@ -17,11 +18,18 @@ const SHOWN = 8;
 const numbers = Array.from({ length: COUNT }, (_, i) => i + 1).filter(
 	(n) => n <= 2 * SHOWN || n > COUNT - 2 * SHOWN || n % 12 === 0,
 );
+/** The strokes are in pieces, so that they can take several lines. */
+const PIECES = 10;
 const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 }));
 ---
 
 <Once>
-	<div class="numbers" style={`--drawn: ${drawn / picture}; --away: ${rows.length - SHOWN}; --shown: ${SHOWN}`}>
+	<div class="numbers" style={`--drawn: ${drawn / picture}; --away: ${rows.length - SHOWN}; --shown: ${SHOWN}; --each: ${COUNT / PIECES}`}>
+		<p class="all">worktree {COUNT}&nbsp;個</p>
+		<div class="strokes" aria-hidden="true">
+			{Array.from({ length: PIECES }, (_, i) => <span>{i === PIECES - 1 && <i class="seen" />}</span>)}
+		</div>
+		<svg class="wider" viewBox="0 0 320 64" aria-hidden="true"><path d="M304 0 12 64M320 0V64" /></svg>
 		<div class="list" aria-hidden="true">
 			<div class="rows">{rows.map(({ name, busy }) => <div><i class:list={{ busy }} />{name}</div>)}</div>
 			<b class="thumb"></b>
@@ -42,9 +50,11 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 
 <style>
 	.numbers {
+		/* From one stroke to the next. */
+		--step: 2px;
 		display: grid;
-		grid-template-columns: minmax(0, 320px) minmax(0, 1.35fr) minmax(0, 1fr);
-		gap: 34px 56px;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 320px;
+		gap: 0 56px;
 		color: var(--ink-soft);
 		font-size: 15px;
 		line-height: 1.8;
@@ -52,7 +62,53 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 	p {
 		margin: 0;
 	}
+	.all {
+		grid-column: 1;
+		grid-row: 1;
+		align-self: center;
+		color: var(--ink);
+		font-weight: 560;
+	}
+	.strokes {
+		display: flex;
+		flex-wrap: wrap;
+		grid-column: 1 / -1;
+		grid-row: 1;
+		justify-self: end;
+		gap: 5px 0;
+		width: calc(var(--step) * 500);
+		color: color-mix(in srgb, var(--ink) 50%, transparent);
+	}
+	.strokes span {
+		position: relative;
+		width: calc(var(--step) * var(--each));
+		height: 60px;
+		background: repeating-linear-gradient(90deg, currentColor 0 calc(var(--step) / 2), #0000 0 var(--step));
+	}
+	/* The ones that the sidebar below shows. */
+	.seen {
+		position: absolute;
+		inset: -7px 0 -7px auto;
+		box-sizing: content-box;
+		width: calc(var(--step) * var(--shown));
+		border: 1.5px solid var(--ink);
+		border-radius: 4px;
+		margin-right: -3px;
+		padding-inline: 1px;
+		background: color-mix(in srgb, var(--ink) 22%, transparent);
+	}
+	.wider {
+		grid-column: 3;
+		width: 100%;
+		margin-top: 8px;
+		overflow: visible;
+		fill: none;
+		stroke: var(--line);
+		stroke-width: 1.15;
+	}
 	.fact {
+		grid-row: 2 / span 2;
+		margin-top: 72px;
 		padding-top: 22px;
 		border-top: 1px solid var(--rule);
 	}
@@ -78,6 +134,8 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 	.list {
 		--row: 31px;
 		position: relative;
+		grid-row: 3;
+		grid-column: 3;
 		height: calc(var(--shown) * var(--row) + 14px);
 		overflow: hidden;
 		padding: 7px 10px;
@@ -126,6 +184,17 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 	:global([data-moves]) .thumb {
 		animation: roll-thumb 2.6s 0.3s cubic-bezier(0.7, 0, 0.15, 1) backwards;
 	}
+	:global([data-moves]) .seen {
+		animation: roll-seen 2.6s 0.3s cubic-bezier(0.7, 0, 0.15, 1) backwards;
+	}
+	:global([data-moves]) .wider {
+		animation: appear 0.4s 2.7s backwards;
+	}
+	@keyframes roll-seen {
+		from {
+			transform: translateX(calc(var(--step) * -492));
+		}
+	}
 	@keyframes roll {
 		from {
 			transform: none;
@@ -170,20 +239,51 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 		font-size: 13px;
 		line-height: 1.7;
 	}
-	@container (max-width: 860px) {
+	@container (max-width: 1139px) {
 		.numbers {
+			--step: 0.4cqw;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 34px 32px;
+			gap: 14px 32px;
 		}
+		.numbers > * {
+			grid-row: auto;
+		}
+		.all,
+		.strokes,
 		.list {
 			grid-column: 1 / -1;
+		}
+		.strokes {
+			width: 100%;
+		}
+		.strokes span {
+			height: 34px;
+		}
+		.wider {
+			display: none;
+		}
+		.list {
+			margin-top: 12px;
+		}
+		.fact {
+			margin-top: 20px;
+		}
+		:global([data-moves]) .seen {
+			animation: appear 0.4s 2.5s backwards;
 		}
 	}
 	@container (max-width: 560px) {
 		.numbers {
+			--step: 1cqw;
 			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-			gap: 26px 24px;
+			gap: 12px 24px;
 			font-size: 14px;
+		}
+		.strokes span {
+			height: 16px;
+		}
+		.seen {
+			inset-block: -4px;
 		}
 		.number {
 			font-size: 48px;
@@ -197,7 +297,6 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 		}
 		.list {
 			--row: 29px;
-			margin-left: calc(-1 * var(--beyond, 0px));
 		}
 	}
 </style>

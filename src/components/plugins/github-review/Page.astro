@@ -20,6 +20,7 @@ import Sparkles from "@lucide/astro/icons/sparkles";
 import Trash from "@lucide/astro/icons/trash";
 import Undo from "@lucide/astro/icons/undo-2";
 import X from "@lucide/astro/icons/x";
+import PanelHead from "../kit/PanelHead.astro";
 import { during } from "./film.ts";
 
 const pulls = [
@@ -30,14 +31,10 @@ const pulls = [
 		by: "mio",
 		ago: "3 時間前",
 		branch: "feat/search-pages",
-		when: during(["list", "merged"]),
-		idle: during(["list", "reviewing"]),
-		dim: during(["making", "reviewing"]),
-		started: during(["reviewing"]),
-		reviewing: during(["reviewing", "good"]),
+		idle: during(["list", "second"]),
+		started: during(["second"]),
+		reviewing: during(["second", "good"]),
 		good: during(["good"]),
-		act: during(["good", "merging"]),
-		busy: during(["merging"]),
 	},
 	{
 		number: 44,
@@ -46,10 +43,12 @@ const pulls = [
 		by: "sora",
 		ago: "1 日前",
 		branch: "feat/resend-invite",
-		idle: during(["list", "second"]),
-		started: during(["second"]),
-		reviewing: during(["second", "bad"]),
+		idle: during(["list", "third"]),
+		started: during(["third"]),
+		reviewing: during(["third", "bad"]),
 		bad: during(["bad"]),
+		act: during(["bad", "asked"]),
+		busy: during(["asked"]),
 	},
 	{
 		number: 30,
@@ -58,9 +57,9 @@ const pulls = [
 		by: "ren",
 		ago: "1 日前",
 		branch: "fix/pricing-table",
-		idle: during(["list", "third"]),
-		started: during(["third"]),
-		reviewing: during(["third"]),
+		idle: during(["list", "fourth"]),
+		started: during(["fourth"]),
+		reviewing: during(["fourth"]),
 	},
 	{
 		number: 28,
@@ -76,41 +75,28 @@ const pulls = [
 ];
 /** Of the ones that are started together: how long each waits, is prepared, and is under way. */
 const batch = [
-	{ clock: during(["first", "first"]), busy: during(["first", "second"]), done: during(["second"]) },
+	{ busy: during(["first", "second"]), done: during(["second"]) },
 	{ clock: during(["first", "second"]), busy: during(["second", "third"]), done: during(["third"]) },
-	{ clock: during(["first", "third"]), busy: during(["third", "started"]), done: during(["started"]) },
+	{ clock: during(["first", "third"]), busy: during(["third", "fourth"]), done: during(["fourth"]) },
+	{ clock: during(["first", "fourth"]), busy: during(["fourth", "started"]), done: during(["started"]) },
 ];
 const choosing = during(["choosing", "first"]);
 const going = during(["first", "started"]);
-const steps = [
-	"base とのコンフリクトがあれば取り込んで解決し、push します",
-	"チェックが通るのを待ちます",
-	"レビューの結果を元に approve します",
-	"merge（マージコミットを作る） でマージします",
-	"GitHub の head のブランチ（feat/search-pages）を消します",
-];
-const toasts = [
-	{ when: during(["making", "launching"]), text: "#45 のレビュー用の worktree を作っています…", busy: true },
-	{ when: during(["launching", "sending"]), text: "review-sample-app-45 でセッションを起動しています…", busy: true },
-	{ when: during(["sending", "reviewing"]), text: "「レビューする」を送っています…", busy: true },
+const reading = during(["reading"]);
+/** The comment that the Agent has left on the pull request. */
+const findings = [
 	{
-		when: during(["reviewing", "batch-menu"]),
-		text: "#45 のセッションを起動し、「レビューする」を送りました。",
-		link: "セッションを開く",
+		level: "High",
+		text: "期限の切れた招待も送り直せます。届いたリンクは開けず、招待された人は登録できません。",
+		file: "src/invite/resend.ts",
 	},
-	{
-		when: during(["merging", "merged"]),
-		text: "「マージしてもらう」をセッションに送りました。",
-		link: "セッションを開く",
-	},
-	{
-		when: during(["merged"]),
-		text: "#45 のマージが終わったので、review-sample-app-45 とローカルのブランチを片付けました。",
-	},
+	{ level: "Medium", text: "続けて押すと、同じメールが何通も届きます。", file: "src/invite/Button.tsx" },
+	{ level: "Low", text: "なし" },
 ];
 ---
 
 <div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
+<div class="across">
 <div class="page">
 	<i class="near" data-spot="rows"></i>
 	<div class="top">
@@ -122,21 +108,22 @@ const toasts = [
 	</div>
 	<div class="search"><span><Search />is:open</span><span><Search /></span></div>
 	<div class="section">
-		<b>レビューを頼まれた Pull request と自分の Pull request</b><small {...during(["list", "merged"])}>4 件</small><small {...during(["merged"])}>3 件</small>
+		<b>レビューを頼まれた Pull request と自分の Pull request</b><small>4 件</small>
 		<span class="kit-button batch" data-spot="batch"><Sparkles />まとめてレビューさせる<ChevronDown /></span>
-		<div class="menu appears" {...during(["batch-menu", "choosing"])}>
-			<small>作ってセッションを起動し、送る指示</small><p class="none">何も送らない</p><p class="chosen" data-spot="batch-template">レビューする</p>
+		<div class="menu appears" {...during(["menu", "choosing"])}>
+			<small>作ってセッションを起動し、送る指示</small><p class="none">何も送らない</p><p class="chosen" data-spot="template">レビューする</p>
 		</div>
 	</div>
 	<div class="rows">
 		{
-			pulls.map(({ number, repository, title, by, ago, branch, when, idle, dim, started, reviewing, good, bad, act, busy }) => (
-				<div class="row" {...when}>
+			pulls.map(({ number, repository, title, by, ago, branch, idle, started, reviewing, good, bad, act, busy }) => (
+				<div class="row" data-spot={`row-${number}`}>
+					{bad && <i class="shown" {...reading} />}
 					<GitPullRequest class="open" />
 					<div class="text">
 						<p>
 							<span class="soft">example/{repository}</span>
-							<b>{title}</b>
+							<b data-spot={`pull-${number}`}>{title}</b>
 							<Check class="open" />
 							<em class="verdict" {...reviewing}><i class="pulse" />レビュー中</em>
 							{good && <em class="verdict good" {...good}><i />マージ可能</em>}
@@ -145,19 +132,11 @@ const toasts = [
 						<small>#{number} · {by} が {ago}に開いた · レビューが必要</small>
 						<small class="worktree appears" {...started}><FolderGit /><code>review-{repository}-{number}</code><code class="soft">{branch}</code></small>
 					</div>
-					<div class="actions" {...idle}>
-						{dim && <i class="dim" {...dim} />}
-						<span class="kit-button primary" data-spot={`make-${number}`}><FolderGit />worktree を作る<ChevronDown /></span>
-						{number === 45 && (
-							<div class="menu appears" {...during(["menu", "making"])}>
-								<small>作ってセッションを起動し、送る指示</small><p class="none">何も送らない</p><p class="chosen" data-spot="template">レビューする</p>
-							</div>
-						)}
-					</div>
+					<div class="actions" {...idle}><span class="kit-button primary"><FolderGit />worktree を作る<ChevronDown /></span></div>
 					<div class="actions" {...started}>
-						{act && <span class="kit-button primary appears" data-spot="merge" {...act}><GitMerge />マージしてもらう</span>}
-						{busy && <span class="asked" {...busy}><LoaderCircle class="kit-spin" />マージしてもらっています</span>}
-						{bad && <span class="kit-button primary appears" {...bad}><Undo />差し戻す</span>}
+						{good && <span class="kit-button primary appears" {...good}><GitMerge />マージしてもらう</span>}
+						{act && <span class="kit-button primary appears" {...act}><Undo />差し戻す</span>}
+						{busy && <span class="asked" {...busy}><LoaderCircle class="kit-spin" />差し戻してもらっています</span>}
 						<span class="kit-button"><FolderOpen />開く</span><span class="kit-button"><Trash />片付ける</span>
 					</div>
 				</div>
@@ -165,11 +144,25 @@ const toasts = [
 		}
 	</div>
 </div>
-{
-	toasts.map(({ when, text, busy, link }) => (
-		<div class="toast appears" {...when}>{busy && <LoaderCircle class="kit-spin" />}{text}{link && <u>{link}</u>}{!busy && <X />}</div>
-	))
-}
+<div class="panel" {...reading}>
+	<PanelHead about="example/sample-app #44">招待のメールを送り直せるようにする</PanelHead>
+	<div class="content" data-spot="result">
+		<div class="card">
+			<small>Open · sora が 1 日前に開いた · <code>feat/resend-invite</code></small>
+			<p><em class="verdict bad"><i></i>要修正</em><small>マージの前に直すところがあると判定しました</small></p>
+			<span class="kit-button primary" data-spot="send-back" {...during(["reading", "asked"])}><Undo />差し戻す</span>
+			<span class="asked" {...during(["asked"])}><LoaderCircle class="kit-spin" />差し戻してもらっています</span>
+		</div>
+		<b>レビューの結果</b>
+		<div class="card comment">
+			<small><b>you</b>たった今</small>
+			<b>🤖 Agent によるレビュー</b>
+			{findings.map(({ level, text, file }) => <p class="finding"><b>{level}</b>{file && <code>{file}</code>}<span>{text}</span></p>)}
+		</div>
+	</div>
+</div>
+</div>
+<div class="toast appears" {...during(["asked"])}>「差し戻す」をセッションに送りました。<u>セッションを開く</u><X /></div>
 <div class="shade" {...during(["choosing", "waiting"])}>
 	<div class="dialog appears" data-spot="dialog">
 		<b {...choosing}>まとめてレビューさせますか</b><b {...going}>まとめてレビューさせています</b><b {...during(["started", "waiting"])}>まとめてレビューさせました</b>
@@ -177,12 +170,12 @@ const toasts = [
 		<div class="rows">
 			{
 				batch.map(({ clock, busy, done }, i) => {
-					const { number, repository, title } = pulls[i + 1] as (typeof pulls)[number];
+					const { number, repository, title } = pulls[i] as (typeof pulls)[number];
 					return (
 						<div class="picked">
 							<span class="mark">
 								<i class="box" {...choosing}><Check stroke-width={3} /></i>
-								<i class="soft" {...clock}><Clock /></i>
+								{clock && <i class="soft" {...clock}><Clock /></i>}
 								<i class="soft" {...busy}><LoaderCircle class="kit-spin" /></i>
 								<i class="open pops" {...done}><Check /></i>
 							</span>
@@ -193,18 +186,21 @@ const toasts = [
 			}
 		</div>
 		<div class="end">
-			<span class="kit-button" {...choosing}>やめる</span><span class="kit-button primary" data-spot="start" {...choosing}>3 件のレビューを始める</span>
+			<span class="kit-button" {...choosing}>やめる</span><span class="kit-button primary" data-spot="start" {...choosing}>4 件のレビューを始める</span>
 			<span class="kit-button" {...during(["first", "waiting"])}>閉じる</span>
 		</div>
 	</div>
 </div>
-<div class="shade" {...during(["asking", "merging"])}>
+<div class="shade" {...during(["asking", "asked"])}>
 	<div class="dialog small appears" data-spot="confirm">
-		<b>Agent にマージを頼みますか</b>
-		<p class="soft">#45「検索の結果を 20 件ずつ出す」の worktree のセッションに指示を送ります。</p>
-		<ol>{steps.map((step) => <li>{step}</li>)}</ol>
+		<b>Agent に差し戻しを頼みますか</b>
+		<p class="soft">#44「招待のメールを送り直せるようにする」の worktree のセッションに指示を送ります。</p>
+		<ol>
+			<li>レビュー結果のコメントを元に、request changes のレビューを付けます</li>
+			<li>自分では直さず、push もしません</li>
+		</ol>
 		<p class="after"><i class="box"><Check stroke-width={3} /></i>終わったら worktree を片付ける</p>
-		<div class="end"><span class="kit-button">やめる</span><span class="kit-button primary" data-spot="ask"><GitMerge />マージを頼む</span></div>
+		<div class="end"><span class="kit-button">やめる</span><span class="kit-button primary" data-spot="ask"><Undo />差し戻しを頼む</span></div>
 	</div>
 </div>
 
@@ -217,6 +213,56 @@ const toasts = [
 		height: calc(38 * var(--u));
 		padding: 0 calc(12 * var(--u));
 		border-bottom: 1px solid var(--edge);
+	}
+	.across {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+	.panel {
+		flex: none;
+		width: calc(470 * var(--u));
+		overflow: hidden;
+		border-left: 1px solid var(--edge);
+		background: var(--paper);
+	}
+	.content {
+		display: grid;
+		gap: calc(12 * var(--u));
+		padding: calc(16 * var(--u));
+		font-size: calc(14 * var(--u));
+	}
+	.card {
+		display: grid;
+		justify-items: start;
+		gap: calc(8 * var(--u));
+		padding: calc(11 * var(--u)) calc(13 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: var(--surface);
+	}
+	.card > p:not(.finding) {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.comment > small b {
+		margin-right: calc(8 * var(--u));
+		color: var(--text);
+	}
+	.finding {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0 calc(10 * var(--u));
+		line-height: 1.6;
+	}
+	.finding code {
+		align-self: center;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.finding span {
+		grid-column: 1 / -1;
 	}
 	.page {
 		position: relative;
@@ -305,19 +351,19 @@ const toasts = [
 	}
 	.row {
 		--icon: 16;
-		gap: calc(12 * var(--u));
+		position: relative;
+		flex-wrap: wrap;
+		gap: calc(8 * var(--u)) calc(12 * var(--u));
 		padding: calc(11 * var(--u)) calc(16 * var(--u));
 	}
-	.row:not([hidden]) ~ .row {
+	.row + .row {
 		border-top: 1px solid var(--edge);
 	}
-	:global([data-playing]) .row[hidden] ~ .row {
-		animation: close-up 0.5s cubic-bezier(0.3, 0, 0.1, 1);
-	}
-	@keyframes close-up {
-		from {
-			translate: 0 calc(78 * var(--u));
-		}
+	/* The one whose panel is open. */
+	.shown {
+		position: absolute;
+		inset: 0;
+		background: #ffffff0d;
 	}
 	.row > :global(svg) {
 		align-self: flex-start;
@@ -328,8 +374,12 @@ const toasts = [
 		color: #00d492;
 	}
 	.text {
-		flex: 1;
+		flex: 1 1 calc(380 * var(--u));
 		min-width: 0;
+	}
+	.text b {
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.row p {
 		gap: calc(8 * var(--u));
@@ -395,12 +445,7 @@ const toasts = [
 	.actions {
 		position: relative;
 		gap: calc(6 * var(--u));
-	}
-	.dim {
-		position: absolute;
-	}
-	.dim:not([hidden]) ~ .kit-button {
-		opacity: 0.4;
+		margin-left: auto;
 	}
 	.asked {
 		--icon: 14;
@@ -578,6 +623,13 @@ const toasts = [
 		.near {
 			left: 0;
 			width: 100%;
+		}
+		.panel {
+			position: absolute;
+			inset: calc(38 * var(--u)) 0 0;
+			z-index: 1;
+			width: 100%;
+			border: 0;
 		}
 	}
 </style>

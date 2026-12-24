@@ -38,6 +38,16 @@ import { topics } from "./topics.ts";
 </script>
 
 <style>
+	/* Between the answer and the composer. */
+	.introduction {
+		--above: 63%;
+	}
+	/* The answer is all that is in view there: over the edge of the composer. */
+	@media (max-width: 600px) {
+		.introduction {
+			--above: 84%;
+		}
+	}
 	.below {
 		position: relative;
 		padding-left: var(--indent);

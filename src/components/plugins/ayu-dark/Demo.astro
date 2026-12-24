@@ -4,15 +4,21 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Film from "../../film/Film.astro";
+import Answer from "../kit/Answer.astro";
 import Display from "../kit/Display.astro";
 import Home from "../kit/Home.astro";
 import Session from "../kit/Session.astro";
-import Types from "../kit/Types.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
-import { during, request, scenes, still } from "./film.ts";
+import { during, scenes, still } from "./film.ts";
 
 const talk = during(["talk"]);
+const fields = [
+	["お名前", "name", "必須"],
+	["メール", "email", "必須"],
+	["種類", "kind", "任意"],
+	["内容", "body", "必須"],
+];
 ---
 
 <Film
@@ -22,12 +28,21 @@ const talk = during(["talk"]);
 	phone={[668, 720]}
 	label="設定の「表示」で ayu Dark を選ぶと、紺の地に黄のボタンの配色へ、ホームから会話まで画面の全体が替わる"
 >
-	<Window worktree="api-types" at={{ ホーム: during(["home", "talk"]) }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
+	<Window worktree="contact-form" at={{ ホーム: during(["home", "talk"]) }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
 		<div {...during(["plain", "home"])}><Display gasho={during(["plain", "worn"])} ayu={during(["worn"])} /></div>
 		<div {...during(["home", "talk"])}><Home /></div>
 		<div class="fill" {...talk}>
-			<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={[{ is: "idle" }]} turns={[{ number: 1, when: talk }]} write={{ text: request, when: during(["writing"]), empty: during(["talk", "writing"]) }}>
-				<div class="near" data-spot="answer"><Types /></div>
+			<Session name="問い合わせのフォーム" worktree="contact-form" repository="sample-site" states={[{ is: "idle" }]} write={{ text: "種類も、必須にして", written: true }}>
+				<div class="near" data-spot="answer">
+					<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
+						<strong class="title">項目は 4 つです</strong>
+						<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
+						<table>
+							<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
+							<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
+						</table>
+					</Answer>
+				</div>
 			</Session>
 		</div>
 	</Window>
@@ -40,5 +55,22 @@ const talk = during(["talk"]);
 		flex: 1;
 		flex-direction: column;
 		min-height: 0;
+	}
+	table {
+		width: 100%;
+		margin-top: calc(12 * var(--u));
+		border-collapse: collapse;
+	}
+	th,
+	td {
+		padding: calc(7 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		font-weight: 400;
+		text-align: left;
+	}
+	th {
+		background: var(--raised);
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
 	}
 </style>

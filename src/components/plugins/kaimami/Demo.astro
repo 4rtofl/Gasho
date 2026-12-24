@@ -23,6 +23,7 @@ const opened = during(["opened"]);
 >
 	<Window worktree="readme">
 		<i class="near both" data-spot="both"></i><i class="near answers" data-spot="answers"></i>
+		<i class="near activity" data-spot="activity"></i>
 		<Session
 			name="README を書き直す"
 			worktree="readme"
@@ -68,6 +69,11 @@ const opened = during(["opened"]);
 		left: auto;
 		width: calc(1156 * var(--u));
 		height: calc(590 * var(--u));
+	}
+	.near.activity {
+		top: calc(120 * var(--u));
+		width: calc(620 * var(--u));
+		height: calc(370 * var(--u));
 	}
 	.near.answers {
 		right: 0;

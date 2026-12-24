@@ -1,0 +1,108 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Which of the two lists fits: the same eight sessions, spread over worktrees or gathered in one.
+import More from "../kit/More.astro";
+
+const spread = ["login-error", "readme", "sign-up", "api-types", "update-deps"];
+const gathered = ["登録の画面", "生まれた日の確認", "テストを足す", "文言の見直し", "画面の幅"];
+---
+
+<More title="合うかどうかは、会話の持ち方で決まります" text="入れると替わり、外すと元の一覧に戻ります。並べ替えた順は、ブラウザーごとに覚えています。">
+	<div class="both">
+		<div class="way">
+			<div class="map" aria-hidden="true">
+				{spread.map((name) => <div class="tree"><span>{name}</span><i /></div>)}
+			</div>
+			<h3>標準のままがよい人</h3>
+			<p>worktree がたくさんあり、中の会話は 1 つか 2 つ。サイドバーで選んだところが、そのまま目当ての会話です。</p>
+		</div>
+		<div class="way">
+			<div class="map" aria-hidden="true">
+				<div class="tree many"><span>sign-up</span><div>{gathered.map((name) => <i>{name}</i>)}</div></div>
+			</div>
+			<h3>Session List Rewind がよい人</h3>
+			<p>1 つの worktree で、いくつも会話している。worktree とタブを順に選んでいたのが、サイドバーだけで済みます。</p>
+		</div>
+	</div>
+</More>
+
+<style>
+	.both {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 48px 38px;
+	}
+	.map {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 10px;
+		height: 236px;
+		padding: 0 28px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+	}
+	.tree {
+		display: grid;
+		grid-template-columns: 128px minmax(0, 1fr);
+		align-items: center;
+		font: 400 14px / 1.7 var(--mono);
+	}
+	.tree > i {
+		position: relative;
+		height: 1px;
+		margin-right: 10px;
+		background: var(--rule-strong);
+	}
+	.tree > i::after {
+		position: absolute;
+		top: -5px;
+		right: -10px;
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: var(--ink);
+		content: "";
+	}
+	.many > div {
+		display: grid;
+		gap: 8px;
+		padding-left: 28px;
+		border-left: 1px solid var(--rule-strong);
+	}
+	.many i {
+		position: relative;
+		font: 400 14px / 1.7 var(--font);
+	}
+	.many i::before {
+		position: absolute;
+		top: 50%;
+		left: -28px;
+		width: 18px;
+		height: 1px;
+		background: var(--rule-strong);
+		content: "";
+	}
+	h3 {
+		margin: 20px 0 4px;
+		font-size: 17px;
+		font-weight: 640;
+		letter-spacing: -0.01em;
+	}
+	p {
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.9;
+	}
+	@media (max-width: 860px) {
+		.both {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.map {
+			padding: 0 18px;
+		}
+	}
+</style>

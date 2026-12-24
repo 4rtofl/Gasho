@@ -11,7 +11,7 @@ import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
 import Terminal from "./Terminal.astro";
 
-const open = during(["opening", "closed"], ["again"]);
+const open = during(["opened", "closed"], ["again"]);
 ---
 
 <Film
@@ -37,14 +37,14 @@ const open = during(["opening", "closed"], ["again"]);
 			<div class="request">依存を新しい版に上げて</div>
 			<Working
 				doing={[
-					{ text: "型のエラーを直しています", when: during(["working", "served"]) },
-					{ text: "上げたあとのテストを流しています", when: during(["served"]) },
+					{ text: "型のエラーを直しています", when: during(["opened", "checked"]) },
+					{ text: "上げたあとのテストを流しています", when: during(["checked"]) },
 				]}
 				tools={[
 					{ name: "Edit", on: "package.json", done: {} },
 					{ name: "Bash", on: "npm install", done: {} },
-					{ name: "Edit", on: "src/form.ts", under: during(["working", "served"]), done: during(["served"]) },
-					{ name: "Bash", on: "npm test", when: during(["served"]), under: {} },
+					{ name: "Edit", on: "src/form.ts", under: during(["opened", "checked"]), done: during(["checked"]) },
+					{ name: "Bash", on: "npm test", when: during(["checked"]), under: {} },
 				]}
 			/>
 			<Terminal slot="panel" />

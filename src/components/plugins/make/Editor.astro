@@ -6,9 +6,6 @@
 // The code of the plugin 「変更」 (docs/plugins.md), and the terminal that builds it whenever it is saved.
 import { button, count, during, LETTER } from "./film.ts";
 
-const lines = button.split("\n").slice(1);
-const letters = lines.map((line) => line.trim().length);
-const start = (i: number) => letters.slice(0, i).reduce((sum, n) => sum + n + 1, 0) * LETTER;
 const first = during(["empty", "again"]);
 const second = during(["again"]);
 const built = [
@@ -23,8 +20,8 @@ const built = [
 	<div {...first}>
 		<p><s>export default</s> definePlugin(&#123;</p>
 		<p>  sessionHeader: [<span {...during(["empty", "typing"])}>],</span></p>
-		<div class="typed" {...during(["typing", "again"])}>
-			{lines.map((line, i) => <p style={`--n: ${letters[i]}; --after: ${start(i)}ms`}>{line}</p>)}
+		<div class="written" {...during(["typing", "again"])}>
+			<p>    <span data-typed={LETTER}  {...during(["typing"])}>{button}</span></p>
 			<p>  ],</p>
 		</div>
 		<p>  sessionPanels: &#123; changes: Changes &#125;,</p>
@@ -46,7 +43,8 @@ const built = [
 	</div>
 </div>
 <div class="terminal">
-	<p>$ npx gasho-plugin build --watch</p>
+	<p><b>$</b> gasho-hub plugin add --link dist</p>
+	<p><b>$</b> npx gasho-plugin build --watch</p>
 	<p>gasho-plugin: watching changes; dist/ is written again on every change</p>
 	{built.map(({ when, at }) => <p class="appears done" {...when}>gasho-plugin: {at} built changes</p>)}
 </div>
@@ -75,7 +73,7 @@ const built = [
 		overflow: hidden;
 		padding: calc(18 * var(--u)) calc(22 * var(--u));
 		border-top: 1px solid var(--edge);
-		font: calc(14.5 * var(--u)) / 1.75 var(--mono);
+		font: calc(16 * var(--u)) / 1.75 var(--mono);
 		white-space: pre;
 	}
 	/* Where the camera goes. */
@@ -84,7 +82,7 @@ const built = [
 		top: calc(-34 * var(--u));
 		left: 0;
 		width: 100%;
-		height: calc(400 * var(--u));
+		height: calc(360 * var(--u));
 	}
 	s {
 		color: var(--soft);
@@ -94,18 +92,7 @@ const built = [
 		color: #d4d4d4;
 		text-decoration: none;
 	}
-	:global([data-playing]) .typed p:not(:last-child) {
-		animation: write calc(var(--n) * 34ms) var(--after) steps(var(--n)) backwards;
-	}
-	@keyframes write {
-		from {
-			clip-path: inset(0 100% 0 0);
-		}
-		to {
-			clip-path: inset(0);
-		}
-	}
-	.typed {
+	.written {
 		margin: 0 calc(-8 * var(--u));
 		padding: 0 calc(8 * var(--u));
 		border-radius: calc(8 * var(--u));
@@ -118,12 +105,15 @@ const built = [
 	}
 	.terminal {
 		flex: none;
-		height: calc(116 * var(--u));
+		height: calc(146 * var(--u));
 		padding: calc(14 * var(--u)) calc(22 * var(--u));
 		border-top: 1px solid var(--edge);
 		color: var(--soft);
-		font: calc(12 * var(--u)) / 1.75 var(--mono);
+		font: calc(13 * var(--u)) / 1.75 var(--mono);
 		white-space: nowrap;
+	}
+	.terminal b {
+		color: var(--text);
 	}
 	.terminal .done {
 		color: #4ade80;

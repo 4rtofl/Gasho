@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { drawer } from "./draw.ts";
+import { motion } from "./motion.ts";
 import type { Look, Scene } from "./script.ts";
 
 /** How much of the window has to be in view for the film to start, and to go on. */
@@ -31,10 +32,8 @@ export function play(root: HTMLElement) {
 	let scene = 0;
 	/** In ms, from the start of the scene. */
 	let time = 0;
-	/** Somebody who has asked their system for less motion starts it themselves. */
-	const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const onHover = root.dataset.start === "hover" && matchMedia("(hover: hover)").matches;
-	let wanted = !calm && !onHover;
+	let wanted = motion.welcome && !onHover;
 	let seen = false;
 	let started = false;
 	let frameRequest = 0;
@@ -101,6 +100,11 @@ export function play(root: HTMLElement) {
 		wanted = false;
 		update();
 	}
+	/** By the reader, which is also about everything else that moves. */
+	function press() {
+		wanted ? stop() : start();
+		motion.ask(wanted);
+	}
 	/** Back to the picture from before it was played. */
 	function leave() {
 		stop();
@@ -110,19 +114,25 @@ export function play(root: HTMLElement) {
 	}
 
 	for (const button of root.querySelectorAll("[data-film-toggle]")) {
-		button.addEventListener("click", () => (wanted ? stop() : start()));
+		button.addEventListener("click", press);
 	}
-	frame.addEventListener("click", () => (wanted ? stop() : start()));
+	frame.addEventListener("click", press);
 	for (const [i, button] of buttons.entries()) {
 		button.addEventListener("click", () => {
 			cut(i);
 			start();
+			motion.ask(true);
 		});
 	}
-	if (onHover && !calm) {
-		root.addEventListener("pointerenter", start);
-		root.addEventListener("pointerleave", leave);
+	if (onHover) {
+		root.addEventListener("pointerenter", () => motion.welcome && start());
+		root.addEventListener("pointerleave", () => motion.welcome && leave());
 	}
+	motion.onChange((welcome) => {
+		if (welcome === wanted || (welcome && onHover)) return;
+		wanted = welcome;
+		update();
+	});
 	root.addEventListener("film-seek", ({ detail }) => {
 		stop();
 		started = true;

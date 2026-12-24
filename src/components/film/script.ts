@@ -110,8 +110,9 @@ type MomentOf<Scenes extends readonly Scene[]> = Extract<Scenes[number]["beats"]
  */
 export function film<const Scenes extends readonly Scene[]>(scenes: Scenes, still: Still<MomentOf<Scenes>> = {}) {
 	const moments: string[] = [];
-	let ofFirst = 0;
-	for (const [i, { name, beats, length }] of scenes.entries()) {
+	/** The number of the last moment of each scene. */
+	const ends: number[] = [];
+	for (const { name, beats, length } of scenes) {
 		if (beats[0]?.at !== 0) throw new Error(`${name}: the first beat has to be at 0.`);
 		let [last, arrival] = [0, 0];
 		for (const { at, moment, look } of beats) {
@@ -123,9 +124,9 @@ export function film<const Scenes extends readonly Scene[]>(scenes: Scenes, stil
 			if (at < arrival) throw new Error(`${name}: at ${at}, the camera is still on its way (until ${arrival}).`);
 			arrival = at > 0 ? at + (look.over ?? TRAVEL) : 0;
 		}
-		if (i === 0) ofFirst = moments.length - 1;
+		ends.push(moments.length - 1);
 	}
-	const standing = still.moment ? moments.indexOf(still.moment) : ofFirst;
+	const standing = still.moment ? moments.indexOf(still.moment) : (ends[0] ?? 0);
 
 	/** The attributes of a part that is there only from one moment until another, or to the end. */
 	function during(...spans: (readonly [from: MomentOf<Scenes>, until?: MomentOf<Scenes> | undefined])[]): When {
@@ -138,5 +139,6 @@ export function film<const Scenes extends readonly Scene[]>(scenes: Scenes, stil
 			hidden: !bounds.some(({ from, until }) => from <= standing && standing < until),
 		};
 	}
-	return { scenes, still: { number: standing, look: still.look ?? {} }, during };
+	const scene = ends.findIndex((end) => standing <= end);
+	return { scenes, still: { number: standing, scene, look: still.look ?? {} }, during };
 }

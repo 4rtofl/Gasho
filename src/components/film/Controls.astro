@@ -10,8 +10,10 @@ import type { Scene } from "./script.ts";
 
 interface Props {
 	scenes: readonly Scene[];
+	/** The scene that the still picture is from. */
+	now: number;
 }
-const { scenes } = Astro.props;
+const { scenes, now } = Astro.props;
 ---
 
 <div class="controls" style={`--scenes: ${scenes.length}`}>
@@ -21,7 +23,7 @@ const { scenes } = Astro.props;
 	{
 		scenes.length > 1 &&
 			scenes.map(({ name, about }, i) => (
-				<button class="scene" type="button" data-film-scene={i} aria-current={i === 0 ? "true" : undefined}><b>{name}</b>{about && <span>{about}</span>}</button>
+				<button class="scene" type="button" data-film-scene={i} aria-current={i === now ? "true" : undefined}><b>{name}</b>{about && <span>{about}</span>}</button>
 			))
 	}
 </div>

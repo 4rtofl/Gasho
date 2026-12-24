@@ -22,7 +22,7 @@ import { topics } from "./topics.ts";
 		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b>PR #42 に、レビューが付いた</p>
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
-			<Controls scenes={scenes} />
+			<Controls scenes={scenes} now={still.scene} />
 		</div>
 	</Film>
 </div>

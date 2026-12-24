@@ -12,7 +12,7 @@ import type { Look, Scene } from "./script.ts";
 interface Props {
 	/** From `film()`. */
 	scenes: readonly Scene[];
-	still: { number: number; look: Look };
+	still: { number: number; scene: number; look: Look };
 	/** What is to be seen, for those who do not see it. */
 	label: string;
 	/** The size of the window in `--u`, and on a phone. */
@@ -43,7 +43,7 @@ const [phoneWidth, phoneHeight] = phone;
 		</div>
 		<button class="start" type="button"><span><Play size={18} fill="currentColor" />再生</span></button>
 	</div>
-	{!bare && <slot name="controls"><Controls scenes={scenes} /></slot>}
+	{!bare && <slot name="controls"><Controls scenes={scenes} now={still.scene} /></slot>}
 </div>
 
 <script>

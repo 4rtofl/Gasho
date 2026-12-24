@@ -16,7 +16,7 @@ const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
 
 <div class="editor">
 	<p>ソース管理</p>
-	<p class="message">注文の型を、1 か所に</p>
+	<p class="message">型を 1 か所に</p>
 	<p class="commit">コミット</p>
 	<p>変更</p>
 	{["order.ts", "cart.ts", "invoice.ts"].map((name) => <p class="file"><span>{name}</span><span>M</span></p>)}
@@ -155,6 +155,12 @@ const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
 		border-radius: 50%;
 		background: var(--primary);
 		color: var(--on-primary);
+	}
+	@media (max-width: 480px) {
+		.say {
+			padding-left: 13px;
+			font-size: 11.5px;
+		}
 	}
 	/* The colors flow in from VS Code. */
 	.half {

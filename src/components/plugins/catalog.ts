@@ -6,7 +6,10 @@ export interface Plugin {
 	id: string;
 	name: string;
 	genre: string;
+	/** What the app says it does. */
 	does: string;
+	/** What it gets used for, in a few words. */
+	use: string;
 	/** Whose trouble it takes away, and how. */
 	trouble: string;
 	relief: string;
@@ -31,6 +34,7 @@ export const plugins: Plugin[] = [
 		name: "GitHub Implement",
 		genre: "連携",
 		does: "worktree の Issue と PR を、セッションの隣のタブで読み、返信やマージまで行う",
+		use: "PR を読んで、マージと片付けまで終える",
 		trouble: "PR を見るたびにブラウザーへ移り、マージしたあとの worktree も手で消している。",
 		relief: "会話の隣のタブで、チェックを待ち、マージして、要らなくなった worktree まで片付けます。",
 		place: "worktree のタブに、Issue と PR が 1 件ずつ並びます。",
@@ -50,6 +54,7 @@ export const plugins: Plugin[] = [
 		name: "Git",
 		genre: "連携",
 		does: "リポジトリの開いている Issue と PR を、セッションの横に出す",
+		use: "Issue と PR の中身を、会話の横で読む",
 		trouble: "頼む Issue に何が書いてあったかを、ブラウザーで探し直している。",
 		relief: "会話を開いたまま、右のパネルで Issue と PR を中身まで読めます。",
 		place: "セッションのヘッダーの「Issues」と「Pull requests」です。押すと、右のパネルで開きます。",
@@ -65,6 +70,7 @@ export const plugins: Plugin[] = [
 		name: "GitHub",
 		genre: "連携",
 		does: "リポジトリの Actions・Projects・Packages を読む",
+		use: "落ちた CI のログを、会話の横で読む",
 		trouble: "CI が落ちるたびに、ブラウザーで実行を開き、ログの末尾を探している。",
 		relief: "赤い実行を押すと、落ちたジョブのログの末尾が、会話の横に出ます。",
 		place: "セッションのヘッダーの「Actions」「Projects」「Packages」です。押すと、右のパネルで開きます。",
@@ -77,6 +83,7 @@ export const plugins: Plugin[] = [
 		name: "カンバン",
 		genre: "作業の管理",
 		does: "worktree と自分の PR を、次に動く人ごとの列に並べる",
+		use: "自分を待つ worktree を、左端に集める",
 		trouble: "worktree が増えて、どれが自分を待っているのか、1 つずつ開かないと分からない。",
 		relief: "次に動く人ごとの列に分かれるので、左端の「自分の番」だけを見れば済みます。",
 		place: "サイドバーの「カンバン」から開くページです。",
@@ -97,6 +104,7 @@ export const plugins: Plugin[] = [
 		name: "GitHub Review",
 		genre: "作業の管理",
 		does: "レビューする PR を選ぶと、worktree とセッションを作って、レビューを任せる",
+		use: "頼まれた PR を選んで、レビューを任せる",
 		trouble: "レビューを頼まれるたびに手を止めて、ブランチを取ってきて、フォルダーを用意している。",
 		relief: "PR を選ぶだけで、worktree とセッションができて、レビューが始まります。",
 		place: "サイドバーの「レビュー」から開くページです。",
@@ -119,6 +127,7 @@ export const plugins: Plugin[] = [
 		name: "KAIMAMI",
 		genre: "監視",
 		does: "作業中のセッションに、会話に何も残さず、いまの様子を聞く",
+		use: "作業を止めずに、いまの様子を聞く",
 		trouble: "長い作業の途中を知りたいけれど、聞くと会話に割り込んでしまう。",
 		relief: "フォークしたセッションに聞くので、作業は止まらず、会話にも何も残りません。",
 		place: "セッションのヘッダーの「覗く」です。押すと、右のパネルで開きます。",
@@ -134,6 +143,7 @@ export const plugins: Plugin[] = [
 		name: "Session List Rewind",
 		genre: "見た目",
 		does: "サイドバーに、worktree の代わりにセッションを、リポジトリごとに並べる",
+		use: "サイドバーから、セッションを 1 回で開く",
 		trouble: "1 つの worktree でいくつも会話していて、目当ての会話を開くまでに 2 回選んでいる。",
 		relief: "サイドバーにセッションがそのまま並ぶので、1 回で開けます。",
 		place: "サイドバーの worktree の一覧が、セッションの一覧に替わります。",
@@ -148,6 +158,7 @@ export const plugins: Plugin[] = [
 		name: "Remote Control Shell",
 		genre: "開発ツール",
 		does: "セッションのフォルダーのターミナルを、会話の横で開く",
+		use: "会話の横で、ターミナルを開く",
 		trouble: "コマンドを 1 つ打つためだけに、別のターミナルを開いて、同じフォルダーへ移動している。",
 		relief: "セッションのフォルダーのターミナルが、会話の横で開きます。",
 		place: "セッションのヘッダーの「シェル」です。押すと、右のパネルで開きます。",
@@ -161,6 +172,7 @@ export const plugins: Plugin[] = [
 		name: "OK",
 		genre: "その他",
 		does: "次に送りそうな指示を、回答の下にボタンで出す",
+		use: "次の指示を、ボタンで送る",
 		trouble: "「はい、コミットして」「PR を作って」と、決まった返事を毎回打っている。",
 		relief: "次に送りそうな指示がボタンで出るので、押すだけで送れます。",
 		place: "いちばん新しい回答の下に、ボタンで出ます。",
@@ -176,6 +188,7 @@ export const plugins: Plugin[] = [
 		name: "Word Meaning",
 		genre: "その他",
 		does: "回答で選んだ語の意味を、前後の文に合わせて一言で出す",
+		use: "知らない語の意味を、その場で読む",
 		trouble: "回答に知らない言葉が出るたびに、検索して、会話に戻ってきている。",
 		relief: "選んだその場で、前後の文に合った意味が出ます。",
 		place: "回答で選んだ語の、すぐ下に出ます。",
@@ -192,6 +205,7 @@ export const plugins: Plugin[] = [
 		name: "Just Chat",
 		genre: "その他",
 		does: "フォルダーを選ばずに、Claude・GPT・Gemini とチャットする",
+		use: "フォルダーを選ばずに、AI に聞く",
 		trouble: "ちょっと聞きたいだけなのに、どのフォルダーで始めるかを選ばされる。",
 		relief: "ボタンを 1 回押すだけで、すぐ聞けます。",
 		place: "サイドバーの「Chat」から開くページです。",
@@ -211,6 +225,7 @@ export const plugins: Plugin[] = [
 		name: "Conversession",
 		genre: "その他",
 		does: "複数の AI と人が、制限時間つきで議論し、議事録まで作る",
+		use: "2〜5 体の AI に議論させて、議事録を受け取る",
 		trouble: "設計に迷って 1 つの AI に聞くと、最初に出た案のまま話が進んでしまう。",
 		relief: "2〜5 体の AI が違う意見から議論し、決まったことを議事録で受け取れます。",
 		place: "サイドバーの「Conversession」から開くページです。",
@@ -230,6 +245,7 @@ export const plugins: Plugin[] = [
 		name: "ayu Dark",
 		genre: "テーマ",
 		does: "画面を、ayu の暗い配色にする",
+		use: "紺と黄の、ayu の配色にする",
 		trouble: "エディターは ayu なのに、Gasho だけ白黒で、行き来するたびに色が変わる。",
 		relief: "背景は紺、ボタンは黄の配色へ、画面の全体が替わります。",
 		place: "設定の「表示」に、選べるテーマとして並びます。",
@@ -241,6 +257,7 @@ export const plugins: Plugin[] = [
 		name: "VS Code Dark 2026",
 		genre: "テーマ",
 		does: "画面を、VS Code の Dark 2026 の配色にする",
+		use: "VS Code と同じ、灰と青の配色にする",
 		trouble: "VS Code の隣に置くと、Gasho の黒だけが濃く見える。",
 		relief: "背景もボタンの青も、VS Code の Dark 2026 と同じになります。",
 		place: "設定の「表示」に、選べるテーマとして並びます。",

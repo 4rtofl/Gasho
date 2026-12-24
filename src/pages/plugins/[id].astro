@@ -77,8 +77,8 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		</section>
 
 		<nav aria-label="前後のプラグイン">
-			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.does}</span></a>
-			<a href={`/plugins/${next.id}/`}><span><b>{next.name}</b>{next.does}</span><ArrowRight size={18} /></a>
+			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.use}</span></a>
+			<a href={`/plugins/${next.id}/`}><span><b>{next.name}</b>{next.use}</span><ArrowRight size={18} /></a>
 		</nav>
 	</div>
 </Page>

@@ -9,17 +9,17 @@ const turns = [
 		name: "GPT",
 		color: "#00bcff",
 		tint: "0, 166, 244",
-		text: "トークンですね。あとでアプリを作るなら、同じ API を呼べます。",
+		text: "あとでアプリを作るなら、トークンです。",
 	},
 	{
 		mark: "◆",
 		name: "Opus",
 		color: "#ffb900",
 		tint: "254, 154, 0",
-		text: "Cookie に HttpOnly を付けます。スクリプトから読まれないので。",
+		text: "Cookie なら、スクリプトから読まれません。",
 		right: true,
 	},
-	{ mark: "▲", name: "Sonnet", color: "#00d492", tint: "0, 188, 125", text: "先に、どこから使うのかを決めませんか。" },
+	{ mark: "▲", name: "Sonnet", color: "#00d492", tint: "0, 188, 125", text: "先に、どこから使うのかを決めませんか？" },
 ];
 ---
 
@@ -33,7 +33,7 @@ const turns = [
 			</div>
 		))
 	}
-	<div class="you in" style="--at: 2.5s"><b>あなた</b>アプリは来年まで作らない。ブラウザーだけで決めて</div>
+	<div class="you in" style="--at: 2.5s"><b>あなた</b>アプリは作らない前提で決めて</div>
 </div>
 
 <style>
@@ -97,14 +97,14 @@ const turns = [
 			font-size: 12.5px;
 		}
 		.turn {
-			max-width: 84%;
+			max-width: 96%;
 		}
 		.turn p,
 		.you {
 			padding: 5px 12px;
 		}
 		.you b {
-			display: none;
+			margin-right: 8px;
 		}
 	}
 </style>

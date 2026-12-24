@@ -74,7 +74,7 @@ const systems = [
 			</>
 		))}
 	</div>
-	<div class="all">
+	<div class="all" aria-live="polite">
 		{
 			systems.map(({ id, name, needs, keys, note, touched, so, mark }) => (
 				<div class="one" data-computer={id}>

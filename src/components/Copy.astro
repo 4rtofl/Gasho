@@ -17,6 +17,9 @@ import Copy from "@lucide/astro/icons/copy";
 	for (const pre of document.querySelectorAll("pre")) {
 		const button = template?.content.firstElementChild?.cloneNode(true);
 		if (!(button instanceof HTMLButtonElement)) break;
+		// Named after what it copies, for a list of the buttons of the page.
+		const name = `コピー：${pre.textContent.trim().split("\n")[0]?.slice(0, 40)}`;
+		button.ariaLabel = name;
 		button.addEventListener("click", async () => {
 			try {
 				await navigator.clipboard.writeText(pre.textContent.trimEnd());
@@ -29,7 +32,7 @@ import Copy from "@lucide/astro/icons/copy";
 			button.ariaLabel = "コピーしました";
 			button.classList.add("copied");
 			setTimeout(() => {
-				button.ariaLabel = "コピー";
+				button.ariaLabel = name;
 				button.classList.remove("copied");
 			}, 1800);
 		});
@@ -38,4 +41,12 @@ import Copy from "@lucide/astro/icons/copy";
 		pre.replaceWith(block);
 		block.append(pre, button);
 	}
+	// What is cut at the side is reached with the keyboard, too.
+	const blocks = document.querySelectorAll<HTMLElement>("pre, .code");
+	const reach = () => {
+		for (const block of blocks)
+			if (block.scrollWidth > block.clientWidth && getComputedStyle(block).overflowX !== "visible") block.tabIndex = 0;
+	};
+	reach();
+	addEventListener("resize", reach);
 </script>

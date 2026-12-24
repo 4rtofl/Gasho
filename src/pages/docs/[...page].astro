@@ -58,7 +58,7 @@ const trail = {
 		<div class="list"><SearchButton /><PageList /></div>
 
 		<div>
-			<article class="prose">
+			<article class="prose" id="content" tabindex="-1">
 				{pictures.length === 0 && <Content />}
 				{pictures.length > 0 && <Fragment set:html={start} />}
 				{

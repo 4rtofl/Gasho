@@ -65,7 +65,7 @@ const [repository] = repositories;
 			))
 		}
 	</div>
-	{agents.map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}
+	<div aria-live="polite">{agents.map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}</div>
 </div>
 
 <style>

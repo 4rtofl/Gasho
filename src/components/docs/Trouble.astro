@@ -93,7 +93,7 @@ const troubles: {
 	<div class="choices" role="radiogroup" aria-label="起きていること">
 		{troubles.map(({ id, name }, i) => <label><input type="radio" name="trouble" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
 	</div>
-	<div class="panels">
+	<div class="panels" aria-live="polite">
 		{
 			troubles.map(({ id, cut, stops: own = [], first, run, look, href }) => (
 				<div class="panel" data-trouble={id}>

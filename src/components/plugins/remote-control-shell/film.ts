@@ -22,7 +22,7 @@ export const { scenes, still, during } = film(
 				{ at: 2900, moment: "serving" },
 				{ at: 3100 + typed, moment: "started" },
 				{ at: 3700 + typed, moment: "served" },
-				{ at: 4000 + typed, look: { at: "pair", zoom: 1.42, phone: 1, over: 1200 } },
+				{ at: 4000 + typed, look: { ...beside, over: 1200 } },
 				{ at: 4500 + typed, moment: "watched" },
 				{ at: 5900 + typed, moment: "edited" },
 				{ at: 8000 + typed, moment: "styled" },

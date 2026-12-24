@@ -29,7 +29,6 @@ const states: Is[] = [
 	label="作業中の会話の横のシェルで開発サーバーを動かすと、エージェントがファイルを直すたびに、ログが 1 行増える。パネルを閉じても動き続け、開き直すと、閉じていたあいだの行も出ている"
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
-		<i class="near pair" data-spot="pair"></i>
 		<Session
 			name="登録の画面"
 			worktree="sign-up"
@@ -69,20 +68,13 @@ const states: Is[] = [
 </Film>
 
 <style>
-	/* Where the camera goes: the conversation beside the panel, what is done in one next to the log in the other, and the
-	   header with the start of the conversation. */
+	/* Where the camera goes: the header with the start of the conversation. */
 	.near {
 		position: absolute;
 		top: 0;
 		right: 0;
 		width: calc(1156 * var(--u));
 		height: calc(590 * var(--u));
-	}
-	.pair {
-		top: calc(90 * var(--u));
-		right: calc(125 * var(--u));
-		width: calc(982 * var(--u));
-		height: calc(500 * var(--u));
 	}
 	.header {
 		right: auto;

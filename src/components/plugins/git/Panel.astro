@@ -93,7 +93,7 @@ const list = (name: string) => `${name} の一覧`;
 	<div class="content item">
 		<p class="soft back"><ArrowLeft />{list("Issues")}</p>
 		<div>
-			<h4>送信したあとに、何も出ない</h4>
+			<strong class="title">送信したあとに、何も出ない</strong>
 			<p class="soft state"><span class="kit-badge success"><CircleDot />Open</span>mio が 2 日前に作成<span>更新 2 時間前</span></p>
 			<p class="state"><span class="label soft"><i style={`background: ${bug.color}`}></i>{bug.name}</span></p>
 		</div>
@@ -112,7 +112,7 @@ const list = (name: string) => `${name} の一覧`;
 	<div class="content item">
 		<p class="soft back"><ArrowLeft />{list("Pull requests")}</p>
 		<div>
-			<h4>送れたことを、その場に出す</h4>
+			<strong class="title">送れたことを、その場に出す</strong>
 			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 12 分前に作成<span>更新 4 分前</span></p>
 		</div>
 		<div class="summary soft">
@@ -222,7 +222,8 @@ const list = (name: string) => `${name} の一覧`;
 		gap: calc(4 * var(--u));
 		margin: 0;
 	}
-	h4 {
+	.title {
+		display: block;
 		margin: 0 0 calc(6 * var(--u));
 		font-size: calc(18 * var(--u));
 		font-weight: 600;

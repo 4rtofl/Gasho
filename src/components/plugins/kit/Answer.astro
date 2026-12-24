@@ -63,7 +63,8 @@ const { turn = 1, at, request, took, when } = Astro.props;
 		font-size: calc(13 * var(--u));
 		font-weight: 500;
 	}
-	.answer :global(h4) {
+	.answer :global(.title) {
+		display: block;
 		margin: 0 0 calc(6 * var(--u));
 		font-size: calc(17 * var(--u));
 		font-weight: 600;

@@ -46,7 +46,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 							]}
 						/>
 					</div>
-					<h4>6 つの依存を、新しい版に上げました</h4>
+					<strong class="title">6 つの依存を、新しい版に上げました</strong>
 					<p>型のエラーが 2 つ出たので、直してあります。テストはすべて通りました。</p>
 					<p>コミットしますか？</p>
 					<Suggestions
@@ -64,7 +64,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 					<div slot="work" {...during(["committing", "committed"])}>
 						<Working doing={[{ text: "変えたファイルをコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
 					</div>
-					<h4>コミットしました</h4>
+					<strong class="title">コミットしました</strong>
 					<p><code>update-deps</code> に 1 つ足しました。変えたのは 4 ファイルです。</p>
 					<div slot="end" data-spot="offers">
 						<Suggestions

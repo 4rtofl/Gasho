@@ -1,0 +1,98 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The steps of the agent's work, beside the conversation.
+import Check from "@lucide/astro/icons/check";
+import type { When } from "../film/script.ts";
+
+interface Props {
+	/** For each step, when it is still to come, when it is the one, and when it is done. With `{}`, always. */
+	steps: { name: string; later?: When; now?: When; done?: When; waits?: { on: string; then: string; when?: When } }[];
+}
+const { steps } = Astro.props;
+---
+
+<div class="steps" data-spot="steps">
+	<div class="count">
+		<b>作業工程</b>
+		{steps.map(({ now }, i) => now && <span {...now}>{i + 1} / {steps.length}</span>)}
+	</div>
+	{
+		steps.map(({ name, later, now, done, waits }) => (
+			<>
+				<div class="step">
+					{done && <span class="mark" {...done}><Check stroke-width={3} /></span>}
+					{now && <span class="mark now" {...now} />}
+					{later && <span class="mark later" {...later} />}
+					<span>{name}</span>
+				</div>
+				{waits && (
+					<div class="waiting appears" {...waits.when}>
+						<span>待っているもの</span><span>{waits.on}</span>
+						<span>終わったら</span><span>{waits.then}</span>
+					</div>
+				)}
+			</>
+		))
+	}
+</div>
+
+<style>
+	.steps {
+		flex: 1;
+		padding-top: calc(66 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	.count {
+		display: flex;
+		gap: calc(9 * var(--u));
+		margin-bottom: calc(10 * var(--u));
+	}
+	.count span {
+		color: var(--soft);
+	}
+	.step {
+		display: flex;
+		align-items: center;
+		gap: calc(11 * var(--u));
+		height: calc(33 * var(--u));
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.step:has(.later:not([hidden])) {
+		color: var(--soft);
+	}
+	.mark {
+		--icon: 12;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+		border-radius: 50%;
+		background: #333;
+	}
+	.now {
+		border: calc(2 * var(--u)) solid #51a2ff;
+		background: radial-gradient(#51a2ff calc(4 * var(--u)), #0000 calc(4.6 * var(--u)));
+	}
+	.later {
+		border: 1px dashed var(--faint);
+		background: none;
+	}
+	.waiting {
+		display: flex;
+		flex-direction: column;
+		gap: calc(2 * var(--u));
+		margin: 0 0 calc(6 * var(--u)) calc(9 * var(--u));
+		padding-left: calc(21 * var(--u));
+		border-left: 1px solid #3a3a3a;
+		font-size: calc(11.5 * var(--u));
+		line-height: 1.6;
+	}
+	.waiting span:nth-child(odd) {
+		color: #8ec5ff;
+	}
+</style>

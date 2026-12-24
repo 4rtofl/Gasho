@@ -54,7 +54,7 @@ const [open, ...others] = reactions;
 		<div class="page" {...during(["taught", "reviewed"])}>
 			<Turn heading="1 件目 · あなた · 11:26">{request}</Turn>
 			<div {...during(["taught", "registered"])}>
-				<Working doing={[{ text: "きっかけと、することを登録しています。", from: "taught" }]} tools={[]} />
+				<Working doing={[{ text: "きっかけと、することを登録しています。" }]} tools={[]} />
 			</div>
 			<div {...during(["registered"])}>
 				<Answer state="完了 11:26 · 1 分" conclusion="レビューが付いたら、直して返事をするようにした">
@@ -67,12 +67,12 @@ const [open, ...others] = reactions;
 			<div {...during(["reviewed", "replied"])}>
 				<Working
 					doing={[
-						{ text: "レビューの指摘を読んでいます。", from: "reviewed" },
-						{ text: "指摘の 2 件を直しています。", from: "replying" },
+						{ text: "レビューの指摘を読んでいます。", when: during(["reviewed", "replying"]) },
+						{ text: "指摘の 2 件を直しています。", when: during(["replying"]) },
 					]}
 					tools={[
-						{ name: "Bash", on: "gh pr view 42 --comments", from: "reviewed", done: "replying" },
-						{ name: "Edit", on: "src/LoginForm.tsx", from: "replying" },
+						{ name: "Bash", on: "gh pr view 42 --comments", under: during(["reviewed", "replying"]), done: during(["replying"]) },
+						{ name: "Edit", on: "src/LoginForm.tsx", when: during(["replying"]), under: during(["replying"]) },
 					]}
 				/>
 			</div>
@@ -90,11 +90,14 @@ const [open, ...others] = reactions;
 			text={request}
 			placeholder="いつ何をするかを書く"
 			spot="teach"
-			typing="teaching"
-			sent="taught"
+			empty={during(["empty", "teaching"])}
+			typing={during(["teaching", "taught"])}
+			working={during(["taught", "registered"], ["reviewed", "replied"])}
+			done={during(["registered", "reviewed"], ["replied"])}
+			paged={during(["taught"])}
 			turns={[
-				{ from: "taught", done: "registered" },
-				{ from: "reviewed", done: "replied" },
+				{ last: during(["taught", "reviewed"]), under: during(["taught", "registered"]), done: during(["registered"]) },
+				{ last: during(["reviewed"]), under: during(["reviewed", "replied"]), done: during(["replied"]) },
 			]}
 		/>
 	</div>
@@ -235,7 +238,7 @@ const [open, ...others] = reactions;
 		right: calc(72 * var(--u));
 		left: calc(72 * var(--u));
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 560px) {
 		.list {
 			display: none;
 		}

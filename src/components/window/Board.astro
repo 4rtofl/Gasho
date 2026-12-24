@@ -46,7 +46,7 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 			))
 		}
 	</div>
-	<div class="chat">
+	<div class="chat" data-spot="chat">
 		<div class="bar"><b>my-board</b><span>新しい会話</span></div>
 		<p class="soft" {...during(["empty", "arranged"])}>この会話で、どのカードをどの列に置くかを決めます。</p>
 		<p class="you appears" {...during(["arranged"])}>CI が落ちている PR のカードを「自分の番」に置いて</p>
@@ -292,7 +292,7 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 		background: #fafafa;
 		color: #171717;
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 560px) {
 		.board {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
@@ -300,7 +300,7 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 			display: none;
 		}
 	}
-	@container (max-width: 660px) {
+	@container (max-width: 560px) {
 		.kanban {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: auto 1fr;
@@ -313,7 +313,7 @@ const when: Record<string, object> = { arrives: during(["moved"]), leaves: durin
 			border-left: 0;
 		}
 	}
-	@container (max-width: 440px) {
+	@container (max-width: 560px) {
 		.board {
 			grid-template-columns: minmax(0, 1fr);
 		}

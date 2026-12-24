@@ -10,50 +10,66 @@ import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import List from "@lucide/astro/icons/list";
 import Paperclip from "@lucide/astro/icons/paperclip";
-import { during, type Moment } from "./scenes.ts";
+import type { When } from "../film/script.ts";
 
 interface Props {
-	/** The request that the introduction types, and what the field says before that. */
-	text: string;
-	placeholder: string;
-	/** The part's name for the pointer. */
-	spot: string;
-	/** From when it is typed, and when it is sent. */
-	typing: Moment;
-	sent: Moment;
-	/** Each turn, from when it is there and when it is done. */
-	turns: { from: Moment; done?: Moment }[];
+	/** What the field says while it is empty. */
+	placeholder?: string;
+	/** The request that is typed. */
+	text?: string;
+	/** Its name for the pointer. */
+	spot?: string;
+	/** When each state of the field is there. A field that does not change has one of them, with `{}`. */
+	empty?: When;
+	typing?: When;
+	working?: When;
+	done?: When;
+	/** When there are turns, and for each of them, when it is the last one, and when it is under way and done. */
+	paged?: When;
+	turns?: { last?: When; under?: When; done?: When }[];
 }
-const { text, placeholder, spot, typing, sent, turns } = Astro.props;
-const done = turns[0]?.done;
+const {
+	placeholder = "Agent への指示を入力…",
+	text,
+	spot = "ask",
+	empty,
+	typing,
+	working,
+	done,
+	paged,
+	turns = [],
+} = Astro.props;
 ---
 
-<div class="composer">
-	<div class="pager" {...during([sent])}>
-		<ChevronLeft />
-		{
-			turns.map(({ from, done }) => (
-				<>
-					<i class="tick" {...during([from, done])} />
-					{done && <i class="tick done" {...during([done])} />}
-				</>
-			))
-		}
-		{turns.map(({ from }, i) => <span {...during([from, turns[i + 1]?.from])}>{i + 1} / {i + 1}</span>)}
-		<ChevronRight />
-		<span class="list"><List /><span>一覧</span></span>
-	</div>
+<div class="composer" data-spot="composer">
+	{
+		turns.length > 0 && (
+			<div class="pager" {...paged}>
+				<ChevronLeft />
+				{turns.map(({ under, done }) => (
+					<>
+						{under && <i class="tick" {...under} />}
+						{done && <i class="tick done" {...done} />}
+					</>
+				))}
+				{turns.map(({ last }, i) => <span {...last}>{i + 1} / {i + 1}</span>)}
+				<ChevronRight />
+				<span class="list"><List /><span>一覧</span></span>
+			</div>
+		)
+	}
 	<div class="field">
-		<span class="placeholder" data-spot={spot} {...during(["empty", typing])}>{placeholder}</span>
-		<span class="typed" data-typed {...during([typing, sent])}>{text}</span>
-		<span class="placeholder" {...during([sent, done])}>割り込んで指示する</span>
-		{done && <span class="placeholder" {...during([done])}>続けて指示する</span>}
+		{empty && <span class="placeholder" data-spot={spot} {...empty}>{placeholder}</span>}
+		{typing && <span class="typed" data-typed {...typing}>{text}</span>}
+		{working && <span class="placeholder" {...working}>割り込んで指示する</span>}
+		{done && <span class="placeholder" {...done}>続けて指示する</span>}
 	</div>
 	<div class="send">
 		<Paperclip /><span class="model"><span>既定</span><ChevronDown /></span>
-		<span class="submit" {...during(["empty", typing], ...(done ? [[done] as const] : []))}><ArrowUp /></span>
-		<span class="submit ready" data-spot="send" {...during([typing, sent])}><ArrowUp /></span>
-		<span class="submit stop" {...during([sent, done])}><i></i></span>
+		{empty && <span class="submit" {...empty}><ArrowUp /></span>}
+		{typing && <span class="submit ready" data-spot="send" {...typing}><ArrowUp /></span>}
+		{working && <span class="submit stop" {...working}><i></i></span>}
+		{done && <span class="submit" {...done}><ArrowUp /></span>}
 	</div>
 </div>
 
@@ -153,7 +169,7 @@ const done = turns[0]?.done;
 		border-radius: calc(3 * var(--u));
 		background: #171717;
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 560px) {
 		.composer {
 			right: calc(20 * var(--u));
 			left: calc(20 * var(--u));

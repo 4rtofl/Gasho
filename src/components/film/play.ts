@@ -1,0 +1,156 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { drawer } from "./draw.ts";
+import type { Look, Scene } from "./script.ts";
+
+/** How much of the window has to be in view for the film to start, and to go on. */
+const ENOUGH = { start: 0.6, stay: 0.25 };
+
+declare global {
+	interface HTMLElementEventMap {
+		/** Stands still at a time of a scene, in ms. */
+		"film-seek": CustomEvent<{ scene: number; time: number }>;
+		/** The `cue` of a beat has come, or, without one, the scene is over. */
+		"film-cue": CustomEvent<string | undefined>;
+	}
+}
+
+/** Plays the film of a `.film` (Film.astro), and listens to the buttons in it (Controls.astro). */
+export function play(root: HTMLElement) {
+	const frame = root.querySelector<HTMLElement>(".frame");
+	const stage = root.querySelector<HTMLElement>(".stage");
+	const pointer = root.querySelector<HTMLElement>(".pointer");
+	if (!frame || !stage || !pointer) return;
+	const scenes: readonly Scene[] = JSON.parse(root.dataset.scenes ?? "[]");
+	const still: { number: number; look: Look } = JSON.parse(root.dataset.still ?? "{}");
+	const buttons = [...root.querySelectorAll<HTMLElement>("[data-film-scene]")];
+	const { draw, rest, forget } = drawer(stage, pointer, scenes);
+
+	let scene = 0;
+	/** In ms, from the start of the scene. */
+	let time = 0;
+	/** Somebody who has asked their system for less motion starts it themselves. */
+	const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const onHover = root.dataset.start === "hover" && matchMedia("(hover: hover)").matches;
+	let wanted = !calm && !onHover;
+	let seen = false;
+	let started = false;
+	let frameRequest = 0;
+	let last = 0;
+	let cue: string | undefined;
+
+	const playing = () => wanted && seen;
+	function show(jumps = false) {
+		draw(scene, time, playing(), jumps);
+		const { beats = [], length = 1 } = scenes[scene] ?? {};
+		const passed = beats.filter(({ at }) => at <= time);
+		root.dataset.scene = String(scene);
+		root.dataset.moment = passed.findLast(({ moment }) => moment)?.moment ?? "";
+		for (const [i, button] of buttons.entries()) {
+			button.style.setProperty("--progress", String(i === scene ? Math.min(time / length, 1) : 0));
+		}
+		const now = passed.findLast(({ cue }) => cue)?.cue;
+		if (now === cue) return;
+		cue = now;
+		root.dispatchEvent(new CustomEvent("film-cue", { detail: cue }));
+	}
+	function begin(next: number) {
+		scene = next;
+		time = 0;
+		for (const [i, button] of buttons.entries()) button.setAttribute("aria-current", String(i === scene));
+	}
+	/** From somewhere else in the film, so the window comes in anew. */
+	function cut(next: number) {
+		begin(next);
+		started = true;
+		root.toggleAttribute("data-playing", true);
+		show(true);
+		for (const part of stage?.children ?? []) if (part !== pointer) part.animate({ opacity: [0, 1] }, 400);
+	}
+	function step(now: number) {
+		// Not more than this, when the tab has been in the background.
+		time += Math.min(now - last, 100);
+		last = now;
+		if (time < (scenes[scene]?.length ?? 0)) show();
+		else if (scene + 1 < scenes.length) {
+			begin(scene + 1);
+			show();
+		} else cut(0);
+		frameRequest = requestAnimationFrame(step);
+	}
+	function update() {
+		root.toggleAttribute("data-on", wanted);
+		root.toggleAttribute("data-paused", !playing());
+		cancelAnimationFrame(frameRequest);
+		if (!playing()) {
+			if (started) show();
+			return;
+		}
+		if (!started) cut(scene);
+		last = Number(document.timeline.currentTime);
+		frameRequest = requestAnimationFrame(step);
+	}
+	function start() {
+		wanted = true;
+		update();
+		if (!seen) frame?.scrollIntoView({ block: "nearest" });
+	}
+	function stop() {
+		wanted = false;
+		update();
+	}
+	/** Back to the picture from before it was played. */
+	function leave() {
+		stop();
+		started = false;
+		root.removeAttribute("data-playing");
+		rest(still.number, still.look);
+	}
+
+	for (const button of root.querySelectorAll("[data-film-toggle]")) {
+		button.addEventListener("click", () => (wanted ? stop() : start()));
+	}
+	frame.addEventListener("click", () => (wanted ? stop() : start()));
+	for (const [i, button] of buttons.entries()) {
+		button.addEventListener("click", () => {
+			cut(i);
+			start();
+		});
+	}
+	if (onHover && !calm) {
+		root.addEventListener("pointerenter", start);
+		root.addEventListener("pointerleave", leave);
+	}
+	root.addEventListener("film-seek", ({ detail }) => {
+		stop();
+		started = true;
+		root.toggleAttribute("data-playing", true);
+		begin(detail.scene);
+		time = detail.time;
+		show(true);
+	});
+
+	root.toggleAttribute("data-ready", true);
+	update();
+	new IntersectionObserver(
+		() => {
+			const { top, bottom, height } = frame.getBoundingClientRect();
+			const inView = Math.min(bottom, innerHeight) - Math.max(top, 0);
+			// A phone on its side has no room for all of it.
+			const enough = inView >= Math.min(height, innerHeight) * (seen ? ENOUGH.stay : ENOUGH.start);
+			if (enough === seen) return;
+			seen = enough;
+			update();
+		},
+		{ threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+	).observe(frame);
+	/** The parts are elsewhere: the window has another size, or its letters have come. */
+	const measure = () => {
+		forget();
+		started ? show(true) : rest(still.number, still.look);
+	};
+	new ResizeObserver(measure).observe(frame);
+	document.fonts.addEventListener("loadingdone", measure);
+}

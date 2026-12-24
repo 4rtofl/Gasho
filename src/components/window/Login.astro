@@ -4,42 +4,33 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The session of the first scene: the agent goes through its steps, and answers with a pull request.
-import Check from "@lucide/astro/icons/check";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
 import Session from "./Session.astro";
-import { during, type Moment } from "./scenes.ts";
+import Steps from "./Steps.astro";
+import { during } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
 
 const request = "ログインでパスワードが違うときに落ちるのを直して、PR を出して";
-/** Each is under way until the next. */
-const steps: { name: string; from?: Moment }[] = [
-	{ name: "失敗の原因を調べる", from: "asked" },
-	{ name: "ログインのエラーを直す", from: "found" },
-	{ name: "テストを足す", from: "fixed" },
-	{ name: "PR を出す", from: "tested" },
-	{ name: "CI を待つ", from: "opened" },
-	{ name: "結果を報告する" },
-];
 ---
 
-<Session name="ログインのエラー" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" since="asked">
-	<div {...during(["asked"])}>
+<Session name="ログインのエラー" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" idle={during(["empty", "asked"])} busy={during(["asked"])}>
+	<div data-spot="working" {...during(["asked"])}>
 		<Turn heading="1 件目 · あなた · 11:09">{request}</Turn>
 		<div {...during(["asked", "opened"])}>
 			<Working
 				doing={[
-					{ text: "失敗の原因を調べています。", from: "asked" },
-					{ text: "LoginForm を直しています。", from: "found" },
-					{ text: "テストを足しています。", from: "fixed" },
-					{ text: "PR の本文を書いています。", from: "tested" },
+					{ text: "失敗の原因を調べています。", when: during(["asked", "found"]) },
+					{ text: "LoginForm を直しています。", when: during(["found", "fixed"]) },
+					{ text: "テストを足しています。", when: during(["fixed", "tested"]) },
+					{ text: "PR の本文を書いています。", when: during(["tested"]) },
 				]}
 				tools={[
-					{ name: "Read", on: "src/LoginForm.tsx", from: "asked", done: "found" },
-					{ name: "Edit", on: "src/LoginForm.tsx", from: "found", done: "fixed" },
-					{ name: "Bash", on: "npm test", from: "fixed", done: "tested" },
-					{ name: "Bash", on: "gh pr create", from: "tested" },
+					{ name: "Read", on: "src/LoginForm.tsx", when: during(["asked"]), under: during(["asked", "found"]), done: during(["found"]) },
+					{ name: "Edit", on: "src/LoginForm.tsx", when: during(["found"]), under: during(["found", "fixed"]), done: during(["fixed"]) },
+					{ name: "Bash", on: "npm test", when: during(["fixed"]), under: during(["fixed", "tested"]), done: during(["tested"]) },
+					{ name: "Bash", on: "gh pr create", when: during(["tested"]), under: during(["tested"]) },
 				]}
 			/>
 		</div>
@@ -55,102 +46,40 @@ const steps: { name: string; from?: Moment }[] = [
 			</Answer>
 		</div>
 	</div>
-	<div slot="beside" class="steps" {...during(["asked"])}>
-		<div class="count">
-			<b>作業工程</b>
-			{steps.map(({ from }, i) => from && <span {...during([from, steps[i + 1]?.from])}>{i + 1} / {steps.length}</span>)}
-		</div>
-		{
-			steps.map(({ name, from }, i) => {
-				const next = steps[i + 1]?.from;
-				return (
-					<>
-						<div class="step">
-							{next && <span class="mark" {...during([next])}><Check stroke-width={3} /></span>}
-							{from && <span class="mark now" {...during([from, next])} />}
-							<span class="mark later" {...during(["empty", from])} />
-							<span>{name}</span>
-						</div>
-						{from === "opened" && (
-							<div class="waiting" {...during([from])}>
-								<span>待っているもの</span><span>PR #42 の CI が終わる</span>
-								<span>終わったら</span><span>CI の結果を報告する</span>
-							</div>
-						)}
-					</>
-				);
-			})
-		}
+	<div slot="beside" class="beside" {...during(["asked"])}>
+		<Steps
+			steps={[
+				{ name: "失敗の原因を調べる", now: during(["asked", "found"]), done: during(["found"]) },
+				{ name: "ログインのエラーを直す", later: during(["empty", "found"]), now: during(["found", "fixed"]), done: during(["fixed"]) },
+				{ name: "テストを足す", later: during(["empty", "fixed"]), now: during(["fixed", "tested"]), done: during(["tested"]) },
+				{ name: "PR を出す", later: during(["empty", "tested"]), now: during(["tested", "opened"]), done: during(["opened"]) },
+				{
+					name: "CI を待つ",
+					later: during(["empty", "opened"]),
+					now: during(["opened"]),
+					waits: { on: "PR #42 の CI が終わる", then: "CI の結果を報告する", when: during(["opened"]) },
+				},
+				{ name: "結果を報告する", later: {} },
+			]}
+		/>
 	</div>
 	<Composer
 		slot="composer"
 		text={request}
-		placeholder="Agent への指示を入力…"
-		spot="ask"
-		typing="asking"
-		sent="asked"
-		turns={[{ from: "asked" }]}
+		empty={during(["empty", "asking"])}
+		typing={during(["asking", "asked"])}
+		working={during(["asked"])}
+		paged={during(["asked"])}
+		turns={[{ under: during(["asked"]) }]}
 	/>
 </Session>
 
 <style>
-	.steps {
+	.beside {
 		flex: 1;
-		padding-top: calc(66 * var(--u));
-		font-size: calc(13 * var(--u));
 	}
-	.count {
-		display: flex;
-		gap: calc(9 * var(--u));
-		margin-bottom: calc(10 * var(--u));
-	}
-	.count span {
-		color: var(--soft);
-	}
-	.step {
-		display: flex;
-		align-items: center;
-		gap: calc(11 * var(--u));
-		height: calc(33 * var(--u));
-		font-weight: 500;
-		white-space: nowrap;
-	}
-	.step:has(.later:not([hidden])) {
-		color: var(--soft);
-	}
-	.mark {
-		--icon: 12;
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: calc(20 * var(--u));
-		height: calc(20 * var(--u));
-		border-radius: 50%;
-		background: #333;
-	}
-	.now {
-		border: calc(2 * var(--u)) solid #51a2ff;
-		background: radial-gradient(#51a2ff calc(4 * var(--u)), #0000 calc(4.6 * var(--u)));
-	}
-	.later {
-		border: 1px dashed var(--faint);
-		background: none;
-	}
-	.waiting {
-		display: flex;
-		flex-direction: column;
-		gap: calc(2 * var(--u));
-		margin: 0 0 calc(6 * var(--u)) calc(9 * var(--u));
-		padding-left: calc(21 * var(--u));
-		border-left: 1px solid #3a3a3a;
-		font-size: calc(11.5 * var(--u));
-		line-height: 1.6;
-	}
-	.waiting span:nth-child(odd) {
-		color: #8ec5ff;
-	}
-	@container (max-width: 600px) {
-		.steps,
+	@container (max-width: 560px) {
+		.beside,
 		.last {
 			display: none;
 		}

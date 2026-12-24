@@ -64,6 +64,8 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 		overflow: hidden;
 		border-radius: 14px;
 		background: #0a0a0a;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
 		box-shadow: 0 0 0 1px var(--rule-strong);
 	}
 	/* The app's window, which the camera moves. Its colors are the app's, whatever the page has. */

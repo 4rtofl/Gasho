@@ -354,6 +354,8 @@ const nth = (place: number) => `--nth: ${place}`;
 		overflow: hidden;
 		border-radius: calc(12 * var(--u));
 		background: #0a0a0a;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
 		box-shadow: 0 0 0 1px var(--rule-strong);
 		color: #fafafa;
 		font-family: var(--app-font);

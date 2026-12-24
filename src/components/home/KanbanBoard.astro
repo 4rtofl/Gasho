@@ -312,6 +312,8 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		overflow: hidden;
 		border-radius: calc(14 * var(--u));
 		background: #0a0a0a;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
 		color: #fafafa;
 		font-family: var(--app-font);
 		font-size: calc(13 * var(--u));

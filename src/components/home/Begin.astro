@@ -50,7 +50,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	</li>
 	<li>
 		<b>repo を選んで、頼む</b>
-		<p>Claude Code が信頼した repo から選ぶか、フォルダーのパスを入れます。あとは、ふだんの言葉で頼みます。worktree を分けて進めることも、頼めます。</p>
+		<p>Claude Code が信頼した repo を選ぶか、フォルダーのパスを入れて、ふだんの言葉で頼みます。worktree を分けるのも、頼めます。</p>
 		<div class="seen work" aria-hidden="true">
 			<span class="repository"><ChevronDown size={14} />sample-app</span>
 			{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}
@@ -141,6 +141,10 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	}
 	i {
 		font-style: normal;
+	}
+	/* A picture of the app keeps its colors (contrast themes). */
+	.seen[aria-hidden] {
+		forced-color-adjust: none;
 	}
 	.commands {
 		gap: 10px;

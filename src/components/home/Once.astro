@@ -145,4 +145,18 @@ const { silent } = Astro.props;
 		inset: -18px 0 0;
 		content: "";
 	}
+	/* In a contrast theme: its colors, also where a background or a shadow draws the line. */
+	@media (forced-colors: active) {
+		.once {
+			--ink: CanvasText;
+			--ink-soft: CanvasText;
+			--ink-faint: GrayText;
+			--line: CanvasText;
+			--rule: GrayText;
+			--rule-strong: CanvasText;
+			--paper: Canvas;
+			forced-color-adjust: none;
+			color: CanvasText;
+		}
+	}
 </style>

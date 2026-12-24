@@ -501,10 +501,10 @@ const nth = (place: number) => `--nth: ${place}`;
 		border-radius: 50%;
 		font-size: calc(11 * var(--u));
 	}
-	.before .later span {
+	.before .later > :first-child {
 		border-color: var(--edge);
 	}
-	.before .done span {
+	.before .done > :first-child {
 		background: #fafafa;
 		color: #0a0a0a;
 	}

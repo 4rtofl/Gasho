@@ -55,7 +55,7 @@ const worn = during(["worn"]);
 					<p><i class="letters">{letters[plugin.id]}</i><b>{plugin.name}</b></p>
 					<p class="soft">{plugin.does}</p>
 					<p class="end">
-						{plugin.permissions && <span class="asks"><Lock />操作 {plugin.permissions.length}</span>}
+						{plugin.permissions && <span class="asks"><Lock />操作 {Object.keys(plugin.permissions).length}</span>}
 						<i class="add" {...(plugin === theme ? out : {})}><Plus /></i>
 						{plugin === theme && <i class="add in" {...worn}><Check /></i>}
 					</p>

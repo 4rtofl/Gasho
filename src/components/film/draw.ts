@@ -93,8 +93,15 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 		.filter(({ element }) => element.dataset.typed !== undefined)
 		.map(({ element, spans }) => {
 			const text = [...element.textContent.trim()];
-			return { element, spans, text, times: keystrokes(text.join(""), Number(element.dataset.typed) || undefined) };
+			const times = keystrokes(text.join(""), Number(element.dataset.typed) || undefined);
+			return { element, spans, text, times, written: text.length };
 		});
+	/** Only what changes: a new text has the window laid out again. */
+	function write(field: (typeof fields)[number], count: number) {
+		if (field.written === count) return;
+		field.written = count;
+		field.element.textContent = field.text.slice(0, count).join("");
+	}
 	/** The beats that change the window, with the number of their moment. */
 	let count = 0;
 	const changes = scenes.map(({ beats }) =>
@@ -232,7 +239,7 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 		rest(moment: number, look: Look) {
 			camera.forget();
 			show(moment);
-			for (const { element, text } of fields) element.textContent = text.join("");
+			for (const field of fields) write(field, field.text.length);
 			camera.place([{ at: 0, over: 0, transform: frame(look) ?? "none" }], 0, false);
 			pointer.hidden = true;
 			under?.removeAttribute("data-hover");
@@ -253,11 +260,12 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			const own = changes[number] ?? [];
 			show(own.findLast(({ at }) => at <= time)?.moment ?? 0);
 			let types = false;
-			for (const { element, spans, text, times } of fields) {
+			for (const field of fields) {
+				const { element, spans, text, times } = field;
 				if (element.hidden) continue;
 				const since = own.find(({ moment }) => spans.some(([from]) => from === moment));
 				const typed = since ? times.filter((typed) => typed <= time - since.at).length : text.length;
-				element.textContent = text.slice(0, typed).join("");
+				write(field, typed);
 				types ||= typed > 0 && typed < text.length;
 			}
 

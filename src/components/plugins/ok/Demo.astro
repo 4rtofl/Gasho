@@ -38,7 +38,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 				<Answer at="15:18" request="依存を新しい版に上げて" took="15:31 · 13 分" when={during(["answered", "committing"])}>
 					<div slot="work" {...during(["working", "answered"])}>
 						<Working
-							doing={[{ text: "上げたあとの試験を流しています" }]}
+							doing={[{ text: "上げたあとのテストを流しています" }]}
 							tools={[
 								{ name: "Edit", on: "package.json", done: {} },
 								{ name: "Bash", on: "npm install", done: {} },
@@ -47,7 +47,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 						/>
 					</div>
 					<h4>6 つの依存を、新しい版に上げました</h4>
-					<p>型のエラーが 2 つ出たので、直してあります。試験はすべて通りました。</p>
+					<p>型のエラーが 2 つ出たので、直してあります。テストはすべて通りました。</p>
 					<p>コミットしますか？</p>
 					<Suggestions
 						slot="end"
@@ -55,7 +55,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 						predicting={during(["answered", "suggested"])}
 						offered={during(["suggested", "committing"])}
 						sending={during(["sending", "committing"])}
-						texts={["はい、コミットして", "変えた所を見せて", "試験も足して"]}
+						texts={["はい、コミットして", "変えた所を見せて", "テストも足して"]}
 					/>
 				</Answer>
 			</div>

@@ -4,7 +4,7 @@
 
 import { film, typing } from "../../film/script.ts";
 
-export const question = "なぜ試験が落ちている？";
+export const question = "なぜテストが落ちている？";
 const typed = typing(question, 70);
 
 export const { scenes, still, during } = film(

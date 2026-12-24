@@ -37,7 +37,7 @@ const happenings: Happening[] = [
 			{
 				of: "アプリ",
 				during: off("「再接続中…」と出て、指示を送れない"),
-				after: on("自分でつながり直す。待っている確認にも答えられる"),
+				after: on("自分でつながり直し、確認にも答えられる"),
 			},
 		],
 	},
@@ -50,7 +50,7 @@ const happenings: Happening[] = [
 				of: "ほかのエージェント",
 				work: true,
 				during: off("Antigravity と Qwen Code は、作業中なら止まる。Codex も、止まることがある"),
-				after: on("次の指示で、続きから始まる"),
+				after: on("次の指示で続きから進む"),
 			},
 			{ of: "アプリ", during: off("つながり直すまで「オフライン」と出る"), after: on() },
 		],
@@ -67,7 +67,7 @@ const happenings: Happening[] = [
 	{
 		name: "エージェントのマシンを起動し直す",
 		short: "作業は途中で終わります",
-		more: "書きかけのファイルと、会話の記録は残ります。Gasho は、そのマシンにログインすると自動で動き始めます。Linux では、先に <code>loginctl enable-linger</code> を流しておくと、ログインしなくても動きます。",
+		more: "書きかけのファイルと、会話の記録は残ります。Gasho は、そのマシンにログインすると自動で動き始めます。Linux では、<code>loginctl enable-linger</code> を流しておくと、ログインも要りません。",
 		lines: [
 			{
 				of: "Claude Code",
@@ -79,7 +79,7 @@ const happenings: Happening[] = [
 				of: "ほかのエージェント",
 				work: true,
 				during: off("終わる。送るのを待っていた指示は残る"),
-				after: on("一覧に残る。待っていた指示は、自動で送られる"),
+				after: on("一覧に残る。待っていた指示も自動で送る"),
 			},
 			{
 				of: "予約した指示",

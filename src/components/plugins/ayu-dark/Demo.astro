@@ -16,13 +16,11 @@ import Window from "../kit/Window.astro";
 import { during, request, scenes, still } from "./film.ts";
 
 const shelf = during(["shelf", "back"]);
-const first = during(["plain", "shelf"], ["back", "asked"]);
-const second = during(["asked"]);
-const wanted = during(["wanted", "allowed"]);
+const first = during(["plain", "shelf"], ["back", "side"]);
+const second = during(["side"]);
 const states: Is[] = [
-	{ is: "idle", when: during(["plain", "asked"]) },
-	{ is: "busy", when: during(["asked", "wanted"], ["allowed"]) },
-	{ is: "waiting", when: wanted },
+	{ is: "idle", when: during(["plain", "side"]) },
+	{ is: "waiting", when: second },
 ];
 const fields = [
 	["お名前", "name", "必須"],
@@ -37,54 +35,106 @@ const fields = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="会話の画面から「プラグイン」を開き、ayu Dark を入れると、紺の背景に替わる。同じ会話に戻ると、書きかけの指示が残り、白かった送信のボタンが黄になっている"
+	label="「プラグイン」で ayu Dark を入れると、黒い画面が紺に替わる。左に標準、右に ayu Dark を並べると、許可と送信のボタンが、白から黄に変わっている"
 >
-	<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
-		<div class="fill" {...shelf}><Shelf id="ayu-dark" others={3} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={during(["worn"])} /></div>
-		<div class="fill talk" {...during(["plain", "shelf"], ["back"])}>
-			<Session
-				name="問い合わせのフォーム"
-				worktree="contact-form"
-				repository="sample-site"
-				states={states}
-				turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-				write={{ text: request, when: during(["plain", "asked"]), empty: during(["asked"]), written: true }}
-			>
-				<div {...first}>
-					<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
-						<strong class="title">項目は 4 つです</strong>
-						<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
-						<table>
-							<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
-							<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
-						</table>
-					</Answer>
-				</div>
-				<div {...second}>
-					<Answer turn={2} at="16:44" request={request} took="" when={during(["plain", "plain"])}>
-						<div slot="work" {...second}>
-							<Working
-								doing={[
-									{ text: "種類の欄を、必須に直しています", when: during(["asked", "wanted"]) },
-									{ text: "直した所を、テストで確かめます", when: during(["wanted", "allowed"]) },
-									{ text: "テストを流しています", when: during(["allowed", "passed"]) },
-									{ text: "変えた所をまとめています", when: during(["passed"]) },
-								]}
-								tools={[
-									{ name: "Edit", on: "src/form.ts", under: during(["asked", "wanted"]), done: during(["wanted"]) },
-									{ name: "Bash", on: "npm test", when: during(["wanted"]), under: during(["wanted", "passed"]), done: during(["passed"]) },
-								]}
-							/>
+	{
+		[undefined, { colors: themes.ayu }].map((theme) => (
+			<div class:list={["window", { over: theme }]}>
+				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "standard"])} /><i class="off" {...during(["standard", "again"])} /></>}
+				<div class="full">
+					<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={theme}>
+						<div class="fill" {...shelf}><Shelf id="ayu-dark" others={3} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={during(["worn"])} /></div>
+						<div class="fill talk" {...during(["plain", "shelf"], ["back"])}>
+							<Session
+								name="問い合わせのフォーム"
+								worktree="contact-form"
+								repository="sample-site"
+								states={states}
+								turns={[{ number: 1, when: first }, { number: 2, when: second }]}
+								write={{ text: request, written: true }}
+							>
+								<div {...first}>
+									<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
+										<strong class="title">項目は 4 つです</strong>
+										<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
+										<table>
+											<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
+											<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
+										</table>
+									</Answer>
+								</div>
+								<div {...second}>
+									<Answer turn={2} at="16:44" request="メールの形を、送る前に確かめて" took="" when={during(["plain", "plain"])}>
+										<div slot="work" {...second}>
+											<Working
+												doing={[{ text: "直した所を、テストで確かめます" }]}
+												tools={[
+													{ name: "Edit", on: "src/form.ts", done: {} },
+													{ name: "Bash", on: "npm test", under: {} },
+												]}
+											/>
+										</div>
+									</Answer>
+								</div>
+								<div slot="queue" {...second}><Permission tool="Bash" on="npm test" /></div>
+							</Session>
 						</div>
-					</Answer>
+					</Window>
 				</div>
-				<div slot="queue" {...wanted}><Permission tool="Bash" on="npm test" /></div>
-			</Session>
-		</div>
-	</Window>
+				{theme && <b />}
+			</div>
+		))
+	}
 </Film>
 
 <style>
+	/* The window in the theme lies over the same one without it. For the comparison, its left edge moves in, and what is
+	   in it moves the other way, so that it stays where it is. */
+	.window,
+	.full {
+		position: absolute;
+		inset: 0;
+	}
+	.window {
+		isolation: isolate;
+	}
+	.over {
+		overflow: hidden;
+		opacity: 0;
+	}
+	.over:has(> .worn:not([hidden])) {
+		opacity: 1;
+	}
+	:global([data-playing]) .over {
+		transition:
+			opacity 0.6s,
+			transform 1.3s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	:global([data-playing]) .over .full {
+		transition: transform 1.3s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	.over:has(> .side:not([hidden])) {
+		transform: translateX(50%);
+	}
+	.over:has(> .side:not([hidden])) .full {
+		transform: translateX(-50%);
+	}
+	.over:has(> .off:not([hidden])) {
+		transform: translateX(100%);
+	}
+	.over:has(> .off:not([hidden])) .full {
+		transform: translateX(-100%);
+	}
+	.over > b {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(2 * var(--u));
+		background: #ffffff59;
+		opacity: 0;
+	}
+	.over:has(> :is(.side, .off):not([hidden])) > b {
+		opacity: 1;
+	}
 	.fill {
 		position: relative;
 		flex: 1;

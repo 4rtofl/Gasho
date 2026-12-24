@@ -16,7 +16,7 @@ import { during, request, scenes, still } from "./film.ts";
 const shelf = during(["shelf", "talk"]);
 const worn = during(["worn"]);
 const talk = during(["talk"]);
-const write = { text: request, when: during(["writing"]), empty: during(["talk", "writing"]) };
+const write = { text: request, written: true };
 ---
 
 <Film
@@ -100,21 +100,31 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 	.half:has(> .worn:not([hidden])) b {
 		opacity: 0;
 	}
+	/* So the still shows them, too. */
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) {
+		transform: translateX(-42%);
+	}
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) .full {
+		transform: translateX(42%);
+	}
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) b {
+		opacity: 1;
+	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) {
-		animation: theme-flow 2.8s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-flow 4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) .full {
-		animation: theme-stay 2.8s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-stay 4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) b {
-		animation: theme-edge 0.2s 2.6s backwards;
+		animation: theme-edge 0.2s 3.8s backwards;
 	}
 	@keyframes theme-flow {
 		0% {
 			transform: translateX(-100%);
 		}
-		32%,
-		68% {
+		24%,
+		76% {
 			transform: translateX(-42%);
 		}
 	}
@@ -122,8 +132,8 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 		0% {
 			transform: translateX(100%);
 		}
-		32%,
-		68% {
+		24%,
+		76% {
 			transform: translateX(42%);
 		}
 	}

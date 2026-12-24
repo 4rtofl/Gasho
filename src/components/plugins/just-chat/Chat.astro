@@ -80,7 +80,7 @@ const title = "409 と 422 の使い分け";
 				<p><b>422</b> は、中身を受け付けられないときに使います。</p>
 			</div>
 		</div>
-		<div class="input" data-spot="field">
+		<div class="input" data-spot="chat-field">
 			<i class="glow" {...answering}></i>
 			<div class="text">
 				<span {...during(["started", "typing"], ["sent"])}>メッセージを入力…</span>
@@ -88,7 +88,7 @@ const title = "409 と 422 の使い分け";
 			</div>
 			<div class="row2">
 				<Paperclip />
-				<span class="send" data-spot="send">
+				<span class="send" data-spot="chat-send">
 					<i class="ready" {...during(["typing", "sent"])}></i>
 					<ArrowUp />
 					<i class="stop" {...answering}></i>

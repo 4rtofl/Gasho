@@ -34,15 +34,15 @@ const sessions: { name: string; rows: Row[] }[] = [
 				name: "テストを足す",
 				branch: "fix/login-error",
 				busy: true,
-				tab: [264, 113],
+				tab: [296, 113],
 				spot: "test",
-				open: during(["one", "asked"]),
+				open: during(["sessions", "one"]),
 			},
-			{ name: "ログインのエラー", branch: "fix/login-error", tab: [380, 142], open: during(["sessions", "one"]) },
-			{ name: "言い回しを直す", branch: "fix/login-error", tab: [523, 132] },
+			{ name: "ログインのエラー", branch: "fix/login-error", tab: [438, 142] },
+			{ name: "言い回しを直す", branch: "fix/login-error", tab: [601, 132] },
 			{ name: "登録の画面", branch: "feat/sign-up", busy: true, waiting, spot: "sign-up", open: during(["asked"]) },
 			{ name: "README を書き直す", branch: "docs/readme", busy: true },
-			{ name: "英語版を足す", branch: "docs/readme" },
+			{ name: "英語版を足す", branch: "docs/readme", spot: "english", open: during(["one", "asked"]) },
 			{ name: "依存を更新する", branch: "chore/update-deps", busy: true },
 			{ name: "API の型", branch: "refactor/api-types" },
 		],
@@ -57,11 +57,12 @@ const sessions: { name: string; rows: Row[] }[] = [
 	},
 ];
 const chosen: Record<string, When> = {
+	readme: during(["other", "login"]),
 	"login-error": during(["login", "sessions"]),
 };
 ---
 
-<div {...during(["login", "sessions"])}>
+<div {...during(["other", "sessions"])}>
 	<div class="heading"><span>worktree</span><ListFilter /><BookOpen /></div>
 	{
 		repositories.map(({ name, worktrees }) => (
@@ -87,7 +88,7 @@ const chosen: Record<string, When> = {
 							{open && <i class="open" {...open} />}
 							<Dot states={[{ is: busy ? "busy" : "idle" }]} />
 							<div>{name}<small>{branch}</small></div>
-							{waiting && <em class="appears" {...waiting}>確認</em>}
+							{waiting && <em {...waiting}>確認</em>}
 						</div>
 					))}
 				</div>
@@ -186,6 +187,15 @@ const chosen: Record<string, When> = {
 		background: var(--hover);
 		color: #d4d4d4;
 		font: 400 calc(11 * var(--u)) / calc(20 * var(--u)) var(--app-font);
+	}
+	:global([data-playing]) em {
+		animation: list-asks 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes list-asks {
+		from {
+			opacity: 0;
+			scale: 2;
+		}
 	}
 	/* They come out one after the other. */
 	:global([data-playing]) .after:has(> .arrives:not([hidden])) .session {

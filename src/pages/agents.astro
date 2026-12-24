@@ -63,14 +63,14 @@ const ready = [
 			</div>
 			<div>
 				<Differences />
-				<p class="note">Gasho 1.128 の表です。Qwen Code が、作業中に受け取った指示をいまの作業に入れるかは、まだ確かめていません。</p>
+				<p class="note">Gasho 1.128 の表です。Qwen Code の「未確認」は、作業中に送った指示がいつ届くかを、まだ確かめていないという意味です。</p>
 			</div>
 		</section>
 
 		<section id="prepare">
 			<div class="text">
 				<h2><span class="phrase">先に用意するもの</span></h2>
-				<p>エージェントを動かすマシンに、Claude Code と、使うエージェントを入れておきます。Claude Code は、ほかのエージェントだけを使うときも入れておきます。会話の見出しを付けるのに使い、ログインしていないと、見出しが付きません。</p>
+				<p>エージェントを動かすマシンに、使うエージェントを入れて、ログインしておきます。会話の見出しは Claude Code が付けるので、Codex などだけを使うときも、入れておくと見出しが出ます。無くても、Codex のセッションは動きます。</p>
 			</div>
 			<Table heads={["入れるもの", "使えるようにするには"]} rows={ready} />
 		</section>

@@ -131,7 +131,7 @@ export const groups = [
 				id: "existing",
 				q: "これまでの Claude Code の設定や会話は使えますか",
 				a: [
-					"使えます。設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使われます。過去の会話も、worktree ごとの「過去の会話」から続けられます。",
+					"使えます。設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使われます。過去の会話も、worktree ごとの「過去の会話」から続けられます。Codex の会話も、同じ所に出ます。",
 				],
 			},
 		],
@@ -144,8 +144,8 @@ export const groups = [
 				id: "push",
 				q: "確認なしに、push や削除をしませんか",
 				a: [
-					"エージェントの権限の設定のとおりに動きます。Gasho は、Claude Code の設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。",
-					'<a href="/automations/#ask">push の前に、必ず聞かせる設定</a>',
+					"エージェントの権限の設定のとおりに動きます。Gasho は、Claude Code の設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Codex は、<code>~/.codex/config.toml</code> の設定のとおりに確認を出します。",
+					'<a href="/automations/#ask">push の前に確認を出す設定</a>',
 				],
 			},
 			{

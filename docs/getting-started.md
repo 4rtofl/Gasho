@@ -27,8 +27,8 @@ SPDX-License-Identifier: MPL-2.0
 ## 用意するもの
 
 - macOS（Apple シリコン）か、Linux（x86_64）のマシン
-- [Claude Code](https://code.claude.com/docs/ja/overview)。先にターミナルで `claude` を起動し、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、それぞれのコマンドも入れてログインします
-- `git`
+- [Claude Code](https://code.claude.com/docs/ja/overview)。先にターミナルで `claude` を起動し、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、それぞれのコマンドも入れてログインします。Claude Code が無くても、Codex のセッションは動きます（会話の見出しが付きません）
+- `git` と `curl`。Ubuntu では、`sudo apt install git curl` で入ります
 - [GitHub CLI](https://cli.github.com/)（`gh`）。先に `gh auth login` でログインしておきます。エージェントに PR を作らせるときと、GitHub からの clone・[自動処理](automations.md)・[プラグイン](plugins.md)の一覧に使うもので、どれも使わなければ要りません
 
 ## 入れるもの
@@ -105,12 +105,12 @@ tar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho
 2. 一覧からリポジトリを選ぶ。一覧に無ければ、`/` から始まるフォルダーのパスを入れる。まだ手元に無いリポジトリは、「GitHub から clone…」で取る
 3. 登録したリポジトリの worktree が、サイドバーに並ぶ
 
-一覧には、Claude Code で一度開いて、信頼したフォルダーのリポジトリが出ます。
+一覧には、Claude Code で一度開いて、信頼したフォルダーのリポジトリが出ます。Codex だけを使っているときは空なので、パスを入れます。
 
 ## 5. セッションを起動して、指示を送る
 
-1. サイドバーで worktree を押し、タブの右の「＋」を押す。その worktree で Claude Code が起動する。Codex などは、「＋」を右クリックして選ぶ
-2. 「このフォルダーは、まだ Claude Code に信頼されていません」と出たら、中身を確かめて「信頼して起動する」を押す
+1. サイドバーで worktree を押し、タブの右の「＋」を押す。その worktree で Claude Code が起動する。Codex などは、「＋」を右クリックして選ぶ。いつも Codex を使うなら、「設定」の「Codex」で「既定のエージェントにする」をオンにする
+2. Claude Code で「このフォルダーは、まだ Claude Code に信頼されていません」と出たら、中身を確かめて「信頼して起動する」を押す
 3. 入力欄に指示を書いて、Enter で送る。迷ったら、「このリポジトリが何をするものか、読んでまとめて。ファイルは変えないで」のような、読むだけの指示で試す
 
 作業の途中で確認が要ると、入力欄のところに「許可」「拒否」のボタンが出ます。終わると、最後の回答がそのまま画面に出ます。

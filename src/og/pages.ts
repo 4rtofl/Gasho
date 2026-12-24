@@ -70,8 +70,8 @@ const window = () =>
 
 const customize = () => {
 	const kinds = [
-		{ paper: app, raised, text: letters, soft: dim, chip: "#17395c" },
-		{ paper: "#f6f5f1", raised: "#e6e4dc", text: "#1c1c1c", soft: "#6d6d68", chip: "#1c1c1c" },
+		{ paper: app, raised, text: letters, soft: dim, chip: "#7a4d06" },
+		{ paper: "#10201b", raised: "#214239", text: "#e8efe6", soft: "#8aa598", chip: "#7a4d06" },
 		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#8a6a1c" },
 	];
 	// Two worktrees in each of the colors.

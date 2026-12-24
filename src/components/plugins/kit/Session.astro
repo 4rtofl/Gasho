@@ -97,7 +97,7 @@ const {
 			<slot name="queue" />
 			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />一覧</span></div>
 			<div class="field" data-spot={write && "field"}>
-				{!write?.written && <span {...write?.empty}>{placeholder}</span>}
+				{(!write?.written || write.empty) && <span {...write?.empty}>{placeholder}</span>}
 				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
 			</div>
 			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>

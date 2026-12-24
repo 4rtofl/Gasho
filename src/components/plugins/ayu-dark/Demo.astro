@@ -34,7 +34,7 @@ const fields = [
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="会話の画面から設定の「表示」を開き、ayu Dark を選ぶと、紺の地に替わる。同じ会話に戻って書くと、送信のボタンが黄になる"
+	label="会話の画面から設定の「表示」を開き、ayu Dark を選ぶと、紺の背景に替わる。同じ会話に戻って書くと、送信のボタンが黄になる"
 >
 	<Window worktree="contact-form" at={{ 設定: settings }} states={{ "contact-form": states }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
 		<div {...settings}><Display gasho={during(["choosing", "worn"])} ayu={during(["worn"])} /></div>

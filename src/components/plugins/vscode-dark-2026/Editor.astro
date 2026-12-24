@@ -10,8 +10,10 @@ import Files from "@lucide/astro/icons/files";
 import GitBranch from "@lucide/astro/icons/git-branch";
 import Search from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
+import { during } from "./film.ts";
 
 const changes = ["order.ts", "cart.ts", "invoice.ts"];
+const uncommitted = during(["shelf", "committed"]);
 /** Each line in parts: the words that have a color of their own, and those without. */
 const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 	[["import type", "word"], [" { "], ["Item", "name"], [" } "], ["from", "word"], [' "./item";', "type"]],
@@ -34,10 +36,10 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		<div class="activities"><Files /><Search /><span><GitBranch /></span></div>
 		<div class="changes">
 			<p class="head">ソース管理<Ellipsis /></p>
-			<p class="message">注文の型を、1 か所にまとめる</p>
-			<p class="commit" data-spot="commit">コミット</p>
-			<p class="head">変更<i>{changes.length}</i></p>
-			{changes.map((name, i) => <p class:list={["file", { open: i === 0 }]}><span>{name}</span><small>api</small><b>M</b></p>)}
+			<p class="message"><span {...uncommitted}>注文の型を、1 か所にまとめる</span></p>
+			<p class="commit" data-spot="commit"><i {...during(["committed"])}></i>コミット</p>
+			<p class="head">変更<i {...uncommitted}>{changes.length}</i><i {...during(["committed"])}>0</i></p>
+			{changes.map((name, i) => <p class:list={["file", { open: i === 0 }]} {...uncommitted}><span>{name}</span><small>api</small><b>M</b></p>)}
 		</div>
 		<div class="file-view">
 			<p class="tab"><span>order.ts<X /></span></p>
@@ -131,6 +133,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		border: 1px solid #333536;
 		border-radius: calc(4 * var(--u));
 		background: #191a1b;
+		height: calc(28 * var(--u));
 		line-height: calc(26 * var(--u));
 		white-space: nowrap;
 	}
@@ -141,6 +144,10 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		color: #fff;
 		line-height: calc(28 * var(--u));
 		text-align: center;
+	}
+	/* Nothing is left to commit. */
+	.commit:has(> i:not([hidden])) {
+		opacity: 0.5;
 	}
 	.changes .file {
 		display: flex;

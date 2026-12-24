@@ -88,6 +88,10 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 	:global(.film[data-on]) .play {
 		display: none;
 	}
+	/* Without scripts there is nothing to start. */
+	:global(.film:not([data-ready])) .toggle {
+		visibility: hidden;
+	}
 	/* The large button in the window is there instead. At the end of a row, it stays where the row ends. */
 	:global(.film[data-ready]:not([data-on], [data-playing])) .controls:not(.short) .toggle {
 		visibility: hidden;

@@ -64,7 +64,7 @@ export const { scenes, still, during } = film(
 				{ at: 7000, look: { at: "request", zoom: 2.6, phone: 1.59, over: 1500 } },
 				{ at: 9000, moment: "arranging", press: "arrange" },
 				{ at: send.arrange, moment: "arranged", press: "send" },
-				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.7, phone: 1.59 } },
+				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.7, phone: 1.59, over: 700 } },
 				{ at: send.arrange + 1400, moment: "rewriting" },
 				{ at: send.arrange + 2400, moment: "arrangement", look: { at: "code", zoom: 3, phone: 1.9, over: 800 } },
 				{ at: send.arrange + 4600, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1300 } },

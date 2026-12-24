@@ -60,9 +60,9 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 				<div class="letters">{code.map((letter) => (letter === "-" ? <span>-</span> : <i>{letter}</i>))}</div>
 				<small>この端末の名前</small>
 				<div class="field">自宅の Mac</div>
-				<small>サーバー URL</small>
-				<div class="field">http://127.0.0.1:7742</div>
 				<button type="button" class="primary wide" data-next>登録する</button>
+				<p class="soft plain how">登録コードは、次のどちらかで発行します。コードは10分間有効で、1回だけ使えます。<span>Gasho サーバーで <code>gasho-hub pair</code> を実行する</span><span>登録済みの端末で、Gasho の「端末」画面を開く</span></p>
+				<p class="soft plain server"><span>接続先サーバー: http://localhost:7742</span><b>変更</b></p>
 			</div>
 		</div>
 
@@ -483,6 +483,31 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		padding: calc(8 * var(--u)) calc(12 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(8 * var(--u));
+	}
+	.card .how,
+	.card .server {
+		margin-top: calc(14 * var(--u));
+		font-size: calc(11 * var(--u));
+		line-height: 1.6;
+	}
+	.how span {
+		display: block;
+		padding-left: 1.1em;
+		text-indent: -1.1em;
+	}
+	.how span::before {
+		content: "・";
+	}
+	.how code {
+		font-size: 1em;
+	}
+	.server {
+		display: flex;
+		justify-content: space-between;
+	}
+	.server b {
+		color: #fafafa;
+		font-weight: 400;
 	}
 	.wide {
 		width: 100%;

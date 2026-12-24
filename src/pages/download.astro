@@ -179,11 +179,11 @@ const steps = [
 				<li>
 					<h3>アプリを開いて、つなぐ</h3>
 					<div>
-						{systems.map(({ id, needs, app, open }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} />開いた画面に次の 3 つを入力すると、つながります。</p></div>)}
+						{systems.map(({ id, needs, app, open }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} />もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
 						<dl>
-							<div><dt>登録コード</dt><dd>もう一度 <code>gasho-hub pair</code> を流して出した、新しいコード（前のコードは使い終わっています）</dd></div>
-							<div><dt>この端末の名前</dt><dd>見分けられる名前（「自宅の Mac」など）</dd></div>
-							<div><dt>サーバー URL</dt><dd><code>http://127.0.0.1:7742</code></dd></div>
+							<div><dt>登録コード</dt><dd>いま出したコード。2 のコードは、もう使えません</dd></div>
+							<div><dt>この端末の名前</dt><dd>パソコンの名前が入っています。そのままでかまいません</dd></div>
+							<div><dt>接続先サーバー</dt><dd><code>http://localhost:7742</code> が入っています。そのままでかまいません</dd></div>
 						</dl>
 					</div>
 				</li>

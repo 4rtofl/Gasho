@@ -27,6 +27,8 @@ gasho-daemon doctor
 - `✗`：直さないと、セッションを動かせない
 - `!`：動いていないか、まだ入れていない。`! daemon` は動かす。ほかは、`→` に書いてある機能を使わなければ、そのままでよい
 
+<!-- picture: doctor -->
+
 ```text
 gasho-daemon 1.127.1 のセットアップの確認
 
@@ -39,7 +41,7 @@ gasho-daemon 1.127.1 のセットアップの確認
 ✗ が 1 件あります。直してから daemon を動かしてください。
 ```
 
-一覧で分からないときは、ログを見ます。
+一覧で分からないときは、ログの末尾を見て、出ている文をこのページで探します。
 
 - **Linux**：`journalctl --user -u gasho-daemon -n 100`
 - **macOS**：`~/Library/Logs/gasho-daemon.log`

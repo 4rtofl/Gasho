@@ -79,7 +79,7 @@ npm run check    # 書式（Biome）と型の検査
 - 1 行目の `#` の見出しがページの題、その下の 1 段落が一覧の説明です
 - ほかのページへは `[使い方](usage.md#見出し)` のように書きます。行き先が無いと、ビルドが止まります
 - ページを足したら、`src/components/docs/pages.ts` の並びに入れます
-- `<!-- picture: screen -->` のように書いた所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro`）が入ります。GitHub では何も出ないので、図が無くても読める文にします
+- `<!-- picture: screen -->` のように書いた所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro` など）が入ります。GitHub では何も出ないので、図が無くても読める文にします
 - コードは 1 行 70 字までにします。長いと、横に送らないと読めません
 
 ## Change log にバージョンを足す

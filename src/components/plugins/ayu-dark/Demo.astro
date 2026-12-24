@@ -4,15 +4,23 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Display from "../kit/Display.astro";
-import Home from "../kit/Home.astro";
+import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
-import { during, scenes, still } from "./film.ts";
+import { during, request, scenes, still } from "./film.ts";
 
-const talk = during(["talk"]);
+const settings = during(["choosing", "back"]);
+const first = during(["plain", "choosing"], ["back", "asked"]);
+const second = during(["asked"]);
+const busy = during(["asked", "answered"]);
+const states: Is[] = [
+	{ is: "idle", when: during(["plain", "asked"], ["answered"]) },
+	{ is: "busy", when: busy },
+];
 const fields = [
 	["お名前", "name", "必須"],
 	["メール", "email", "必須"],
@@ -26,36 +34,40 @@ const fields = [
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="設定の「表示」で ayu Dark を選ぶと、紺の地に黄のボタンの配色へ、ホームから会話まで画面の全体が替わる"
+	label="会話の画面から設定の「表示」を開き、ayu Dark を選ぶと、紺の地に替わる。同じ会話に戻って書くと、送信のボタンが黄になる"
 >
-	<Window worktree="contact-form" at={{ ホーム: during(["home", "talk"]) }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
-		<div {...during(["plain", "home"])}><Display gasho={during(["plain", "worn"])} ayu={during(["worn"])} /></div>
-		<div {...during(["home", "talk"])}><Home /></div>
-		<div class="fill" {...talk}>
-			<Session name="問い合わせのフォーム" worktree="contact-form" repository="sample-site" states={[{ is: "idle" }]} write={{ text: "種類も、必須にして", written: true }}>
-				<div class="near" data-spot="answer">
-					<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
-						<strong class="title">項目は 4 つです</strong>
-						<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
-						<table>
-							<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
-							<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
-						</table>
-					</Answer>
-				</div>
-			</Session>
-		</div>
+	<Window worktree="contact-form" at={{ 設定: settings }} states={{ "contact-form": states }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
+		<div {...settings}><Display gasho={during(["choosing", "worn"])} ayu={during(["worn"])} /></div>
+		<Session
+			name="問い合わせのフォーム"
+			worktree="contact-form"
+			repository="sample-site"
+			states={states}
+			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
+			write={{ text: request, when: during(["writing", "asked"]), empty: during(["plain", "writing"], ["asked"]) }}
+		>
+			<div {...first}>
+				<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
+					<strong class="title">項目は 4 つです</strong>
+					<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
+					<table>
+						<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
+						<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
+					</table>
+				</Answer>
+			</div>
+			<div {...second}>
+				<Answer turn={2} at="16:44" request={request} took="16:45 · 1 分" when={during(["answered"])}>
+					<div slot="work" {...busy}><Working doing={[{ text: "種類の欄を、必須に直しています" }]} tools={[{ name: "Read", on: "src/form.ts", done: {} }, { name: "Edit", on: "src/form.ts", under: {} }]} /></div>
+					<strong class="title">種類も、選ばないと送れないようにしました</strong>
+					<p>選んでいないときは、欄の下に「種類を選んでください」と出します。</p>
+				</Answer>
+			</div>
+		</Session>
 	</Window>
 </Film>
 
 <style>
-	.fill {
-		position: relative;
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-height: 0;
-	}
 	table {
 		width: 100%;
 		margin-top: calc(12 * var(--u));

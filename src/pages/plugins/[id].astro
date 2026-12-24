@@ -7,13 +7,14 @@ import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import { type Plugin, plugins } from "../../components/plugins/catalog.ts";
 import Detail from "../../components/plugins/Detail.astro";
-import { demos } from "../../components/plugins/demos.ts";
+import { buttons, demos } from "../../components/plugins/demos.ts";
+import { byOrder } from "../../components/plugins/groups.ts";
 import { mores } from "../../components/plugins/mores.ts";
 import Picture from "../../components/plugins/Picture.astro";
 import Page from "../../layouts/Page.astro";
 
 export function getStaticPaths() {
-	const shown = plugins.filter(({ id }) => demos.has(id));
+	const shown = plugins.filter(({ id }) => demos.has(id)).sort(byOrder);
 	return shown.map((plugin, i) => ({
 		params: { id: plugin.id },
 		props: {
@@ -29,10 +30,11 @@ interface Props {
 	next: Plugin;
 }
 const { plugin, previous, next } = Astro.props;
-const { id, name, genre, does, trouble, relief, place, also, runs, inApp, shows } = plugin;
+const { id, name, genre, does, trouble, relief, place, also, runs, runsOn, inApp, shows } = plugin;
 
 const Demo = demos.get(id);
 const More = mores.get(id);
+const [wide, phone] = buttons[id] ?? [44, 44];
 ---
 
 <Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${trouble}${relief}`}>
@@ -41,14 +43,16 @@ const More = mores.get(id);
 			<div>
 				<p class="genre"><a href="/plugins/">プラグイン</a><span>{genre}</span></p>
 				<h1>{name}</h1>
+				<p class="where">{inApp ? "アプリとブラウザーで使えます" : "ブラウザーで開く Gasho で使えます"}</p>
 			</div>
 			<div>
 				<p class="trouble">{trouble}</p>
 				<p class="lead">{relief}</p>
+				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す</p>
 			</div>
 		</div>
 
-		{Demo && <Demo />}
+		{Demo && <div class="demo" style={`--wide: ${wide}%; --phone: ${phone}%`}><Demo /></div>}
 
 		{More && <More />}
 
@@ -56,7 +60,8 @@ const More = mores.get(id);
 			<section>
 				<h2>画面のどこに出るか</h2>
 				<div class="place"><Picture shows={shows} /></div>
-				<p>{place}{!inApp && "いまは、ブラウザーで開く Gasho だけに出ます。アプリに出す作業は、進めているところです。"}</p>
+				<p>{place}</p>
+				{!inApp && <p>いまは、ブラウザーで開く Gasho だけに出ます。アプリに出す作業は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a>で進めています。</p>}
 			</section>
 			{
 				also && (
@@ -66,18 +71,18 @@ const More = mores.get(id);
 					</section>
 				)
 			}
-			<section>
+			<section id="install">
 				<h2>入れ方と、使う権限</h2>
 				<Detail plugin={plugin} />
 				<p>
-					「プラグイン」の「探す」で「{name}」を選び、できる操作を確かめてから入れます。{
+					「プラグイン」の「探す」で「{name}」を選び、できる操作を確かめてから入れます。{runsOn === "machines" && "working server は、エージェントを動かすマシンのことです。"}{
 						runs && `動かすコマンドは、${runs.join("・")} です。`
 					}
 				</p>
 			</section>
 		</div>
 		<p class="more">
-			<a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{name} のコード</a>
+			<a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a>
 			<a href="/plugins/#make">自分で作る</a>
 		</p>
 
@@ -113,12 +118,37 @@ const More = mores.get(id);
 		font-size: 19px;
 		font-weight: 560;
 		line-height: 1.75;
+		text-wrap: balance;
 	}
 	.trouble {
 		margin-bottom: 4px;
 		color: var(--ink-soft);
 		font-size: 15px;
 		line-height: 1.8;
+	}
+
+	.where {
+		width: fit-content;
+		margin-top: 10px;
+		padding: 0 10px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 5px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 25px;
+	}
+	.install {
+		margin-top: 8px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.8;
+	}
+	.install a {
+		margin-right: 14px;
+	}
+
+	.demo {
+		--above: var(--wide);
 	}
 
 	.facts {
@@ -128,20 +158,29 @@ const More = mores.get(id);
 		margin-top: 96px;
 	}
 	section {
-		grid-column: span 6;
-	}
-	section:last-child {
-		grid-row: 1 / span 2;
-		grid-column: 7 / span 6;
+		grid-column: span 4;
+		scroll-margin-top: 90px;
 	}
 	h2 {
 		margin-bottom: 18px;
 		padding-top: 18px;
 		border-top: 1px solid var(--rule-strong);
-		color: var(--ink-soft);
-		font-size: 14px;
-		font-weight: 500;
-		letter-spacing: 0;
+		font-size: 16px;
+		font-weight: 640;
+		letter-spacing: -0.01em;
+	}
+	section p + p {
+		margin-top: 8px;
+	}
+	section p a,
+	.install a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	section p a:hover,
+	.install a:hover {
+		text-decoration-color: currentColor;
 	}
 	section p,
 	li {
@@ -149,8 +188,16 @@ const More = mores.get(id);
 		font-size: 15px;
 		line-height: 1.9;
 	}
+	li {
+		padding: 14px 0;
+		color: var(--ink);
+		line-height: 1.8;
+	}
+	li:first-child {
+		padding-top: 0;
+	}
 	li + li {
-		margin-top: 8px;
+		border-top: 1px solid var(--rule);
 	}
 	.place {
 		max-width: 400px;
@@ -227,6 +274,12 @@ const More = mores.get(id);
 			grid-template-columns: minmax(0, 1fr);
 			gap: 0;
 			margin: 64px 0 80px;
+		}
+	}
+	/* From here on, the film has the shape for a phone. */
+	@media (max-width: 600px) {
+		.demo {
+			--above: var(--phone);
 		}
 	}
 </style>

@@ -88,13 +88,14 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありま�
 </style>
 
 <script>
+	import { motion } from "../film/motion.ts";
+
 	/** How long a card moves, at most. */
 	const LENGTH = 4800;
 	const timers = new WeakMap<Element, number>();
-	const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 	function play(crop: Element) {
-		if (calm.matches || crop.hasAttribute("data-playing")) return;
+		if (!motion.welcome || crop.hasAttribute("data-playing")) return;
 		crop.setAttribute("data-playing", "");
 		timers.set(
 			crop,
@@ -104,14 +105,23 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありま�
 	const seen = new IntersectionObserver(
 		(entries) => {
 			for (const { target, isIntersecting } of entries) {
-				if (!isIntersecting) continue;
+				if (!isIntersecting || !motion.welcome) continue;
 				seen.unobserve(target);
 				play(target);
 			}
 		},
 		{ threshold: 0.6 },
 	);
-	for (const crop of document.querySelectorAll(".crop")) {
+	const crops = document.querySelectorAll(".crop");
+	motion.onChange((welcome) => {
+		for (const crop of crops) {
+			seen.unobserve(crop);
+			clearTimeout(timers.get(crop));
+			crop.removeAttribute("data-playing");
+			if (welcome) seen.observe(crop);
+		}
+	});
+	for (const crop of crops) {
 		seen.observe(crop);
 		const link = crop.closest("a");
 		link?.addEventListener("pointerenter", () => play(crop));

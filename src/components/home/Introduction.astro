@@ -16,7 +16,7 @@ import { topics } from "./topics.ts";
 	<Film
 		scenes={scenes}
 		still={still}
-		label="Gasho の画面。左にメニューと worktree の一覧、中央にエージェントとの会話、右に作業工程、下に指示を書く欄がある"
+		label="Gasho のホーム。左にメニューと worktree の一覧、中央に、3 台のマシンで動いている 10 個のセッションが並ぶ。質問への回答を待っているものが、先頭に出る"
 	>
 		<AppWindow />
 		<div slot="controls" class="below">
@@ -38,15 +38,8 @@ import { topics } from "./topics.ts";
 </script>
 
 <style>
-	/* Between the answer and the composer. */
 	.introduction {
-		--above: 63%;
-	}
-	/* The answer is all that is in view there: over the edge of the composer. */
-	@media (max-width: 600px) {
-		.introduction {
-			--above: 84%;
-		}
+		--above: 82%;
 	}
 	.below {
 		position: relative;

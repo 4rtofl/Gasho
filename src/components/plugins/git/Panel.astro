@@ -12,86 +12,59 @@ import PanelHead from "../kit/PanelHead.astro";
 import { during } from "./film.ts";
 
 const bug = { name: "bug", color: "#d73a4a" };
-const wish = { name: "enhancement", color: "#a2eeef" };
-const lists = [
+const pulls = [
 	{
-		name: "Issues",
-		icon: CircleDot,
-		when: during(["issues", "issue"]),
-		rows: [
-			{ number: 31, title: "送信したあとに、何も出ない", by: "mio", ago: "2 時間前", label: bug, spot: "issue-31" },
-			{ number: 29, title: "問い合わせの種類を選べるようにする", by: "sora", ago: "昨日", label: wish },
-			{ number: 26, title: "キーボードだけで、最後まで送れない", by: "mio", ago: "3 日前", label: bug },
-			{ number: 22, title: "返信のメールに、受付番号を入れる", by: "ren", ago: "先週", label: wish },
-		],
+		number: 33,
+		title: "送れたことを、その場に出す",
+		by: "you",
+		ago: "4 分前",
+		review: "承認済み",
+		branch: "fix/31-sent → main",
+		spot: "pull-33",
 	},
 	{
-		name: "Pull requests",
-		icon: GitPullRequest,
-		when: during(["pulls", "pull"]),
-		rows: [
-			{
-				number: 33,
-				title: "送れたことを、その場に出す",
-				by: "you",
-				ago: "4 分前",
-				review: "承認済み",
-				branch: "fix/31-sent → main",
-				spot: "pull-33",
-			},
-			{
-				number: 30,
-				title: "トップページの文を短くする",
-				by: "you",
-				ago: "1 時間前",
-				review: "レビュー待ち",
-				branch: "feat/top-page → main",
-			},
-			{
-				number: 27,
-				title: "OGP の画像を出す",
-				by: "ren",
-				ago: "昨日",
-				review: "レビュー待ち",
-				branch: "feat/og-image → main",
-			},
-		],
+		number: 30,
+		title: "入力欄の文字を大きくする",
+		by: "you",
+		ago: "1 時間前",
+		review: "レビュー待ち",
+		branch: "feat/field-size → main",
+	},
+	{
+		number: 27,
+		title: "返信のメールに受付番号を入れる",
+		by: "ren",
+		ago: "昨日",
+		review: "レビュー待ち",
+		branch: "feat/reply-number → main",
 	},
 ];
-const list = (name: string) => `${name} の一覧`;
 ---
 
 <i class="near" data-spot="panel-top"></i>
-{
-	lists.map(({ name, icon: Icon, when, rows }) => (
-		<div {...when}>
-			<PanelHead about="example/sample-site">{name}</PanelHead>
-			<div class="content">
-				<div class="rows">
-					{rows.map((row) => (
-						<div class="row" data-spot={row.spot}>
-							<Icon />
-							<div>
-								{row.title}
-								<small>
-									<span>#{row.number}</span><span>{row.by}</span><span>更新 {row.ago}</span>
-									{"review" in row && <span class:list={{ good: row.review === "承認済み" }}>{row.review}</span>}
-									{"branch" in row && <code>{row.branch}</code>}
-									{"label" in row && row.label && <span class="label"><i style={`background: ${row.label.color}`} />{row.label.name}</span>}
-								</small>
-							</div>
+<div {...during(["pulls", "pull"])}>
+	<PanelHead about="example/sample-site">Pull requests</PanelHead>
+	<div class="content">
+		<div class="rows">
+			{
+				pulls.map(({ number, title, by, ago, review, branch, spot }) => (
+					<div class="row" data-spot={spot}>
+						<GitPullRequest />
+						<div>
+							{title}
+							<small><span>#{number}</span><span>{by}</span><span>更新 {ago}</span><span class:list={{ good: review === "承認済み" }}>{review}</span><code>{branch}</code></small>
 						</div>
-					))}
-				</div>
-				<p class="soft">14:05 に読み込み</p>
-			</div>
+					</div>
+				))
+			}
 		</div>
-	))
-}
+		<p class="soft">14:25 に読み込み</p>
+	</div>
+</div>
 <div {...during(["issue", "pulls"])}>
 	<PanelHead about="example/sample-site">Issue #31</PanelHead>
 	<div class="content item">
-		<p class="soft back"><ArrowLeft />{list("Issues")}</p>
+		<p class="soft back"><ArrowLeft />Issues の一覧</p>
 		<div>
 			<strong class="title">送信したあとに、何も出ない</strong>
 			<p class="soft state"><span class="kit-badge success"><CircleDot />Open</span>mio が 2 日前に作成<span>更新 2 時間前</span></p>
@@ -101,7 +74,7 @@ const list = (name: string) => `${name} の一覧`;
 			<p><b>mio</b>2 日前</p>
 			<p>送信を押しても画面が変わらず、届いたのかが分からない。送れたら、その場に「受け付けました」と出したい。</p>
 		</div>
-		<div class="card">
+		<div class="card" data-spot="comment">
 			<p><b>sora</b>2 時間前</p>
 			<p>二度押しも起きています。送っているあいだは、ボタンを押せなくするとよさそう。</p>
 		</div>
@@ -110,7 +83,7 @@ const list = (name: string) => `${name} の一覧`;
 <div {...during(["pull"])}>
 	<PanelHead about="example/sample-site">Pull request #33</PanelHead>
 	<div class="content item">
-		<p class="soft back"><ArrowLeft />{list("Pull requests")}</p>
+		<p class="soft back"><ArrowLeft />Pull requests の一覧</p>
 		<div>
 			<strong class="title">送れたことを、その場に出す</strong>
 			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 12 分前に作成<span>更新 4 分前</span></p>

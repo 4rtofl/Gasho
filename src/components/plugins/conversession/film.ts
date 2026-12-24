@@ -28,8 +28,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "手を挙げて、口をはさむ",
-			about: "書き始めると手が挙がり、いまの発言が終わると会議が待ちます。",
+			name: "手を挙げて、途中で意見を言う",
+			about: "書き始めると手が挙がり、会議が待ってくれます。",
 			length: 9800 + saying,
 			beats: [
 				{ at: 0, moment: "floor", look: { at: "talk", zoom: 1.45, phone: 1 } },
@@ -45,7 +45,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "決まったことが、議事録で残る",
-			about: "全員が 1 回ずつまとめてから、4 つの見出しに整います。",
+			about: "全員が 1 回ずつまとめ、4 つの見出しに整います。",
 			length: 11000,
 			beats: [
 				{ at: 0, moment: "enough", look: { at: "head", zoom: 1.6, phone: 1.05 } },
@@ -61,5 +61,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "four", look: { at: "log", zoom: 1.42, phone: 1 } },
+	{ moment: "three", look: { at: "log", zoom: 1.42, phone: 1 } },
 );

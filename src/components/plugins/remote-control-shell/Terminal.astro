@@ -6,8 +6,10 @@
 // The panel with the terminal of the session's folder.
 import X from "@lucide/astro/icons/x";
 import type { When } from "../../film/script.ts";
-import { during, LETTER, look, serve } from "./film.ts";
+import { during, LETTER, serve } from "./film.ts";
 
+const update = (at: string, file: string) =>
+	`<b class="dim">${at}</b> <b class="cyan">[vite]</b> <b class="dim">(client)</b> <b class="green">hmr update</b> <b class="dim">/src/${file}</b>`;
 const lines: { when: When; html: string }[] = [
 	{ when: during(["started"]), html: "&nbsp;" },
 	{ when: during(["started"]), html: "&gt; sample-app@1.4.0 dev" },
@@ -15,26 +17,19 @@ const lines: { when: When; html: string }[] = [
 	{ when: during(["served"]), html: "&nbsp;" },
 	{
 		when: during(["served"]),
-		html: '  <b class="green">VITE</b> <b class="green">ready</b> <b class="dim">in</b> 412 ms',
+		html: '  <b class="green">VITE</b> <b class="dim">ready in</b> 412 <b class="dim">ms</b>',
 	},
-	{ when: during(["served"]), html: '  <b class="green">➜</b>  Local: <b class="cyan">http://localhost:5173/</b>' },
-	{
-		when: during(["again"]),
-		html: '<b class="dim">15:22:41</b> <b class="cyan">[vite]</b> <b class="green">page reload</b> package.json',
-	},
-	{
-		when: during(["again"]),
-		html: '<b class="dim">15:23:07</b> <b class="cyan">[vite]</b> <b class="green">hmr update</b> /src/form.ts',
-	},
-	{
-		when: during(["reloaded"]),
-		html: '<b class="dim">15:23:19</b> <b class="cyan">[vite]</b> <b class="green">hmr update</b> /src/types.ts',
-	},
+	{ when: during(["served"]), html: "&nbsp;" },
+	{ when: during(["served"]), html: '  <b class="green">➜</b>  Local:   <b class="cyan">http://localhost:5173/</b>' },
+	{ when: during(["served"]), html: '  <b class="green">➜</b>  <b class="dim">Network: use --host to expose</b>' },
+	{ when: during(["edited"]), html: update("15:20:41", "sign-up.tsx") },
+	{ when: during(["styled"]), html: update("15:21:07", "sign-up.css") },
+	{ when: during(["repaired"]), html: update("15:23:19", "strength.ts") },
 ];
 ---
 
 <div class="heading">
-	<div><b>シェル</b><small>build-server · /work/update-deps</small></div>
+	<div><b>シェル</b><small>build-server · /work/sign-up</small></div>
 	<span class="kit-button small">終了</span>
 	<span class="close" data-spot="close"><X /></span>
 </div>
@@ -43,16 +38,8 @@ const lines: { when: When; html: string }[] = [
 	<div class="terminal">
 		<div {...during(["opened"])}>
 			<p>
-				<b class="green">you@build-server</b>:<b class="blue">/work/update-deps</b>$ <i class="cursor" {...during(["opened", "looking"])}></i><span data-typed={LETTER} {...during(["looking", "listed"])}>{look}</span><span {...during(["listed"])}>{look}</span>
+				<b class="green">you@build-server</b>:<b class="blue">/work/sign-up</b>$ <span data-typed={LETTER} {...during(["serving", "started"])}>{serve}</span><span {...during(["started"])}>{serve}</span><i class="cursor" {...during(["opened", "started"])}></i>
 			</p>
-			<div {...during(["listed"])}>
-				<p> <b class="red">M</b> package-lock.json</p>
-				<p> <b class="red">M</b> package.json</p>
-				<p> <b class="red">M</b> src/form.ts</p>
-				<p>
-					<b class="green">you@build-server</b>:<b class="blue">/work/update-deps</b>$ <i class="cursor" {...during(["listed", "serving"])}></i><span data-typed={LETTER} {...during(["serving", "started"])}>{serve}</span><span {...during(["started"])}>{serve}</span>
-				</p>
-			</div>
 			{lines.map(({ when, html }) => <p {...when} set:html={html} />)}
 			<p {...during(["started"])}><i class="cursor"></i></p>
 		</div>

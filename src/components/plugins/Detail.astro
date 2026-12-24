@@ -37,7 +37,7 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 	<div class="top">
 		<b class="tile">{letters}</b>
 		<div><b class="name">{name}</b><span>{genre}</span></div>
-		<X data-spot={spot && `${spot}-close`} />
+		<i class="close" data-spot={spot && `${spot}-close`}><X /></i>
 	</div>
 	<p>{does}</p>
 	<div class="box">
@@ -74,7 +74,8 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 		align-items: center;
 		gap: calc(14 * var(--u, 1px));
 	}
-	.top > :global(svg) {
+	.close {
+		display: grid;
 		width: calc(18 * var(--u, 1px));
 		height: calc(18 * var(--u, 1px));
 		margin: 0 calc(11 * var(--u, 1px)) 0 auto;

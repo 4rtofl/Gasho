@@ -2,35 +2,38 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { film } from "../../film/script.ts";
+import { film, typing } from "../../film/script.ts";
+
+export const request = "種類も、必須にして";
+const typed = typing(request, 70);
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "選ぶと、画面の全体が替わる",
-			about: "設定の「表示」に並ぶので、いつでも標準に戻せます。",
-			length: 6800,
+			name: "同じ画面が、紺に替わる",
+			about: "設定の「表示」で選びます。いつでも標準に戻せます。",
+			length: 8800,
 			beats: [
 				{ at: 0, moment: "plain" },
-				{ at: 200, look: { at: "themes", zoom: 1.6, phone: 1.05 } },
-				{ at: 2300, moment: "worn", press: "theme-ayu" },
-				{ at: 3700, look: { over: 1300 } },
+				{ at: 1600, moment: "choosing", press: "menu-設定" },
+				{ at: 1700, look: { at: "themes", zoom: 1.5, phone: 1.05 } },
+				{ at: 3600, moment: "worn", press: "theme-ayu" },
+				{ at: 4800, look: { over: 1100 } },
+				{ at: 6300, moment: "back", press: "settings-back" },
 			],
 		},
 		{
-			name: "次に押すものが、黄で目に入る",
-			about: "地の紺は、どの画面へ移っても同じです。",
-			length: 10000,
+			name: "次に押すものが、黄で分かる",
+			about: "書き始めると、送信のボタンが黄に変わります。",
+			length: 7600 + typed,
 			beats: [
-				{ at: 0, moment: "home" },
-				{ at: 400, look: { at: "new-session", zoom: 2, phone: 1.4 } },
-				{ at: 2700, look: { at: "home-問い合わせのフォーム", zoom: 1.4, phone: 1 } },
-				{ at: 4300, moment: "talk", press: "home-問い合わせのフォーム" },
-				{ at: 4500, look: { at: "answer", zoom: 1.6, phone: 1.05 } },
-				{ at: 6500, look: { at: "composer", zoom: 1.9, phone: 1.05 } },
-				{ at: 8300, look: {} },
+				{ at: 0, moment: "ready", look: { at: "composer", zoom: 1.8, phone: 1.05 } },
+				{ at: 1100, moment: "writing", press: "field" },
+				{ at: 2400 + typed, moment: "asked", press: "send" },
+				{ at: 2700 + typed, look: { over: 1300 } },
+				{ at: 5200 + typed, moment: "answered" },
 			],
 		},
 	],
-	{ moment: "talk", look: { at: "answer", zoom: 1.15, phone: 1 } },
+	{ moment: "back" },
 );

@@ -24,7 +24,7 @@ export const phrases = (text: string) => {
 
 /**
  * Marks where the headings may break, for Safari and Firefox, which break Japanese in the middle of a word
- * (global.css). Chrome finds the phrases by itself.
+ * (global.css). Chrome finds the phrases by itself. On the top page the other texts, which are short, too (index.astro).
  */
 export const breaks = (): AstroIntegration => ({
 	name: "breaks",
@@ -32,8 +32,12 @@ export const breaks = (): AstroIntegration => ({
 		"astro:build:done": ({ dir, pages }) => {
 			for (const { pathname } of pages) {
 				const file = new URL(pathname === "404/" ? "404.html" : `${pathname}index.html`, dir);
+				const texts =
+					pathname === ""
+						? /(<(h[1-4]|th|dt|p|li|dd|b)\b[^>]*>)(.*?)(<\/\2>)/gs
+						: /(<(h[1-4]|th|dt)\b[^>]*>)(.*?)(<\/\2>)/gs;
 				const html = readFileSync(file, "utf8").replace(
-					/(<(h[1-4]|th|dt)\b[^>]*>)(.*?)(<\/\2>)/gs,
+					texts,
 					(_, open, _name, inside: string, close) =>
 						open +
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +

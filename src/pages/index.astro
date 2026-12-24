@@ -122,6 +122,16 @@ import Page from "../layouts/Page.astro";
 	</div>
 </Page>
 
+<style is:global>
+	/* Where the browser does not find the phrases, the build has marked them (phrases.ts). */
+	@supports not (word-break: auto-phrase) {
+		main :is(p, li, dd, b) {
+			overflow-wrap: break-word;
+			word-break: keep-all;
+		}
+	}
+</style>
+
 <style>
 	h2 {
 		font-size: clamp(27px, 3.3vw, 42px);

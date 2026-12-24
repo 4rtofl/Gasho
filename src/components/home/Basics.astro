@@ -17,7 +17,6 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
 import X from "@lucide/astro/icons/x";
-import { phrases } from "../../phrases.ts";
 import Once from "./Once.astro";
 import Waiting from "./Waiting.astro";
 
@@ -53,7 +52,7 @@ const conversations = [
 	<div class="first">
 		<div class="about">
 			<h4><span class="phrase">返事を待つものが、</span><span class="phrase">先頭に出る</span></h4>
-			<p set:html={phrases("質問や確認で止まったセッションは、ホームの先頭に移ります。1 つずつ開いて回らなくても、次にどれを見ればよいかが分かります。")} />
+			<p>質問や確認で止まったセッションは、ホームの先頭に移ります。1 つずつ開いて回らなくても、次にどれを見ればよいかが分かります。</p>
 		</div>
 		<div class="shown" aria-hidden="true"><Waiting /></div>
 	</div>
@@ -70,7 +69,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>worktree ごとの一覧</dt>
-			<dd set:html={phrases("動いている作業は点の色で、まだ読んでいない回答はベルで分かります。")} />
+			<dd>動いている作業は点の色で、まだ読んでいない回答はベルで分かります。</dd>
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -84,7 +83,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>作業の工程</dt>
-			<dd set:html={phrases("どこまで進んだかと、いま何を待っているかを、会話の横に出します。")} />
+			<dd>どこまで進んだかと、いま何を待っているかを、会話の横に出します。</dd>
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -107,7 +106,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>確認と質問への返事</dt>
-			<dd set:html={phrases("コマンドの許可も、Claude からの質問も、会話の中で答えます。")} />
+			<dd>コマンドの許可も、Claude からの質問も、会話の中で答えます。</dd>
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -128,7 +127,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>回答の中の図と表</dt>
-			<dd set:html={phrases("数の比較や推移を、文の途中に図で出します。")} />
+			<dd>数の比較や推移を、文の途中に図で出します。</dd>
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -149,7 +148,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>指示ごとにめくる会話</dt>
-			<dd set:html={phrases("指示と回答を、1 組ずつ読みます。前の指示にも、すぐに戻れます。")} />
+			<dd>指示と回答を、1 組ずつ読みます。前の指示にも、すぐに戻れます。</dd>
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -165,7 +164,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>過去の会話</dt>
-			<dd set:html={phrases("閉じた会話も、選ぶと続きから始まります。会話を引き継いだ、別のセッションも作れます。")} />
+			<dd>閉じた会話も、選ぶと続きから始まります。会話を引き継いだ、別のセッションも作れます。</dd>
 		</div>
 	</dl>
 	<button type="button" hidden><Play size={13} fill="currentColor" />再生</button>
@@ -241,11 +240,6 @@ const conversations = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 		line-height: 1.75;
-	}
-	@supports not (word-break: auto-phrase) {
-		dd:not(.picture) {
-			word-break: keep-all;
-		}
 	}
 	button {
 		display: flex;

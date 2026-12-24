@@ -1,0 +1,309 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The lines of a pull request that a reviewer has commented on, before and after the agent has dealt with them.
+const commit = "a1f3c02";
+const file = [
+	{ n: 12, is: "  const submit = async () => {" },
+	{ n: 13, is: "    const result = await login(email, password);" },
+	{ n: 14, is: '    if (!result.ok) setError("ng");', now: "    if (!result.ok) setError(messages.wrongPassword);" },
+	{
+		comment: "エラーの文を、ほかの画面とそろえてください。",
+		reply: "messages.ts に「メールアドレスかパスワードが違います」を足して、それを使うようにしました。",
+	},
+	{ n: 15, is: "  };" },
+	{
+		n: 38,
+		is: "      <button onClick={submit}>",
+		now: "      <button onClick={submit} disabled={sending}>",
+		skips: true,
+	},
+	{
+		comment: "送っているあいだに、もう一度押せてしまいます。",
+		reply: "送り終わるまで、ボタンを押せないようにしました。試験も 1 件足しました。",
+	},
+	{ n: 39, is: "        ログイン" },
+];
+---
+
+<div class="review">
+	<div class="talk">
+		<small>login-error のセッションに送る文</small>
+		<pre data-phrases>PR #42 のレビューの指摘を全部読んで、まとめて直して。push したら、指摘ごとに、どう直したかを返事して</pre>
+		<div class="answer">
+			<span><b>Claude</b>完了 · 14:09</span>
+			<strong>指摘の 2 件を直して、返事をした</strong>
+			<ul><li>エラーの文を、ほかの画面とそろえた</li><li>送っているあいだは、ボタンを押せないようにした</li></ul>
+			<p>PR <u>#42</u> に push しました。</p>
+		</div>
+	</div>
+	<div class="diff">
+		<div class="head">
+			<span><b>PR #42</b> src/LoginForm.tsx</span>
+			<fieldset>
+				<legend>見る時点</legend>
+				<label><input type="radio" name="review" value="before" />指摘が付いたとき</label><label><input type="radio" name="review" value="after" checked />返事が付いたあと</label>
+			</fieldset>
+		</div>
+		{
+			file.map(({ n, is, now, comment, reply, skips }) =>
+				comment ? (
+					<div class="comment">
+						<p><i class="mio">M</i><span><b>mio</b>{comment}</span></p>
+						<p class="reply"><i>Y</i><span><b>you</b>{reply}<code>{commit}</code></span></p>
+					</div>
+				) : (
+					<>
+						{skips && <div class="skip">…</div>}
+						<div class:list={["code-line", { old: now }]}><s>{n}</s><code>{is}</code></div>
+						{now && <div class="code-line new"><s>{n}</s><code>{now}</code></div>}
+					</>
+				),
+			)
+		}
+	</div>
+</div>
+
+<style>
+	.review {
+		display: grid;
+		grid-template-columns: 340px minmax(0, 1fr);
+		gap: 28px 56px;
+		align-items: start;
+	}
+	.talk > small {
+		display: block;
+		margin-bottom: 9px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	.review :global(pre) {
+		margin: 0;
+		font: 500 15.5px / 1.85 var(--font);
+		white-space: pre-wrap;
+	}
+	.answer {
+		margin-top: 22px;
+		padding: 18px 20px 20px;
+		border: 1px solid #ffffff26;
+		border-radius: 18px;
+		background: #171717;
+		color: #fafafa;
+		font: 400 14px / 1.75 var(--app-font);
+	}
+	.answer > span {
+		display: flex;
+		justify-content: space-between;
+		color: #a3a3a3;
+		font-size: 12px;
+	}
+	.answer > span b {
+		color: #fafafa;
+		font-size: 13px;
+	}
+	strong {
+		display: block;
+		margin: 8px 0 6px;
+		font-size: 15.5px;
+		line-height: 1.5;
+	}
+	li {
+		position: relative;
+		padding-left: 16px;
+	}
+	li::before {
+		position: absolute;
+		left: 3px;
+		color: #a3a3a3;
+		content: "•";
+	}
+	.answer p {
+		margin-top: 8px;
+	}
+	u {
+		text-underline-offset: 3px;
+	}
+
+	.diff {
+		overflow: clip;
+		border: 1px solid var(--rule-strong);
+		border-radius: 12px;
+		background: var(--inset);
+		font-size: 14px;
+	}
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 20px;
+		align-items: center;
+		justify-content: space-between;
+		padding: 10px 12px 10px 18px;
+		border-bottom: 1px solid var(--rule);
+		color: var(--ink-soft);
+	}
+	.head b {
+		margin-right: 8px;
+		color: var(--ink);
+	}
+	fieldset {
+		display: flex;
+		gap: 3px;
+		margin: 0;
+		padding: 3px;
+		border: 1px solid var(--rule);
+		border-radius: 9px;
+	}
+	legend {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	label {
+		position: relative;
+		padding: 4px 12px;
+		border-radius: 6px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 560;
+		cursor: pointer;
+	}
+	label input {
+		position: absolute;
+		opacity: 0;
+	}
+	label:hover {
+		color: var(--ink);
+	}
+	label:has(:checked) {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	label:has(:focus-visible) {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 2px;
+	}
+	.code-line {
+		display: flex;
+		gap: 18px;
+		font: 400 13px / 2 var(--mono);
+		white-space: pre;
+	}
+	.diff > .head + .code-line {
+		margin-top: 10px;
+	}
+	.diff > .code-line:last-child {
+		margin-bottom: 12px;
+	}
+	s {
+		flex: none;
+		width: 48px;
+		color: var(--ink-soft);
+		text-align: right;
+		text-decoration: none;
+	}
+	.code-line code {
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+		font: inherit;
+	}
+	.old {
+		background: #ff64671f;
+	}
+	.new {
+		background: #00bc7d21;
+	}
+	.skip {
+		padding-left: 36px;
+		border-block: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	.comment {
+		margin: 8px 20px 12px 66px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 10px;
+		background: var(--paper);
+	}
+	.comment p {
+		display: flex;
+		gap: 11px;
+		padding: 11px 16px 12px 13px;
+		line-height: 1.7;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.comment b {
+		margin-right: 9px;
+	}
+	.comment code {
+		margin-left: 8px;
+		color: var(--ink-soft);
+		font: 400 12.5px / 1 var(--mono);
+	}
+	.reply {
+		border-top: 1px solid var(--rule);
+	}
+	.comment i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		margin-top: 1px;
+		border-radius: 50%;
+		background: #74d4ff;
+		color: #0a0a0a;
+		font: 600 11px / 1 var(--font);
+	}
+	.comment .mio {
+		background: #ffd230;
+	}
+
+	.review:has([value="before"]:checked) :is(.new, .reply) {
+		display: none;
+	}
+	.review:has([value="before"]:checked) .old {
+		background: none;
+	}
+	/* It is not there yet, and leaves its room, so that nothing jumps. */
+	.review:has([value="before"]:checked) .answer {
+		visibility: hidden;
+	}
+
+	/* The answer comes after the lines it is about. */
+	@media (max-width: 1000px) {
+		.review {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+		}
+		.talk {
+			display: contents;
+		}
+		.diff {
+			margin-top: 24px;
+		}
+		.answer {
+			order: 1;
+		}
+	}
+	@media (max-width: 600px) {
+		.head {
+			padding: 12px;
+		}
+		.code-line {
+			gap: 10px;
+			font-size: 11.5px;
+		}
+		s {
+			width: 26px;
+		}
+		.comment {
+			margin: 8px 10px 12px;
+		}
+	}
+</style>

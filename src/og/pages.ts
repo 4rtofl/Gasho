@@ -220,6 +220,27 @@ const agents = () =>
 		),
 	);
 
+/** One request on its way to two pull requests. */
+const examples = () =>
+	[
+		box(0, 0, 500, 104, { r: 18, stroke: edge }),
+		text("#40 と #38 を進めて", 30, 63, { size: 33, weight: 600, fill: ink }),
+		line("M120 104V300M120 104V180Q120 210 150 210H350Q380 210 380 240V300", ink, 3),
+		...[
+			[0, "#42"],
+			[260, "#46"],
+		].map(([x, number]) =>
+			at(
+				Number(x),
+				300,
+				box(0, 0, 240, 190, { r: 18, fill: raised, stroke: edge }),
+				icon("git-pull-request", 46, 58, 38, idle),
+				text(`PR ${number}`, 26, 122, { size: 38, weight: 650, fill: ink }),
+				text("Open", 26, 160, { size: 25, weight: 500, fill: idle }),
+			),
+		),
+	].join("");
+
 const machines = () =>
 	[
 		["mac-mini", "2 つのセッション", busy],
@@ -296,6 +317,7 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	customize: { title: ["どこまで、", "作り変え", "られるか。"], picture: customize() },
 	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
 	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
+	examples: { title: ["たとえば、", "こう任せる。"], picture: examples() },
 	machines: { title: ["手元を", "閉じても、", "作業は続く。"], picture: machines() },
 	automations: { title: ["レビューが", "付いたら、", "直し始める。"], picture: automations() },
 	start: { title: ["最初の作業を、", "ここで試す。"], picture: start() },

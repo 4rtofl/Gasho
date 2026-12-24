@@ -73,7 +73,7 @@ Claude Code も Codex も、公式のコマンドをそのまま動かします�
 | `api.github.com` | Gasho サーバーと、エージェントを動かすマシンの `gh` | プラグインの一覧、Issue と PR のカード、自動処理 |
 | `avatars.githubusercontent.com` | アプリ | Issue と PR のカードに出す、作った人のアイコン |
 | 回答の中の画像を置いているサイト | アプリ | 画像を出す |
-| エージェントの会社のサービス | エージェントを動かすマシン | エージェントが動くのに要る。Claude Code の相手は、[公式の一覧](https://code.claude.com/docs/ja/network-config)にある |
+| エージェントの会社のサービス（Qwen Code と API 接続では、設定した接続先） | エージェントを動かすマシン | エージェントが動くのに要る。Claude Code の相手は、[公式の一覧](https://code.claude.com/docs/ja/network-config)にある |
 
 入れたプラグインと、エージェントが流すコマンドは、このほかの相手にもつなぎます。ブラウザーで開く Gasho の通知をオンにすると、Gasho サーバーが、ブラウザーの会社の通知サービスにもつなぎます。
 

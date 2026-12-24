@@ -18,7 +18,7 @@ export const agents = [
 		],
 		differs: [
 			"下の表の機能を、すべて使えます。",
-			"自動処理と、スマートフォンから続ける機能は、Claude\u00a0Code だけのものです。",
+			"自動処理と、スマートフォンの Claude アプリで続ける機能は、Claude\u00a0Code だけのものです。",
 			"動いている会話を、別のアカウントに移せます。",
 		],
 	},
@@ -87,7 +87,7 @@ export const differences: { name: string; rows: Difference[] }[] = [
 	{
 		name: "確認に答える",
 		rows: [
-			{ what: "「今後も許可」を選ぶ", can: [true, "出たときだけ", false, false] },
+			{ what: "「今後も許可」を選ぶ", can: ["出たときだけ", "出たときだけ", false, false] },
 			{
 				what: "計画を承認する",
 				about: "先に <code>gasho-daemon hooks install</code> を流す",

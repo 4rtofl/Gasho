@@ -18,29 +18,45 @@ import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 </div>
 
 <script>
-	const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	import { motion } from "../film/motion.ts";
+
 	/** How far into the window the top of the figure, or of its part that moves, has to be. */
 	const inside = { rootMargin: "0px 0px -40% 0px" };
 
 	for (const once of document.querySelectorAll<HTMLElement>(".once")) {
 		const button = once.querySelector<HTMLButtonElement>(":scope > button");
-		const run = () => {
+		/** `waits` as at the start, `on` from the start to the end, or, without one, is as drawn. */
+		const move = (state?: "waits" | "on") => {
 			// From the start again, also in the middle.
 			once.removeAttribute("data-moves");
 			void once.offsetWidth;
-			once.dataset.moves = "on";
-			once.dispatchEvent(new CustomEvent("once"));
+			if (state) once.dataset.moves = state;
+			once.dispatchEvent(new CustomEvent("once", { detail: state }));
+		};
+		const run = () => {
+			watch.disconnect();
+			move("on");
+		};
+		const watch = new IntersectionObserver(([figure]) => figure?.isIntersecting && run(), inside);
+		const wait = () => {
+			move("waits");
+			watch.observe(once.querySelector("[data-watch]") ?? once);
 		};
 		if (button) button.hidden = false;
-		button?.addEventListener("click", run);
-		if (calm) continue;
-		once.dataset.moves = "waits";
-		const watch = new IntersectionObserver(([figure]) => {
-			if (!figure?.isIntersecting) return;
-			watch.disconnect();
+		button?.addEventListener("click", () => {
 			run();
-		}, inside);
-		watch.observe(once.querySelector("[data-watch]") ?? once);
+			motion.ask(true);
+		});
+		if (motion.welcome) wait();
+		motion.onChange((welcome) => {
+			const { top, bottom } = once.getBoundingClientRect();
+			// What is being looked at stays as it is.
+			const away = bottom < 0 || top > innerHeight * 0.6;
+			if (welcome && !once.dataset.moves && away) wait();
+			if (welcome || once.dataset.moves !== "waits") return;
+			watch.disconnect();
+			move();
+		});
 	}
 </script>
 
@@ -57,18 +73,16 @@ import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 		top: 100%;
 		left: 0;
 		height: 34px;
-		margin-top: 16px;
-		padding: 0 15px 0 12px;
+		margin-top: 14px;
+		padding: 0;
 		border: 0;
-		border-radius: 17px;
 		background: none;
-		box-shadow: inset 0 0 0 1px var(--rule-strong);
-		color: var(--ink);
+		color: var(--ink-soft);
 		font: 560 13px / 1 var(--font);
 		cursor: pointer;
 	}
 	button:hover {
-		background: var(--rule);
+		color: var(--ink);
 	}
 	button span {
 		display: flex;

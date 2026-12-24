@@ -35,10 +35,16 @@ npm run check    # 書式（Biome）と型の検査
 - `src/components/home/`：トップページの部品
   - `topics.ts`：「自分で決められること」の 6 つ。円の図の名前も、窓の上と下でつながる線の順番も、ここから作る。並べ替えるときは、`index.astro` の節の順もそろえる
   - `sample.ts`・`board.ts`：図に出す架空の worktree と、カンバンのカード。どの図も同じものを使う
-- `src/components/window/`：トップページのアプリの窓。Gasho の画面が変わったら、合わせて直す
+- `src/components/film/`：窓に寄るカメラと、再生のボタン。どのページからも使う
+- `src/components/window/`：トップページの映像に出すアプリの窓と、その 4 場面。Gasho の画面が変わったら、合わせて直す
   - `scenes.ts`：窓の中で、何がいつ起きるか。部品は `during` で、いつからいつまで出ているかを書く
 - `src/components/plugins/catalog.ts`：プラグインのページと、窓の中のカタログに出す一覧
+- `src/components/customize/`・`how/`・`automations/`・`start/`・`download/`：同じ名前のページの図。アプリの絵があるものは、Gasho の画面が変わったら合わせて直す
+- `src/components/Table.astro`：狭い画面では 1 行ずつに分かれる表
+- `src/phrases.ts`：ビルドのときに、見出しを語のまとまりで折る印を入れる。Safari と Firefox のため
+- `src/links.ts`：ビルドのときに、行き先の無いリンクを見つけて止める
 - `docs/`：Docs の本文。下の「Docs を直す」を見る
+- `src/components/docs/index.ts`・`search.ts`：Docs の検索。ビルドのときに、Docs とよくある質問の本文を `/docs/search.json` に書き出し、開いた人のブラウザーの中で探す。言い換えの言葉は `search.ts` の `also` に足す
 - `src/data/changelog.yaml`：Change log のページに出す変更。ページは `src/pages/changelog.astro`、部品は `src/components/changelog/`
 - `src/pages/gasho.astro`・`src/gasho/`：🙏 Gasho のページ。前の置き場所から書式を変えずに移したので、Biome の対象から外している
 - `public/og.jpg`：リンクを共有したときに出る画像。トップページの上を 1200×630 で撮ったもの。見出しを変えたら撮り直す

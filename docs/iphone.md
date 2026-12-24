@@ -27,6 +27,12 @@ Claude アプリで送った指示も、返ってきた回答も、Gasho の同�
 - セッションは working server で動いているので、そのマシンの電源は入れたままにします
 - 90 分使わずに休止しているセッションは、Gasho で指示を送って起こすと、また出ます
 
+## 会話の記録が残る場所
+
+Remote Control でつながっているあいだ、指示・回答・道具の実行の記録は、working server のほかに、Anthropic のサーバーにも保存されます。残る期間と消し方は、[Claude Code の公式の説明](https://code.claude.com/docs/en/data-usage)にあります。
+
+Remote Control を止めるのは、Claude Code の設定 `disableRemoteControl` です。止めると、スマートフォンからは続けられません。
+
 ## Claude アプリに出ないもの
 
 worktree の一覧と作業工程は、Gasho のアプリで見ます。Codex・Antigravity・Qwen Code のセッションも、Claude アプリには出ません。

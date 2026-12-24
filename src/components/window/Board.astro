@@ -6,6 +6,7 @@
 // The Kanban plugin's page. At first every card is in the first column. A request in the panel on its right makes Claude
 // write the rule that puts them into the others.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ArrowUpDown from "@lucide/astro/icons/arrow-up-down";
 import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Plus from "@lucide/astro/icons/plus";
@@ -13,7 +14,6 @@ import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Settings2 from "@lucide/astro/icons/settings-2";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
-import Zap from "@lucide/astro/icons/zap";
 import { type Card, pulls } from "../home/board.ts";
 import { rule } from "../home/rules.ts";
 import { repositories } from "../home/sample.ts";
@@ -27,13 +27,13 @@ const { open, draft, none, merged } = pulls;
 /** One for each worktree, and a pull request without one, in the order in which they are piled up. */
 const pile: Card[] = [
 	{ pull: open, name: "login-error", ago: "26 分前", title: "ログインのエラーを直す", chip: "PR #42" },
-	{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", busy: true },
-	{ pull: none, name: "og-image", ago: "1 時間前", title: "feat/og-image", chip: "Issue #31" },
+	{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
+	{ pull: none, name: "og-image", title: "feat/og-image", chip: "Issue #31" },
 	{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文を直す", chip: "PR #37" },
-	{ pull: none, name: "top-page", ago: "12 分前", title: "feat/top-page", chip: "Issue #35", busy: true },
+	{ pull: none, name: "top-page", title: "feat/top-page", chip: "Issue #35", session: "トップ" },
 	{ pull: open, name: "update-deps", ago: "2 分前", title: "依存を更新する", chip: "PR #44" },
-	{ pull: merged, name: "api-types", ago: "3 時間前", title: "API の型を足す", chip: "PR #38" },
-	{ pull: none, name: "sign-up", ago: "6 分前", title: "feat/sign-up", chip: "Issue #29", busy: true },
+	{ pull: merged, name: "api-types", title: "API の型を足す", chip: "PR #38" },
+	{ pull: none, name: "sign-up", title: "feat/sign-up", chip: "Issue #29", session: "登録" },
 	{ pull: open, name: "PR #45", ago: "昨日", title: "手順に図を足す", chip: "worktree なし" },
 ];
 const columns = [
@@ -46,6 +46,7 @@ const columns = [
 	},
 	{ name: "GitHub 待ち", color: "#00a6f4", why: "CI が動いている", cards: ["login-error", "update-deps"] },
 	{ name: "レビュー待ち", color: "#a684ff", why: "PR がレビュー待ち", cards: ["contact-form", "PR #45"] },
+	{ name: "Blocked", color: "#ff2056", cards: [] },
 	{ name: "完了", color: "#737373", why: "マージ済み", cards: ["api-types"] },
 ];
 const moved = pile.length - (columns[0]?.cards.length ?? 0);
@@ -61,7 +62,9 @@ const sorted = columns.map(({ cards, why, ...column }, x) => ({
 		const from = pile.findIndex((card) => card.name === name);
 		const card = pile[from];
 		if (!card) return [];
-		const above = columns.slice(0, x).reduce((sum, { cards }) => sum + COLUMN + cards.length * ROW, 0);
+		const above = columns
+			.slice(0, x)
+			.reduce((sum, { cards }) => sum + (cards.length > 0 ? COLUMN + cards.length * ROW : 0), 0);
 		const way = `--nth: ${from}; --right: ${x}; --down: ${(y - from) * CARD}; --down-phone: ${(y - from) * ROW + above}`;
 		return [{ ...card, why, way, from: x > 0 && `${columns[0]?.name}から` }];
 	}),
@@ -94,25 +97,27 @@ const ideas = [
 		<div class="columns">
 			{
 				sorted.map(({ name, color, cards }, x) => (
-					<div class="column">
+					<div class:list={["column", { empty: cards.length === 0 }]}>
 						<div class="head">
 							<i style={`background: ${color}`} /><b>{name}</b>
 							<span {...before}>{x === 0 ? pile.length : 0}</span>
 							<span {...after}>{cards.length}</span>
 						</div>
-						{x === 0 && pile.map(({ pull, name, ago, title, chip, busy }) => (
+						<div class="view"><ArrowUpDown /><span><b>詳細</b><span>簡潔</span></span></div>
+						{x > 0 && <div class="none" {...(cards.length > 0 ? before : {})}>なし</div>}
+						{x === 0 && pile.map(({ pull, name, ago, title, chip, session }) => (
 							<div class="card" {...before}>
 								<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
-								<div class="title">{title}</div>
-								<div class="chips"><span>{chip}</span>{busy && <span><Zap color="#34d399" />作業中</span>}</div>
+								<div class:list={["title", { branch: title.includes("/") }]}>{title}</div>
+								<div class="chips"><span>{chip}</span>{session && <span><i />{session}</span>}</div>
 							</div>
 						))}
-						{cards.map(({ pull, name, ago, title, chip, busy, why, way, from }) => (
+						{cards.map(({ pull, name, ago, title, chip, session, why, way, from }) => (
 							<div class:list={["card sorted", { moved: from }]} style={way} {...after}>
 								<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
-								<div class="title">{title}</div>
-								<div class="why">{why}{from && <span>{from}</span>}</div>
-								<div class="chips"><span>{chip}</span>{busy && <span><Zap color="#34d399" />作業中</span>}</div>
+								<div class:list={["title", { branch: title.includes("/") }]}>{title}</div>
+								<div class="why"><b>{why}</b>{from && <span>{from}</span>}</div>
+								<div class="chips"><span>{chip}</span>{session && <span><i />{session}</span>}</div>
 							</div>
 						))}
 					</div>
@@ -166,9 +171,9 @@ const ideas = [
 				</div>
 				<div {...during(["arrangement"])}>
 					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
-						<div class="rule">
+						<div class="rule" data-spot="code">
 							<small>my-board/index.ts</small>
-							{rule.map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
+							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
 						</div>
 					</Answer>
 				</div>
@@ -290,7 +295,7 @@ const ideas = [
 		flex: none;
 		flex-direction: column;
 		gap: calc(8 * var(--u));
-		width: calc(212 * var(--u));
+		width: calc(180 * var(--u));
 		padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u));
 		border-radius: calc(16 * var(--u));
 		box-shadow: 0 0 0 1px #ffffff12;
@@ -305,6 +310,7 @@ const ideas = [
 		white-space: nowrap;
 	}
 	.head i {
+		flex: none;
 		width: calc(8 * var(--u));
 		height: calc(8 * var(--u));
 		border-radius: 50%;
@@ -321,6 +327,39 @@ const ideas = [
 	}
 	.head span {
 		margin-left: auto;
+	}
+	.view {
+		--icon: 13;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(24 * var(--u));
+		padding: 0 calc(2 * var(--u)) 0 calc(6 * var(--u));
+		color: #737373;
+		font-size: calc(11 * var(--u));
+		line-height: calc(20 * var(--u));
+	}
+	.view > span {
+		display: flex;
+		padding: calc(2 * var(--u));
+		border-radius: calc(7 * var(--u));
+		box-shadow: inset 0 0 0 1px #ffffff1a;
+	}
+	.view > span > * {
+		padding: 0 calc(7 * var(--u));
+		border-radius: calc(5 * var(--u));
+	}
+	.view b {
+		background: #ffffff1a;
+		color: #fafafa;
+	}
+	.none {
+		padding: calc(19 * var(--u)) 0;
+		border: 1px dashed #ffffff14;
+		border-radius: calc(12 * var(--u));
+		color: #737373;
+		font-size: calc(12 * var(--u));
+		text-align: center;
 	}
 	/* Of one height, so that each knows where the others were. */
 	.card {
@@ -344,7 +383,7 @@ const ideas = [
 	@keyframes sort {
 		from {
 			border-color: #ffffff14;
-			translate: calc(var(--right) * -224 * var(--u)) calc(var(--down) * -1 * var(--u));
+			translate: calc(var(--right) * -192 * var(--u)) calc(var(--down) * -1 * var(--u));
 		}
 		40% {
 			rotate: -1.4deg;
@@ -379,12 +418,21 @@ const ideas = [
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	.branch {
+		font-family: var(--mono);
+		font-size: calc(11 * var(--u));
+	}
 	.why {
 		display: flex;
 		gap: calc(5 * var(--u));
 		color: #8a8a8a;
 		font-size: calc(10.5 * var(--u));
 		white-space: nowrap;
+	}
+	.why b {
+		overflow: hidden;
+		font-weight: 400;
+		text-overflow: ellipsis;
 	}
 	.why span {
 		color: #51a2ff;
@@ -399,6 +447,13 @@ const ideas = [
 		display: flex;
 		align-items: center;
 		gap: calc(4 * var(--u));
+	}
+
+	.chips i {
+		width: calc(7 * var(--u));
+		height: calc(7 * var(--u));
+		border-radius: 50%;
+		background: #fe9a00;
 	}
 
 	.panel {
@@ -454,9 +509,9 @@ const ideas = [
 		padding: calc(16 * var(--u));
 		font-size: calc(13.5 * var(--u));
 	}
-	/* As high as the answer, so that the camera does not have to follow. */
+	/* As high as while Claude works, which is what the camera goes to. The answer reaches below it. */
 	.turn {
-		height: calc(392 * var(--u));
+		height: calc(236 * var(--u));
 		margin-bottom: auto;
 	}
 	.about-new {
@@ -552,8 +607,8 @@ const ideas = [
 		display: block;
 		color: #7ee2b8;
 		font-family: var(--mono);
-		font-size: calc(12.5 * var(--u));
-		line-height: 1.65;
+		font-size: calc(11.5 * var(--u));
+		line-height: 1.6;
 		white-space: pre;
 	}
 
@@ -566,7 +621,10 @@ const ideas = [
 		.reloaded {
 			margin-right: 0;
 		}
-		.extra {
+		.extra,
+		.view,
+		.none,
+		.empty {
 			display: none;
 		}
 		.columns {
@@ -583,6 +641,12 @@ const ideas = [
 		}
 		.ask .field {
 			font-size: calc(14 * var(--u));
+		}
+		.rule {
+			padding-inline: calc(11 * var(--u));
+		}
+		.line {
+			font-size: calc(10.2 * var(--u));
 		}
 		/* In one line, as the app has them when there are many. */
 		.card {

@@ -5,7 +5,6 @@
 
 // The app's window, which the page changes: `script.ts` sets how deep, and what the visitor has chosen.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-import Bot from "@lucide/astro/icons/bot";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import FileDiff from "@lucide/astro/icons/file-diff";
@@ -22,7 +21,7 @@ import Settings from "@lucide/astro/icons/settings";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import SquareKanban from "@lucide/astro/icons/square-kanban";
 import SquareTerminal from "@lucide/astro/icons/square-terminal";
-import { repositories } from "../home/sample.ts";
+import { reactions, repositories } from "../home/sample.ts";
 import { colorNames, label, requests, themes } from "./values.ts";
 
 /** A part of a plugin, hidden until the plugin is in. */
@@ -59,9 +58,10 @@ const changed = [
 		<div class="menu home"><House />ホーム</div>
 		<div class="menu"><KeyRound />端末</div>
 		<div class="menu"><Puzzle />プラグイン</div>
-		<div class="menu"><Bot />自動処理</div>
 		<div class="menu kanban" {...part("kanban")}><SquareKanban />カンバン</div>
 		<div class="menu"><Settings />設定</div>
+		<div class="heading">Reactions<ChevronDown /></div>
+		<div class="reactions">{reactions.map(({ emoji }) => <span>{emoji}</span>)}</div>
 		<div class="heading">worktree</div>
 		{
 			repositories.map(({ name, worktrees }) => (
@@ -91,6 +91,7 @@ const changed = [
 		</div>
 		<div class="body">
 			<div class="conversation">
+				<p class="turn">1 件目 · あなた · 11:09</p>
 				<p class="request">ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
 				<div class="answer">
 					<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
@@ -252,9 +253,28 @@ const changed = [
 		border-radius: calc(8 * var(--u));
 	}
 	.heading {
+		--icon: 12;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		margin: calc(12 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u));
 		color: var(--muted-foreground);
 		font-size: calc(11.5 * var(--u));
+	}
+	.reactions {
+		display: flex;
+		padding: calc(3 * var(--u)) calc(10 * var(--u)) 0;
+	}
+	.reactions span {
+		display: grid;
+		place-items: center;
+		width: calc(25 * var(--u));
+		height: calc(25 * var(--u));
+		margin-right: calc(-4 * var(--u));
+		border-radius: 50%;
+		background: var(--neutral-800);
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--surface);
+		font-size: calc(12.5 * var(--u));
 	}
 	.repository {
 		--icon: 12;
@@ -354,12 +374,12 @@ const changed = [
 		min-width: 0;
 		padding: calc(18 * var(--u)) calc(22 * var(--u)) 0;
 	}
+	.turn {
+		color: var(--muted-foreground);
+		font-size: calc(11.5 * var(--u));
+	}
 	.request {
-		width: fit-content;
-		margin-left: auto;
-		padding: calc(8 * var(--u)) calc(13 * var(--u));
-		border-radius: calc(14 * var(--u));
-		background: var(--neutral-800);
+		margin-top: calc(4 * var(--u));
 		line-height: 1.55;
 	}
 	.answer {

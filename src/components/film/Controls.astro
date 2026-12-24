@@ -68,6 +68,10 @@ const { scenes } = Astro.props;
 	:global(.film[data-on]) .play {
 		display: none;
 	}
+	/* The large button in the window is there instead. */
+	:global(.film[data-ready]:not([data-on], [data-playing])) .toggle {
+		visibility: hidden;
+	}
 	.scene {
 		padding-top: 12px;
 		background:

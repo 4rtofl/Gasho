@@ -56,7 +56,7 @@ export const lines = [
 ] as const;
 export type Line = (typeof lines)[number];
 
-export const size = { wide: [1216, 406], slim: [340, 578] } as const;
+export const size = { wide: [1216, 406], slim: [340, 592] } as const;
 /** Between the own machines and the services outside. */
 export const border = { wide: 946, slim: 434 } as const;
 

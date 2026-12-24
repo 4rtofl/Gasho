@@ -5,155 +5,9 @@
 
 // The questions of a developer who has not used it yet. The answers are all open: they are short, and are searched with
 // the browser's own search.
+import { groups, plain } from "../components/faq/questions.ts";
 import Page from "../layouts/Page.astro";
 
-/** The answers are HTML; the first sentence of each is the answer. */
-const groups = [
-	{
-		id: "before",
-		name: "使い始める前",
-		questions: [
-			{
-				q: "1 台のパソコンだけでも使えますか",
-				a: [
-					"Mac か Linux なら、使えます。その 1 台に、アプリと、エージェントを動かすプログラムの両方を入れます。",
-					'<a href="/docs/">1 台に入れる手順</a>',
-				],
-			},
-			{
-				q: "Windows で使えますか",
-				a: [
-					"アプリは Windows で動きます。エージェントを動かすマシンには、Mac か Linux が別に要ります。WSL で動くかは、まだ確かめていません。",
-				],
-			},
-			{
-				q: "Intel の Mac で使えますか",
-				a: ["使えません。Mac 向けに配っているのは、Apple シリコン用だけです。"],
-			},
-			{
-				q: "どのエージェントを動かせますか",
-				a: [
-					"Claude Code・Codex・Antigravity・Qwen Code です。それぞれの公式のコマンドを、そのまま起動します。自動処理と、スマートフォンから続ける機能は、Claude Code だけで使えます。",
-				],
-			},
-			{
-				q: "Gasho Canary とは何ですか",
-				a: [
-					"新しい機能を先に入れたアプリです。いま配っているのは、この Gasho Canary です。正規版の Gasho は、これから出します。",
-				],
-			},
-		],
-	},
-	{
-		id: "money",
-		name: "料金と契約",
-		questions: [
-			{
-				q: "無料で使えますか",
-				a: [
-					"Gasho は、どの機能も無料です。エージェントを動かすための、Claude や ChatGPT などのプランか API の料金は、別にかかります。",
-					'<a href="/pricing/">料金</a>',
-				],
-			},
-			{
-				q: "Gasho を通すと、エージェントの使用量は増えますか",
-				a: [
-					"少し増えます。工程や図をアプリに出すための指示を、セッションに足します。また、やり取りの見出しを Claude Code の Haiku で付けることがあります。読ませるのは、そのときの指示と返答だけです。",
-				],
-			},
-			{
-				q: "会社の仕事で使えますか",
-				a: [
-					"使えます。コードは MPL-2.0 で公開していて、見積もりや契約は要りません。書き換えた Gasho を配るときは、書き換えたファイルのコードも、受け取る人が見られるようにします。",
-				],
-			},
-			{
-				q: "チームで 1 つの Gasho サーバーを使えますか",
-				a: [
-					"使えますが、人ごとの権限がありません。登録した端末からは、だれでもすべてのセッションを見て指示できます。分けたいときは、1 人に 1 つずつ入れます。",
-				],
-			},
-		],
-	},
-	{
-		id: "data",
-		name: "コードと会話",
-		questions: [
-			{
-				q: "コードや会話が、Gasho の開発元に送られますか",
-				a: [
-					"送られません。開発元のサーバーに届くのは、新しい版があるかの問い合わせと、ファイルのダウンロードです。エージェントの会社には、ふだんと同じように、エージェントが会話を送ります。",
-					'<a href="/how-it-works/">何がどこを通るか</a>',
-				],
-			},
-			{
-				q: "エージェントのログインの情報は、どこに置かれますか",
-				a: [
-					"公式のコマンドが、そのマシンに保存します。Gasho は読みません。API キーをアプリで足したときは、エージェントを動かすマシンの、本人だけが読めるファイルに置きます。",
-				],
-			},
-			{
-				q: "これまでの Claude Code の設定や会話は使えますか",
-				a: [
-					"使えます。設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使われます。過去の会話も、worktree ごとの「過去の会話」から続けられます。",
-				],
-			},
-		],
-	},
-	{
-		id: "using",
-		name: "使っているとき",
-		questions: [
-			{
-				q: "アプリを閉じると、エージェントは止まりますか",
-				a: [
-					"止まりません。エージェントを動かすマシンの電源が入っていれば、作業は続きます。1 台だけで使っていて、そのパソコンがスリープすると、作業も止まります。",
-				],
-			},
-			{
-				q: "ターミナルで起動した Claude Code も操作できますか",
-				a: [
-					"指示を送れるのは、Gasho から起動したセッションだけです。ターミナルのほうを終えてから、「過去の会話」で開くと、続きを Gasho で進められます。",
-				],
-			},
-			{
-				q: "スマートフォンから使えますか",
-				a: [
-					"Claude Code のセッションは、公式の Claude アプリから続けられます。Claude の有料のプランが要ります。スマートフォン用の Gasho のアプリは、iOS 向けを試作しています。",
-					'<a href="/docs/iphone/">スマートフォンから続ける</a>',
-				],
-			},
-			{
-				q: "自動で更新されますか",
-				a: [
-					"自動では更新しません。新しい版が出るとアプリに出るので、好きなときに「すべて更新」を押します。更新のあいだも、セッションは止まりません。",
-					'<a href="/changelog/">Change log</a>',
-				],
-			},
-		],
-	},
-	{
-		id: "leaving",
-		name: "やめるとき",
-		questions: [
-			{
-				q: "やめると、何が残りますか",
-				a: [
-					"リポジトリ・worktree・エージェントとの会話は、そのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。",
-				],
-			},
-			{
-				q: "どうやって外しますか",
-				a: [
-					"裏で動いているプログラムを止めて、フォルダーを消します。まとめて外すコマンドは、まだありません。",
-					'<a href="/docs/uninstall/">Gasho を外す手順</a>',
-				],
-			},
-		],
-	},
-];
-
-const plain = (html: string) => html.replace(/<[^>]+>/g, "");
 const data = JSON.stringify({
 	"@context": "https://schema.org",
 	"@type": "FAQPage",
@@ -180,8 +34,8 @@ const data = JSON.stringify({
 				groups.map(({ id, name, questions }) => (
 					<section id={id}>
 						<h2>{name}</h2>
-						{questions.map(({ q, a: [answer, link] }) => (
-							<div class="question">
+						{questions.map(({ id, q, a: [answer, link] }) => (
+							<div class="question" id={id}>
 								<h3>{q}</h3>
 								<div>
 									<p set:html={answer?.replace(/^.+?。/, "<strong>$&</strong>")} />
@@ -234,8 +88,14 @@ const data = JSON.stringify({
 	nav span {
 		font-variant-numeric: tabular-nums;
 	}
-	section {
+	section,
+	.question {
 		scroll-margin-top: 84px;
+	}
+	/* The one that a link leads to. */
+	.question:target h3 {
+		text-decoration: underline 1.5px;
+		text-underline-offset: 6px;
 	}
 	section + section {
 		margin-top: 72px;

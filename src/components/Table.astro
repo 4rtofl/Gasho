@@ -62,7 +62,7 @@ const [first, ...rest] = heads;
 	}
 	td :global(code) {
 		color: var(--ink);
-		overflow-wrap: anywhere;
+		white-space: nowrap;
 	}
 	td :global(a) {
 		color: var(--ink);
@@ -101,6 +101,10 @@ const [first, ...rest] = heads;
 			display: grid;
 			grid-template-columns: 104px minmax(0, 1fr);
 			margin-top: 6px;
+		}
+		td :global(code) {
+			overflow-wrap: anywhere;
+			white-space: normal;
 		}
 		td::before {
 			padding-top: 1px;

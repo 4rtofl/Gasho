@@ -62,6 +62,8 @@ body {
 	font: 400 16px / 1.75 var(--font);
 	-webkit-font-smoothing: antialiased;
 	word-break: auto-phrase;
+	/* Safari otherwise starts lines with "ー" and small letters. */
+	line-break: strict;
 	text-wrap: pretty;
 }
 /* Where the browser does not find the phrases, the headings break only where the build marked them (phrases.ts). */

@@ -45,6 +45,8 @@ const line = lineOf(topic ?? after ?? "plugins");
 	}
 	.last {
 		--arrival: 64px;
+		grid-template-columns: minmax(0, 640px) minmax(0, 340px);
+		justify-content: space-between;
 		padding-top: 50px;
 	}
 	.topic {
@@ -101,7 +103,8 @@ const line = lineOf(topic ?? after ?? "plugins");
 	}
 	@media (max-width: 1140px) {
 		.large,
-		.small {
+		.small,
+		.last {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.side {

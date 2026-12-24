@@ -6,9 +6,9 @@
 // The Kanban plugin's board, and requests to press. Each makes Claude add a line to the rule of the board, and its card
 // moves. As drawn, the first one is pressed.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ArrowUpDown from "@lucide/astro/icons/arrow-up-down";
 import Check from "@lucide/astro/icons/check";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
-import Zap from "@lucide/astro/icons/zap";
 import { phrases } from "../../phrases.ts";
 import { columns } from "./board.ts";
 import Once from "./Once.astro";
@@ -49,14 +49,18 @@ const drawn = [
 						drawn.map(({ name, color, cards }) => (
 							<div class="column" data-column={name}>
 								<div class="head"><i style={`background: ${color}`} /><b>{name}</b><span>{cards.length}</span></div>
-								{cards.map(({ pull, name, ago, title, why, home, is, chip, busy }) => (
-									<div class:list={["card", { moved: is === pressed.id }]} data-home={home} data-is={is}>
-										<div class="about"><pull.icon size={14} color={pull.color} /><b>{name}</b><span>{ago}</span></div>
-										<div class="title">{title}</div>
-										<div class="why"><span class="stays">{why}</span><span class="moves">{requests.find(({ id }) => id === is)?.why}</span> <em>{home}から</em></div>
-										<div class="chips"><span>{chip}</span>{busy && <span><Zap size={12} color="#34d399" />作業中</span>}</div>
-									</div>
-								))}
+								<div class="view"><ArrowUpDown size={13} /><span><b>詳細</b><span>簡潔</span></span></div>
+								<div class="cards">
+									{cards.map(({ pull, name, ago, title, why, home, is, chip, session }) => (
+										<div class:list={["card", { moved: is === pressed.id }]} data-home={home} data-is={is}>
+											<div class="about"><pull.icon size={14} color={pull.color} /><b>{name}</b><span>{ago}</span></div>
+											<div class:list={["title", { branch: title.includes("/") }]}>{title}</div>
+											<div class="why"><span class="stays">{why}</span><span class="moves">{requests.find(({ id }) => id === is)?.why}</span><em>{home}から</em></div>
+											<div class="chips"><span>{chip}</span>{session && <span><i />{session}</span>}</div>
+										</div>
+									))}
+								</div>
+								{cards.length === 0 && <div class="none">なし</div>}
 							</div>
 						))
 					}
@@ -97,6 +101,7 @@ const drawn = [
 	];
 	const cards = all(".card");
 	const columns = all(".column");
+	const lists = all(".cards");
 	const buttons = all<HTMLButtonElement>("[data-request]");
 	const [working] = all(".working");
 	const [answer] = all(".answer");
@@ -111,17 +116,16 @@ const drawn = [
 	function sort(moves = true) {
 		const from = new Map(cards.map((card) => [card, card.getBoundingClientRect()]));
 		const before = new Map(cards.map((card) => [card, card.parentElement]));
-		const [mine] = columns;
+		const [mine] = lists;
 		homes.forEach((home, i) => {
-			const column = columns[i];
-			column?.append(...home);
+			lists[i]?.append(...home);
 		});
-		for (const id of asked) mine?.children[0]?.after(...cards.filter((card) => card.dataset.is === id));
+		for (const id of asked) mine?.prepend(...cards.filter((card) => card.dataset.is === id));
 		const moved = cards.filter((card) => card.parentElement !== before.get(card));
 		for (const card of cards) card.classList.toggle("moved", card.dataset.is !== undefined && card.dataset.is === asked.at(-1));
-		for (const column of columns) {
+		for (const [i, column] of columns.entries()) {
 			const count = column.querySelector(".head span");
-			if (count) count.textContent = `${column.childElementCount - 1}`;
+			if (count) count.textContent = `${lists[i]?.childElementCount}`;
 		}
 		if (!moves) return moved.length;
 		for (const card of cards) {
@@ -276,7 +280,7 @@ const drawn = [
 		--soft: #a3a3a3;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 304px;
-		height: 560px;
+		height: 584px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: #0a0a0a;
@@ -309,16 +313,21 @@ const drawn = [
 	/* The last one goes on behind the conversation, as in the app. */
 	.columns {
 		display: grid;
-		grid-template-columns: repeat(5, 165px);
+		grid-template-columns: repeat(6, 165px);
 		gap: 7px;
 		align-items: start;
 		padding: 0 10px;
 	}
-	.column {
+	.column,
+	.cards {
 		display: flex;
 		flex-direction: column;
-		gap: 7px;
 		min-width: 0;
+	}
+	.cards {
+		gap: 7px;
+	}
+	.column {
 		padding: 2px 5px 6px;
 		border-radius: 14px;
 		box-shadow: 0 0 0 1px #ffffff12;
@@ -353,6 +362,45 @@ const drawn = [
 		color: var(--soft);
 		font-size: 11px;
 		line-height: 20px;
+	}
+	.column:first-child .head span {
+		background: #fe9a001a;
+		color: #ffb900;
+	}
+	.column:nth-child(2) .head span {
+		background: #00bc7d1a;
+		color: #00d492;
+	}
+	.view {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 2px 7px 6px;
+		color: #737373;
+		font-size: 10.5px;
+		line-height: 18px;
+	}
+	.view > span {
+		display: flex;
+		padding: 2px;
+		border-radius: 7px;
+		box-shadow: inset 0 0 0 1px #ffffff1a;
+	}
+	.view > span > * {
+		padding: 0 7px;
+		border-radius: 5px;
+	}
+	.view b {
+		background: #ffffff1a;
+		color: #fafafa;
+	}
+	.none {
+		padding: 18px 0;
+		border: 1px dashed #ffffff14;
+		border-radius: 11px;
+		color: #737373;
+		font-size: 12px;
+		text-align: center;
 	}
 	.card {
 		position: relative;
@@ -393,12 +441,24 @@ const drawn = [
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.why {
-		color: #8a8a8a;
+	.branch {
+		font-family: var(--mono);
 		font-size: 11px;
 	}
+	.why {
+		display: flex;
+		gap: 5px;
+		color: #8a8a8a;
+		font-size: 11px;
+		letter-spacing: -0.05em;
+		white-space: nowrap;
+	}
+	.why span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 	.why em {
-		display: block;
+		flex: none;
 		color: #60a5fa;
 	}
 	.moves,
@@ -428,6 +488,12 @@ const drawn = [
 		color: var(--soft);
 		font-size: 11px;
 		white-space: nowrap;
+	}
+	.chips i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #fe9a00;
 	}
 
 	.chat {
@@ -514,7 +580,7 @@ const drawn = [
 
 	@container (max-width: 1000px) {
 		.columns {
-			grid-template-columns: repeat(5, 156px);
+			grid-template-columns: repeat(6, 156px);
 		}
 	}
 	/* All of the columns below each other, with a line for each card. */
@@ -537,8 +603,12 @@ const drawn = [
 			grid-template-columns: minmax(0, 1fr);
 			padding-bottom: 14px;
 		}
-		.column {
+		.cards {
 			gap: 4px;
+		}
+		.view,
+		.column:has(.none) {
+			display: none;
 		}
 		.head {
 			height: 29px;

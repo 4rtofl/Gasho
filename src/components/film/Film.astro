@@ -26,6 +26,9 @@ interface Props {
 const { scenes, still, label, size = [1400, 880], phone = [668, 880], start = "view", bare = false } = Astro.props;
 const [width, height] = size;
 const [phoneWidth, phoneHeight] = phone;
+const seconds = Math.round(scenes.reduce((sum, { length }) => sum + length, 0) / 1000);
+/** Without it, the button is taken for one of the app's. */
+const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 ---
 
 <div class="film" data-scenes={JSON.stringify(scenes)} data-still={JSON.stringify(still)} data-start={start}>
@@ -41,7 +44,7 @@ const [phoneWidth, phoneHeight] = phone;
 			</div>
 			<div class="titles" aria-hidden="true"><slot name="titles" /></div>
 		</div>
-		<button class="start" type="button"><span><Play size={18} fill="currentColor" />再生</span></button>
+		<button class="start" type="button"><span><Play size={18} fill="currentColor" />再生<small aria-hidden="true">{time}</small></span></button>
 	</div>
 	{!bare && <slot name="controls"><Controls scenes={scenes} now={still.scene} /></slot>}
 </div>
@@ -209,6 +212,11 @@ const [phoneWidth, phoneHeight] = phone;
 		box-shadow: 0 0 80px 46px #0a0a0ae0;
 		color: #0e0f11;
 		font: 650 17px / 1 var(--font);
+	}
+	.start small {
+		opacity: 0.6;
+		font-size: 0.88em;
+		font-variant-numeric: tabular-nums;
 	}
 	.start:hover span {
 		background: #fff;

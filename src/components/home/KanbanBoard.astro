@@ -440,7 +440,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	}
 	/* The others go back, so that the one stands out. */
 	.columns:has(.moved) .card:not(.moved) > * {
-		opacity: 0.72;
+		opacity: 0.82;
 	}
 	.card > * {
 		transition: opacity 0.3s;
@@ -703,6 +703,8 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			display: none;
 		}
 		.why {
+			color: #a8a8a8;
+			font-size: 12px;
 			letter-spacing: 0;
 		}
 		.chat {

@@ -14,7 +14,7 @@ const missing = browserOnly.find(({ id }) => id === plugin);
 ---
 
 {missing && <>今は、<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と使えます。</>}
-{!plugin && browserOnly.length > 0 && <><span class="phrase">今アプリで使えるのは</span> {plugins.length - browserOnly.length}&nbsp;個で、残りの {browserOnly.length}&nbsp;個は <a href="/faq/#browser">ブラウザーで Gasho を開く</a>と使えます。</>}
+{!plugin && browserOnly.length > 0 && <><span class="phrase">今アプリで使えるのは</span> {plugins.length - browserOnly.length}&nbsp;個で、残りの {browserOnly.length}&nbsp;個は<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と使えます。</>}
 
 <style>
 	a {

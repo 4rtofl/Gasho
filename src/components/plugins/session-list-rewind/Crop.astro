@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /** The sessions of each worktree: a list of the first has their place in the sidebar. */
-const worktrees = [
+const worktrees: { name: string; busy?: boolean; sessions: { name: string; busy?: boolean; asks?: boolean }[] }[] = [
 	{ name: "login-error", busy: true, sessions: [{ name: "ログインのエラー" }, { name: "テストを足す", busy: true }] },
 	{ name: "sign-up", busy: true, sessions: [{ name: "登録の画面", asks: true, busy: true }, { name: "メールの文面" }] },
 	{ name: "readme", sessions: [{ name: "README を書き直す" }] },

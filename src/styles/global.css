@@ -257,6 +257,40 @@ pre code {
 	opacity: 0.22;
 }
 
+/* From a page to the next one: the header stays, and what is under it changes on the same paper. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+	body > header {
+		view-transition-name: header;
+	}
+	::view-transition {
+		background: var(--paper);
+	}
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		mix-blend-mode: normal;
+	}
+	::view-transition-old(root) {
+		animation: page-out 0.1s ease-in both;
+	}
+	::view-transition-new(root) {
+		animation: page-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) 0.07s both;
+	}
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(7px);
+	}
+}
+
 /* On paper: the light colors on white, whichever theme is on, and nothing to press. */
 @media print {
 	:root:root {

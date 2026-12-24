@@ -21,12 +21,12 @@ export const { scenes, still, during } = film(
 		{
 			name: "コミットも指示も、同じ青のボタン",
 			about: "背景の灰色も、VS Code と同じ値です。",
-			length: 8800,
+			length: 9900,
 			beats: [
 				{ at: 0, moment: "talk" },
-				{ at: 400, look: { at: "commit", zoom: 1.8, phone: 1, over: 1300 } },
-				{ at: 3100, look: { at: "send", zoom: 1.8, phone: 1, over: 1700 } },
-				{ at: 6200, look: { over: 1300 } },
+				{ at: 400, look: { at: "commit", zoom: 1.8, phone: 1.5, over: 1300 } },
+				{ at: 3100, look: { at: "composer", zoom: 2.4, phone: 1, over: 2300 } },
+				{ at: 7000, look: { over: 1500 } },
 			],
 		},
 	],

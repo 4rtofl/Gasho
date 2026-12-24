@@ -48,8 +48,7 @@ const counts = (id: string, count: number) => {
 			<span class="kit-button"><RefreshCw />今すぐ見直す</span>
 		</div>
 	</div>
-	<i class="back" {...during(["whole"])}></i>
-	<i class="along" {...during(["along", "whole"])}></i>
+	<i class="along" {...during(["along"])}></i>
 	<div class="columns">
 		{
 			columns.map(({ id, name, color, width, brief, cards }) => (
@@ -225,32 +224,26 @@ const counts = (id: string, count: number) => {
 	/* Where the camera goes: the three columns that a card moves through. Lower, there is room for a card's menu. */
 	.near {
 		position: absolute;
-		top: calc(108 * var(--u));
-		left: calc(15 * var(--u));
-		width: calc(782 * var(--u));
-		height: calc(405 * var(--u));
+		top: calc(110 * var(--u));
+		left: calc(30 * var(--u));
+		width: calc(752 * var(--u));
+		height: calc(376 * var(--u));
 	}
 	.near.lower {
-		top: calc(162 * var(--u));
+		top: calc(185 * var(--u));
 	}
 
-	.along,
-	.back {
+	.along {
 		position: absolute;
 	}
-	/* Two columns fit on a phone. The next ones are scrolled to. */
+	/* Two columns fit on a phone. The next ones are scrolled to. The still shows the first two. */
 	@container (max-width: 560px) {
 		.column.mine {
 			width: calc(250 * var(--u));
 		}
-		.along:not([hidden]) + .columns {
-			translate: calc(-262 * var(--u)) 0;
-		}
 		:global([data-playing]) .along:not([hidden]) + .columns {
+			translate: calc(-262 * var(--u)) 0;
 			animation: board-along 0.9s cubic-bezier(0.4, 0, 0.1, 1);
-		}
-		:global([data-playing]) .back:not([hidden]) ~ .columns {
-			animation: board-back 0.9s cubic-bezier(0.4, 0, 0.1, 1);
 		}
 		.top b + span {
 			white-space: nowrap;
@@ -261,11 +254,6 @@ const counts = (id: string, count: number) => {
 		.menu {
 			top: calc(466 * var(--u));
 			width: calc(270 * var(--u));
-		}
-	}
-	@keyframes board-back {
-		from {
-			translate: calc(-262 * var(--u)) 0;
 		}
 	}
 	@keyframes board-along {

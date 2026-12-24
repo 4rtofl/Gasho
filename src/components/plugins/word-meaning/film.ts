@@ -22,7 +22,7 @@ export const { scenes, still, during } = film(
 		{
 			name: "知っている語も、この文での意味で",
 			about: "「衝突」なら、同じ行を別々に変えたことだと出ます。",
-			length: 11900,
+			length: 9400,
 			beats: [
 				{ at: 0, moment: "kept" },
 				{ at: 900, moment: "closed", press: "first-close" },
@@ -30,7 +30,6 @@ export const { scenes, still, during } = film(
 				{ at: 2700, moment: "chosen", press: "second-end" },
 				{ at: 3600, moment: "wondering", press: "second-ask" },
 				{ at: 4400, moment: "answered" },
-				{ at: 9400, look: { over: 1300 } },
 			],
 		},
 	],

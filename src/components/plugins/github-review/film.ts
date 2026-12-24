@@ -31,14 +31,14 @@ export const { scenes, still, during } = film(
 		{
 			name: "終わると、判定と理由が読める",
 			about: "同じ結果が、PR のコメントにも残ります。",
-			length: 11300,
+			length: 12600,
 			beats: [
 				{ at: 0, moment: "waiting" },
 				{ at: 100, look: { at: "rows", zoom: 1.33, phone: 1 } },
 				{ at: 1300, moment: "good" },
 				{ at: 2800, moment: "bad" },
 				{ at: 5000, moment: "reading", press: "pull-47" },
-				{ at: 5400, look: { at: "result", zoom: 1.9, phone: 1 } },
+				{ at: 5400, look: { at: "result", zoom: 2.7, phone: 1, over: 1400 } },
 			],
 		},
 		{

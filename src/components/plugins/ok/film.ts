@@ -34,7 +34,7 @@ export const { scenes, still, during } = film(
 			length: 10700 + HOLD,
 			beats: [
 				{ at: 0, moment: "ready", look: { at: "page", zoom: 1.6, phone: 1 } },
-				{ at: 500, look: { at: "ring", zoom: 2.5, phone: 1.28, over: 1500 } },
+				{ at: 500, look: { at: "ring", zoom: 2.35, phone: 1, over: 1500 } },
 				{ at: 2100, moment: "reaching" },
 				{ at: 2800, moment: "holding" },
 				{ at: 2800 + HOLD, moment: "sent" },

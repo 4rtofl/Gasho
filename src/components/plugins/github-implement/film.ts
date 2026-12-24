@@ -18,7 +18,7 @@ export const { scenes, still, during } = film(
 				{ at: 0, moment: "talking", look: beside },
 				{ at: 1000, moment: "reviewed", press: "tab" },
 				{ at: 2000, moment: "reading" },
-				{ at: 3200, look: { at: "thread", zoom: 1.85, phone: 1 } },
+				{ at: 3200, look: { at: ["mio", "thread"], zoom: 1.85, phone: 1 } },
 				{ at: 8500, look: { ...beside, over: 1200 } },
 				{ at: 10200, moment: "back", press: "session" },
 				{ at: 10600, look: { at: "composer", zoom: beside.zoom, phone: 1 } },
@@ -44,7 +44,7 @@ export const { scenes, still, during } = film(
 		{
 			name: "worktree まで片付ける",
 			about: "要らなくなった worktree を、中のセッションごと消します。",
-			length: 11300,
+			length: 9900,
 			beats: [
 				{ at: 0, moment: "leftover", look: { at: "head", zoom: 1.8, phone: 1 } },
 				{ at: 1000, moment: "asking", press: "remove" },
@@ -52,7 +52,7 @@ export const { scenes, still, during } = film(
 				{ at: 4700, moment: "removing", press: "delete" },
 				{ at: 5800, moment: "gone" },
 				{ at: 6800, moment: "removed" },
-				{ at: 8700, look: { over: 1300 } },
+				{ at: 7100, look: { over: 1300 } },
 			],
 		},
 	],

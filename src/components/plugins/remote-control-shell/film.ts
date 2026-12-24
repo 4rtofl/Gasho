@@ -18,7 +18,7 @@ export const { scenes, still, during } = film(
 			beats: [
 				{ at: 0, moment: "working", look: beside },
 				{ at: 1000, moment: "opened", press: "shell" },
-				{ at: 1400, look: { at: "terminal", zoom: 2, phone: 1 } },
+				{ at: 1400, look: { at: "terminal", zoom: 2.07, phone: 1 } },
 				{ at: 2800, moment: "serving" },
 				{ at: 3100 + typed, moment: "started" },
 				{ at: 3800 + typed, moment: "served" },

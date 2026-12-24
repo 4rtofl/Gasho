@@ -148,7 +148,7 @@ const findings = [
 </div>
 <div class="panel" {...reading}>
 	<PanelHead about="example/sample-app #47">招待のメールを送り直せるようにする</PanelHead>
-	<div class="content" data-spot="result">
+	<div class="content">
 		<div class="card">
 			<small>Open · sora が 3 時間前に開いた · <code>feat/resend-invite</code></small>
 			<p><em class="verdict bad"><i></i>要修正</em><small>今の head をレビューして、マージの前に直すところがあると判定しました</small></p>
@@ -156,6 +156,7 @@ const findings = [
 		</div>
 		<b>レビューの結果</b>
 		<div class="card comment">
+			<i class="read" data-spot="result"></i>
 			<small><b>you</b>たった今</small>
 			<b>🤖 Agent によるレビュー</b>
 			{findings.map(({ level, text, file }) => <p class="finding"><b>{level}</b>{file && <code>{file}</code>}<span>{text}</span></p>)}
@@ -300,6 +301,13 @@ const findings = [
 		left: calc(42 * var(--u));
 		width: calc(988 * var(--u));
 		height: calc(500 * var(--u));
+	}
+	.comment {
+		position: relative;
+	}
+	.read {
+		position: absolute;
+		inset: calc(12 * var(--u)) 0;
 	}
 	/* From the worktrees in the sidebar to how the reviews are. */
 	.started {

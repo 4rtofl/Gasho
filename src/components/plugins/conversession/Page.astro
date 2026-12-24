@@ -5,7 +5,6 @@
 
 // The page of the plugin: the meetings on the left; on the right a new one, or the one that is held.
 import AppWindow from "@lucide/astro/icons/app-window";
-import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Copy from "@lucide/astro/icons/copy";
 import Flag from "@lucide/astro/icons/flag";
@@ -211,7 +210,8 @@ const raised = during(["raised", "spoke"]);
 				)
 			}
 			<div class="minutes comes" {...during(["writing"])}>
-				<div class="title"><b>議事録</b><span class="kit-button small" data-spot="copy" {...during(["minutes", "copied"])}><Copy />Markdown をコピー</span><span class="kit-button small copied" {...during(["copied"])}><Check />コピーしました</span></div>
+				<div class="title"><b>議事録</b><span class="kit-button small" {...during(["minutes"])}><Copy />Markdown をコピー</span></div>
+				<i class="decided" data-spot="decided"></i>
 				<p class="soft" {...during(["writing", "minutes"])}>議事録を作成しています…</p>
 				<div class="points" {...during(["minutes"])}>
 					{minutes.map(({ name, items }, i) => <div style={`--i: ${i}`}><b>{name}</b><ul>{items.map((item) => <li>{item}</li>)}</ul></div>)}
@@ -656,6 +656,7 @@ const raised = during(["raised", "spoke"]);
 		}
 	}
 	.minutes {
+		position: relative;
 		margin-top: calc(8 * var(--u));
 		padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
 		border: 1px solid var(--edge);
@@ -671,8 +672,11 @@ const raised = during(["raised", "spoke"]);
 		padding-bottom: calc(8 * var(--u));
 		border-bottom: 1px solid var(--edge);
 	}
-	.copied :global(svg) {
-		color: #00d492;
+	/* Where the camera goes: what is written on it. */
+	.decided {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(560 * var(--u));
 	}
 	.points {
 		display: flex;

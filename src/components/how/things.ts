@@ -60,7 +60,7 @@ export const things: Thing[] = [
 			many: [["agent2-ai", "agent2-github", "<daemon2-agent2"], ["<server-daemon2"], ["<app2-server"]],
 		},
 		stays: { few: { agent: "リポジトリ" }, many: { agent: "リポジトリ", agent2: "リポジトリ" } },
-		goes: "アプリで開いたファイルと差分だけが、回答と同じ道を通る",
+		goes: "アプリで開いたファイルだけが、回答と同じ道を通る",
 		kept: "エージェントを動かすマシンに。開いたファイルの中身は、Gasho サーバーに保存しない。編集の許可を待つあいだは、その編集の 4,000 文字までを Gasho サーバーにも置く。",
 		outside: "エージェントが読んだ所は、AI のサービスに。push したものは、GitHub に。",
 	},

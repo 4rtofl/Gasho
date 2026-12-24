@@ -32,7 +32,7 @@ export const groups = [
 				id: "agents",
 				q: "どのエージェントを動かせますか",
 				a: [
-					"Claude Code・Codex・Antigravity・Qwen Code です。それぞれの公式のコマンドを起動します。Claude Code は、ほかのエージェントを使うときも入れておきます。自動処理と、スマートフォンから続ける機能は、Claude Code だけで使えます。",
+					"Claude Code・Codex・Antigravity・Qwen Code です。それぞれの公式のコマンドを起動します。Claude Code は、ほかのエージェントだけを使うときも入れておきます。会話の見出しを付けるのに使い、ログインしていないと、見出しが付きません。自動処理と、スマートフォンから続ける機能は、Claude Code だけで使えます。",
 					'<a href="/agents/">エージェントごとの違い</a>',
 				],
 			},

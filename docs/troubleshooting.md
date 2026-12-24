@@ -222,8 +222,16 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 流すと、`gasho-daemon` が起動し直します。Claude Code のセッションは止まりません。Codex・Antigravity・Qwen Code は、作業中だと止まるので、終わってから流します。
 
+## マシンが遅い
+
+セッションの数だけ、エージェントのプログラムが動いて、メモリーを使います。マシンごとの使っている量は、アプリの「ホーム」の「メモリ」に出ます。
+
+- 使い終わったセッションは、アプリで開いて ⌘⌥W（Windows と Linux は Ctrl+Alt+W）で削除します。会話の記録は残ります
+- 90 分使わなかったセッションは、自動で休止して、メモリーを空けます。[`gasho-daemon` の設定](daemon-setup.md#設定)の `GASHO_HIBERNATE_AFTER_MINUTES` で、60 分まで短くできます
+
 ## アプリが開かない
 
+- **Mac**：Apple シリコンの Mac で動きます。Apple の公証を受けたアプリなので、初めて開くときの確認では「開く」を押します
 - **Linux**：Ubuntu 22.04 か、それより新しいものが要ります。`libxkbcommon-x11-0` と、Vulkan のドライバーも入れます
 - **Windows**：署名がまだ無いので、SmartScreen の確認が出ることがあります
 

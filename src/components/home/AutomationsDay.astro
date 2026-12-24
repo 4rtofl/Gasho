@@ -53,7 +53,7 @@ const runs = [
 						<div class="answer">
 							<p class="state"><b>Claude</b><span class="works"><LoaderCircle size={13} />作業中</span><span class="done">{done}</span></p>
 							<div class="done">
-								<b>{result}</b>
+								<b>{result.split(/(?<=。)/).map((sentence) => <span class="phrase">{sentence}</span>)}</b>
 								<p>{about}</p>
 							</div>
 						</div>
@@ -67,6 +67,7 @@ const runs = [
 <style>
 	.day {
 		--gap: 24px;
+		--from: 0 1;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0 var(--gap);
@@ -88,16 +89,11 @@ const runs = [
 		font-weight: 560;
 		line-height: 1.65;
 		letter-spacing: -0.01em;
-		text-indent: -0.5em;
 		font-feature-settings: "palt";
 	}
 
 	.asked span {
 		display: block;
-	}
-	/* Under the first letter, not under the bracket. */
-	.asked span + span {
-		text-indent: 0;
 	}
 	.when {
 		display: flex;
@@ -234,7 +230,7 @@ const runs = [
 	}
 	@keyframes day-goes {
 		from {
-			transform: scaleX(0);
+			scale: var(--from);
 		}
 	}
 	@keyframes day-strikes {
@@ -273,29 +269,77 @@ const runs = [
 		}
 	}
 
-	/* The day is longer than the page, and swiped. */
+	/* The day goes down, next to what happens in it. */
 	@container (max-width: 860px) {
 		.day {
-			--gap: 16px;
-			--ring: 12px;
-			grid-auto-columns: max(43cqw, min(86cqw, 290px));
-			grid-auto-flow: column;
-			grid-template-columns: none;
-			margin: 0 -20px 0 calc(-1 * var(--ring));
-			padding: 0 20px 2px var(--ring);
-			overflow-x: auto;
-			scroll-padding-left: var(--ring);
-			scroll-snap-type: x mandatory;
-			scrollbar-width: none;
+			--from: 1 0;
+			grid-template-columns: minmax(0, 1fr);
 		}
 		.run {
-			scroll-snap-align: start;
+			position: relative;
+			grid-row: auto;
+			grid-template-rows: auto 1fr;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+			gap: 0 24px;
+			padding: 0 0 40px 26px;
+		}
+		.run:last-child {
+			padding-bottom: 0;
 		}
 		.when {
-			height: 60px;
+			grid-row: 1;
+			height: 32px;
+		}
+		.when i {
+			position: absolute;
+			left: 0;
+		}
+		.way {
+			position: absolute;
+			top: 27px;
+			bottom: -5px;
+			left: 5px;
+			width: 1px;
+			height: auto;
+			margin: 0;
+		}
+		.run:last-child .way {
+			display: none;
+		}
+		.way::before {
+			transform-origin: 50% 0;
+		}
+		.asked {
+			grid-row: 2;
+			align-self: start;
+			margin-top: 6px;
 		}
 		.card {
+			grid-row: 1 / 3;
+			grid-column: 2;
+			padding: 16px;
+		}
+	}
+	/* Of the first and the last, only what came of it. */
+	@container (max-width: 560px) {
+		.run {
+			grid-template-rows: none;
+			grid-template-columns: minmax(0, 1fr);
+			padding-bottom: 28px;
+		}
+		.card {
+			grid-row: 3;
+			grid-column: 1;
+			gap: 12px;
+			margin-top: 12px;
 			padding: 14px;
+		}
+		.run:not(:nth-child(2)) :is(.event, .done p) {
+			display: none;
+		}
+		.run:not(:nth-child(2)) .answer {
+			padding-top: 0;
+			border-top: 0;
 		}
 	}
 </style>

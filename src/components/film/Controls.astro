@@ -14,7 +14,7 @@ interface Props {
 	now: number;
 }
 const { scenes, now } = Astro.props;
-/** Names alone are short enough for one row, also on a phone. */
+/** Names alone are short enough for one row, and for two on a phone. */
 const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 ---
 
@@ -152,12 +152,8 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 	}
 	@media (max-width: 560px) {
 		.short {
-			grid-template-columns: repeat(var(--scenes), auto);
-			gap: 14px 8px;
-		}
-		.short b {
-			font-size: 12.5px;
-			white-space: nowrap;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 16px;
 		}
 		:global(.film[data-ready]:not([data-on], [data-playing])) .toggle {
 			visibility: hidden;
@@ -165,11 +161,6 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 		.short .toggle {
 			grid-column: 1 / -1;
 			justify-self: end;
-		}
-	}
-	@media (max-width: 389px) {
-		.short {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

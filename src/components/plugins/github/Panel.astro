@@ -80,7 +80,6 @@ const log = `✖ 今日が誕生日の人を登録できる (4.1ms)
 Error: Process completed with exit code 1.`;
 ---
 
-<i class="near" data-spot="panel-top"></i>
 <div {...during(["runs", "failed"], ["list"])}>
 	<PanelHead about="example/sample-app">Actions</PanelHead>
 	<div class="content">
@@ -131,7 +130,7 @@ Error: Process completed with exit code 1.`;
 		</div>
 		<div class="job"><p><ChevronRight /><b class="mark good"><CircleCheck /></b>lint<small>18秒</small></p></div>
 		<div class="job">
-			<i class="near-log" data-spot="log"></i>
+			<i class="near" data-spot="log"></i>
 			<p><ChevronDown /><b class="mark bad"><CircleX /></b>test<small>24秒</small></p>
 			<div class="steps">
 				{
@@ -150,14 +149,6 @@ Error: Process completed with exit code 1.`;
 </div>
 
 <style>
-	/* Where the camera goes. */
-	.near {
-		position: absolute;
-		top: 0;
-		right: 0;
-		width: calc(660 * var(--u));
-		height: calc(395 * var(--u));
-	}
 	.content {
 		padding: calc(16 * var(--u));
 		font-size: calc(14 * var(--u));
@@ -270,7 +261,8 @@ Error: Process completed with exit code 1.`;
 		position: relative;
 		margin-top: calc(8 * var(--u));
 	}
-	.near-log {
+	/* Where the camera goes. */
+	.near {
 		position: absolute;
 		top: calc(-8 * var(--u));
 		right: calc(-16 * var(--u));
@@ -311,7 +303,7 @@ Error: Process completed with exit code 1.`;
 		font: calc(11.5 * var(--u)) / 1.6 var(--mono);
 	}
 	@container (max-width: 560px) {
-		.near-log {
+		.near {
 			left: calc(-16 * var(--u));
 			width: auto;
 		}

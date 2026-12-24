@@ -7,6 +7,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
 import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import Shelf from "../kit/Shelf.astro";
@@ -15,23 +16,12 @@ import Window from "../kit/Window.astro";
 import { during, request, scenes, still } from "./film.ts";
 
 const shelf = during(["shelf", "back"]);
-const plugins = {
-	id: "ayu-dark",
-	shown: ["ayu-dark", "ok", "word-meaning", "github"],
-	tab: "入れているもの",
-	installed: [{ count: 4, when: {} }],
-	off: during(["shelf", "worn"]),
-	open: during(["detail", "closed"]),
-	detail: {
-		turns: { off: during(["detail", "changing"]), changing: during(["changing", "worn"]), on: during(["worn"]) },
-	},
-} as const;
 const first = during(["plain", "shelf"], ["back", "asked"]);
 const second = during(["asked"]);
-const wanted = during(["wanted", "allowed"]);
+const wanted = during(["wanted"]);
 const states: Is[] = [
 	{ is: "idle", when: during(["plain", "asked"]) },
-	{ is: "busy", when: during(["asked", "wanted"], ["allowed"]) },
+	{ is: "busy", when: during(["asked", "wanted"]) },
 	{ is: "waiting", when: wanted },
 ];
 const fields = [
@@ -45,12 +35,12 @@ const fields = [
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
-	label="会話の画面から「プラグイン」を開き、ayu Dark を有効にすると、紺の背景に替わる。同じ会話に戻ると、書きかけの指示が残り、白かった送信のボタンが黄になっている"
+	label="会話の画面から「プラグイン」を開き、ayu Dark を入れると、紺の背景に替わる。同じ会話に戻ると、書きかけの指示が残り、白かった送信のボタンが黄になっている"
 >
 	<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
-		<div class="fill" {...shelf}><Shelf {...plugins} /></div>
+		<div class="fill" {...shelf}><Shelf id="ayu-dark" others={3} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={during(["worn"])} /></div>
 		<div class="fill talk" {...during(["plain", "shelf"], ["back"])}>
 			<Session
 				name="問い合わせのフォーム"

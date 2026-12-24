@@ -38,7 +38,7 @@ const choices = [
 ];
 ---
 
-<Once silent>
+<Once>
 	<div class="waiting">
 		<div class="crop home">
 			{
@@ -171,9 +171,6 @@ const choices = [
 	}
 	.state > .idle {
 		background: var(--idle);
-	}
-	.state .badge {
-		margin-left: -4px;
 	}
 	.before {
 		position: absolute;
@@ -464,15 +461,17 @@ const choices = [
 		.waiting {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 14px;
+			margin-left: calc(-1 * var(--beyond, 0px));
 		}
 		.home {
 			padding: 12px;
 		}
-		.why {
-			margin-bottom: 0;
+		/* What it says is in the window below. */
+		.session .why {
+			display: none;
 		}
 		.model {
-			display: none;
+			margin-top: 8px;
 		}
 		.turn {
 			display: none;

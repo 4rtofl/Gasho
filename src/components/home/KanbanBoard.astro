@@ -303,14 +303,12 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 
 	.kanban {
 		/* The size of the app's parts, in the shape of its window. */
-		--u: 0.121cqw;
+		--u: 0.0996cqw;
 		--soft: #a3a3a3;
 		position: relative;
-		/* Over the lines, as wide as the window at the top. */
-		margin-left: -21.53%;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) calc(304 * var(--u));
-		height: calc(476 * var(--u));
+		grid-template-columns: minmax(0, 1fr) calc(318 * var(--u));
+		height: calc(486 * var(--u));
 		overflow: hidden;
 		border-radius: calc(14 * var(--u));
 		background: #0a0a0a;
@@ -343,7 +341,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	/* The last one goes on behind the conversation, as in the app. */
 	.columns {
 		display: grid;
-		grid-template-columns: repeat(6, calc(165 * var(--u)));
+		grid-template-columns: repeat(6, calc(161 * var(--u)));
 		gap: calc(7 * var(--u));
 		align-items: start;
 		padding: 0 calc(10 * var(--u));
@@ -545,7 +543,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: calc(13 * var(--u));
-		max-height: calc(430 * var(--u));
+		max-height: calc(446 * var(--u));
 		padding: calc(14 * var(--u)) calc(11 * var(--u));
 		overflow: hidden;
 		mask: linear-gradient(#0000 2px, #000 14px);
@@ -591,11 +589,14 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		display: block;
 		padding: 0 calc(8 * var(--u));
 	}
+	.rule small {
+		margin-bottom: calc(4 * var(--u));
+	}
 	.rule span {
 		color: #7ee2a8;
 		font-family: var(--mono);
-		font-size: calc(10.5 * var(--u));
-		line-height: calc(16.5 * var(--u));
+		font-size: calc(11 * var(--u));
+		line-height: calc(17 * var(--u));
 		white-space: pre;
 	}
 	/* The rest goes back behind the lines that have come. */

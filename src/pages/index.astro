@@ -12,11 +12,12 @@ import InBrowser from "../components/home/InBrowser.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
 import MachinesFigure from "../components/home/MachinesFigure.astro";
-import Numbers from "../components/home/Numbers.astro";
+import Palette from "../components/home/Palette.astro";
 import PluginMap from "../components/home/PluginMap.astro";
 import ServerFigure from "../components/home/ServerFigure.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
+import Waiting from "../components/home/Waiting.astro";
 import { plugins } from "../components/plugins/catalog.ts";
 import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
@@ -45,32 +46,39 @@ import Page from "../layouts/Page.astro";
 	<div class="stage wrap"><Introduction /></div>
 
 	<div class="rails close wrap">
+		<Stop>
+			<h2><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る。</span></h2>
+			<p slot="side">いくつも並べて動かすと、質問や確認で止まったものが、ホームの先頭に移ります。ほかの作業は、そのまま続きます。設定でオンにすると、パソコンの通知でも知らせます。</p>
+			<p slot="side" class="more"><a href="/terminal/">ターミナルから移る</a></p>
+			<Waiting slot="figure" />
+		</Stop>
+
 		<div class="claim">
 			<Rail past={topics.length} />
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>worktree に分けて並べて動かし、返事を待つものが先頭に出る。<span class="phrase">ここまでは、</span><span class="phrase">最初から</span>できます。<br />そのあとの進め方は、下の 6 つから、自分の仕事に合わせて変えられます。</p>
-			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a><a href="/terminal/">ターミナルから移る</a></p>
+			<p>ここまでは、入れたらすぐに使えます。<span class="phrase">下の 6 つは、</span>自分の仕事に合わせて変えられます。</p>
+			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。だれのコメントで動くかも、絞れます。確認を出すかは、ふだんの Claude Code の設定のとおりで、出たときは、答えるまで待ちます。</p>
+			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。確認が要る操作の前では、ふだんと同じように止まって、答えを待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。ターミナルで使っていた Claude Code の設定とスキルは、どのアカウントでもそのまま使えます。</p>
+			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。ターミナルで使っていた Claude&nbsp;Code の設定とスキルは、どのアカウントでもそのまま使えます。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins">
 			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
-			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で自分で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
+			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
 			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
@@ -84,7 +92,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
+			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude&nbsp;Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
 			<p slot="side" class="more"><a href="/machines/">マシンの選び方を見る</a></p>
 			<MachinesFigure slot="figure" />
 		</Stop>
@@ -98,16 +106,16 @@ import Page from "../layouts/Page.astro";
 	</div>
 
 	<section class="part wrap">
-		<div class="about">
-			<h2><span class="phrase">worktree が 500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
-			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
-		</div>
-		<div class="figure"><Numbers /></div>
+		<h2><span class="phrase">長い会話も、</span><span class="phrase">すぐに読み返せる。</span></h2>
+		<div class="figure"><Basics /></div>
 	</section>
 
 	<section class="part wrap">
-		<h2><span class="phrase">作り変える前から、</span><span class="phrase">これが使える。</span></h2>
-		<div class="figure"><Basics /></div>
+		<div class="about">
+			<h2><span class="phrase">会話が 1,000 個でも、</span><span class="phrase">待たずに選べる。</span></h2>
+			<p>会話やマシンの名前の一部を打つと、1 字ごとに絞り込みます。ブラウザーを中に持たない、Rust で書いたネイティブのアプリで、エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
+		</div>
+		<div class="figure"><Palette /></div>
 	</section>
 
 	<section class="part wrap">
@@ -120,7 +128,7 @@ import Page from "../layouts/Page.astro";
 
 	<section class="part end wrap">
 		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
-		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめるときも、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。<a href="/docs/uninstall/">消し方を見る</a></p>
+		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />repo も会話もそのまま残るので、いつでもターミナルの <code>claude --resume</code> に戻れます。<a href="/docs/uninstall/">消し方を見る</a></p>
 		<div class="action">
 			<a class="button" href="/download/"><span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード</a><a class="button try" href="/start/">入れずに試す</a>
 		</div>
@@ -227,7 +235,7 @@ import Page from "../layouts/Page.astro";
 
 	.claim {
 		position: relative;
-		padding: 96px 0 84px var(--indent);
+		padding: 20px 0 84px var(--indent);
 	}
 	.before {
 		display: block;
@@ -320,7 +328,7 @@ import Page from "../layouts/Page.astro";
 			padding-top: 36px;
 		}
 		.claim {
-			padding: 80px 0 64px var(--indent);
+			padding: 0 0 64px var(--indent);
 		}
 		.claim p,
 		.part p {

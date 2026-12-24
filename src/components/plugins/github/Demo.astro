@@ -10,14 +10,15 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, request, scenes, still } from "./film.ts";
 import Panel from "./Panel.astro";
 
 const states: Is[] = [
-	{ is: "idle", when: during(["runs", "asked"], ["passed"]) },
-	{ is: "busy", when: during(["asked", "passed"]) },
+	{ is: "idle", when: during(["runs", "asked"], ["answered"]) },
+	{ is: "busy", when: during(["asked", "answered"]) },
 ];
 const first = during(["runs", "asked"]);
 const second = during(["asked"]);
@@ -27,7 +28,7 @@ const opened = {};
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="会話の横に GitHub Actions の実行を出し、落ちたジョブのログの末尾で理由を読む。その場で直すように頼むと、次の実行が成功に変わる"
 >
@@ -40,7 +41,7 @@ const opened = {};
 			states={states}
 			early
 			links={[
-				{ icon: CirclePlay, label: "Actions", spot: "actions", open: opened },
+				{ icon: CirclePlay, label: "Actions", open: opened },
 				{ icon: SquareKanban, label: "Projects" },
 				{ icon: Box, label: "Packages" },
 			]}
@@ -49,7 +50,6 @@ const opened = {};
 			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
 			write={{ text: request, when: during(["writing", "asked"]), empty: during(["runs", "writing"], ["asked"]) }}
 		>
-			<i class="near" data-spot="header"></i>
 			<div {...first}>
 				<Answer at="13:40" request="登録の画面で、生年月日もチェックして" took="13:52 · 12 分">
 					<strong class="title">生年月日をチェックするようにしました</strong>
@@ -57,12 +57,12 @@ const opened = {};
 				</Answer>
 			</div>
 			<div {...second}>
-				<Answer turn={2} at="13:58" request={request} took="14:03 · 5 分" when={during(["passed"])}>
-					<div slot="work" {...during(["asked", "passed"])}>
+				<Answer turn={2} at="13:58" request={request} took="14:03 · 5 分" when={during(["answered"])}>
+					<div slot="work" {...during(["asked", "answered"])}>
 						<Working
 							doing={[
 								{ text: "日付の比べ方を直しています", when: during(["asked", "running"]) },
-								{ text: "CI が終わるのを待っています", when: during(["running", "passed"]) },
+								{ text: "CI が終わるのを待っています", when: during(["running", "answered"]) },
 							]}
 							tools={[
 								{ name: "Edit", on: "src/sign-up.ts", under: during(["asked", "list"]), done: during(["list"]) },
@@ -78,14 +78,3 @@ const opened = {};
 		</Session>
 	</Window>
 </Film>
-
-<style>
-	/* Where the camera goes: the header with the start of the conversation, and the conversation beside the panel. */
-	.near {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: calc(700 * var(--u));
-		height: calc(330 * var(--u));
-	}
-</style>

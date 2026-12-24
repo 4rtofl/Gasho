@@ -140,6 +140,12 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	.demo {
 		--above: var(--wide);
 	}
+	/* Dark only around that button: the first picture is what one sees who has asked for less motion. */
+	.demo :global(.start::before) {
+		inset: calc(var(--above) - 9%) 30% auto;
+		height: 38%;
+		background: radial-gradient(closest-side, #0a0a0ae6 25%, #0a0a0a00);
+	}
 
 	section {
 		margin-top: 112px;

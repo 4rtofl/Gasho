@@ -88,7 +88,11 @@ export const differences: { name: string; rows: Difference[] }[] = [
 		name: "確認に答える",
 		rows: [
 			{ what: "「今後も許可」を選ぶ", can: [true, "出たときだけ", false, false] },
-			{ what: "計画を承認する", can: [true, false, false, false] },
+			{
+				what: "計画を承認する",
+				about: "先に <code>gasho-daemon hooks install</code> を流す",
+				can: [true, false, false, false],
+			},
 		],
 	},
 	{

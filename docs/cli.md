@@ -100,7 +100,7 @@ API のキーは、ファイルか、標準入力（`--key-stdin`）から読み
 | `gasho-daemon doctor` | 要るものがそろっているかを見る |
 | `gasho-daemon update [版]` | 最新の版か、書いた版にする |
 | `gasho-daemon register --server <URL> --code <登録コード>` | Gasho サーバーに登録する。登録し直すときも同じ |
-| `gasho-daemon hooks install` | [通知と権限の確認に使う hooks](daemon-setup.md#通知を使う) を入れる |
+| `gasho-daemon hooks install` | [通知・権限の確認・計画の承認に使う hooks](daemon-setup.md#通知を使う) を入れる |
 | `gasho-daemon service install` | 設定を読み直して、起動し直す |
 
 ほかのコマンドと付けられるものは、`gasho-daemon --help` で見られます。

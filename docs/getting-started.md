@@ -72,7 +72,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 
 最後に、足りないものの一覧が出ます。`✗` の付いた行は、そこに書いてあるとおりに直します。Codex だけを使うなら、Claude Code の行はそのままにします。`!` の行は、書いてある機能を使わなければ、そのままでかまいません。
 
-続けて、Claude Code の hooks を入れます。権限の確認にアプリから答えたり、回答が終わったことを通知で受け取ったりするのに使います。`~/.claude/settings.json` に行を足し、前の中身は同じフォルダーに写しを残します。Codex などだけを使うときは、要りません。
+続けて、Claude Code の hooks を入れます。権限の確認と計画の承認にアプリから答えたり、回答が終わったことを通知で受け取ったりするのに使います。`~/.claude/settings.json` に行を足し、前の中身は同じフォルダーに写しを残します。Codex などだけを使うときは、要りません。
 
 ```sh
 gasho-daemon hooks install

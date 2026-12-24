@@ -16,7 +16,7 @@ export const { scenes, still, during } = film(
 			about: "開発サーバーを、作業中の会話の横で動かせます。",
 			length: 10400 + typed,
 			beats: [
-				{ at: 0, moment: "working", look: { at: "header", zoom: 1.7, phone: 1 } },
+				{ at: 0, moment: "working", look: beside },
 				{ at: 1500, moment: "opened", press: "shell" },
 				{ at: 1600, look: { at: "terminal", zoom: 1.7, phone: 1 } },
 				{ at: 2900, moment: "serving" },

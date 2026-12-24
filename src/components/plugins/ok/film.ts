@@ -13,13 +13,14 @@ export const { scenes, still, during } = film(
 		{
 			name: "次の指示が、先に並ぶ",
 			about: "返答が終わると候補が出て、押すとそのまま送ります。",
-			length: 7200,
+			length: 7900,
 			beats: [
-				{ at: 0, moment: "working", look: { at: "page", zoom: 1.6, phone: 1 } },
-				{ at: 1100, moment: "answered" },
-				{ at: 2300, moment: "suggested" },
-				{ at: 4100, moment: "sending", press: "yes" },
-				{ at: 4900, moment: "committing" },
+				{ at: 0, moment: "working", look: beside },
+				{ at: 600, look: { at: "page", zoom: 1.6, phone: 1 } },
+				{ at: 1800, moment: "answered" },
+				{ at: 3000, moment: "suggested" },
+				{ at: 4800, moment: "sending", press: "yes" },
+				{ at: 5600, moment: "committing" },
 			],
 		},
 		{

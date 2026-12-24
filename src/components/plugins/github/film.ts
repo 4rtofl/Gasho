@@ -13,11 +13,12 @@ export const { scenes, still, during } = film(
 		{
 			name: "落ちた理由を、ログの末尾で読む",
 			about: "落ちたジョブが、はじめから開いて出ます。",
-			length: 8600,
+			length: 9000,
 			beats: [
-				{ at: 0, moment: "runs", look: { at: "panel-top", zoom: 1.8, phone: 1 } },
-				{ at: 2000, moment: "failed", press: "run-82" },
-				{ at: 3600, look: { at: "log", zoom: 2.1, phone: 1 } },
+				{ at: 0, moment: "runs", look: beside },
+				{ at: 500, look: { at: "panel-top", zoom: 1.8, phone: 1 } },
+				{ at: 2400, moment: "failed", press: "run-82" },
+				{ at: 4000, look: { at: "log", zoom: 2.1, phone: 1 } },
 			],
 		},
 		{

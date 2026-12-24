@@ -34,7 +34,7 @@ const { menu, reactions = [], repositories } = Astro.props;
 
 <div class="window">
 	<div class="sidebar" data-spot="sidebar">
-		<div class="brand"><img src="/icon.svg" alt="" /><span>Gasho</span></div>
+		<div class="brand"><i></i><span>Gasho</span></div>
 		<div class="entries"><i data-spot="menu"></i>{
 			menu.map(({ icon: Icon, label, spot, open, when }) => (
 				<div class="menu appears" data-spot={spot} {...when}>
@@ -96,9 +96,11 @@ const { menu, reactions = [], repositories } = Astro.props;
 		font-size: calc(17 * var(--u));
 		font-weight: 600;
 	}
-	.brand img {
+	/* Not an img: that would load again in the copy that fades away (play.ts), and be missing for a moment. */
+	.brand i {
 		width: calc(23 * var(--u));
 		height: calc(23 * var(--u));
+		background: url("/icon.svg") center / contain no-repeat;
 	}
 	.entries {
 		position: relative;

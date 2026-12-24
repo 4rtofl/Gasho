@@ -73,7 +73,10 @@ export const things: Thing[] = [
 			many: [["agent2-ai", "agent2-github", "<daemon2-agent2"], ["<server-daemon2"], ["<app2-server"]],
 		},
 		stays: { few: { agent: "リポジトリ" }, many: { agent: "リポジトリ", agent2: "リポジトリ" } },
-		goes: ["アプリで開いたファイルだけ", "回答と同じ道を通る。"],
+		goes: [
+			"アプリに出した所だけ",
+			"開いたファイルと、会話に出る編集やコマンドの結果（1 つ 2,000 文字まで）が、回答と同じ道を通る。",
+		],
 		kept: [
 			"エージェントを動かすマシン",
 			"開いたファイルの中身は、Gasho サーバーに保存しない。編集の許可を待つあいだは、その編集の 4,000 文字までを Gasho サーバーにも置く。",
@@ -94,7 +97,7 @@ export const things: Thing[] = [
 		],
 		kept: [
 			"エージェントを動かすマシン",
-			"公式のコマンドが決めた場所にあり、gasho-daemon は中身を読まない。Gasho サーバーは、コードと API キーを保存しない。",
+			"公式のコマンドが保存し、gasho-daemon は中身を読まない。API 接続のキーは、gasho-daemon が、そのユーザーだけが読めるファイルに置く。Gasho サーバーは、コードと API キーを保存しない。",
 		],
 		outside: ["ログインした AI のサービス"],
 	},

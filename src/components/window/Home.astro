@@ -342,7 +342,7 @@ const fields: Field[] = [
 	.tile .upper {
 		position: absolute;
 		inset: 0 0 auto;
-		height: calc(286 * var(--u));
+		height: calc(230 * var(--u));
 		margin: 0;
 	}
 	.label {
@@ -395,8 +395,8 @@ const fields: Field[] = [
 	.sessions {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: calc(12 * var(--u));
-		margin-top: calc(14 * var(--u));
+		gap: calc(13 * var(--u));
+		margin-top: calc(16 * var(--u));
 	}
 	.session {
 		--x: var(--right);
@@ -404,9 +404,9 @@ const fields: Field[] = [
 		display: flex;
 		flex-direction: column;
 		align-items: start;
-		gap: calc(3 * var(--u));
-		height: calc(158 * var(--u));
-		padding: calc(13 * var(--u)) calc(15 * var(--u)) calc(14 * var(--u));
+		gap: calc(2.5 * var(--u));
+		height: calc(150 * var(--u));
+		padding: calc(12 * var(--u)) calc(15 * var(--u)) calc(12.5 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(14 * var(--u));
 		background: #131313;
@@ -572,7 +572,7 @@ const fields: Field[] = [
 			display: none;
 		}
 		.tile .upper {
-			height: calc(246 * var(--u));
+			height: calc(258 * var(--u));
 		}
 		.counts > :nth-child(n + 3) {
 			display: none;
@@ -583,6 +583,7 @@ const fields: Field[] = [
 		.session {
 			--x: 0;
 			--y: var(--down);
+			height: calc(158 * var(--u));
 		}
 	}
 	@keyframes goes-first {

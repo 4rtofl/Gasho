@@ -28,7 +28,10 @@ const commands = [
 			"--code <登録コード>",
 		],
 	},
-	{ does: "Claude Code に、確認と通知の hooks を足す（今ある hooks は残る）", parts: ["gasho-daemon hooks install"] },
+	{
+		does: "Claude Code を使うなら、確認と通知の hooks を足す（今ある hooks は残る）",
+		parts: ["gasho-daemon hooks install"],
+	},
 ];
 const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---
@@ -36,7 +39,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <ol>
 	<li>
 		<b>マシンに入れる</b>
-		<p>1&nbsp;台で使うなら、どれもその 1&nbsp;台に入れます。Claude Code か Codex にログインした <span class="phrase">Mac か Linux で、</span>次の {commands.length}&nbsp;つのコマンドを実行します。</p>
+		<p>Claude&nbsp;Code か Codex にログインした <span class="phrase">Mac か Linux で、</span>次の {commands.length}&nbsp;つを実行します。1&nbsp;台で使うなら、どれもその 1&nbsp;台に入れます。</p>
 		<div class="seen commands">
 			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={`コピー：${parts.join(" ")}`} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
 		</div>

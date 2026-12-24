@@ -195,7 +195,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				}
 				<rect class="hub" x={slim.hub - 7} y={slim.middle - 56} width="14" height="112" rx="7" />
 			</g>
-			{slim.sessions.map(({ place, at }) => place === finished?.place && <g class="bell"><BellDot x={at - 7} y={slim.dot - 12} width="14" height="14" /></g>)}
+			{slim.sessions.map(({ place, at }) => place === finished?.place && <g class="bell"><circle cx={at} cy={slim.dot} r="7" /><BellDot x={at - 7} y={slim.dot - 7} width="14" height="14" /></g>)}
 			<text class="server" x={slim.middle + 64} y={slim.hub + 4.5}>Gasho サーバー</text>
 			<text class="note small" x={slim.middle + 64} y={slim.hub + 21}>自宅か VPS</text>
 		</svg>
@@ -230,7 +230,7 @@ const nth = (place: number) => `--nth: ${place}`;
 						</div>
 						<div class="card after">
 							<div><b>Claude</b><small>完了 8:12 · 13 分</small></div>
-							<strong>登録の画面を仕上げ、<span class="phrase">PR&nbsp;#46 を出した</span></strong>
+							<strong><span class="phrase">登録の画面を仕上げ、</span><wbr /><span class="phrase">PR&nbsp;#46 を出した</span></strong>
 							<p>登録済みのメールアドレスには、欄の下でログインを勧めます。</p>
 						</div>
 					</div>
@@ -241,7 +241,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				<span class="office"><Monitor /><span>会社の Windows<em>8:40 に開いた</em></span></span>
 			</div>
 		</div>
-		<p class="legend"><i></i><span>作業中</span><BellDot size={15} /><span>未読の回答</span></p>
+		<p class="legend"><i></i><span>作業中</span><i class="idle"></i><span>待機中</span><BellDot size={15} /><span>未読</span></p>
 	</div>
 </Once>
 
@@ -565,8 +565,10 @@ const nth = (place: number) => `--nth: ${place}`;
 		line-height: 34px;
 		white-space: nowrap;
 	}
-	.legend :global(svg) {
+	.legend :is(.idle, :global(svg)) {
 		margin-left: calc(8 * var(--u));
+	}
+	.legend :global(svg) {
 		color: var(--busy);
 	}
 	.legend i {
@@ -574,6 +576,10 @@ const nth = (place: number) => `--nth: ${place}`;
 		height: 9px;
 		border-radius: 50%;
 		background: var(--busy);
+	}
+	.legend .idle {
+		border: 1.4px solid var(--ink-soft);
+		background: none;
 	}
 	.computers {
 		--icon: 17;
@@ -632,6 +638,9 @@ const nth = (place: number) => `--nth: ${place}`;
 	:global([data-moves]) .window {
 		animation: lid 2.7s 2s cubic-bezier(0.6, 0, 0.2, 1);
 	}
+	:global([data-moves]) .window > * {
+		animation: lid-inside 2.7s 2s;
+	}
 	:global([data-moves]) .meanwhile {
 		animation: meanwhile 2.1s 2.3s;
 	}
@@ -685,6 +694,17 @@ const nth = (place: number) => `--nth: ${place}`;
 		79% {
 			opacity: 1;
 			scale: 1 0.012;
+		}
+	}
+	/* Closed, it is a line, without what is left of the letters. */
+	@keyframes lid-inside {
+		5%,
+		94% {
+			opacity: 1;
+		}
+		12%,
+		84% {
+			opacity: 0;
 		}
 	}
 	@keyframes meanwhile {
@@ -779,6 +799,12 @@ const nth = (place: number) => `--nth: ${place}`;
 			display: block;
 			margin: 0;
 			font-size: 11.5px;
+		}
+	}
+	/* No room beside the button. */
+	@media (max-width: 350px) {
+		.legend :is(.idle, .idle + span) {
+			display: none;
 		}
 	}
 </style>

@@ -69,6 +69,7 @@ export function play(root: HTMLElement) {
 		if (!stage) return;
 		const before = stage.cloneNode(true) as HTMLElement;
 		before.classList.add("before");
+		before.toggleAttribute("data-still", !started);
 		before.style.transform = getComputedStyle(stage).transform;
 		stage.after(before);
 		before
@@ -109,15 +110,25 @@ export function play(root: HTMLElement) {
 	function start() {
 		wanted = true;
 		update();
-		if (!seen) frame?.scrollIntoView({ block: "nearest" });
 	}
 	function stop() {
 		wanted = false;
 		update();
 	}
+	/** All of it on the screen: first the button that stops it, then as much of the window as there is room for. */
+	function bring() {
+		if (!frame) return;
+		const { top, bottom } = frame.getBoundingClientRect();
+		const end = root.querySelector("[data-film-toggle]")?.getBoundingClientRect().bottom ?? bottom;
+		scrollBy({ top: Math.max(end + 20 - innerHeight, Math.min(top, 0)) });
+		// The large button goes away, so the keyboard goes on from the one that stops it.
+		if (!frame.contains(document.activeElement)) return;
+		root.querySelector<HTMLElement>("[data-film-toggle]")?.focus({ preventScroll: true });
+	}
 	/** By the reader, which is also about everything else that moves. */
 	function press() {
 		wanted ? stop() : start();
+		if (wanted) bring();
 		motion.ask(wanted);
 	}
 	/** Back to the picture from before it was played. */
@@ -137,6 +148,7 @@ export function play(root: HTMLElement) {
 		button.addEventListener("click", () => {
 			cut(i);
 			start();
+			bring();
 			motion.ask(true);
 		});
 	}

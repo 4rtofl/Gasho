@@ -49,48 +49,59 @@ gasho-hub revoke <ID>    # 取り消す
 
 ## 外からもつなぐ
 
-`http://` の通信は暗号化されません。`http://` で使ってよいのは、次の 3 つだけです。
+つなぐパソコンのある所で、アプリと `gasho-daemon` に入れる URL と、しておくことが決まります。
 
-- 同じマシンの中（`http://127.0.0.1:7742`）
-- [Tailscale](https://tailscale.com/) のアドレス。通信は Tailscale が暗号化します
-- 自宅の LAN のような、信頼できるネットワークの中
+| つなぐ所 | 入れる URL | しておくこと |
+| --- | --- | --- |
+| Gasho サーバーと同じマシン | `http://127.0.0.1:7742` | なし |
+| 自宅の LAN のような、信頼できるネットワークの中 | `http://<LAN のアドレス>:7742` | なし |
+| 外から、Tailscale で | `http://<Tailscale のアドレス>:7742` | [Tailscale でつなぐ](#tailscale-でつなぐ) |
+| 外から、HTTPS で | `https://<自分の名前>` | [HTTPS でつなぐ](#https-でつなぐ) |
 
-ノート PC のように持ち出すパソコンは、LAN の中で使うときも、Tailscale か HTTPS の URL で登録します。
+`http://` の通信は暗号化されません（Tailscale の中では、Tailscale が暗号化します）。ノート PC のように持ち出すパソコンは、LAN の中で使うときも、Tailscale か HTTPS の URL で登録します。
 
 ### Tailscale でつなぐ
 
-はじめは、LAN からの接続だけを受けます。Tailscale からも受けるには、Gasho サーバーのマシンの `~/.config/gasho/hub.env` と `~/.config/gasho/web.env` の両方に、次の行を書きます。
+はじめは、LAN からの接続だけを受けます。[Tailscale](https://tailscale.com/) からも受けるようにします。
 
-```ini
-GASHO_ALLOW_NETS=lan,tailscale
-```
+1. Gasho サーバーのマシンの `~/.config/gasho/hub.env` と `~/.config/gasho/web.env` の両方に、次の行を書く
 
-書いたら、起動し直します。
+   ```ini
+   GASHO_ALLOW_NETS=lan,tailscale
+   ```
 
-```sh
-gasho-hub service install
-gasho-web service install
-```
+2. 起動し直す
 
-アプリと `gasho-daemon` には、`http://<Tailscale のアドレス>:7742` を入れます。
+   ```sh
+   gasho-hub service install
+   gasho-web service install
+   ```
+
+3. アプリと `gasho-daemon` に、`http://<Tailscale のアドレス>:7742` を入れる
 
 ### HTTPS でつなぐ
 
-[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) などのプロキシを Gasho サーバーと同じマシンで動かし、`https://` を受けさせます。たとえば、`https://gasho.example.ts.net` を 7740 へ、`https://gasho.example.ts.net:8443` を 7742 へ渡すときは、次のように書きます。
+`https://` を受けるプロキシを、Gasho サーバーと同じマシンで動かします。例では、[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) などで `gasho.example.ts.net` という名前を使います。
 
-```ini
-# ~/.config/gasho/hub.env
-GASHO_HUB_HOST=127.0.0.1
-GASHO_HUB_ALLOW_ORIGINS=https://gasho.example.ts.net
-```
+1. プロキシに、`https://gasho.example.ts.net` を 7740 へ、`https://gasho.example.ts.net:8443` を 7742 へ渡させる
+2. Gasho サーバーのマシンの 2 つのファイルに、次のように書く
 
-```ini
-# ~/.config/gasho/web.env
-GASHO_WEB_HOST=127.0.0.1
-GASHO_HUB_URL=https://gasho.example.ts.net:8443
-```
+   ```ini
+   # ~/.config/gasho/hub.env
+   GASHO_HUB_HOST=127.0.0.1
+   GASHO_HUB_ALLOW_ORIGINS=https://gasho.example.ts.net
+   ```
 
-書いたら、Tailscale のときと同じ 2 つのコマンドで起動し直します。アプリと `gasho-daemon` には、`https://gasho.example.ts.net:8443` を入れます。
+   ```ini
+   # ~/.config/gasho/web.env
+   GASHO_WEB_HOST=127.0.0.1
+   GASHO_HUB_URL=https://gasho.example.ts.net:8443
+   ```
+
+3. `gasho-hub service install` と `gasho-web service install` を流して、起動し直す
+4. アプリと `gasho-daemon` に、`https://gasho.example.ts.net:8443` を入れる
+
+気を付けること：
 
 - `http://` では、ほかのマシンからつながらなくなります。`http://` で登録していたマシンとアプリは、新しい URL で登録し直します
 - プロキシを通る接続は、`GASHO_ALLOW_NETS` では絞れません。つないでよい相手は、プロキシの側で絞ります

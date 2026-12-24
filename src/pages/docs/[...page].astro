@@ -349,6 +349,9 @@ const trail = {
 		li + li {
 			margin-top: 8px;
 		}
+		li:has(> :is(pre, .code)) + li {
+			margin-top: 20px;
+		}
 		li::marker {
 			color: var(--ink-faint);
 		}

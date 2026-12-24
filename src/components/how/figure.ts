@@ -36,9 +36,9 @@ export const machines = {
 	other: { one: "", two: "", many: "gpu-server" },
 } as const;
 export type Machine = keyof typeof machines;
-/** On a slim page, only what comes before the brackets fits beside the line. */
+/** On a slim page, only a short name fits beside the line. */
 export const owner = (shape: Shape, machine: Machine, setup: Setup) =>
-	shape === "wide" ? machines[machine][setup] : machines[machine][setup].replace(/（.*/, "");
+	shape === "wide" ? machines[machine][setup] : machines[machine][setup].replace(/マシン（.*/, " 1 台");
 
 export const lines = [
 	"app-server",

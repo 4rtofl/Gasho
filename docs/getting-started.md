@@ -16,7 +16,7 @@ SPDX-License-Identifier: MPL-2.0
 
 - [別のマシンで動かす](https://gasho.app/download/)
 
-  インストーラーが、1 から 3 までを SSH で進めます。続きは 4 からです
+  手元のパソコンのインストーラーが、SSH で入れます。登録したら、このページの 4 に進みます
 
 - [入れる前に、触ってみる](https://gasho.app/start/)
 
@@ -77,7 +77,7 @@ gasho-daemon hooks install
 [ダウンロードのページ](https://gasho.app/download/#command)の「アプリを開いて、つなぐ」から、OS に合うアプリを取り、展開します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。
 
 - Mac：`Gasho Canary.app` を「アプリケーション」フォルダーに移して、開きます
-- Linux：`gasho-gpui` を開きます。Ubuntu 22.04 と、それより新しいもので動きます
+- Linux：先に `sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` のように、画面に要るライブラリーを入れます。`gasho-gpui` を開きます。Ubuntu 22.04 と、それより新しいもので動きます
 - Windows：`gasho-gpui.exe` を開きます
 
 アプリを開くと、「この端末を登録する」が出ます。もう一度 `gasho-hub pair` を流して、出た新しいコードを「登録コード」に入れ、「登録する」を押します。

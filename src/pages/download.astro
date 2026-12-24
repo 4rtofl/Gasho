@@ -40,7 +40,7 @@ const systems = [
 		installer: { file: "gasho-installer-linux-x64.tar.gz", size: "tar.gz・15 MB" },
 		app: { file: "gasho-gpui-linux-x64.tar.gz", size: "tar.gz・42 MB" },
 		run: "展開して、gasho-installer を開きます。",
-		open: "展開して、<code>gasho-gpui</code> を開きます。",
+		open: "先に、<code>sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers</code> のように、画面に要るライブラリーを入れておきます。展開して、<code>gasho-gpui</code> を開きます。",
 	},
 ];
 const places = [
@@ -58,21 +58,24 @@ const programs = [
 const steps = [
 	{
 		name: "エージェントを動かすマシン",
-		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。Mac と Linux のマシンを、何台でも選べます。<br />登録で「registration failed (404)」と出たら、<a href='/docs/troubleshooting/#registration-failed-404-this-is-gasho-web'>コマンドを 1 つ流して登録します</a>。",
+		screen: "1　Daemon",
+		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。一覧のマシンで「接続する」「インストール」の順に押します。何台でも選べます。",
 		what: "gasho-daemon",
 		where: "SSH でつないだことのあるマシン",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
 	},
 	{
 		name: "Gasho サーバー",
-		text: "各マシンのセッションをまとめて、アプリに渡すプログラムです。選んだマシンのうち、1 台に入れます。",
+		screen: "2　Hub",
+		text: "各マシンのセッションをまとめて、アプリに渡すプログラムです。1 台に入れます。いまのインストーラーは、このあとの gasho-daemon の登録に失敗します。「次へ」で進み、<a href='#after'>最後に登録します</a>。",
 		what: "gasho-hub・gasho-web",
 		where: "選んだマシンのうちの 1 台",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
 	},
 	{
 		name: "手元のパソコン",
-		text: "worktree とセッションを操作するアプリを入れます。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
+		screen: "3　Desktop",
+		text: "worktree とセッションを操作するアプリを入れて、Gasho サーバーに登録します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
 		what: "Gasho Canary",
 		where: "インストーラーを開いたパソコン",
 		on: "macOS（Apple シリコン）・Windows・Linux（x86_64・glibc 2.35 以降）",
@@ -80,10 +83,11 @@ const steps = [
 	{
 		name: "操作されるパソコン",
 		beta: true,
-		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。<a href='/screen/'>どこまで許すかを試す</a>",
+		screen: "4　Senju",
+		text: "エージェントが、画面を見て、マウスとキーボードで<a href='/screen/'>操作</a>できるようになります。いまのインストーラーでは登録に失敗するので、ここは入れずに「完了」を押し、使うときに<a href='/screen/#install'>コマンドで入れます</a>。",
 		what: "Senju",
 		where: "画面のあるパソコン",
-		on: "macOS 14 以降（Apple シリコン）・Windows 10 と 11（x64）・Linux（x86_64・glibc 2.35 以降）",
+		on: "macOS 14 以降（Apple シリコン）・Windows 10 と 11（x64）・Linux（x86_64 の X11、GNOME 45 以降、KDE Plasma 6.1 以降、Hyprland）",
 	},
 ];
 ---
@@ -195,10 +199,10 @@ const steps = [
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
-			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。</p>
+			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。一覧に出ないマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れると足せます。</p>
 		</div>
 		{
-			steps.map(({ name, beta, text, what, where, on }, i) => (
+			steps.map(({ name, beta, screen, text, what, where, on }, i) => (
 				<section class:list={["step", { last: i === steps.length - 1 }]}>
 					<Rail past={steps.length - 1 - i} arrives />
 					<div>
@@ -206,6 +210,7 @@ const steps = [
 						<p set:html={text} />
 					</div>
 					<dl>
+						<div><dt>画面の番号</dt><dd>{screen}</dd></div>
 						<div><dt>入れるもの</dt><dd>{what}</dd></div>
 						<div><dt>入れる先</dt><dd>{where}</dd></div>
 						<div><dt>使える OS</dt><dd>{on}</dd></div>
@@ -214,13 +219,47 @@ const steps = [
 			))
 		}
 
+		<section class="commands" id="after">
+			<div class="about">
+				<h2><span class="phrase">「完了」のあとに、</span><span class="phrase">マシンで流す</span></h2>
+				<p>エージェントを動かすマシンに <code>ssh</code> でつないで流します。3 は、外からも使うときだけです。</p>
+			</div>
+			<ol>
+				<li>
+					<h3>gasho-daemon を登録する</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-hub pair</code></pre>
+						<p>Gasho サーバーを入れたマシンで流すと、登録コードが出ます。10 分のあいだ、1 回だけ使えます。</p>
+						<label class="paste"><span>出たコードをここに貼ると、次のコマンドに入ります</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+						<div class="then"><pre tabindex="0"><code>gasho-daemon register \{"\n"}  --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre></div>
+						<p>Gasho サーバーと別のマシンで流すときは、<code>127.0.0.1</code> を Gasho サーバーのアドレスに変え、マシンごとに新しいコードを使います。</p>
+						<p>1.128.0 までのインストーラーは、別のポートに登録しようとして「registration failed (404)」で止まるので、手で登録します。直す作業は <a href="https://github.com/4rtofl/Gasho.Epic/issues/1496">4rtofl/Gasho.Epic#1496</a> にあります。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリから許可できるようにする</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
+						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときに、アプリで答えられるようになります。エージェントを動かすマシンごとに流します。</p>
+					</div>
+				</li>
+				<li>
+					<h3>外からもつなぐ</h3>
+					<div>
+						<p class="first">はじめは、同じ LAN の中からだけつながります。会社や外出先からも使うときは、<a href="/docs/hub-setup/#外からもつなぐ">Tailscale か HTTPS の用意をします</a>。</p>
+					</div>
+				</li>
+			</ol>
+			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+		</section>
+
 		<section class="part" id="updates">
 			<h2><span class="phrase">入れたあとは、</span><span class="phrase">1 つの表で更新する</span></h2>
 			<p class="lead">もう一度開くと、どのマシンに何が入っているかが表で出ます。足りないものを入れ、古いものをまとめて更新できます。</p>
 			<div class="figure"><Dashboard /></div>
 		</section>
 
-			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。</p>
 		</div>
 
 		<section class="files">
@@ -236,15 +275,17 @@ const steps = [
 </Page>
 
 <script>
-	const field = document.querySelector<HTMLInputElement>(".paste input");
-	const pasted = document.querySelector<HTMLElement>(".pasted");
-	const empty = pasted?.textContent ?? "";
-	field?.addEventListener("input", () => {
-		const code = field.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-		if (!pasted) return;
-		pasted.textContent = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : empty;
-		pasted.classList.toggle("filled", code.length === 8);
-	});
+	for (const list of document.querySelectorAll(".commands ol")) {
+		const field = list.querySelector<HTMLInputElement>(".paste input");
+		const pasted = list.querySelector<HTMLElement>(".pasted");
+		const empty = pasted?.textContent ?? "";
+		field?.addEventListener("input", () => {
+			const code = field.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+			if (!pasted) return;
+			pasted.textContent = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : empty;
+			pasted.classList.toggle("filled", code.length === 8);
+		});
+	}
 </script>
 
 <style>
@@ -521,6 +562,11 @@ const steps = [
 		padding-top: 92px;
 		scroll-margin-top: 0;
 	}
+	@media (min-width: 1000px) {
+		#after {
+			padding-left: var(--indent);
+		}
+	}
 	.about {
 		display: grid;
 		/* As the steps under it. */
@@ -564,6 +610,12 @@ const steps = [
 		margin-top: 12px;
 		color: var(--ink-soft);
 		font-size: 14.5px;
+	}
+	.commands li .first {
+		margin-top: 0;
+	}
+	.commands .then {
+		margin-top: 18px;
 	}
 	.commands dl {
 		margin-top: 16px;

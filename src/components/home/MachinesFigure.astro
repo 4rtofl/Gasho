@@ -239,6 +239,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				<span class="office"><Monitor />会社の Windows</span>
 			</div>
 		</div>
+		<p class="legend"><i></i><span>作業中のセッション</span></p>
 	</div>
 </Once>
 
@@ -518,12 +519,32 @@ const nth = (place: number) => `--nth: ${place}`;
 		font-weight: 620;
 		opacity: 0;
 	}
+	/* Under the dots, in the row of the button (Once.astro). */
+	.legend {
+		position: absolute;
+		top: 100%;
+		left: calc(257.4 * var(--u));
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 34px;
+	}
+	.legend i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--busy);
+	}
 	.computers {
 		--icon: 17;
 		display: flex;
 		justify-content: center;
 		gap: calc(34 * var(--u));
-		padding-top: calc(17 * var(--u));
+		/* In the middle of the row of the button, too. */
+		padding-top: calc(31px - 10.5 * var(--u));
 		color: var(--ink);
 		font-size: calc(14 * var(--u));
 		font-weight: 560;
@@ -703,9 +724,14 @@ const nth = (place: number) => `--nth: ${place}`;
 		.meanwhile {
 			font-size: calc(17 * var(--u));
 		}
+		.legend {
+			right: 0;
+			left: auto;
+		}
 		.computers {
 			justify-content: space-between;
 			gap: 0;
+			padding-top: calc(17 * var(--u));
 			font-size: calc(13 * var(--u));
 		}
 		.computers em {

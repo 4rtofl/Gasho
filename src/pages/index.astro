@@ -37,7 +37,7 @@ import Page from "../layouts/Page.astro";
 				</a>
 				<a class="button try" href="/start/">入れずに試す</a>
 			</div>
-			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux のアプリもあります。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料で、</span><span class="phrase">コードも公開しています。</span></p>
+			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux 版もあります。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">無料で、コードも公開。</span><span class="phrase">ターミナルの会話も移せます。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -50,13 +50,13 @@ import Page from "../layouts/Page.astro";
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>次の 6&nbsp;つは、<span class="phrase">自分で選ぶか、</span><span class="phrase">プラグインを足すか、</span><span class="then">Claude に頼んで変えられます。</span></p>
+			<p>きっかけ・エージェント・画面・カンバン・マシン・サーバーの <span class="phrase">6&nbsp;つを、</span><span class="phrase">自分で選ぶか、</span><span class="phrase">プラグインを足すか、</span><span class="then">Claude に頼んで変えられます。</span></p>
 			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。push の前に確認を出すかは、<a href="/automations/#ask">Claude&nbsp;Code の権限の設定</a>で決まります。確認が出たら、答えるまで待ちます。</p>
+			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。auto モードなら、push まで進みます。<a href="/automations/#ask">push の前に確認を出す</a>ようにも設定できます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>

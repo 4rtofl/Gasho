@@ -47,6 +47,10 @@ import { topics } from "./topics.ts";
 		background: #ecebe6;
 		box-shadow: none;
 	}
+	/* It would say the same as the big one. */
+	.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .toggle) {
+		visibility: hidden;
+	}
 	/* On the edge of the window, where the text of the page starts: it is not one of the app's buttons, and covers none of
 	   its words. Nothing is cut off by the frame until the camera moves. */
 	@media (min-width: 960px) {

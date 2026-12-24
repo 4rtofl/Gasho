@@ -1,0 +1,180 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The conversation of the pull request: its body, the box for a comment, and a review with what it says on a line of
+// the code.
+import ChevronUp from "@lucide/astro/icons/chevron-up";
+import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
+import ArrowUpRight from "@lucide/astro/icons/external-link";
+
+const lines: { old?: number; now?: number; text: string }[] = [
+	{ old: 37, now: 37, text: "  const res = await login(email, password);" },
+	{ old: 38, now: 38, text: "  if (!res.ok) {" },
+	{ old: 39, text: '    setError("");' },
+	{ now: 39, text: '    setError("パスワードが違います");' },
+];
+---
+
+<div class="card">
+	<p class="head"><b>you</b> が作成 <span>20 分前</span><ChevronUp /></p>
+	<p class="text">パスワードが違うとき、入力欄の下にエラーを出す。</p>
+</div>
+<div class="comment">
+	<p>コメントを書く（Markdown。⌘ + Enter で送る）</p>
+	<span class="kit-button primary">コメントする</span>
+</div>
+<div class="entry">
+	<span class="node"><CircleAlert /></span>
+	<div class="card">
+		<p class="head"><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><span>3 分前</span><ChevronUp /></p>
+		<div class="text">
+			<p>1 か所だけお願いします。</p>
+			<p class="soft">コードの行に 1 件 <span>GitHub で読む <ArrowUpRight /></span></p>
+			<div class="thread" data-spot="thread">
+				<p class="head"><code>src/login.tsx</code> 39 行目<span class="open"><ArrowUpRight /></span><ChevronUp /></p>
+				<div class="diff">
+					{lines.map(({ old, now, text }) => <p class:list={{ add: !old, del: !now }}><i>{old}</i><i>{now}</i><i>{!old ? "+" : !now ? "−" : ""}</i>{text}</p>)}
+				</div>
+				<div class="said"><p><b>mio</b> 3 分前</p>通信が切れたときにも、この文が出ます。分けられますか？</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.card,
+	.thread {
+		overflow: hidden;
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+	}
+	.head {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		min-height: calc(34 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		background: #17171799;
+		color: var(--soft);
+		white-space: nowrap;
+	}
+	.head > :global(svg:last-child) {
+		flex: none;
+	}
+	.card > .head > :global(svg:last-child),
+	.open {
+		margin-left: auto;
+	}
+	.open {
+		display: grid;
+	}
+	b {
+		color: var(--text);
+		font-weight: 500;
+	}
+	.text {
+		padding: calc(10 * var(--u)) calc(12 * var(--u));
+		font-size: calc(14 * var(--u));
+		line-height: 1.6;
+	}
+	.soft {
+		color: var(--soft);
+	}
+	.soft span {
+		--icon: 12;
+		display: inline-flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+		margin-left: calc(4 * var(--u));
+		color: var(--text);
+	}
+	.comment {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		align-items: flex-end;
+	}
+	.comment p {
+		align-self: stretch;
+		height: calc(92 * var(--u));
+		padding: calc(9 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(8 * var(--u));
+		color: var(--soft);
+	}
+	.comment span {
+		opacity: 0.5;
+	}
+	.entry {
+		display: flex;
+		gap: calc(12 * var(--u));
+	}
+	.entry > .card {
+		flex: 1;
+		min-width: 0;
+	}
+	.node {
+		--icon: 16;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(32 * var(--u));
+		height: calc(32 * var(--u));
+		border: 1px solid #fe9a0080;
+		border-radius: 50%;
+		background: #fe9a001a;
+		color: #ffb900;
+	}
+	.thread {
+		margin-top: calc(10 * var(--u));
+		border-radius: calc(8 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.thread code {
+		color: var(--text);
+		font-family: var(--mono);
+	}
+	.diff {
+		border-bottom: 1px solid var(--edge);
+		background: var(--paper);
+		font: calc(11 * var(--u)) / calc(20 * var(--u)) var(--mono);
+		white-space: pre;
+	}
+	.diff i {
+		display: inline-block;
+		width: calc(32 * var(--u));
+		padding-right: calc(8 * var(--u));
+		color: var(--soft);
+		font-style: normal;
+		text-align: right;
+	}
+	.diff i:nth-child(3) {
+		width: calc(16 * var(--u));
+		padding: 0;
+		text-align: left;
+	}
+	.add {
+		background: #00bc7d1a;
+	}
+	.del {
+		background: #fb2c361a;
+	}
+	.said {
+		padding: calc(10 * var(--u)) calc(12 * var(--u));
+		font-size: calc(14 * var(--u));
+	}
+	.said p {
+		margin-bottom: calc(4 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	@container (max-width: 560px) {
+		.comment {
+			display: none;
+		}
+	}
+</style>

@@ -2,32 +2,41 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { film } from "../../film/script.ts";
+import { film, typing } from "../../film/script.ts";
+
+export const request = "mio の指摘を直して";
+const typed = typing(request);
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "会話の隣で PR を開く",
-			about: "チェックが通ると、「マージできます」に変わります。",
-			length: 7600,
+			name: "指摘を読んで、隣の会話で直させる",
+			about: "レビューがコードに付けたコメントも、差分と一緒に出ます。",
+			length: 11400 + typed,
 			beats: [
 				{ at: 0, moment: "talking" },
-				{ at: 700, look: { at: "tabs", zoom: 1.7, phone: 1.4 } },
-				{ at: 2400, moment: "checking", press: "tab" },
-				{ at: 2900, look: { at: "checks", zoom: 1.7, phone: 1.15, over: 900 } },
-				{ at: 5300, moment: "passed" },
+				{ at: 600, look: { at: "tabs", zoom: 1.7, phone: 1.4 } },
+				{ at: 2200, moment: "reviewed", press: "tab" },
+				{ at: 2900, moment: "reading" },
+				{ at: 2900, look: { at: "thread", zoom: 1.7, phone: 1.1 } },
+				{ at: 6300, look: { at: "tabs", zoom: 1.4, phone: 1.1 } },
+				{ at: 7700, moment: "back", press: "session" },
+				{ at: 7900, look: { at: ["talk", "composer"], zoom: 1.3, phone: 1, over: 900 } },
+				{ at: 9200, moment: "writing", press: "field" },
+				{ at: 9700 + typed, moment: "sent", press: "send" },
 			],
 		},
 		{
-			name: "その場でマージする",
+			name: "通ったら、その場でマージする",
 			about: "マージの方法を確かめて、1 回押すだけです。",
-			length: 6200,
+			length: 9200,
 			beats: [
-				{ at: 0, moment: "ready" },
-				{ at: 900, moment: "confirming", press: "merge" },
-				{ at: 2300, moment: "merging", press: "confirm" },
-				{ at: 2600, look: { at: "head", zoom: 1.7, phone: 1.15, over: 900 } },
-				{ at: 3700, moment: "merged" },
+				{ at: 0, moment: "checking", look: { at: "checks", zoom: 1.7, phone: 1.15 } },
+				{ at: 1700, moment: "passed" },
+				{ at: 3400, moment: "confirming", press: "merge" },
+				{ at: 4900, moment: "merging", press: "confirm" },
+				{ at: 5200, look: { at: "head", zoom: 1.7, phone: 1.15, over: 900 } },
+				{ at: 6300, moment: "merged" },
 			],
 		},
 		{

@@ -244,6 +244,25 @@ const parts = headings.filter(({ depth }) => depth === 2);
 			padding-top: 38px;
 		}
 	}
+	@media print {
+		.docs {
+			display: block;
+			padding: 0;
+		}
+		.narrow,
+		.menu,
+		.list,
+		.parts,
+		.docs footer {
+			display: none;
+		}
+		.prose :global(a[href^="http"])::after {
+			color: var(--ink-soft);
+			content: " (" attr(href) ")";
+			font-size: 0.8em;
+			overflow-wrap: anywhere;
+		}
+	}
 	@media (max-width: 480px) {
 		footer {
 			grid-template-columns: 1fr;

@@ -17,6 +17,7 @@ import Plus from "@lucide/astro/icons/plus";
 import Send from "@lucide/astro/icons/send";
 import Trash from "@lucide/astro/icons/trash";
 import X from "@lucide/astro/icons/x";
+import { typing } from "../../film/script.ts";
 import { during, topic, word } from "./film.ts";
 
 const members = [
@@ -147,7 +148,7 @@ const raised = during(["raised", "spoke"]);
 	<div class="main" {...form}>
 		<div class="head"><MessagesSquare /><b>新しい会議</b><small>mac-mini で動きます　<u>設定で変える</u></small></div>
 		<div class="form" data-spot="form">
-			<p class="label">議題<small><span {...during(["blank", "topic"])}>0</span><span {...during(["topic", "open"])}>{topic.length}</span> / 4,000</small></p>
+			<p class="label">議題<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic.length}; --typing: ${typing(topic, 60)}ms`} {...during(["topic", "open"])}></span> / 4,000</small></p>
 			<div class="field topic" data-spot="topic">
 				<span class="soft" {...during(["blank", "topic"])}>議論したいテーマや迷っている判断を書いてください…</span><span data-typed="60" {...during(["topic", "open"])}>{topic}</span>
 			</div>
@@ -382,6 +383,26 @@ const raised = during(["raised", "spoke"]);
 		max-width: 100%;
 		margin: 0 auto;
 		padding: calc(22 * var(--u)) calc(24 * var(--u));
+	}
+	@property --written {
+		syntax: "<integer>";
+		inherits: false;
+		initial-value: 0;
+	}
+	.count {
+		--written: var(--letters);
+		counter-reset: written var(--written);
+	}
+	.count::before {
+		content: counter(written);
+	}
+	:global([data-playing]) .count {
+		animation: conversession-count var(--typing) linear backwards;
+	}
+	@keyframes conversession-count {
+		from {
+			--written: 0;
+		}
 	}
 	.label {
 		display: flex;

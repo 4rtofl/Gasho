@@ -26,8 +26,17 @@ const runs = [
 		failed: true,
 		took: "1分23秒",
 		ago: "3 分前",
+		later: "9 分前",
 	},
-	{ title: "依存を新しい版に上げる", number: 81, branch: "main", by: "push", took: "1分40秒", ago: "20 分前" },
+	{
+		title: "依存を新しい版に上げる",
+		number: 81,
+		branch: "main",
+		by: "push",
+		took: "1分40秒",
+		ago: "20 分前",
+		later: "26 分前",
+	},
 	{
 		title: "README を書き直す",
 		number: 80,
@@ -35,6 +44,7 @@ const runs = [
 		by: "Pull request",
 		took: "1分31秒",
 		ago: "44 分前",
+		later: "50 分前",
 	},
 	{
 		title: "入力欄を並べる",
@@ -91,14 +101,14 @@ Error: Process completed with exit code 1.`;
 				</div>
 			</div>
 			{
-				runs.map(({ title, number, branch, by, failed, took, ago }) => (
+				runs.map(({ title, number, branch, by, failed, took, ago, later = ago }) => (
 					<div class="row" data-spot={`run-${number}`}>
 						<b class:list={["mark", failed ? "bad" : "good"]}>{failed ? <CircleX /> : <CircleCheck />}</b>
 						<div>
 							{title}
 							<small>
 								<span class="run">CI #{number}</span><code>{branch}</code><span>{by}</span>
-								<span class:list={{ bad: failed }}>{failed ? "失敗" : "成功"}</span><span>{took}</span><span>{ago}</span>
+								<span class:list={{ bad: failed }}>{failed ? "失敗" : "成功"}</span><span>{took}</span><span {...during(["runs", "list"])}>{ago}</span><span {...during(["list"])}>{later}</span>
 							</small>
 						</div>
 					</div>

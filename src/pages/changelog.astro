@@ -362,7 +362,8 @@ const words = [
 	}
 	.day h2 {
 		position: sticky;
-		top: 0;
+		top: var(--over, 0px);
+		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
 		padding: 13px 0;
 		color: var(--ink-soft);
 		font-size: 13.5px;

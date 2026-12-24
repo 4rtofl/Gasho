@@ -557,7 +557,7 @@ const limits = [
 			--right: 12;
 			--number: 15px;
 			position: sticky;
-			top: 8px;
+			top: calc(var(--over, 0px) + 8px);
 			z-index: 1;
 			/* What goes by under it is not seen around it. */
 			box-shadow:

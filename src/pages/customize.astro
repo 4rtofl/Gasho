@@ -263,7 +263,7 @@ const table = [
 	.stage {
 		--tall: min(100vh - 100px, 800px);
 		position: sticky;
-		top: calc((100vh - var(--tall)) / 2);
+		top: max((100vh - var(--tall)) / 2, var(--over, 0px) + 12px);
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
@@ -391,7 +391,7 @@ const table = [
 			padding: 36px 0 28px;
 		}
 		.stage {
-			top: 0;
+			top: var(--over, 0px);
 			z-index: 1;
 			order: 1;
 			align-self: stretch;

@@ -40,6 +40,7 @@ npm run check    # 書式（Biome）と型の検査
   - `scenes.ts`：窓の中で、何がいつ起きるか。部品は `during` で、いつからいつまで出ているかを書く
 - `src/components/plugins/catalog.ts`：プラグインのページと、窓の中のカタログに出す一覧
 - `src/components/customize/`・`how/`・`automations/`・`start/`・`download/`：同じ名前のページの図。アプリの絵があるものは、Gasho の画面が変わったら合わせて直す
+- `src/components/header.ts`：上のメニューを、上に戻したときだけ画面に出す。画面に貼り付く部品（`position: sticky`）は、`top` に `var(--over, 0px)` を足すと、メニューの下に並ぶ
 - `src/components/Table.astro`：狭い画面では 1 行ずつに分かれる表
 - `src/phrases.ts`：ビルドのときに、見出しを語のまとまりで折る印を入れる。Safari と Firefox のため
 - `src/links.ts`：ビルドのときに、行き先の無いリンクを見つけて止める

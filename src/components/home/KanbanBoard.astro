@@ -106,6 +106,7 @@ const drawn = [
 	const [working] = all(".working");
 	const [answer] = all(".answer");
 	const [said] = all(".said");
+	const [conversation] = all(".talk");
 	/** The order on the board without any request. */
 	const homes = columns.map((column) => cards.filter((card) => card.dataset.home === column.dataset.column));
 	/** The requests in the order in which they were pressed. */
@@ -156,6 +157,7 @@ const drawn = [
 		}
 		if (working) working.hidden = !works;
 		if (answer) answer.hidden = works;
+		conversation?.scrollTo(0, conversation.scrollHeight);
 		for (const button of buttons) {
 			button.setAttribute("aria-pressed", `${asked.some((id) => id === button.dataset.request)}`);
 			button.toggleAttribute("data-works", works && button.dataset.request === last);
@@ -280,7 +282,7 @@ const drawn = [
 		--soft: #a3a3a3;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 304px;
-		height: 584px;
+		height: 500px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: #0a0a0a;
@@ -523,7 +525,10 @@ const drawn = [
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 13px;
+		max-height: 454px;
 		padding: 14px 11px;
+		overflow: hidden;
+		mask: linear-gradient(#0000 2px, #000 14px);
 	}
 	small {
 		display: block;
@@ -570,7 +575,7 @@ const drawn = [
 		color: #7ee2a8;
 		font-family: var(--mono);
 		font-size: 10.5px;
-		line-height: 17.5px;
+		line-height: 16.5px;
 		white-space: pre;
 	}
 	.rule .added:not(.old) {
@@ -621,6 +626,9 @@ const drawn = [
 			height: 34px;
 			padding: 0 10px;
 			border-radius: 9px;
+		}
+		.talk {
+			max-height: none;
 		}
 		.rule span {
 			font-size: min(10.5px, 2.55vw);

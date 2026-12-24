@@ -13,9 +13,9 @@ import Window from "../kit/Window.astro";
 import Editor from "./Editor.astro";
 import { during, request, scenes, still } from "./film.ts";
 
-const shelf = during(["shelf", "talk"]);
+const shelf = during(["shelf", "back"]);
 const worn = during(["worn"]);
-const talk = during(["talk"]);
+const talk = during(["white", "shelf"], ["back"]);
 const write = { text: request, written: true };
 ---
 
@@ -28,10 +28,11 @@ const write = { text: request, written: true };
 >
 	<div class="left"><Editor /></div>
 	<div class="right">
+		<i class="near" data-spot="button"></i>
 		{
 			[undefined, { colors: themes.vscode }].map((theme) => (
 				<div class:list={[{ half: theme }]}>
-					{theme && <i class="flows" {...during(["worn", "talk"])} />}
+					{theme && <i class="flows" {...during(["worn", "back"])} />}
 					{theme && <i class="worn" {...worn} />}
 					<div class="full">
 						<Window worktree="api-types" at={{ プラグイン: shelf }} theme={theme}>
@@ -72,6 +73,14 @@ const write = { text: request, written: true };
 		flex-direction: column;
 		min-height: 0;
 	}
+	/* Where the camera goes: the field with its button. On a phone, there is one in VS Code instead. */
+	.near {
+		position: absolute;
+		top: calc(508 * var(--u));
+		right: calc(35 * var(--u));
+		left: calc(273 * var(--u));
+		height: calc(117 * var(--u));
+	}
 	/* The colors flow in from VS Code: the same window in the theme comes in from the left, and what is in it goes the
 	   other way, so that it stays where it is. Halfway, they hold still, next to each other. */
 	.half,
@@ -111,13 +120,13 @@ const write = { text: request, written: true };
 		opacity: 1;
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) {
-		animation: theme-flow 4s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-flow 3s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) .full {
-		animation: theme-stay 4s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-stay 3s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) b {
-		animation: theme-edge 0.2s 3.8s backwards;
+		animation: theme-edge 0.2s 2.8s backwards;
 	}
 	@keyframes theme-flow {
 		0% {

@@ -35,7 +35,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		<div class="changes">
 			<p class="head">ソース管理<Ellipsis /></p>
 			<p class="message"><span>注文の型を、1 か所にまとめる</span></p>
-			<p class="commit">コミット<i data-spot="commit"></i></p>
+			<p class="commit">コミット<i data-spot="button"></i></p>
 			<p class="head">変更<i>{changes.length}</i></p>
 			{changes.map((name, i) => <p class:list={["file", { open: i === 0 }]}><span>{name}</span><small>api</small><b>M</b></p>)}
 		</div>
@@ -218,8 +218,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 	}
 	/* On a phone, there is no room for the file. */
 	.commit i {
-		position: absolute;
-		inset: 0;
+		display: none;
 	}
 	@container (max-width: 560px) {
 		.changes {
@@ -227,8 +226,9 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		}
 		/* From the edge of the window, so that nothing is cut there. */
 		.commit i {
-			right: auto;
-			left: calc(-58 * var(--u));
+			position: absolute;
+			inset: 0 auto 0 calc(-58 * var(--u));
+			display: block;
 			width: calc(310 * var(--u));
 		}
 	}

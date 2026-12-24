@@ -59,6 +59,14 @@ const keep = (text: string) => {
 	return last === "" ? text : at === 0 ? whole : `<span>${text.slice(0, at)}${whole}</span>`;
 };
 
+/** What is not a sentence, a tag, or a text. */
+const pieces = /<(pre|code|script|style|svg|title)\b.*?<\/\1>|<[^>]*>|[^<]+/gs;
+/** A number stays in the line of what it is of: "6 時間おき", "32 MB". */
+const units =
+	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)/g;
+const counted = (html: string) =>
+	html.replace(pieces, (piece) => (piece.startsWith("<") ? piece : piece.replace(units, "\u00a0")));
+
 /**
  * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
  * (global.css). Chrome finds the phrases by itself. On the top page the other texts, which are short, too (index.astro).
@@ -80,10 +88,7 @@ export const breaks = (): AstroIntegration => ({
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
 						close,
 				);
-				writeFileSync(
-					file,
-					html.replace(lasts, (_, text: string, close) => keep(text) + close),
-				);
+				writeFileSync(file, counted(html.replace(lasts, (_, text: string, close) => keep(text) + close)));
 			}
 		},
 	},

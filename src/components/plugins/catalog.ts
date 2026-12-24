@@ -74,7 +74,6 @@ export const plugins: Plugin[] = [
 		also: [
 			"PR のチェックは、開くと 1 件ずつの名前と結果まで見えます。",
 			"ホームには、リポジトリごとの Issue と PR の数が出ます。",
-			"読むだけのプラグインで、GitHub には何も書き込みません。",
 		],
 		runsOn: "machines",
 		shows: {
@@ -259,11 +258,11 @@ export const plugins: Plugin[] = [
 		also: [
 			"AI が Web を調べているあいだも、ほかの AI の議論は続きます。",
 			"ブラウザーを閉じても、会議は最後まで進みます。",
-			"Claude Code と Codex のモデルから、2〜5 体を選べます。",
+			"Claude Code と Codex のモデルから、2〜5 体を選べます。議事録は、Antigravity にも頼めます。",
 		],
 		runsOn: "machines",
 		permissions: ["コマンドを動かす"],
-		runs: ["claude", "codex", "agy"],
+		runs: ["claude", "codex", "agy（Antigravity）"],
 		shows: { menu: "Conversession", page: "meeting" },
 	},
 	{

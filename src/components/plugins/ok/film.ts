@@ -23,7 +23,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "数字のキーを押し続けて送る",
-			about: "輪が 1 周すると送ります。途中で離せば、何も送りません。",
+			about: "番号のまわりの輪が 1 周すると送ります。途中で離せば、何も送りません。",
 			length: 10600,
 			beats: [
 				{ at: 0, moment: "committed", look: { at: "offers", zoom: 1.7, phone: 1 } },

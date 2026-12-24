@@ -19,7 +19,7 @@ export const { scenes, still, during } = film(
 				{ at: 2200, moment: "opened", press: "peek" },
 				{ at: 2500, look: { at: "both", zoom: 1.2, phone: 1 } },
 				{ at: 4100, moment: "peeking", press: "ask" },
-				{ at: 5000, moment: "wrote" },
+				{ at: 5000, moment: "stepped" },
 				{ at: 6000, moment: "answered" },
 				{ at: 6300, look: { at: "answers", zoom: 1.9, phone: 1.15, over: 900 } },
 			],

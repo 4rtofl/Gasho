@@ -28,7 +28,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "手を挙げて、口をはさむ",
+			name: "手を挙げて、途中で意見を言う",
 			about: "書き始めると手が挙がり、いまの発言が終わると会議が待ちます。",
 			length: 9800 + saying,
 			beats: [

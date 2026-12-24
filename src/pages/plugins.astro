@@ -7,24 +7,11 @@ import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
 import Copy from "../components/Copy.astro";
 import Card from "../components/plugins/Card.astro";
+import { groups } from "../components/plugins/groups.ts";
 import Make from "../components/plugins/make/Make.astro";
 import Page from "../layouts/Page.astro";
 
 const repository = "https://github.com/4rtofl/Gasho.Plugins";
-
-/** The plugins by what they are for, each with how many of twelve columns its card takes. */
-const groups: { name: string; rows: Record<string, number> }[] = [
-	{
-		name: "worktree と PR を、終わるところまで進める",
-		rows: { kanban: 7, "github-implement": 5, github: 5, "github-review": 7 },
-	},
-	{
-		name: "会話のそばに、要るものを出す",
-		rows: { kaimami: 7, ok: 5, git: 4, "word-meaning": 4, "remote-control-shell": 4 },
-	},
-	{ name: "AI に相談する、議論させる", rows: { conversession: 7, "just-chat": 5 } },
-	{ name: "一覧と配色を、替える", rows: { "session-list-rewind": 4, "ayu-dark": 4, "vscode-dark-2026": 4 } },
-];
 ---
 
 <Page

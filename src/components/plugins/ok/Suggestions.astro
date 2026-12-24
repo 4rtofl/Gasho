@@ -1,0 +1,152 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What could be sent next, at the end of the newest answer. The first one is sent.
+import Sparkles from "@lucide/astro/icons/sparkles";
+import X from "@lucide/astro/icons/x";
+import type { When } from "../../film/script.ts";
+import { HOLD } from "./film.ts";
+
+interface Props {
+	predicting: When;
+	offered: When;
+	sending: When;
+	/** While the key of the first one is held. */
+	held?: When;
+	texts: string[];
+	spot?: string;
+}
+const { predicting, offered, sending, held, texts, spot } = Astro.props;
+---
+
+<div class="suggestions">
+	<span class="predicting" {...predicting}><Sparkles />次の指示を予測しています…</span>
+	<div class="offers" {...offered}>
+		<i class="sending" {...sending}></i>
+		<Sparkles />
+		{
+			texts.map((text, i) => (
+				<span class="offer" style={`--i: ${i}`} data-spot={i === 0 ? spot : undefined}>
+					<span class="number">
+						{i + 1}
+						<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" /></svg>
+						{i === 0 && held && (
+							<i {...held}>
+								<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="held" cx="10" cy="10" r="9" style={`--hold: ${HOLD}ms`} /></svg>
+							</i>
+						)}
+					</span>
+					{text}
+				</span>
+			))
+		}
+		<X />
+	</div>
+</div>
+
+<style>
+	.suggestions {
+		--icon: 14;
+		min-height: calc(55 * var(--u));
+		margin-top: calc(10 * var(--u));
+		padding: calc(12 * var(--u)) calc(4 * var(--u)) 0;
+		border-top: 1px solid #ffffff14;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.predicting,
+	.offers {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+	}
+	.predicting {
+		height: calc(30 * var(--u));
+	}
+	:global([data-playing]) .predicting > :global(svg) {
+		animation: ok-pulse 2s infinite;
+	}
+	.offers {
+		flex-wrap: wrap;
+	}
+	.offers > :global(svg:last-child) {
+		margin-left: calc(5 * var(--u));
+	}
+	.offer {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		height: calc(30 * var(--u));
+		padding: 0 calc(12 * var(--u)) 0 calc(4 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		background: var(--paper);
+		color: var(--text);
+		font-size: calc(14 * var(--u));
+		white-space: nowrap;
+	}
+	.offer[data-hover] {
+		background: var(--hover);
+	}
+	:global([data-playing]) .offer {
+		animation: offer 0.35s calc(var(--i) * 70ms) backwards cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes offer {
+		from {
+			opacity: 0;
+			translate: 0 calc(6 * var(--u));
+		}
+	}
+	.sending {
+		position: absolute;
+	}
+	.sending:not([hidden]) ~ .offer {
+		opacity: 0.5;
+	}
+	:global([data-playing]) .sending:not([hidden]) + :global(svg) + .offer {
+		animation: ok-pulse 1.4s infinite;
+	}
+	@keyframes ok-pulse {
+		50% {
+			opacity: 0.35;
+		}
+	}
+	.number {
+		--icon: 20;
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+		color: var(--soft);
+		font-size: calc(11 * var(--u));
+		font-weight: 500;
+	}
+	.ring {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		rotate: -90deg;
+	}
+	circle {
+		fill: none;
+		stroke: #a1a1a140;
+		stroke-width: 2;
+	}
+	.held {
+		stroke: #fafafa;
+		stroke-linecap: round;
+		stroke-dasharray: 56.55;
+	}
+	:global([data-playing]) .held {
+		animation: hold var(--hold) linear;
+	}
+	@keyframes hold {
+		from {
+			stroke-dashoffset: 56.55;
+		}
+	}
+</style>

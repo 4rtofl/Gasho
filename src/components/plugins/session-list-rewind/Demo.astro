@@ -1,0 +1,109 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Plus from "@lucide/astro/icons/plus";
+import History from "@lucide/astro/icons/rotate-ccw-clock";
+import X from "@lucide/astro/icons/x";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import Dot from "../kit/Dot.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import List from "./List.astro";
+
+const before = during(["worktrees", "sessions"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="サイドバーの worktree の一覧が、リポジトリごとのセッションの一覧に替わる。1 回押すとその会話が開き、畳むと返事を待つ数だけが残る"
+>
+	<Window narrow>
+		<Fragment slot="list"><List /></Fragment>
+		<div class="kit-tabs">
+			<i class="near" data-spot="left"></i><i class="near list" data-spot="list"></i>
+			<History />
+			<span class="open" {...before}><Dot states={[{ is: "idle" }]} />ログインのエラー<X /></span>
+			<span {...before}><Dot states={[{ is: "busy" }]} />テストを足す<X /></span>
+			<span {...before}><Dot states={[{ is: "idle" }]} />言い回しを直す<X /></span>
+			<b {...before}><Plus /></b>
+		</div>
+		<div class="screen" {...during(["worktrees", "second"])}>
+			<Session name="ログインのエラー" worktree="login-error" repository="sample-app">
+				<Fragment slot="tabs"></Fragment>
+				<Answer at="14:05" request="ログインの画面で、パスワードが違うときのエラーを出して" took="14:12 · 6 分">
+					<h4>入力欄の下にエラーを出しました</h4>
+					<p>パスワードが違うと、入力欄の下に赤い字で出ます。</p>
+				</Answer>
+			</Session>
+		</div>
+		<div class="screen" {...during(["second", "third"])}>
+			<Session name="テストを足す" worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>
+				<Fragment slot="tabs"></Fragment>
+				<p class="turn">1 件目 · あなた · 14:20</p>
+				<p class="request">エラーが出る場合のテストを、先に書いて</p>
+				<Working
+					doing={[{ text: "入力が空のときのテストを書いています" }]}
+					tools={[
+						{ name: "Read", on: "app/login/page.tsx", done: {} },
+						{ name: "Edit", on: "test/login.test.ts", under: {} },
+					]}
+				/>
+			</Session>
+		</div>
+		<div class="screen" {...during(["third"])}>
+			<Session name="トップページの文" worktree="top-page" repository="sample-site" machine="gpu-server" states={[{ is: "busy" }]}>
+				<Fragment slot="tabs"></Fragment>
+				<p class="turn">2 件目 · あなた · 14:31</p>
+				<p class="request">最初の 1 文を、もっと短くして</p>
+				<Working
+					doing={[{ text: "3 つの案を並べて比べています" }]}
+					tools={[
+						{ name: "Read", on: "src/pages/index.astro", done: {} },
+						{ name: "Edit", on: "src/pages/index.astro", under: {} },
+					]}
+				/>
+			</Session>
+		</div>
+	</Window>
+</Film>
+
+<style>
+	.screen {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+	/* Where the camera goes: the sidebar from its list on, with the tabs beside it. */
+	.near {
+		position: absolute;
+		top: 0;
+		left: calc(-248 * var(--u));
+		width: calc(870 * var(--u));
+		height: calc(440 * var(--u));
+	}
+	.near.list {
+		top: calc(200 * var(--u));
+	}
+	b {
+		--icon: 14;
+	}
+	.turn {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		color: color-mix(in srgb, var(--text) 75%, transparent);
+		font-size: calc(15 * var(--u));
+	}
+</style>

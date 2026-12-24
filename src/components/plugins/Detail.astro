@@ -9,6 +9,8 @@ import type { Plugin } from "./catalog.ts";
 
 interface Props {
 	plugin: Plugin;
+	/** The spot of the button, in a film. */
+	spot?: string;
 }
 const { name, genre, does, permissions = [], runsOn } = Astro.props.plugin;
 const [first = "", second = ""] = name.split(" ");
@@ -30,7 +32,7 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 	<div class="top">
 		<b class="tile">{letters}</b>
 		<div><b class="name">{name}</b><span>{genre}</span></div>
-		<X size={18} />
+		<X />
 	</div>
 	<p>{does}</p>
 	<div class="box">
@@ -44,45 +46,47 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 			<p>{runsOn ? places[runsOn] : "画面の中だけ"}</p>
 		</div>
 	</div>
-	<div class="end"><span>入れると、すぐに有効になります。</span><b>入れる</b></div>
+	<div class="end"><span>入れると、すぐに有効になります。</span><b data-spot={Astro.props.spot}>入れる</b></div>
 </div>
 
 <style>
 	.detail {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
-		max-width: 560px;
-		padding: 20px;
-		border-radius: 18px;
+		gap: calc(16 * var(--u, 1px));
+		max-width: calc(560 * var(--u, 1px));
+		padding: calc(20 * var(--u, 1px));
+		border-radius: calc(18 * var(--u, 1px));
 		background: #121212;
 		box-shadow: 0 0 0 1px var(--rule-strong);
 		color: #fafafa;
-		font: 13px / 1.55 var(--app-font);
+		font: calc(13 * var(--u, 1px)) / 1.55 var(--app-font);
 	}
 	.top {
 		display: flex;
 		align-items: center;
-		gap: 14px;
+		gap: calc(14 * var(--u, 1px));
 	}
 	.top > :global(svg) {
-		margin: 0 11px 0 auto;
+		width: calc(18 * var(--u, 1px));
+		height: calc(18 * var(--u, 1px));
+		margin: 0 calc(11 * var(--u, 1px)) 0 auto;
 		color: #a1a1a1;
 	}
 	.tile {
 		display: grid;
 		place-items: center;
-		width: 56px;
-		height: 56px;
+		width: calc(56 * var(--u, 1px));
+		height: calc(56 * var(--u, 1px));
 		border: 1px solid #ffffff1f;
-		border-radius: 14px;
+		border-radius: calc(14 * var(--u, 1px));
 		background: #1b1b1b;
-		font-size: 17px;
+		font-size: calc(17 * var(--u, 1px));
 		font-weight: 600;
 	}
 	.name {
 		display: block;
-		font-size: 18px;
+		font-size: calc(18 * var(--u, 1px));
 		font-weight: 600;
 		line-height: 1.5;
 	}
@@ -95,25 +99,25 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 	.top span,
 	small,
 	.end span {
-		font-size: 12px;
+		font-size: calc(12 * var(--u, 1px));
 	}
 	.detail > p {
 		color: #dadada;
-		font-size: 14px;
+		font-size: calc(14 * var(--u, 1px));
 	}
 	.box {
 		border: 1px solid #ffffff1a;
-		border-radius: 14px;
+		border-radius: calc(14 * var(--u, 1px));
 	}
 	.box > div {
-		padding: 10px 14px;
+		padding: calc(10 * var(--u, 1px)) calc(14 * var(--u, 1px));
 	}
 	.box > div + div {
 		border-top: 1px solid #ffffff1a;
 	}
 	small {
 		display: block;
-		margin-bottom: 2px;
+		margin-bottom: calc(2 * var(--u, 1px));
 	}
 	.end {
 		display: flex;
@@ -121,12 +125,12 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 		justify-content: space-between;
 	}
 	.end b {
-		padding: 0 20px;
-		border-radius: 18px;
+		padding: 0 calc(20 * var(--u, 1px));
+		border-radius: calc(18 * var(--u, 1px));
 		background: #e5e5e5;
 		color: #171717;
-		font-size: 14px;
+		font-size: calc(14 * var(--u, 1px));
 		font-weight: 500;
-		line-height: 36px;
+		line-height: calc(36 * var(--u, 1px));
 	}
 </style>

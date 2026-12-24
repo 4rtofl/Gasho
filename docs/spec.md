@@ -37,7 +37,7 @@ Claude Code も Codex も、公式のコマンドをそのまま動かします�
 
 | もの | 残るところ |
 | --- | --- |
-| コードと worktree、会話の記録 | エージェントを動かすマシン。Claude Code の会話は `~/.claude/projects/`。スマートフォンから続けられるあいだは、[Anthropic のサーバーにも残る](iphone.md#会話の記録が残る場所) |
+| コードと worktree、会話の記録 | エージェントを動かすマシン。Claude Code の会話は `~/.claude/projects/`。セッションが開いているあいだの記録は、[Anthropic のサーバーにも残る](iphone.md#会話の記録が残る場所) |
 | エージェントのログイン | エージェントを動かすマシン。それぞれの公式のコマンドが保存する |
 | 登録、通知、操作の記録、worktree に付けた名前 | Gasho サーバーの `~/.local/share/gasho/hub.db` |
 | 文字の大きさや、送信のキーなどの設定 | アプリを使うパソコン |

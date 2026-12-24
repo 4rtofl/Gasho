@@ -142,6 +142,7 @@ const sessions = [
 					<div><button type="button" class="primary" data-next>許可</button><span class="secondary">今後も許可（Bash(npm test:*)）</span><span class="refuse">拒否</span></div>
 				</div>
 				<div class="composer">
+					<span class="here" aria-hidden="true" {...on("write")}>ここを押すと、始まります</span>
 					<p {...on("write")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
 					<p {...on("answer")}>{more}</p>
 					<p class="soft" {...on("working", "ask", "testing")}>割り込んで指示する</p>
@@ -968,6 +969,25 @@ const sessions = [
 	.composer p {
 		align-self: center;
 	}
+	/* Of the page, not of the app: what to press first, while the screen is empty. */
+	.here {
+		position: absolute;
+		right: calc(10 * var(--u));
+		bottom: calc(100% + 22 * var(--u));
+		padding: calc(5 * var(--u)) calc(14 * var(--u));
+		border-radius: calc(16 * var(--u));
+		background: #fafafa;
+		color: #0a0a0a;
+		font-weight: 600;
+	}
+	.here::after {
+		position: absolute;
+		top: 100%;
+		right: calc(17 * var(--u));
+		height: calc(28 * var(--u));
+		border-left: 1.5px solid #fafafa;
+		content: "";
+	}
 	.window .send {
 		display: grid;
 		flex: none;
@@ -1044,7 +1064,7 @@ const sessions = [
 			--down: 230;
 		}
 		.window .nothing {
-			top: calc(78 * var(--u));
+			top: calc(54 * var(--u));
 		}
 		.end {
 			gap: calc(12 * var(--u));

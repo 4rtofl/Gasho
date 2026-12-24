@@ -34,11 +34,12 @@ export const phrases = (text: string) => {
 /** What belongs to the word before it: "作業中", "落ちるたび". */
 const joined =
 	/^(?:中|後|前|用|側|先|たび|とき|こと|もの|ところ|ため|まま|だけ|ほど|など|ごと|ずつ|でも|しか|あいだ|よう|なら)$/;
-/** What a line does not start with: a space, a particle, "ています", or the end of a word whose beginning is a Chinese character. */
+/** What a line does not start with: a space, a particle, "ています", or the end of a word whose beginning is a Chinese character: "出続けます". */
 const follows = (word: string, before: string) =>
 	(joined.test(word) && /[\p{L}]$/u.test(before)) ||
 	/^(?:\s|(?:を|は|が|に|で|と|も|の|へ|や|か|て|から|まで|より|ので)$|て)/.test(word) ||
-	(/^[ぁ-ん]/.test(word) && /[\p{sc=Han}\s]$/u.test(before));
+	(/^[ぁ-ん]/.test(word) && /[\p{sc=Han}\s]$/u.test(before)) ||
+	(/^\p{sc=Han}/u.test(word) && /^\p{sc=Han}$/u.test(before));
 /** The end of a text, that goes to the next line together: so that no line is only "す。". */
 export const end = (text: string) => {
 	const all = [...words.segment(text)].map(({ segment }) => segment);
@@ -46,7 +47,9 @@ export const end = (text: string) => {
 	const letters = () => taken.join("").match(/[\p{L}\p{N}]/gu)?.length ?? 0;
 	/** In the middle of a name, "gasho-daemon", which stays whole. */
 	const named = () => taken[0] === "-" || (all.at(-1) === "-" && /^[a-z]/i.test(taken[0] ?? ""));
-	while (all.length > 0 && (named() || letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
+	/** "この端末": what points at the word after it stays with it. */
+	const points = () => /^(?:この|その|あの|どの)$/.test(all.at(-1) ?? "");
+	while (all.length > 0 && (named() || points() || letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
 		const inside = named();
 		const word = all.pop() ?? "";
 		if (!inside && letters() > 2 && letters() + word.length > 12) break;
@@ -56,7 +59,7 @@ export const end = (text: string) => {
 };
 /** The last text in what holds a sentence, also when it is of a link. */
 const lasts =
-	/(?<=>)((?:[^<>]|<wbr>){2,})((?:<\/a>)?(?:<\/(?:p|dd|dt|li|td|th|h[1-4]|small|figcaption)>|<\/div><\/td>))/g;
+	/(?<=>)((?:[^<>]|<wbr>){2,})((?:<\/a>。?)?(?:<\/(?:p|dd|dt|li|td|th|h[1-4]|small|figcaption)>|<\/div><\/td>))/g;
 /** Keeps the end of a text in one line. The text stays one box, for what lays its texts out side by side (a flex or a grid). */
 const keep = (text: string) => {
 	const said = text.slice(Math.max(text.lastIndexOf(";"), text.lastIndexOf(">")) + 1).trimEnd();
@@ -77,9 +80,9 @@ const boxed = (html: string) =>
 
 /** What is not a sentence, a tag, or a text. */
 const pieces = /<(pre|code|script|style|svg|title)\b.*?<\/\1>|<[^>]*>|[^<]+/gs;
-/** A number stays in the line of what it is of: "6 時間おき", "32 MB". */
+/** A number stays in the line of what it is of: "6 時間おき", "32 MB", "手順 3". */
 const units =
-	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)/g;
+	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)|(?<=手順) (?=\d)/g;
 const counted = (html: string) =>
 	html.replace(pieces, (piece) => (piece.startsWith("<") ? piece : piece.replace(units, "\u00a0")));
 

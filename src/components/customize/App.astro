@@ -85,7 +85,7 @@ const changed = [
 	<div class="screen session">
 		<div class="tabs">
 			<span class="tab open"><i class="state busy"></i>ログインのエラー</span><span class="tab"><i class="state"></i>レビューの返事</span>
-			<span class="added" {...part("github-implement")}><span class="tab"><CircleDot />#12</span><span class="tab"><GitPullRequest />#42</span></span>
+			<span class="added" {...part("github-implement")}><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
 			<span class="tab"><Plus /></span>
 		</div>
 		<div class="header">
@@ -408,6 +408,10 @@ const changed = [
 		font-size: calc(15 * var(--u));
 		line-height: 1.5;
 	}
+	/* As wide as beside a panel: the lines break at the same places, with and without one. */
+	.answer p {
+		max-width: calc(388 * var(--u));
+	}
 	ul {
 		margin-top: calc(4 * var(--u));
 	}
@@ -640,7 +644,8 @@ const changed = [
 			width: calc(880 * var(--u));
 			translate: calc(var(--look, 0) * -1 * var(--u)) 0;
 		}
-		.composer {
+		.composer,
+		.answer ul {
 			display: none;
 		}
 	}

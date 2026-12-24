@@ -19,7 +19,7 @@ export interface Beat {
 	at: number;
 	/** What is so from here on. The parts of the window refer to it (`during`). Without it, only the camera moves. */
 	moment?: string;
-	/** The part that the pointer presses at this time to bring it about (`data-spot`). It sets off by itself, early enough: up to 1.2 s before, for a long way. */
+	/** The part that the pointer presses at this time to bring it about (`data-spot`): with `data-field`, right after its text, so that what is typed can be read. It sets off by itself, early enough: up to 1.2 s before, for a long way. */
 	press?: string;
 	/** It stays pressed until the next press, as when a text is selected. */
 	drag?: boolean;

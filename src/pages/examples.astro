@@ -34,8 +34,8 @@ const scenes = [
 		do: "1 回だけ頼む。次からは、落ちるたびに動く",
 		left: "直した commit と、原因を書いた回答",
 		notes: [
-			'「Reactions」は、GitHub の出来事や決めた時刻に、セッションを起動して文を送る<a href="/automations/">自動処理</a>です。push の前に確認を出す設定なら、答えるまで待ちます。マシンは、<a href="/machines/">スリープしないように</a>しておきます。',
-			"起動するのは、リポジトリを Gasho に登録していて、PR のブランチの worktree があり、そのフォルダーを Claude Code で信頼しているときです。fork からの PR では起動しません。全部の自動処理を合わせて、1 日 20 セッションまでです。起動しなかった理由は、「記録」に残ります。",
+			'「Reactions」は、GitHub の出来事や決めた時刻に、セッションを起動して文を送る<a href="/automations/">自動処理</a>です。先に、PR のブランチの worktree を作り、マシンを<a href="/machines/">スリープしないように</a>しておきます。',
+			'起動しなかったときは、理由が「記録」に残ります（<a href="/docs/automations/#セッションを起動するフォルダー">起動する条件</a>）。push の前に確認を出す設定なら、答えるまで待ちます。',
 		],
 		Figure: Night,
 	},
@@ -73,7 +73,7 @@ const more = [
 	<div class="wrap">
 		<div class="intro">
 			<h1><span class="phrase">たとえば、</span><span class="phrase">こう任せる。</span></h1>
-			<p>Gasho は、Claude Code などのセッションをいくつも並べて動かし、1 つの画面で見て、答えるアプリです。3 つの場面を、送る文と、終わったときに手元に残るもので見せます。名前と番号は、架空のものです。</p>
+			<p>Gasho は、Claude Code などを並べて動かすアプリです。3 つの場面を、送る文と、終わったときに残るもので見せます。名前と番号は架空です。</p>
 		</div>
 
 		{
@@ -105,7 +105,7 @@ const more = [
 		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 		gap: 20px 60px;
 		align-items: end;
-		padding: 56px 0 0;
+		padding: 48px 0 0;
 	}
 	.intro p {
 		color: var(--ink-soft);
@@ -123,7 +123,7 @@ const more = [
 		scroll-margin-top: 40px;
 	}
 	.intro + section {
-		margin-top: 92px;
+		margin-top: 60px;
 	}
 	h2 {
 		font-size: 30px;
@@ -155,7 +155,7 @@ const more = [
 	.figure {
 		grid-column: 1 / -1;
 		min-width: 0;
-		margin-top: 26px;
+		margin-top: 14px;
 	}
 	.notes {
 		grid-column: 1 / -1;

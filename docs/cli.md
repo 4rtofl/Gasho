@@ -15,8 +15,8 @@ SPDX-License-Identifier: MPL-2.0
 ### 起動する
 
 ```sh
-gasho-daemon session launch --cwd ../my-app-issue-42 \
-  --name issue-42 --prompt 'Issue #42 を実装して'
+gasho-daemon session launch --cwd ../my-app-issue-40 \
+  --name issue-40 --prompt 'Issue #40 を実装して'
 ```
 
 | 付けるもの | 決めること |
@@ -36,9 +36,9 @@ gasho-daemon session launch --cwd ../my-app-issue-42 \
 ### 指示を送る
 
 ```sh
-gasho-daemon session send issue-42 --text 'テストも足して'
-gasho-daemon session send issue-42 --file 指示.md
-gasho-daemon session send issue-42 --text '続きを進めて' \
+gasho-daemon session send issue-40 --text 'テストも足して'
+gasho-daemon session send issue-40 --file 指示.md
+gasho-daemon session send issue-40 --text '続きを進めて' \
   --at 2026-12-24T09:00+09:00
 ```
 
@@ -49,7 +49,7 @@ gasho-daemon session send issue-42 --text '続きを進めて' \
 | コマンド | すること |
 | --- | --- |
 | `gasho-daemon session list` | 起動しているセッションの一覧。名前・状態・フォルダー・ID・エージェントが 1 行ずつ出る |
-| `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出す。`--answer <答え>` を付けると答える。権限の確認と計画の承認には使えない |
+| `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出す。`--answer <答え>` を付けると答える。質問がいくつもあるときは、`--answer` を質問の数だけ、出た順に並べる。権限の確認と計画の承認には使えない |
 | `gasho-daemon attach <名前>` | 動いている Claude Code の画面を開く。Ctrl+] で抜けても、セッションは動き続ける |
 | `gasho-daemon session fork <名前>` | ここまでの会話を引き継いだ、新しいセッションを作る |
 | `gasho-daemon session remove <名前>` | セッションを終わらせて、Gasho の一覧から外す。会話の記録は残る |
@@ -62,7 +62,8 @@ gasho-daemon session send issue-42 --text '続きを進めて' \
 | --- | --- |
 | `busy` | 作業中 |
 | `waiting` | 確認か質問で止まっている |
-| `idle` | 次の指示を待っている |
+| `idle` | 次の指示を待っている。休止しているときも含む |
+| `unknown` | 状態を読めない |
 
 回答の文を出すコマンドはありません。スクリプトで結果を使うときは、「結果を result.md に書いて」のように、指示の中でファイルに書かせます。
 

@@ -65,7 +65,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 										</>
 									))}
 								</div>
-								{cards.length === 0 && <div class="none">なし</div>}
 							</div>
 						))
 					}
@@ -332,7 +331,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.board {
 		min-width: 0;
 		overflow: hidden;
-		mask: linear-gradient(90deg, #000 calc(100% - 10px), #0000);
 	}
 	.top {
 		display: flex;
@@ -349,13 +347,12 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		color: var(--soft);
 		font-size: calc(11.5 * var(--u));
 	}
-	/* The last one goes on behind the conversation, as in the app. */
 	.columns {
 		display: grid;
-		grid-template-columns: calc(184 * var(--u)) calc(160 * var(--u)) calc(152 * var(--u)) repeat(3, calc(163 * var(--u)));
-		gap: calc(7 * var(--u));
+		grid-template-columns: calc(181 * var(--u)) calc(158 * var(--u)) calc(150 * var(--u)) calc(161 * var(--u));
+		gap: calc(6 * var(--u));
 		align-items: start;
-		padding: 0 calc(10 * var(--u));
+		padding: 0 calc(8 * var(--u));
 	}
 	.column,
 	.cards {
@@ -409,14 +406,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.column:nth-child(2) .head span {
 		background: #00bc7d1a;
 		color: #00d492;
-	}
-	.none {
-		padding: calc(18 * var(--u)) 0;
-		border: 1px dashed #ffffff14;
-		border-radius: calc(11 * var(--u));
-		color: #737373;
-		font-size: calc(12 * var(--u));
-		text-align: center;
 	}
 	.card {
 		position: relative;
@@ -658,21 +647,15 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			height: auto;
 			margin-left: calc(-1 * var(--beyond, 0px));
 		}
-		.board {
-			mask: none;
-		}
 		.columns {
 			grid-template-columns: minmax(0, 1fr);
 			align-content: start;
 			/* With the place that a card has left, so that nothing below moves. */
-			min-height: 433px;
+			min-height: 396px;
 			padding-bottom: 14px;
 		}
 		.cards {
 			gap: 4px;
-		}
-		.column:has(.none) {
-			display: none;
 		}
 		/* Only the two between which the cards move are open. */
 		.closed .cards {

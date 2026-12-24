@@ -28,7 +28,7 @@ SPDX-License-Identifier: MPL-2.0
 
 - macOS（Apple シリコン）か、Linux（x86_64）のマシン
 - [Claude Code](https://code.claude.com/docs/ja/overview)。先にターミナルで `claude` を起動し、ログインしておきます。VS Code の拡張だけでは `claude` コマンドが入らないので、別に入れます。Codex・Antigravity・Qwen Code を使うときは、それぞれのコマンドも入れてログインします。Claude Code が無くても、Codex のセッションは動きます（会話の見出しが付きません）
-- `git` と `curl`。Ubuntu では、`sudo apt install git curl` で入ります
+- `git` と `curl`。`git --version` で版が出れば、入っています。Mac では、無ければ、入れるかをその場で聞かれます。Ubuntu では、`sudo apt install git curl` で入ります
 - [GitHub CLI](https://cli.github.com/)（`gh`）。先に `gh auth login` でログインしておきます。エージェントに PR を作らせるときと、GitHub からの clone・[自動処理](automations.md)・[プラグイン](plugins.md)の一覧に使うもので、どれも使わなければ要りません
 
 ## 入れるもの
@@ -39,7 +39,11 @@ SPDX-License-Identifier: MPL-2.0
 | Gasho サーバー（`gasho-hub`） | 各マシンのセッションをまとめて、アプリに渡す | いつも動いているマシンのうち 1 台 |
 | `gasho-daemon` | Claude Code や Codex のセッションを動かす | エージェントを動かすマシン。何台でもよい |
 
-3 つとも、同じ 1 台に入れられます。この手順でもそうします。Gasho サーバーと `gasho-daemon` はホームフォルダーに入るので、`sudo` は要りません。Windows のパソコンから使うときは、1 と 2 を Mac か Linux のマシンで流し、3 を Windows で行います。`gasho-daemon` を入れたマシンを、アプリの画面では「working server」と呼びます。
+3 つとも、同じ 1 台に入れられます。この手順でもそうします。Gasho サーバーと `gasho-daemon` はホームフォルダーに入るので、`sudo` は要りません。
+
+- エージェントを動かすマシンがスリープすると、[作業も止まります](https://gasho.app/machines/#stops)
+- Windows のパソコンから使うときは、手順 1 と 2 を Mac か Linux のマシンで流し、手順 3 を Windows で行います
+- `gasho-daemon` を入れたマシンを、アプリの画面では「working server」と呼びます
 
 ## 1. Gasho サーバーを入れる
 
@@ -59,7 +63,7 @@ gasho-hub pair
 
 ## 2. gasho-daemon を入れる
 
-`<登録コード>` を、1 で出したコードに替えて流します。
+`<登録コード>` を、手順 1 で出したコードに替えて流します。
 
 ```sh
 curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
@@ -68,7 +72,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 
 最後に、足りないものの一覧が出ます。`✗` の付いた行は、そこに書いてあるとおりに直します。Codex だけを使うなら、Claude Code の行はそのままにします。`!` の行は、書いてある機能を使わなければ、そのままでかまいません。
 
-続けて、Claude Code の hooks を入れます。権限の確認にアプリから答えたり、回答が終わったことを通知で受け取ったりするのに使います。Codex などだけを使うときは、要りません。
+続けて、Claude Code の hooks を入れます。権限の確認にアプリから答えたり、回答が終わったことを通知で受け取ったりするのに使います。`~/.claude/settings.json` に行を足し、前の中身は同じフォルダーに写しを残します。Codex などだけを使うときは、要りません。
 
 ```sh
 gasho-daemon hooks install
@@ -93,9 +97,9 @@ tar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho
 
 | 欄 | 入れるもの |
 | --- | --- |
-| 登録コード | いま出したコード。2 で使ったコードは、もう使えない |
+| 登録コード | いま出したコード。手順 2 で使ったものは、もう使えない |
 | この端末の名前 | パソコンの名前が入っている。そのままでよい |
-| 接続先サーバー | `http://localhost:7742` が入っている。Gasho サーバーも同じマシンなら、そのままでよい |
+| 接続先サーバー | `http://localhost:7742` が入っている。手順 2 の `127.0.0.1` と同じ場所。Gasho サーバーも同じマシンなら、そのままでよい |
 
 つながると、ホームが開きます。Gasho サーバーが別のマシンにあるときは、「接続先サーバー」の「変更」を押して、[そのマシンの URL](hub-setup.md#外からもつなぐ)を入れます。そのマシンのファイアウォールで、7742 も通しておきます。
 

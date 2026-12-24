@@ -6,7 +6,7 @@
 // The first screen's drawing: what the reader can decide, each with a line that goes into the app.
 import { type DialShape, drawDial } from "./dial.ts";
 
-const shapes: { fit: "wide" | "middle" | "slim" | "tiny"; shape: DialShape }[] = [
+const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: DialShape }[] = [
 	{
 		fit: "wide",
 		shape: {
@@ -27,6 +27,25 @@ const shapes: { fit: "wide" | "middle" | "slim" | "tiny"; shape: DialShape }[] =
 				{ label: "画面", angles: [41, 55] },
 				{ label: "動き", angles: [69.5, 83.5] },
 			],
+		},
+	},
+	/* Smaller, for where there is still room for the text beside it. */
+	{
+		fit: "beside",
+		shape: {
+			width: 468,
+			height: 380,
+			firstLine: 18.5,
+			lineGap: 12,
+			centerBelow: 8,
+			ring: 290,
+			dots: 222,
+			fork: 12,
+			turn: 14,
+			nameSize: 16,
+			namePad: 11,
+			choiceSize: 12,
+			groups: [{ angles: [3, 29] }, { angles: [42.5, 57] }, { angles: [70, 84] }],
 		},
 	},
 	/* As large, with the lines as close as they are on a phone. */
@@ -159,6 +178,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		display: block;
 		overflow: visible;
 	}
+	.beside,
 	.middle,
 	.slim,
 	.tiny {
@@ -270,6 +290,14 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		}
 		to {
 			stroke-dashoffset: -700;
+		}
+	}
+	@media (min-width: 960px) and (max-width: 1239px) {
+		.wide {
+			display: none;
+		}
+		.beside {
+			display: block;
 		}
 	}
 	@media (max-width: 860px) {

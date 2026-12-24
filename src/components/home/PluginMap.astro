@@ -45,7 +45,10 @@ const plugins = [
 const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "ブラウザーのみ" : "");
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
-const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
+const part = (id: string) => {
+	const plugin = plugins.find((plugin) => plugin.id === id);
+	return { "data-plugin": id, "data-short": plugin?.short, hidden: !plugin?.on };
+};
 
 const sessions = [
 	{
@@ -129,7 +132,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 				<History size={15} />
 				<span class="tab open"><i />ログインのエラー<X size={13} /></span>
 				<span class="tab other"><i />レビューの返事<X size={13} /></span>
-				<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#12</span><span><GitPullRequest size={14} />#42</span></span>
+				<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
 				<Plus size={15} />
 			</div>
 			<div class="header">
@@ -161,10 +164,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		</div>
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>
-	</div>
-
-	<div class="key">
-		<span><i></i>プラグインが足した部品</span>
 	</div>
 </div>
 </Once>
@@ -342,7 +341,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0 24px;
-		border-top: 1px solid var(--rule);
 	}
 	label {
 		position: relative;
@@ -353,6 +351,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		align-items: center;
 		padding: 13px 0 14px;
 		border-bottom: 1px solid var(--rule);
+	}
+	label:nth-child(-n + 3) {
+		border-top: 1px solid var(--rule);
 	}
 	label:has(:focus-visible) {
 		border-radius: 4px;
@@ -378,6 +379,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		color: var(--ink-soft);
 		font-size: 13px;
 		line-height: 1.6;
+		/* The bracket hangs, so that the names start where the lines above do. */
+		text-indent: -0.5em;
 	}
 	.short,
 	.check {
@@ -461,8 +464,31 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		display: none !important;
 	}
 	.part {
+		position: relative;
 		border-radius: 8px;
 		outline: 1.5px solid #fff;
+	}
+	/* The words of its switch, on the frame. */
+	.part::before {
+		position: absolute;
+		bottom: -9px;
+		left: 10px;
+		z-index: 1;
+		padding: 0 6px;
+		border-radius: 4px;
+		background: #fff;
+		color: #0e0f11;
+		font: 650 10.5px / 16px var(--font);
+		letter-spacing: 0;
+		white-space: nowrap;
+		content: attr(data-short);
+	}
+	:is(.items, .peek, .list)::before {
+		bottom: -12px;
+	}
+	.peek::before {
+		left: 50%;
+		translate: -50%;
 	}
 	.app :is(b, strong) {
 		font-weight: 600;
@@ -762,7 +788,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		width: 284px;
 		padding: 0 16px;
 		background: var(--paper);
-		margin: 6px 6px 6px 0;
+		margin: 6px 6px 13px 0;
 		border-radius: 10px;
 		outline-offset: -1.5px;
 	}
@@ -822,39 +848,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		flex: none;
 	}
 
-	/* In the row of the button (Once.astro). */
-	.key {
-		position: absolute;
-		top: 100%;
-		right: 0;
-		/* Next to the button (Once.astro). */
-		left: 100px;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0 28px;
-		margin-top: 14px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		line-height: 34px;
-		text-align: right;
-	}
-	.key > span {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-	}
-	.key i {
-		flex: none;
-		width: 24px;
-		height: 15px;
-		border-radius: 5px;
-		background: #0a0a0a;
-		box-shadow:
-			inset 0 0 0 1.5px #fff,
-			0 0 0 2px #0a0a0a;
-	}
-
 	@media (max-width: 1260px) {
 		/* Under the text, from its beginning, and in place of the list: there is no room for both. */
 		.answer p {
@@ -869,6 +862,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 		.answer:has(.meaning:not([hidden])) ul {
 			visibility: hidden;
+		}
+		.suggestions {
+			margin-top: 24px;
 		}
 	}
 	@media (max-width: 1140px) {
@@ -913,9 +909,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		.switches {
 			grid-template-columns: repeat(auto-fit, minmax(max(110px, 30%), 1fr));
 			gap: 8px;
-			border: 0;
 		}
-		label {
+		label:nth-child(n) {
 			grid-template-columns: minmax(0, 1fr) auto;
 			align-content: center;
 			gap: 4px;
@@ -947,6 +942,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			color: var(--ink-soft);
 			font-size: 13.5px;
 			line-height: 22px;
+		}
+		.now span::before {
+			content: "プラグイン";
 		}
 		.now b {
 			display: block;
@@ -980,15 +978,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		.panel {
 			box-sizing: border-box;
 			width: calc(100cqw - 12px);
-			margin: 6px;
+			margin: 6px 6px 13px;
 			border-radius: 8px;
-		}
-		.key {
-			position: static;
-			justify-content: flex-start;
-			text-align: left;
-			gap: 6px 22px;
-			line-height: 1.7;
 		}
 		.tabs {
 			padding: 0 15px;

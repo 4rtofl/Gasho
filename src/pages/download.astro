@@ -22,8 +22,8 @@ const systems = [
 		installer: { file: "gasho-installer-darwin-arm64.zip", size: "zip・7 MB" },
 		app: { file: "gasho-gpui-darwin-arm64.zip", size: "zip・32 MB" },
 		run: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
-		open: "展開して、<code>Gasho Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
-		put: "「アプリケーション」フォルダーに入った <code>Gasho Canary</code> を開きます。",
+		open: "展開して、<code>Gasho\u00a0Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
+		put: "「アプリケーション」フォルダーに入った <code>Gasho\u00a0Canary</code> を開きます。",
 	},
 	{
 		id: "windows",
@@ -58,15 +58,18 @@ const places = [
 	{ id: "there", name: "SSH でつながる別のマシン" },
 ];
 const programs = [
-	{ name: "アプリ", does: "様子を見て、指示を送る" },
-	{ name: "Gasho サーバー", does: "各マシンをまとめて、アプリに渡す" },
-	{ name: "gasho-daemon", does: "セッションを動かす" },
+	{ name: "アプリ", does: "様子を見て、指示を送る", here: 5, there: 3 },
+	{ name: "Gasho サーバー", does: "各マシンをまとめて、アプリに渡す", here: 1, there: 2 },
+	{ name: "gasho-daemon", does: "セッションを動かす", here: 3, there: 1 },
 	{ name: "Claude Code など", does: "先に入れて、ログインしておく", before: true },
 ];
 
 /** What has to be on the machine of the agents before. */
 const before = [
-	["git", "worktree を作るのに使います。"],
+	[
+		"git",
+		"<code>git --version</code> で版が出れば、入っています。Mac では、無ければ、入れるかをその場で聞かれます。Ubuntu では <code>sudo apt install git curl</code> で入れます。",
+	],
 	[
 		"Claude Code",
 		'<code>claude</code> で起動して、ログインしておきます。VS Code の拡張とは別に入れます。<a href="/faq/#without-claude">Codex だけでも使えます</a>。',
@@ -74,12 +77,17 @@ const before = [
 	["GitHub CLI", "PR も作らせるときに入れて、<code>gh auth login</code> でログインします。"],
 ] as const;
 
+const ssh = [
+	"SSH の鍵",
+	"インストーラーはパスワードを聞かないので、このパソコンから鍵でつながるようにして、一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。",
+] as const;
+
 /** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
 const steps = [
 	{
 		name: "エージェントを動かすマシン",
 		screen: "1　Daemon",
-		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。一覧のマシンで「接続する」「インストール」の順に押します。何台でも選べます。",
+		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。一覧のマシンで「接続する」「インストール」の順に押します。何台でも選べます。一覧に無いマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れて足します。",
 		what: "gasho-daemon",
 		where: "SSH でつないだことのあるマシン",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
@@ -137,7 +145,18 @@ const steps = [
 				<div class="machine all"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
 				<div class="machine mine"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
 				<div class="machine other"><b>別のマシン<span class="soft">（Mac か Linux）</span></b></div>
-				{programs.map(({ name, does, before }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}><b>{name}</b><span>{does}</span></div>)}
+				{programs.map(({ name, does, before, here, there }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}>{here && <small><i data-place="here">手順 {here}</i><i data-place="there">手順 {there}</i></small>}<b>{name}</b><span>{does}</span></div>)}
+			</div>
+			<div class="get" data-place="here">
+				{
+					systems.map(({ id, needs, app }) => (
+						<div data-system={id}>
+							<a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>
+							<p>{app.size}<br />{needs}</p>
+							<p>アプリを開くのは最後です。ダウンロードしているあいだに、<a href="#command">下のコマンドを 1 から順に</a>流します。</p>
+						</div>
+					))
+				}
 			</div>
 			<div class="get" data-place="there">
 				{
@@ -162,6 +181,9 @@ const steps = [
 					input("here").disabled = input("windows").checked;
 					if (input("here").disabled) input("there").checked = true;
 				};
+				// A link to a part that only one of the places has.
+				if (location.hash === "#after") input("there").checked = true;
+				if (location.hash === "#command") input("here").checked = true;
 				place();
 				document.querySelector(".choices").addEventListener("change", place);
 			}
@@ -171,14 +193,14 @@ const steps = [
 			<div class="about">
 				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
 				<div>
-					<p>先に、次のものを入れておきます。あとは上から順に進めると、アプリが開いて、つながります。</p>
+					<p>先に、次のものを入れておきます。あとは上から順に進めると、アプリが開いて、つながります。<a href="/machines/">このパソコンがスリープすると、作業も止まります</a>。</p>
 					<dl class="first-in">{before.map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 				</div>
 			</div>
 			<ol>
 				<li>
 					<h3>Gasho サーバーを入れる</h3>
-					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>入れ終わると、裏で動き始めます。ブラウザーで開く画面（gasho-web）も、いっしょに入ります。同じマシンなら <code>http://127.0.0.1:7740</code> で開けます。</p></div>
+					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>Gasho サーバーのプログラム（<code>gasho-hub</code>）が入り、裏で動き始めます。</p></div>
 				</li>
 				<li>
 					<h3>登録コードを出す</h3>
@@ -192,7 +214,7 @@ const steps = [
 					<h3>gasho-daemon を入れる</h3>
 					<div>
 						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre>
-						<p>最後に、足りないものの一覧が出ます。<code>✗</code> の行は、書いてあるとおりに直します。</p>
+						<p>最後に、足りないものの一覧が出ます。<code>✗</code> の行は、書いてあるとおりに直します。Codex だけを使うなら、Claude Code の行はそのままにします。</p>
 						<p data-system="linux">Linux で、ログアウトしているあいだも動かすには、<code>loginctl enable-linger</code> も流します。</p>
 					</div>
 				</li>
@@ -200,18 +222,19 @@ const steps = [
 					<h3>アプリから許可できるようにする</h3>
 					<div>
 						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
-						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときに、アプリで答えられるようになります。Claude Code の設定に行を足し、前の設定は写しを残します。Codex などだけを使うときは、要りません。</p>
+						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときに、アプリで答えられるようになります。Claude Code の設定（<code>~/.claude/settings.json</code>）に行を足し、前の中身は同じフォルダーに写しを残します。Codex などだけを使うときは、要りません。</p>
 					</div>
 				</li>
 				<li>
 					<h3>アプリを開いて、つなぐ</h3>
 					<div>
-						{systems.map(({ id, needs, app, open, command }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
+						{systems.map(({ id, app, open, command }) => <div data-system={id}><p class="first">まだなら、<a href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
 						<dl>
-							<div><dt>登録コード</dt><dd>いま出したコード。2 のコードは、もう使えません</dd></div>
+							<div><dt>登録コード</dt><dd>いま出したコード。手順 2 で出したものは、もう使えません</dd></div>
 							<div><dt>この端末の名前</dt><dd>パソコンの名前が入っています。そのままでかまいません</dd></div>
-							<div><dt>接続先サーバー</dt><dd><code>http://localhost:7742</code> が入っています。そのままでかまいません</dd></div>
+							<div><dt>接続先サーバー</dt><dd><code>http://localhost:7742</code> が入っています。手順 3 の <code>127.0.0.1</code> と同じ場所なので、そのままでかまいません</dd></div>
 						</dl>
+						<p>ブラウザーで開くときは、<code>http://127.0.0.1:7740</code> です。はじめに、新しいコードを入れます。</p>
 					</div>
 				</li>
 			</ol>
@@ -222,9 +245,8 @@ const steps = [
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
-			<p>エージェントを動かすマシンに、先に次のものを入れておきます。</p>
-			<dl class="first-in">{before.map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
-			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。一覧に出ないマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れると足せます。</p>
+			<p>エージェントを動かすマシンに、先に次のものを用意しておきます。</p>
+			<dl class="first-in">{[...before, ssh].map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 			<details class="key">
 				<summary><Plus size={16} />まだ、パスワードを打ってつないでいるとき</summary>
 				<p>このパソコンのターミナル（Windows では PowerShell）で流します。1 行めは鍵を作るもので、もう鍵があれば飛ばします。</p>
@@ -466,6 +488,17 @@ const steps = [
 	.program span {
 		color: var(--ink-soft);
 	}
+	.program small {
+		position: absolute;
+		top: 16px;
+		right: 14px;
+		color: var(--ink-soft);
+		font-size: 12px;
+		line-height: 1.6;
+	}
+	.program i {
+		font-style: normal;
+	}
 	.before {
 		border-style: dashed;
 		border-color: var(--rule-strong);
@@ -688,14 +721,6 @@ const steps = [
 	}
 	.commands dl div {
 		grid-template-columns: 136px minmax(0, 1fr);
-	}
-	.commands li .app {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 10px 22px;
-		margin-top: 0;
-		line-height: 1.7;
 	}
 	.paste {
 		display: flex;

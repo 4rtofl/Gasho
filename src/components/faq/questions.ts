@@ -6,7 +6,7 @@ import { browserOnly } from "../plugins/catalog.ts";
 
 const plugins =
 	browserOnly.length > 0
-		? "カタログのプラグインの多くは、いまはブラウザーで開く Gasho に出るので、使うときにブラウザーでも開きます。"
+		? "プラグインは、まだ多くがブラウザーで開く Gasho に出るので、使うときにブラウザーでも開きます。"
 		: "";
 
 /** The answers are HTML; the first sentence of each is the answer. */
@@ -19,7 +19,7 @@ export const groups = [
 				id: "one-machine",
 				q: "1 台のパソコンだけでも使えますか",
 				a: [
-					"Mac か Linux なら、使えます。その 1 台に、アプリと、エージェントを動かすプログラムの両方を入れます。",
+					"Mac か Linux なら、使えます。その 1 台に、アプリ・gasho-daemon・Gasho サーバーの 3 つを入れます。セッションは gasho-daemon が動かすので、アプリを閉じても作業は続きます。Gasho サーバーは、あとから足したマシンのセッションも、同じ一覧にまとめます。",
 					'<a href="/docs/">1 台に入れる手順</a>',
 				],
 			},
@@ -27,7 +27,7 @@ export const groups = [
 				id: "windows",
 				q: "Windows で使えますか",
 				a: [
-					"アプリは Windows で動きます。エージェントを動かすマシンには、Mac か Linux が別に要ります。WSL で動くかは、まだ確かめていません。",
+					"アプリだけ、使えます。エージェントを動かすマシンには、Mac か Linux が別に要ります。WSL で動くかは、まだ確かめていません。",
 				],
 			},
 			{
@@ -47,7 +47,7 @@ export const groups = [
 				id: "without-claude",
 				q: "Claude Code を入れずに、Codex だけで使えますか",
 				a: [
-					"Codex のセッションは起動して、指示も送れます。ただし、会話の見出しが付きません。見出しは、Claude Code に付けさせているためです。足りないものを調べる <code>gasho-daemon doctor</code> にも、Claude Code の行に <code>✗</code> が出続けます。",
+					"使えます。Codex のセッションを起動して、指示を送れます。ただし、会話の見出しが付きません。見出しは、Claude Code に付けさせているためです。足りないものを調べる <code>gasho-daemon doctor</code> にも、Claude Code の行に <code>✗</code> が出続けます。",
 				],
 			},
 			{
@@ -55,7 +55,7 @@ export const groups = [
 				q: "ブラウザーでも使えますか",
 				a: [
 					"使えます。Gasho サーバーを入れると、ブラウザーで開く画面も入り、<code>http://&lt;Gasho サーバー&gt;:7740</code> で開けます。はじめに、登録コードを入れます。",
-					`ふだんは、アプリを使います。新しい機能は、アプリにだけ足しています。${plugins}どちらにも、同じセッションが並びます。`,
+					`ふだんは、アプリを使います。Gasho そのものの新しい機能は、アプリにだけ足しています。${plugins}どちらにも、同じセッションが並びます。`,
 				],
 			},
 			{
@@ -67,7 +67,7 @@ export const groups = [
 				id: "canary",
 				q: "Gasho Canary とは何ですか",
 				a: [
-					"新しい機能を先に入れたアプリです。いま配っているのは、この Gasho Canary です。正規版の Gasho は、これから出します。",
+					"新しい機能を先に入れたアプリです。いま配っているのは、この Gasho Canary です。まだ試している機能（Beta）も入っています。更新した版が起動しなければ、前の版に戻って開き直します。正規版の Gasho は、これから出します。",
 				],
 			},
 		],
@@ -97,7 +97,7 @@ export const groups = [
 				q: "会社の仕事で使えますか",
 				a: [
 					"使えます。コードは MPL-2.0 で公開していて、見積もりや契約は要りません。書き換えた Gasho を配るときは、書き換えたファイルのコードも、受け取る人が見られるようにします。",
-					'開発しているのは 4rtofl の 3 人です。不具合と質問は、<a href="https://github.com/4rtofl/Gasho.Epic/issues">GitHub の Issue</a> で受け付けます。サポートの契約はありません。',
+					'開発しているのは 4rtofl の 3 人です。不具合は <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">GitHub の Issue</a>、質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Discussions の Q&amp;A</a> で受け付けます。サポートの契約はありません。',
 					'push の前の確認など、Claude Code の設定を会社でまとめて決めるときは、公式の<a href="https://code.claude.com/docs/ja/managed-settings">管理設定</a>を使います。Gasho は、そのマシンの Claude Code をそのまま起動します。',
 				],
 			},
@@ -118,7 +118,7 @@ export const groups = [
 				id: "privacy",
 				q: "コードや会話が、Gasho の開発元に送られますか",
 				a: [
-					"送られません。開発元のサーバーに届くのは、新しい版があるかの問い合わせと、ファイルのダウンロードです。ただし、AI のサービスには届きます。会話は、エージェントの会社に送られ、見出しを付けるために Anthropic にも送られます。Claude Code の会話の記録は、Anthropic のサーバーにも残ります。",
+					"送られません。開発元のサーバーに届くのは、新しい版があるかの問い合わせと、ファイルのダウンロードです。ただし、AI のサービスには届きます。会話は、エージェントの会社に送られ、見出しを付けるために Anthropic にも送られます。Claude Code のセッションが開いているあいだの記録は、Anthropic のサーバーにも残ります。",
 					'<a href="/how-it-works/">何がどこに届き、どう止めるか</a>',
 				],
 			},
@@ -146,7 +146,7 @@ export const groups = [
 				id: "push",
 				q: "確認なしに、push や削除をしませんか",
 				a: [
-					"エージェントの権限の設定のとおりに動きます。Gasho は、Claude Code の設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Codex は、<code>~/.codex/config.toml</code> の設定のとおりに確認を出します。",
+					"エージェントの権限の設定のとおりに動きます。Gasho は、その設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Codex は、<code>~/.codex/config.toml</code> の設定のとおりに確認を出します。",
 					'<a href="/automations/#ask">push の前に確認を出す設定</a>',
 				],
 			},

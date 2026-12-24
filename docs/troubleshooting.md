@@ -134,7 +134,7 @@ working server は、エージェントを動かすマシンのことです。�
 
 | 出た行 | 直し方 |
 | --- | --- |
-| `✗ 登録` | Gasho サーバーで `gasho-hub pair` を流し、そのマシンで `gasho-daemon register --server <URL> --code <登録コード>` を流す |
+| `✗ 登録` | Gasho サーバーで `gasho-hub pair` を流し、そのマシンで `gasho-daemon register --server http://<Gasho サーバー>:7742 --code <登録コード>` を流す。`→` には 7740 と出るが、登録を受けるのは 7742 |
 | `✗ Gasho サーバー`（つながりません） | 上の「[Gasho サーバーにつながりません](#gasho-サーバーにつながりません)」と同じように、アドレスを確かめる |
 | `✗ Gasho サーバー`（許可されていません） | [`GASHO_ALLOW_NETS`](hub-setup.md#tailscale-でつなぐ) に、そのマシンのネットワークを足す |
 | `! daemon`（動いていません） | ふだん `claude` を使うターミナルで、`gasho-daemon service install` を流す。`claude` と `gh` を探す場所（PATH）は、流したターミナルのものになる |
@@ -291,11 +291,11 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 ### 更新のたびに、macOS がフォルダーへのアクセスを聞く
 
-`gasho-daemon` を 1.111 より前から入れていて、そのあと一度もログアウトしていない Mac で起こります。更新のたびに、macOS が別のプログラムとみなすためです。
+`gasho-daemon` を 1.111.1 より前から入れていて、そのあと一度もログアウトしていない Mac で起こります。更新のたびに、macOS が別のプログラムとみなすためです。
 
-`gasho-daemon service install` を一度流すと、更新しても、同じ場所の同じプログラムが動くようになります。流したあとに、フォルダーごとに 1 回ずつ聞かれるので、許可します。
+ふだん `claude` を使うターミナルで `gasho-daemon service install` を一度流すと、更新しても、同じ場所の同じプログラムが動くようになります。流したあとに、フォルダーごとに 1 回ずつ聞かれるので、許可します。
 
-流すと、`gasho-daemon` が起動し直します。Claude Code のセッションは止まりません。Codex・Antigravity・Qwen Code は、作業中だと止まるので、終わってから流します。
+流すと、`gasho-daemon` が起動し直します。Claude Code の作業は続きます。ほかのエージェントは作業中だと止まることがあり、出ている権限の確認にはアプリから答えられなくなるので、どちらも済ませてから流します。
 
 ## マシンが遅い
 

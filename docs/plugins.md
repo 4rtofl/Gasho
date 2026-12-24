@@ -39,7 +39,7 @@ TypeScript で書いたプラグインは、Gasho と同じ権限で動きます
 | `worktree.remove` | worktree を削除する |
 | `terminal` | ターミナルを開く |
 
-プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、`gasho-daemon service install` で起動し直します。作業中の Codex・Antigravity・Qwen Code は止まるので、終わってから流します。
+プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、[`gasho-daemon` を起動し直します](daemon-setup.md#設定)。
 
 ## 作ってみる
 

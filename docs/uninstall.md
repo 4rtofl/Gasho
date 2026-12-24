@@ -8,13 +8,13 @@ SPDX-License-Identifier: MPL-2.0
 
 入れたプログラムを止めて、ファイルを消すまでの手順です。リポジトリ・worktree・エージェントとの会話は、消えずに残ります。
 
-会話の記録は、Claude Code や Codex が自分のフォルダー（`~/.claude/` など）に書いたものです。Gasho を外したあとも、ターミナルで `claude --resume` を流すと、続きから始められます。
+会話の記録は、Claude Code や Codex が自分のフォルダー（`~/.claude/` など）に書いたものです。Gasho を外したあとも、作業していたフォルダーのターミナルで `claude --resume` を流すと、続きから始められます。
 
 アプリだけを外すときは、5 だけを行います。
 
 ## 1. セッションを終わらせる
 
-アプリの「ホーム」で、動いているセッションが無いかを見て、あれば終えます。動いたまま次に進むと、作業が途中で止まることがあります。
+アプリでセッションを 1 つずつ開き、⌘⌥W（Windows と Linux は Ctrl+Alt+W）で全部終わらせます。残っている数は、「ホーム」の「作業中」「確認待ち」「待機中」で見ます。残したまま進めると、Claude Code は裏で動き続け、ほかのエージェントの作業は途中で止まることがあります。
 
 アプリの「アカウント」でアカウントを足していたら、ここでログアウトします。Mac では、足した Claude Code のアカウントのログインがキーチェーンにあり、あとでフォルダーを消しても残るからです。
 
@@ -60,7 +60,8 @@ rm ~/Library/LaunchAgents/local.gasho.web.plist
 Linux では、次のとおりです。
 
 ```sh
-systemctl --user disable --now gasho-hub gasho-web
+systemctl --user disable --now gasho-hub
+systemctl --user disable --now gasho-web
 rm ~/.config/systemd/user/gasho-hub.service
 rm ~/.config/systemd/user/gasho-web.service
 ```
@@ -81,20 +82,21 @@ rm ~/.config/systemd/user/gasho-web.service
 
 アプリで足したアカウントのフォルダーには、会話の記録へのリンクが入っています。フォルダーごと消しても、記録そのものは残ります。
 
-入れたときに、シェルの設定にコマンドの場所を足していることがあります。`~/.zshrc`（bash では `~/.bashrc` か `~/.bash_profile`）に `# added by gasho-daemon install` か `# added by gasho-hub install` の行があれば、その行と、次の `export PATH=…` の行を消します。fish では、`~/.config/fish/conf.d/` の `gasho-daemon.fish` と `gasho-hub.fish` を消します。`~/.local/bin` をほかのコマンドにも使っているときは、残します。
+入れたときに、シェルの設定にコマンドの場所を足していることがあります。`~/.zshrc`（bash では `~/.bashrc` か `~/.bash_profile`、ほかのシェルでは `~/.profile`）に `# added by gasho-` で始まる行があれば、その行と、次の `export PATH=…` の行を消します。fish では、`~/.config/fish/conf.d/` の `gasho-daemon.fish`・`gasho-hub.fish`・`gasho-web.fish` を消します。`~/.local/bin` をほかのコマンドにも使っているときは、残します。
 
 ## 5. アプリを消す
 
 | OS | アプリ | 設定と登録 |
 | --- | --- | --- |
 | Mac | 「アプリケーション」の `Gasho Canary.app` | `~/Library/Application Support/gasho/` |
-| Windows | 展開したフォルダー | `%APPDATA%\gasho\` の `gpui-canary.json`・`gpui.json`・`plugins\` |
-| Linux | 展開したフォルダー（手順のとおりなら `~/gasho/`） | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`plugins/` |
+| Windows | 展開したフォルダー | `%APPDATA%\gasho\` の `gpui-canary.json`・`gpui.json`・`installer.json`・`plugins\` |
+| Linux | 展開したフォルダー（手順のとおりなら `~/gasho/`） | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`installer.json`・`plugins/` |
 
 全部を外していて、4 で `~/.config/gasho/` を消したマシンには、設定はもう残っていません。アプリだけを外すときは、設定のフォルダーごと消さず、表のものだけを消します。同じフォルダーに、`gasho-daemon` と Gasho サーバーの登録・足したアカウントのログイン・自動処理・Gasho Senju の登録も入っているためです。
 
-インストーラーで入れたアプリは、次の場所にあります。
+インストーラーで入れたときは、次のものを消します。
 
+- Mac：表のアプリと、`~/.local/bin/gasho-gpui`
 - Windows：`%LOCALAPPDATA%\Programs\gasho-gpui\`
 - Linux：`~/.local/share/gasho/gpui/` と、`~/.local/bin/gasho-gpui`
 
@@ -131,6 +133,7 @@ Linux では、次のとおりです。
 pkill -x gasho-senju
 rm ~/.local/bin/gasho-senju
 rm ~/.config/autostart/local.gasho.senju.desktop
+rm -f ~/.local/share/applications/local.gasho.senju.desktop
 rm -f ~/.config/gasho/senju.json ~/.local/state/gasho/senju.jsonl
 rm -f ~/.local/state/gasho/senju-wayland.token
 ```

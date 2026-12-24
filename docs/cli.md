@@ -39,10 +39,10 @@ gasho-daemon session launch --cwd ../my-app-issue-40 \
 gasho-daemon session send issue-40 --text 'テストも足して'
 gasho-daemon session send issue-40 --file 指示.md
 gasho-daemon session send issue-40 --text '続きを進めて' \
-  --at 2026-12-24T09:00+09:00
+  --at 2027-01-12T09:00+09:00
 ```
 
-セッションは、名前か ID で指します。`--at` を付けると、その時刻に送ります。待っているものは `gasho-daemon session scheduled` で見て、`gasho-daemon session unschedule <ID>` で取り消します。
+セッションは、名前か ID で指します。`--at` を付けると、その時刻に送ります。これから先の日時を書きます。待っているものは `gasho-daemon session scheduled` で見て、`gasho-daemon session unschedule <ID>` で取り消します。
 
 ### 見る・フォークする・終わらせる
 
@@ -50,7 +50,7 @@ gasho-daemon session send issue-40 --text '続きを進めて' \
 | --- | --- |
 | `gasho-daemon session list` | 起動しているセッションの一覧。名前・状態・フォルダー・ID・エージェントが 1 行ずつ出る |
 | `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出す。`--answer <答え>` を付けると答える。質問がいくつもあるときは、`--answer` を質問の数だけ、出た順に並べる。権限の確認と計画の承認には使えない |
-| `gasho-daemon attach <名前>` | 動いている Claude Code の画面を開く。Ctrl+] で抜けても、セッションは動き続ける |
+| `gasho-daemon attach <ターミナルの名前>` | 動いている Claude Code の画面を開く。`gasho-` で始まる名前は、何も付けずに `gasho-daemon attach` を流すと並ぶ。Ctrl+] で抜けても、セッションは動き続ける |
 | `gasho-daemon session fork <名前>` | ここまでの会話を引き継いだ、新しいセッションを作る |
 | `gasho-daemon session remove <名前>` | セッションを終わらせて、Gasho の一覧から外す。会話の記録は残る |
 

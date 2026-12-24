@@ -83,12 +83,13 @@ gasho-daemon update <版>
 
 - Claude Code のセッションは止まりません。動かしているのは、`gasho-daemon` とは別のプログラムです
 - Antigravity と Qwen Code のセッションは、作業中なら止まります。Codex も止まることがあります。どれも、次の指示で続きから始まります
+- 権限の確認が出ていれば、先に答えます。起動し直したあとは、アプリから答えられません
 - 送るのを待っている指示があれば、送り終えてから切り替えます。5 分たっても残っているときは、更新をやめます
 - 新しい版が起動しなければ、自動で前の版に戻ります
 
 ## 設定
 
-`~/.config/gasho/daemon.env` に、1 行に 1 つ、`名前=値` の形で書きます。書いたら、`gasho-daemon service install` で起動し直します。Claude Code の作業は続きます。作業中の Codex・Antigravity・Qwen Code は止まるので、終わってから流します。
+`~/.config/gasho/daemon.env` に、1 行に 1 つ、`名前=値` の形で書きます。書いたら、ふだん `claude` を使うターミナルで `gasho-daemon service install` を流して、起動し直します。Claude Code の作業は続きます。ほかのエージェントは作業中だと止まることがあり、出ている権限の確認にはアプリから答えられなくなるので、どちらも済ませてから流します。
 
 | 名前 | 決めること |
 | --- | --- |
@@ -102,7 +103,7 @@ gasho-daemon update <版>
 
 ## 動かないとき
 
-`gasho-daemon doctor` を流します。`✗` の行が原因で、直し方はその下に出ます。ログは、Linux では `journalctl --user -u gasho-daemon -n 100`、macOS では `~/Library/Logs/gasho-daemon.log` です。
+`gasho-daemon doctor` を流します。`✗` の行が原因で、直し方はその下に出ます。登録の直し方に出る URL のポートは、7740 でなく 7742 にして流します。ログは、Linux では `journalctl --user -u gasho-daemon -n 100`、macOS では `~/Library/Logs/gasho-daemon.log` です。
 
 出た文ごとの直し方は、「[うまく動かないとき](troubleshooting.md)」にあります。
 

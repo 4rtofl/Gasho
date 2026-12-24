@@ -11,6 +11,7 @@ import { buttons, demos } from "../../components/plugins/demos.ts";
 import { byOrder } from "../../components/plugins/groups.ts";
 import { mores } from "../../components/plugins/mores.ts";
 import Page from "../../layouts/Page.astro";
+import { phrases } from "../../phrases.ts";
 
 export function getStaticPaths() {
 	const shown = plugins.filter(({ id }) => demos.has(id)).sort(byOrder);
@@ -46,8 +47,8 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 				<p class="where">{inApp ? "アプリとブラウザーで使えます" : "ブラウザーで開く Gasho で使えます"}</p>
 			</div>
 			<div>
-				<p class="trouble">{trouble}</p>
-				<p class="lead">{relief}</p>
+				<p class="trouble" set:html={phrases(trouble)} />
+				<p class="lead" set:html={phrases(relief)} />
 				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す</p>
 			</div>
 		</div>
@@ -109,6 +110,14 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		font-weight: 560;
 		line-height: 1.75;
 		text-wrap: balance;
+	}
+	/* As the headings (global.css): what one reads first does not break in the middle of a word either. */
+	@supports not (word-break: auto-phrase) {
+		.trouble,
+		.lead {
+			overflow-wrap: anywhere;
+			word-break: keep-all;
+		}
 	}
 	.trouble {
 		margin-bottom: 4px;

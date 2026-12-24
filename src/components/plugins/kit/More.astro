@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The one thing about a plugin that its film does not show: a heading, a sentence or two, and a figure of its own.
+import { phrases } from "../../../phrases.ts";
+
 interface Props {
 	title: string;
 	text: string;
@@ -12,7 +14,7 @@ const { title, text } = Astro.props;
 ---
 
 <section class="more-of">
-	<div class="words"><h2>{title}</h2><p>{text}</p><slot name="words" /></div>
+	<div class="words"><h2>{title}</h2><p class="text" set:html={phrases(text)} /><slot name="words" /></div>
 	<slot />
 </section>
 
@@ -38,6 +40,12 @@ const { title, text } = Astro.props;
 		color: var(--ink-soft);
 		font-size: 15px;
 		line-height: 1.9;
+	}
+	@supports not (word-break: auto-phrase) {
+		.text {
+			overflow-wrap: anywhere;
+			word-break: keep-all;
+		}
 	}
 	.words > :global(p + p) {
 		grid-column: 2;

@@ -79,7 +79,7 @@ const features = [
 			<dl>
 				<div>
 					<dt>エージェントの料金</dt>
-					<dd>Claude Code や Codex などを動かすには、それぞれの会社のプランか、API の料金がかかります。</dd>
+					<dd>Claude Code や Codex などを動かすには、それぞれの会社のプランか、API の料金がかかります。会話の見出しを付けるなど、<a href="/faq/#tokens">Gasho が使う分</a>も入ります。</dd>
 				</div>
 				<div>
 					<dt>マシンの費用</dt>
@@ -346,6 +346,14 @@ const features = [
 		color: var(--ink-soft);
 		text-wrap: wrap;
 		word-break: normal;
+	}
+	dd a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	dd a:hover {
+		text-decoration-color: currentColor;
 	}
 
 	@media (max-width: 860px) {

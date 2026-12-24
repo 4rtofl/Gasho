@@ -16,13 +16,13 @@ import { topics } from "./topics.ts";
 	<Film
 		scenes={scenes}
 		still={still}
-		label="Gasho のホーム。左にメニューと worktree の一覧、中央に、3 台のマシンで動いている 10 個のセッションが並ぶ。質問への回答を待っているものが、先頭に出る"
+		label="Gasho のカンバン。Claude に「カードを、進み具合に合う列に分けて」と頼むと、列の決め方がコードで書かれ、9 枚のうち 8 枚のカードが「自分の番」から別の列へ移った"
 	>
 		<AppWindow />
 		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b>PR #42 に、レビューが付いた</p>
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
-			<Controls scenes={scenes} />
+			<Controls scenes={scenes} now={still.scene} />
 		</div>
 	</Film>
 </div>

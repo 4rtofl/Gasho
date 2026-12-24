@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import AccountsCard from "../components/home/AccountsCard.astro";
+import AgentsFigure from "../components/home/AgentsFigure.astro";
 import AutomationsDay from "../components/home/AutomationsDay.astro";
 import Basics from "../components/home/Basics.astro";
 import Begin from "../components/home/Begin.astro";
@@ -27,15 +27,15 @@ import Page from "../layouts/Page.astro";
 		<div class="copy">
 			<h1>自分で作り変えられる、<br />次世代の ADE。</h1>
 			<p class="ade">ADE（Agentic Development Environment）：<span class="phrase">AI エージェントと開発するための環境</span></p>
-			<p class="what"><span class="phrase">Claude Code や Codex を、</span><span class="phrase">並べて動かすアプリです。</span><span class="phrase">質問や確認を待つものは、</span><span class="phrase">先頭に出ます。</span></p>
-			<p class="lead"><span class="phrase">レビューが付いたら直させる。</span><span class="phrase">カンバンの列を会話で変える。</span><span class="phrase">重い作業は別のマシンに任せる。</span><span class="phrase">どれも自分で決められます。</span></p>
+			<p class="what"><span class="phrase">Claude Code や Codex を、</span><span class="phrase">並べて動かすアプリです。</span><span class="phrase">返事が要るセッションは、</span><span class="phrase">先頭に出ます。</span></p>
+			<p class="lead"><span class="phrase">動かす場所も、</span><span class="phrase">動き出すきっかけも、</span><span class="phrase">画面も、</span><span class="phrase">自分で決められます。</span></p>
 			<div class="action">
 				<a class="button" href="/download/">
 					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
 				</a>
-				<a class="button try" href="/start/">ブラウザーで試す</a>
+				<a class="button try" href="/start/">ブラウザーで見本を試す</a>
 			</div>
-			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux</span><span data-for="macos">Windows と Linux でも</span><span data-for="windows">macOS と Linux でも</span><span data-for="linux">macOS と Windows でも</span><span data-for="default"> で</span>使えます。</span><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
+			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux でも使えます。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料で、</span><span class="phrase">コードも公開しています。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -48,78 +48,79 @@ import Page from "../layouts/Page.astro";
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>worktree に分けて、エージェントを並べて動かすことは、いまの多くの ADE でもできます。<br />Gasho では、そのあとの進め方も変えられます。カンバンの列も、レビューが付いたときの動きも、会話で頼むと変わります。</p>
-			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
+			<p>worktree に分けて、エージェントを並べて動かすことは、いまの多くの ADE でもできます。<br />Gasho では、そのあとの進め方まで、自分の仕事に合わせて作り変えられます。</p>
+			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a><a href="#basics">ADE の基本を見る</a></p>
 		</div>
 
-		<Stop topic="board">
+		<Stop topic="board" size="wide">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">どのカードをどの列に置くかは、Claude に頼めば変わります。<span class="phrase">下の 3 つを押すと、</span>試せます（Claude を待つ時間は省いています）。</p>
+			<p slot="side">カンバンは、プラグインの 1 つです。カードを置く列は、Claude に頼めば変わります。<span class="phrase">下の 3 つを押すと、</span>試せます（待ち時間は省いています）。</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins" size="full">
 			<h3><span class="phrase">サイドバーから</span><span class="phrase">回答の中まで、</span><span class="phrase">プラグインで変えられる。</span></h3>
 			<p>Issue と PR を開くタブ、次の指示を送るボタン、作業中の様子を聞く欄。足りないものは、カタログから選んで入れるか、TypeScript か Rust で自分で書きます。アプリを起動し直さなくても、画面が変わります。</p>
-			<p class="more"><a href="/plugins/">14 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
-		</Stop>
-
-		<Stop after="plugins">
-			<h3><span class="phrase">500 個並べても、</span><span class="phrase">軽いまま。</span></h3>
-			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描くので、worktree が増えても、一覧はすぐに動きます。</p>
-			<Numbers slot="side" />
 		</Stop>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
-			<p slot="side">頼んでいない作業は始まりません。push の前に確認を出すかどうかも、いつもの Claude Code の設定のとおりです。</p>
+			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。アプリの「Reactions」で、会話して作ります。</p>
+			<p slot="side">始まるのは Claude Code のセッションで、いつもの設定のまま動きます。push の前に確認を出す設定なら、答えるまで待ちます。起動するのは、1 日 20 回までです。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
-		<Stop topic="agents" size="small">
+		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p>Claude Code・Codex・Antigravity・<span class="phrase">Qwen Code を、</span>セッションごとに選べます。どれも、同じ一覧に並びます。</p>
-			<p>Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
-			<AccountsCard slot="side" />
+			<p slot="side">Claude Code・Codex・Antigravity・<span class="phrase">Qwen Code を、</span>セッションごとに選べます。どれも、同じ一覧に並びます。</p>
+			<p slot="side">Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
+			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
+			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">
-			<h3><span class="phrase">どのマシンで動かすかも、</span><span class="phrase">自分で決める。</span></h3>
-			<p>Mac や Linux のマシンに gasho-daemon を入れると、重い作業をそこに任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
-			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
-			<dl slot="side">
-				<div><dt>1 台で使うなら</dt><dd>Mac か Linux に、アプリもサーバーも入れます。</dd></div>
-				<div><dt>Windows では</dt><dd>アプリを入れて、エージェントは Mac か Linux のマシンで動かします。</dd></div>
-				<div><dt>別のパソコンから</dt><dd>登録コードを入れると、同じ一覧が開きます。</dd></div>
-				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Claude のアプリでも続けられます。</dd></div>
-			</dl>
+			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
+			<p slot="side">Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。アプリでは、このマシンを working server と呼びます。</p>
 			<MachinesFigure slot="figure" />
-		</Stop>
-
-		<Stop after="machines" size="full">
-			<h3><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h3>
-			<Basics slot="figure" />
-		</Stop>
-
-		<Stop topic="server" size="last">
-			<h2 class="closing">画面からサーバーまで、<br />自分で作り変えられる。</h2>
-			<p>各マシンのセッションをまとめる Gasho サーバーも、自分のマシンに置きます。自宅の Mac でも VPS でも動きます。</p>
-			<p>Mac か Linux なら、アプリもサーバーも 1&nbsp;台に入れて使えます。</p>
-			<div class="action">
-				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで試す</a>
-			</div>
-			<dl slot="side">
-				<div><dt>料金</dt><dd>どの機能も無料です。アカウントも作りません。</dd></div>
-				<div><dt>会話や使い方の記録</dt><dd>開発元には届きません。<a href="/how-it-works/">データの行き先</a></dd></div>
-				<div><dt>コード</dt><dd>MPL-2.0 で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
-				<div><dt>やめるとき</dt><dd>repo も会話も、そのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</dd></div>
+			<dl slot="figure">
+				<div><dt>1 台で使うなら</dt><dd>アプリ・gasho-daemon・Gasho サーバーの 3 つを、同じ Mac か Linux に入れます。</dd></div>
+				<div><dt>Windows では</dt><dd>アプリを入れて、エージェントは Mac か Linux のマシンで動かします。</dd></div>
+				<div><dt>別のパソコンから</dt><dd>アプリを入れてつなぐと、同じ一覧が開きます。</dd></div>
+				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Anthropic の Claude アプリでも続けられます。</dd></div>
 			</dl>
-			<Begin slot="figure" />
+		</Stop>
+
+		<Stop topic="server">
+			<h3><span class="phrase">まとめるサーバーも、</span><span class="phrase">自分のマシンに置く。</span></h3>
+			<p slot="side">Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。会話や使い方の記録は、Gasho の開発元に届きません。</p>
+			<p slot="side">つながるのは、登録コードで登録した、自分のパソコンとマシンだけです。外からは <a href="/docs/hub-setup/">Tailscale か HTTPS</a> でつなぎます。</p>
+			<p slot="side" class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 		</Stop>
 	</div>
+
+	<section class="part wrap">
+		<div class="about">
+			<h2><span class="phrase">worktree が</span> <span class="phrase">500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
+			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。</p>
+		</div>
+		<div class="figure"><Numbers /></div>
+	</section>
+
+	<section class="part wrap">
+		<h2 id="basics"><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h2>
+		<div class="figure"><Basics /></div>
+	</section>
+
+	<section class="part end wrap">
+		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
+		<p>入れるのは、4 つのコマンドとアプリです。どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめても、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</p>
+		<div class="action">
+			<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
+		</div>
+		<div class="figure"><Begin /></div>
+	</section>
 </Page>
 
 <style is:global>
@@ -175,12 +176,12 @@ import Page from "../layouts/Page.astro";
 	.hero {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 576px);
-		padding-top: 26px;
+		padding-top: 12px;
 	}
 	.copy {
 		grid-row: 1;
 		grid-column: 2;
-		padding: 50px 0 40px;
+		padding: 34px 0 34px;
 	}
 	.what {
 		margin-top: 20px;
@@ -190,7 +191,6 @@ import Page from "../layouts/Page.astro";
 		letter-spacing: -0.01em;
 	}
 	.lead {
-		max-width: 520px;
 		margin-top: 10px;
 		color: var(--ink-soft);
 		font-size: 17px;
@@ -200,7 +200,7 @@ import Page from "../layouts/Page.astro";
 	.free {
 		margin-top: 16px;
 		color: var(--ink-soft);
-		font-size: 13.5px;
+		font-size: 14px;
 		line-height: 1.7;
 	}
 	.dial {
@@ -215,7 +215,7 @@ import Page from "../layouts/Page.astro";
 
 	.claim {
 		position: relative;
-		padding: 120px 0 96px var(--indent);
+		padding: 96px 0 84px var(--indent);
 	}
 	.before {
 		display: block;
@@ -229,39 +229,71 @@ import Page from "../layouts/Page.astro";
 		line-height: 1.9;
 	}
 	.more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 28px;
 		font-size: 15px;
 	}
-	p a,
-	dd a {
+	p :is(a, code) {
+		white-space: nowrap;
+	}
+	p a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	p a:hover,
-	dd a:hover {
+	p a:hover {
 		text-decoration-color: currentColor;
 	}
 	dl {
-		align-self: start;
-		margin-top: 26px;
-		border-top: 1px solid var(--rule);
-		font-size: 15px;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0 28px;
+		margin-top: 72px;
+		font-size: 14.5px;
 	}
 	dl div {
 		padding: 13px 0 14px;
-		border-bottom: 1px solid var(--rule);
+		border-top: 1px solid var(--rule);
 	}
 	dt {
+		font-size: 15px;
 		font-weight: 620;
 	}
 	dd {
+		margin-top: 2px;
 		color: var(--ink-soft);
 	}
-	.closing {
-		margin-top: 14px;
-		font-size: clamp(34px, 4.4vw, 56px);
-		line-height: 1.22;
+
+	/* After the last of the lines, across the page. */
+	.part {
+		padding-block: 104px;
+	}
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 531px);
+		align-items: end;
+		gap: 20px 60px;
+	}
+	.part p {
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.9;
+	}
+	.figure {
+		container-type: inline-size;
+		margin-top: 48px;
+	}
+	.end h2 {
+		font-size: clamp(34px, 5vw, 64px);
+		line-height: 1.25;
 		letter-spacing: -0.045em;
+	}
+	.end > p {
+		margin-top: 22px;
+	}
+	.end .figure {
+		margin-top: 88px;
 	}
 
 	@media (max-width: 1140px) {
@@ -275,7 +307,10 @@ import Page from "../layouts/Page.astro";
 			grid-row: 2;
 		}
 		dl {
-			margin-top: 0;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.about {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	@media (max-width: 860px) {
@@ -288,8 +323,23 @@ import Page from "../layouts/Page.astro";
 		.claim {
 			padding: 80px 0 64px var(--indent);
 		}
-		.claim p {
+		.claim p,
+		.part p {
 			font-size: 15.5px;
+		}
+		.part {
+			padding-block: 72px;
+		}
+		.figure {
+			margin-top: 36px;
+		}
+		.end .figure {
+			margin-top: 64px;
+		}
+	}
+	@media (max-width: 560px) {
+		dl {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

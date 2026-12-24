@@ -377,6 +377,21 @@ import { machines, server, tell, viewers } from "./machines.ts";
 		text-wrap: balance;
 	}
 
+	@media (max-width: 1140px) {
+		.machines small,
+		.machine .is {
+			display: none;
+		}
+		.machine input {
+			margin-left: auto;
+		}
+		.machine b {
+			white-space: nowrap;
+		}
+		.machine ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 	@media (max-width: 860px) {
 		.stops {
 			--gap: 22px;
@@ -454,9 +469,33 @@ import { machines, server, tell, viewers } from "./machines.ts";
 			text-wrap: wrap;
 		}
 	}
-	@media (max-width: 480px) {
-		.machine .is {
+	/* The gray dot says it. */
+	@media (max-width: 420px) {
+		.row em {
 			display: none;
+		}
+	}
+	/* A machine is a row, with its switch at the end. */
+	@media (max-width: 380px) {
+		.machines {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.machine ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.machine label b {
+			flex: 1;
+		}
+		.machine:not(:last-child)::after,
+		.brand img {
+			display: none;
+		}
+		.brand {
+			gap: 6px;
+			padding: 0 6px;
+		}
+		.brand em {
+			font-size: 10px;
 		}
 	}
 </style>

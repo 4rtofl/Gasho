@@ -3,43 +3,59 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The sessions of three machines go through one Gasho server and arrive at the same list on two computers.
-// Narrow screens get a second drawing with one computer, whose letters are large enough to read there.
+// The sessions of three machines go through one Gasho server into the app. The laptop is closed, the work goes on, and
+// the app on another computer shows the same list and what was done in between. Its unit `--u` is a pixel of the drawing:
+// the machines are on the left of the window, or above it on a narrow screen.
+import BellDot from "@lucide/astro/icons/bell-dot";
+import Check from "@lucide/astro/icons/check";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Laptop from "@lucide/astro/icons/laptop";
+import Minus from "@lucide/astro/icons/minus";
+import Monitor from "@lucide/astro/icons/monitor";
+import Square from "@lucide/astro/icons/square";
+import X from "@lucide/astro/icons/x";
 import Once from "./Once.astro";
-import { worktrees } from "./sample.ts";
+import { repositories, worktrees } from "./sample.ts";
 
-type Point = [x: number, y: number];
+type Point = [along: number, across: number];
 
-/** In the order of the list on the computers. */
+/** In the order of the list in the app. */
 const sessions = worktrees.map((worktree, place) => ({ ...worktree, place }));
 const machines = [
 	{ name: "mac-mini", os: "macOS", sessions: sessions.slice(0, 2) },
 	{ name: "build-server", os: "Ubuntu", sessions: sessions.slice(2, 6) },
 	{ name: "gpu-server", os: "Ubuntu", sessions: sessions.slice(6) },
 ];
-const computers = ["自宅の Mac", "会社の Windows"];
-const label = `${machines.map(({ name }) => name).join("・")} で動く ${sessions.length} つのセッションが、自分の Gasho サーバーを通って、${computers.join("と")}の同じ一覧に並ぶ図`;
+const [finished] = sessions;
+const steps = ["原因を調べる", "落ちないように直す", "PR を出す"];
+const label = `${machines.map(({ name }) => name).join("・")} で動く ${sessions.length} つのセッションが、自分の Gasho サーバーを通って、アプリの一覧に並ぶ図。自分の MacBook を閉じているあいだも作業は続き、会社の Windows で開くと、終わった回答が読める`;
 
-/** Goes right, turns up or down at `knee`, and goes right again. */
-function step([x, y]: Point, [endX, endY]: Point, knee: number, firstCorner: number, secondCorner = firstCorner) {
-	const height = Math.abs(endY - y);
-	const way = endY > y ? 1 : -1;
+/** Goes on, turns aside at `knee`, and goes on again. */
+function step(
+	[along, across]: Point,
+	[endAlong, end]: Point,
+	knee: number,
+	firstCorner: number,
+	secondCorner = firstCorner,
+) {
+	const height = Math.abs(end - across);
+	const way = end > across ? 1 : -1;
 	const sweep = way > 0 ? 1 : 0;
 	const corner = (radius: number, turn: number, dx: number, dy: number) =>
 		`a${radius} ${radius} 0 0 ${turn} ${dx} ${dy}`;
-	if (height === 0) return `M${x} ${y}H${endX}`;
+	if (height === 0) return `M${along} ${across}H${endAlong}`;
 	if (height < firstCorner + secondCorner) {
 		// Too close for two whole corners: they meet halfway.
 		const width = Number(Math.sqrt(firstCorner ** 2 - (firstCorner - height / 2) ** 2).toFixed(2));
 		const half = (way * height) / 2;
-		return `M${x} ${y}H${knee - width}${corner(firstCorner, sweep, width, half)}${corner(firstCorner, 1 - sweep, width, half)}H${endX}`;
+		return `M${along} ${across}H${knee - width}${corner(firstCorner, sweep, width, half)}${corner(firstCorner, 1 - sweep, width, half)}H${endAlong}`;
 	}
 	return [
-		`M${x} ${y}H${knee - firstCorner}`,
+		`M${along} ${across}H${knee - firstCorner}`,
 		corner(firstCorner, sweep, firstCorner, way * firstCorner),
-		`V${endY - way * secondCorner}`,
+		`V${end - way * secondCorner}`,
 		corner(secondCorner, 1 - sweep, secondCorner, way * secondCorner),
-		`H${endX}`,
+		`H${endAlong}`,
 	].join("");
 }
 
@@ -48,221 +64,203 @@ const spread = (count: number, gap: number, middle: number) =>
 	Array.from({ length: count }, (_, i) => middle + (i - (count - 1) / 2) * gap);
 
 interface Layout {
+	/** Of the machines, of their dots and of the lines through the server, across the lines. */
 	middle: number;
-	/** The machines one above the other, with the dots of their sessions. */
 	machineGap: number;
-	dotX: number;
 	dotGap: number;
-	/** The lines side by side through the server. */
+	/** Along the lines: the dots, the server, and the edge of the window. */
+	dot: number;
 	hub: number;
-	lineGap: number;
+	end: number;
 	/** Where the lines turn: those of the machine in the middle have less far to go. */
 	knee: number;
 	corner: number;
 	middleKnee: number;
 	middleCorner: number;
-	windows: number[];
-	windowWidth: number;
-	windowHeight: number;
-	/** The rows of the list in the windows. */
-	rows: number[];
+	/** Where the lines come into the window, and where they turn to it. */
+	rows?: number[];
+	lastKnee?: number;
 }
+const LINE_GAP = 12;
 
 function lay(layout: Layout) {
-	const { knee, corner, lineGap } = layout;
-	const throughHub = spread(sessions.length, lineGap, layout.middle);
-	const heights = spread(machines.length, layout.machineGap, layout.middle);
+	const { middle, knee, corner, dot, hub, end } = layout;
+	const throughHub = spread(sessions.length, LINE_GAP, middle);
+	const places = spread(machines.length, layout.machineGap, middle);
 	return {
 		...layout,
-		throughHub,
-		top: layout.middle - layout.windowHeight / 2,
-		bottom: layout.middle + layout.windowHeight / 2,
-		machines: machines.map((machine, m) => {
-			const y = heights[m] as number;
-			const dots = spread(machine.sessions.length, layout.dotGap, y);
-			const lines = machine.sessions.map((session, i) => {
-				const dot: Point = [layout.dotX, dots[i] as number];
-				const end: Point = [layout.hub, throughHub[session.place] as number];
-				if (y === layout.middle) return { session, dot, path: step(dot, end, layout.middleKnee, layout.middleCorner) };
+		machines: machines.map((machine, m) => ({ ...machine, place: places[m] as number })),
+		sessions: machines.flatMap((machine, m) => {
+			const place = places[m] as number;
+			const dots = spread(machine.sessions.length, layout.dotGap, place);
+			return machine.sessions.map((session, i) => {
+				const across = throughHub[session.place] as number;
+				const from: Point = [dot, dots[i] as number];
 				// The lines of one machine turn around the same points, one inside the other.
 				const last = machine.sessions.length - 1;
-				const outside = y < layout.middle ? last - i : i;
-				const path = step(
-					dot,
-					end,
-					knee + outside * lineGap,
-					corner + outside * lineGap,
-					corner + (last - outside) * lineGap,
-				);
-				return { session, dot, path };
+				const outside = place < middle ? last - i : i;
+				const into =
+					place === middle
+						? step(from, [hub, across], layout.middleKnee, layout.middleCorner)
+						: step(
+								from,
+								[hub, across],
+								knee + outside * LINE_GAP,
+								corner + outside * LINE_GAP,
+								corner + (last - outside) * LINE_GAP,
+							);
+				const out = step([hub, across], [end, layout.rows?.[session.place] ?? across], layout.lastKnee ?? end, 32);
+				return { ...session, at: from[1], into, out };
 			});
-			return { ...machine, y, lines };
 		}),
 	};
 }
 
+/** The heights in the window, in `--u`. */
+const TOP = 20;
+const BAR = 40;
+const ROW = 26;
+const HEADING = 30;
+let y = TOP + BAR;
+const rows = repositories.flatMap(({ worktrees }) => {
+	y += HEADING;
+	return worktrees.map(() => {
+		y += ROW;
+		return y - ROW / 2;
+	});
+});
+const middle = ((rows[0] ?? 0) + (rows.at(-1) ?? 0)) / 2;
+
 const wide = lay({
-	middle: 196,
+	middle,
 	machineGap: 150,
-	dotX: 300,
 	dotGap: 24,
-	hub: 480,
-	lineGap: 12,
-	knee: 392,
-	corner: 14,
-	middleKnee: 358,
+	dot: 262,
+	hub: 400,
+	end: 530,
+	knee: 322,
+	corner: 12,
+	middleKnee: 320,
 	middleCorner: 24,
-	windows: [582, 802],
-	windowWidth: 199,
-	windowHeight: 316,
-	rows: spread(sessions.length, 23, 204),
+	rows,
+	lastKnee: 468,
 });
 const slim = lay({
-	middle: 170,
-	machineGap: 128,
-	dotX: 100,
+	middle: 165,
+	machineGap: 119,
 	dotGap: 12,
-	hub: 176,
-	lineGap: 8,
-	knee: 134,
-	corner: 9,
-	middleKnee: 124,
+	dot: 58,
+	hub: 132,
+	end: 200,
+	knee: 92,
+	corner: 8,
+	middleKnee: 92,
 	middleCorner: 8,
-	windows: [232],
-	windowWidth: 108,
-	windowHeight: 192,
-	rows: spread(sessions.length, 16, 176),
 });
-/** In the order in which they come in, with their orange stretch if an agent is at work. */
+/** In the order in which they come in, with an orange stretch if an agent is at work. */
 const nth = (place: number) => `--nth: ${place}`;
-const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 ---
 
 <Once>
-<svg class="wide" viewBox="0 0 1001 386" role="img" aria-label={label}>
-	{
-		wide.machines.map(({ name, os, y, lines }) => (
-			<>
-				<text class="machine" y={y + 3}>{name}</text>
-				<text class="note" y={y + 22}>{os}</text>
-				{lines.map(({ session, dot, path }) => (
-					<>
-						<path class="line" d={path} pathLength="1" style={nth(session.place)} />
-						{session.busy && <path class="pulse" d={path} pathLength="1" style={nth(session.place)} />}
-						<circle class:list={["state at", { busy: session.busy }]} style={nth(session.place)} cx={dot[0]} cy={dot[1]} r="4.6" />
-						<text class="session" x={dot[0] - 14} y={dot[1] + 4.6} text-anchor="end">{session.name}</text>
-					</>
-				))}
-			</>
-		))
-	}
-	{
-		wide.throughHub.map((y, i) => {
-			const path = step([wide.hub, y], [818, wide.rows[i] ?? y], 540, 30);
-			return (
-				<>
-					<path class="line on" d={path} pathLength="1" style={nth(i)} />
-					{sessions[i]?.busy && <path class="pulse on" d={path} pathLength="1" style={nth(i)} />}
-				</>
-			);
-		})
-	}
-	<rect class="hub" x={wide.hub - 8} y={hubTop(wide) - 20} width="16" height="124" rx="8"></rect>
-	<text class="note" x={wide.hub} y={hubTop(wide) - 50} text-anchor="middle">Gasho サーバー</text>
-	<text class="note small" x={wide.hub} y={hubTop(wide) - 33} text-anchor="middle">自宅の Mac か VPS</text>
-	{
-		wide.windows.map((x, computer) => (
-			<>
-				<rect class="window" x={x} y={wide.top} width={wide.windowWidth} height={wide.windowHeight} rx="11" />
-				<path class="rule" d={`M${x + 100} ${wide.top}V${wide.bottom}M${x + 100} ${wide.top + 32}h${wide.windowWidth - 100}`} />
-				<text class="brand" x={x + 14} y={wide.top + 25}>Gasho</text>
-				<path class="words" d={`M${x + 112} ${wide.top + 17}h38M${x + 121} ${wide.top + 78}h42m-42 16h52m-52 14h47m-47 14h28`} />
-				<rect class="card" x={x + 111} y={wide.top + 58} width={wide.windowWidth - 122} height="112" rx="8" />
-				<rect class="card" x={x + 111} y={wide.bottom - 58} width={wide.windowWidth - 122} height="42" rx="8" />
-				<circle class="dot" cx={x + wide.windowWidth - 24} cy={wide.bottom - 30} r="6.5" />
-				{sessions.map(({ name, busy, place }) => (
-					<g class="listed" style={nth(place)}>
-						<circle class:list={["state", { busy }]} cx={x + 17} cy={wide.rows[place]} r="3.4" />
-						<text class="row" x={x + 27} y={wide.rows[place]} dy="3.7">{name}</text>
+	<div class="figure" role="img" aria-label={label}>
+		<svg class="wide" viewBox="0 0 540 420" aria-hidden="true">
+			{wide.machines.map(({ name, os, place }) => <><text class="machine" y={place + 3}>{name}</text><text class="note" y={place + 22}>{os}</text></>)}
+			{
+				wide.sessions.map(({ name, busy, place, at, into, out }) => (
+					<g style={nth(place)}>
+						<path class="line" d={into} pathLength="1" /><path class="line on" d={out} pathLength="1" />
+						{busy && <><path class="pulse" d={into} pathLength="1" /><path class="pulse on" d={out} pathLength="1" /></>}
+						<circle class:list={["state", { busy, finished: place === finished?.place }]} cx={wide.dot} cy={at} r="4.6" />
+						<text class="session" x={wide.dot - 14} y={at + 4.6} text-anchor="end">{name}</text>
 					</g>
-				))}
-				<text class="note" x={x + wide.windowWidth / 2} y={wide.bottom + 27} text-anchor="middle">{computers[computer]}</text>
-			</>
-		))
-	}
-</svg>
+				))
+			}
+			<rect class="hub" x={wide.hub - 8} y={wide.middle - 62} width="16" height="124" rx="8" />
+			<text class="note" x={wide.hub} y={wide.middle - 92} text-anchor="middle">Gasho サーバー</text>
+			<text class="note small" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅のマシンか VPS</text>
+		</svg>
+		<svg class="slim" viewBox="0 0 330 200" aria-hidden="true">
+			{slim.machines.map(({ name, os, place }) => <><text class="machine" x={place} y="13" text-anchor="middle">{name}</text><text class="note" x={place} y="31" text-anchor="middle">{os}</text></>)}
+			{/* The same lines, from the top to the bottom. */}
+			<g transform="matrix(0 1 1 0 0 0)">
+				{
+					slim.sessions.map(({ busy, place, at, into, out }) => (
+						<g style={nth(place)}>
+							<path class="line" d={into} pathLength="1" /><path class="line on" d={out} pathLength="1" />
+							{busy && <><path class="pulse" d={into} pathLength="1" /><path class="pulse on" d={out} pathLength="1" /></>}
+							<circle class:list={["state", { busy, finished: place === finished?.place }]} cx={slim.dot} cy={at} r="4" />
+						</g>
+					))
+				}
+				<rect class="hub" x={slim.hub - 7} y={slim.middle - 56} width="14" height="112" rx="7" />
+			</g>
+			<text class="note" y={slim.hub + 4.5}>Gasho サーバー</text>
+			<text class="note small" x="330" y={slim.hub + 4} text-anchor="end">自宅のマシンか VPS</text>
+		</svg>
 
-<svg class="slim" viewBox="0 0 340 318" role="img" aria-label={label}>
-	{
-		slim.machines.map(({ name, os, y, lines }) => (
-			<>
-				<text class="machine" y={y + 1}>{name}</text>
-				<text class="note" y={y + 17}>{os}</text>
-				{lines.map(({ session, dot, path }) => (
-					<>
-						<path class="line" d={path} pathLength="1" style={nth(session.place)} />
-						{session.busy && <path class="pulse" d={path} pathLength="1" style={nth(session.place)} />}
-						<circle class:list={["state at", { busy: session.busy }]} style={nth(session.place)} cx={dot[0]} cy={dot[1]} r="3.6" />
-					</>
-				))}
-			</>
-		))
-	}
-	{
-		slim.throughHub.map((y, i) => {
-			const path = step([slim.hub, y], [240, slim.rows[i] ?? y], 208, 17);
-			return (
-				<>
-					<path class="line on" d={path} pathLength="1" style={nth(i)} />
-					{sessions[i]?.busy && <path class="pulse on" d={path} pathLength="1" style={nth(i)} />}
-				</>
-			);
-		})
-	}
-	<rect class="hub" x={slim.hub - 7} y={hubTop(slim) - 15} width="14" height="86" rx="7"></rect>
-	<text class="note" x={slim.hub} y={hubTop(slim) - 43} text-anchor="middle">Gasho</text>
-	<text class="note" x={slim.hub} y={hubTop(slim) - 28} text-anchor="middle">サーバー</text>
-	{
-		slim.windows.map((x) => (
-			<>
-				<rect class="window" x={x} y={slim.top} width={slim.windowWidth} height={slim.windowHeight} rx="9" />
-				<path class="rule" d={`M${x} ${slim.top + 31}h${slim.windowWidth}`} />
-				<text class="brand" x={x + 12} y={slim.top + 20}>Gasho</text>
-				{sessions.map(({ name, busy, place }) => (
-					<g class="listed" style={nth(place)}>
-						<circle class:list={["state", { busy }]} cx={x + 15} cy={slim.rows[place]} r="3.2" />
-						<text class="row" x={x + 25} y={slim.rows[place]} dy="3.7">{name}</text>
-					</g>
-				))}
-				{computers.map((computer, i) => (
-					<text class="note small" x={x + slim.windowWidth / 2} y={slim.bottom + 20 + 16 * i} text-anchor="middle">{computer} でも</text>
-				))}
-			</>
-		))
-	}
-</svg>
-
-<p class="key" aria-hidden="true">
-	<span><i class="state busy"></i>作業中</span><span><i class="state"></i>待機中</span>
-</p>
+		<div class="screen" aria-hidden="true">
+			<p class="meanwhile">閉じているあいだも、作業は続く</p>
+			<div class="window">
+				<div class="sidebar">
+					<div class="brand"><span class="mac"><i /><i /><i /></span><img src="/icon.svg" alt="" />Gasho</div>
+					{
+						repositories.map(({ name, worktrees }) => (
+							<>
+								<div class="repository"><ChevronDown />{name}</div>
+								{worktrees.map(({ name, busy }) => {
+									const open = name === finished?.name;
+									return (
+										<div class:list={["worktree", { open }]}><span class="mark"><i class:list={{ busy }} />{open && <BellDot />}</span>{name}</div>
+									);
+								})}
+							</>
+						))
+					}
+				</div>
+				<div class="main">
+					<div class="bar"><span class="tab">ログインの画面</span><span class="windows"><Minus /><Square /><X /></span></div>
+					<div class="talk">
+						<small>2 件目 · あなた · 11:09</small>
+						<p>落ちるのを直して、PR を出して</p>
+						<div class="card before">
+							<div><b>作業の工程</b><small>3 件中 1 件完了</small></div>
+							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span>{name}</p>)}
+						</div>
+						<div class="card after">
+							<div><b>Claude</b><small>完了 11:22 · 13 分</small></div>
+							<strong>落ちるのを直して、PR&nbsp;#42 を出した</strong>
+							<p>パスワードが違うときは、入力欄の下にエラーの文を出します。</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="computers">
+				<span class="home"><Laptop />自分の MacBook<em>閉じた</em></span>
+				<span class="office"><Monitor />会社の Windows</span>
+			</div>
+		</div>
+	</div>
 </Once>
 
 <style>
-	svg {
-		width: 100%;
-		height: auto;
+	.figure {
+		--u: calc(100cqw / 1001);
+		position: relative;
+		height: calc(420 * var(--u));
+	}
+	svg.wide {
+		width: calc(540 * var(--u));
+	}
+	svg.wide,
+	svg.slim {
+		display: block;
 		overflow: visible;
 	}
-	.slim {
+	svg.slim {
 		display: none;
-		max-width: 440px;
-	}
-	.machine,
-	.row,
-	.brand {
-		fill: var(--ink);
 	}
 	.machine {
+		fill: var(--ink);
 		font-size: 18.5px;
 		font-weight: 620;
 		letter-spacing: -0.03em;
@@ -281,21 +279,8 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 	.small {
 		font-size: 11.5px;
 	}
-	.row {
-		font-size: 11px;
-	}
-	.brand {
-		font-size: 12px;
-		font-weight: 650;
-		letter-spacing: -0.02em;
-	}
-	.line,
-	.rule,
-	.card,
-	.words {
-		fill: none;
-	}
 	.line {
+		fill: none;
 		stroke: var(--line);
 		stroke-width: 1.15;
 	}
@@ -307,44 +292,309 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 		stroke-linecap: round;
 		stroke-width: 2.2;
 	}
-	/* The sessions come from their machines into the list of every computer. */
+	.hub {
+		fill: var(--paper);
+		stroke: var(--ink);
+		stroke-width: 1.25;
+	}
+	.state {
+		fill: var(--idle);
+	}
+	.state.busy:not(.finished) {
+		fill: var(--busy);
+	}
+
+	.screen {
+		position: absolute;
+		top: calc(20 * var(--u));
+		right: 0;
+		width: calc(471 * var(--u));
+	}
+	.window {
+		--soft: #a3a3a3;
+		--edge: #ffffff1a;
+		--icon: 14;
+		position: relative;
+		display: grid;
+		grid-template-columns: calc(168 * var(--u)) minmax(0, 1fr);
+		height: calc(340 * var(--u));
+		overflow: hidden;
+		border-radius: calc(12 * var(--u));
+		background: #0a0a0a;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+		font-family: var(--app-font);
+		font-size: calc(12.5 * var(--u));
+		line-height: 1.55;
+		transform-origin: bottom;
+	}
+	.window :global(svg),
+	.computers :global(svg) {
+		flex: none;
+		width: calc(var(--icon) * var(--u));
+		height: calc(var(--icon) * var(--u));
+	}
+	.window small {
+		color: var(--soft);
+		font-size: calc(11 * var(--u));
+	}
+	.sidebar {
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		white-space: nowrap;
+	}
+	.brand,
+	.repository,
+	.worktree {
+		display: flex;
+		align-items: center;
+	}
+	.brand {
+		gap: calc(7 * var(--u));
+		height: calc(40 * var(--u));
+		padding-left: calc(7 * var(--u));
+		font-weight: 600;
+	}
+	.brand img {
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+	}
+	.repository {
+		--icon: 11;
+		gap: calc(6 * var(--u));
+		height: calc(30 * var(--u));
+		padding-left: calc(6 * var(--u));
+		color: var(--soft);
+		font-size: calc(11 * var(--u));
+	}
+	.worktree {
+		gap: calc(9 * var(--u));
+		height: calc(26 * var(--u));
+		padding-left: calc(9 * var(--u));
+		border-radius: calc(7 * var(--u));
+		color: #d4d4d4;
+	}
+	.worktree.open {
+		background: #262626;
+		color: #fafafa;
+	}
+	.mark {
+		display: grid;
+		place-items: center;
+		width: calc(13 * var(--u));
+		color: var(--busy);
+	}
+	.mark > :global(*) {
+		grid-area: 1 / 1;
+	}
+	.mark i {
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.mark i.busy {
+		background: var(--busy);
+	}
+	.open .mark i {
+		opacity: 0;
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(40 * var(--u));
+		padding: 0 calc(14 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.tab {
+		padding: 0 calc(4 * var(--u));
+		border-bottom: calc(2 * var(--u)) solid #fafafa;
+		line-height: calc(38 * var(--u));
+	}
+	.windows {
+		--icon: 11;
+		display: flex;
+		gap: calc(14 * var(--u));
+		color: var(--soft);
+	}
+	/* The three buttons of a window on a Mac. */
+	.mac {
+		position: absolute;
+		display: flex;
+		gap: calc(6 * var(--u));
+		opacity: 0;
+	}
+	.mac i {
+		width: calc(9 * var(--u));
+		height: calc(9 * var(--u));
+		border-radius: 50%;
+		background: #ff5f57;
+	}
+	.mac i:nth-child(2) {
+		background: #febc2e;
+	}
+	.mac i:nth-child(3) {
+		background: #28c840;
+	}
+	.talk {
+		display: grid;
+		padding: calc(18 * var(--u)) calc(18 * var(--u)) 0;
+	}
+	.talk > p {
+		margin-top: calc(3 * var(--u));
+		color: #d4d4d4;
+	}
+	.card {
+		grid-row: 3;
+		grid-column: 1;
+		align-self: start;
+		margin-top: calc(14 * var(--u));
+		padding: calc(13 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: #121212;
+	}
+	.card > div {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+	.card b {
+		font-weight: 600;
+	}
+	.after strong {
+		display: block;
+		margin: calc(9 * var(--u)) 0 calc(6 * var(--u));
+		font-size: calc(14.5 * var(--u));
+		font-weight: 700;
+		line-height: 1.45;
+	}
+	.before {
+		opacity: 0;
+	}
+	.before p {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		margin-top: calc(11 * var(--u));
+	}
+	.before .later {
+		color: var(--soft);
+	}
+	.before p span {
+		--icon: 11;
+		display: grid;
+		place-items: center;
+		width: calc(21 * var(--u));
+		height: calc(21 * var(--u));
+		border: 1px solid #fafafa;
+		border-radius: 50%;
+		font-size: calc(11 * var(--u));
+	}
+	.before .later span {
+		border-color: var(--edge);
+	}
+	.before .done span {
+		background: #fafafa;
+		color: #0a0a0a;
+	}
+
+	.meanwhile {
+		position: absolute;
+		inset: 0 0 calc(44 * var(--u));
+		display: grid;
+		place-items: center;
+		color: var(--ink);
+		font-size: calc(19 * var(--u));
+		font-weight: 620;
+		opacity: 0;
+	}
+	.computers {
+		--icon: 17;
+		display: flex;
+		justify-content: center;
+		gap: calc(34 * var(--u));
+		padding-top: calc(17 * var(--u));
+		color: var(--ink);
+		font-size: calc(14 * var(--u));
+		font-weight: 560;
+		line-height: 1.5;
+	}
+	.computers span {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.computers em {
+		color: var(--ink-soft);
+		font-size: calc(12.5 * var(--u));
+		font-style: normal;
+		font-weight: 400;
+	}
+	.home {
+		color: var(--ink-soft);
+	}
+
+	/* The sessions come into the app on the laptop. */
 	:global([data-moves]) .line {
 		stroke-dasharray: 1 1;
-		animation: draw 0.7s calc(0.15s + var(--nth) * 0.07s) cubic-bezier(0.5, 0, 0.5, 1) backwards;
+		animation: draw 0.5s calc(0.1s + var(--nth) * 0.05s) cubic-bezier(0.5, 0, 0.5, 1) backwards;
 	}
 	:global([data-moves]) .line.on {
-		animation-delay: calc(0.85s + var(--nth) * 0.07s);
+		animation:
+			draw 0.4s calc(0.55s + var(--nth) * 0.05s) cubic-bezier(0.5, 0, 0.5, 1) backwards,
+			unused 2.4s 2.1s;
 	}
-	:global([data-moves]) .listed {
-		animation: come 0.35s calc(1.35s + var(--nth) * 0.07s) ease-out backwards;
-	}
+	/* Agents work on their machines, first with the app open and then without it. */
 	:global([data-moves]) .pulse {
-		animation: pass 0.55s calc(2.3s + var(--nth) * 0.15s) linear;
+		animation:
+			pass 0.5s calc(1.1s + var(--nth) * 0.06s) linear,
+			pass 0.6s calc(2.4s + var(--nth) * 0.16s) linear;
 	}
 	:global([data-moves]) .pulse.on {
-		animation-delay: calc(2.8s + var(--nth) * 0.15s);
+		animation: pass 0.4s calc(1.5s + var(--nth) * 0.06s) linear;
 	}
-	/* An agent sets to work, and every list says so. */
-	:global([data-moves]) .busy {
-		animation: set-to-work 0.25s calc(3.3s + var(--nth) * 0.15s) backwards;
+	:global([data-moves]) .state.finished {
+		animation: works 3.6s step-end;
 	}
-	:global([data-moves]) .busy.at {
-		animation-delay: calc(2.2s + var(--nth) * 0.15s);
+	/* The laptop is closed, and the app opens on the other computer. */
+	:global([data-moves]) .window {
+		animation: lid 2.7s 2s cubic-bezier(0.6, 0, 0.2, 1);
 	}
-	@keyframes set-to-work {
-		from {
-			fill: var(--idle);
-		}
+	:global([data-moves]) .meanwhile {
+		animation: meanwhile 2.1s 2.3s;
+	}
+	:global([data-moves]) :is(.before, .mac) {
+		animation: until-closed 3.3s step-end;
+	}
+	:global([data-moves]) :is(.after, .windows, .open .mark :global(svg)) {
+		animation: from-closed 3.3s step-end;
+	}
+	:global([data-moves]) .open .mark i {
+		animation: until-closed 3.3s step-end;
+	}
+	:global([data-moves]) .brand :global(img) {
+		animation: beside 3.3s step-end;
+	}
+	:global([data-moves]) .home {
+		animation: in-use 2.2s step-end;
+	}
+	:global([data-moves]) .home em {
+		animation: from-closed 2.2s step-end;
+	}
+	:global([data-moves]) .office {
+		animation: not-yet 4.2s step-end;
 	}
 	@keyframes draw {
 		from {
 			stroke-dashoffset: 1;
 		}
 	}
-	@keyframes come {
-		from {
-			opacity: 0;
-			translate: 0 10px;
+	@keyframes unused {
+		10%,
+		84% {
+			opacity: 0.2;
 		}
 	}
 	@keyframes pass {
@@ -357,73 +607,98 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 			stroke-dashoffset: -1;
 		}
 	}
-	.rule {
-		stroke: var(--rule);
+	@keyframes works {
+		from {
+			fill: var(--busy);
+		}
 	}
-	.card {
-		stroke: var(--rule-strong);
+	@keyframes lid {
+		17%,
+		79% {
+			opacity: 1;
+			scale: 1 0.012;
+		}
 	}
-	.words {
-		stroke: var(--ink-faint);
-		stroke-width: 2.4;
+	@keyframes meanwhile {
+		14%,
+		84% {
+			opacity: 1;
+		}
 	}
-	.window,
-	.hub {
-		fill: var(--paper);
-		stroke: var(--rule-strong);
+	@keyframes until-closed {
+		from {
+			opacity: 1;
+		}
 	}
-	.hub {
-		stroke: var(--ink);
-		stroke-width: 1.25;
+	@keyframes from-closed {
+		from {
+			opacity: 0;
+		}
 	}
-	.dot {
-		fill: var(--ink);
+	@keyframes beside {
+		from {
+			margin-left: calc(47 * var(--u));
+		}
 	}
-	.state {
-		fill: var(--idle);
+	@keyframes in-use {
+		from {
+			color: var(--ink);
+		}
 	}
-	.state.busy {
-		fill: var(--busy);
+	@keyframes not-yet {
+		from {
+			color: var(--ink-soft);
+		}
 	}
-	.key {
-		display: flex;
-		gap: 22px;
-		margin-top: 18px;
-		color: var(--ink-soft);
-		font-size: 12.5px;
-	}
-	.key span {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-	i {
-		width: 9px;
-		height: 9px;
-		border: 1.3px solid;
-		border-radius: 50%;
-		color: var(--ink);
-	}
-	i.state {
-		margin-right: 3px;
-		color: var(--idle);
-		background: currentColor;
-	}
-	i.state.busy {
-		color: var(--busy);
-	}
+
 	@container (max-width: 660px) {
-		.wide {
+		.figure {
+			--u: calc(min(100cqw, 440px) / 330);
+			width: calc(330 * var(--u));
+			height: auto;
+		}
+		svg.wide {
 			display: none;
 		}
-		.slim {
+		svg.slim {
 			display: block;
+			width: 100%;
 		}
 		.machine {
-			font-size: 15.5px;
+			font-size: 15px;
 		}
-		.row {
-			font-size: 10.5px;
+		.screen {
+			position: relative;
+			top: 0;
+			width: auto;
+		}
+		.window {
+			grid-template-columns: calc(133 * var(--u)) minmax(0, 1fr);
+			height: calc(312 * var(--u));
+		}
+		.sidebar {
+			padding: 0 calc(5 * var(--u));
+		}
+		.talk {
+			padding: calc(14 * var(--u)) calc(11 * var(--u)) 0;
+		}
+		.card {
+			padding: calc(11 * var(--u)) calc(12 * var(--u)) calc(13 * var(--u));
+		}
+		.card > div {
+			flex-wrap: wrap;
+			gap: 0 calc(10 * var(--u));
+		}
+		.meanwhile {
+			font-size: calc(17 * var(--u));
+		}
+		.computers {
+			justify-content: space-between;
+			gap: 0;
+			font-size: calc(13 * var(--u));
+		}
+		.computers em {
+			font-size: calc(12 * var(--u));
 		}
 	}
 </style>

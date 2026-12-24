@@ -17,6 +17,7 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
 import X from "@lucide/astro/icons/x";
+import { phrases } from "../../phrases.ts";
 import Once from "./Once.astro";
 
 const worktrees = [
@@ -61,7 +62,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>worktree ごとの一覧</dt>
-			<dd>動いている作業は点の色で、まだ読んでいない回答はベルで分かります。</dd>
+			<dd set:html={phrases("動いている作業は点の色で、まだ読んでいない回答はベルで分かります。")} />
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -75,7 +76,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>作業の工程</dt>
-			<dd>どこまで進んだかと、いま何を待っているかを、会話の横に出します。</dd>
+			<dd set:html={phrases("どこまで進んだかと、いま何を待っているかを、会話の横に出します。")} />
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -98,7 +99,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>確認と質問への返事</dt>
-			<dd>コマンドの許可も、Claude からの質問も、会話の中で答えます。</dd>
+			<dd set:html={phrases("コマンドの許可も、Claude からの質問も、会話の中で答えます。")} />
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -119,7 +120,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>回答の中の図と表</dt>
-			<dd>数の比較や推移を、文の途中に図で出します。</dd>
+			<dd set:html={phrases("数の比較や推移を、文の途中に図で出します。")} />
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -140,7 +141,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>指示ごとにめくる会話</dt>
-			<dd>指示と回答を、1 組ずつ読みます。前の指示にも、すぐに戻れます。</dd>
+			<dd set:html={phrases("指示と回答を、1 組ずつ読みます。前の指示にも、すぐに戻れます。")} />
 		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -156,7 +157,7 @@ const conversations = [
 				</Once>
 			</dd>
 			<dt>過去の会話</dt>
-			<dd>閉じた会話も、選ぶと続きから始まります。会話を引き継いだ、別のセッションも作れます。</dd>
+			<dd set:html={phrases("閉じた会話も、選ぶと続きから始まります。会話を引き継いだ、別のセッションも作れます。")} />
 		</div>
 	</dl>
 	<button type="button" hidden><Play size={13} fill="currentColor" />再生</button>
@@ -208,6 +209,11 @@ const conversations = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 		line-height: 1.75;
+	}
+	@supports not (word-break: auto-phrase) {
+		dd:not(.picture) {
+			word-break: keep-all;
+		}
 	}
 	button {
 		display: flex;

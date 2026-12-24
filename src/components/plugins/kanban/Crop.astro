@@ -4,10 +4,11 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Card from "./Card.astro";
-import { columns, returned } from "./cards.ts";
+import { columns, handed, returned } from "./cards.ts";
 
 const [working, asking] = returned;
 const [mine, agent, github] = columns;
+const waiting = [...(github?.cards ?? []), handed[2]];
 ---
 
 <div class="board">
@@ -21,8 +22,8 @@ const [mine, agent, github] = columns;
 		{agent?.cards.map((card) => <div class="rises"><Card card={card} wraps /></div>)}
 	</div>
 	<div>
-		<p><i style="background: #00a6f4"></i>GitHub 待ち<small>2</small></p>
-		{github?.cards.map((card) => <Card card={card} wraps />)}
+		<p><i style="background: #00a6f4"></i>GitHub 待ち<small>{waiting.length}</small></p>
+		{waiting.map((card) => <Card card={card} wraps />)}
 	</div>
 </div>
 

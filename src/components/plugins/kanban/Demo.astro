@@ -20,7 +20,8 @@ const states = {
 	],
 	"og-image": [
 		{ is: "idle" as const, when: during(["board", "handed"]) },
-		{ is: "busy" as const, when: during(["handed"]) },
+		{ is: "busy" as const, when: during(["handed", "shipped"]) },
+		{ is: "idle" as const, when: during(["shipped"]) },
 	],
 };
 ---
@@ -30,7 +31,7 @@ const states = {
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="カンバン。「自分の番」のカード og-image に「Issue を実装する」を送ると、「エージェント作業中」の列へ移る。そのあと readme のエージェントが答えを待ち、「自分の番」に戻ってくる"
+	label="カンバン。「自分の番」のカード og-image に「Issue を実装する」を送ると、「エージェント作業中」の列へ移り、PR ができると「GitHub 待ち」へ移る。そのあと readme のエージェントが答えを待ち、「自分の番」に戻ってくる"
 >
 	<Window item={{ icon: SquareKanban, label: "カンバン" }} states={states}><Screen /></Window>
 </Film>

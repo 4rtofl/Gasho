@@ -17,8 +17,8 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "カードから指示する",
-			about: "実装を頼むと、カードがエージェントの列へ移ります。",
-			length: 7000,
+			about: "実装を頼むとエージェントの列へ、PR ができると GitHub 待ちへ移ります。",
+			length: 10600,
 			beats: [
 				{ at: 0, moment: "resting" },
 				{ at: 900, moment: "menu", press: "card" },
@@ -26,16 +26,18 @@ export const { scenes, still, during } = film(
 				{ at: 2900, moment: "chosen", press: "instruct" },
 				{ at: 3200, look: { at: "pass", zoom: 1.85, phone: 1.2, over: 900 } },
 				{ at: 4100, moment: "handed" },
+				{ at: 6100, look: { at: "ship", zoom: 1.85, phone: 1.2, over: 900 } },
+				{ at: 7100, moment: "shipped" },
 			],
 		},
 		{
 			name: "止まったら戻ってくる",
 			about: "エージェントが答えを待つと、「自分の番」に戻ります。",
-			length: 6400,
+			length: 6800,
 			beats: [
-				{ at: 0, moment: "waiting" },
-				{ at: 600, moment: "returned" },
-				{ at: 3200, look: { over: 1500 } },
+				{ at: 0, moment: "waiting", look: { at: "pass", zoom: 1.85, phone: 1.2 } },
+				{ at: 1000, moment: "returned" },
+				{ at: 3600, look: { over: 1500 } },
 			],
 		},
 	],

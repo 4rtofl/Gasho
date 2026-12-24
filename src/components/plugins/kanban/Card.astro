@@ -136,6 +136,10 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	.from-left {
 		--way: calc(-312 * var(--u)) calc(-24 * var(--u));
 	}
+	/* From the narrow column on the left, at the same height. */
+	.from-agent {
+		--way: calc(-232 * var(--u)) 0;
+	}
 	.from-right {
 		--way: calc(312 * var(--u)) 0;
 	}
@@ -153,6 +157,17 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	}
 	:global([data-playing]) .leaves[hidden] ~ .card {
 		animation: card-rise 0.7s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	:global(.gone) {
+		position: absolute;
+	}
+	:global([data-playing] .gone:not([hidden])) ~ .card {
+		animation: card-close-up 0.7s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes card-close-up {
+		from {
+			translate: 0 calc((var(--height) + 8) * var(--u));
+		}
 	}
 	@keyframes card-rise {
 		from {

@@ -99,7 +99,7 @@ git worktree add -b fix/login-error ../my-app-login-error origin/main
 - 会話の記録は working server に残ります
 - リポジトリの本体のフォルダーは、アプリからは消せません
 
-## 過去の会話を開く、枝分かれさせる
+## 過去の会話を開く、フォークする
 
 - タブの左の「過去の会話」に、その worktree でした会話が並びます。選ぶと、続きから始まります
 - タブの右クリックの「フォーク…」は、ここまでの会話を引き継いだ新しいセッションを作ります。元のセッションは、そのまま続けられます
@@ -118,6 +118,8 @@ git worktree add -b fix/login-error ../my-app-login-error origin/main
 パソコンの通知は、「設定」の「通知」で「この端末に通知する」をオンにすると出ます。知らせるのはセッションの名前と種類（完了・確認待ち・入力待ち・エラー）で、会話の中身は出しません。
 
 ## アカウントを使い分ける
+
+エージェントごとに使える機能の違いは、[エージェントとアカウント](https://gasho.app/agents/)にあります。
 
 「アカウント」で、working server ごとに Claude Code・Codex・Antigravity のアカウントを足し、新しいセッションで使う既定のものを選びます。Anthropic と同じ形の API を持つサーバーは、「API 接続」として足せます。
 
@@ -140,6 +142,7 @@ curl -fsSL https://gasho.4rtofl.org/senju/install.sh |
 - 使えるのは、入れたあとに起動したセッションからです
 - セッションが画面を使おうとすると、「今回だけ」「このセッションのあいだ」「断る」を聞かれます。聞かずに許すか、使わせないかは、「端末」の「セッションに許すこと」で変えられます
 - macOS では、画面収録とアクセシビリティの許可が要ります
+- どこで聞かれ、どう止めるかは、[画面の操作](https://gasho.app/screen/)で試せます
 
 対応している OS と、Windows での入れ方は、[Gasho.Senju の README](https://github.com/4rtofl/Gasho.Senju#readme) にあります。
 

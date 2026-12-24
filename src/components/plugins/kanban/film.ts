@@ -12,19 +12,20 @@ export const { scenes, still, during } = film(
 			length: 3600,
 			beats: [
 				{ at: 0, moment: "board" },
-				{ at: 1200, look: { at: "hand", zoom: 2.3, phone: 1.75, over: 1300 } },
+				{ at: 1200, look: { at: "hand", zoom: 2.1, phone: 1.75, over: 1300 } },
 			],
 		},
 		{
 			name: "カードから指示する",
 			about: "実装を頼むと、カードがエージェントの列へ移ります。",
-			length: 6600,
+			length: 7000,
 			beats: [
 				{ at: 0, moment: "resting" },
 				{ at: 900, moment: "menu", press: "card" },
-				{ at: 2500, moment: "chosen", press: "instruct" },
-				{ at: 2800, look: { at: "pass", zoom: 2.1, phone: 1.2, over: 900 } },
-				{ at: 3700, moment: "handed" },
+				{ at: 1100, look: { at: "pick", zoom: 2.1, phone: 1.75, over: 700 } },
+				{ at: 2900, moment: "chosen", press: "instruct" },
+				{ at: 3200, look: { at: "pass", zoom: 1.85, phone: 1.2, over: 900 } },
+				{ at: 4100, moment: "handed" },
 			],
 		},
 		{
@@ -38,5 +39,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "returned", look: { at: "pass", zoom: 1.6, phone: 1.2 } },
+	{ moment: "returned" },
 );

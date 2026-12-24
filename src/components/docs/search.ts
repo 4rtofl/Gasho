@@ -29,14 +29,22 @@ const also: Record<string, string[]> = {
 	値段: ["料金", "無料"],
 	サーバ: ["サーバー"],
 	エラー: ["動かないとき", "✗"],
+	直ら: ["動かないとき"],
+	枝分かれ: ["フォーク"],
+	分岐: ["フォーク"],
+	fork: ["フォーク"],
+	オフライン: ["つながらない"],
+	ログ: ["journalctl"],
 	トラブル: ["動かないとき"],
+	困: ["動かないとき"],
 	ショートカット: ["キー"],
 	server: ["サーバー"],
 	hub: ["gasho-hub"],
 	daemon: ["gasho-daemon"],
 };
 
-const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const literal = (text: string) =>
+	text === "ログ" ? "(?<![ァ-ヶー])ログ(?!イン|アウト)" : text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** What finds a word, or one that means the same. */
 export const finder = (word: string) =>
 	RegExp([word, ...(also[word.toLowerCase()] ?? [])].map(literal).join("|"), "gi");
@@ -82,12 +90,12 @@ function around(text: string, words: string[]) {
 	return `${from > 0 && from !== sentence ? "…" : ""}${text.slice(from, from + 90).trim()}${from + 90 < text.length ? "…" : ""}`;
 }
 
-/** Every part that has the words, or at least so many of them, the best first. */
-function rank(parts: Part[], words: string[], least = words.length) {
+/** Every part that has the words, or at least so many of them, the best first: of all, one whose heading is what is typed. */
+function rank(parts: Part[], words: string[], typed: string, least = words.length) {
 	const finders = words.map(finder);
 	return parts
 		.map((part) => {
-			let score = 0;
+			let score = (part.heading ?? "").toLowerCase().includes(typed) ? 24 : 0;
 			let has = 0;
 			for (const finder of finders) {
 				const inHeading = (part.heading ?? part.page).search(finder) >= 0;
@@ -105,12 +113,13 @@ function rank(parts: Part[], words: string[], least = words.length) {
 }
 
 export function search(parts: Part[], typed: string, most = 8): Found[] {
-	const words = typed.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+	const all = typed.normalize("NFKC").trim().toLowerCase();
+	const words = all.split(/\s+/).filter(Boolean);
 	if (words.length === 0) return [];
-	const ranked = rank(parts, words);
+	const ranked = rank(parts, words, all);
 	const cuts = words.flatMap(cut);
 	if (ranked.length < 5 && cuts.length > 0) {
-		const near = rank(parts, cuts, Math.ceil(cuts.length * 0.6));
+		const near = rank(parts, cuts, all, Math.ceil(cuts.length * 0.6));
 		ranked.push(...near.filter(({ part }) => ranked.every((found) => found.part !== part)));
 		ranked.sort((a, b) => b.score - a.score);
 	}

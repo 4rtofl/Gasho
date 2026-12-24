@@ -44,7 +44,7 @@ gasho-daemon session send issue-42 --text '続きを進めて' \
 
 セッションは、名前か ID で指します。`--at` を付けると、その時刻に送ります。待っているものは `gasho-daemon session scheduled` で見て、`gasho-daemon session unschedule <ID>` で取り消します。
 
-### 見る・枝分かれさせる・終わらせる
+### 見る・フォークする・終わらせる
 
 | コマンド | すること |
 | --- | --- |

@@ -24,12 +24,41 @@ const links = [
 	<a class="button" href="/download/">ダウンロード</a>
 </header>
 
+<script>
+	import { comeBack } from "./header.ts";
+	const header = document.querySelector<HTMLElement>("body > header");
+	if (header) comeBack(header);
+</script>
+
 <style>
+	/* It goes up with the page, and waits over the window until the page is scrolled back (header.ts). */
 	header {
+		--tall: 76px;
+		position: sticky;
+		top: calc(-1 * var(--tall));
+		z-index: 20;
 		display: flex;
 		align-items: center;
 		gap: 28px;
-		height: 76px;
+		height: var(--tall);
+		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	:global([data-header]) header,
+	header:has(:focus-visible) {
+		top: 0;
+	}
+	header::before {
+		content: "";
+		position: absolute;
+		inset: 0 calc(50% - 50vw);
+		z-index: -1;
+		border-bottom: 1px solid var(--rule);
+		background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
+		opacity: 0;
+	}
+	:global([data-header="over"]) header::before,
+	header:has(:focus-visible)::before {
+		opacity: 1;
 	}
 	.home {
 		display: flex;
@@ -61,10 +90,11 @@ const links = [
 	/* The links get a row of their own. */
 	@media (max-width: 860px) {
 		header {
+			--tall: 98px;
 			flex-wrap: wrap;
+			align-content: start;
 			gap: 4px 12px;
-			height: auto;
-			padding-top: 16px;
+			padding-top: 14px;
 		}
 		.home {
 			margin-right: auto;

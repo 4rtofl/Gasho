@@ -5,12 +5,10 @@
 
 // The Kanban plugin's page: a card is handed to its agent from its menu, and another comes back with a question.
 import ArrowUpDown from "@lucide/astro/icons/arrow-up-down";
-import ExternalLink from "@lucide/astro/icons/external-link";
 import Hourglass from "@lucide/astro/icons/hourglass";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Send from "@lucide/astro/icons/send";
 import Settings2 from "@lucide/astro/icons/settings-2";
-import SquareTerminal from "@lucide/astro/icons/square-terminal";
 import "../kit/kit.css";
 import Card from "./Card.astro";
 import { columns, handed, returned } from "./cards.ts";
@@ -56,17 +54,18 @@ const inPlace = during(["board", "returned"]);
 						{id === "mine" && (
 							<>
 								<Card card={returned[1]} move="arrives from-right" {...back} />
-								<Card card={handed[0]} move="leaves" spot="card" {...before} />
+								{cards.map((card) => <Card card={card} />)}
+								<Card card={handed[0]} spot="card" {...before} />
 							</>
 						)}
 						{id === "agent" && (
 							<>
-								<Card card={handed[1]} move="arrives from-left" {...passed} />
-								<Card card={handed[1]} {...back} />
-								<Card card={returned[0]} move="leaves" {...inPlace} />
+								<Card card={returned[0]} move="leaves" wraps {...inPlace} />
+								<Card card={handed[1]} move="arrives from-left" wraps {...passed} />
+								<Card card={handed[1]} wraps {...back} />
 							</>
 						)}
-						{cards.map((card) => <Card card={card} brief={brief} />)}
+						{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} wraps />)}
 						{cards.length === 0 && <p class="none">なし</p>}
 					</div>
 				</div>
@@ -75,13 +74,14 @@ const inPlace = during(["board", "returned"]);
 	</div>
 
 	<i class="near tall" data-spot="hand" />
+	<i class="near pick" data-spot="pick" />
 	<i class="near both" data-spot="pass" />
 	<div class="menu appears" data-spot="menu" {...during(["menu", "chosen"])}>
 		<p><b>og-image</b><span>PR がまだない</span></p>
 		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
 		<hr />
-		<div class="item"><SquareTerminal />feat/og-image を開く</div>
-		<div class="item"><ExternalLink />Issue #29 を GitHub で開く</div>
+		<div class="item"><i class="kit-dot" style="--dot: 7; --color: #737373"></i>OGP の画像 を開く</div>
+		<hr />
 		<div class="item"><Hourglass />Blocked にする</div>
 	</div>
 </div>
@@ -205,7 +205,7 @@ const inPlace = during(["board", "returned"]);
 		text-align: center;
 	}
 
-	/* Where the camera goes: the first card with its menu, and the first cards of two columns. */
+	/* Where the camera goes: the first cards, the one with its menu, and the first cards of two columns. */
 	.near {
 		position: absolute;
 		top: calc(96 * var(--u));
@@ -214,16 +214,20 @@ const inPlace = during(["board", "returned"]);
 		height: calc(300 * var(--u));
 	}
 	.tall {
-		height: calc(390 * var(--u));
+		height: calc(340 * var(--u));
+	}
+	.pick {
+		top: calc(270 * var(--u));
 	}
 	.both {
 		width: calc(562 * var(--u));
+		height: calc(376 * var(--u));
 	}
 
 	.menu {
 		--icon: 14;
 		position: absolute;
-		top: calc(292 * var(--u));
+		top: calc(418 * var(--u));
 		left: calc(32 * var(--u));
 		z-index: 2;
 		width: calc(284 * var(--u));

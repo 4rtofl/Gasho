@@ -15,10 +15,10 @@ import { during, request, scenes, still } from "./film.ts";
 import Panel from "./Panel.astro";
 
 const states: Is[] = [
-	{ is: "idle", when: during(["issue", "asked"], ["finished"]) },
+	{ is: "idle", when: during(["talk", "asked"], ["finished"]) },
 	{ is: "busy", when: during(["asked", "finished"]) },
 ];
-const first = during(["issue", "asked"]);
+const first = during(["talk", "asked"]);
 const second = during(["asked"]);
 ---
 
@@ -27,7 +27,7 @@ const second = during(["asked"]);
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="会話の横で Issue #31 の本文とコメントを読み、「sora の案も入れて、#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
+	label="会話の横に Issue の一覧を開き、#31 の本文とコメントを読み、「sora の案も入れて、#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
 >
 	<Window worktree="contact-form" states={{ "contact-form": states }}>
 		<i class="near both" data-spot="both"></i>
@@ -36,20 +36,23 @@ const second = during(["asked"]);
 			worktree="contact-form"
 			repository="sample-site"
 			states={states}
+			early
 			links={[
-				{ icon: CircleDot, label: "Issues", spot: "issues", open: during(["issue", "pulls"]) },
+				{ icon: CircleDot, label: "Issues", spot: "issues", open: during(["list", "pulls"]) },
 				{ icon: GitPullRequest, label: "Pull requests", spot: "pulls", open: during(["pulls"]) },
 			]}
-			panel={during(["issue"])}
+			panel={during(["list"])}
 			aside={during(["ready", "pulls"])}
 			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-			write={{ text: request, when: during(["writing", "asked"]), empty: during(["issue", "writing"], ["asked"]) }}
+			write={{ text: request, when: during(["writing", "asked"]), empty: during(["talk", "writing"], ["asked"]) }}
 		>
 			<i class="near" data-spot="header"></i>
 			<div {...first}>
 				<Answer at="11:02" request="送信に失敗したら、やり直すようにして" took="11:09 · 7 分">
 					<strong class="title">失敗したら、2 回までやり直します</strong>
-					<p>同じ番号を付けて送るので、二度届いても 1 件だけ受け付けます。</p>
+					<p>送り直すときも同じ番号を付けるので、この処理は冪等です。</p>
+					<p>main を取り込んだら、<code>form.ts</code> で衝突したので、新しい書き方に合わせて直しました。</p>
+					<p>テストは 3 つ足し、どれも通っています。</p>
 				</Answer>
 			</div>
 			<div {...second}>

@@ -39,8 +39,8 @@ const board = [
 ];
 const versions = [
 	["1.9.0", "3 日前"],
-	["1.8.2", "先週"],
-	["1.8.1", "2 週間前"],
+	["1.8.2", "7 日前"],
+	["1.8.1", "14 日前"],
 ];
 ---
 
@@ -66,7 +66,7 @@ const versions = [
 			<div class="panel package" role="img" aria-label="Packages のパッケージ。入れるコマンドと、版の一覧が出る">
 				<p class="name"><Box size={16} color="#00bcff" />@example/sample-kit</p>
 				<small>新しい版を入れる</small>
-				<p class="command">npm install @example/sample-kit@1.9.0<Copy size={14} /></p>
+				<p class="command">npm install @example/sample-kit@1.9.0 --registry=https://npm.pkg.github.com<Copy size={14} /></p>
 				<small>版</small>
 				{versions.map(([version, ago]) => <p class="version">{version}<span>{ago}</span></p>)}
 			</div>

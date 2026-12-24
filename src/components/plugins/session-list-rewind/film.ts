@@ -7,14 +7,15 @@ import { film } from "../../film/script.ts";
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "どの worktree か、探さなくていい",
+			name: "2 回選んでいた会話を、1 回で開く",
 			about: "タブの中にあった会話まで、左の一覧に並びます。",
-			length: 9000,
+			length: 9800,
 			beats: [
 				{ at: 0, moment: "api", look: { at: "left", zoom: 1.6, phone: 1 } },
-				{ at: 1500, moment: "readme", press: "worktree-readme" },
-				{ at: 3000, moment: "login", press: "worktree-login-error" },
-				{ at: 5000, moment: "sessions" },
+				{ at: 1500, moment: "other", press: "worktree-login-error" },
+				{ at: 3000, moment: "login", press: "tab-login" },
+				{ at: 4800, moment: "sessions" },
+				{ at: 7600, moment: "one", press: "test" },
 			],
 		},
 		{

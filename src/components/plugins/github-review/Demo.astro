@@ -15,18 +15,32 @@ import Page from "./Page.astro";
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="溜まった Pull request のレビューをまとめて始めると、worktree とセッションが 1 件ずつできる。終わると判定と理由が読め、差し戻しまで頼める"
+	label="溜まった Pull request のレビューをまとめて始めると、worktree とセッションが 1 件ずつできる。終わると判定と理由が読め、差し戻しを頼むと、その PR は一覧から外れ、worktree も消える"
 >
 	<Window
 		item={{ icon: GitPullRequestArrow, label: "レビュー" }}
 		added={{
 			"sample-app": [
-				{ name: "review-sample-app-45", busy: true, when: during(["second"]) },
-				{ name: "review-sample-app-44", busy: true, when: during(["third"]) },
+				{
+					name: "review-sample-app-45",
+					when: during(["third"]),
+					states: [
+						{ is: "busy", when: during(["third", "good"]) },
+						{ is: "idle", when: during(["good"]) },
+					],
+				},
+				{
+					name: "review-sample-app-47",
+					when: during(["second", "cleared"]),
+					states: [
+						{ is: "busy", when: during(["second", "bad"], ["asked"]) },
+						{ is: "idle", when: during(["bad", "asked"]) },
+					],
+				},
 			],
 			"sample-site": [
-				{ name: "review-sample-site-30", busy: true, when: during(["fourth"]) },
-				{ name: "review-sample-site-28", busy: true, when: during(["started"]) },
+				{ name: "review-sample-site-32", states: [{ is: "busy" }], when: during(["fourth"]) },
+				{ name: "review-sample-site-28", states: [{ is: "busy" }], when: during(["started"]) },
 			],
 		}}
 	>

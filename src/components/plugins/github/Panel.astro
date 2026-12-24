@@ -19,12 +19,12 @@ const running = during(["running", "passed"]);
 const passed = during(["passed"]);
 const runs = [
 	{
-		title: "生まれた日の確かめ方を足す",
+		title: "生年月日のチェックを足す",
 		number: 82,
 		branch: "feat/sign-up",
 		by: "Pull request",
 		failed: true,
-		took: "1分23秒",
+		took: "31秒",
 		ago: "3 分前",
 		later: "9 分前",
 	},
@@ -33,7 +33,7 @@ const runs = [
 		number: 81,
 		branch: "main",
 		by: "push",
-		took: "1分40秒",
+		took: "44秒",
 		ago: "20 分前",
 		later: "26 分前",
 	},
@@ -42,7 +42,7 @@ const runs = [
 		number: 80,
 		branch: "docs/readme",
 		by: "Pull request",
-		took: "1分31秒",
+		took: "38秒",
 		ago: "44 分前",
 		later: "50 分前",
 	},
@@ -51,7 +51,7 @@ const runs = [
 		number: 78,
 		branch: "feat/sign-up",
 		by: "Pull request",
-		took: "1分36秒",
+		took: "41秒",
 		ago: "2 時間前",
 	},
 	{
@@ -59,7 +59,7 @@ const runs = [
 		number: 77,
 		branch: "fix/login-error",
 		by: "Pull request",
-		took: "1分34秒",
+		took: "36秒",
 		ago: "2 時間前",
 	},
 ];
@@ -96,7 +96,7 @@ Error: Process completed with exit code 1.`;
 					日付を UTC で比べる
 					<small>
 						<span class="run">CI #83</span><code>feat/sign-up</code><span>Pull request</span>
-						<span class="wait" {...running}>実行中</span><span {...passed}>成功</span><span {...passed}>1分29秒</span>
+						<span class="wait" {...running}>実行中</span><span {...passed}>成功</span><span {...passed}>33秒</span>
 					</small>
 				</div>
 			</div>
@@ -125,8 +125,8 @@ Error: Process completed with exit code 1.`;
 		<div class="row alone">
 			<b class="mark bad"><CircleX /></b>
 			<div>
-				生まれた日の確かめ方を足す
-				<small><code>feat/sign-up</code><span>Pull request</span><span class="bad">失敗</span><span>1分23秒</span><span>3 分前</span></small>
+				生年月日のチェックを足す
+				<small><code>feat/sign-up</code><span>Pull request</span><span class="bad">失敗</span><span>31秒</span><span>3 分前</span></small>
 			</div>
 		</div>
 		<div class="job"><p><ChevronRight /><b class="mark good"><CircleCheck /></b>lint<small>18秒</small></p></div>

@@ -30,7 +30,7 @@ TypeScript で書いたプラグインは、Gasho と同じ権限で動きます
 
 画面に出る権限の一覧は、プラグインがすることを示すもので、それ以外のことを止める働きはありません。
 
-| 権限 | すること |
+| 権限（`gasho-plugin.json` の `permissions`） | すること |
 | --- | --- |
 | `session.input` | セッションに指示を送る |
 | `session.launch` | セッションを起動する |
@@ -83,6 +83,9 @@ npm install -D lucide-react
   "methods": { "list": { "kind": "read" } }
 }
 ```
+
+- **`genre`**：プラグインの一覧での分類です。`integration`（連携）・`workflow`（作業の管理）・`monitoring`（監視）・`appearance`（見た目）・`devtools`（開発ツール）・`theme`（テーマ）・`other`（その他）から 1 つ選びます
+- **`permissions`**：指示を送る・セッションを起動するなど、[上の表の権限](#入れる前に確かめること)が要ることをするときに足します。たとえば、`"permissions": ["session.input", "session.launch"]` と書きます。このプラグインは読むだけなので、要りません
 
 ### 3. working server で動く部分を書く
 

@@ -36,6 +36,8 @@ interface Props {
 	states?: Is[];
 	/** What the plugins put into the header. */
 	links?: Link[];
+	/** They come before 「ファイル」. */
+	early?: boolean;
 	/** The other sessions of the worktree. */
 	others?: string[];
 	/** When the panel is there. */
@@ -60,6 +62,7 @@ const {
 	aside,
 	turns = [{ number: 1, when: {} }],
 	placeholder = "続けて指示する",
+	early,
 	write,
 } = Astro.props;
 ---
@@ -79,7 +82,7 @@ const {
 			<div>{machine} · /work/{worktree}</div>
 			<div class="links">
 				<span>{repository}</span>
-				<span><FolderOpen />ファイル</span>
+				{!early && <span><FolderOpen />ファイル</span>}
 				{
 					links.map(({ icon: Icon, label, spot, open, when }) => (
 						<span class="link" data-spot={spot} {...when}>
@@ -89,6 +92,7 @@ const {
 						</span>
 					))
 				}
+				{early && <span><FolderOpen />ファイル</span>}
 			</div>
 			<div class="now"><Dot states={states} /></div>
 		</div>
@@ -97,7 +101,7 @@ const {
 			<slot name="queue" />
 			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />一覧</span></div>
 			<div class="field" data-spot={write && "field"}>
-				{!write?.written && <span {...write?.empty}>{placeholder}</span>}
+				{(!write?.written || write.empty) && <span {...write?.empty}>{placeholder}</span>}
 				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
 			</div>
 			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>

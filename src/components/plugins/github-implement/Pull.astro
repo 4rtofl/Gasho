@@ -3,11 +3,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+// The screen of a pull request, from a review until it is merged, and the dialog that removes its worktree.
+import Ban from "@lucide/astro/icons/ban";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleDot from "@lucide/astro/icons/circle-dot";
+import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import Clock from "@lucide/astro/icons/clock";
-// The screen of a pull request, from its checks until it is merged, and the dialog that removes its worktree.
 import ArrowUpRight from "@lucide/astro/icons/external-link";
 import FileDiff from "@lucide/astro/icons/file-diff";
 import FolderX from "@lucide/astro/icons/folder-x";
@@ -23,6 +25,7 @@ import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Trash from "@lucide/astro/icons/trash";
 import { during } from "./film.ts";
+import Review from "./Review.astro";
 
 const checks = [
 	{ name: "lint", done: true },
@@ -30,13 +33,22 @@ const checks = [
 	{ name: "build", done: true },
 	{ name: "test", done: false },
 ];
+const asked = during(["talking", "checking"]);
+const approved = during(["checking"]);
 const tabs = [
-	{ icon: MessagesSquare, label: "会話" },
-	{ icon: GitCommit, label: "コミット", count: 3 },
-	{ icon: ListChecks, label: "チェック", count: checks.length, open: true },
-	{ icon: FileDiff, label: "ファイル", count: 5 },
+	{ icon: MessagesSquare, label: "会話", open: asked },
+	{
+		icon: GitCommit,
+		label: "コミット",
+		counts: [
+			{ count: 3, when: asked },
+			{ count: 4, when: approved },
+		],
+	},
+	{ icon: ListChecks, label: "チェック", counts: [{ count: checks.length, when: {} }], open: approved },
+	{ icon: FileDiff, label: "ファイル", counts: [{ count: 5, when: {} }] },
 ];
-const pending = during(["talking", "passed"]);
+const pending = during(["checking", "passed"]);
 const passed = during(["passed"]);
 const open = during(["talking", "merged"]);
 const merged = during(["merged"]);
@@ -44,6 +56,7 @@ const merged = during(["merged"]);
 
 <div class="pull">
 	<div class="main">
+		<i class="read" {...during(["reading", "back"])}></i>
 		<i class="near" data-spot="checks"></i>
 		<i class="near head" data-spot="head"></i>
 		<div class="where"><span>Pull request #42 · example/sample-app</span><span class="kit-button small ghost">GitHub<ArrowUpRight /></span><RefreshCw /></div>
@@ -51,11 +64,16 @@ const merged = during(["merged"]);
 		<div class="state">
 			<span class="kit-badge success" {...open}><GitPullRequest />Open</span>
 			<span class="kit-badge merged appears" {...merged}><GitMerge />Merged</span>
-			<span>you が 40 分前に作成</span><span>更新 2 分前</span>
+			<span {...asked}>you が 20 分前に作成</span><span {...approved}>you が 40 分前に作成</span><span {...asked}>更新 3 分前</span><span {...during(["checking", "merged"])}>更新 2 分前</span><span {...merged}>更新 1 分前</span>
 			<span class="actions" {...open}><span class="kit-button small">Draft に戻す</span><span class="kit-button small">Pull request を閉じる</span></span>
 		</div>
-		<div class="row"><span>ブランチ</span><code>fix/login-error <s>→</s> main</code><span class="lines"><b>+48</b> <i>−12</i></span><span class="kit-badge success"><u></u>承認済み</span></div>
+		<div class="row"><span>ブランチ</span><code>fix/login-error <s>→</s> main</code><span class="lines"><b {...asked}>+41</b><b {...approved}>+48</b> <i>−12</i></span><span class="kit-badge warning" {...asked}><u></u>修正の依頼あり</span><span class="kit-badge success" {...approved}><u></u>承認済み</span></div>
 
+		<div class="merge" {...asked}>
+			<span class="mark"><Ban /></span>
+			<div><b>マージできません</b><small>修正の依頼が出ています</small></div>
+			<span class="kit-button">自動マージを入れる</span>
+		</div>
 		<div class="merge" {...pending}>
 			<span class="mark"><Clock /></span>
 			<div><b>チェックを待っています</b><small>test が終わると、マージできます</small></div>
@@ -79,14 +97,19 @@ const merged = during(["merged"]);
 		</div>
 
 		<div class="tabs">
-			{tabs.map(({ icon: Icon, label, count, open }) => <span class:list={{ open }}><Icon />{label}{count && <em>{count}</em>}</span>)}
+			{
+				tabs.map(({ icon: Icon, label, counts = [], open }) => (
+					<span>{open && <i class="open" {...open} />}<Icon />{label}{counts.map(({ count, when }) => <em {...when}>{count}</em>)}</span>
+				))
+			}
 		</div>
-		<div class="counts">
+		<div class="talk" {...asked}><Review /></div>
+		<div class="counts" {...approved}>
 			<span class="kit-badge warning" {...pending}><u></u>実行中 1</span>
 			<span class="kit-badge success" {...pending}><u></u>成功 3</span>
 			<span class="kit-badge success" {...passed}><u></u>成功 4</span>
 		</div>
-		<div class="checks">
+		<div class="checks" {...approved}>
 			{
 				checks.map(({ name, done }) => (
 					<div>
@@ -105,11 +128,11 @@ const merged = during(["merged"]);
 		</div>
 	</div>
 	<div class="side">
-		<div><b>レビュアー</b><span class="kit-badge outline success"><CircleCheck />mio<small>承認</small></span></div>
+		<div><b>レビュアー</b><span class="kit-badge outline warning" {...asked}><CircleAlert />mio<small>修正を依頼</small></span><span class="kit-badge outline success" {...approved}><CircleCheck />mio<small>承認</small></span></div>
 		<div><b>担当</b><span class="kit-badge outline">you</span></div>
 		<div><b>ラベル</b><span class="kit-badge outline"><u class="bug"></u>bug</span></div>
-		<div><b>閉じる Issue</b><span class="issue"><CircleDot />#40 パスワードが違うときに何も出ない</span></div>
 		<div><b>マイルストーン</b><span class="none">なし<Plus /></span></div>
+		<div><b>閉じる Issue</b><span class="issue"><span {...open}><CircleDot /></span><span class="closed" {...merged}><CircleCheck /></span>#40 パスワードが違うときに何も出ない</span></div>
 	</div>
 </div>
 
@@ -140,6 +163,7 @@ const merged = during(["merged"]);
 		gap: calc(32 * var(--u));
 		align-items: start;
 		min-height: 0;
+		overflow: clip;
 		padding: calc(20 * var(--u)) calc(24 * var(--u));
 		font-size: calc(12 * var(--u));
 	}
@@ -320,7 +344,25 @@ const merged = during(["merged"]);
 		color: var(--soft);
 		font-weight: 500;
 	}
-	.tabs .open {
+	.tabs i {
+		display: none;
+	}
+	.talk {
+		display: flex;
+		flex-direction: column;
+		gap: calc(16 * var(--u));
+	}
+	/* Scrolled down to the review. */
+	.read {
+		position: absolute;
+	}
+	.main:has(> .read:not([hidden])) {
+		translate: 0 calc(-262 * var(--u));
+	}
+	:global([data-playing]) .main {
+		transition: translate 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	.tabs span:has(> .open:not([hidden])) {
 		border-color: #262626;
 		background: #171717;
 		color: var(--text);

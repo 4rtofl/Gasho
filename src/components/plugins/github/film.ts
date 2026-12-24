@@ -20,8 +20,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "読んだ所から、直させる",
-			about: "動いている実行は、ひとりでに読み直されます。",
+			name: "直させて、通るまで見る",
+			about: "会話で頼むと、次の実行がパネルに出て、結果まで替わります。",
 			length: 11600 + typed,
 			beats: [
 				{ at: 0, moment: "read", look: { at: "log", zoom: 2.1, phone: 1.15 } },

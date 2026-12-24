@@ -34,7 +34,8 @@ export const things: Thing[] = [
 		},
 		goes: "アプリ → Gasho サーバー → gasho-daemon → エージェント",
 		kept: "全文は、エージェントを動かすマシンに。はじめの 300 文字までは、Gasho サーバーの操作の記録に 7 日。送信を待つあいだは、500 文字までを Gasho サーバーにも置く。",
-		outside: "エージェントの会社。Claude Code では、つながっているあいだの会話の記録が、Anthropic のサーバーにも残る。",
+		outside:
+			"エージェントの会社。Claude Code では、セッションが開いているあいだの会話の記録が、Anthropic のサーバーにも残る。",
 	},
 	{
 		id: "answer",
@@ -49,7 +50,7 @@ export const things: Thing[] = [
 		},
 		goes: "エージェント → gasho-daemon → Gasho サーバー → その会話を開いているアプリ",
 		kept: "全文は、エージェントを動かすマシンに。はじめの 300 文字までは、Gasho サーバーの通知に 30 日。計画の承認を待つあいだは、その計画を Gasho サーバーにも置く。",
-		outside: "指示と同じ記録のほか、見出しを付けるために、どのエージェントの指示と回答も Claude の Haiku に送る。",
+		outside: "指示と同じ。さらに、見出しを付けるために、どのエージェントの指示と回答も、Claude の Haiku に送る。",
 	},
 	{
 		id: "code",

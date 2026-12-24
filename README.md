@@ -40,14 +40,16 @@ npm run check    # 書式（Biome）と型の検査
   - `scenes.ts`：窓の中で、何がいつ起きるか。部品は `during` で、いつからいつまで出ているかを書く
 - `src/components/plugins/catalog.ts`：プラグインのページと、窓の中のカタログに出す一覧
 - `src/components/customize/`・`how/`・`automations/`・`start/`・`download/`：同じ名前のページの図。アプリの絵があるものは、Gasho の画面が変わったら合わせて直す
+- `src/components/header.ts`：上のメニューを、上に戻したときだけ画面に出す。画面に貼り付く部品（`position: sticky`）は、`top` に `var(--over, 0px)` を足すと、メニューの下に並ぶ
 - `src/components/Table.astro`：狭い画面では 1 行ずつに分かれる表
-- `src/phrases.ts`：ビルドのときに、見出しを語のまとまりで折る印を入れる。Safari と Firefox のため
+- `src/phrases.ts`：ビルドのときに、見出しと `data-phrases` を付けた要素に、語のまとまりで折る印を入れる。Safari と Firefox のため
 - `src/links.ts`：ビルドのときに、行き先の無いリンクを見つけて止める
 - `docs/`：Docs の本文。下の「Docs を直す」を見る
 - `src/components/docs/index.ts`・`search.ts`：Docs の検索。ビルドのときに、Docs とよくある質問の本文を `/docs/search.json` に書き出し、開いた人のブラウザーの中で探す。言い換えの言葉は `search.ts` の `also` に足す
 - `src/data/changelog.yaml`：Change log のページに出す変更。ページは `src/pages/changelog.astro`、部品は `src/components/changelog/`
 - `src/pages/gasho.astro`・`src/gasho/`：🙏 Gasho のページ。前の置き場所から書式を変えずに移したので、Biome の対象から外している
-- `public/og.jpg`：リンクを共有したときに出る画像。トップページの上を 1200×630 で撮ったもの。見出しを変えたら撮り直す
+- `src/og/`・`src/pages/og/`：リンクを共有したときに出る画像。ビルドのときに、ページごとに描く。ページの題を変えたら `pages.ts` の題も直す。プラグインを足したら `plugins.ts` に絵を足す（無いとビルドが止まる）。Docs は題と見出しから作るので、直さなくてよい
+- `src/noto.ts`：字体の Noto Sans JP を取ってくる。`src/fonts.ts`（サイトの字体）と `src/og/` が使う
 - `src/authors.ts`：作者。下の帯と、Change log に出す
 
 ## Docs を直す
@@ -57,7 +59,7 @@ npm run check    # 書式（Biome）と型の検査
 - 1 行目の `#` の見出しがページの題、その下の 1 段落が一覧の説明です
 - ほかのページへは `[使い方](usage.md#見出し)` のように書きます。行き先が無いと、ビルドが止まります
 - ページを足したら、`src/components/docs/pages.ts` の並びに入れます
-- `<!-- picture: screen -->` のように書いた所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`）が入ります。GitHub では何も出ないので、図が無くても読める文にします
+- `<!-- picture: screen -->` のように書いた所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro`）が入ります。GitHub では何も出ないので、図が無くても読める文にします
 - コードは 1 行 70 字までにします。長いと、横に送らないと読めません
 
 ## Change log にバージョンを足す
@@ -113,6 +115,7 @@ v1.122:
 | macOS 用のアプリのファイル（`Gasho Canary.app` の入った zip） | `download.astro`・`docs/getting-started.md`                    | 正規版の Gasho を配り始めたら、`Gasho.app` のほうに直す（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                                                        |
 | 1 台だけで使うときの入れ方（コマンドで入れる）                | `download.astro`・`Dashboard.astro`・`docs/getting-started.md` | [4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190) で、開いたパソコンにも gasho-daemon と Gasho サーバーを入れられるようになったら、インストーラーで入れる手順に直す |
 | 休止までの 90 分                                              | `index.astro`・`docs/`                                         | Gasho.Daemon の `DEFAULT_HIBERNATE_MINUTES`                                                                                                                                                  |
+| 困ったときに出る文と直し方                                    | `docs/troubleshooting.md`・`Trouble.astro`                     | Gasho.GPUI・Gasho.Daemon・Gasho.Hub の 1.126.0 のコード。画面の文を変えたら、見出しも直す                                                                                                    |
 | カタログのプラグイン 14 個                                    | `topics.ts`・`PluginMap.astro`・`catalog.ts`                   | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                                                                          |
 | いまアプリで動くプラグイン 4 つ                               | `catalog.ts` の `inApp`・`plugins.astro`・`docs/plugins.md`    | [4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) が終わると、ほかのプラグインの画面もアプリに出る                                                                  |
 | 部品を置ける場所 18 か所（図の 11 と、ほかの 7）              | `index.astro`・`PluginMap.astro`                               | プラグインの SDK の `PluginDefinition`                                                                                                                                                       |

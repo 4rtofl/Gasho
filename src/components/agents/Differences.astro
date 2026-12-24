@@ -1,0 +1,132 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the agents differ in. On a phone, what it is about has a row of its own, over the four answers.
+import Check from "@lucide/astro/icons/check";
+import AgentMark from "../plugins/kit/AgentMark.astro";
+import { agents, differences } from "./agents.ts";
+---
+
+<table>
+	<thead>
+		<tr>
+			<td></td>
+			{agents.map(({ id, name }) => <th scope="col"><AgentMark agent={id} />{name}</th>)}
+		</tr>
+	</thead>
+	<tbody>
+		{
+			differences.map(({ what, about, can }) => (
+				<tr>
+					<th scope="row"><Fragment set:html={what} />{about && <small set:html={about} />}</th>
+					{can.map((it) => <td class:list={{ no: it === false }}>{it === true ? <><Check size={17} /><span class="said">できる</span></> : it === false ? <><span aria-hidden="true">—</span><span class="said">できない</span></> : it}</td>)}
+				</tr>
+			))
+		}
+	</tbody>
+</table>
+
+<style>
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
+		font-size: 14.5px;
+		line-height: 1.6;
+	}
+	th,
+	td {
+		padding: 13px 16px 13px 0;
+		border-bottom: 1px solid var(--rule);
+		text-align: left;
+	}
+	thead > tr > :first-child {
+		width: 38%;
+	}
+	thead th {
+		--u: 1px;
+		--icon: 17;
+		padding-top: 0;
+		font-size: 14px;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	thead :global(svg) {
+		display: inline-block;
+		margin-right: 9px;
+		vertical-align: -3px;
+	}
+	tbody th {
+		font-weight: 560;
+	}
+	tbody th :global(a) {
+		border-bottom: 1px solid var(--rule-strong);
+	}
+	tbody th :global(a:hover) {
+		border-color: currentColor;
+	}
+	small {
+		display: block;
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	td {
+		color: var(--ink);
+	}
+	td :global(svg) {
+		display: block;
+	}
+	.no {
+		color: var(--ink-soft);
+	}
+	.said {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+	}
+	@media (max-width: 860px) {
+		table,
+		tbody {
+			display: block;
+		}
+		thead {
+			position: sticky;
+			top: var(--over, 0px);
+			z-index: 1;
+			display: block;
+			background: var(--paper);
+		}
+		tr {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			border-bottom: 1px solid var(--rule);
+		}
+		th,
+		td {
+			padding: 0 6px 12px 0;
+			border: 0;
+			font-size: 13px;
+		}
+		thead td {
+			display: none;
+		}
+		thead th {
+			padding: 12px 6px 10px 0;
+			font-size: 11.5px;
+		}
+		thead :global(svg) {
+			display: block;
+			margin-bottom: 5px;
+		}
+		tbody th {
+			grid-column: 1 / -1;
+			padding: 13px 0 7px;
+			font-size: 14.5px;
+		}
+	}
+</style>

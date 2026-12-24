@@ -66,14 +66,15 @@ body {
 	line-break: strict;
 	text-wrap: pretty;
 }
-/* Where the browser does not find the phrases, the headings break only where the build marked them (phrases.ts). */
+/* Where the browser does not find the phrases, these break only where the build marked them (phrases.ts). */
 @supports not (word-break: auto-phrase) {
 	h1,
 	h2,
 	h3,
 	h4,
 	th,
-	dt {
+	dt,
+	[data-phrases] {
 		overflow-wrap: anywhere;
 		word-break: keep-all;
 	}
@@ -254,4 +255,34 @@ pre code {
 }
 [data-dim] {
 	opacity: 0.22;
+}
+
+/* On paper: the light colors on white, whichever theme is on, and nothing to press. */
+@media print {
+	:root:root {
+		--paper: #fff;
+		--ink: #121317;
+		--ink-soft: #55565b;
+		--ink-faint: #8f8f8a;
+		--line: #3a3b3f;
+		--rule: #12131721;
+		--rule-strong: #1213174d;
+		--inset: #fbfaf7;
+		background: #fff;
+		color-scheme: light;
+		print-color-adjust: exact;
+	}
+	:root body > header,
+	:root body > footer,
+	:root .code > button {
+		display: none;
+	}
+	h2,
+	h3 {
+		break-after: avoid;
+	}
+	pre,
+	tr {
+		break-inside: avoid;
+	}
 }

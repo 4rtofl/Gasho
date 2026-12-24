@@ -14,6 +14,7 @@ import { type Doc, docs } from "../../components/docs/pages.ts";
 import Screen from "../../components/docs/Screen.astro";
 import Search from "../../components/docs/Search.astro";
 import SearchButton from "../../components/docs/SearchButton.astro";
+import Trouble from "../../components/docs/Trouble.astro";
 import Page from "../../layouts/Page.astro";
 
 export async function getStaticPaths() {
@@ -29,17 +30,25 @@ const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
 /** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
 const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
+const drawn = { answers: Answers, trouble: Trouble };
 const pictures = rest.flatMap((name, i) => {
 	if (i % 2) return [];
 	const html = rest[i + 1] ?? "";
 	// The numbers on the screen are those of the list under it.
 	const list = name === "screen" ? html.indexOf("</ol>") + 5 : 0;
-	return [{ name, list: html.slice(0, list), after: html.slice(list) }];
+	return [{ Picture: drawn[name as keyof typeof drawn], list: html.slice(0, list), after: html.slice(list) }];
 });
 const parts = headings.filter(({ depth }) => depth === 2);
+const trail = {
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "Docs", item: new URL("/docs/", Astro.site) },
+		{ "@type": "ListItem", position: 2, name: doc.title },
+	],
+};
 ---
 
-<Page title={`${doc.title} — Gasho Docs`} description={doc.about}>
+<Page title={`${doc.title} — Gasho Docs`} description={doc.about} data={trail}>
 	<div class="docs wrap">
 		<div class="narrow"><SearchButton /></div>
 		<details class="menu">
@@ -53,9 +62,9 @@ const parts = headings.filter(({ depth }) => depth === 2);
 				{pictures.length === 0 && <Content />}
 				{pictures.length > 0 && <Fragment set:html={start} />}
 				{
-					pictures.map(({ name, list, after }) => (
+					pictures.map(({ Picture, list, after }) => (
 						<>
-							{name === "screen" ? <Screen><Fragment set:html={list} /></Screen> : <Answers />}
+							{Picture ? <Picture /> : <Screen><Fragment set:html={list} /></Screen>}
 							<Fragment set:html={after} />
 						</>
 					))
@@ -74,7 +83,7 @@ const parts = headings.filter(({ depth }) => depth === 2);
 			parts.length > 1 && (
 				<nav class="parts" aria-label="このページの内容">
 					<p>このページの内容</p>
-					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
+					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`} data-phrases>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
 				</nav>
 			)
 		}
@@ -100,8 +109,9 @@ const parts = headings.filter(({ depth }) => depth === 2);
 	.list,
 	.parts {
 		position: sticky;
-		top: 0;
-		max-height: 100vh;
+		top: var(--over, 0px);
+		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+		max-height: calc(100vh - var(--over, 0px));
 		overflow: hidden auto;
 		scrollbar-width: none;
 	}
@@ -239,6 +249,25 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		}
 		.prose {
 			padding-top: 38px;
+		}
+	}
+	@media print {
+		.docs {
+			display: block;
+			padding: 0;
+		}
+		.narrow,
+		.menu,
+		.list,
+		.parts,
+		.docs footer {
+			display: none;
+		}
+		.prose :global(a[href^="http"])::after {
+			color: var(--ink-soft);
+			content: " (" attr(href) ")";
+			font-size: 0.8em;
+			overflow-wrap: anywhere;
 		}
 	}
 	@media (max-width: 480px) {

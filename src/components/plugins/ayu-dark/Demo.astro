@@ -6,19 +6,30 @@
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
-import Display from "../kit/Display.astro";
 import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
+import Shelf from "../kit/Shelf.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import { during, request, scenes, still } from "./film.ts";
 
-const settings = during(["choosing", "back"]);
-const first = during(["plain", "choosing"], ["back", "asked"]);
+const shelf = during(["shelf", "back"]);
+const plugins = {
+	id: "ayu-dark",
+	shown: ["ayu-dark", "ok", "word-meaning", "github"],
+	tab: "入れているもの",
+	installed: [{ count: 4, when: {} }],
+	off: during(["shelf", "worn"]),
+	open: during(["detail", "closed"]),
+	detail: {
+		turns: { off: during(["detail", "changing"]), changing: during(["changing", "worn"]), on: during(["worn"]) },
+	},
+} as const;
+const first = during(["plain", "shelf"], ["back", "asked"]);
 const second = during(["asked"]);
-const busy = during(["asked", "answered"]);
+const busy = during(["asked"]);
 const states: Is[] = [
-	{ is: "idle", when: during(["plain", "asked"], ["answered"]) },
+	{ is: "idle", when: during(["plain", "asked"]) },
 	{ is: "busy", when: busy },
 ];
 const fields = [
@@ -34,40 +45,50 @@ const fields = [
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="会話の画面から設定の「表示」を開き、ayu Dark を選ぶと、紺の地に替わる。同じ会話に戻って書くと、送信のボタンが黄になる"
+	label="会話の画面から「プラグイン」を開き、ayu Dark を有効にすると、紺の背景に替わる。同じ会話に戻ると、書きかけの指示が残り、白かった送信のボタンが黄になっている"
 >
-	<Window worktree="contact-form" at={{ 設定: settings }} states={{ "contact-form": states }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
-		<div {...settings}><Display gasho={during(["choosing", "worn"])} ayu={during(["worn"])} /></div>
-		<Session
-			name="問い合わせのフォーム"
-			worktree="contact-form"
-			repository="sample-site"
-			states={states}
-			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-			write={{ text: request, when: during(["writing", "asked"]), empty: during(["plain", "writing"], ["asked"]) }}
-		>
-			<div {...first}>
-				<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
-					<strong class="title">項目は 4 つです</strong>
-					<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
-					<table>
-						<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
-						<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
-					</table>
-				</Answer>
-			</div>
-			<div {...second}>
-				<Answer turn={2} at="16:44" request={request} took="16:45 · 1 分" when={during(["answered"])}>
-					<div slot="work" {...busy}><Working doing={[{ text: "種類の欄を、必須に直しています" }]} tools={[{ name: "Read", on: "src/form.ts", done: {} }, { name: "Edit", on: "src/form.ts", under: {} }]} /></div>
-					<strong class="title">種類も、選ばないと送れないようにしました</strong>
-					<p>選んでいないときは、欄の下に「種類を選んでください」と出します。</p>
-				</Answer>
-			</div>
-		</Session>
+	<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
+		<div class="fill" {...shelf}><Shelf {...plugins} /></div>
+		<div class="fill talk" {...during(["plain", "shelf"], ["back"])}>
+			<Session
+				name="問い合わせのフォーム"
+				worktree="contact-form"
+				repository="sample-site"
+				states={states}
+				turns={[{ number: 1, when: first }, { number: 2, when: second }]}
+				write={{ text: request, when: during(["plain", "asked"]), empty: during(["asked"]), written: true }}
+			>
+				<div {...first}>
+					<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
+						<strong class="title">項目は 4 つです</strong>
+						<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
+						<table>
+							<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
+							<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
+						</table>
+					</Answer>
+				</div>
+				<div {...second}>
+					<Answer turn={2} at="16:44" request={request} took="" when={during(["plain", "plain"])}>
+						<div slot="work" {...busy}><Working doing={[{ text: "種類の欄を、必須に直しています" }]} tools={[{ name: "Read", on: "src/form.ts", done: {} }, { name: "Edit", on: "src/form.ts", under: {} }]} /></div>
+					</Answer>
+				</div>
+			</Session>
+		</div>
 	</Window>
 </Film>
 
 <style>
+	.fill {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+	}
+	.talk {
+		display: flex;
+		flex-direction: column;
+	}
 	table {
 		width: 100%;
 		margin-top: calc(12 * var(--u));

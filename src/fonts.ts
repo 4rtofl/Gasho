@@ -2,38 +2,16 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import subset from "subset-font";
+import { digest, notoSansJp } from "./noto";
 
-/** All of Noto Sans JP in one file. npm has it in 120 parts, and a part always comes with letters no page has. */
-const noto = {
-	url: "https://raw.githubusercontent.com/google/fonts/295d98a7a0c17c68f1341eaeea354e7960ea70d3/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
-	sha256: "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
-	copy: new URL("../node_modules/.cache/NotoSansJP.ttf", import.meta.url),
-};
 /** The fonts of the site's Latin letters, whose packages' names are those of their files. */
 const latin = { geist: "Geist Variable", "geist-mono": "Geist Mono Variable", inter: "Inter Variable" };
 const packages = ["noto-sans-jp", ...Object.keys(latin)].map((name) => `@fontsource-variable/${name}`);
 /** The weights the site uses. */
 const weights = { min: 400, max: 700 };
-
-const digest = (data: Uint8Array) => createHash("sha256").update(data).digest("hex");
-
-const notoSansJp = async () => {
-	if (existsSync(noto.copy)) {
-		const copy = readFileSync(noto.copy);
-		if (digest(copy) === noto.sha256) return copy;
-	}
-	const response = await fetch(noto.url);
-	if (!response.ok) throw new Error(`Noto Sans JP: ${response.status} ${noto.url}`);
-	const font = Buffer.from(await response.arrayBuffer());
-	if (digest(font) !== noto.sha256) throw new Error(`Noto Sans JP is not the one expected: ${noto.url}`);
-	mkdirSync(new URL(".", noto.copy), { recursive: true });
-	writeFileSync(noto.copy, font);
-	return font;
-};
 
 const written = (html: string) =>
 	html.replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (_, hex, decimal) =>

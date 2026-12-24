@@ -80,10 +80,10 @@ const steps = [
 	{
 		name: "画面を操作させるパソコン",
 		beta: true,
-		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。",
+		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。<a href='/screen/'>どこまで許すかを試す</a>",
 		what: "Senju",
 		where: "画面のあるパソコン",
-		on: "macOS（Apple シリコン）・Windows・Linux",
+		on: "macOS 14 以降（Apple シリコン）・Windows 10 と 11（x64）・Linux（x86_64・glibc 2.35 以降）",
 	},
 ];
 ---
@@ -151,7 +151,7 @@ const steps = [
 			<ol>
 				<li>
 					<h3>Gasho サーバーを入れる</h3>
-					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>入れ終わると、裏で動き始めます。ブラウザーで開く画面（gasho-web）も、いっしょに入ります。</p></div>
+					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>入れ終わると、裏で動き始めます。ブラウザーで開く画面（gasho-web）も、いっしょに入ります。同じマシンなら <code>http://127.0.0.1:7740</code> で開けます。</p></div>
 				</li>
 				<li>
 					<h3>登録コードを出す</h3>
@@ -166,7 +166,7 @@ const steps = [
 					<div>
 						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre>
 						<p>最後に、足りないものの一覧が出ます。<code>✗</code> の行は、書いてあるとおりに直します。</p>
-						<p data-system="linux">ログインしていないあいだも動かすには、<code>loginctl enable-linger</code> も流します。</p>
+						<p data-system="linux">Linux で、ログアウトしているあいだも動かすには、<code>loginctl enable-linger</code> も流します。</p>
 					</div>
 				</li>
 				<li>
@@ -179,7 +179,7 @@ const steps = [
 				<li>
 					<h3>アプリを開いて、つなぐ</h3>
 					<div>
-						{systems.map(({ id, needs, app, open }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} />次の 3 つを入れると、つながります。</p></div>)}
+						{systems.map(({ id, needs, app, open }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} />開いた画面に次の 3 つを入力すると、つながります。</p></div>)}
 						<dl>
 							<div><dt>登録コード</dt><dd>もう一度 <code>gasho-hub pair</code> を流して出した、新しいコード（前のコードは使い終わっています）</dd></div>
 							<div><dt>この端末の名前</dt><dd>見分けられる名前（「自宅の Mac」など）</dd></div>
@@ -188,7 +188,7 @@ const steps = [
 					</div>
 				</li>
 			</ol>
-			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。その先の画面は、<a href="/start/">ブラウザーで先に試せます</a>。</p>
+			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
 		</section>
 
 		<div data-place="there">
@@ -203,7 +203,7 @@ const steps = [
 					<Rail past={steps.length - 1 - i} arrives />
 					<div>
 						<h3>{name}{beta && <span class="beta">Beta</span>}</h3>
-						<p>{text}</p>
+						<p set:html={text} />
 					</div>
 					<dl>
 						<div><dt>入れるもの</dt><dd>{what}</dd></div>
@@ -220,7 +220,7 @@ const steps = [
 			<div class="figure"><Dashboard /></div>
 		</section>
 
-			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。入れたあとの画面は、<a href="/start/">ブラウザーで先に試せます</a>。</p>
+			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
 		</div>
 
 		<section class="files">

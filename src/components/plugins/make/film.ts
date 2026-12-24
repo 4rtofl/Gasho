@@ -3,52 +3,61 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film, typing } from "../../film/script.ts";
+import { another, build, link, requests } from "./sample.ts";
 
 /** What gets typed, and how long a letter takes, in ms. */
-export const button = `{
-      id: "changes",
-      label: "変更",
-      icon: FileDiff,
-      panel: { id: "changes" },
-    },`;
-export const count = `{\`未コミットの変更 \${data?.length ?? 0} 件\`}`;
-export const LETTER = 32;
-const typed = typing(button, LETTER);
-const counted = typing(count, LETTER);
+export const LETTER = 55;
+export const COMMAND = 32;
+export const written = requests.map((text) => `"${text}"`).join(", ");
+export const added = `, "${another}"`;
+const typed = typing(written, LETTER);
+const more = typing(added, LETTER);
+const built = typing(build, COMMAND);
+const linked = typing(link, COMMAND);
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "書いて保存すると、画面に出る",
-			about: "セッションのヘッダーに、「変更」のボタンを足します。",
-			length: 9900 + typed,
+			name: "1 行に、よく送る指示を書く",
+			about: "この配列に書いた数だけ、ボタンができます。",
+			length: 5000 + typed + built,
 			beats: [
 				{ at: 0, moment: "empty" },
 				{ at: 100, look: { at: "code", zoom: 1.6, phone: 1.05 } },
-				{ at: 1300, moment: "typing" },
+				{ at: 1400, moment: "writing" },
 				{ at: 1700 + typed, moment: "saved" },
-				{ at: 1800 + typed, look: {} },
-				{ at: 2500 + typed, moment: "built" },
-				{ at: 3300 + typed, look: { at: "result", zoom: 1.7, phone: 1.05 } },
-				{ at: 4400 + typed, moment: "shown" },
-				{ at: 6500 + typed, moment: "opened", press: "changes" },
+				{ at: 1900 + typed, look: { at: "terminal", zoom: 1.6, phone: 1.05 } },
+				{ at: 3000 + typed, moment: "building" },
+				{ at: 3300 + typed + built, moment: "built" },
 			],
 		},
 		{
-			name: "直すと、開いたまま入れ替わる",
-			about: "画面を読み直さなくても、いま開いているパネルが新しくなります。",
-			length: 8200 + counted,
+			name: "もう 1 行で、Gasho につなぐ",
+			about: "会話の下に、そのまま出ます。押すと送ります。",
+			length: 7600 + linked,
 			beats: [
-				{ at: 0, moment: "again" },
-				{ at: 100, look: { at: "line", zoom: 1.6, phone: 1.05 } },
-				{ at: 1500, moment: "counting" },
-				{ at: 1900 + counted, moment: "resaved" },
-				{ at: 2000 + counted, look: {} },
-				{ at: 2700 + counted, moment: "rebuilt" },
-				{ at: 3500 + counted, look: { at: "result", zoom: 1.7, phone: 1.05 } },
-				{ at: 4600 + counted, moment: "swapped" },
+				{ at: 0, moment: "linking" },
+				{ at: 300 + linked, moment: "linked" },
+				{ at: 900 + linked, look: { at: "result", zoom: 1.5, phone: 1.05 } },
+				{ at: 1900 + linked, moment: "shown" },
+				{ at: 4300 + linked, moment: "sent", press: "test" },
+			],
+		},
+		{
+			name: "書き足して保存すると、すぐ増える",
+			about: "開いている画面が、読み直さなくても入れ替わります。",
+			length: 7300 + more,
+			beats: [
+				{ at: 0, moment: "ready" },
+				{ at: 100, look: { at: "code", zoom: 1.6, phone: 1.05 } },
+				{ at: 1300, moment: "adding" },
+				{ at: 1600 + more, moment: "resaved" },
+				{ at: 1700 + more, look: { over: 1200 } },
+				{ at: 2500 + more, moment: "rebuilt" },
+				{ at: 3300 + more, look: { at: "result", zoom: 1.5, phone: 1.05 } },
+				{ at: 4300 + more, moment: "grown" },
 			],
 		},
 	],
-	{ moment: "opened" },
+	{ moment: "grown" },
 );

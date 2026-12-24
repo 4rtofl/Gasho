@@ -37,16 +37,16 @@ export const themes: { name: string; colors: Colors }[] = [
 	{
 		name: "自分で決めた色",
 		colors: {
-			background: "#10201b",
+			background: "#0f2a22",
 			foreground: "#e8efe6",
-			surface: "#0b1814",
+			surface: "#0a1f19",
 			"muted-foreground": "#8aa598",
-			"surface-raised": "#17302a",
+			"surface-raised": "#173a30",
 			primary: "#f2c14e",
-			"surface-hover": "#214239",
+			"surface-hover": "#235044",
 			"primary-foreground": "#1d1606",
-			"neutral-800": "#1f4238",
-			border: "#21403a",
+			"neutral-800": "#1f4d40",
+			border: "#285246",
 		},
 	},
 	{

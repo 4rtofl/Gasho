@@ -136,7 +136,8 @@ import { agents, differences } from "./agents.ts";
 		}
 		tr {
 			display: grid;
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+			/* The answers in words are Codex's. */
+			grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.24fr) minmax(0, 1fr) minmax(0, 1fr);
 			border-bottom: 1px solid var(--rule);
 		}
 		th,
@@ -164,6 +165,14 @@ import { agents, differences } from "./agents.ts";
 		.group th {
 			padding: 26px 0 8px;
 			font-size: 13px;
+		}
+	}
+	@media (max-width: 350px) {
+		td {
+			font-size: 12px;
+		}
+		thead th {
+			font-size: 10.5px;
 		}
 	}
 </style>

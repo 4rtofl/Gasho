@@ -90,6 +90,11 @@ const conversations = [
 				<Once silent>
 					<div class="crop past">
 						<div class="tabs"><History size={15} /><span><i />README の手順<X size={12} /></span><Plus size={15} /></div>
+						<div class="turn">
+							<small>1 件目 · あなた · 10:12</small>
+							<p>手順の章を、いまの画面に合わせて</p>
+							<div class="card"><small>Claude</small><b>手順の 4 か所を直した</b></div>
+						</div>
 						<div class="menu">
 							<small>過去の会話</small>
 							{conversations.map(({ name, ago }) => <div>{name}<small>{ago}</small></div>)}
@@ -144,6 +149,7 @@ const conversations = [
 		grid-column: span 2;
 	}
 	h4 {
+		margin: 0;
 		font-size: 22px;
 		font-weight: 660;
 		line-height: 1.55;
@@ -478,6 +484,9 @@ const conversations = [
 		border-radius: 50%;
 		background: var(--idle);
 	}
+	.past .turn {
+		padding: 18px 20px 0;
+	}
 	.menu {
 		position: absolute;
 		top: 48px;
@@ -487,6 +496,7 @@ const conversations = [
 		border: 1px solid var(--edge);
 		border-radius: 13px;
 		background: #171717;
+		box-shadow: 0 12px 28px #000c;
 		transform-origin: 12px 0;
 	}
 	.menu > small {

@@ -23,7 +23,7 @@ const commands = [
 			"--code <登録コード>",
 		],
 	},
-	{ does: "Claude Code の設定に、確認と通知をアプリに出す hooks を足す", parts: ["gasho-daemon hooks install"] },
+	{ does: "Claude Code の設定に、確認と通知の hooks を足す", parts: ["gasho-daemon hooks install"] },
 ];
 const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---
@@ -85,9 +85,9 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	}
 	ol {
 		display: grid;
-		grid-template-columns: 466px repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		grid-column: 1 / -1;
-		gap: 26px;
+		gap: 28px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -130,10 +130,9 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		--rule-strong: #ffffff2b;
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
 		gap: 12px;
 		margin-top: 18px;
-		padding: 14px 16px;
+		padding: 16px;
 		border-radius: 12px;
 		background: var(--paper);
 		box-shadow: inset 0 0 0 1px var(--rule-strong);
@@ -190,6 +189,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		color: var(--ink-faint);
 	}
 	.register {
+		margin-top: auto;
 		padding: 7px;
 		border-radius: 7px;
 		background: var(--ink);
@@ -241,8 +241,9 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		border-radius: 50%;
 		background: var(--idle);
 	}
+	/* At the bottom, as in the app. */
 	.request {
-		margin-top: 12px;
+		margin-top: auto;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;

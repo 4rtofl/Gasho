@@ -82,7 +82,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Windows からは、アプリで頼みます。Claude Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
+			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
 			<p slot="side" class="more"><a href="/machines/">マシンの選び方を見る</a></p>
 			<MachinesFigure slot="figure" />
 		</Stop>
@@ -110,9 +110,9 @@ import Page from "../layouts/Page.astro";
 
 	<section class="part end wrap">
 		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
-		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br /><a href="/docs/uninstall/">やめる</a>ときも、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</p>
+		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめるときも、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。<a href="/docs/uninstall/">消し方を見る</a></p>
 		<div class="action">
-			<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
+			<a class="button" href="/download/"><span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
 		</div>
 		<div class="figure"><Begin /></div>
 	</section>

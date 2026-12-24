@@ -248,10 +248,10 @@ const all = (await docs()).flatMap((group) => group.docs);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		dialog[open] {
-			animation: come 0.16s ease-out;
+			animation: search-come 0.16s ease-out;
 		}
 	}
-	@keyframes come {
+	@keyframes search-come {
 		from {
 			opacity: 0;
 			translate: 0 -6px;

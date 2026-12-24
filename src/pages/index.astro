@@ -55,7 +55,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="board" size="wide">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">カードをどの列に置くかは、Claude に頼むと変わります。<span class="phrase">下の 3 つを押すと、</span><span class="phrase">試せます。</span>{onlyInBrowser(["kanban"])}</p>
+			<p slot="side">カードをどの列に置くかは、Claude に頼むと変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span>{onlyInBrowser(["kanban"])}</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
@@ -74,7 +74,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">エージェントは、セッションごとに選べます。アカウントは、会話の途中でも切り替えられます。Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。</p>
+			<p slot="side">エージェントは、セッションごとに選べます。ターミナルで使っていた Claude Code の設定・スキル・MCP サーバーは、そのまま使えます。アカウントは、会話の途中でも切り替えられます。足したアカウントには、<code>claude mcp add</code> の MCP サーバーを入れ直します。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a><a href="/terminal/">ターミナルから移る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>

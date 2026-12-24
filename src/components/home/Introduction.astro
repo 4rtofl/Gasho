@@ -24,7 +24,7 @@ import { topics } from "./topics.ts";
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} now={still.scene} />
-			<p class="where">{onlyInBrowser(["kanban"])}</p>
+			<p class="where">会話で列を変える機能は、Beta です。{onlyInBrowser(["kanban"])}</p>
 		</div>
 	</Film>
 </div>
@@ -60,7 +60,9 @@ import { topics } from "./topics.ts";
 	/* Next to the button, which is in a row of its own there. */
 	@media (max-width: 560px) {
 		.where {
-			inset: auto 64px 0 var(--indent);
+			top: calc(100% - 42px);
+			right: 64px;
+			left: var(--indent);
 			margin: 0;
 			font-size: 12.5px;
 			line-height: 1.6;

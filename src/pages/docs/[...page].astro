@@ -8,8 +8,10 @@ import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
+import Answers from "../../components/docs/Answers.astro";
 import PageList from "../../components/docs/PageList.astro";
 import { type Doc, docs } from "../../components/docs/pages.ts";
+import Screen from "../../components/docs/Screen.astro";
 import Search from "../../components/docs/Search.astro";
 import SearchButton from "../../components/docs/SearchButton.astro";
 import Page from "../../layouts/Page.astro";
@@ -25,6 +27,15 @@ interface Props {
 }
 const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
+/** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
+const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
+const pictures = rest.flatMap((name, i) => {
+	if (i % 2) return [];
+	const html = rest[i + 1] ?? "";
+	// The numbers on the screen are those of the list under it.
+	const list = name === "screen" ? html.indexOf("</ol>") + 5 : 0;
+	return [{ name, list: html.slice(0, list), after: html.slice(list) }];
+});
 const parts = headings.filter(({ depth }) => depth === 2);
 ---
 
@@ -38,7 +49,18 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		<div class="list"><SearchButton /><PageList /></div>
 
 		<div>
-			<article class="prose"><Content /></article>
+			<article class="prose">
+				{pictures.length === 0 && <Content />}
+				{pictures.length > 0 && <Fragment set:html={start} />}
+				{
+					pictures.map(({ name, list, after }) => (
+						<>
+							{name === "screen" ? <Screen><Fragment set:html={list} /></Screen> : <Answers />}
+							<Fragment set:html={after} />
+						</>
+					))
+				}
+			</article>
 			<footer>
 				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />前のページ</span>{previous.title}</a>}
 				{next && <a class="turn next" href={next.href}><span>次のページ<ArrowRight size={14} /></span>{next.title}</a>}

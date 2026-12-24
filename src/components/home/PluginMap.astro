@@ -42,7 +42,7 @@ const plugins = [
 	},
 ];
 /** The app does not show these yet (catalog.ts). */
-const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "ブラウザーのみ" : "");
+const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "・ブラウザーのみ" : "");
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => {
@@ -487,6 +487,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		bottom: -12px;
 	}
 	.peek::before {
+		bottom: -14px;
 		left: 50%;
 		translate: -50%;
 	}
@@ -944,7 +945,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			line-height: 22px;
 		}
 		.now span::before {
-			content: "プラグイン";
+			content: "プラグイン名";
 		}
 		.now b {
 			display: block;

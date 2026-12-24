@@ -33,9 +33,9 @@ import Page from "../layouts/Page.astro";
 				<a class="button" href="/download/">
 					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
 				</a>
-				<a class="button try" href="/start/">入れる前に、ブラウザーで試す</a>
+				<a class="button try" href="/start/">ブラウザーで見本を試す</a>
 			</div>
-			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux</span><span data-for="macos">Windows と Linux でも</span><span data-for="windows">macOS と Linux でも</span><span data-for="linux">macOS と Windows でも</span><span data-for="default"> で</span>使えます。</span><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
+			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux でも使えます。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -49,12 +49,12 @@ import Page from "../layouts/Page.astro";
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
 			<p>worktree に分けて、エージェントを並べて動かすことは、いまの多くの ADE でもできます。<br />Gasho では、そのあとの進め方まで、自分の仕事に合わせて作り変えられます。</p>
-			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
+			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a><a href="#basics">ADE の基本を見る</a></p>
 		</div>
 
 		<Stop topic="board">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">どのカードをどの列に置くかは、Claude に頼めば変わります。<span class="phrase">下の 3 つを押すと、</span>試せます（Claude を待つ時間は省いています）。</p>
+			<p slot="side">カンバンは、プラグインの 1 つです。どのカードをどの列に置くかは、Claude に頼めば変わります。<span class="phrase">下の 3 つを押すと、</span>試せます（Claude を待つ時間は省いています）。</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
@@ -67,8 +67,8 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
-			<p slot="side">始まるのは Claude Code のセッションです。push の前に確認を出すかどうかも、いつもの設定のとおりです。</p>
+			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。アプリの「Reactions」で、会話して作ります。</p>
+			<p slot="side">始まるのは Claude Code のセッションで、いつもの設定のまま動きます。push の前に確認を出す設定なら、答えるまで待ちます。起動するのは、1 日 20 回までです。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
@@ -81,8 +81,8 @@ import Page from "../layouts/Page.astro";
 		</Stop>
 
 		<Stop topic="machines">
-			<h3><span class="phrase">どのマシンで動かすかも、</span><span class="phrase">自分で決める。</span></h3>
-			<p>Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。重い作業は任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
+			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
+			<p>Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。アプリでは、このマシンを working server と呼びます。</p>
 			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 			<dl slot="side">
 				<div><dt>1 台で使うなら</dt><dd>アプリ・gasho-daemon・Gasho サーバーの 3 つを、同じ Mac か Linux に入れます。</dd></div>
@@ -100,7 +100,7 @@ import Page from "../layouts/Page.astro";
 		</Stop>
 
 		<Stop after="machines" size="full">
-			<h3><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h3>
+			<h3 id="basics"><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h3>
 			<Basics slot="figure" />
 		</Stop>
 
@@ -108,11 +108,11 @@ import Page from "../layouts/Page.astro";
 			<h2 class="closing">まとめるサーバーも、<br />自分のマシンに置く。</h2>
 			<p>Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。</p>
 			<div class="action">
-				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">入れる前に、ブラウザーで試す</a>
+				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
 			</div>
 			<dl slot="side">
 				<div><dt>つなげるもの</dt><dd>登録コードで登録した、自分のパソコンとマシンだけです。外からは <a href="/docs/hub-setup/">Tailscale か HTTPS</a> でつなぎます。</dd></div>
-				<div><dt>コード</dt><dd>MPL-2.0 で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
+				<div><dt>コード</dt><dd><a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
 				<div><dt>やめるとき</dt><dd>repo も会話も、そのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</dd></div>
 			</dl>
 			<Begin slot="figure" />
@@ -225,6 +225,9 @@ import Page from "../layouts/Page.astro";
 		color: var(--ink-soft);
 		font-size: 16.5px;
 		line-height: 1.9;
+	}
+	.more a + a {
+		margin-left: 28px;
 	}
 	.more {
 		font-size: 15px;

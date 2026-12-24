@@ -5,22 +5,27 @@
 
 // The way from here to the first request, each step with what the reader sees in it.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
 import KeyRound from "@lucide/astro/icons/key-round";
 import { requests } from "../window/scenes.ts";
 
 const code = [..."ABCD-2345"];
 /** All that is pasted for a single machine, as in docs/getting-started.md. In the parts between which a line may end. */
 const commands = [
-	["curl -fsSL", "https://gasho.4rtofl.org/hub/install.sh | sh"],
-	["gasho-hub pair"],
-	[
-		"curl -fsSL",
-		"https://gasho.4rtofl.org/daemon/install.sh |",
-		"sh -s -- --server http://127.0.0.1:7742",
-		"--code <登録コード>",
-	],
-	["gasho-daemon hooks install"],
+	{ does: "Gasho サーバーを入れる", parts: ["curl -fsSL", "https://gasho.4rtofl.org/hub/install.sh | sh"] },
+	{ does: "登録コードを出す", parts: ["gasho-hub pair"] },
+	{
+		does: "gasho-daemon を入れて、サーバーにつなぐ",
+		parts: [
+			"curl -fsSL",
+			"https://gasho.4rtofl.org/daemon/install.sh |",
+			"sh -s -- --server http://127.0.0.1:7742",
+			"--code <登録コード>",
+		],
+	},
+	{ does: "Claude Code の設定に、確認と通知をアプリに出す hooks を足す", parts: ["gasho-daemon hooks install"] },
 ];
+const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---
 
 <div class="begin">
@@ -29,23 +34,27 @@ const commands = [
 	<ol>
 		<li>
 			<b>マシンに入れる</b>
-			<p>Claude Code にログインしたマシンで、ターミナルに 4 つのコマンドを貼ります。別のマシンで動かすときは、インストーラーが SSH で入れます。</p>
-			<div class="seen commands" aria-hidden="true">{commands.map((parts) => <code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code>)}</div>
+			<p>Claude Code にログインした Mac か Linux で、ターミナルに 4 つのコマンドを貼ります。別のマシンに入れるときは、<a href="/download/">インストーラー</a>が SSH で順に入れます。</p>
+			<div class="seen commands">
+				{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code></div>)}
+			</div>
 		</li>
 		<li>
 			<b>アプリをつなぐ</b>
-			<p>ダウンロードしたアプリを開いて、登録コードを入れます。2 台目のパソコンも同じです。</p>
+			<p>アプリをダウンロードして開き、もう一度 <span class="phrase">gasho-hub pair</span> で出した登録コードを入れます。</p>
 			<div class="seen pair" aria-hidden="true">
 				<span class="title"><KeyRound size={15} />この端末を登録する</span>
 				<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>
+				<span class="field"><small>サーバー URL</small>http://127.0.0.1:7742</span>
 				<span class="register">登録する</span>
 			</div>
 		</li>
 		<li>
 			<b>repo を選んで、頼む</b>
-			<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。ふだんの言葉で頼みます。</p>
+			<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。worktree を選んで、ふだんの言葉で頼みます。</p>
 			<div class="seen work" aria-hidden="true">
-				<span class="place"><i />login-error<small>sample-app</small></span>
+				<span class="repository"><ChevronDown size={14} />sample-app</span>
+				{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}
 				<span class="request">{requests.fix}<i><ArrowUp size={16} /></i></span>
 			</div>
 		</li>
@@ -116,7 +125,6 @@ const commands = [
 		flex-direction: column;
 		justify-content: center;
 		gap: 12px;
-		min-height: 152px;
 		margin-top: 18px;
 		padding: 14px 16px;
 		border-radius: 12px;
@@ -127,7 +135,7 @@ const commands = [
 		font-style: normal;
 	}
 	.commands {
-		gap: 7px;
+		gap: 10px;
 	}
 	code::before {
 		display: inline-block;
@@ -138,6 +146,7 @@ const commands = [
 	}
 	/* What does not fit goes on under the command, not under the `$`. */
 	code {
+		display: block;
 		padding-left: 4ch;
 		font: 11.4px / 1.6 var(--mono);
 		text-indent: -4ch;
@@ -181,25 +190,51 @@ const commands = [
 		font-weight: 560;
 		text-align: center;
 	}
-	.place {
+	.field {
+		display: grid;
+		gap: 4px;
+		padding: 7px 12px 8px;
+		border-radius: 7px;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		font-size: 13px;
+		line-height: 1.4;
+	}
+	small {
+		color: var(--ink-soft);
+		font-size: 12px;
+	}
+	.commands small {
+		display: block;
+		line-height: 1.6;
+	}
+	.work {
+		gap: 2px;
+	}
+	.repository,
+	.worktree {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		font-size: 13.5px;
-		font-weight: 560;
+		gap: 7px;
+		color: var(--ink-soft);
+		font-size: 13px;
 	}
-	.place i {
+	.worktree {
+		gap: 10px;
+		padding: 4px 10px;
+		border-radius: 7px;
+	}
+	.open {
+		background: var(--rule);
+		color: var(--ink);
+	}
+	.worktree i {
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
 		background: var(--idle);
 	}
-	small {
-		color: var(--ink-soft);
-		font-size: 12.5px;
-		font-weight: 400;
-	}
 	.request {
+		margin-top: 12px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -224,13 +259,16 @@ const commands = [
 			grid-template-columns: minmax(0, 1fr);
 			gap: 30px;
 		}
-		.seen {
-			min-height: 0;
-		}
 		code {
 			padding-left: 2ch;
 			font-size: 10.8px;
 			text-indent: -2ch;
+		}
+	}
+	/* A phone shows what is to be typed, which is all that the pictures of the app would repeat. */
+	@container (max-width: 560px) {
+		:is(.pair, .work) {
+			display: none;
 		}
 	}
 </style>

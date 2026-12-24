@@ -83,7 +83,7 @@ const steps = [
 		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
 		<div class="answered">
 			<Answer state="作業中 · 11:22 から" conclusion="落ちるのを直して、PR #42 を出した">
-				<p>パスワードが違うときに、<code>LoginForm</code> が無い値を読んで落ちていました。</p>
+				<p>パスワードが違うときに、<code>LoginForm</code> が <code>undefined</code> を読んで落ちていました。</p>
 				<ul>
 					<li>エラーの文を、欄の下に出すようにした</li>
 					<li>パスワードが違うときのテストを 2 件足した</li>

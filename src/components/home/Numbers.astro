@@ -12,7 +12,7 @@ const picture = 16.7;
 
 const COUNT = 500;
 /** As many as fit into the picture. */
-const SHOWN = 10;
+const SHOWN = 8;
 /** Those at both ends, and between them some of the others, which go by too fast to be read. */
 const numbers = Array.from({ length: COUNT }, (_, i) => i + 1).filter(
 	(n) => n <= 2 * SHOWN || n > COUNT - 2 * SHOWN || n % 12 === 0,
@@ -30,8 +30,7 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 			<p class="number">{drawn}<span>ms</span></p>
 			<p class="what">worktree 500&nbsp;個の<span class="phrase">一覧を</span><span class="phrase">描き直す時間</span></p>
 			<div class="time" aria-hidden="true"><i></i></div>
-			<p class="ends" aria-hidden="true"><b>{drawn} ms</b><span>{picture} ms</span></p>
-			<p><span class="phrase">60 Hz の画面が</span><span class="phrase">次の絵に替わるまでの</span><span class="phrase">{picture} ms の、</span><span class="phrase">4 分の 1 もかかりません。</span></p>
+			<p class="ends"><span class="phrase">60 Hz の画面が</span><span class="phrase">次の絵に替わるまで</span> <span class="phrase">{picture} ms</span></p>
 			<p class="measured"><span class="phrase">Linux のリリースビルドの</span><span class="phrase">中央値で、</span><span class="phrase">GPU が描く時間は</span><span class="phrase">除きます。</span></p>
 		</div>
 		<div class="fact">
@@ -139,14 +138,8 @@ const rows = numbers.map((n) => ({ name: `issue-${n}`, busy: (n * 7) % 11 < 4 })
 	}
 
 	.ends {
-		display: flex;
-		justify-content: space-between;
-		margin-bottom: 14px;
 		font-size: 13px;
-	}
-	.ends b {
-		color: var(--ink);
-		font-weight: 620;
+		text-align: end;
 	}
 	/* The time of one picture, of which this much is needed. */
 	.time {

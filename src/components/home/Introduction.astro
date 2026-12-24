@@ -58,11 +58,12 @@ import { topics } from "./topics.ts";
 	}
 	@media (max-width: 560px) {
 		.introduction {
-			--above: 87%;
+			--above: 86%;
 			--aside: 0;
 		}
-		.introduction :global(.start span) {
-			box-shadow: 0 0 80px 46px #0a0a0ae0;
+		/* There is no place without words. */
+		.introduction :global(.start) {
+			background: linear-gradient(#0a0a0a00 64%, #0a0a0af7 86%);
 		}
 	}
 	.below {

@@ -163,7 +163,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		{plugins.some(({ id }) => inBrowser(id)) && <span><em>ブラウザー</em><span>いまは、<a href="/faq/#browser">ブラウザーで開く Gasho</a> に出る</span></span>}
+		{plugins.some(({ id }) => inBrowser(id)) && <span><em>ブラウザー</em><span><span class="lately">いまは、</span><a href="/faq/#browser">ブラウザーで開く Gasho</a> に出る</span></span>}
 	</div>
 </div>
 </Once>
@@ -960,6 +960,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			width: calc(100cqw - 12px);
 			margin: 6px;
 			border-radius: 8px;
+		}
+		.key .lately {
+			display: none;
 		}
 		.key {
 			position: static;

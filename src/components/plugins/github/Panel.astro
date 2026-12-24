@@ -15,8 +15,6 @@ import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import PanelHead from "../kit/PanelHead.astro";
 import { during } from "./film.ts";
 
-const every = during(["runs", "branch"]);
-const chosen = during(["branch"]);
 const running = during(["running", "passed"]);
 const passed = during(["passed"]);
 const runs = [
@@ -28,7 +26,6 @@ const runs = [
 		failed: true,
 		took: "1分23秒",
 		ago: "3 分前",
-		mine: true,
 	},
 	{ title: "依存を新しい版に上げる", number: 81, branch: "main", by: "push", took: "1分40秒", ago: "20 分前" },
 	{
@@ -46,7 +43,6 @@ const runs = [
 		by: "Pull request",
 		took: "1分36秒",
 		ago: "2 時間前",
-		mine: true,
 	},
 	{
 		title: "ログインのエラーを直す",
@@ -80,8 +76,8 @@ Error: Process completed with exit code 1.`;
 	<div class="content">
 		<div class="filters">
 			<span>すべてのワークフロー<ChevronDown /></span>
-			<span {...every}>すべてのブランチ<ChevronDown /></span><span class="mono" {...chosen}>feat/sign-up<ChevronDown /></span>
-			<span class="this" data-spot="this-branch"><i {...chosen}></i><GitBranch />このブランチ</span>
+			<span>すべてのブランチ<ChevronDown /></span>
+			<span class="this"><GitBranch />このブランチ</span>
 		</div>
 		<div class="rows">
 			<div class="row appears" {...during(["running"])}>
@@ -95,8 +91,8 @@ Error: Process completed with exit code 1.`;
 				</div>
 			</div>
 			{
-				runs.map(({ title, number, branch, by, failed, took, ago, mine }) => (
-					<div class="row" data-spot={`run-${number}`} {...(mine ? {} : every)}>
+				runs.map(({ title, number, branch, by, failed, took, ago }) => (
+					<div class="row" data-spot={`run-${number}`}>
 						<b class:list={["mark", failed ? "bad" : "good"]}>{failed ? <CircleX /> : <CircleCheck />}</b>
 						<div>
 							{title}
@@ -187,18 +183,6 @@ Error: Process completed with exit code 1.`;
 		background: none;
 		color: var(--soft);
 	}
-	.filters .this:has(i:not([hidden])) {
-		border-color: #00a6f480;
-		background: #091a21;
-		color: #74d4ff;
-	}
-	.filters i {
-		position: absolute;
-	}
-	.filters .this[data-hover] {
-		border-color: #ffffff4d;
-	}
-	.mono,
 	code {
 		font-family: var(--mono);
 	}

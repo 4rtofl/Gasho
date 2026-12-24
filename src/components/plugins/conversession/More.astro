@@ -1,0 +1,137 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// How the time of a meeting goes (`phaseOf`: 35%, 45%, 20%), to scale, and what happens in each part.
+import More from "../kit/More.astro";
+
+const minutes = 15;
+const clock = (share: number) => {
+	const seconds = Math.round(minutes * 60 * share);
+	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+};
+const phases = [
+	{ name: "序盤", from: 0, to: 0.35, does: "まず全員が、ほかの意見を見ずに答える。そのあと、論点と案を広げる。" },
+	{
+		name: "中盤",
+		from: 0.35,
+		to: 0.8,
+		does: "対立したところを掘り下げる。要るときは Web を調べ、そのあいだも議論は続く。",
+	},
+	{ name: "終盤", from: 0.8, to: 1, does: "合意できる点と、残る論点に絞る。" },
+];
+const ends = [
+	{ name: "ラスト 1 周", does: "発言の少ない順に、まとめを 1 回ずつ話す。" },
+	{ name: "議事録", does: "合意点・対立点・残った論点・次にすることを書く。" },
+];
+---
+
+<More title="15 分の会議は、こう進みます" text="時間は自分で決めます（はじめは 15 分）。進み具合に合わせて話し方が変わり、時間になると、議事録まで書いて終わります。">
+	<div class="meeting">
+		<ol class="phases">
+			{
+				phases.map(({ name, from, to, does }) => (
+					<li style={`--share: ${(to - from) * 100}fr`}><b>{name}</b><small>{clock(from)}–{clock(to)}</small><p>{does}</p></li>
+				))
+			}
+		</ol>
+		<ol class="ends">{ends.map(({ name, does }) => <li><b>{name}</b><small>時間のあと</small><p>{does}</p></li>)}</ol>
+	</div>
+	<div class="aside">
+		<p><b>口をはさむ</b>入力欄に打ち始めると、いまの発言のあとで、会議と時計が止まります。送ると再開します。</p>
+		<p><b>早く終える</b>「まとめに入る」を押すと、時間の前でも、最後のまとめと議事録に進みます。</p>
+		<p><b>使用量</b>発言のたびに AI を 1 回動かします。発言の数の上限は、はじめは 80 です。</p>
+	</div>
+</More>
+
+<style>
+	.meeting {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+		gap: 6px;
+	}
+	ol {
+		display: grid;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.phases {
+		grid-template-columns: minmax(0, 35fr) minmax(0, 45fr) minmax(0, 20fr);
+	}
+	.ends {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	li {
+		padding: 16px 16px 20px 0;
+		border-top: 6px solid var(--ink);
+	}
+	.ends li {
+		border-top-color: var(--rule-strong);
+	}
+	li b {
+		display: block;
+		font-size: 16px;
+		font-weight: 640;
+		line-height: 1.5;
+		white-space: nowrap;
+	}
+	small {
+		color: var(--ink-soft);
+		font: 400 13px / 1.7 var(--mono);
+		white-space: nowrap;
+	}
+	.ends small {
+		font-family: var(--font);
+	}
+	li p {
+		margin-top: 8px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.8;
+	}
+	.aside {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px 38px;
+		margin-top: 34px;
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.9;
+	}
+	.aside p {
+		padding-top: 14px;
+		border-top: 1px solid var(--rule);
+	}
+	.aside b {
+		display: block;
+		color: var(--ink);
+		font-weight: 620;
+	}
+	@media (max-width: 860px) {
+		.meeting,
+		.phases,
+		.ends,
+		.aside {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		li {
+			display: grid;
+			grid-template-columns: auto 1fr;
+			gap: 0 12px;
+			align-items: baseline;
+			padding: 2px 0 16px 16px;
+			border-top: 0;
+			border-left: 5px solid var(--ink);
+		}
+		.ends li {
+			border-left-color: var(--rule-strong);
+		}
+		li p {
+			grid-column: 1 / -1;
+			margin-top: 2px;
+		}
+	}
+</style>

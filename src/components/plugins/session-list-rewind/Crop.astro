@@ -3,73 +3,96 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import ChevronDown from "@lucide/astro/icons/chevron-down";
-import FolderGit from "@lucide/astro/icons/folder-git";
-import Plus from "@lucide/astro/icons/plus";
-
-/** The first three were tabs of one worktree: how far each has to come. */
-const sessions = [
-	{ name: "ログインのエラー", branch: "fix/login-error", from: [0, -70] },
-	{ name: "テストを足す", branch: "fix/login-error", busy: true, from: [140, -120] },
-	{ name: "言い回しを直す", branch: "fix/login-error", from: [252, -170] },
-	{ name: "登録の画面", branch: "feat/sign-up", busy: true, asks: true },
+/** The sessions of each worktree: a list of the first has their place in the sidebar. */
+const worktrees: { name: string; busy?: boolean; sessions: { name: string; busy?: boolean; asks?: boolean }[] }[] = [
+	{ name: "login-error", busy: true, sessions: [{ name: "ログインのエラー" }, { name: "テストを足す", busy: true }] },
+	{ name: "sign-up", busy: true, sessions: [{ name: "登録の画面", asks: true, busy: true }, { name: "メールの文面" }] },
+	{ name: "readme", sessions: [{ name: "README を書き直す" }] },
 ];
+const branches: Record<string, string> = {
+	"login-error": "fix/login-error",
+	"sign-up": "feat/sign-up",
+	readme: "docs/readme",
+};
 ---
 
-<div class="tabs out" style="--at: 0.7s"></div>
-<div class="heading in" style="--at: 1.2s"><span>セッション</span><FolderGit /><Plus /></div>
-<p class="repository in" style="--at: 1.2s"><ChevronDown />sample-app</p>
-{
-	sessions.map(({ name, branch, busy, from, asks }, i) => (
-		<div class:list={["row", from ? "comes" : "in", { open: i === 0 }]} style={from ? `--from: ${from[0]}px ${from[1]}px; --at: ${0.7 + i * 0.12}s` : "--at: 1.4s"}>
-			<i class:list={{ busy }}></i><div>{name}<small class="in" style="--at: 1.7s">{branch}</small></div>{asks && <em>確認</em>}
-		</div>
-	))
-}
+<div class="lists">
+	<p class="heading">いつもの一覧</p>
+	<p class="heading in" style="--at: 0.6s">入れたあとの一覧</p>
+	{
+		worktrees.map(({ name, busy, sessions }, i) => (
+			<div class="group" style={`--at: ${0.8 + i * 0.35}s`}>
+				<p class="worktree"><i class:list={{ busy }} />{name}</p>
+				<div>
+					{sessions.map(({ name: session, busy, asks }, j) => (
+						<div class="session comes" style={`--at: ${0.8 + i * 0.35 + j * 0.12}s`}>
+							<i class:list={{ busy }} />
+							<p>{session}<small>{branches[name]}</small></p>
+							{asks && <em>確認</em>}
+						</div>
+					))}
+				</div>
+			</div>
+		))
+	}
+</div>
 
 <style>
-	.tabs {
-		position: absolute;
-		inset: 0 0 auto;
-		height: 47px;
-		border-bottom: 1px solid var(--edge);
+	.lists {
+		display: grid;
+		grid-template-columns: 128px 1fr;
+		align-content: start;
+		height: 100%;
+		background: linear-gradient(90deg, var(--paper) 128px, var(--edge) 128px 129px, var(--side) 129px);
+		white-space: nowrap;
 	}
-	.heading,
-	.repository {
-		--icon: 16;
+	.heading {
+		padding: 14px 18px 7px;
+		color: var(--soft);
+		font-size: 12.5px;
+	}
+	.group {
+		display: grid;
+		grid-template-columns: subgrid;
+		grid-column: 1 / -1;
+	}
+	.worktree,
+	.session {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		height: 46px;
-		padding: 0 24px;
+		gap: 10px;
+	}
+	.worktree {
+		height: 50px;
+		padding-left: 18px;
 		color: var(--soft);
 		font-size: 13px;
 	}
-	.heading span {
-		flex: 1;
-	}
-	.repository {
-		gap: 8px;
-		height: 30px;
-		font-weight: 500;
-	}
-	.row {
-		display: flex;
-		align-items: center;
-		gap: 13px;
+	.session {
+		gap: 12px;
 		height: 50px;
-		margin: 0 14px;
-		padding: 0 13px;
+		margin: 0 8px 0 9px;
+		padding: 0 12px;
 		border-radius: 11px;
-		font-size: 15px;
 		line-height: 1.35;
-		white-space: nowrap;
 	}
-	.row div {
+	.group:nth-child(3) .session:first-child {
+		background: #262626;
+	}
+	.session p {
 		flex: 1;
 	}
-	.open {
-		background: #262626;
+	.session small {
+		display: block;
+	}
+	i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.busy {
+		background: #fe9a00;
 	}
 	em {
 		padding: 1px 9px;
@@ -79,25 +102,14 @@ const sessions = [
 		font-size: 12px;
 		font-style: normal;
 	}
-	.row i {
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background: #00bc7d;
-	}
-	.row .busy {
-		background: #fe9a00;
-	}
-	.row small {
-		display: block;
-	}
+	/* They come out of their worktree. */
 	:global([data-playing]) .comes {
-		animation: rewind 1s var(--at) backwards cubic-bezier(0.6, 0, 0.1, 1);
+		animation: rewind 0.7s var(--at) backwards cubic-bezier(0.3, 0, 0.1, 1);
 	}
 	@keyframes rewind {
 		from {
-			background: #0000;
-			translate: var(--from);
+			opacity: 0;
+			translate: -120px 0;
 		}
 	}
 </style>

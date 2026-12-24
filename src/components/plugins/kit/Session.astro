@@ -40,6 +40,8 @@ interface Props {
 	others?: string[];
 	/** When the panel is there. */
 	panel?: When | undefined;
+	/** When a phone, which has no room for both, shows the conversation instead of the panel. */
+	aside?: When;
 	/** The numbers that the last turn has had, with `{}` for one that stays, and what the field says. */
 	turns?: { number: number; when?: When }[];
 	placeholder?: string;
@@ -55,6 +57,7 @@ const {
 	links = [],
 	others = [],
 	panel,
+	aside,
 	turns = [{ number: 1, when: {} }],
 	placeholder = "続けて指示する",
 	write,
@@ -100,6 +103,7 @@ const {
 			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
 		</div>
 	</div>
+	{aside && <i class="aside" {...aside}></i>}
 	{panel && <div class="panel" data-spot="panel" {...panel}><slot name="panel" /></div>}
 </div>
 
@@ -249,6 +253,9 @@ const {
 			inset: 0;
 			width: 100%;
 			border: 0;
+		}
+		.aside:not([hidden]) + .panel {
+			display: none;
 		}
 	}
 </style>

@@ -27,7 +27,7 @@ import Word from "./Word.astro";
 					送るたびに同じ番号を付けるので、この処理は<Word
 						spot="first"
 						word="冪等"
-						meaning="ここでは、同じ問い合わせが二度届いても、1 件だけ受け付けたのと同じ結果になること。"
+						meaning="ここでは、同じ問い合わせが何度届いても、受け付けるのは一度だけになること。"
 						selected={during(["selecting", "closed"])}
 						offer={during(["selected", "asking"])}
 						asking={during(["asking", "told"])}
@@ -56,8 +56,8 @@ import Word from "./Word.astro";
 	.near {
 		position: absolute;
 		top: calc(228 * var(--u));
-		left: calc(50% - 350 * var(--u));
-		width: calc(660 * var(--u));
+		left: calc(50% - 372 * var(--u));
+		width: calc(744 * var(--u));
 		height: calc(300 * var(--u));
 	}
 	@container (max-width: 560px) {

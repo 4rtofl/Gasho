@@ -11,12 +11,21 @@ import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Search from "@lucide/astro/icons/search";
 import { plugins } from "../catalog.ts";
 import Detail from "../Detail.astro";
-import { during, search } from "./film.ts";
+import { during } from "./film.ts";
 
-const theme = plugins.find(({ id }) => id === "vscode-dark-2026");
-const others = plugins.filter(({ id }) =>
-	["just-chat", "word-meaning", "kanban", "kaimami", "ok", "github-review"].includes(id),
-);
+const id = "vscode-dark-2026";
+const theme = plugins.find((plugin) => plugin.id === id);
+const shown = [
+	"kanban",
+	"github-review",
+	"kaimami",
+	"ok",
+	id,
+	"word-meaning",
+	"just-chat",
+	"git",
+	"conversession",
+].flatMap((id) => plugins.find((plugin) => plugin.id === id) ?? []);
 const letters: Record<string, string> = {
 	"just-chat": "JC",
 	"word-meaning": "WM",
@@ -24,6 +33,9 @@ const letters: Record<string, string> = {
 	kaimami: "KA",
 	ok: "OK",
 	"github-review": "GR",
+	git: "GI",
+	conversession: "CO",
+	[id]: "VC",
 };
 const out = during(["shelf", "worn"]);
 const worn = during(["worn"]);
@@ -34,22 +46,20 @@ const worn = during(["worn"]);
 	<div class="top">
 		<b>プラグイン</b>
 		<span class="round"><RefreshCw />再読み込み</span>
-		<span class="round wide" data-spot="search"><Search /><span class="soft" {...during(["shelf", "search"])}>名前・できることで探す</span><span data-typed="90" {...during(["search", "found"])}>{search}</span><span {...during(["found"])}>{search}</span></span>
+		<span class="round wide"><Search /><span class="soft">名前・できることで探す</span></span>
 	</div>
-	<div class="round tabs"><span>入れているもの<small><span {...out}>0</span><span {...worn}>1</span></small></span><span class="open">探す<small><span {...during(["shelf", "found"])}>{plugins.length}</span><span {...during(["found"])}>1</span></small></span><span>更新<small>0</small></span></div>
+	<div class="round tabs"><span>入れているもの<small><span {...out}>0</span><span {...worn}>1</span></small></span><span class="open">探す<small>{plugins.length}</small></span><span>更新<small>0</small></span></div>
 	<div class="cards">
-		<div class="card" data-spot="card" {...during(["found"])}>
-			<p><i class="letters">VC</i><b>VS Code Dark 2026</b></p>
-			<p class="soft">{theme?.does}</p>
-			<p class="soft low">テーマは設定の「表示」で選べます。</p>
-			<p class="end"><small>v1.0.4</small><i class="add" {...during(["found", "worn"])}><Plus /></i><i class="add in" {...worn}><Check /></i></p>
-		</div>
 		{
-			others.map(({ id, name, does, permissions }) => (
-				<div class="card" {...during(["shelf", "found"])}>
-					<p><i class="letters">{letters[id]}</i><b>{name}</b></p>
-					<p class="soft">{does}</p>
-					<p class="end">{permissions && <span class="asks"><Lock />操作 {permissions.length}</span>}<i class="add"><Plus /></i></p>
+			shown.map((plugin) => (
+				<div class="card" data-spot={plugin === theme ? "card" : undefined}>
+					<p><i class="letters">{letters[plugin.id]}</i><b>{plugin.name}</b></p>
+					<p class="soft">{plugin.does}</p>
+					<p class="end">
+						{plugin.permissions && <span class="asks"><Lock />操作 {plugin.permissions.length}</span>}
+						<i class="add" {...(plugin === theme ? out : {})}><Plus /></i>
+						{plugin === theme && <i class="add in" {...worn}><Check /></i>}
+					</p>
 				</div>
 			))
 		}

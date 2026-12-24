@@ -15,10 +15,10 @@ import { during, request, scenes, still } from "./film.ts";
 import Panel from "./Panel.astro";
 
 const states: Is[] = [
-	{ is: "idle", when: during(["idle", "asked"], ["finished"]) },
+	{ is: "idle", when: during(["issues", "asked"], ["finished"]) },
 	{ is: "busy", when: during(["asked", "finished"]) },
 ];
-const first = during(["idle", "asked"]);
+const first = during(["issues", "asked"]);
 const second = during(["asked"]);
 ---
 
@@ -41,8 +41,9 @@ const second = during(["asked"]);
 				{ icon: GitPullRequest, label: "Pull requests", spot: "pulls", open: during(["pulls"]) },
 			]}
 			panel={during(["issues"])}
+			aside={during(["ready", "pulls"])}
 			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-			write={{ text: request, when: during(["writing", "asked"]), empty: during(["idle", "writing"], ["asked"]) }}
+			write={{ text: request, when: during(["writing", "asked"]), empty: during(["issues", "writing"], ["asked"]) }}
 		>
 			<i class="near" data-spot="header"></i>
 			<div {...first}>

@@ -26,7 +26,7 @@ Gasho に、ほしい画面や動きを足す仕組みです。公開してい�
 TypeScript で書いたプラグインは、Gasho と同じ権限で動きます。入れるのは、作った人とコードを信頼できるものだけにしてください。
 
 - 画面の部分は、Gasho の画面でできることをすべてできます。指示を送ることも、権限の確認に答えることもできます
-- working server で動く部分は、`gasho-daemon` と同じユーザーで、すべての working server で動きます。そのユーザーのファイルを読み書きし、コマンドも動かせます
+- マシンで動く部分は、エージェントを動かすマシンのすべてで、`gasho-daemon` と同じユーザーとして動きます。そのユーザーのファイルを読み書きし、コマンドも動かせます
 
 画面に出る権限の一覧は、プラグインがすることを示すもので、それ以外のことを止める働きはありません。
 
@@ -35,15 +35,15 @@ TypeScript で書いたプラグインは、Gasho と同じ権限で動きます
 | `session.input` | セッションに指示を送る |
 | `session.launch` | セッションを起動する |
 | `session.remove` | セッションを削除する |
-| `session.notification` | 応答が終わったことを受け取り、通知の文を変える |
+| `session.notification` | 回答が終わったことを受け取り、通知の文を変える |
 | `worktree.remove` | worktree を削除する |
 | `terminal` | ターミナルを開く |
 
-プラグインを動かしたくない working server では、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、`gasho-daemon service install` で起動し直します。
+プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、`gasho-daemon service install` で起動し直します。
 
 ## 作ってみる
 
-はじめてなら、[プラグインを作る](https://gasho.app/plugins/make/)から始められます。押すと指示を送るボタンを、画面の部分だけで作ります。ここでは、working server で動く部分も書きます。
+はじめてなら、[プラグインを作る](https://gasho.app/plugins/make/)から始められます。押すと指示を送るボタンを、画面の部分だけで作ります。ここでは、エージェントを動かすマシンで動く部分も書きます。
 
 セッションのフォルダーの、commit していない変更を見るプラグインを作ります。セッションのヘッダーに「変更」のボタンを足し、押すと右のパネルにファイルの一覧を出します。
 
@@ -96,7 +96,7 @@ npm install -D lucide-react
 - **`genre`**：プラグインの一覧での分類です。`integration`（連携）・`workflow`（作業の管理）・`monitoring`（監視）・`appearance`（見た目）・`devtools`（開発ツール）・`theme`（テーマ）・`other`（その他）から 1 つ選びます
 - **`permissions`**：指示を送る・セッションを起動するなど、[上の表の権限](#入れる前に確かめること)が要ることをするときに足します。たとえば、`"permissions": ["session.input", "session.launch"]` と書きます。このプラグインは読むだけなので、要りません
 
-### 3. working server で動く部分を書く
+### 3. マシンで動く部分を書く
 
 `src/daemon/index.ts` に、画面から呼ばれるメソッドを書きます。`ctx.session` は、画面で開いているセッションです。
 
@@ -175,7 +175,7 @@ gasho-hub plugin add --link dist
 
 ブラウザーで `http://<Gasho サーバー>:7740` を開き、セッションを開くと、ヘッダーに「変更」が出ます。
 
-続けて直すときは、`npx gasho-plugin build --watch` を動かしておきます。保存するたびにビルドされ、開いている画面と working server の中身が入れ替わります。
+続けて直すときは、`npx gasho-plugin build --watch` を動かしておきます。保存するたびにビルドされ、開いている画面と、マシンで動く部分が入れ替わります。
 
 ## 画面に足せる場所
 
@@ -197,7 +197,7 @@ gasho-hub plugin add --link dist
 
 それぞれの形と、使える API の版は、[SDK の型](https://github.com/4rtofl/Gasho.Web/blob/main/packages/plugin-sdk/src/index.ts)に書いてあります。`gasho-plugin.json` の `api` には、使ったもののうち、いちばん新しい版を書きます。
 
-## working server の部分で使えるもの
+## マシンで動く部分で使えるもの
 
 メソッドは、画面から渡された引数と `ctx` を受け取ります。
 
@@ -223,7 +223,7 @@ gasho-hub plugin add --link dist
 
 ## Rust で作る（API 2.x）
 
-プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。working server・Gasho サーバー・アプリで動く部分を作れます。アプリに画面を出せる場所は、いまは、回答の中で選んだ文のそばだけです。
+プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。エージェントを動かすマシン・Gasho サーバー・アプリで動く部分を作れます。アプリに画面を出せる場所は、いまは、回答の中で選んだ文のそばだけです。
 
 こちらは、できることが限られています。開けるのはそのプラグインのフォルダーだけで、ネットワークにはつながりません。コマンドは、`gasho-plugin.json` に書いたものだけを動かせます。
 

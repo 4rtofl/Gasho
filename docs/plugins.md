@@ -236,5 +236,5 @@ gasho-hub plugin add --link dist
 ## 使う・配る
 
 - **自分の Gasho で使う**：`gasho-hub plugin add dist` で、ビルドしたものを写して入れます。一覧は `gasho-hub plugin list`、外すのは `gasho-hub plugin remove <ID>` です
-- **公開の一覧に足す**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues) で提案してください。一覧のプラグインは [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) に置いています
+- **公開の一覧に足す**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「変更の提案」で知らせてください。一覧のプラグインは [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) に置いています
 - **チームの一覧に替える**：Gasho サーバーの `hub.env` に `GASHO_PLUGIN_REPO=<owner>/<リポジトリ>` を書きます。そのリポジトリには、Gasho.Plugins と同じ形のリリース（`catalog.json`）が要ります

@@ -74,12 +74,17 @@ const before = [
 	["GitHub CLI", "PR も作らせるときに入れて、<code>gh auth login</code> でログインします。"],
 ] as const;
 
+const ssh = [
+	"SSH の鍵",
+	"インストーラーはパスワードを聞かないので、このパソコンから鍵でつながるようにして、一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。",
+] as const;
+
 /** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
 const steps = [
 	{
 		name: "エージェントを動かすマシン",
 		screen: "1　Daemon",
-		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。一覧のマシンで「接続する」「インストール」の順に押します。何台でも選べます。",
+		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。一覧のマシンで「接続する」「インストール」の順に押します。何台でも選べます。一覧に無いマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れて足します。",
 		what: "gasho-daemon",
 		where: "SSH でつないだことのあるマシン",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
@@ -162,6 +167,9 @@ const steps = [
 					input("here").disabled = input("windows").checked;
 					if (input("here").disabled) input("there").checked = true;
 				};
+				// A link to a part that only one of the places has.
+				if (location.hash === "#after") input("there").checked = true;
+				if (location.hash === "#command") input("here").checked = true;
 				place();
 				document.querySelector(".choices").addEventListener("change", place);
 			}
@@ -222,9 +230,8 @@ const steps = [
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
-			<p>エージェントを動かすマシンに、先に次のものを入れておきます。</p>
-			<dl class="first-in">{before.map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
-			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。一覧に出ないマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れると足せます。</p>
+			<p>エージェントを動かすマシンに、先に次のものを用意しておきます。</p>
+			<dl class="first-in">{[...before, ssh].map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 			<details class="key">
 				<summary><Plus size={16} />まだ、パスワードを打ってつないでいるとき</summary>
 				<p>このパソコンのターミナル（Windows では PowerShell）で流します。1 行めは鍵を作るもので、もう鍵があれば飛ばします。</p>

@@ -52,7 +52,9 @@ Gasho サーバーのマシンでは、`gasho-daemon` を `gasho-hub` に替え�
 
 ### 「Gasho サーバーにつながりません」
 
-アプリの「サーバー URL」に `/api/health` を足したもの（`http://192.168.1.10:7742/api/health` など）を、同じパソコンのブラウザーで開きます。
+アプリを開いたときに、「サーバー URL」の欄といっしょに出ます。開いたまま「再接続中…」が続くときも、アプリを一度終わらせて開き直すと出ます。
+
+その「サーバー URL」に `/api/health` を足したもの（`http://192.168.1.10:7742/api/health` など）を、同じパソコンのブラウザーで開きます。
 
 | 出たもの | 原因 | 直し方 |
 | --- | --- | --- |
@@ -63,7 +65,7 @@ Gasho サーバーのマシンでは、`gasho-daemon` を `gasho-hub` に替え�
 
 ### 家ではつながるのに、外に出るとつながらない
 
-「サーバー URL」が、家の LAN のアドレス（`192.168.…` など）になっています。Tailscale を使うと、外からもつながります。[手順](hub-setup.md#tailscale-でつなぐ)のとおりに Gasho サーバーを用意して、アプリの「サーバー URL」を `http://<Tailscale のアドレス>:7742` に変え、「再接続」を押します。登録し直さなくても使えます。
+「サーバー URL」が、家の LAN のアドレス（`192.168.…` など）になっています。Tailscale を使うと、外からもつながります。[手順](hub-setup.md#tailscale-でつなぐ)のとおりに Gasho サーバーを用意して、アプリの「サーバー URL」を `http://<Tailscale のアドレス>:7742` に変え、「再接続」を押します。欄は、つながらない所でアプリを開き直すと出ます。登録し直さなくても使えます。
 
 ### 「この端末は登録されていません。」
 
@@ -270,4 +272,4 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 ## それでも直らないとき
 
-[Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「不具合」で知らせてください。`gasho-daemon doctor` の一覧と、出た文、ログの末尾があると、早く分かります。どちらにも、マシンの名前やフォルダーの場所が入っています。貼る前に、見せたくないものを消してください。
+[Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「不具合」で知らせてください。`gasho-daemon doctor` の一覧と、出た文、ログの末尾があると、早く分かります。どちらにも、マシンの名前やフォルダーの場所が入っています。貼る前に、見せたくないものを消してください。使い方の質問は、[Q&A](https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a) で聞けます。

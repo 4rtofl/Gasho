@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import AccountsCard from "../components/home/AccountsCard.astro";
+import AgentsFigure from "../components/home/AgentsFigure.astro";
 import AutomationsDay from "../components/home/AutomationsDay.astro";
 import Basics from "../components/home/Basics.astro";
 import Begin from "../components/home/Begin.astro";
@@ -72,12 +72,12 @@ import Page from "../layouts/Page.astro";
 			<AutomationsDay slot="figure" />
 		</Stop>
 
-		<Stop topic="agents" size="small">
+		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p>Claude Code・Codex・Antigravity・<span class="phrase">Qwen Code を、</span>セッションごとに選べます。どれも、同じ一覧に並びます。</p>
-			<p>Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
-			<p class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
-			<AccountsCard slot="side" />
+			<p slot="side">Claude Code・Codex・Antigravity・<span class="phrase">Qwen Code を、</span>セッションごとに選べます。どれも、同じ一覧に並びます。</p>
+			<p slot="side">Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
+			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
+			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">

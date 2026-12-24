@@ -25,8 +25,8 @@ curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 | `gasho-hub` | 7742 | アプリと `gasho-daemon` がつながる |
 | `gasho-web` | 7740 | ブラウザーで開く Gasho の画面を配る |
 
-- ほかのマシンからつなぐときは、ファイアウォールで両方のポートを通します
-- Linux では、`loginctl enable-linger <ユーザー>` を一度流しておきます。ログインしていないあいだも動きます
+- ほかのマシンからつなぐときは、ファイアウォールで 7742 を通します。ブラウザーでも開くなら、7740 も通します
+- Linux では、`loginctl enable-linger` を一度流しておきます。ログアウトしているあいだも動きます
 - プラグインを使うときは、このマシンにも [GitHub CLI](https://cli.github.com/) を入れて、`gh auth login` をしておきます
 
 ## アプリとマシンを登録する
@@ -149,7 +149,7 @@ gasho-daemon register --server <新しい URL> --code <登録コード>
 | `GASHO_WEB_PORT` | 両方 | `gasho-web` のポート。はじめは 7740 |
 | `GASHO_WEB_HOST` | `web.env` | `gasho-web` が受けるアドレス。はじめは `0.0.0.0`（すべて） |
 | `GASHO_HUB_URL` | `web.env` | ブラウザーから見た `gasho-hub` の URL。ポートを変えたときと、プロキシを使うとき |
-| `GASHO_ALLOW_NETS` | 両方 | つないでよい相手。はじめは `lan` だけ。`tailscale` や、`203.0.113.0/24` のようなアドレスの範囲を、`,` で並べて足す |
+| `GASHO_ALLOW_NETS` | 両方 | つないでよい相手。はじめは `lan` だけで、同じマシンと、`192.168.…`・`10.…`・`172.16.…`〜`172.31.…` のような、社内や家の中のアドレスを指す。`tailscale` や、`203.0.113.0/24` のようなアドレスの範囲を、`,` で並べて足す |
 
 ## 動かないとき
 

@@ -44,6 +44,8 @@ systemctl --user disable --now gasho-daemon
 rm ~/.config/systemd/user/gasho-daemon.service
 ```
 
+Linux で `loginctl enable-linger` を流してあり、ほかのプログラムでも使っていなければ、`loginctl disable-linger` で戻します。
+
 ## 3. Gasho サーバーを外す
 
 Gasho サーバーを入れた 1 台で、`gasho-hub` と `gasho-web` を止めます。Mac では、次のとおりです。
@@ -87,9 +89,9 @@ rm ~/.config/systemd/user/gasho-web.service
 | --- | --- | --- |
 | Mac | 「アプリケーション」の `Gasho Canary.app` | `~/Library/Application Support/gasho/` |
 | Windows | 展開したフォルダー | `%APPDATA%\gasho\` の `gpui-canary.json`・`gpui.json`・`plugins\` |
-| Linux | 展開したフォルダー | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`plugins/` |
+| Linux | 展開したフォルダー（手順のとおりなら `~/gasho/`） | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`plugins/` |
 
-Windows と Linux では、設定のフォルダーごと消さないでください。同じフォルダーに、Gasho Senju の登録も入ります。Linux では、`gasho-daemon` と Gasho サーバーの登録・足したアカウントのログイン・自動処理も、ここにあります。
+全部を外していて、4 で `~/.config/gasho/` を消したマシンには、設定はもう残っていません。アプリだけを外すときは、設定のフォルダーごと消さず、表のものだけを消します。同じフォルダーに、`gasho-daemon` と Gasho サーバーの登録・足したアカウントのログイン・自動処理・Gasho Senju の登録も入っているためです。
 
 インストーラーで入れたアプリは、次の場所にあります。
 

@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
 
 <!-- picture: messages -->
 
-文が出ていないときは、起きていることを選びます。どこでつながらなくなっているかと、はじめに見るものが分かります。
+文が出ていないときは、起きていることを選びます。どこでつながらなくなっているかと、はじめに見るものが分かります。窓が出ないときは、「[アプリが開かない](#アプリが開かない)」を見ます。
 
 <!-- picture: trouble -->
 
@@ -24,7 +24,7 @@ gasho-daemon doctor
 
 登録・Gasho サーバーとの接続・Claude Code・hooks などを順に見て、結果を一覧で出します。`✗` か `!` の行を見ます。直し方は、その下の `→` に出ます。
 
-- `✗`：直さないと、セッションを動かせない
+- `✗`：直さないと、セッションを動かせない。Codex だけを使うときは、Claude Code の行の `✗` は、そのままでよい
 - `!`：動いていないか、まだ入れていない。`! daemon` は動かす。ほかは、`→` に書いてある機能を使わなければ、そのままでよい
 
 <!-- picture: doctor -->
@@ -128,12 +128,12 @@ gasho-daemon register --server http://<Gasho サーバー>:7742 --code <登録�
 次を一度流すと、SSH を切ったあとも `gasho-daemon` が動き続けます。
 
 ```sh
-loginctl enable-linger "$USER"
+loginctl enable-linger
 ```
 
 ### 「command not found: gasho-daemon」
 
-入れたあとに、ターミナルを開き直していません。新しいターミナルを開くか、`~/.local/bin/gasho-daemon` と打ちます。
+`gasho-hub` でも同じです。入れたあとに、ターミナルを開き直していません。新しいターミナルを開くか、`~/.local/bin/gasho-daemon` のように、場所を付けて打ちます。
 
 ## セッションが起動しない
 
@@ -264,7 +264,7 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 ## アプリが開かない
 
 - **Mac**：Apple シリコンの Mac で動きます。Apple の公証を受けたアプリなので、初めて開くときの確認では「開く」を押します
-- **Linux**：Ubuntu 22.04 か、それより新しいものが要ります。`libxkbcommon-x11-0` と、Vulkan のドライバーも入れます
+- **Linux**：Ubuntu 22.04 か、それより新しいものが要ります。`sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` で、画面に要るライブラリーを入れます。それでも開かないときは、ターミナルで `~/gasho/gasho-gpui` のように打って開き、出た文を Issue で知らせてください
 - **Windows**：署名がまだ無いので、SmartScreen の確認が出ることがあります
 
 ## それでも直らないとき

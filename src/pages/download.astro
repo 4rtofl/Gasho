@@ -45,7 +45,9 @@ const systems = [
 		installer: { file: "gasho-installer-linux-x64.tar.gz", size: "tar.gz・15 MB" },
 		app: { file: "gasho-gpui-linux-x64.tar.gz", size: "tar.gz・42 MB" },
 		run: "展開して、gasho-installer を開きます。",
-		open: "先に、<code>sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers</code> のように、画面に要るライブラリーを入れておきます。展開して、<code>gasho-gpui</code> を開きます。",
+		open: "ダウンロードしたら、次を流すと開きます。1 行めは、画面に要るライブラリーです。",
+		command:
+			"sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers\nmkdir -p ~/gasho\ntar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho\n~/gasho/gasho-gpui",
 	},
 ];
 const places = [
@@ -155,7 +157,7 @@ const steps = [
 		<section class="commands" id="command" data-place="here">
 			<div class="about">
 				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
-				<p>上から 5 つ進めると、アプリが開きます。先に、Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも入れておきます。</p>
+				<p>上から 5 つ進めると、アプリが開きます。先に、<code>git</code> と Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも入れておきます。</p>
 			</div>
 			<ol>
 				<li>
@@ -182,13 +184,13 @@ const steps = [
 					<h3>アプリから許可できるようにする</h3>
 					<div>
 						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
-						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときに、アプリで答えられるようになります。Claude Code の設定に行を足し、前の設定は写しを残します。</p>
+						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときに、アプリで答えられるようになります。Claude Code の設定に行を足し、前の設定は写しを残します。Codex などだけを使うときは、要りません。</p>
 					</div>
 				</li>
 				<li>
 					<h3>アプリを開いて、つなぐ</h3>
 					<div>
-						{systems.map(({ id, needs, app, open }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} />もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
+						{systems.map(({ id, needs, app, open, command }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
 						<dl>
 							<div><dt>登録コード</dt><dd>いま出したコード。2 のコードは、もう使えません</dd></div>
 							<div><dt>この端末の名前</dt><dd>パソコンの名前が入っています。そのままでかまいません</dd></div>
@@ -647,6 +649,9 @@ const steps = [
 	}
 	.commands .then {
 		margin-top: 18px;
+	}
+	.commands .run {
+		margin: 14px 0;
 	}
 	.commands dl {
 		margin-top: 16px;

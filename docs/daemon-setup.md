@@ -22,7 +22,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 登録が済むと、裏で動き始めます。マシンを起動し直したあとは、ログインすると自動で始まります。
 
 - アプリに出る名前は、ホスト名になります。`--name <名前>` で変えられます
-- Linux では、`loginctl enable-linger <ユーザー>` を一度流しておきます。ログインしていないあいだも動きます
+- Linux では、`loginctl enable-linger` を一度流しておきます。ログアウトしているあいだも動きます
 - 登録コードを付けずに流すと、`gasho-daemon` のコマンドだけが入ります。あとで `gasho-daemon register --server <URL> --code <登録コード>` を流すと、登録して動き始めます
 - `http://` を使ってよい場面は、「[外からもつなぐ](hub-setup.md#外からもつなぐ)」にまとめています。公の IP アドレスへの `http://` では、`--allow-http` を付けないと登録できません
 
@@ -34,11 +34,11 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 | --- | --- |
 | `✓` | そろっている |
 | `!` | 無くても動くが、書いてある機能が使えない |
-| `✗` | 直さないと動かない |
+| `✗` | 直さないと、書いてあるものが動かない |
 
 | 要るもの | 何に使うか |
 | --- | --- |
-| [Claude Code](https://code.claude.com/docs/ja/overview) | エージェント。無いと `✗` になります。先に `claude` を起動して、ログインしておきます |
+| [Claude Code](https://code.claude.com/docs/ja/overview) | エージェントと、会話の見出し。先に `claude` を起動して、ログインしておきます。無くても、Codex のセッションは起動できます。見出しは付かず、この行に `✗` が出続けます |
 | `git` | ブランチグラフ、worktree の一覧 |
 | [GitHub CLI](https://cli.github.com/)（`gh`） | GitHub からの clone、[自動処理](automations.md)、GitHub のプラグイン |
 | Node.js 24 以上 | プラグインの、このマシンで動く部分 |
@@ -95,7 +95,7 @@ gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
 | `GASHO_HIBERNATE_AFTER_MINUTES` | 使っていないセッションを休止するまでの分（90） |
 | `GASHO_HIBERNATE` | `off` で、休止しない |
 | `GASHO_PLUGINS` | `none` で、このマシンではプラグインを動かさない |
-| `GASHO_HOOK_PORT` | hooks を受けるポート（7741）。変えたら、`gasho-daemon hooks install` を流し直す |
+| `GASHO_HOOK_PORT` | hooks を受けるポート（7741）。同じマシンの中からだけつながる。変えたら、`gasho-daemon hooks install` を流し直す |
 | `GASHO_HOOK_SECRET` | hooks の送り手を確かめる値。ほかの人もログインするマシンでは、長いでたらめな文字を書く |
 
 ## 動かないとき

@@ -66,7 +66,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 
 最後に、足りないものの一覧が出ます。`✗` の付いた行は、そこに書いてあるとおりに直します。`!` の行は、書いてある機能を使わなければ、そのままでかまいません。
 
-続けて、Claude Code の hooks を入れます。権限の確認にアプリから答えたり、回答が終わったことを通知で受け取ったりするのに使います。
+続けて、Claude Code の hooks を入れます。権限の確認にアプリから答えたり、回答が終わったことを通知で受け取ったりするのに使います。Codex などだけを使うときは、要りません。
 
 ```sh
 gasho-daemon hooks install
@@ -77,8 +77,15 @@ gasho-daemon hooks install
 [ダウンロードのページ](https://gasho.app/download/#command)の「アプリを開いて、つなぐ」から、OS に合うアプリを取り、展開します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。
 
 - Mac：`Gasho Canary.app` を「アプリケーション」フォルダーに移して、開きます
-- Linux：先に `sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` のように、画面に要るライブラリーを入れます。`gasho-gpui` を開きます。Ubuntu 22.04 と、それより新しいもので動きます
 - Windows：`gasho-gpui.exe` を開きます
+- Linux（Ubuntu 22.04 か、それより新しいもの）：次を流します。1 行めは、画面に要るライブラリーです。一度開くと、アプリの一覧にも並びます
+
+```sh
+sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers
+mkdir -p ~/gasho
+tar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho
+~/gasho/gasho-gpui
+```
 
 アプリを開くと、「この端末を登録する」が出ます。もう一度 `gasho-hub pair` を流して、出た新しいコードを「登録コード」に入れ、「登録する」を押します。
 
@@ -100,7 +107,7 @@ gasho-daemon hooks install
 
 ## 5. セッションを起動して、指示を送る
 
-1. サイドバーで worktree を押し、タブの右の「＋」を押す。その worktree で Claude Code が起動する
+1. サイドバーで worktree を押し、タブの右の「＋」を押す。その worktree で Claude Code が起動する。Codex などは、「＋」を右クリックして選ぶ
 2. 「このフォルダーは、まだ Claude Code に信頼されていません」と出たら、中身を確かめて「信頼して起動する」を押す
 3. 入力欄に指示を書いて、Enter で送る
 

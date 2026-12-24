@@ -121,6 +121,9 @@ export function play(root: HTMLElement) {
 		const { top, bottom } = frame.getBoundingClientRect();
 		const end = root.querySelector("[data-film-toggle]")?.getBoundingClientRect().bottom ?? bottom;
 		scrollBy({ top: Math.max(end + 20 - innerHeight, Math.min(top, 0)) });
+		// The large button goes away, so the keyboard goes on from the one that stops it.
+		if (!frame.contains(document.activeElement)) return;
+		root.querySelector<HTMLElement>("[data-film-toggle]")?.focus({ preventScroll: true });
 	}
 	/** By the reader, which is also about everything else that moves. */
 	function press() {

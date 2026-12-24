@@ -55,7 +55,7 @@ import Page from "../layouts/Page.astro";
 		</div>
 
 		<Stop topic="board" size="wide">
-			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に</span><span class="phrase">頼んで変える。</span></h3>
+			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に頼んで変える。</span></h3>
 			<p slot="side">カードをどの列に置くかは、自分のコードで決められます。コードは Claude が書き、書き終わると、すぐに列が変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
 			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
 			<KanbanBoard slot="figure" />
@@ -99,7 +99,7 @@ import Page from "../layouts/Page.astro";
 
 	<section class="part wrap">
 		<div class="about">
-			<h2><span class="phrase">worktree が</span> <span class="phrase">500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
+			<h2><span class="phrase">worktree が 500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
 			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
 		</div>
 		<div class="figure"><Numbers /></div>
@@ -153,7 +153,7 @@ import Page from "../layouts/Page.astro";
 
 <style>
 	h2 {
-		font-size: clamp(27px, 3.3vw, 42px);
+		font-size: clamp(25px, max(3.3vw, min(6.9vw, 27px)), 42px);
 		font-weight: 700;
 		font-feature-settings: "palt";
 		line-height: 1.4;

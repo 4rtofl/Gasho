@@ -10,14 +10,12 @@ import X from "@lucide/astro/icons/x";
 
 interface Props {
 	about: string;
-	/** The spot of the button that closes it. */
-	close?: string;
 }
 ---
 
 <div class="head">
 	<div><b><slot /></b><small>{Astro.props.about}</small></div>
-	<span class="kit-button small">GitHub<ExternalLink /></span><span class="kit-button small"><RefreshCw /></span><i data-spot={Astro.props.close}><X /></i>
+	<span class="kit-button small">GitHub<ExternalLink /></span><span class="kit-button small"><RefreshCw /></span><i><X /></i>
 </div>
 
 <style>

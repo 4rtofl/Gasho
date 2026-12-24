@@ -31,11 +31,8 @@ const line = lineOf(topic);
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0 24px;
-		padding: 22px 0 88px var(--indent);
-	}
-	/* With the button below the figure. */
-	.stop:has(.figure > :global(.once > button)) {
-		padding-bottom: 124px;
+		/* At the bottom is the button of the figure. */
+		padding: 22px 0 124px var(--indent);
 	}
 	.topic {
 		color: var(--ink);
@@ -92,10 +89,7 @@ const line = lineOf(topic);
 	}
 	@media (max-width: 860px) {
 		.stop {
-			padding-bottom: 60px;
-		}
-		.stop:has(.figure > :global(.once > button)) {
-			padding-bottom: 88px;
+			padding-bottom: 86px;
 		}
 		.figure {
 			margin-top: 28px;

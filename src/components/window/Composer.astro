@@ -64,7 +64,7 @@ const {
 		)
 	}
 	<div class="field">
-		{empty && <span class="placeholder" data-spot={spot} {...empty}>{placeholder}</span>}
+		{empty && <span class="placeholder" data-spot={spot} data-field {...empty}>{placeholder}</span>}
 		{typing && <span class="typed" data-typed {...typing}>{text}</span>}
 		{working && <span class="placeholder" {...working}>割り込んで指示する</span>}
 		{done && <span class="placeholder" {...done}>続けて指示する</span>}

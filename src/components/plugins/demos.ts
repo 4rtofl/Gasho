@@ -9,20 +9,23 @@ export const demos = new Map(
 	Object.entries(files).map(([path, { default: Demo }]) => [path.split("/")[1] ?? "", Demo]),
 );
 
-/** How far down the button that starts a film is, in % of the window: where its first picture is empty. */
-export const buttons: Record<string, [wide: number, phone: number]> = {
-	kanban: [88, 76],
-	"github-implement": [61.5, 79],
-	"github-review": [87, 78],
-	kaimami: [67, 62],
-	git: [84, 72],
-	github: [90.5, 87],
-	"session-list-rewind": [63, 64.5],
-	"remote-control-shell": [80, 80],
-	ok: [82, 84],
-	"word-meaning": [81.5, 84],
-	"just-chat": [64, 64],
-	conversession: [84, 77],
-	"ayu-dark": [87, 84],
-	"vscode-dark-2026": [83.5, 47.5],
+/**
+ * Where the button that starts a film is: where its first picture is empty. How far down its top is, and how far to
+ * the right its middle, in % of the window. All of it is above the end of a window that is 860 px high.
+ */
+export const buttons: Record<string, { wide: [down: number, right?: number]; phone: number }> = {
+	kanban: { wide: [58, 54.3], phone: 76 },
+	"github-implement": { wide: [61.5], phone: 79 },
+	"github-review": { wide: [81.5, 15], phone: 78 },
+	kaimami: { wide: [67], phone: 62 },
+	git: { wide: [80.4, 25.2], phone: 72 },
+	github: { wide: [80.4, 25.2], phone: 87 },
+	"session-list-rewind": { wide: [66.5, 64], phone: 64.5 },
+	"remote-control-shell": { wide: [80], phone: 80 },
+	ok: { wide: [81], phone: 84 },
+	"word-meaning": { wide: [81.5], phone: 84 },
+	"just-chat": { wide: [58.5, 71], phone: 64 },
+	conversession: { wide: [80], phone: 77 },
+	"ayu-dark": { wide: [48.3], phone: 47 },
+	"vscode-dark-2026": { wide: [64, 77.6], phone: 47.5 },
 };

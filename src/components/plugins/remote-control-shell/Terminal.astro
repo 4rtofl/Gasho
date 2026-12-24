@@ -36,6 +36,7 @@ const lines: { when: When; html: string }[] = [
 <div class="content">
 	<i class="near" data-spot="terminal"></i>
 	<i class="both" data-spot="both"></i>
+	<i class="recent" data-spot="recent"></i>
 	<div class="terminal">
 		<div {...during(["opened"])}>
 			<p>
@@ -126,6 +127,14 @@ const lines: { when: When; html: string }[] = [
 	}
 	.terminal :global(.dim) {
 		color: color-mix(in srgb, #e6e6e6 50%, #16171b);
+	}
+	/* The end of the log. */
+	.recent {
+		position: absolute;
+		top: calc(141 * var(--u));
+		right: calc(140 * var(--u));
+		width: calc(470 * var(--u));
+		height: calc(230 * var(--u));
 	}
 	.cursor {
 		display: inline-block;

@@ -16,14 +16,19 @@ import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
 import List from "./List.astro";
 
-const test = during(["one", "asked"]);
-const login = during(["login", "one"]);
 /** Before the plugin: the sessions of one worktree are tabs. */
-const before = during(["login", "sessions"]);
 const tabs = [
-	{ name: "テストを足す", busy: true },
-	{ name: "ログインのエラー", busy: false, open: true },
-	{ name: "言い回しを直す", busy: false },
+	{ name: "README を書き直す", busy: true, when: during(["other", "login"]), open: during(["other", "login"]) },
+	{ name: "英語版を足す", busy: false, when: during(["other", "login"]) },
+	{
+		name: "テストを足す",
+		busy: true,
+		when: during(["login", "sessions"]),
+		open: during(["tabbed", "sessions"]),
+		spot: "tab-test",
+	},
+	{ name: "ログインのエラー", busy: false, when: during(["login", "sessions"]), open: during(["login", "tabbed"]) },
+	{ name: "言い回しを直す", busy: false, when: during(["login", "sessions"]) },
 ];
 const asked = during(["asked", "allowed"]);
 const allowed = during(["allowed", "resumed"]);
@@ -35,21 +40,44 @@ const resumed = during(["resumed"]);
 	still={still}
 	size={[1400, 720]}
 	phone={[520, 720]}
-	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。畳んでも返事を待つ数が残り、その会話を 1 回で開いて答えられる"
+	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。返事を待つ会話には「確認」が出て、開いて許可すると消える"
 >
 	<Window narrow>
 		<Fragment slot="list"><List /></Fragment>
 		<div class="kit-tabs">
-			<i class="near" data-spot="left"></i>
+			<i class="near" data-spot="left"></i><i class="near low" data-spot="rows"></i>
 			<History />
 			{
-				tabs.map(({ name, busy, open }) => (
-					<span {...before}>{open && <i class="open" />}<Dot states={[{ is: busy ? "busy" : "idle" }]} />{name}<X /></span>
+				tabs.map(({ name, busy, when, open, spot }) => (
+					<span data-spot={spot} {...when}>{open && <i class="open" {...open} />}<Dot states={[{ is: busy ? "busy" : "idle" }]} />{name}<X /></span>
 				))
 			}
-			<b {...before}><Plus /></b>
+			<b {...during(["other", "sessions"])}><Plus /></b>
 		</div>
-		<div class="screen" {...test}>
+		<div class="screen" {...during(["other", "login"])}>
+			<Session name="README を書き直す" worktree="readme" repository="sample-app" states={[{ is: "busy" }]}>
+				<Fragment slot="tabs"></Fragment>
+				<p class="turn">1 件目 · あなた · 14:40</p>
+				<p class="request">README を、初めての人向けに書き直して</p>
+				<Working
+					doing={[{ text: "「使い方」の例を書き直しています" }]}
+					tools={[
+						{ name: "Read", on: "README.md", done: {} },
+						{ name: "Edit", on: "README.md", under: {} },
+					]}
+				/>
+			</Session>
+		</div>
+		<div class="screen" {...during(["one", "asked"])}>
+			<Session name="英語版を足す" worktree="readme" repository="sample-app">
+				<Fragment slot="tabs"></Fragment>
+				<Answer at="14:52" request="README の英語版も作って" took="14:58 · 6 分">
+					<strong class="title">英語版を足しました</strong>
+					<p>README.en.md に置き、日本語版の先頭からリンクしました。</p>
+				</Answer>
+			</Session>
+		</div>
+		<div class="screen" {...during(["tabbed", "one"])}>
 			<Session name="テストを足す" worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">1 件目 · あなた · 15:12</p>
@@ -63,7 +91,7 @@ const resumed = during(["resumed"]);
 				/>
 			</Session>
 		</div>
-		<div class="screen" {...login}>
+		<div class="screen" {...during(["login", "tabbed"])}>
 			<Session name="ログインのエラー" worktree="login-error" repository="sample-app">
 				<Fragment slot="tabs"></Fragment>
 				<Answer at="14:05" request="ログインの画面で、パスワードが違うときのエラーを出して" took="14:12 · 7 分">
@@ -86,7 +114,7 @@ const resumed = during(["resumed"]);
 						{ name: "Edit", on: "src/sign-up.tsx", when: resumed, under: {} },
 					]}
 				/>
-				<div slot="queue" data-spot="permission" {...asked}><Permission tool="Bash" on="npm install zxcvbn" /></div>
+				<div slot="queue" {...asked}><Permission tool="Bash" on="npm install zxcvbn" /></div>
 			</Session>
 		</div>
 	</Window>
@@ -109,6 +137,9 @@ const resumed = during(["resumed"]);
 		width: calc(870 * var(--u));
 		height: calc(440 * var(--u));
 	}
+	.low {
+		top: calc(181 * var(--u));
+	}
 	b {
 		--icon: 14;
 	}
@@ -129,7 +160,7 @@ const resumed = during(["resumed"]);
 		align-items: center;
 		justify-content: center;
 		gap: 0.5em;
-		background: #0a0a0ae6;
+		background: #0a0a0af7;
 		color: #a1a1a1;
 		font-size: clamp(14px, 1.7cqw, 24px);
 	}
@@ -148,8 +179,8 @@ const resumed = during(["resumed"]);
 		100% {
 			opacity: 0;
 		}
-		18%,
-		80% {
+		12%,
+		86% {
 			opacity: 1;
 		}
 	}

@@ -18,7 +18,7 @@ import { topics } from "./topics.ts";
 		scenes={scenes}
 		still={still}
 		size={[1400, 780]}
-		label="Gasho の Reactions の画面。sample-app の PR にレビューが付いたときに「指摘を直して、返事をして」と送ると決めてあり、14 時 5 分に付いたレビューの指摘 2 件を直して、返事をした"
+		label="Gasho のホームの画面。3 台のマシンで 10 個のセッションがあり、5 個が作業中、1 個が確認待ち。確認待ちの「登録の画面」が、一覧の先頭に出ている"
 	>
 		<AppWindow />
 		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>PR #42 に、レビューが付いた</span></p>
@@ -42,51 +42,53 @@ import { topics } from "./topics.ts";
 </script>
 
 <style>
-	/* Below what Claude wrote, where nothing else is. */
-	.introduction {
-		--above: 65%;
-		/* In the middle of the composer below it. */
-		--aside: 36%;
-	}
-	.introduction :global(.film .start span) {
+	.introduction :global(.film .start > span) {
 		height: 54px;
 		background: #ecebe6;
 		box-shadow: none;
 	}
-	/* Under the list, where nothing is written, and at the bottom of the screen while the window goes on below it. */
-	@media (min-width: 901px) {
-		.introduction :global(.film .frame) {
-			overflow: clip;
+	/* It would say the same as the big one. */
+	.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .toggle) {
+		visibility: hidden;
+	}
+	/* On the edge of the window, where the text of the page starts: it is not one of the app's buttons, and covers none of
+	   its words. Nothing is cut off by the frame until the camera moves. */
+	@media (min-width: 960px) {
+		.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .frame) {
+			contain: layout;
+			overflow: visible;
 		}
-		.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .start) {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			padding: 18% 46.2% 0 0;
+		.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .stage) {
+			border-radius: 14px;
 		}
-		.introduction :global(.film .start)::before {
-			flex: 0 0 60%;
-			content: "";
+		.introduction :global(.film .start) {
+			grid-template-rows: 0 auto 1fr;
+			justify-items: start;
+			padding-left: max(492px, min(100% - 576px, 50% + 32px));
 		}
-		.introduction :global(.film .start span) {
-			position: sticky;
-			bottom: 24px;
+		.introduction :global(.film .start > span) {
+			margin-top: -27px;
+			/* The half on the page has its color in the light theme. */
+			box-shadow:
+				0 0 0 1px #0e0f1140,
+				0 5px 18px #0e0f1138;
 		}
 	}
-	@media (max-width: 900px) {
+	/* There is no place without words. */
+	@media (max-width: 959px) {
 		.introduction {
-			--above: 76%;
-			--aside: 22%;
+			--above: 84%;
+		}
+		.introduction :global(.start) {
+			background: linear-gradient(#0a0a0a00 62%, #0a0a0a 84%);
 		}
 	}
 	@media (max-width: 560px) {
 		.introduction {
 			--above: 86%;
-			--aside: 0;
 		}
-		/* There is no place without words. */
 		.introduction :global(.start) {
-			background: linear-gradient(#0a0a0a00 64%, #0a0a0a 84%);
+			background: linear-gradient(#0a0a0a00 77%, #0a0a0a 87%);
 		}
 	}
 	.below {

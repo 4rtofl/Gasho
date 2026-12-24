@@ -30,15 +30,15 @@ export const { scenes, still, during } = film(
 		{
 			name: "承認が届いたら、そのままマージ",
 			about: "新しいレビューが付くと、開いていないタブに数が出ます。",
-			length: 12400,
+			length: 12700,
 			beats: [
 				{ at: 0, moment: "requested", look: beside },
 				{ at: 900, moment: "arrived" },
-				{ at: 3500, moment: "approved", press: "tab" },
-				{ at: 6300, moment: "confirming", press: "merge" },
-				{ at: 6700, look: { at: "head", zoom: 1.8, phone: 1 } },
-				{ at: 8700, moment: "merging", press: "confirm" },
-				{ at: 9700, moment: "merged" },
+				{ at: 2900, moment: "approved", press: "tab" },
+				{ at: 3400, look: { at: "head", zoom: 1.8, phone: 1 } },
+				{ at: 6400, moment: "confirming", press: "merge" },
+				{ at: 8000, moment: "merging", press: "confirm" },
+				{ at: 9000, moment: "merged" },
 			],
 		},
 		{

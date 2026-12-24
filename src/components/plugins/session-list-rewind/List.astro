@@ -25,25 +25,24 @@ interface Row {
 	spot?: string;
 	open?: When;
 }
-const waiting = during(["sessions", "allowed"]);
-const sessions: { name: string; rows: Row[]; folds?: boolean }[] = [
+const waiting = during(["waits", "allowed"]);
+const sessions: { name: string; rows: Row[] }[] = [
 	{
 		name: "sample-app",
-		folds: true,
 		rows: [
 			{
 				name: "テストを足す",
 				branch: "fix/login-error",
 				busy: true,
-				tab: [264, 113],
+				tab: [296, 113],
 				spot: "test",
-				open: during(["one", "asked"]),
+				open: during(["sessions", "one"]),
 			},
-			{ name: "ログインのエラー", branch: "fix/login-error", tab: [380, 142], open: during(["sessions", "one"]) },
-			{ name: "言い回しを直す", branch: "fix/login-error", tab: [523, 132] },
+			{ name: "ログインのエラー", branch: "fix/login-error", tab: [438, 142] },
+			{ name: "言い回しを直す", branch: "fix/login-error", tab: [601, 132] },
 			{ name: "登録の画面", branch: "feat/sign-up", busy: true, waiting, spot: "sign-up", open: during(["asked"]) },
 			{ name: "README を書き直す", branch: "docs/readme", busy: true },
-			{ name: "英語版を足す", branch: "docs/readme" },
+			{ name: "英語版を足す", branch: "docs/readme", spot: "english", open: during(["one", "asked"]) },
 			{ name: "依存を更新する", branch: "chore/update-deps", busy: true },
 			{ name: "API の型", branch: "refactor/api-types" },
 		],
@@ -58,14 +57,12 @@ const sessions: { name: string; rows: Row[]; folds?: boolean }[] = [
 	},
 ];
 const chosen: Record<string, When> = {
+	readme: during(["other", "login"]),
 	"login-error": during(["login", "sessions"]),
 };
-const folded = during(["folded", "unfolded"]);
-/** Folded, only the row of the open session stays. */
-const unfolded = during(["sessions", "folded"], ["unfolded"]);
 ---
 
-<div {...during(["login", "sessions"])}>
+<div {...during(["other", "sessions"])}>
 	<div class="heading"><span>worktree</span><ListFilter /><BookOpen /></div>
 	{
 		repositories.map(({ name, worktrees }) => (
@@ -79,19 +76,15 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 	}
 </div>
 <div class="after" {...during(["sessions"])}>
-	<i class="arrives" {...during(["sessions", "one"])}></i><i class="opens" {...during(["unfolded"])}></i>
+	<i class="arrives" {...during(["sessions", "one"])}></i>
 	<div class="heading"><span>セッション</span><FolderGit /><Plus /></div>
 	{
-		sessions.map(({ name, rows, folds }, i) => (
+		sessions.map(({ name, rows }, i) => (
 			<>
-				<div class="repository" data-spot={name}>
-					{folds && <i class="is-folded" {...folded} />}
-					<ChevronDown /><span>{name}</span>
-					{folds && <em {...folded}>確認 1</em>}
-				</div>
+				<div class="repository"><ChevronDown /><span>{name}</span></div>
 				<div class="rows">
 					{rows.map(({ name, branch, busy, waiting, tab, spot, open }, j) => (
-						<div class:list={["session", { tab }]} style={`--i: ${j + i * 8}; --tab: ${tab?.[0]}; --wide: ${tab?.[1]}`} data-spot={spot} {...(folds && j > 0 ? unfolded : {})}>
+						<div class:list={["session", { tab }]} style={`--i: ${j + i * 8}; --tab: ${tab?.[0]}; --wide: ${tab?.[1]}`} data-spot={spot}>
 							{open && <i class="open" {...open} />}
 							<Dot states={[{ is: busy ? "busy" : "idle" }]} />
 							<div>{name}<small>{branch}</small></div>
@@ -131,16 +124,8 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 		font-size: calc(12 * var(--u));
 		font-weight: 500;
 	}
-	.is-folded,
-	.arrives,
-	.opens {
+	.arrives {
 		position: absolute;
-	}
-	.repository > :global(svg:first-of-type) {
-		transition: rotate 0.2s;
-	}
-	.is-folded:not([hidden]) + :global(svg) {
-		rotate: -90deg;
 	}
 	.repository > :global(svg:last-child) {
 		width: calc(16 * var(--u));
@@ -203,6 +188,15 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 		color: #d4d4d4;
 		font: 400 calc(11 * var(--u)) / calc(20 * var(--u)) var(--app-font);
 	}
+	:global([data-playing]) em {
+		animation: list-asks 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes list-asks {
+		from {
+			opacity: 0;
+			scale: 2;
+		}
+	}
 	/* They come out one after the other. */
 	:global([data-playing]) .after:has(> .arrives:not([hidden])) .session {
 		animation: list-come 0.45s calc(0.25s + var(--i) * 55ms) backwards cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -254,31 +248,6 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 	@keyframes left {
 		from {
 			translate: calc(var(--tab) * var(--u)) 0;
-		}
-	}
-	/* The next repository moves up when the one above it folds, and down again. */
-	:global([data-playing]) .rows:has(> .session[hidden]) ~ * {
-		animation: list-rise 0.35s cubic-bezier(0.3, 0, 0.1, 1);
-	}
-	:global([data-playing]) .after:has(> .opens:not([hidden])) .rows ~ * {
-		animation: list-fall 0.35s cubic-bezier(0.3, 0, 0.1, 1);
-	}
-	:global([data-playing]) .after:has(> .opens:not([hidden])) .heading + .repository + .rows .session:not(:first-child) {
-		animation: list-show 0.3s 0.1s backwards;
-	}
-	@keyframes list-rise {
-		from {
-			translate: 0 calc(308 * var(--u));
-		}
-	}
-	@keyframes list-fall {
-		from {
-			translate: 0 calc(-308 * var(--u));
-		}
-	}
-	@keyframes list-show {
-		from {
-			opacity: 0;
 		}
 	}
 </style>

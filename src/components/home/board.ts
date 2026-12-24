@@ -15,7 +15,7 @@ export const pulls = {
 	none: { icon: GitBranch, color: "#737373" },
 	merged: { icon: GitMerge, color: "#a684ff" },
 };
-const { open, draft, none, merged } = pulls;
+const { open, draft, none } = pulls;
 
 export interface Card {
 	pull: { icon: typeof GitBranch; color: string };
@@ -36,7 +36,10 @@ const age = ({ ago }: Card) =>
 /** As the board has them: the pull request that has not changed for the longest first, and cards without one last. */
 export const oldest = (a: Card, b: Card) => age(b) - age(a);
 
-/** The Kanban plugin's board, a while after the introduction: with the rule that Claude wrote there. */
+/**
+ * The Kanban plugin's board, a while after the introduction: with the rule that Claude wrote there. The columns after
+ * these are behind the conversation, as in the app.
+ */
 export const columns: { name: string; color: string; why?: string; cards: Card[] }[] = [
 	{
 		name: "自分の番",
@@ -49,7 +52,7 @@ export const columns: { name: string; color: string; why?: string; cards: Card[]
 		color: "#00bc7d",
 		why: "Claude が作業している",
 		cards: [
-			{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
+			{ pull: draft, name: "readme", ago: "18 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
 			{ pull: none, name: "top-page", title: "feat/top-page", session: "トップ" },
 		],
 	},
@@ -57,24 +60,17 @@ export const columns: { name: string; color: string; why?: string; cards: Card[]
 		name: "GitHub 待ち",
 		color: "#00a6f4",
 		why: "CI が動いている",
-		cards: [{ pull: open, name: "login-error", ago: "2 分前", title: "ログインのエラーを直す", chip: "PR #42" }],
+		cards: [{ pull: open, name: "login-error", ago: "5 分前", title: "ログインのエラーを直す", chip: "PR #42" }],
 	},
 	{
 		name: "レビュー待ち",
 		color: "#a684ff",
 		why: "PR がレビュー待ち",
 		cards: [
-			{ pull: open, name: "update-deps", ago: "9 分前", title: "依存を更新する", chip: "PR #44", is: "failed" },
-			{ pull: draft, name: "sign-up", ago: "6 分前", title: "登録の画面を作る", chip: "PR #46", is: "draft" },
+			{ pull: open, name: "update-deps", ago: "34 分前", title: "依存を更新する", chip: "PR #44", is: "failed" },
+			{ pull: draft, name: "sign-up", ago: "21 分前", title: "登録の画面を作る", chip: "PR #46", is: "draft" },
 			{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文を直す", chip: "PR #37", is: "still" },
 			{ pull: open, name: "PR #45", ago: "1 時間前", title: "手順に図を足す", chip: "worktree なし" },
 		],
-	},
-	{ name: "Blocked", color: "#ff2056", cards: [] },
-	{
-		name: "完了",
-		color: "#737373",
-		why: "マージ済み",
-		cards: [{ pull: merged, name: "api-types", title: "API の型を足す", chip: "PR #38" }],
 	},
 ];

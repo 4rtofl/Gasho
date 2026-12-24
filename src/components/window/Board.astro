@@ -148,7 +148,7 @@ const ideas = [
 			{ideas.map((idea) => <span class="idea">{idea}</span>)}
 			<div class="ask" data-spot="request">
 				<div class="field">
-					<span class="placeholder" data-spot="arrange" {...during(["making", "arranging"])}>どのカードを、どの列に置くかを書く</span>
+					<span class="placeholder" data-spot="arrange" data-field {...during(["making", "arranging"])}>どのカードを、どの列に置くかを書く</span>
 					<span data-typed {...during(["arranging", "arranged"])}>{requests.arrange}</span>
 				</div>
 				<div class="row">
@@ -175,7 +175,8 @@ const ideas = [
 				</div>
 				<div {...during(["arrangement"])}>
 					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
-						<div class="rule" data-spot="code">
+						<div class="rule">
+							<i data-spot="code"></i>
 							<small>my-board/index.ts</small>
 							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--row: ${i * 0.8}`}>{line}</span>)}
 						</div>
@@ -218,8 +219,8 @@ const ideas = [
 	/* The columns next to the panel. */
 	.sorting {
 		position: absolute;
-		top: calc(70 * var(--u));
-		left: calc(28 * var(--u));
+		top: calc(65 * var(--u));
+		left: calc(22 * var(--u));
 		width: calc(650 * var(--u));
 		height: calc(360 * var(--u));
 	}
@@ -626,11 +627,17 @@ const ideas = [
 		inset: 0;
 	}
 	.rule {
+		position: relative;
 		margin-top: calc(12 * var(--u));
 		padding: calc(3 * var(--u)) calc(14 * var(--u)) calc(11 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(12 * var(--u));
 		background: #0a0a0a;
+	}
+	/* What the camera looks at: the code with what Claude says above it. */
+	.rule i {
+		position: absolute;
+		inset: calc(-66 * var(--u)) 0 calc(-3 * var(--u));
 	}
 	.line {
 		--after: 2;
@@ -675,11 +682,14 @@ const ideas = [
 		.ask .field {
 			font-size: calc(14 * var(--u));
 		}
+		/* All of it above the composer. */
 		.rule {
-			padding-inline: calc(11 * var(--u));
+			margin-top: calc(7 * var(--u));
+			padding: 0 calc(11 * var(--u)) calc(7 * var(--u));
 		}
 		.line {
 			font-size: calc(10.2 * var(--u));
+			line-height: 1.5;
 		}
 		/* In one line, as the app has them when there are many. */
 		.card {

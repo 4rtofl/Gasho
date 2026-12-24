@@ -65,7 +65,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 										</>
 									))}
 								</div>
-								{cards.length === 0 && <div class="none">なし</div>}
 							</div>
 						))
 					}
@@ -348,10 +347,9 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		color: var(--soft);
 		font-size: calc(11.5 * var(--u));
 	}
-	/* The two after these are behind the conversation, as in the app. */
 	.columns {
 		display: grid;
-		grid-template-columns: calc(181 * var(--u)) calc(158 * var(--u)) calc(150 * var(--u)) repeat(3, calc(161 * var(--u)));
+		grid-template-columns: calc(181 * var(--u)) calc(158 * var(--u)) calc(150 * var(--u)) calc(161 * var(--u));
 		gap: calc(6 * var(--u));
 		align-items: start;
 		padding: 0 calc(8 * var(--u));
@@ -408,14 +406,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.column:nth-child(2) .head span {
 		background: #00bc7d1a;
 		color: #00d492;
-	}
-	.none {
-		padding: calc(18 * var(--u)) 0;
-		border: 1px dashed #ffffff14;
-		border-radius: calc(11 * var(--u));
-		color: #737373;
-		font-size: calc(12 * var(--u));
-		text-align: center;
 	}
 	.card {
 		position: relative;
@@ -666,10 +656,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		}
 		.cards {
 			gap: 4px;
-		}
-		.column:has(.none),
-		.column:last-child {
-			display: none;
 		}
 		/* Only the two between which the cards move are open. */
 		.closed .cards {

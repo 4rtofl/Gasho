@@ -132,9 +132,9 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	.arrives {
 		z-index: 1;
 	}
-	/* From the second card of the wide column, which is a line lower here. */
+	/* From the second card of the wide column to the first here. */
 	.from-left {
-		--way: calc(-312 * var(--u)) calc(-24 * var(--u));
+		--way: calc(-312 * var(--u)) calc(126 * var(--u));
 	}
 	/* From the narrow column on the left, at the same height. */
 	.from-agent {
@@ -148,7 +148,7 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 			--height: 142;
 		}
 		.from-left {
-			--way: calc(-262 * var(--u)) 0;
+			--way: calc(-262 * var(--u)) calc(150 * var(--u));
 		}
 		.from-right {
 			--way: calc(262 * var(--u)) 0;
@@ -166,9 +166,6 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 			box-shadow: 0 calc(18 * var(--u)) calc(36 * var(--u)) #000c;
 		}
 	}
-	:global([data-playing]) .leaves[hidden] ~ .card {
-		animation: card-rise 0.7s cubic-bezier(0.4, 0, 0.1, 1);
-	}
 	:global(.gone) {
 		position: absolute;
 	}
@@ -176,11 +173,6 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 		animation: card-close-up 0.7s cubic-bezier(0.4, 0, 0.1, 1);
 	}
 	@keyframes card-close-up {
-		from {
-			translate: 0 calc((var(--height) + 8) * var(--u));
-		}
-	}
-	@keyframes card-rise {
 		from {
 			translate: 0 calc((var(--height) + 8) * var(--u));
 		}

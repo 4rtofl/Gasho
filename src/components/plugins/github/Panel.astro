@@ -89,6 +89,7 @@ Error: Process completed with exit code 1.`;
 			<span class="this"><GitBranch />このブランチ</span>
 		</div>
 		<div class="rows">
+			<i class="near newest" data-spot="newest"></i>
 			<div class="row appears" {...during(["running"])}>
 				<b class="mark wait" {...running}><LoaderCircle class="kit-spin" /></b><b class="mark good pops" {...passed}><CircleCheck /></b>
 				<div>
@@ -264,10 +265,15 @@ Error: Process completed with exit code 1.`;
 	/* Where the camera goes. */
 	.near {
 		position: absolute;
-		top: calc(-8 * var(--u));
-		right: calc(-16 * var(--u));
-		width: calc(560 * var(--u));
-		height: calc(340 * var(--u));
+		right: 0;
+		bottom: calc(-6 * var(--u));
+		width: 100%;
+		height: calc(246 * var(--u));
+	}
+	.near.newest {
+		top: calc(-6 * var(--u));
+		bottom: auto;
+		height: calc(200 * var(--u));
 	}
 	.job > p,
 	.steps > div {

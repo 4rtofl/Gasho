@@ -35,12 +35,6 @@
 .crop small {
 	font-size: 12px;
 }
-.crop .mono {
-	font-family: var(--mono);
-}
-.crop:not([data-playing]) .kit-spin {
-	animation: none;
-}
 /* One thing in the place of another. */
 .crop .swap {
 	display: grid;

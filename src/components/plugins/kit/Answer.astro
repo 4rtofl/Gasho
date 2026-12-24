@@ -70,18 +70,8 @@ const { turn = 1, at, request, took, when } = Astro.props;
 		font-weight: 600;
 		line-height: 1.5;
 	}
-	.answer :global(p + p),
-	.answer :global(ul) {
+	.answer :global(p + p) {
 		margin-top: calc(8 * var(--u));
-	}
-	.answer :global(li) {
-		position: relative;
-		padding-left: calc(18 * var(--u));
-	}
-	.answer :global(li::before) {
-		position: absolute;
-		left: calc(4 * var(--u));
-		content: "•";
 	}
 	.answer :global(code) {
 		padding: calc(1 * var(--u)) calc(5 * var(--u));

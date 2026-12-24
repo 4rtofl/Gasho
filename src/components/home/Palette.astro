@@ -51,8 +51,8 @@ const busy = (name: string) => worktrees.find((worktree) => worktree.name === na
 
 /** Medians of a release build on Linux, in ms (4rtofl/Gasho.GPUI#329). */
 const drawn = [
-	{ time: 1.26, there: "セッションが 1,000\u00a0個のとき、", what: "選ぶ行を 1\u00a0つ動かす時間" },
-	{ time: 3.8, there: "worktree が 500\u00a0個のとき、", what: "サイドバーを描き直す時間" },
+	{ time: 1.26, there: "1,000\u00a0個のセッションで、", what: "選ぶ行を 1\u00a0つ動かす時間" },
+	{ time: 3.8, there: "500\u00a0個の worktree で、", what: "サイドバーを描き直す時間" },
 ];
 /** Between two pictures of a screen of 60 Hz, in ms. */
 const picture = 16.7;
@@ -111,6 +111,8 @@ const picture = 16.7;
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
 		background: #111;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
 		color: #fafafa;
 		font-family: var(--app-font);
 		font-size: 15px;
@@ -252,11 +254,13 @@ const picture = 16.7;
 	}
 
 	.times {
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 32px;
+		display: grid;
+		grid-template-rows: 1fr 1fr auto;
 		color: var(--ink-soft);
+	}
+	.times > * + * {
+		padding-top: 26px;
+		border-top: 1px solid var(--rule);
 	}
 	.times p {
 		margin: 0;
@@ -303,6 +307,7 @@ const picture = 16.7;
 		}
 	}
 	.times .whole {
+		padding-top: 18px;
 		font-size: 13px;
 		line-height: 1.7;
 	}
@@ -316,16 +321,36 @@ const picture = 16.7;
 		.both {
 			grid-template-columns: minmax(0, 1fr);
 		}
+		.times {
+			grid-template-rows: none;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 18px 24px;
+		}
+		.times > * + * {
+			padding-top: 0;
+			border-top: 0;
+		}
+		.whole {
+			grid-column: 1 / -1;
+		}
 	}
 	@container (max-width: 560px) {
 		.palette {
 			font-size: 14px;
 		}
-		.number {
-			font-size: 52px;
+		.list {
+			--row: 44px;
 		}
-		.what {
-			font-size: 15px;
+		.times {
+			column-gap: 18px;
+		}
+		.number {
+			font-size: 44px;
+		}
+		.times .what {
+			margin-top: 6px;
+			font-size: 13.5px;
+			line-height: 1.6;
 		}
 	}
 </style>

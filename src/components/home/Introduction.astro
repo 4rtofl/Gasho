@@ -82,13 +82,9 @@ import { topics } from "./topics.ts";
 		color: var(--ink-soft);
 		font-size: 13px;
 	}
-	/* Next to the button, which is in a row of its own there. */
 	@media (max-width: 560px) {
 		.where {
-			top: calc(100% - 42px);
-			right: 64px;
-			left: var(--indent);
-			margin: 0;
+			margin-top: 12px;
 			font-size: 12.5px;
 			line-height: 1.6;
 		}
@@ -118,13 +114,26 @@ import { topics } from "./topics.ts";
 	:global([data-playing]) .later {
 		animation: later 1.4s both;
 	}
+	/* Once nothing is behind it. */
+	:global([data-playing]) .later > * {
+		animation: later-says 1.4s both;
+	}
 	@keyframes later {
 		0%,
 		100% {
 			opacity: 0;
 		}
-		18%,
+		14%,
 		84% {
+			opacity: 1;
+		}
+	}
+	@keyframes later-says {
+		0%,
+		13% {
+			opacity: 0;
+		}
+		27% {
 			opacity: 1;
 		}
 	}

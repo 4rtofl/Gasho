@@ -4,22 +4,21 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // One section of the story: the words in the default slot, `side` to their right, and `figure` below across the page.
-// Without a topic, it is before those, and all of the lines run past.
 import Rail from "../Rail.astro";
 import { lineOf, type TopicId, topics } from "./topics.ts";
 
 interface Props {
 	/** The topic whose line arrives here. */
-	topic?: TopicId;
+	topic: TopicId;
 }
 const { topic } = Astro.props;
-const line = topic ? lineOf(topic) : topics.length;
+const line = lineOf(topic);
 ---
 
-<section class:list={["stop", { before: !topic }]} id={topic}>
-	<Rail past={line} arrives={!!topic} />
+<section class="stop" id={topic}>
+	<Rail past={line} arrives />
 	<div class="words">
-		{topic && <p class="topic">{topics[line]?.name}</p>}
+		<p class="topic">{topics[line]?.name}</p>
 		<slot />
 	</div>
 	{Astro.slots.has("side") && <div class="side"><slot name="side" /></div>}
@@ -32,15 +31,11 @@ const line = topic ? lineOf(topic) : topics.length;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0 24px;
-		padding: 22px 0 96px var(--indent);
+		padding: 22px 0 88px var(--indent);
 	}
 	/* With the button below the figure. */
 	.stop:has(.figure > :global(.once > button)) {
-		padding-bottom: 140px;
-	}
-	.before {
-		--to-heading: 19px;
-		padding-top: 88px;
+		padding-bottom: 124px;
 	}
 	.topic {
 		color: var(--ink);
@@ -51,7 +46,7 @@ const line = topic ? lineOf(topic) : topics.length;
 		font-feature-settings: "palt";
 	}
 	/* Not up to the text next to it. */
-	.words :global(:is(h2, h3)) {
+	.words :global(h3) {
 		max-width: 470px;
 		font-size: 38px;
 		font-weight: 700;
@@ -69,7 +64,7 @@ const line = topic ? lineOf(topic) : topics.length;
 	}
 	.side > :global(p) {
 		/* On the first line of the heading. */
-		padding-top: var(--to-heading, 57px);
+		padding-top: 57px;
 	}
 	.side > :global(p + p) {
 		padding-top: 14px;
@@ -97,23 +92,24 @@ const line = topic ? lineOf(topic) : topics.length;
 	}
 	@media (max-width: 860px) {
 		.stop {
-			padding-bottom: 80px;
+			padding-bottom: 60px;
 		}
 		.stop:has(.figure > :global(.once > button)) {
-			padding-bottom: 112px;
+			padding-bottom: 88px;
+		}
+		.figure {
+			margin-top: 32px;
 		}
 		.topic {
 			font-size: 16.5px;
 		}
-		.before {
-			padding-top: 56px;
-		}
-		.words :global(:is(h2, h3)) {
+		.words :global(h3) {
 			font-size: 26px;
 			line-height: 39px;
 		}
 		.side > :global(p) {
 			font-size: 15.5px;
+			line-height: 1.8;
 		}
 	}
 </style>

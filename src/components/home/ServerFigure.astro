@@ -45,7 +45,8 @@ const own = [
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		padding: 18px 0 24px var(--in);
 		border-radius: 16px;
-		box-shadow: 0 0 0 1px var(--rule-strong);
+		background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
 	}
 	.own > b {
 		grid-column: 1 / -1;
@@ -141,6 +142,13 @@ const own = [
 		grid-column: 2;
 		margin-top: 6px;
 	}
+	/* What gets there, on its way. */
+	.maker small {
+		position: absolute;
+		top: 9px;
+		right: calc(100% + 14px);
+		white-space: nowrap;
+	}
 	.maker > i {
 		background: none;
 		box-shadow: inset 0 0 0 1.5px var(--ink-soft);
@@ -148,7 +156,7 @@ const own = [
 	.aside {
 		position: absolute;
 		right: var(--out);
-		bottom: 86px;
+		bottom: 44px;
 		left: calc(var(--in) + 5px);
 		height: 41px;
 		border: 0 dashed var(--ink-soft);
@@ -189,6 +197,10 @@ const own = [
 		}
 		.service {
 			left: var(--in);
+		}
+		.maker small {
+			position: static;
+			white-space: normal;
 		}
 		:is(.service, .maker) > i {
 			top: 48px;

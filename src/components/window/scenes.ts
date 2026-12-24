@@ -10,7 +10,7 @@ const about = (topic: TopicId) => topic;
 /** What is typed in the introduction. */
 export const requests = {
 	fix: "落ちるのを直して、PR を出して",
-	arrange: "カードを、進み具合に合う列に分けて",
+	arrange: "全部「自分の番」にあるので、進み具合で列に分けて",
 	teach: "レビューが付いたら、直して返事をして",
 	add: "送る前に、確認の画面を出して",
 } as const;
@@ -19,7 +19,7 @@ const typed = (at: number, request: string) => at + typing(request) + 450;
 
 const send = {
 	fix: typed(1900, requests.fix),
-	arrange: typed(8700, requests.arrange),
+	arrange: typed(9000, requests.arrange),
 	teach: typed(2600, requests.teach),
 	add: typed(8400, requests.add),
 };
@@ -29,48 +29,48 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "指示する",
-			length: send.fix + 10400,
+			length: send.fix + 9400,
 			beats: [
 				{ at: 0, moment: "empty" },
 				{ at: 400, look: { at: "composer", zoom: 1.75, phone: 1.6 } },
 				{ at: 1900, moment: "asking", press: "ask" },
 				{ at: send.fix, moment: "asked", press: "send" },
 				{ at: send.fix + 100, look: { at: "steps", zoom: 2.2, phone: 1.6 } },
-				{ at: send.fix + 1800, moment: "found" },
-				{ at: send.fix + 2850, moment: "fixed" },
-				{ at: send.fix + 4050, moment: "tested" },
-				{ at: send.fix + 5250, moment: "created" },
+				{ at: send.fix + 1600, moment: "found" },
+				{ at: send.fix + 2450, moment: "fixed" },
+				{ at: send.fix + 3450, moment: "tested" },
+				{ at: send.fix + 4450, moment: "created" },
 				// Away from the steps before the answer comes, which is wider.
-				{ at: send.fix + 5350, look: { at: ["steps", "composer"], zoom: 1.45, phone: 1.6, over: 850 } },
-				{ at: send.fix + 6200, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
-				{ at: send.fix + 8900, look: {} },
+				{ at: send.fix + 4550, look: { at: ["steps", "composer"], zoom: 1.45, phone: 1.6, over: 850 } },
+				{ at: send.fix + 5400, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
+				{ at: send.fix + 7900, look: {} },
 			],
 		},
 		{
 			name: "画面を変える",
-			length: send.arrange + 9700,
+			length: send.arrange + 10800,
 			beats: [
 				{ at: 0, moment: "start" },
 				{ at: 900, moment: "plugins", press: "plugins" },
-				{ at: 1000, look: { at: ["menu", "kanban"], zoom: 2, phone: 1.6, over: 1300 } },
+				{ at: 1000, look: { at: "kanban", zoom: 1.9, phone: 1.6, over: 1300 } },
 				{ at: 3000, moment: "installing", press: "install", cue: about("plugins") },
 				{ at: 3500, moment: "installed" },
-				// On a phone, from the plugin to what it has added to the menu.
-				{ at: 3600, look: { at: ["menu", "board"], zoom: 2, phone: 1.6, over: 700 } },
-				{ at: 4700, moment: "board", press: "board", cue: about("board") },
-				{ at: 4800, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1200 } },
-				{ at: 6600, moment: "making", press: "make" },
+				// From the plugin to what it has added to the menu.
+				{ at: 3600, look: { at: ["menu", "board"], zoom: 1, phone: 1.6, over: 800 } },
+				{ at: 5000, moment: "board", press: "board", cue: about("board") },
+				{ at: 5100, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1200 } },
+				{ at: 6900, moment: "making", press: "make" },
 				// Only the panel, until its rule moves the cards.
-				{ at: 6700, look: { at: "request", zoom: 2.6, phone: 1.59, over: 1500 } },
-				{ at: 8700, moment: "arranging", press: "arrange" },
+				{ at: 7000, look: { at: "request", zoom: 2.6, phone: 1.59, over: 1500 } },
+				{ at: 9000, moment: "arranging", press: "arrange" },
 				{ at: send.arrange, moment: "arranged", press: "send" },
-				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.7, phone: 1.59 } },
+				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.4, phone: 1.59, over: 950 } },
 				{ at: send.arrange + 1400, moment: "rewriting" },
-				{ at: send.arrange + 2400, moment: "arrangement", look: { at: "code", zoom: 3, phone: 1.9, over: 800 } },
-				{ at: send.arrange + 4600, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1300 } },
+				{ at: send.arrange + 2400, moment: "arrangement", look: { at: "code", zoom: 2.6, phone: 1.9, over: 800 } },
+				{ at: send.arrange + 4300, look: { at: "sorting", zoom: 1.8, phone: 1.59, over: 1600 } },
 				{ at: send.arrange + 5900, moment: "moved" },
-				{ at: send.arrange + 8200, moment: "closed", press: "close" },
-				{ at: send.arrange + 8300, look: {} },
+				{ at: send.arrange + 8100, look: { over: 900 } },
+				{ at: send.arrange + 9600, moment: "closed", press: "close" },
 			],
 		},
 		{

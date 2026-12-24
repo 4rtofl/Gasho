@@ -84,6 +84,7 @@ const ideas = [
 
 <div class="kanban">
 	<i class="upper" data-spot="columns"></i>
+	<i class="sorting" data-spot="sorting"></i>
 	<div class="board">
 		<div class="top">
 			<div><b>カンバン</b><span>{repositories.length} 個の repo・{pile.length} 枚のカード</span></div>
@@ -213,6 +214,14 @@ const ideas = [
 		position: absolute;
 		inset: calc(20 * var(--u)) calc(23 * var(--u)) auto;
 		height: calc(560 * var(--u));
+	}
+	/* The columns next to the panel. */
+	.sorting {
+		position: absolute;
+		top: calc(70 * var(--u));
+		left: calc(28 * var(--u));
+		width: calc(650 * var(--u));
+		height: calc(360 * var(--u));
 	}
 	.top {
 		display: flex;
@@ -656,6 +665,11 @@ const ideas = [
 			width: 100%;
 		}
 		.upper {
+			height: calc(400 * var(--u));
+		}
+		.sorting {
+			inset: calc(20 * var(--u)) calc(23 * var(--u)) auto;
+			width: auto;
 			height: calc(400 * var(--u));
 		}
 		.ask .field {

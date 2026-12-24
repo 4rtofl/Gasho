@@ -9,14 +9,14 @@ export const { scenes, still, during } = film(
 		{
 			name: "分からない語を選ぶ",
 			about: "「意味を調べる」を押すと、すぐ下に答えが出ます。",
-			length: 10200,
+			length: 9300,
 			beats: [
 				{ at: 0, moment: "reading" },
-				{ at: 400, look: { at: "text", zoom: 2.1, phone: 1, over: 1200 } },
-				{ at: 3400, moment: "selecting", press: "first-start", drag: true },
-				{ at: 4200, moment: "selected", press: "first-end" },
-				{ at: 5200, moment: "asking", press: "first-ask" },
-				{ at: 6200, moment: "told" },
+				{ at: 200, look: { at: "text", zoom: 2.1, phone: 1, over: 1200 } },
+				{ at: 2500, moment: "selecting", press: "first-start", drag: true },
+				{ at: 3300, moment: "selected", press: "first-end" },
+				{ at: 4300, moment: "asking", press: "first-ask" },
+				{ at: 5300, moment: "told" },
 			],
 		},
 		{

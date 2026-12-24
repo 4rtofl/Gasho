@@ -143,6 +143,8 @@ const runs = [
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
 		background: #0a0a0a;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
 		color: #a1a1a1;
 		font: 13px / 1.6 var(--app-font);
 	}
@@ -324,12 +326,27 @@ const runs = [
 	@container (max-width: 560px) {
 		.run {
 			grid-template-rows: none;
-			grid-template-columns: minmax(0, 1fr);
+			grid-template-columns: 62px minmax(0, 1fr);
+			gap: 0 8px;
 			padding-bottom: 28px;
 		}
-		.card {
-			grid-row: 3;
+		.when {
 			grid-column: 1;
+			height: 26px;
+		}
+		.way {
+			top: 24px;
+			bottom: -2px;
+		}
+		.asked {
+			grid-row: 1;
+			grid-column: 2;
+			margin-top: 0;
+			font-size: 15.5px;
+		}
+		.card {
+			grid-row: 2;
+			grid-column: 1 / -1;
 			gap: 12px;
 			margin-top: 12px;
 			padding: 14px;

@@ -3,16 +3,18 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Says that the app does not show this plugin yet, or nothing once it does: catalog.ts decides.
-import { plugins } from "../plugins/catalog.ts";
+// Says that the app does not show this plugin yet, or how many it shows, and nothing once it does: catalog.ts decides.
+import { browserOnly, plugins } from "../plugins/catalog.ts";
 
 interface Props {
-	plugin: string;
+	plugin?: string;
 }
-const missing = plugins.find(({ id, inApp }) => id === Astro.props.plugin && !inApp);
+const { plugin } = Astro.props;
+const missing = browserOnly.find(({ id }) => id === plugin);
 ---
 
-{missing && <>{missing.name}が出るのは、今は Gasho の<a href="/faq/#browser">ブラウザーで開く画面</a>だけです。</>}
+{missing && <>今は、<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と使えます。</>}
+{!plugin && browserOnly.length > 0 && <><span class="phrase">今アプリで使えるのは</span> {plugins.length - browserOnly.length}&nbsp;個で、残りの {browserOnly.length}&nbsp;個は<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と使えます。</>}
 
 <style>
 	a {

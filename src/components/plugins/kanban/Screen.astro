@@ -16,24 +16,19 @@ import { during } from "./film.ts";
 
 const before = during(["board", "handed"]);
 const working = during(["handed", "shipped"]);
-const passed = during(["handed", "returned"]);
 const shipped = during(["shipped"]);
-const back = during(["returned"]);
 const inPlace = during(["board", "returned"]);
 /** How many cards a column has, as they move. */
 const counts = (id: string, count: number) => {
 	if (id === "mine")
 		return [
-			{ count: 2, when: before },
-			{ count: 1, when: passed },
-			{ count: 2, when: back },
+			{ count: 2, when: during(["board", "returned"], ["handed"]) },
+			{ count: 3, when: during(["returned", "handed"]) },
 		];
 	if (id === "agent")
 		return [
-			{ count: 2, when: before },
-			{ count: 3, when: working },
-			{ count: 2, when: during(["shipped", "returned"]) },
-			{ count: 1, when: back },
+			{ count: 2, when: during(["board", "returned"], ["handed", "shipped"]) },
+			{ count: 1, when: during(["returned", "handed"], ["shipped"]) },
 		];
 	if (id === "github")
 		return [
@@ -53,7 +48,8 @@ const counts = (id: string, count: number) => {
 			<span class="kit-button"><RefreshCw />今すぐ見直す</span>
 		</div>
 	</div>
-	<i class="along" {...during(["along", "waiting"])}></i>
+	<i class="back" {...during(["whole"])}></i>
+	<i class="along" {...during(["along", "whole"])}></i>
 	<div class="columns">
 		{
 			columns.map(({ id, name, color, width, brief, cards }) => (
@@ -72,20 +68,22 @@ const counts = (id: string, count: number) => {
 					<div class="cards">
 						{id === "mine" && (
 							<>
-								<Card card={returned[1]} move="arrives from-right" {...back} />
-								{cards.map((card) => <Card card={card} />)}
+								<Card card={returned[1]} move="arrives from-right" {...during(["returned", "resting"])} />
+								<Card card={returned[1]} {...during(["resting"])} />
 								<Card card={handed[0]} spot="card" {...before} />
+								<i class="gone" {...during(["handed", "along"])} />
+								{cards.map((card) => <Card card={card} />)}
 							</>
 						)}
 						{id === "agent" && (
 							<>
-								<Card card={returned[0]} move="leaves" wraps {...inPlace} />
 								<Card card={handed[1]} move="arrives from-left" wraps {...working} />
-								<i class="gone" {...shipped} />
+								<Card card={returned[0]} wraps {...inPlace} />
+								<i class="gone" {...during(["returned", "resting"], ["shipped", "whole"])} />
 							</>
 						)}
-						{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} wraps />)}
 						{id === "github" && <Card card={handed[2]} move="arrives from-agent" wraps {...shipped} />}
+						{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} wraps />)}
 						{cards.length === 0 && <p class="none">なし</p>}
 					</div>
 				</div>
@@ -227,7 +225,7 @@ const counts = (id: string, count: number) => {
 	/* Where the camera goes: the three columns that a card moves through. Lower, there is room for a card's menu. */
 	.near {
 		position: absolute;
-		top: calc(97 * var(--u));
+		top: calc(108 * var(--u));
 		left: calc(15 * var(--u));
 		width: calc(782 * var(--u));
 		height: calc(405 * var(--u));
@@ -236,7 +234,8 @@ const counts = (id: string, count: number) => {
 		top: calc(162 * var(--u));
 	}
 
-	.along {
+	.along,
+	.back {
 		position: absolute;
 	}
 	/* Two columns fit on a phone. The next ones are scrolled to. */
@@ -250,6 +249,9 @@ const counts = (id: string, count: number) => {
 		:global([data-playing]) .along:not([hidden]) + .columns {
 			animation: board-along 0.9s cubic-bezier(0.4, 0, 0.1, 1);
 		}
+		:global([data-playing]) .back:not([hidden]) ~ .columns {
+			animation: board-back 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+		}
 		.top b + span {
 			white-space: nowrap;
 		}
@@ -259,6 +261,11 @@ const counts = (id: string, count: number) => {
 		.menu {
 			top: calc(466 * var(--u));
 			width: calc(270 * var(--u));
+		}
+	}
+	@keyframes board-back {
+		from {
+			translate: calc(-262 * var(--u)) 0;
 		}
 	}
 	@keyframes board-along {

@@ -30,7 +30,7 @@ const changes = [
 		name: "会話の記録が残る場所",
 		cells: [
 			"<code>~/.claude/projects/</code>",
-			'同じ場所と、セッションが開いているあいだは <a href="/how-it-works/#services">Anthropic のサーバー</a>。公式の Remote Control をオンにして起動するため',
+			'同じ場所。セッションが開いているあいだの記録は、<a href="/how-it-works/#services">Anthropic のサーバー</a>にも残る。公式の Remote Control をオンにして起動するため',
 		],
 	},
 	{
@@ -44,7 +44,7 @@ const changes = [
 const same = [
 	{
 		name: "設定・スキル・MCP・hooks",
-		text: "<code>~/.claude</code> と、リポジトリの <code>CLAUDE.md</code> や <code>.claude/</code> を、そのまま読みます。Gasho の hooks と MCP サーバーは、起動するときに足します。",
+		text: "<code>~/.claude</code> と、リポジトリの <code>CLAUDE.md</code> や <code>.claude/</code> を、そのまま読みます。質問や計画をアプリに出す hooks と、Gasho の MCP サーバーは、起動するときに足します。",
 	},
 	{
 		name: "動く場所と料金",
@@ -69,7 +69,7 @@ const before = [
 	},
 	{
 		does: "確認に、アプリから答えられるようにする",
-		why: "Claude Code の設定に、Gasho の hooks を足します。いまある hooks は残ります。",
+		why: "権限の確認をアプリに出す hooks を、<code>~/.claude/settings.json</code> に足します。いまある hooks は残ります。",
 		code: "gasho-daemon hooks install",
 	},
 ];
@@ -78,7 +78,9 @@ const lacks = [
 	{ name: "自分のステータスライン", cells: ["会話の長さ・使用量・費用が、アプリの決まった場所に出る"] },
 	{
 		name: "worktree を使うサブエージェント",
-		cells: ["Claude が worktree を作り、別のセッションを起動して進める。どの作業も、左の一覧に並ぶ"],
+		cells: [
+			"Claude が worktree を作り、その中で別のセッションを起動する。どの作業も、左の一覧に並ぶ。worktree を使わないサブエージェントは、そのまま動く",
+		],
 	},
 ];
 const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/memory", "/mcp"];

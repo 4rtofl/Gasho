@@ -16,7 +16,7 @@ import { during, request, scenes, still } from "./film.ts";
 const shelf = during(["shelf", "talk"]);
 const worn = during(["worn"]);
 const talk = during(["talk"]);
-const write = { text: request, when: during(["writing"]), empty: during(["talk", "writing"]) };
+const write = { text: request, written: true };
 ---
 
 <Film
@@ -28,7 +28,6 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 >
 	<div class="left"><Editor /></div>
 	<div class="right">
-		<i class="seam" data-spot="seam"></i>
 		{
 			[undefined, { colors: themes.vscode }].map((theme) => (
 				<div class:list={[{ half: theme }]}>
@@ -73,16 +72,8 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 		flex-direction: column;
 		min-height: 0;
 	}
-	/* Where the camera goes: from the file on the left to what gets pressed on the right. */
-	.seam {
-		position: absolute;
-		top: 0;
-		left: calc(-112 * var(--u));
-		width: calc(932 * var(--u));
-		height: calc(450 * var(--u));
-	}
 	/* The colors flow in from VS Code: the same window in the theme comes in from the left, and what is in it goes the
-	   other way, so that it stays where it is. */
+	   other way, so that it stays where it is. Halfway, they hold still, next to each other. */
 	.half,
 	.full {
 		position: absolute;
@@ -109,23 +100,41 @@ const write = { text: request, when: during(["writing"]), empty: during(["talk",
 	.half:has(> .worn:not([hidden])) b {
 		opacity: 0;
 	}
+	/* So the still shows them, too. */
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) {
+		transform: translateX(-42%);
+	}
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) .full {
+		transform: translateX(42%);
+	}
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) b {
+		opacity: 1;
+	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) {
-		animation: theme-flow 1.4s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-flow 4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) .full {
-		animation: theme-stay 1.4s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-stay 4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) b {
-		animation: theme-edge 0.2s 1.2s backwards;
+		animation: theme-edge 0.2s 3.8s backwards;
 	}
 	@keyframes theme-flow {
-		from {
+		0% {
 			transform: translateX(-100%);
+		}
+		24%,
+		76% {
+			transform: translateX(-42%);
 		}
 	}
 	@keyframes theme-stay {
-		from {
+		0% {
 			transform: translateX(100%);
+		}
+		24%,
+		76% {
+			transform: translateX(42%);
 		}
 	}
 	@keyframes theme-edge {

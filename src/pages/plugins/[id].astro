@@ -58,7 +58,7 @@ const where = inApp ? "アプリとブラウザーで使えます。" : "いま�
 /** What runs on the machines is a part for Node.js. */
 const node = runsOn === "machines";
 const about = `${browserOnly.length > 0 ? where : ""}${setup}`;
-const [wide, phone] = buttons[id] ?? [44, 44];
+const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 ---
 
 <Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${relief}`}>
@@ -75,7 +75,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			</div>
 		</div>
 
-		{Demo && <div class="demo" style={`--wide: ${wide}%; --phone: ${phone}%`}><Demo /></div>}
+		{Demo && <div class="demo" style={`--wide: ${down}%; --right: ${right}%; --phone: ${phone}%`}><Demo /></div>}
 
 		{More && <More />}
 
@@ -187,6 +187,14 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 
 	.demo {
 		--above: var(--wide);
+	}
+	.demo :global(button.start) {
+		justify-items: start;
+	}
+	.demo :global(button.start > span) {
+		position: relative;
+		left: var(--right);
+		translate: -50%;
 	}
 	section {
 		margin-top: 112px;
@@ -380,6 +388,9 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		}
 		.demo {
 			--above: var(--phone);
+		}
+		.demo :global(button.start > span) {
+			left: 50%;
 		}
 	}
 </style>

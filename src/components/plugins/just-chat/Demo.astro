@@ -12,13 +12,14 @@ import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import Chat from "./Chat.astro";
-import { during, scenes, still } from "./film.ts";
+import { during, order, scenes, still } from "./film.ts";
 
 const chat = during(["choosing", "back"]);
-const back = during(["back"]);
+const asks = during(["working", "ordered"]);
+const ordered = during(["ordered"]);
 const states: Is[] = [
-	{ is: "busy", when: during(["working", "done"]) },
-	{ is: "idle", when: during(["done"]) },
+	{ is: "idle", when: asks },
+	{ is: "busy", when: ordered },
 ];
 ---
 
@@ -27,27 +28,34 @@ const states: Is[] = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="エージェントが作業している途中で「Chat」を開き、「Claude でチャットを始める」を押して質問する。答えを読んで元の会話に戻ると、作業は終わっている"
+	label="どちらで返すかを Claude に聞かれ、「Chat」を開いて、「Claude でチャットを始める」を押して質問する。答えを読んで元の会話に戻り、決めたことだけを送る"
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat" }} at={{ Chat: chat }}>
 		<i class="writing" data-spot="writing"></i><i data-spot="reply"></i>
 		<div class="fill" {...chat}><Chat /></div>
 		<div class="fill" {...during(["working", "choosing"], ["back"])}>
-			<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 2, when: {} }]}>
-				<Answer turn={2} at="16:17" request="登録済みのメールで登録したら、分かるようにして" took="16:22 · 5 分" when={back}>
-					<div slot="work" {...during(["working", "back"])}>
-						<Working
-							doing={[{ text: "登録済みのときに、409 を返すようにしています" }]}
-							tools={[
-								{ name: "Read", on: "src/sign-up.tsx", done: {} },
-								{ name: "Edit", on: "api/sign-up.ts", under: {} },
-							]}
-						/>
-					</div>
-					<strong class="title">登録済みのメールだと、その場で分かるようにしました</strong>
-					<p>サーバーは 409 を返し、画面には「このメールは登録済みです」と出します。</p>
-					<p>その下に、ログインへのリンクも置きました。</p>
-				</Answer>
+			<Session
+				name="登録の画面"
+				worktree="sign-up"
+				repository="sample-app"
+				machine="build-server"
+				states={states}
+				turns={[{ number: 2, when: asks }, { number: 3, when: ordered }]}
+				write={{ text: order, when: during(["ordering", "ordered"]), empty: during(["working", "ordering"], ["ordered"]) }}
+			>
+				<div {...asks}>
+					<Answer turn={2} at="16:12" request="登録済みのメールは、登録できないようにして" took="16:18 · 6 分">
+						<strong class="title">409 と 422 の、どちらで返しますか？</strong>
+						<p>登録済みのメールを断る処理は、書けています。</p>
+					</Answer>
+				</div>
+				<div {...ordered}>
+					<Answer turn={3} at="16:21" request={order} took="" when={during(["working", "working"])}>
+						<div slot="work">
+							<Working doing={[{ text: "409 を返すように、直しています" }]} tools={[{ name: "Edit", on: "api/sign-up.ts", under: {} }]} />
+						</div>
+					</Answer>
+				</div>
 			</Session>
 		</div>
 	</Window>

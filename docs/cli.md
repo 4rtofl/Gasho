@@ -15,8 +15,8 @@ SPDX-License-Identifier: MPL-2.0
 ### 起動する
 
 ```sh
-gasho-daemon session launch --cwd ../my-app-issue-42 \
-  --name issue-42 --prompt 'Issue #42 を実装して'
+gasho-daemon session launch --cwd ../my-app-issue-40 \
+  --name issue-40 --prompt 'Issue #40 を実装して'
 ```
 
 | 付けるもの | 決めること |
@@ -36,9 +36,9 @@ gasho-daemon session launch --cwd ../my-app-issue-42 \
 ### 指示を送る
 
 ```sh
-gasho-daemon session send issue-42 --text 'テストも足して'
-gasho-daemon session send issue-42 --file 指示.md
-gasho-daemon session send issue-42 --text '続きを進めて' \
+gasho-daemon session send issue-40 --text 'テストも足して'
+gasho-daemon session send issue-40 --file 指示.md
+gasho-daemon session send issue-40 --text '続きを進めて' \
   --at 2026-12-24T09:00+09:00
 ```
 

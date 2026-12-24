@@ -20,7 +20,7 @@ export function run(root: HTMLElement) {
 	const stop = find("[data-stop]");
 	const again = find("[data-again]");
 	let state: State = { policy: "ask", refused: false, stopped: false };
-	let at = 0;
+	let at = calls.length;
 	let asked = 0;
 	let once = false;
 	let waiting = 0;
@@ -108,6 +108,8 @@ export function run(root: HTMLElement) {
 			root.scrollIntoView({ behavior: motion.welcome ? "smooth" : "auto" });
 	});
 	root.addEventListener("click", ({ target, detail }) => {
+		// The choice that is made already changes nothing, but it is one to begin with.
+		if (target instanceof HTMLInputElement && !calls[at]) return start(target.value as Policy);
 		const button = target instanceof Element ? target.closest<HTMLElement>("button") : null;
 		if (!button) return;
 		const level = calls[at]?.level;
@@ -120,5 +122,5 @@ export function run(root: HTMLElement) {
 		else if (button.dataset.answer === "deny") state.refused = true;
 		next(detail === 0);
 	});
-	start((root.querySelector<HTMLInputElement>("input:checked")?.value ?? "ask") as Policy);
+	again.hidden = false;
 }

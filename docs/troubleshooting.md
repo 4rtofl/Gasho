@@ -30,7 +30,7 @@ gasho-daemon doctor
 <!-- picture: doctor -->
 
 ```text
-gasho-daemon 1.127.1 のセットアップの確認
+gasho-daemon 1.128.0 のセットアップの確認
 
 ✓ Node.js           24.22.2
 ✓ 登録              「gpu-server」として http://100.64.0.10:7742 に登録済み
@@ -185,6 +185,18 @@ Claude Code に要る変数は、`~/.claude/settings.json` か、リポジトリ
 ```
 
 リポジトリの `.claude/settings.json` は commit されるので、キーやトークンは `~/.claude/settings.json` か `.claude/settings.local.json` に書きます。
+
+## セッションが一覧に無い
+
+### マシンを起動し直したら、会話が消えた
+
+動いていた Claude Code のセッションは、エージェントを動かすマシンを起動し直すと、一覧から消えます。会話の記録は残っています。その worktree を開き、タブの左の「過去の会話を開き直す」から選ぶと、続きから進みます。送るのを待っていた指示は消えているので、もう一度送ります。
+
+Codex・Antigravity・Qwen Code のセッションと、休止中のセッションは、一覧に残ります。
+
+### リポジトリや worktree が、サイドバーに出ない
+
+サイドバーの「worktree」の右の「絞り込みと分け方」を開き、「リポジトリで絞り込む」で「すべて」を選びます。それでも出ないときは、そのリポジトリをまだ登録していません。隣の「リポジトリを追加」から、[マシンごとに登録します](getting-started.md#4-リポジトリを登録する)。
 
 ## 確認や通知が来ない
 

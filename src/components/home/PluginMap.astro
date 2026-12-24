@@ -173,7 +173,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		<span>部品を置ける場所は、ホーム・設定・ファイルの表示なども合わせて、18 種類あります。</span>
+		<span>部品は、ホーム・設定・ファイルの表示なども合わせて、18 か所に置けます。</span>
 	</div>
 </div>
 </Once>
@@ -265,6 +265,13 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		const pane = part?.closest<HTMLElement>(".sidebar, .main, .panel");
 		if (pane) frame?.scrollTo({ left: pane.offsetLeft, behavior });
 	}
+	/** Its switch comes to the middle of the row. */
+	function reach(input: HTMLInputElement, behavior: ScrollBehavior = "smooth") {
+		const label = input.parentElement;
+		const row = label?.parentElement;
+		if (label && row)
+			row.scrollTo({ left: label.offsetLeft - row.offsetLeft - (row.clientWidth - label.clientWidth) / 2, behavior });
+	}
 	function turnOn(plugin: Switch) {
 		const { input, parts } = plugin;
 		input.checked = true;
@@ -277,7 +284,10 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			// A theme has no part of its own: it is for all of the screen.
 			for (const part of parts.length || !app ? parts : [app]) wire(knob, part);
 			for (const part of parts) part.hidden = true;
-		} else lookAt(parts.at(-1));
+		} else {
+			lookAt(parts.at(-1));
+			reach(input);
+		}
 		setTimeout(
 			() => {
 				show(plugin);
@@ -862,14 +872,19 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	}
 	/* Names to press, and one part of the app at a time, at a size to read. */
 	@media (max-width: 860px) {
+		/* One row to swipe, so that the screen that changes stays in sight. */
 		.switches {
 			display: flex;
-			flex-wrap: wrap;
 			gap: 8px;
+			margin: 0 -20px 0 calc(-1 * var(--over, 0px) - 20px);
+			padding: 2px 20px;
+			overflow-x: auto;
 			border: 0;
+			scrollbar-width: none;
 		}
 		label {
 			display: block;
+			flex: none;
 			padding: 8px 14px 9px;
 			border: 0;
 			border-radius: 20px;

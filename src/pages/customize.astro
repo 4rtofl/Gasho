@@ -26,7 +26,7 @@ const depths = [
 	},
 	{
 		id: "rules",
-		name: "プラグインの決まりを変える",
+		name: "プラグインの動きを変える",
 		written: "会話で頼むと、Claude が書く",
 		works: away("kanban") ? "ブラウザー" : both,
 	},
@@ -89,13 +89,13 @@ const table = [
 
 			<section id="rules" data-depth="3">
 				<Lines depth={3} />
-				<h2>プラグインの決まりを変える</h2>
+				<h2>プラグインの動きを変える</h2>
 				<p>足したプラグインの動き方も、変えられます。たとえばカンバンは、どのカードをどの列に置くかを、短い TypeScript のファイルで決めています。画面の横の欄で頼むと、Claude がそのファイルを書き直し、カードがその場で動きます。</p>
 				<div class="choices requests" role="group" aria-label="頼むこと">
 					{requests.map(({ id, text }) => <button type="button" data-request={id} data-phrases>{text}</button>)}
 				</div>
 				<div class="inline"><Written depth={3} /></div>
-				<p class="note">{away("kanban") && "カンバンは、いまはブラウザーで開く Gasho に出ます。"}会話で作る欄は、カンバンの Beta 機能です。コードを自分で書いても、同じように変わります。</p>
+				<p class="note">{away("kanban") && "カンバンは、いまはブラウザーで開く Gasho に出ます。"}画面の横の欄で Claude に頼めるのは、カンバンの Beta 機能です。コードを自分で書いても、同じように変わります。</p>
 			</section>
 
 			<section id="own-parts" data-depth="4">
@@ -111,7 +111,7 @@ const table = [
 			<section id="code" data-depth="5">
 				<Lines depth={5} />
 				<h2>本体を直す</h2>
-				<p>プラグインで届かない所は、本体のコードを直します。たとえば、作業中を示す橙はテーマでは変えられず、アプリのコードの 1 行で決まっています。</p>
+				<p>プラグインで変えられない所は、本体のコードを直します。たとえば、作業中を示す橙はテーマでは変えられず、アプリのコードの 1 行で決まっています。</p>
 				<div class="inline"><Written depth={5} /></div>
 				<ul class="repositories">
 					{

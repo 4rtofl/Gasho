@@ -146,7 +146,7 @@ const steps = [
 		<section class="commands" id="command" data-place="here">
 			<div class="about">
 				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
-				<p>上から 5 つ進めると、アプリが開きます。先に、Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも足します。</p>
+				<p>上から 5 つ進めると、アプリが開きます。先に、Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも入れておきます。</p>
 			</div>
 			<ol>
 				<li>
@@ -195,7 +195,7 @@ const steps = [
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
-			<p>マシンには、このパソコンの SSH の設定で入ります。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。</p>
+			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。</p>
 		</div>
 		{
 			steps.map(({ name, beta, text, what, where, on }, i) => (

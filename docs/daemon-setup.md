@@ -36,15 +36,15 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 | `!` | 無くても動くが、書いてある機能が使えない |
 | `✗` | 直さないと動かない |
 
-| 要るもの | 使うところ |
+| 要るもの | 何に使うか |
 | --- | --- |
-| [Claude Code](https://code.claude.com/docs/ja/overview) | 無いと `✗` になります。先に `claude` を起動して、ログインしておきます |
+| [Claude Code](https://code.claude.com/docs/ja/overview) | エージェント。無いと `✗` になります。先に `claude` を起動して、ログインしておきます |
 | `git` | ブランチグラフ、worktree の一覧 |
 | [GitHub CLI](https://cli.github.com/)（`gh`） | GitHub からの clone、[自動処理](automations.md)、GitHub のプラグイン |
 | Node.js 24 以上 | プラグインの、このマシンで動く部分 |
 | hooks | 通知と、権限の確認への回答（次の「[通知を使う](#通知を使う)」） |
 
-Codex・Antigravity・Qwen Code は、使うものだけを、それぞれの手順で入れてログインしておきます。使える機能の違いは、[エージェントとアカウント](https://gasho.app/agents/)にあります。
+Codex・Antigravity・Qwen Code は、使うものだけを、それぞれの手順で入れてログインしておきます。使える機能の違いは、「[エージェントとアカウント](https://gasho.app/agents/)」のページにあります。
 
 ## 通知を使う
 

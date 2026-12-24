@@ -1,0 +1,155 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The way from here to the first request, each step with what the reader sees in it.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import { requests } from "../window/scenes.ts";
+
+const code = [..."ABCD-2345"];
+---
+
+<div class="begin">
+	<h3>使い始めるまで</h3>
+	<a href="/docs/">手順をすべて読む</a>
+	<ol>
+		<li>
+			<b>マシンに入れる</b>
+			<p>Mac か Linux のターミナルで、コマンドを順に流します。ほかのマシンには、インストーラーが SSH で入れます。</p>
+			<div class="seen command" aria-hidden="true"><code>curl -fsSL https://gasho.4rtofl.org/<wbr />hub/install.sh | sh</code></div>
+		</li>
+		<li>
+			<b>アプリをつなぐ</b>
+			<p>コマンドで出した登録コードを、アプリに入れます。2 台目からのパソコンも、同じようにつなぎます。</p>
+			<div class="seen letters" aria-hidden="true">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</div>
+		</li>
+		<li>
+			<b>repo を選んで、頼む</b>
+			<p>Claude Code で信頼したことのある repo が、一覧に出ます。選んだら、ふだんの言葉で頼みます。</p>
+			<div class="seen request" aria-hidden="true"><span>{requests.fix}</span><i><ArrowUp size={16} /></i></div>
+		</li>
+	</ol>
+</div>
+
+<style>
+	.begin {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: baseline;
+		gap: 20px;
+	}
+	h3 {
+		font-size: 18.5px;
+		font-weight: 640;
+		letter-spacing: -0.01em;
+		font-feature-settings: "palt";
+	}
+	a {
+		color: var(--ink);
+		font-size: 14px;
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+	ol {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-column: 1 / -1;
+		gap: 26px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: step;
+	}
+	li {
+		display: grid;
+		grid-template-rows: subgrid;
+		grid-row: span 3;
+		gap: 0;
+		padding-top: 16px;
+		border-top: 1px solid var(--rule-strong);
+		counter-increment: step;
+	}
+	li b {
+		font-size: 16.5px;
+		font-weight: 640;
+		letter-spacing: -0.01em;
+	}
+	li b::before {
+		margin-right: 12px;
+		color: var(--ink-soft);
+		font-family: var(--mono);
+		font-weight: 400;
+		content: counter(step);
+	}
+	p {
+		margin-top: 6px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.75;
+	}
+	.seen {
+		display: flex;
+		align-items: center;
+		min-height: 66px;
+		margin-top: 18px;
+		padding: 0 16px;
+		border-radius: 12px;
+		background: var(--inset);
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+	}
+	i {
+		font-style: normal;
+	}
+	.command {
+		padding: 9px 14px;
+	}
+	code {
+		font: 11.6px / 1.6 var(--mono);
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+	.letters {
+		justify-content: space-between;
+		gap: 4px;
+		padding: 0 14px;
+	}
+	.letters i {
+		display: grid;
+		flex: 0 1 28px;
+		place-items: center;
+		height: 36px;
+		border-radius: 7px;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		font: 500 16px var(--mono);
+	}
+	.letters .dash {
+		flex-basis: 8px;
+		box-shadow: none;
+		color: var(--ink-faint);
+	}
+	.request {
+		justify-content: space-between;
+		padding-right: 14px;
+		font-size: 14.5px;
+	}
+	.request i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: var(--ink);
+		color: var(--paper);
+	}
+	@container (max-width: 760px) {
+		ol {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 30px;
+		}
+	}
+</style>

@@ -6,6 +6,7 @@
 import AccountsCard from "../components/home/AccountsCard.astro";
 import AutomationsCard from "../components/home/AutomationsCard.astro";
 import Basics from "../components/home/Basics.astro";
+import Begin from "../components/home/Begin.astro";
 import Dial from "../components/home/Dial.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
@@ -113,6 +114,7 @@ import Page from "../layouts/Page.astro";
 				<div><dt>会話や使い方の記録</dt><dd>開発元には届きません。<a href="/how-it-works/">データの行き先</a></dd></div>
 				<div><dt>コード</dt><dd>MPL-2.0 で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
 			</dl>
+			<Begin slot="figure" />
 		</Stop>
 	</div>
 </Page>

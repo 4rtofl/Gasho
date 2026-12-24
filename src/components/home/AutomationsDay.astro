@@ -73,7 +73,7 @@ const runs = [
 	}
 	.run {
 		/* When it happens, on the way of the day from left to right. */
-		--then: calc(0.5s + var(--nth) * 1.15s);
+		--then: calc(0.5s + var(--nth) * 1.35s);
 		display: grid;
 		grid-row: span 3;
 		grid-template-rows: subgrid;
@@ -201,7 +201,7 @@ const runs = [
 	}
 
 	:global([data-moves]) .way::before {
-		animation: day-goes 1.15s var(--then) linear backwards;
+		animation: day-goes 1.35s var(--then) linear backwards;
 		opacity: 1;
 	}
 	:global([data-moves]) .when i {

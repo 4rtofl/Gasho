@@ -11,7 +11,7 @@ import Puzzle from "@lucide/astro/icons/puzzle";
 import Settings from "@lucide/astro/icons/settings";
 import { asStyle, themes } from "../kit/themes.ts";
 
-const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
+const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 ---
 
 <div class="editor">
@@ -28,7 +28,7 @@ const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
 				<div class="screen" style={asStyle(colors)}>
 					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
 					<p class="name">API の型<i /></p>
-					<div class="answer"><b>型を api/order.ts にまとめました</b><div class="source" set:text={source} /></div>
+					<div class="answer"><b>型をまとめました</b><div class="source" set:text={source} /></div>
 					<div class="say"><span>続けて指示する</span><i><ArrowUp /></i></div>
 				</div>
 			</div>
@@ -118,8 +118,7 @@ const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
 		background: #00bc7d;
 	}
 	.answer {
-		width: 300px;
-		margin: 18px 0 0 18px;
+		margin: 18px 14px 0;
 		padding: 13px 16px;
 		border: 1px solid var(--edge);
 		border-radius: 16px;
@@ -156,10 +155,12 @@ const source = "export type Order = {\n  id: string;\n  items: Item[];\n};";
 		background: var(--primary);
 		color: var(--on-primary);
 	}
-	@media (max-width: 480px) {
-		.say {
-			padding-left: 13px;
-			font-size: 11.5px;
+	@container (max-width: 420px) {
+		.side {
+			display: none;
+		}
+		.screen {
+			padding-left: 0;
 		}
 	}
 	/* The colors flow in from VS Code. */

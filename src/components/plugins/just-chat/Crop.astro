@@ -14,9 +14,9 @@ const chats = [
 
 <div class="list">
 	<small>今日</small>
-	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">新しいチャット</span><span class="in" style="--at: 1.9s">409 と 422 の使い分け</span></span></p>
+	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">新しいチャット</span><span class="name in" style="--at: 1.9s">409 と 422 の使い分け</span></span></p>
 	<small>昨日</small>
-	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} />{name}</p>)}
+	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} /><span class="name">{name}</span></p>)}
 </div>
 <div class="chat">
 	<p class="you">409 と 422 は、どう使い分ける？</p>
@@ -49,6 +49,14 @@ const chats = [
 		color: var(--soft);
 		white-space: nowrap;
 	}
+	.list .swap {
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
+	}
+	.name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 	.list .open {
 		background: #262626;
 		color: var(--text);
@@ -74,7 +82,7 @@ const chats = [
 		gap: 12px;
 		padding-top: 2px;
 	}
-	@media (max-width: 480px) {
+	@container (max-width: 420px) {
 		.list {
 			width: 118px;
 		}

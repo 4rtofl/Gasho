@@ -11,6 +11,7 @@
 .crop {
 	--u: 1px;
 	position: relative;
+	container-type: inline-size;
 	overflow: hidden;
 	background: var(--paper);
 	color: var(--text);

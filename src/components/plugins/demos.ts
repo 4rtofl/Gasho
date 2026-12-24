@@ -18,7 +18,7 @@ export const buttons: Record<string, [wide: number, phone: number]> = {
 	git: [58, 70],
 	github: [72, 71],
 	"session-list-rewind": [80, 64.5],
-	"remote-control-shell": [68, 50],
+	"remote-control-shell": [80, 80],
 	ok: [79, 84],
 	"word-meaning": [77.5, 84],
 	"just-chat": [64, 64],

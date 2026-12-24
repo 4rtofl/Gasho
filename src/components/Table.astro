@@ -6,9 +6,11 @@
 // A table whose rows come apart on a phone: there, every cell says which column it is from. The cells are HTML.
 interface Props {
 	heads: string[];
+	/** Where the rows say by themselves what they are, the heads are only read aloud. */
+	quiet?: boolean;
 	rows: { name: string; href?: string; cells: string[] }[];
 }
-const { heads, rows } = Astro.props;
+const { heads, rows, quiet } = Astro.props;
 const [first, ...rest] = heads;
 // The width under which the rows come apart, by the number of columns. A container query cannot read a variable, but
 // its em is the font size of the container: 40em there is this width.
@@ -16,7 +18,7 @@ const apart = [0, 0, 440, 520, 640, 840][heads.length] ?? 840;
 ---
 
 <div class="box" style={`font-size: ${apart / 40}px`}>
-	<table class:list={{ pairs: heads.length === 2 }}>
+	<table class:list={{ pairs: heads.length === 2, quiet }}>
 		<thead><tr><th scope="col">{first}</th>{rest.map((head) => <th scope="col">{head}</th>)}</tr></thead>
 		<tbody>
 			{
@@ -57,6 +59,13 @@ const apart = [0, 0, 440, 520, 640, 840][heads.length] ?? 840;
 		color: var(--ink-soft);
 		font-size: 13px;
 		font-weight: 400;
+	}
+	.quiet thead {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	.quiet tbody tr:first-child > * {
+		padding-top: 5px;
 	}
 	tbody th {
 		font-size: 15.5px;
@@ -117,6 +126,9 @@ const apart = [0, 0, 440, 520, 640, 840][heads.length] ?? 840;
 		}
 		tbody {
 			border-top: 1px solid var(--rule);
+		}
+		.quiet tbody tr:first-child > * {
+			padding-top: 0;
 		}
 		tr {
 			padding: 18px 0;

@@ -146,7 +146,7 @@ const steps = [
 		<section class="commands" id="command" data-place="here">
 			<div class="about">
 				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
-				<p>上から 5 つ進めると、アプリが開きます。先に、Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも足します。</p>
+				<p>上から 5 つ進めると、アプリが開きます。先に、Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも入れておきます。</p>
 			</div>
 			<ol>
 				<li>
@@ -195,7 +195,7 @@ const steps = [
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
-			<p>マシンには、このパソコンの SSH の設定で入ります。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。</p>
+			<p>マシンには、このパソコンの SSH の設定でつなぎます。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。</p>
 		</div>
 		{
 			steps.map(({ name, beta, text, what, where, on }, i) => (
@@ -250,7 +250,7 @@ const steps = [
 <style>
 	.intro {
 		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 		align-items: end;
 		gap: 20px 60px;
 		padding: 56px 0 34px;
@@ -434,7 +434,7 @@ const steps = [
 	}
 
 	h2 {
-		font-size: clamp(25px, 2.9vw, 36px);
+		font-size: clamp(26px, 2.9vw, 30px);
 		font-weight: 700;
 		font-feature-settings: "palt";
 		line-height: 1.4;
@@ -623,9 +623,6 @@ const steps = [
 		margin: 110px 0 140px;
 		padding-top: 40px;
 		border-top: 1px solid var(--rule);
-	}
-	.files h2 {
-		font-size: 24px;
 	}
 	table {
 		width: 100%;

@@ -28,12 +28,11 @@ interface Happening {
 }
 export const happenings: Happening[] = [
 	{ at: "9:00", what: "平日の朝", starts: "morning", minutes: 3, result: "返事が要る PR は 2 件" },
-	{ at: "9:41", what: "#41 の CI が通った" },
 	{ at: "10:12", what: "#42 に変更の要求", starts: "review", minutes: 5, result: "指摘の 2 件を直して、返事をした" },
 	{ at: "11:48", what: "#44 の CI が落ちた", starts: "checks", minutes: 13, result: "型の食い違いを直して、push した" },
 	{ at: "13:20", what: "#47 のレビューの依頼", starts: "asked", minutes: 6, result: "見る所を 3 つにまとめた" },
 	{ at: "14:32", what: "#42 が承認された" },
-	{ at: "15:40", what: "#36 に変更の要求", starts: "review", result: "worktree が無いので見送った" },
+	{ at: "16:05", what: "#36 に変更の要求", starts: "review", result: "worktree が無いので見送った" },
 	{ at: "18:52", what: "#41 の CI が落ちた", starts: "checks", minutes: 8, result: "リンク切れを直して、push した" },
 ];
 

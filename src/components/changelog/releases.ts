@@ -21,7 +21,7 @@ const parts = [
 
 export type Row =
 	| { kind: "part"; id: string; name: string; note?: string | undefined }
-	| { kind: "day"; date: Date; versions: number }
+	| { kind: "day"; date: Date; versions: number; major: boolean }
 	| { kind: "release"; id: string; version: string; release: Release; by: Author[] };
 
 /** What the page lists, from the top: the newest version first, under the day it came out. */
@@ -38,7 +38,12 @@ export async function changelog(): Promise<Row[]> {
 			(entry) => entry.data.date.getTime(),
 		);
 		for (const [day, releases] of days) {
-			rows.push({ kind: "day", date: new Date(day), versions: releases.length });
+			rows.push({
+				kind: "day",
+				date: new Date(day),
+				versions: releases.length,
+				major: releases.some(({ data }) => data.major),
+			});
 			for (const { id, data } of releases) {
 				const { added = [], fixed = [], internal } = data;
 				const makers = [...added, ...fixed, ...(internal ? [internal] : [])].flatMap(({ by }) => by);

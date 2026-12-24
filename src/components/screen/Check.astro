@@ -74,6 +74,7 @@ import { calls, policies, words } from "./rules.ts";
 		</div>
 	</div>
 
+	<div class="heads" aria-hidden="true"><span>エージェントの操作</span><span>すること</span><span>要る許可</span><span>結果</span></div>
 	<ol>
 		{calls.map(({ level, does, about }, i) => (
 			<li data-call={i === 0 ? "waits" : ""}><span class="does">{does}</span><span class="about">{about}</span><span class="level">{words[level]}</span><span class="end" data-result>{i === 0 && "答えを待つ"}</span></li>
@@ -567,6 +568,7 @@ import { calls, policies, words } from "./rules.ts";
 		padding: 0 24px 10px;
 		list-style: none;
 	}
+	.heads,
 	li {
 		display: grid;
 		grid-template-columns: 210px 250px 130px minmax(0, 1fr);
@@ -576,6 +578,10 @@ import { calls, policies, words } from "./rules.ts";
 		border-top: 1px solid var(--rule);
 		color: var(--ink-soft);
 		font-size: 14px;
+	}
+	.heads {
+		margin: 0 24px;
+		font-size: 13px;
 	}
 	.does {
 		font: 400 13px / 1.6 var(--mono);
@@ -625,6 +631,9 @@ import { calls, policies, words } from "./rules.ts";
 		}
 		.app {
 			min-height: 304px;
+		}
+		.heads {
+			display: none;
 		}
 		ol {
 			padding: 0 16px 8px;

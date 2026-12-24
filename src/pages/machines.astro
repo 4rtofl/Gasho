@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Copy from "../components/Copy.astro";
+import Happens from "../components/machines/Happens.astro";
 import Stops from "../components/machines/Stops.astro";
 import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
@@ -31,49 +32,6 @@ const ways = [
 		link: ["マシンを足す手順", "/docs/daemon-setup/"],
 	},
 ] as const;
-
-const stops = [
-	{
-		name: "見ているパソコンを閉じる",
-		cells: [
-			"<strong>続きます</strong>",
-			"ほかのパソコンで、同じ一覧と会話を見られます。",
-			"開くと、そのあいだの回答と確認が出ます。",
-		],
-	},
-	{
-		name: "エージェントのマシンがスリープする",
-		cells: [
-			"<strong>そのマシンの作業は止まります</strong>ほかのマシンの作業は続きます。",
-			"「オフライン」と出ます。指示は送れません。",
-			"自分でつながり直します。",
-		],
-	},
-	{
-		name: "エージェントのマシンを起動し直す",
-		cells: [
-			"<strong>途中で終わります</strong>送るのを待っていた指示は消えます。書きかけのファイルと、会話の記録は残ります。",
-			"動いていた Claude Code のセッションは、一覧から消えます。",
-			"「過去の会話を開き直す」から選ぶと、同じ会話の続きから進められます。止まっていたあいだに時刻を過ぎた予約は、送られません。",
-		],
-	},
-	{
-		name: "gasho-daemon を更新する",
-		cells: [
-			"<strong>Claude Code は続きます</strong>Antigravity と Qwen Code は、作業中なら止まります。Codex も、止まることがあります。",
-			"つながり直すまで、「オフライン」と出ます。",
-			"止まったものは、次の指示で続きから始まります。",
-		],
-	},
-	{
-		name: "Gasho サーバーが止まる",
-		cells: [
-			"<strong>続きます</strong>",
-			"「再接続中…」と出ます。Gasho からは、指示を送れません。",
-			"自分でつながり直します。待っている確認にも答えられます。",
-		],
-	},
-];
 
 const shared = [
 	{
@@ -106,8 +64,8 @@ const shared = [
 
 		<section class="wide" id="stops">
 			<h2><span class="phrase">止まったときに</span><span class="phrase">起きること</span></h2>
-			<div class="text"><p>マシンを起動し直したあと、Gasho は、そのマシンにログインすると自動で動き始めます。Linux では、先に <code>loginctl enable-linger</code> を流しておくと、ログインしなくても動きます。</p></div>
-			<div class="table"><Table heads={["起きること", "作業", "アプリ", "戻ったあと"]} rows={stops} /></div>
+			<div class="text"><p>止まるものと、続くものがあります。線が点になっているところが、止まっているあいだです。</p></div>
+			<Happens />
 		</section>
 
 		<section id="shared">
@@ -175,7 +133,7 @@ const shared = [
 		margin-top: 5px;
 	}
 	ol,
-	.table {
+	.wide > :global(.happens) {
 		grid-column: 1 / -1;
 	}
 	ol {

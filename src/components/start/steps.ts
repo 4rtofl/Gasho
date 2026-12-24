@@ -33,7 +33,7 @@ export const steps = [
 	{
 		title: "セッションを始める",
 		press: "「セッションを始める」を押します。",
-		text: "左の一覧に、リポジトリと worktree が並びました。そのフォルダーで Claude Code が起動します。",
+		text: "左の一覧に、リポジトリと worktree が並びました。押すと、選んである worktree のフォルダーで Claude Code が起動します。",
 	},
 	{
 		title: "指示を送る",

@@ -16,7 +16,7 @@ interface Props {
 	by: Author[];
 }
 const { id, version, release, by } = Astro.props;
-const { summary, added = [], fixed = [], internal } = release;
+const { summary, major, added = [], fixed = [], internal } = release;
 const changes = added.length + fixed.length;
 ---
 
@@ -27,7 +27,7 @@ const changes = added.length + fixed.length;
 			<span class="nothing">{summary}</span>
 		</div>
 	) : (
-		<details id={id}>
+		<details id={id} class:list={{ major }}>
 			<summary class="row">
 				{by.map((author) => <span class="dot" style={`--line-number: ${authors.indexOf(author)}`} aria-hidden="true" />)}
 				<span class="version">{version}</span>
@@ -87,6 +87,21 @@ const changes = added.length + fixed.length;
 	.summary {
 		font-weight: 500;
 	}
+	.major .row {
+		padding: 20px 0 21px;
+	}
+	.major .dot {
+		top: calc(37px - var(--size) / 2);
+	}
+	.major .summary {
+		font-size: 22px;
+		font-weight: 640;
+		line-height: 1.5;
+		letter-spacing: -0.02em;
+	}
+	.major .row > :global(svg) {
+		margin-top: 10px;
+	}
 	.nothing,
 	.more,
 	.by,
@@ -132,6 +147,9 @@ const changes = added.length + fixed.length;
 		.summary,
 		.nothing {
 			grid-column: 2 / 4;
+		}
+		.major .summary {
+			font-size: 19px;
 		}
 		.by,
 		.more {

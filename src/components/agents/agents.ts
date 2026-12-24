@@ -106,6 +106,6 @@ export const differences: { what: string; about?: string; can: [Can, Can, Can, C
 	{
 		what: "gasho-daemon を更新しても、作業が続く",
 		about: "gasho-daemon は、セッションを動かすプログラム",
-		can: [true, "止まることがある", "作業中なら止まる", "作業中なら止まる"],
+		can: [true, "止まる|ことがある", "作業中なら|止まる", "作業中なら|止まる"],
 	},
 ];

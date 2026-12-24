@@ -21,7 +21,7 @@ import { agents, differences } from "./agents.ts";
 			differences.map(({ what, about, can }) => (
 				<tr>
 					<th scope="row"><Fragment set:html={what} />{about && <small set:html={about} />}</th>
-					{can.map((it) => <td class:list={{ no: it === false }}>{it === true ? <><Check size={17} /><span class="said">できる</span></> : it === false ? <><span aria-hidden="true">—</span><span class="said">できない</span></> : it}</td>)}
+					{can.map((it) => <td class:list={{ no: it === false }}>{it === true ? <><Check size={17} /><span class="said">できる</span></> : it === false ? <><span aria-hidden="true">—</span><span class="said">できない</span></> : it.split("|").map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</td>)}
 				</tr>
 			))
 		}
@@ -75,6 +75,12 @@ import { agents, differences } from "./agents.ts";
 	}
 	td {
 		color: var(--ink);
+	}
+	/* A narrow cell breaks where agents.ts has a "|". */
+	td,
+	td :global(.last-word) {
+		white-space: normal;
+		word-break: keep-all;
 	}
 	td :global(svg) {
 		display: block;

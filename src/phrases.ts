@@ -27,8 +27,12 @@ export const phrases = (text: string) => {
 		.join("");
 };
 
+/** What belongs to the word before it: "作業中", "落ちるたび". */
+const joined =
+	/^(?:中|後|前|用|側|先|たび|とき|こと|もの|ところ|ため|まま|だけ|ほど|など|ごと|ずつ|でも|しか|あいだ|よう|なら)$/;
 /** What a line does not start with: a space, a particle, or the end of a word whose beginning is a Chinese character. */
 const follows = (word: string, before: string) =>
+	(joined.test(word) && /[\p{L}]$/u.test(before)) ||
 	/^(?:\s|(?:を|は|が|に|で|と|も|の|へ|や|か|て|から|まで|より|ので)$)/.test(word) ||
 	(/^[ぁ-ん]/.test(word) && /[\p{sc=Han}\s]$/u.test(before));
 /** The end of a text, that goes to the next line together: so that no line is only "す。". */

@@ -15,10 +15,10 @@ import { during, request, scenes, still } from "./film.ts";
 import Panel from "./Panel.astro";
 
 const states: Is[] = [
-	{ is: "idle", when: during(["issues", "asked"], ["finished"]) },
+	{ is: "idle", when: during(["issue", "asked"], ["finished"]) },
 	{ is: "busy", when: during(["asked", "finished"]) },
 ];
-const first = during(["issues", "asked"]);
+const first = during(["issue", "asked"]);
 const second = during(["asked"]);
 ---
 
@@ -27,7 +27,7 @@ const second = during(["asked"]);
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="会話の横に Issue の一覧を出し、#31 の本文を読んで「#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
+	label="会話の横で Issue #31 の本文とコメントを読み、「sora の案も入れて、#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
 >
 	<Window worktree="contact-form" states={{ "contact-form": states }}>
 		<i class="near both" data-spot="both"></i>
@@ -37,13 +37,13 @@ const second = during(["asked"]);
 			repository="sample-site"
 			states={states}
 			links={[
-				{ icon: CircleDot, label: "Issues", spot: "issues", open: during(["issues", "pulls"]) },
+				{ icon: CircleDot, label: "Issues", spot: "issues", open: during(["issue", "pulls"]) },
 				{ icon: GitPullRequest, label: "Pull requests", spot: "pulls", open: during(["pulls"]) },
 			]}
-			panel={during(["issues"])}
+			panel={during(["issue"])}
 			aside={during(["ready", "pulls"])}
 			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-			write={{ text: request, when: during(["writing", "asked"]), empty: during(["issues", "writing"], ["asked"]) }}
+			write={{ text: request, when: during(["writing", "asked"]), empty: during(["issue", "writing"], ["asked"]) }}
 		>
 			<i class="near" data-spot="header"></i>
 			<div {...first}>
@@ -64,7 +64,7 @@ const second = during(["asked"]);
 						/>
 					</div>
 					<strong class="title">送れたことが、その場で分かるようにしました</strong>
-					<p>送っているあいだは、ボタンを押せません。</p>
+					<p>sora の案のとおり、送っているあいだはボタンを押せません。</p>
 					<p>PR #33 を作りました。</p>
 				</Answer>
 			</div>

@@ -105,15 +105,16 @@ const { silent } = Astro.props;
 		left: 0;
 		height: 34px;
 		margin-top: 14px;
-		padding: 0;
-		border: 0;
+		padding: 0 15px 0 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 17px;
 		background: none;
-		color: var(--ink-soft);
-		font: 560 13px / 1 var(--font);
+		color: var(--ink);
+		font: 580 13px / 1 var(--font);
 		cursor: pointer;
 	}
 	button:hover {
-		color: var(--ink);
+		border-color: currentColor;
 	}
 	button span {
 		display: flex;

@@ -246,7 +246,8 @@ const nth = (place: number) => `--nth: ${place}`;
 	.figure {
 		--u: calc(100cqw / 1001);
 		position: relative;
-		height: calc(420 * var(--u));
+		/* Without the names of the computers, which are in the row of the button (Once.astro). */
+		height: calc(388 * var(--u));
 	}
 	svg.wide {
 		width: calc(540 * var(--u));
@@ -324,7 +325,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		position: relative;
 		display: grid;
 		grid-template-columns: calc(168 * var(--u)) minmax(0, 1fr);
-		height: calc(340 * var(--u));
+		height: calc(368 * var(--u));
 		overflow: hidden;
 		border-radius: calc(12 * var(--u));
 		background: #0a0a0a;

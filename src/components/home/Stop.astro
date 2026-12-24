@@ -30,8 +30,8 @@ const line = lineOf(topic);
 	.stop {
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 430px) minmax(0, 531px);
-		justify-content: space-between;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 24px;
 		padding: 22px 0 96px var(--indent);
 	}
 	/* With the button below the figure. */
@@ -52,7 +52,9 @@ const line = lineOf(topic);
 		letter-spacing: -0.01em;
 		font-feature-settings: "palt";
 	}
+	/* Not up to the text next to it. */
 	.words :global(h3) {
+		max-width: 430px;
 		font-size: 34px;
 		font-weight: 700;
 		line-height: 50px;

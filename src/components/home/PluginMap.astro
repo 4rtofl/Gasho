@@ -41,6 +41,7 @@ const plugins = [
 ];
 /** The app does not show these yet (catalog.ts). */
 const inBrowser = (id: string) => catalog.some((plugin) => plugin.id === id && !plugin.inApp);
+const inApp = plugins.filter(({ id }) => !inBrowser(id)).map(({ name }) => name);
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
@@ -77,14 +78,14 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 					<input type="checkbox" role="switch" name={id} checked={on} />
 					<span class="does">{does}</span>
 					<span class="switch" aria-hidden="true" />
-					<span class="name">{name}{inBrowser(id) && <em>ブラウザー</em>}</span>
+					<span class="name">{name}</span>
 					<span class="short">{short}</span>
 				</label>
 			))
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}{inBrowser(last.id) && <em>ブラウザー</em>}</span></>}</p>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label="Gasho のセッションの画面の図。入れたプラグインの部品を、枠で囲む">
@@ -143,8 +144,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 					<ul><li>エラーの文を、欄の下に出すようにした</li><li>パスワードが違うときのテストを 2 件足した</li></ul>
 					<div class="part suggestions" {...part("ok")}>
 						<Sparkles size={14} />
-						{suggestions.map((text, i) => <span class="suggestion"><b>{i + 1}</b>{text}</span>)}
-						<X size={13} />
+						{suggestions.map((text, i) => <span class="offer"><span class="suggestion"><b>{i + 1}</b>{text}</span>{i === suggestions.length - 1 && <X size={13} />}</span>)}
 					</div>
 				</div>
 			</div>
@@ -163,7 +163,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		{plugins.some(({ id }) => inBrowser(id)) && <span><em>ブラウザー</em><span><span class="lately">いまは、</span><a href="/faq/#browser">ブラウザーで開く Gasho</a> に出る</span></span>}
+		{inApp.length < plugins.length && <span><span>いまアプリに出るのは {inApp.join(" と ")} で、<span class="phrase">ほかは<a href="/faq/#browser">ブラウザーで開く Gasho</a> に出ます。</span></span></span>}
 	</div>
 </div>
 </Once>
@@ -337,18 +337,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		stroke: var(--wire, var(--ink));
 		stroke-width: 1.5;
 	}
-	em {
-		padding: 1px 6px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 5px;
-		color: var(--ink-soft);
-		font-size: 11.5px;
-		font-style: normal;
-		line-height: 1.4;
-	}
-	:is(.name, .now) em {
-		margin-left: 8px;
-	}
 	a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
@@ -360,7 +348,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	.switches {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 36px;
+		gap: 0 24px;
 		border-top: 1px solid var(--rule);
 	}
 	label {
@@ -708,6 +696,12 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		border-radius: 12px;
 		color: var(--soft);
 	}
+	/* The last one with the button that closes them. */
+	.offer {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
 	.suggestion {
 		display: flex;
 		align-items: center;
@@ -824,13 +818,17 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		position: absolute;
 		top: 100%;
 		right: 0;
+		/* Next to the button (Once.astro). */
+		left: 100px;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px 28px;
+		justify-content: flex-end;
+		gap: 0 28px;
 		margin-top: 14px;
 		color: var(--ink-soft);
 		font-size: 13px;
 		line-height: 34px;
+		text-align: right;
 	}
 	.key > span {
 		display: inline-flex;
@@ -878,16 +876,23 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			width: calc(100% - 36px);
 		}
 	}
-	@media (min-width: 861px) and (max-width: 1140px) {
+	@media (min-width: 861px) and (max-width: 1260px) {
 		.suggestions {
 			gap: 5px;
 			padding-inline: 8px;
 		}
 		.suggestion {
-			padding-right: 10px;
+			padding-right: 9px;
+			font-size: 12.5px;
 		}
 		.suggestions > :global(svg:first-child) {
 			display: none;
+		}
+	}
+	/* Over the lines, as there is no other room (--indent, of the figure next to it). */
+	@media (min-width: 861px) and (max-width: 1050px) {
+		.frame {
+			margin-left: calc(-100% * 17.714 / 82.286);
 		}
 	}
 	/* Names to press, and one part of the app at a time, at a size to read. */
@@ -961,11 +966,10 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			margin: 6px;
 			border-radius: 8px;
 		}
-		.key .lately {
-			display: none;
-		}
 		.key {
 			position: static;
+			justify-content: flex-start;
+			text-align: left;
 			gap: 6px 22px;
 			line-height: 1.7;
 		}

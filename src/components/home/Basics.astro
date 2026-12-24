@@ -141,7 +141,7 @@ const conversations = [
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		align-items: start;
-		gap: 28px;
+		gap: 24px;
 		margin-bottom: 56px;
 	}
 	.shown {
@@ -188,18 +188,19 @@ const conversations = [
 		gap: 7px;
 		height: 34px;
 		margin-top: 14px;
-		padding: 0;
-		border: 0;
+		padding: 0 15px 0 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 17px;
 		background: none;
-		color: var(--ink-soft);
-		font: 560 13px / 1 var(--font);
+		color: var(--ink);
+		font: 580 13px / 1 var(--font);
 		cursor: pointer;
 	}
 	button[hidden] {
 		display: none;
 	}
 	button:hover {
-		color: var(--ink);
+		border-color: currentColor;
 	}
 
 	/* Pieces of the app, which is dark also on a light page. */
@@ -550,7 +551,7 @@ const conversations = [
 	@media (max-width: 1140px) {
 		.first {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 20px;
+			gap: 24px;
 			margin-bottom: 44px;
 		}
 		.shown {

@@ -2,13 +2,18 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { type Beat, keystrokes, type Look, REACH, type Scene, TRAVEL } from "./script.ts";
+import { type Beat, keystrokes, type Look, type Scene, TRAVEL } from "./script.ts";
 
 // In ms.
 /** How long the pointer holds still before the press. */
 const PRESS = 140;
-/** How long it stays after the press, before it goes out of the way. */
+/** How long it stays after the press, before it goes out of the way, and until it is not seen any more (Film.astro). */
 const REST = 900;
+const GONE = 250;
+/** How long it takes to a place, by the way it has to go: the shortest and the longest, and what each width of the picture adds. */
+const REACH = { least: 560, most: 1000, width: 700 };
+/** Where it comes back, seen from what it presses next: a part of the width of the picture. */
+const NEAR = 0.2;
 
 /** Something that goes from place to place (the camera, or the pointer): where it is from each time on. */
 interface Stop {
@@ -19,7 +24,13 @@ interface Stop {
 }
 interface Press {
 	at: number;
+	/** When the pointer sets off for it. */
+	from: number;
 	spot: HTMLElement;
+}
+interface Point {
+	x: number;
+	y: number;
 }
 interface Track {
 	camera: Stop[];
@@ -87,8 +98,8 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 	const changes = scenes.map(({ beats }) =>
 		beats.filter(({ moment }) => moment).map(({ at }) => ({ at, moment: count++ })),
 	);
-	const camera = mover(stage, "cubic-bezier(0.5, 0, 0.12, 1)");
-	const hand = mover(pointer, "cubic-bezier(0.4, 0, 0.1, 1)");
+	const camera = mover(stage, "cubic-bezier(0.45, 0, 0.3, 1)");
+	const hand = mover(pointer, "cubic-bezier(0.35, 0, 0.25, 1)");
 	let tracks: Track[] | undefined;
 	let shown = -1;
 	let under: HTMLElement | undefined;
@@ -136,14 +147,32 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 		return `translate(${shift((left + right) / 2, width)}px, ${shift((top + bottom) / 2, height)}px) scale(${scale})`;
 	}
 
+	/** Where the pointer comes back for its next press: near it, on the side that it was on, and in the picture. */
+	function near({ x, y }: Point, before: Point, view: string): Point {
+		const { offsetWidth: width, offsetHeight: height } = stage;
+		const { a: scale, e, f } = new DOMMatrixReadOnly(view === "none" ? "" : view);
+		const away = Math.hypot(before.x - x, before.y - y);
+		const part = Math.min(1, (width * NEAR) / scale / (away || 1));
+		const inside = (place: number, shift: number, size: number) =>
+			Math.max(size * 0.03 - shift, Math.min(place * scale, size * 0.97 - shift)) / scale;
+		return {
+			x: inside(x + (before.x - x) * part, e, width),
+			y: inside(y + (before.y - y) * part, f, height),
+		};
+	}
+	const put = ({ x, y }: Point) => `translate(${x}px, ${y}px)`;
+
 	/** Goes through all scenes at once, unseen, to find out where the parts are when they are needed. */
 	function rehearse(): Track[] {
+		// What moves in may push the rest along: only when it is there is everything in its place.
+		const moves = picture.closest("[data-playing]");
+		moves?.removeAttribute("data-playing");
 		let place = "none";
-		let rest = `translate(${stage.offsetWidth * 0.62}px, ${stage.offsetHeight * 0.58}px)`;
-		return scenes.map(({ beats }, i) => {
+		let rest = { x: stage.offsetWidth * 0.62, y: stage.offsetHeight * 0.58 };
+		const found = scenes.map(({ beats }, i) => {
 			const presses: Press[] = [];
 			const view: Stop[] = [{ at: 0, over: 0, transform: place }];
-			const path: Stop[] = [{ at: 0, over: 0, transform: rest }];
+			const path: Stop[] = [{ at: 0, over: 0, transform: put(rest) }];
 			let change = 0;
 			for (const { at, moment, press, look } of beats as readonly Beat[]) {
 				const spot = press && find(press);
@@ -151,9 +180,21 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 					const { left, top, right, bottom } = box(spot);
 					// On a wide field, near its start.
 					const x = left + Math.min((right - left) * 0.6, stage.offsetWidth * 0.09);
-					rest = `translate(${x}px, ${top + (bottom - top) * 0.6}px)`;
-					path.push({ at: at - REACH, over: REACH - PRESS, transform: rest });
-					presses.push({ at, spot });
+					const to = { x, y: top + (bottom - top) * 0.6 };
+					const before = presses.at(-1)?.at ?? -REST - GONE;
+					const time = (from: Point) => {
+						const way =
+							Math.hypot(to.x - from.x, to.y - from.y) * new DOMMatrixReadOnly(place === "none" ? "" : place).a;
+						return Math.min(REACH.most, Math.max(REACH.least, 340 + (way / stage.offsetWidth) * REACH.width));
+					};
+					// While nobody sees it, it can be put anywhere.
+					const back = near(to, rest, place);
+					if (at - PRESS - time(back) >= before + REST + GONE) rest = back;
+					const from = Math.max(at - PRESS - time(rest), before + PRESS, 0);
+					path.push({ at: from, over: 0, transform: put(rest) });
+					path.push({ at: from, over: at - PRESS - from, transform: put(to) });
+					presses.push({ at, from, spot });
+					rest = to;
 				}
 				if (moment) show(changes[i]?.[change++]?.moment ?? 0);
 				if (!look) continue;
@@ -162,6 +203,8 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			}
 			return { camera: view, pointer: path, presses };
 		});
+		moves?.setAttribute("data-playing", "");
+		return found;
 	}
 
 	/** Brings the window to a time without having played until there: what has moved since has to be on its way, too. */
@@ -207,11 +250,13 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			}
 			const own = changes[number] ?? [];
 			show(own.findLast(({ at }) => at <= time)?.moment ?? 0);
+			let types = false;
 			for (const { element, spans, text, times } of fields) {
 				if (element.hidden) continue;
 				const since = own.find(({ moment }) => spans.some(([from]) => from === moment));
 				const typed = since ? times.filter((typed) => typed <= time - since.at).length : text.length;
 				element.textContent = text.slice(0, typed).join("");
+				types ||= typed > 0 && typed < text.length;
 			}
 
 			const track = tracks[number];
@@ -220,10 +265,11 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			hand.place(track.pointer, time, playing);
 			const last = track.presses.findLast(({ at }) => at - PRESS <= time);
 			const next = track.presses.find(({ at }) => at - PRESS > time);
-			const coming = next !== undefined && time >= next.at - REACH;
+			const coming = next !== undefined && time >= next.from;
 			const spot = coming ? undefined : last?.spot;
 			pointer.hidden = track.presses.length === 0;
-			pointer.toggleAttribute("data-away", !coming && !(last && time < last.at + REST));
+			// As on a Mac, it is not in the way of what is typed.
+			pointer.toggleAttribute("data-away", !coming && (types || !last || time >= last.at + REST));
 			pointer.toggleAttribute("data-pressing", last !== undefined && time < last.at + PRESS);
 			if (spot !== under) {
 				under?.removeAttribute("data-hover");

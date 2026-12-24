@@ -298,6 +298,21 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 	}
 
 	@container (max-width: 560px) {
+		.name {
+			gap: 10px;
+			padding: 0 14px;
+		}
+		.name > span:first-child {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.name > :last-child {
+			flex: none;
+		}
+		.written .code {
+			padding-inline: 14px;
+		}
 		.colors {
 			grid-template-columns: max-content;
 		}

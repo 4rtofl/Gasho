@@ -14,9 +14,9 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
+import { plugins as catalog } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
 import { menu } from "../window/menu.ts";
-import { onlyInBrowser } from "./browser.ts";
 import Once from "./Once.astro";
 import { repositories } from "./sample.ts";
 
@@ -39,7 +39,8 @@ const plugins = [
 	},
 	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする", short: "ayu の配色" },
 ];
-const browser = onlyInBrowser(plugins.map(({ id }) => id));
+/** The app does not show these yet (catalog.ts). */
+const inBrowser = (id: string) => catalog.some((plugin) => plugin.id === id && !plugin.inApp);
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
@@ -69,7 +70,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 <Once>
 <div class="plugins">
-	<div class="hint"><p>入れたり外したりすると、<span class="phrase">下の画面が変わります。</span>{browser && <><br />{browser}</>}</p><a href="/plugins/">14 個のプラグインを見る</a></div>
 	<div class="switches">
 		{
 			plugins.map(({ id, name, does, short, on }) => (
@@ -77,14 +77,14 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 					<input type="checkbox" role="switch" name={id} checked={on} />
 					<span class="does">{does}</span>
 					<span class="switch" aria-hidden="true" />
-					<span class="name">{name}</span>
+					<span class="name">{name}{inBrowser(id) && <em>ブラウザー</em>}</span>
 					<span class="short">{short}</span>
 				</label>
 			))
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}</span></>}</p>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}{inBrowser(last.id) && <em>ブラウザー</em>}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label="Gasho のセッションの画面の図。入れたプラグインの部品を、枠で囲む">
@@ -163,7 +163,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		<span>{browser ? "ブラウザーで開く Gasho では" : "部品は"}、ホーム・設定・ファイルの表示なども合わせて、18 か所に置けます。</span>
+		{plugins.some(({ id }) => inBrowser(id)) && <span><em>ブラウザー</em><span>いまは、<a href="/faq/#browser">ブラウザーで開く Gasho</a> に出る</span></span>}
 	</div>
 </div>
 </Once>
@@ -265,9 +265,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	function turnOn(plugin: Switch) {
 		const { input, parts } = plugin;
 		input.checked = true;
-		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.textContent ?? "");
-		now?.querySelector("b")?.replaceChildren(words[0] ?? "");
-		now?.querySelector("span")?.replaceChildren(words[1] ?? "");
+		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.cloneNode(true).childNodes ?? []);
+		now?.querySelector("b")?.replaceChildren(...(words[0] ?? []));
+		now?.querySelector("span")?.replaceChildren(...(words[1] ?? []));
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
 		if (knob && wide.matches) {
@@ -337,19 +337,20 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		stroke: var(--wire, var(--ink));
 		stroke-width: 1.5;
 	}
-	.hint {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 8px 26px;
-		margin-bottom: 14px;
+	em {
+		padding: 1px 6px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 5px;
 		color: var(--ink-soft);
-		font-size: 13.5px;
+		font-size: 11.5px;
+		font-style: normal;
+		line-height: 1.4;
+	}
+	:is(.name, .now) em {
+		margin-left: 8px;
 	}
 	a {
 		color: var(--ink);
-		font-size: 15px;
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
@@ -437,7 +438,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		--wire: #fff;
 		position: relative;
 		display: flex;
-		height: 576px;
+		height: 504px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: var(--paper);
@@ -643,7 +644,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		width: 100%;
 		max-width: 680px;
 		margin: 0 auto;
-		padding: 22px 28px 0;
+		padding: 18px 28px 0;
 	}
 	.page > p {
 		margin-top: 3px;
@@ -737,7 +738,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		width: calc(100% - 56px);
 		max-width: 624px;
 		height: 52px;
-		margin: 16px auto 20px;
+		margin: 12px auto 16px;
 		padding: 0 9px 0 18px;
 		border: 1px solid #ffffff2b;
 		border-radius: 18px;
@@ -757,9 +758,10 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	.panel {
 		flex: none;
 		width: 284px;
-		margin: 6px 6px 6px 0;
 		padding: 0 16px;
 		background: var(--paper);
+		border-radius: 0 13px 13px 0;
+		outline-offset: -1.5px;
 	}
 	.top {
 		position: relative;
@@ -817,16 +819,20 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		flex: none;
 	}
 
+	/* In the row of the button (Once.astro). */
 	.key {
+		position: absolute;
+		top: 100%;
+		right: 0;
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 8px 26px;
-		margin-top: 18px;
+		gap: 8px 28px;
+		margin-top: 14px;
 		color: var(--ink-soft);
-		font-size: 13.5px;
+		font-size: 13px;
+		line-height: 34px;
 	}
-	.key span {
+	.key > span {
 		display: inline-flex;
 		align-items: center;
 		gap: 9px;
@@ -941,6 +947,12 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			box-sizing: border-box;
 			width: calc(100cqw - 12px);
 			margin: 6px;
+			border-radius: 8px;
+		}
+		.key {
+			position: static;
+			gap: 6px 22px;
+			line-height: 1.7;
 		}
 		.tabs {
 			padding: 0 15px;

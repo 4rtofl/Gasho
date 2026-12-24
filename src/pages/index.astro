@@ -7,8 +7,8 @@ import AgentsFigure from "../components/home/AgentsFigure.astro";
 import AutomationsDay from "../components/home/AutomationsDay.astro";
 import Basics from "../components/home/Basics.astro";
 import Begin from "../components/home/Begin.astro";
-import { onlyInBrowser } from "../components/home/browser.ts";
 import Dial from "../components/home/Dial.astro";
+import InBrowser from "../components/home/InBrowser.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
 import MachinesFigure from "../components/home/MachinesFigure.astro";
@@ -16,6 +16,7 @@ import Numbers from "../components/home/Numbers.astro";
 import PluginMap from "../components/home/PluginMap.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
+import { plugins } from "../components/plugins/catalog.ts";
 import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
 ---
@@ -35,7 +36,7 @@ import Page from "../layouts/Page.astro";
 				</a>
 				<a class="button try" href="/start/">ブラウザーで見本を試す</a>
 			</div>
-			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux でも使えます。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料で、</span><span class="phrase">コードも公開しています。</span></p>
+			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux のアプリもあります。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料で、</span><span class="phrase">コードも公開しています。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -54,34 +55,34 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="board" size="wide">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">カードをどの列に置くかは、Claude に頼むと変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span>{onlyInBrowser(["kanban"])}</p>
+			<p slot="side">カードをどの列に置くかは、Claude に頼むと変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
-		<Stop topic="plugins" size="full">
-			<h3><span class="phrase">サイドバーから</span><span class="phrase">回答の中まで、</span><span class="phrase">プラグインで変えられる。</span></h3>
-			<p>カタログから選んで入れるか、TypeScript か Rust で自分で書きます。<span class="phrase">起動し直さなくても、</span><span class="phrase">画面が変わります。</span></p>
+		<Stop topic="plugins">
+			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
+			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で自分で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
+			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。いつもの設定のまま動くので、push の前に確認を出す設定なら、答えるまで待ちます。</p>
+			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。だれのコメントで動くかも、絞れます。push の前に確認を出す設定なら、答えるまで待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">エージェントは、セッションごとに選べます。ターミナルで使っていた Claude Code の設定・スキル・MCP サーバーは、そのまま使えます。アカウントは、会話の途中でも切り替えられます。足したアカウントには、<code>claude mcp add</code> の MCP サーバーを入れ直します。</p>
+			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。ターミナルで使っていた Claude Code の設定とスキルは、どのアカウントでもそのまま使えます。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a><a href="/terminal/">ターミナルから移る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">1 台の Mac か Linux だけでも使えます。マシンを足すときは、<span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動きます。手元のパソコンを閉じても、作業は続きます。</p>
-			<p slot="side">Windows では、アプリを使って、Mac か Linux のエージェントに頼みます。スマートフォンでは、Claude Code のセッションを、Anthropic の Claude アプリで続けられます。</p>
+			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Windows からは、アプリで頼みます。Claude Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
 			<p slot="side" class="more"><a href="/machines/">マシンの選び方を見る</a></p>
 			<MachinesFigure slot="figure" />
 		</Stop>
@@ -236,7 +237,9 @@ import Page from "../layouts/Page.astro";
 	/* Said first, and before all else in its section. */
 	.rails .private {
 		color: var(--ink);
-		font-weight: 560;
+		font-size: 19px;
+		font-weight: 620;
+		line-height: 1.7;
 	}
 
 	/* After the last of the lines, across the page. */

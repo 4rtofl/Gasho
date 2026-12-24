@@ -303,8 +303,9 @@ const nth = (place: number) => `--nth: ${place}`;
 		stroke: var(--ink);
 		stroke-width: 1.25;
 	}
+	/* On the page, only what works has a color. */
 	.state {
-		fill: var(--idle);
+		fill: var(--ink-soft);
 	}
 	.state.busy:not(.finished) {
 		fill: var(--busy);

@@ -9,7 +9,7 @@ import Film from "../film/Film.astro";
 import Rail from "../Rail.astro";
 import AppWindow from "../window/AppWindow.astro";
 import { during, scenes, still } from "../window/scenes.ts";
-import { onlyInBrowser } from "./browser.ts";
+import InBrowser from "./InBrowser.astro";
 import { topics } from "./topics.ts";
 ---
 
@@ -25,7 +25,7 @@ import { topics } from "./topics.ts";
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} now={still.scene} />
-			<p class="where">会話で列を変える機能は、Beta です。{onlyInBrowser(["kanban"])}</p>
+			<p class="where">会話で列を変える機能は、Beta です。<InBrowser plugin="kanban" /></p>
 		</div>
 	</Film>
 </div>

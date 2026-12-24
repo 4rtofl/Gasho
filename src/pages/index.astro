@@ -33,6 +33,7 @@ const basics = [
 	<div class="hero wrap">
 		<div class="copy">
 			<h1>自分で作り変えられる、<br />次世代の ADE。</h1>
+			<p class="ade">ADE（Agentic Development Environment）：<span class="phrase">AI エージェントと開発するための環境</span></p>
 			<p class="lead"><span class="phrase">Claude Code や Codex を、</span><span class="phrase">並べて動かすアプリです。</span><br /><span class="phrase">レビューが付いたら直させる。</span><span class="phrase">カンバンの列を会話で変える。</span><span class="phrase">重い作業は別のマシンに任せる。</span><span class="phrase">どれも自分で決められます。</span></p>
 			<div class="action">
 				<a class="button" href="/download/">
@@ -40,7 +41,7 @@ const basics = [
 				</a>
 				<span data-for="default">macOS・Windows・Linux で使えます</span><span data-for="macos">Windows と Linux でも使えます</span><span data-for="windows">macOS と Linux でも使えます</span><span data-for="linux">macOS と Windows でも使えます</span>
 			</div>
-			<p class="ade">ADE（Agentic Development Environment）：<span class="phrase">AI エージェントと開発するための環境</span></p>
+			<p class="free"><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -59,40 +60,40 @@ const basics = [
 
 		<Stop topic="board">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">どのカードをどの列に置くかは、進め方によって違います。頼むと、Claude が決め方のコードを書き直し、カードがその場で移ります。下の 3 つを押すと、試せます。Claude を待つ時間は省いています。</p>
+			<p slot="side">どのカードをどの列に置くかは、Claude に頼めば変わります。<span class="phrase">下の 3 つを押すと、</span>試せます（Claude を待つ時間は省いています）。</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins" size="full">
 			<h3><span class="phrase">サイドバーから</span><span class="phrase">回答の中まで、</span><span class="phrase">プラグインで変えられる。</span></h3>
-			<p>プラグインの部品を置ける場所は、<span class="phrase">18 か所</span>あります。タブを足し、一覧を並べ替え、回答の中にボタンを出せます。カタログから選んで入れるか、TypeScript か Rust で自分で書きます。入れても書き直しても、起動し直さずに画面が変わります。</p>
+			<p>Issue と PR を開くタブ、次の指示を送るボタン、作業中の様子を聞く欄。足りないものは、カタログから選んで入れるか、TypeScript か Rust で自分で書きます。アプリを起動し直さなくても、画面が変わります。</p>
 			<p class="more"><a href="/plugins/">14 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop after="plugins">
 			<h3><span class="phrase">500 個並べても、</span><span class="phrase">軽いまま。</span></h3>
-			<p>エディターの Zed と同じ GPUI を使い、Rust で書いたネイティブのアプリです。ブラウザーを中に持たないので、worktree が増えても、一覧はすぐに動きます。あとから足したプラグインの画面も、同じ GPUI の部品で描きます。</p>
+			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描くので、worktree が増えても、一覧はすぐに動きます。</p>
 			<Numbers slot="side" />
 		</Stop>
 
 		<Stop topic="triggers" size="small">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p>「レビューが付いたら、直して返事をする」と会話で伝えておくと、そのときにセッションが起動して、作業を始めます。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
-			<p class="more"><a href="/automations/">1 日の動きを、図で見る</a></p>
+			<p>「レビューが付いたら、直して返事をする」と会話で伝えておくと、そのときに作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
+			<p class="more"><a href="/automations/">1 日の動きと、止め方を見る</a></p>
 			<AutomationsCard slot="side" />
 		</Stop>
 
 		<Stop topic="agents" size="small">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p>Claude Code・Codex・Antigravity・Qwen Code を、セッションごとに選べます。どれで動かしても、同じ一覧に並び、同じ画面で会話できます。</p>
-			<p>Claude Code のセッションは、会話の途中でも、仕事用と個人用のアカウントを切り替えて続けられます。使用量は、会話の下にいつも出ています。</p>
+			<p>Claude Code・Codex・Antigravity・Qwen Code を、セッションごとに選べます。どれも、同じ一覧に並びます。</p>
+			<p>Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
 			<AccountsCard slot="side" />
 		</Stop>
 
 		<Stop topic="machines">
 			<h3><span class="phrase">どのマシンで動かすかも、</span><span class="phrase">自分で決める。</span></h3>
-			<p>Mac や Linux のマシンに gasho-daemon というプログラムを入れると、そこでセッションが動きます。重い作業は別のマシンに任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
+			<p>Mac や Linux のマシンに gasho-daemon を入れると、重い作業をそこに任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
 			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 			<dl slot="side">
 				<div><dt>別のパソコンから</dt><dd>登録コードを入れると、同じ一覧が開きます。</dd></div>
@@ -109,11 +110,16 @@ const basics = [
 
 		<Stop topic="server" size="last">
 			<h2 class="closing">画面からサーバーまで、<br />自分で作り変えられる。</h2>
-			<p>コードは MPL-2.0 で公開しているので、プラグインで足りない所は、コードから直せます。</p>
-			<p>各マシンのセッションをまとめて手元のアプリに渡す Gasho サーバーも、自分のマシンに置きます。自宅の Mac でも VPS でも、1 台だけで使うときはその 1 台でも動きます。会話や使い方の記録は、開発元に届きません。無料で使えます。</p>
+			<p>各マシンのセッションをまとめる Gasho サーバーも、自分のマシンに置きます。自宅の Mac でも VPS でも動きます。</p>
+			<p>Mac か Linux なら、1 台だけでも使えます。そのときは、<a href="/docs/">コマンドで入れます</a>。</p>
 			<div class="action">
 				<a class="button" href="/download/">ダウンロード</a><span>インストーラーが、要るものを順に入れていきます</span>
 			</div>
+			<dl slot="side">
+				<div><dt>料金</dt><dd>どの機能も無料です。登録も要りません。</dd></div>
+				<div><dt>会話や使い方の記録</dt><dd>開発元には届きません。<a href="/how-it-works/">データの行き先</a></dd></div>
+				<div><dt>コード</dt><dd>MPL-2.0 で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
+			</dl>
 		</Stop>
 	</div>
 </Page>
@@ -148,13 +154,14 @@ const basics = [
 	}
 	.lead {
 		max-width: 520px;
-		margin-top: 26px;
+		margin-top: 20px;
 		color: var(--ink-soft);
 		font-size: 17px;
 		line-height: 1.9;
 	}
-	.ade {
-		margin-top: 26px;
+	.ade,
+	.free {
+		margin-top: 16px;
 		color: var(--ink-soft);
 		font-size: 13.5px;
 		line-height: 1.7;
@@ -187,12 +194,14 @@ const basics = [
 	.more {
 		font-size: 15px;
 	}
-	.more a {
+	p a,
+	dd a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	.more a:hover {
+	p a:hover,
+	dd a:hover {
 		text-decoration-color: currentColor;
 	}
 	dl {

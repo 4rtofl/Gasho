@@ -25,9 +25,9 @@ const slower = 200;
 		<div class="picture" aria-hidden="true">
 			<div class="rows"></div>
 			<div class="time"><i></i><b></b></div>
-			<p><span>{drawn} ms：500 個を描き終える</span><span>{picture} ms：60 Hz の画面の 1 コマ</span></p>
+			<p><span>{drawn} ms：500 個を描き終える（線 1 本が 1 個）</span><span>{picture} ms：60 Hz の画面の 1 コマ</span></p>
 		</div>
-		<p class="measured"><span class="phrase">線 1 本が、worktree 1 個です。</span><span class="phrase">Linux のリリースビルドで測った中央値。</span><span class="phrase">GPU が描く時間は含みません。</span><span class="phrase slow">上の動きは、{slower} 倍ゆっくりにしています。</span></p>
+		<p class="measured"><span class="phrase">Linux のリリースビルドの中央値で、</span><span class="phrase">GPU が描く時間は除きます。</span><span class="phrase slow">上の動きは、{slower} 倍ゆっくりにしています。</span></p>
 	</div>
 </Once>
 

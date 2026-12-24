@@ -455,6 +455,7 @@ const drawn = [
 	}
 	.talk {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 13px;
 		padding: 14px 11px;
 	}
@@ -551,6 +552,9 @@ const drawn = [
 			padding: 0 10px;
 			border-radius: 9px;
 		}
+		.rule span {
+			font-size: min(10.5px, 2.55vw);
+		}
 		.title,
 		.chips,
 		.about span,
@@ -561,6 +565,7 @@ const drawn = [
 			letter-spacing: 0;
 		}
 		.chat {
+			min-width: 0;
 			min-height: 462px;
 			padding-bottom: 4px;
 			border-top: 1px solid #ffffff1a;

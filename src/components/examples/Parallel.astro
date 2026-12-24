@@ -32,7 +32,7 @@ const answers = [
 	<div class="lane sign-up">
 		<b class="name"><i></i>sign-up<small>#35 会員登録の画面が無い</small><em class="before">答えを待っている</em><em class="after">PR ができた</em></b>
 		<div class="line">
-			<span class="commit">登録の画面を足す</span>
+			<span class="commit">登録の画面を作る</span>
 			<div class="question">
 				<b><MessageCircleQuestion size={15} />Claude からの質問</b>
 				<p data-phrases>登録した人に、確認のメールを送りますか？</p>
@@ -418,7 +418,7 @@ const answers = [
 		}
 	}
 	/* On a tablet, the two lanes are side by side under the message. */
-	@media (min-width: 701px) and (max-width: 1120px) {
+	@media (min-width: 760px) and (max-width: 1120px) {
 		.parallel {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
@@ -429,9 +429,15 @@ const answers = [
 		.sign-up {
 			grid-template-rows: auto 1fr;
 		}
+		/* The state is under the name in both, so that the branches begin at the same height. */
 		.name {
-			min-height: 56px;
-			align-content: start;
+			display: grid;
+			grid-template-columns: 9px auto minmax(0, 1fr);
+			gap: 7px 9px;
+		}
+		.name em {
+			grid-column: 2 / -1;
+			justify-self: start;
 		}
 		.line {
 			align-self: start;

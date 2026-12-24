@@ -134,7 +134,7 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 					<h2>{name}</h2>
 					<dl>
 						{Object.entries({ 通るところ: goes, 残るところ: kept, 外の送り先: outside }).map(([where, [short, rest]]) => (
-							<div><dt>{where}</dt><dd><b>{short.split(/(?<= →) /).map((stop, i) => <>{i > 0 && " "}<span>{stop}</span></>)}</b>{rest && <p>{rest}</p>}</dd></div>
+							<div><dt>{where}</dt><dd><b data-phrases>{short.split(/(?<= →) /).map((stop, i) => <>{i > 0 && " "}<span>{stop}</span></>)}</b>{rest && <p>{rest}</p>}</dd></div>
 						))}
 					</dl>
 				</section>

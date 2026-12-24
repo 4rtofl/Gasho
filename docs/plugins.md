@@ -39,7 +39,7 @@ TypeScript で書いたプラグインは、Gasho と同じ権限で動きます
 | `worktree.remove` | worktree を削除する |
 | `terminal` | ターミナルを開く |
 
-プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、`gasho-daemon service install` で起動し直します。作業中の Codex・Antigravity・Qwen Code は止まるので、終わってから流します。
+プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、[`gasho-daemon` を起動し直します](daemon-setup.md#設定)。
 
 ## 作ってみる
 
@@ -215,7 +215,7 @@ gasho-hub plugin add --link dist
 | `ctx.emit(topic, data)` | 画面に知らせる。画面では `useEvent` で受け取る |
 
 - 引数はブラウザーから来るので、使う前に確かめます
-- `PluginError` に書いた文は、そのまま画面に出ます。ほかのエラーは「処理に失敗しました」とだけ出て、中身は `gasho-daemon` のログに残ります
+- `PluginError` に書いた文は、そのまま画面に出ます。ほかのエラーでは「処理に失敗しました。」と出て、中身は `gasho-daemon` のログに残ります
 - 呼ばれなくても続ける処理は `start(ctx)` で始め、`stop()` で終えます
 
 ## 設定の画面とテーマ

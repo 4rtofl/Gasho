@@ -187,8 +187,10 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 				const spot = press && find(press);
 				if (press && spot) {
 					const { left, top, right, bottom } = box(spot);
-					// On a wide field, near its start.
-					const x = left + Math.min((right - left) * 0.6, stage.offsetWidth * 0.09);
+					// On what is wide, near its start. In a field, after what is written there.
+					const x = spot.hasAttribute("data-field")
+						? right + stage.offsetWidth * 0.03
+						: left + Math.min((right - left) * 0.6, stage.offsetWidth * 0.09);
 					const to = { x, y: top + (bottom - top) * 0.6 };
 					const before = presses.at(-1)?.at ?? -REST - GONE;
 					const time = (from: Point) => {

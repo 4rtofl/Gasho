@@ -10,7 +10,7 @@ const about = (topic: TopicId) => topic;
 /** What is typed in the introduction. */
 export const requests = {
 	fix: "落ちるのを直して、PR を出して",
-	arrange: "作業中・CI 待ち・レビュー待ち・完了に分けて",
+	arrange: "カードを、進み具合に合う列に分けて",
 	teach: "PR にレビューが付いたら、直して返事をして",
 	add: "送る前に、確認の画面を出して",
 } as const;

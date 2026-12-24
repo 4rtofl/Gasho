@@ -27,7 +27,8 @@ import Page from "../layouts/Page.astro";
 		<div class="copy">
 			<h1>自分で作り変えられる、<br />次世代の ADE。</h1>
 			<p class="ade">ADE（Agentic Development Environment）：<span class="phrase">AI エージェントと開発するための環境</span></p>
-			<p class="lead"><span class="phrase">Claude Code や Codex を、</span><span class="phrase">並べて動かすアプリです。</span><span class="phrase">質問や確認を待つものは、</span><span class="phrase">先頭に出ます。</span><br /><span class="phrase">レビューが付いたら直させる。</span><span class="phrase">カンバンの列を会話で変える。</span><span class="phrase">重い作業は別のマシンに任せる。</span><span class="phrase">どれも自分で決められます。</span></p>
+			<p class="what"><span class="phrase">Claude Code や Codex を、</span><span class="phrase">並べて動かすアプリです。</span><span class="phrase">質問や確認を待つものは、</span><span class="phrase">先頭に出ます。</span></p>
+			<p class="lead"><span class="phrase">レビューが付いたら直させる。</span><span class="phrase">カンバンの列を会話で変える。</span><span class="phrase">重い作業は別のマシンに任せる。</span><span class="phrase">どれも自分で決められます。</span></p>
 			<div class="action">
 				<a class="button" href="/download/">
 					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
@@ -73,6 +74,7 @@ import Page from "../layouts/Page.astro";
 		<Stop topic="triggers" size="small">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
 			<p>「レビューが付いたら、直して返事をする」と会話で伝えておくと、そのときに作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
+			<p>伝えていない作業は始まりません。push の前に確認を出すかどうかも、いつもの Claude Code の設定のとおりです。</p>
 			<p class="more"><a href="/automations/">1 日の動きと、止め方を見る</a></p>
 			<AutomationsCard slot="side" />
 		</Stop>
@@ -113,6 +115,7 @@ import Page from "../layouts/Page.astro";
 				<div><dt>料金</dt><dd>どの機能も無料です。アカウントも作りません。</dd></div>
 				<div><dt>会話や使い方の記録</dt><dd>開発元には届きません。<a href="/how-it-works/">データの行き先</a></dd></div>
 				<div><dt>コード</dt><dd>MPL-2.0 で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
+				<div><dt>やめるとき</dt><dd>repo も会話も、そのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</dd></div>
 			</dl>
 			<Begin slot="figure" />
 		</Stop>
@@ -169,9 +172,16 @@ import Page from "../layouts/Page.astro";
 		grid-column: 2;
 		padding: 50px 0 40px;
 	}
+	.what {
+		margin-top: 20px;
+		font-size: 19px;
+		font-weight: 560;
+		line-height: 1.75;
+		letter-spacing: -0.01em;
+	}
 	.lead {
 		max-width: 520px;
-		margin-top: 20px;
+		margin-top: 10px;
 		color: var(--ink-soft);
 		font-size: 17px;
 		line-height: 1.9;

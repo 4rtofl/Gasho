@@ -64,16 +64,6 @@ const line = lineOf(topic ?? after ?? "plugins");
 		letter-spacing: -0.035em;
 		font-feature-settings: "palt";
 	}
-	.small .words :global(h3) {
-		font-size: 25px;
-		font-weight: 680;
-		line-height: 40px;
-		letter-spacing: -0.03em;
-	}
-	.full .words :global(h3) {
-		font-size: clamp(27px, 3.3vw, 42px);
-		line-height: 1.4;
-	}
 	.topic + :global(h3) {
 		margin-top: 10px;
 	}
@@ -128,10 +118,6 @@ const line = lineOf(topic ?? after ?? "plugins");
 		.words :global(h3) {
 			font-size: 25px;
 			line-height: 38px;
-		}
-		.small .words :global(h3) {
-			font-size: 20px;
-			line-height: 32px;
 		}
 		.words :global(p:not(.topic)),
 		.side > :global(p) {

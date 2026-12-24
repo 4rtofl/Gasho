@@ -4,18 +4,24 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // How a plugin gets made: on the left its code, on the right the Gasho that it is linked to.
-import FileDiff from "@lucide/astro/icons/file-diff";
-import X from "@lucide/astro/icons/x";
 import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
 import { asStyle, themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
+import Buttons from "./Buttons.astro";
 import Editor from "./Editor.astro";
 import { during, scenes, still } from "./film.ts";
+import { requests } from "./sample.ts";
 
-const opened = during(["opened"]);
-const files = ["src/sign-up.ts", "src/date.ts", "test/sign-up.test.ts"];
+const first = during(["empty", "sent"]);
+const second = during(["sent"]);
+const states: Is[] = [
+	{ is: "idle", when: during(["empty", "sent"], ["ready"]) },
+	{ is: "busy", when: during(["sent", "ready"]) },
+];
 ---
 
 <Film
@@ -23,31 +29,30 @@ const files = ["src/sign-up.ts", "src/date.ts", "test/sign-up.test.ts"];
 	still={still}
 	size={[1400, 600]}
 	phone={[668, 920]}
-	label="左でプラグインのコードを書いて保存すると、右の Gasho のヘッダーに「変更」のボタンが出る。押すとパネルが開き、コードを直すと開いたまま中身が入れ替わる"
+	label="左でプラグインのコードを書いてビルドし、コマンドを 1 つ流すと、右の Gasho の会話の下に、指示のボタンが 2 つ出る。押すとそのまま送られる。コードに 1 つ書き足して保存すると、ボタンが 3 つに増える"
 >
 	<div class="editor" style={asStyle(themes.gasho)}><Editor /></div>
 	<div class="app">
 		<i class="near" data-spot="result"></i>
 		<div class="shifted">
 			<Window worktree="sign-up">
-				<Session
-					name="登録の画面"
-					worktree="sign-up"
-					repository="sample-app"
-					machine="build-server"
-					states={[{ is: "idle" }]}
-					links={[{ icon: FileDiff, label: "変更", spot: "changes", open: opened, when: during(["shown"]) }]}
-					panel={opened}
-				>
-					<Answer at="13:40" request="登録の画面で、生年月日もチェックして" took="13:52 · 12 分">
-						<strong class="title">生年月日をチェックするようにしました</strong>
-						<p>先の日付を入れると、登録できません。</p>
-					</Answer>
-					<div slot="panel">
-						<div class="head">
-							<b><span {...during(["opened", "swapped"])}>未コミットの変更</span><span class="new" {...during(["swapped"])}>未コミットの変更 3 件</span></b><X />
-						</div>
-						<ul>{files.map((file) => <li> M {file}</li>)}</ul>
+				<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 1, when: first }, { number: 2, when: second }]}>
+					<div {...first}>
+						<Answer at="13:40" request="登録の画面で、生年月日もチェックして" took="13:52 · 12 分">
+							<strong class="title">生年月日をチェックするようにしました</strong>
+							<p>先の日付を入れると、登録できません。</p>
+						</Answer>
+						<div class="below arrives" {...during(["shown", "sent"])}><Buttons more={during(["grown"])} /></div>
+					</div>
+					<div {...second}>
+						<Answer turn={2} at="14:05" request={requests[0] ?? ""} took="14:06 · 24 秒" when={during(["ready"])}>
+							<div slot="work" {...during(["sent", "ready"])}>
+								<Working doing={[{ text: "テストを流しています" }]} tools={[{ name: "Bash", on: "npm test", under: {} }]} />
+							</div>
+							<strong class="title">148 件、すべて通りました</strong>
+							<p>足したのは、先の日付を断る場合の 1 件です。</p>
+						</Answer>
+						<div class="below" {...during(["ready"])}><Buttons more={during(["grown"])} /></div>
 					</div>
 				</Session>
 			</Window>
@@ -74,87 +79,49 @@ const files = ["src/sign-up.ts", "src/date.ts", "test/sign-up.test.ts"];
 	/* Where the camera goes. */
 	.near {
 		position: absolute;
-		inset: 0 0 auto;
-		height: calc(350 * var(--u));
+		inset: calc(150 * var(--u)) 0 auto;
+		height: calc(330 * var(--u));
 	}
 	/* The sidebar is out of the picture. */
 	.shifted {
 		position: absolute;
 		inset: 0 0 0 calc(-248 * var(--u));
 	}
-	.app :global(.panel) {
-		width: calc(330 * var(--u));
+	.below {
+		margin-top: calc(14 * var(--u));
 	}
-	/* What has just come in through the code. */
-	.app :global(.link) {
-		border-radius: calc(6 * var(--u));
+	:global([data-playing]) .arrives {
+		animation: make-arrives 2.2s ease-out;
 	}
-	:global([data-playing]) .app :global(.link) {
-		animation: arrived 2.2s ease-out;
-	}
-	@keyframes arrived {
+	@keyframes make-arrives {
 		from {
-			box-shadow: 0 0 0 0 #fff;
 			opacity: 0;
-			scale: 0.6;
+			translate: 0 calc(10 * var(--u));
 		}
-		14% {
-			box-shadow: 0 0 0 calc(5 * var(--u)) #ffffff80;
+		18% {
 			opacity: 1;
-			scale: 1;
+			translate: none;
 		}
-		60% {
-			box-shadow: 0 0 0 calc(5 * var(--u)) #ffffff40;
-		}
-		to {
-			box-shadow: 0 0 0 calc(5 * var(--u)) #fff0;
-		}
-	}
-	.head {
-		--icon: 16;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: calc(18 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		font-size: calc(16 * var(--u));
-	}
-	.head b {
-		font-weight: 600;
-	}
-	:global([data-playing]) .new {
-		animation: fresh 1.6s ease-out;
-	}
-	@keyframes fresh {
-		from {
-			background: #ffffff59;
-		}
-	}
-	ul {
-		padding: calc(14 * var(--u)) calc(18 * var(--u));
-		font: calc(13 * var(--u)) / 2 var(--mono);
-		white-space: pre;
 	}
 	@container (max-width: 560px) {
 		.editor {
 			inset: 0 0 auto;
 			width: 100%;
-			height: calc(548 * var(--u));
+			height: calc(436 * var(--u));
 			border-right: 0;
 			border-bottom: 1px solid var(--edge);
 		}
 		.app {
-			inset: calc(548 * var(--u)) 0 0;
+			inset: calc(436 * var(--u)) 0 0;
+		}
+		.near {
+			top: calc(80 * var(--u));
 		}
 		.shifted {
 			left: 0;
 		}
 		.app :global(.composer) {
 			display: none;
-		}
-		.app :global(.panel) {
-			left: auto;
-			width: calc(390 * var(--u));
 		}
 	}
 </style>

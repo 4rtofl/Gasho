@@ -35,7 +35,7 @@ import Page from "../layouts/Page.astro";
 				</a>
 				<a class="button try" href="/start/">ブラウザーで見本を試す</a>
 			</div>
-			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux でも使えます。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
+			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux でも使えます。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料です。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -84,7 +84,6 @@ import Page from "../layouts/Page.astro";
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
 			<p>Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。アプリでは、このマシンを working server と呼びます。</p>
-			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 			<dl slot="side">
 				<div><dt>1 台で使うなら</dt><dd>アプリ・gasho-daemon・Gasho サーバーの 3 つを、同じ Mac か Linux に入れます。</dd></div>
 				<div><dt>Windows では</dt><dd>アプリを入れて、エージェントは Mac か Linux のマシンで動かします。</dd></div>
@@ -107,7 +106,8 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="server" size="last">
 			<h2 class="closing">まとめるサーバーも、<br />自分のマシンに置く。</h2>
-			<p>Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。</p>
+			<p>Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。会話や使い方の記録は、Gasho の開発元に届きません。</p>
+			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 			<div class="action">
 				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
 			</div>

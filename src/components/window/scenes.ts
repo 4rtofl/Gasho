@@ -90,7 +90,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "場所を選ぶ",
+			name: "並べて動かす",
 			length: send.add + 8900,
 			beats: [
 				{ at: 0, moment: "pause" },

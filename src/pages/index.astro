@@ -34,7 +34,7 @@ import Page from "../layouts/Page.astro";
 				<a class="button" href="/download/">
 					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
 				</a>
-				<a class="button try" href="/start/">見本を試す</a>
+				<a class="button try" href="/start/">入れずに試す</a>
 			</div>
 			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux のアプリもあります。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">どの機能も無料で、</span><span class="phrase">コードも公開しています。</span></p>
 		</div>
@@ -49,13 +49,13 @@ import Page from "../layouts/Page.astro";
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>worktree に分けて、エージェントを並べて動かすことは、いまの多くの ADE でもできます。<br />Gasho では、そのあとの進め方まで、自分の仕事に合わせて作り変えられます。</p>
+			<p>worktree に分けて並べて動かし、返事を待つものが先頭に出る。<span class="phrase">ここまでは、</span><span class="phrase">最初から</span>できます。<br />そのあとの進め方は、下の 6 つから、自分の仕事に合わせて変えられます。</p>
 			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a><a href="/terminal/">ターミナルから移る</a></p>
 		</div>
 
 		<Stop topic="board" size="wide">
-			<h3>会話で、作り変える。</h3>
-			<p slot="side">カードをどの列に置くかは、Claude に頼むと変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
+			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に</span><span class="phrase">頼んで変える。</span></h3>
+			<p slot="side">カードをどの列に置くかは、自分のコードで決められます。コードは Claude が書き、書き終わると、すぐに列が変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
@@ -68,7 +68,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。だれのコメントで動くかも、絞れます。push の前に確認を出す設定なら、答えるまで待ちます。</p>
+			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。だれのコメントで動くかも、絞れます。確認を出すかは、ふだんの Claude Code の設定のとおりで、出たときは、答えるまで待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
@@ -89,7 +89,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="server">
 			<h3><span class="phrase">会話も、</span><span class="phrase">使い方の記録も、</span><span class="phrase">開発元に届かない。</span></h3>
-			<p slot="side">各マシンのセッションをまとめる Gasho サーバーも、自分のマシンに置くからです。1 台で使うなら同じマシンに、何台も使うなら自宅の Mac か VPS に入れます。つながるのは、登録した自分のパソコンとマシンだけです。</p>
+			<p slot="side">指示と回答が通るのは、自分のマシンと、Claude などの AI のサービスだけです。Gasho が開発元に送るのは、新しい版の問い合わせと、ダウンロードの要求だけです。セッションをまとめる Gasho サーバーも、1 台で使うなら同じマシンに、何台も使うなら自宅の Mac か VPS に置きます。</p>
 			<p slot="side" class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a><a href="/docs/hub-setup/">外からもつなぐ</a></p>
 		</Stop>
 	</div>
@@ -103,7 +103,7 @@ import Page from "../layouts/Page.astro";
 	</section>
 
 	<section class="part wrap">
-		<h2><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h2>
+		<h2><span class="phrase">作り変える前から、</span><span class="phrase">これが使える。</span></h2>
 		<div class="figure"><Basics /></div>
 	</section>
 
@@ -119,7 +119,7 @@ import Page from "../layouts/Page.astro";
 		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
 		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめるときも、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。<a href="/docs/uninstall/">消し方を見る</a></p>
 		<div class="action">
-			<a class="button" href="/download/"><span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード</a><a class="button try" href="/start/">見本を試す</a>
+			<a class="button" href="/download/"><span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード</a><a class="button try" href="/start/">入れずに試す</a>
 		</div>
 	</section>
 </Page>

@@ -38,7 +38,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	</li>
 	<li>
 		<b>アプリをつなぐ</b>
-		<p>アプリをダウンロードして開きます。登録コードは 1&nbsp;回で使い終わるので、<span class="phrase">gasho-hub pair で</span><span class="phrase">もう 1&nbsp;つ出して</span>入れます。</p>
+		<p>アプリをダウンロードして開きます。手順 1 の登録コードは使い終わっているので、<span class="phrase">gasho-hub pair で</span><span class="phrase">もう 1&nbsp;つ出して</span>入れます。</p>
 		<div class="seen pair" aria-hidden="true">
 			<span class="title"><KeyRound size={15} /><span>この端末を登録する</span></span>
 			<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>
@@ -48,7 +48,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	</li>
 	<li>
 		<b>repo を選んで、頼む</b>
-		<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。worktree を選んで、ふだんの言葉で頼みます。</p>
+		<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。選んで、ふだんの言葉で頼みます。worktree を分けて進めることも、頼めます。</p>
 		<div class="seen work" aria-hidden="true">
 			<span class="repository"><ChevronDown size={14} />sample-app</span>
 			{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}

@@ -412,4 +412,24 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 			max-width: 360px;
 		}
 	}
+	/* On a tablet, the two lanes are side by side under the message. */
+	@media (min-width: 701px) and (max-width: 1120px) {
+		.parallel {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.ask {
+			grid-column: 1 / -1;
+		}
+		.lane,
+		.sign-up {
+			grid-template-rows: auto 1fr;
+		}
+		.name {
+			min-height: 56px;
+			align-content: start;
+		}
+		.line {
+			align-self: start;
+		}
+	}
 </style>

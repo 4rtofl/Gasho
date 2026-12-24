@@ -70,8 +70,8 @@ const window = () =>
 
 const customize = () => {
 	const kinds = [
-		{ paper: app, raised, text: letters, soft: dim, chip: "#17395c" },
-		{ paper: "#f6f5f1", raised: "#e6e4dc", text: "#1c1c1c", soft: "#6d6d68", chip: "#1c1c1c" },
+		{ paper: app, raised, text: letters, soft: dim, chip: "#7a4d06" },
+		{ paper: "#0f2a22", raised: "#235044", text: "#e8efe6", soft: "#8aa598", chip: "#7a4d06" },
 		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#8a6a1c" },
 	];
 	// Two worktrees in each of the colors.
@@ -224,7 +224,7 @@ const agents = () =>
 const examples = () =>
 	[
 		box(0, 0, 500, 104, { r: 18, stroke: edge }),
-		text("#40 と #38 を進めて", 30, 63, { size: 33, weight: 600, fill: ink }),
+		text("#40 と #35 を進めて", 30, 63, { size: 33, weight: 600, fill: ink }),
 		line("M120 104V300M120 104V180Q120 210 150 210H350Q380 210 380 240V300", ink, 3),
 		...[
 			[0, "#42"],
@@ -338,7 +338,7 @@ const make = () =>
 
 export const pages = (questions: string[], versions: string[], plugins: string[]): Record<string, Card> => ({
 	index: { title: ["自分で", "作り変えられる、", "次世代の ADE。"], picture: window() },
-	customize: { title: ["どこまで、", "作り変えられるか。"], picture: customize() },
+	customize: { title: ["色から本体まで、", "作り変えられる。"], picture: customize() },
 	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
 	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
 	terminal: { title: ["ターミナルの", "会話を、", "続きから。"], picture: terminal() },

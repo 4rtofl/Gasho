@@ -3,69 +3,25 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import Plus from "@lucide/astro/icons/plus";
 import Copy from "../components/Copy.astro";
 import Check from "../components/screen/Check.astro";
+import Stop from "../components/screen/Stop.astro";
 import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
 
 const ends = [
-	{ name: "セッションが終わった", cells: ["そのセッションの許可が消えます。"] },
 	{
-		name: "ホームで「やめさせる」を押した",
-		cells: ["そのセッションの許可が消えます。次に使うときは、また聞かれます。"],
-	},
-	{ name: "操作されるパソコンで止めた", cells: ["そのパソコンの許可が、すべて消えます。"] },
-	{ name: "設定を「使わせない」に変えた", cells: ["そのパソコンの許可が、すべて消えます。"] },
-	{
-		name: "エージェントのマシンとの接続が切れた",
-		cells: ["そのマシンのセッションの許可が消えます。つながったあとに使うと、また聞かれます。"],
-	},
-];
-
-const systems = [
-	{
-		name: "macOS",
-		cells: ["macOS 14 以降・Apple シリコン", "<code>Control+Option+Shift+S</code>", "止まります", "メニューバーの印"],
+		name: "そのセッションの許可",
+		cells: ["セッションが終わると消えます。ホームで「やめさせる」を押しても消え、次に使うときは、また聞かれます。"],
 	},
 	{
-		name: "Windows",
-		cells: [
-			"Windows 10（1703 以降）・11・x64",
-			"<code>Ctrl+Alt+Shift+S</code>",
-			"止まります。止まらない設定にもできます",
-			"通知領域のアイコン",
-		],
+		name: "そのパソコンの許可のすべて",
+		cells: ["操作されるパソコンで止めるか、設定を「使わせない」に変えると消えます。"],
 	},
 	{
-		name: "Linux（X11）",
-		cells: ["x86_64・glibc 2.35 以降", "<code>Ctrl+Alt+Shift+S</code>", "止まります", "画面の右上の印"],
-	},
-	{
-		name: "Linux の GNOME（Wayland）",
-		cells: [
-			"GNOME 45 以降",
-			"GNOME 48 以降は <code>Ctrl+Alt+Shift+S</code>。47 までは、上のバーの共有の印から止めます",
-			"<strong>止まりません</strong>",
-			"上のバーの共有の印",
-		],
-	},
-	{
-		name: "Linux の KDE Plasma（Wayland）",
-		cells: [
-			"KDE Plasma 6.1 以降",
-			"<code>Ctrl+Alt+Shift+S</code>",
-			"<strong>止まりません</strong>",
-			"共有中と、通知に出ます",
-		],
-	},
-	{
-		name: "Linux の Hyprland",
-		cells: [
-			"x86_64・glibc 2.35 以降",
-			"Hyprland の設定で割り当てると、<code>Ctrl+Alt+Shift+S</code>。無いときは、アプリか <code>gasho-senju</code> を終わらせて止めます",
-			"<strong>止まりません</strong>",
-			"出ません",
-		],
+		name: "エージェントのマシンにあるセッションの許可",
+		cells: ["そのマシンとの接続が切れると消えます。つながったあとに使うと、また聞かれます。"],
 	},
 ];
 
@@ -118,10 +74,23 @@ const waits = [
 		</div>
 		<Check />
 
-		<section id="shots">
+		<section class="wide" id="stop">
+			<h2><span class="phrase">操作を</span><span class="phrase">止めるには</span></h2>
+			<div class="text"><p>操作されるパソコンの前で、止めるキーを押します。止まっているあいだは、どの命令も断られます。もう一度押すと、また動きます。</p></div>
+			<Stop />
+		</section>
+
+		<section id="permissions">
+			<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
 			<div class="text">
-				<h2><span class="phrase">撮った画面の</span><span class="phrase">行き先</span></h2>
+				<p>Gasho サーバーは、アプリで押された答えだけを許可として残します。エージェントのマシンが「許されている」と伝えてきても、記録が無ければ通しません。</p>
+				<p>聞かれて許したときは、1 台を同時に操作できるのは、1 つのセッションだけです。ほかのセッションが操作していると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
+				<div class="table"><Table heads={["許可", "消えるとき"]} rows={ends} /></div>
 			</div>
+		</section>
+
+		<section id="shots">
+			<h2><span class="phrase">撮った画面の</span><span class="phrase">行き先</span></h2>
 			<div class="text">
 				<p>撮るのは、画面の全体です。アプリや窓を選んで許すことはできません。撮った画面は、Gasho サーバーを通ってエージェントに渡り、そのエージェントの会社に届きます。見せたくないものは、閉じておいてください。</p>
 				<p><a href="/how-it-works/">ほかのデータが、どこを通るか</a></p>
@@ -129,47 +98,29 @@ const waits = [
 		</section>
 
 		<section id="record">
+			<h2><span class="phrase">打った文字の</span><span class="phrase">記録</span></h2>
 			<div class="text">
-				<h2><span class="phrase">打った文字の</span><span class="phrase">記録</span></h2>
-				<p>Gasho サーバーと、操作されるパソコンの両方に、エージェントがした操作の記録が残ります。どちらにも、撮った画像は残りません。打った文字は、次のように残ります。</p>
-				<p>確かめるときのパスワードは、試すためのものを使ってください。パソコンの側の記録は、書かないようにもできます。</p>
+				<p>Gasho サーバーと、操作されるパソコンの両方に、エージェントがした操作の記録が残ります。打った文字も残るので、確かめるときのパスワードは、試すためのものを使ってください。撮った画像は、どちらにも残りません。</p>
+				<div class="table"><Table heads={["記録", "残る文字", "残る期間"]} rows={records} /></div>
+				<details>
+					<summary><Plus size={16} /><span><code>senju.jsonl</code> の置き場と、書かないようにする方法</span></summary>
+					<Table heads={["パソコン", "置き場", "書かないようにするには"]} rows={files} />
+				</details>
 			</div>
-			<div>
-				<Table heads={["記録", "残る文字", "残る期間"]} rows={records} />
-				<h3><code>senju.jsonl</code> の置き場と、書かないようにする方法</h3>
-				<Table heads={["パソコン", "置き場", "書かないようにするには"]} rows={files} />
-			</div>
-		</section>
-
-		<section id="permissions">
-			<div class="text">
-				<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
-				<p>Gasho サーバーは、アプリで押された答えだけを許可として残します。エージェントのマシンが「許されている」と伝えてきても、記録が無ければ通しません。</p>
-				<p>聞かれて許したときは、1 台を同時に操作できるのは、1 つのセッションだけです。ほかのセッションが操作していると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
-			</div>
-			<Table heads={["許したあとに起きること", "許可"]} rows={ends} />
-		</section>
-
-		<section class="wide" id="stop">
-			<h2><span class="phrase">操作を</span><span class="phrase">止めるには</span></h2>
-			<div class="text"><p>操作されるパソコンの前で、止めるキーを押します。止まっているあいだは、どの命令も断られます。もう一度押すと、また動きます。マウスやキーボードに触れただけで止まるかは、OS で違います。</p><p>GNOME と KDE Plasma は、止めるキーを使ってよいかを、初めに聞きます。共有の印から止めたときは、Gasho Senju を起動し直すまで動きません。</p></div>
-			<div><Table heads={["パソコン", "使える版", "止めるキー", "人が触れると", "動いている印"]} rows={systems} /></div>
 		</section>
 
 		<section id="people">
+			<h2><span class="phrase">人にしか</span><span class="phrase">できないこと</span></h2>
 			<div class="text">
-				<h2><span class="phrase">人にしか</span><span class="phrase">できないこと</span></h2>
 				<p>次のところでは、エージェントの命令を断って、アプリの「端末」の画面に「人の操作が要ります」と出します。済ませると、また動きます。</p>
+				<div class="table"><Table heads={["起きること", "Gasho Senju の動き"]} rows={waits} /></div>
 			</div>
-			<Table heads={["起きること", "Gasho Senju の動き"]} rows={waits} />
 		</section>
 
 		<section id="install">
+			<h2>入れる</h2>
 			<div class="text">
-				<h2>入れる</h2>
 				<p>操作されるパソコンで、1 行流します。登録コードは、アプリの「端末」の「＋」で出します。入れたあとに起動した、Claude Code・Codex・Antigravity のセッションから使えます。Qwen Code では使えません。</p>
-			</div>
-			<div class="text">
 				<pre><code>{"curl -fsSL https://gasho.4rtofl.org/senju/install.sh |\n  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>"}</code></pre>
 				<p>macOS では、このあと、画面収録とアクセシビリティを許し、メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。Linux では、先に PipeWire のライブラリを入れておきます。GNOME や KDE Plasma には、たいてい入っています。</p>
 				<p>Windows では、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に URL と登録コードを入れます。</p>
@@ -191,8 +142,7 @@ const waits = [
 		padding: 40px 0 28px;
 	}
 	.intro p,
-	.text p,
-	.note {
+	.text p {
 		color: var(--ink-soft);
 		text-wrap: wrap;
 		word-break: normal;
@@ -207,12 +157,47 @@ const waits = [
 		gap: 28px 72px;
 		margin-top: 120px;
 	}
-	/* A table with five columns takes the whole width. */
-	.wide > :last-child {
+	.wide > :global(.stop) {
 		grid-column: 1 / -1;
 	}
-	.wide .text p:first-child {
+	.text > p:first-child {
 		margin-top: 5px;
+	}
+	.text > p {
+		max-width: 720px;
+	}
+	.table,
+	details {
+		margin-top: 40px;
+	}
+	details {
+		margin-top: 22px;
+	}
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		padding: 8px 0;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		cursor: pointer;
+	}
+	summary:hover,
+	[open] summary {
+		color: var(--ink);
+	}
+	summary :global(svg) {
+		flex: none;
+		transition: rotate 0.2s;
+	}
+	[open] summary {
+		margin-bottom: 22px;
+	}
+	[open] summary :global(svg) {
+		rotate: 45deg;
+	}
+	.text :global(.code) {
+		margin-top: 24px;
 	}
 	h2 {
 		font-size: 30px;
@@ -226,27 +211,13 @@ const waits = [
 		font-size: 15.5px;
 		line-height: 1.9;
 	}
-	h3 {
-		margin: 40px 0 6px;
-		font-size: 15.5px;
-		font-weight: 620;
-	}
-	h3 code {
-		font: 500 14.5px / 1 var(--mono);
-	}
-	.note {
-		margin-top: 18px;
-		font-size: 13.5px;
-		line-height: 1.8;
-	}
-	.text a,
-	.note a,
+	.text > p a,
 	.action a:not(.button) {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	.text a:hover,
+	.text > p a:hover,
 	.action a:not(.button):hover {
 		text-decoration-color: currentColor;
 	}

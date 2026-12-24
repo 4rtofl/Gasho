@@ -14,9 +14,11 @@ interface Props {
 	now: number;
 }
 const { scenes, now } = Astro.props;
+/** Names alone are short enough for one row, also on a phone. */
+const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 ---
 
-<div class="controls" style={`--scenes: ${scenes.length}`}>
+<div class:list={["controls", { short }]} style={`--scenes: ${scenes.length}`}>
 	<button class="toggle" type="button" data-film-toggle>
 		<span class="play"><Play size={14} fill="currentColor" /><span>再生</span></span><span class="stop"><Pause size={14} fill="currentColor" /><span>停止</span></span>
 	</button>
@@ -108,21 +110,21 @@ const { scenes, now } = Astro.props;
 		color: var(--ink);
 	}
 	@media (max-width: 1140px) {
-		.controls {
+		.controls:not(.short) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			row-gap: 20px;
 		}
-		.toggle:not(:only-child) {
+		.controls:not(.short) .toggle:not(:only-child) {
 			order: -1;
 			grid-column: 1 / -1;
 			width: auto;
 			padding: 0 16px 0 13px;
 			justify-self: start;
 		}
-		.toggle:not(:only-child) > span {
+		.controls:not(.short) .toggle:not(:only-child) > span {
 			gap: 8px;
 		}
-		.toggle:not(:only-child) span span {
+		.controls:not(.short) .toggle:not(:only-child) span span {
 			position: static;
 			width: auto;
 			clip-path: none;
@@ -138,6 +140,25 @@ const { scenes, now } = Astro.props;
 		}
 		b {
 			font-size: 14.5px;
+		}
+	}
+	@media (max-width: 560px) {
+		.short {
+			grid-template-columns: repeat(var(--scenes), auto);
+			gap: 14px 8px;
+		}
+		.short b {
+			font-size: 12.5px;
+			white-space: nowrap;
+		}
+		.short .toggle {
+			grid-column: 1 / -1;
+			justify-self: end;
+		}
+	}
+	@media (max-width: 389px) {
+		.short {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

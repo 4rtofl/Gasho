@@ -26,8 +26,8 @@ export const { scenes, still, during } = film(
 			length: 11200,
 			beats: [
 				{ at: 0, moment: "talk" },
-				{ at: 1900, look: { at: "commit", zoom: 2.3, phone: 1.6 } },
-				{ at: 4100, look: { at: "send", zoom: 2.3, phone: 1.6, over: 1500 } },
+				{ at: 1900, look: { at: "commit", zoom: 2.3, phone: 1 } },
+				{ at: 4100, look: { at: "send", zoom: 2.3, phone: 1, over: 1500 } },
 				{ at: 7200, moment: "sent", press: "send" },
 				{ at: 7700, look: { over: 1300 } },
 				{ at: 8800, moment: "begun" },

@@ -5,7 +5,7 @@
 import { film, typing } from "../../film/script.ts";
 
 export const topic = "ログインの状態を、Cookie とトークンのどちらで持つか";
-export const word = "アプリは来年まで作らない。ブラウザーだけで決めて";
+export const word = "アプリは来年以降。今はブラウザーだけ";
 const asking = typing(topic, 60);
 const saying = typing(word, 60);
 
@@ -16,9 +16,9 @@ export const { scenes, still, during } = film(
 			about: "はじめは互いの意見を見せずに、全員が 1 回ずつ話します。",
 			length: 10800 + asking,
 			beats: [
-				{ at: 0, moment: "blank", look: { at: "topic", zoom: 1.9, phone: 1.05 } },
+				{ at: 0, moment: "blank", look: { at: "topic", zoom: 1.9, phone: 1 } },
 				{ at: 1000, moment: "topic", press: "topic" },
-				{ at: 1100 + asking, look: { at: "lead", zoom: 1.7, phone: 1.05 } },
+				{ at: 1100 + asking, look: { at: "lead", zoom: 1.7, phone: 1 } },
 				{ at: 2800 + asking, moment: "open", press: "start" },
 				{ at: 2900 + asking, look: { at: "log", zoom: 1.42, phone: 1 } },
 				{ at: 4000 + asking, moment: "one" },
@@ -33,7 +33,7 @@ export const { scenes, still, during } = film(
 			beats: [
 				{ at: 0, moment: "floor", look: { at: "talk", zoom: 1.45, phone: 1 } },
 				{ at: 1100, moment: "raised", press: "field" },
-				{ at: 1200 + saying, look: { at: "head", zoom: 1.6, phone: 1.05, over: 800 } },
+				{ at: 1200 + saying, look: { at: "head", zoom: 1.6, phone: 1, over: 800 } },
 				{ at: 2300 + saying, moment: "held" },
 				{ at: 4000 + saying, look: { at: "talk", zoom: 1.45, phone: 1, over: 800 } },
 				{ at: 5200 + saying, moment: "spoke", press: "say" },
@@ -47,7 +47,7 @@ export const { scenes, still, during } = film(
 			about: "全員が 1 回ずつまとめ、4 つの見出しに整います。",
 			length: 12000,
 			beats: [
-				{ at: 0, moment: "enough", look: { at: "head", zoom: 1.6, phone: 1.05 } },
+				{ at: 0, moment: "enough", look: { at: "head", zoom: 1.6, phone: 1 } },
 				{ at: 1100, moment: "sure", press: "wrap" },
 				{ at: 2200, moment: "last", press: "go" },
 				{ at: 2300, look: { at: "talk", zoom: 1.45, phone: 1 } },

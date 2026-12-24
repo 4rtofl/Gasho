@@ -406,21 +406,8 @@ const title = "409 と 422 の使い分け";
 	}
 	/* On a phone, there is room for the chats or for one of them. */
 	@container (max-width: 560px) {
-		.first {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.empty {
-		padding: calc(12 * var(--u)) calc(8 * var(--u));
-		color: var(--soft);
-		font-size: calc(12 * var(--u));
-	}
-	.list {
-			width: calc(210 * var(--u));
-		}
-		.row {
-			overflow: hidden;
+		.list {
+			display: none;
 		}
 	}
 </style>

@@ -15,15 +15,17 @@ interface Props {
 	spot: string;
 	word: string;
 	meaning: string;
+	/** On a phone: how far left of the word the window has to start, to have room. */
+	back: number;
 	selected: When;
 	offer: When;
 	asking: When;
 	told: When;
 }
-const { spot, word, meaning, selected, offer, asking, told } = Astro.props;
+const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props;
 ---
 
-<span class="word"
+<span class="word" style={`--back: ${back}`}
 	><i class="selection" {...selected}></i><i class="edge" data-spot={`${spot}-start`}></i><i class="edge end" data-spot={`${spot}-end`}></i
 	><span class="text">{word}</span
 	><span class="popup" {...offer}><small>意味を調べる<X /></small><span class="act" data-spot={`${spot}-ask`}>意味を調べる<BookOpen /></span></span
@@ -90,7 +92,7 @@ const { spot, word, meaning, selected, offer, asking, told } = Astro.props;
 	}
 	@container (max-width: 560px) {
 		.popup {
-			left: calc(-120 * var(--u));
+			left: calc(var(--back) * -1 * var(--u));
 		}
 	}
 	small {

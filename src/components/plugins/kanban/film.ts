@@ -12,7 +12,7 @@ export const { scenes, still, during } = film(
 			length: 3600,
 			beats: [
 				{ at: 0, moment: "board" },
-				{ at: 1200, look: { at: "hand", zoom: 2.1, phone: 1.75, over: 1300 } },
+				{ at: 1200, look: { at: "hand", zoom: 2.1, phone: 1.35, over: 1300 } },
 			],
 		},
 		{
@@ -22,11 +22,11 @@ export const { scenes, still, during } = film(
 			beats: [
 				{ at: 0, moment: "resting" },
 				{ at: 900, moment: "menu", press: "card" },
-				{ at: 1100, look: { at: "pick", zoom: 2.1, phone: 1.75, over: 700 } },
+				{ at: 1100, look: { at: "pick", zoom: 2.1, phone: 1.35, over: 700 } },
 				{ at: 2900, moment: "chosen", press: "instruct" },
-				{ at: 3200, look: { at: "pass", zoom: 1.85, phone: 1.2, over: 900 } },
+				{ at: 3200, look: { at: "pass", zoom: 1.85, phone: 1, over: 900 } },
 				{ at: 4100, moment: "handed" },
-				{ at: 6100, look: { at: "ship", zoom: 1.85, phone: 1.2, over: 900 } },
+				{ at: 6100, moment: "along", look: { at: "ship", zoom: 1.85, phone: 1, over: 900 } },
 				{ at: 7100, moment: "shipped" },
 			],
 		},
@@ -35,7 +35,7 @@ export const { scenes, still, during } = film(
 			about: "エージェントが答えを待つと、「自分の番」に戻ります。",
 			length: 6800,
 			beats: [
-				{ at: 0, moment: "waiting", look: { at: "pass", zoom: 1.85, phone: 1.2 } },
+				{ at: 0, moment: "waiting", look: { at: "pass", zoom: 1.85, phone: 1 } },
 				{ at: 1000, moment: "returned" },
 				{ at: 3600, look: { over: 1500 } },
 			],

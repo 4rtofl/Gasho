@@ -14,9 +14,9 @@ export const { scenes, still, during } = film(
 			about: "落ちたジョブが、はじめから開いて出ます。",
 			length: 8600,
 			beats: [
-				{ at: 0, moment: "runs", look: { at: "panel-top", zoom: 1.8, phone: 1.05 } },
+				{ at: 0, moment: "runs", look: { at: "panel-top", zoom: 1.8, phone: 1 } },
 				{ at: 2000, moment: "failed", press: "run-82" },
-				{ at: 3600, look: { at: "log", zoom: 2.1, phone: 1.15 } },
+				{ at: 3600, look: { at: "log", zoom: 2.1, phone: 1 } },
 			],
 		},
 		{
@@ -24,17 +24,17 @@ export const { scenes, still, during } = film(
 			about: "会話で頼むと、次の実行がパネルに出て、結果まで替わります。",
 			length: 11600 + typed,
 			beats: [
-				{ at: 0, moment: "read", look: { at: "log", zoom: 2.1, phone: 1.15 } },
-				{ at: 700, moment: "ready", look: { at: "composer", zoom: 1.8, phone: 1.05 } },
+				{ at: 0, moment: "read", look: { at: "log", zoom: 2.1, phone: 1 } },
+				{ at: 700, moment: "ready", look: { at: "composer", zoom: 1.8, phone: 1 } },
 				{ at: 2200, moment: "writing", press: "field" },
 				{ at: 3000 + typed, moment: "asked", press: "send" },
 				{ at: 3300 + typed, look: { at: "both", zoom: 1.2, phone: 1 } },
 				{ at: 5100 + typed, moment: "list", press: "back" },
 				{ at: 5900 + typed, moment: "running" },
-				{ at: 6100 + typed, look: { at: "panel-top", zoom: 1.8, phone: 1.05 } },
+				{ at: 6100 + typed, look: { at: "panel-top", zoom: 1.8, phone: 1 } },
 				{ at: 8900 + typed, moment: "passed" },
 			],
 		},
 	],
-	{ moment: "failed", look: { at: "both", zoom: 1.2, phone: 1.05 } },
+	{ moment: "failed", look: { at: "both", zoom: 1.2, phone: 1 } },
 );

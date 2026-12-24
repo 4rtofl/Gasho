@@ -41,7 +41,7 @@ const resumed = during(["resumed"]);
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[668, 720]}
+	phone={[520, 720]}
 	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。畳んでも返事を待つ数が残り、その会話を 1 回で開いて答えられる"
 >
 	<Window narrow>
@@ -91,6 +91,7 @@ const resumed = during(["resumed"]);
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">1 件目 · あなた · 15:18</p>
 				<p class="request">登録の画面に、パスワードの強さを出して</p>
+				<i class="up" {...asked}></i>
 				<Working
 					doing={[{ text: "強さを測る部品を入れようとしています", when: asked }, { text: "強さを測る部品を入れています", when: allowed }, { text: "入力欄の下に、強さを出しています", when: resumed }]}
 					tools={[
@@ -123,6 +124,15 @@ const resumed = during(["resumed"]);
 	}
 	b {
 		--icon: 14;
+	}
+	/* On a phone, what the agent asks for is as high as what it has done so far: that is scrolled up. */
+	@container (max-width: 560px) {
+		.request:has(~ .up:not([hidden])) {
+			display: none;
+		}
+	}
+	.up {
+		position: absolute;
 	}
 	.turn {
 		color: var(--soft);

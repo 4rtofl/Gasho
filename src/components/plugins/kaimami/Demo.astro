@@ -18,7 +18,7 @@ const opened = during(["opened"]);
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[668, 720]}
+	phone={[520, 720]}
 	label="作業中のセッションで「覗く」を押すと、会話が動いている横のパネルに、いま・済んだこと・次と残りが出る。質問を書いて聞いても、会話には何も増えない"
 >
 	<Window worktree="readme">
@@ -31,6 +31,7 @@ const opened = during(["opened"]);
 			states={[{ is: "busy" }]}
 			links={[{ icon: Eye, label: "覗く", spot: "peek", open: opened }]}
 			panel={opened}
+			aside={during(["checking", "wondering"], ["fixing"])}
 		>
 			<i class="near" data-spot="header"></i>
 			<div class="turn">1 件目 · あなた · 10:19</div>

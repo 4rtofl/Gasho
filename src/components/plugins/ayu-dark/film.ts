@@ -16,7 +16,7 @@ export const { scenes, still, during } = film(
 				{ at: 0, moment: "plain" },
 				{ at: 1700, moment: "shelf", press: "menu-プラグイン" },
 				{ at: 2700, moment: "detail", press: "card" },
-				{ at: 2800, look: { at: "detail", zoom: 1.45, phone: 1.05 } },
+				{ at: 2800, look: { at: "detail", zoom: 1.45, phone: 1 } },
 				{ at: 4200, moment: "changing", press: "install" },
 				{ at: 4500, moment: "worn" },
 				{ at: 5200, moment: "closed", press: "install-close" },
@@ -29,7 +29,7 @@ export const { scenes, still, during } = film(
 			about: "白かった送信のボタンが、ayu の黄になります。",
 			length: 5800,
 			beats: [
-				{ at: 0, moment: "ready", look: { at: "composer", zoom: 1.8, phone: 1.05 } },
+				{ at: 0, moment: "ready", look: { at: "composer", zoom: 1.8, phone: 1 } },
 				{ at: 2400, moment: "asked", press: "send" },
 				{ at: 3200, look: { over: 1200 } },
 			],

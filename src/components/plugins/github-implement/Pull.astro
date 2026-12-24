@@ -382,11 +382,13 @@ const merged = during(["merged"]);
 		inset: 0;
 		z-index: 3;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		place-items: center;
 		background: #0006;
 	}
 	.dialog {
 		width: calc(512 * var(--u));
+		max-width: calc(100% - 24 * var(--u));
 		padding: calc(16 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(12 * var(--u));

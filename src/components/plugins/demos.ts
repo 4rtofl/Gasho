@@ -15,8 +15,8 @@ export const buttons: Record<string, [wide: number, phone: number]> = {
 	"github-implement": [86, 79],
 	"github-review": [87, 78],
 	kaimami: [67, 62],
-	git: [58, 70],
-	github: [72, 71],
+	git: [58, 72],
+	github: [72, 87],
 	"session-list-rewind": [80, 64.5],
 	"remote-control-shell": [80, 80],
 	ok: [79, 84],
@@ -24,5 +24,5 @@ export const buttons: Record<string, [wide: number, phone: number]> = {
 	"just-chat": [64, 64],
 	conversession: [84, 77],
 	"ayu-dark": [87, 84],
-	"vscode-dark-2026": [83.5, 84],
+	"vscode-dark-2026": [83.5, 47.5],
 };

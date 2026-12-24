@@ -28,7 +28,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[668, 720]}
+	phone={[520, 720]}
 	label="返答が終わると、次に送りそうな指示が 3 つ並ぶ。1 つ押すとそのまま送られ、次の作業が始まる。数字のキーを押し続けても送れる。PR ができると、次の候補がまた 3 つ並ぶ"
 >
 	<Window worktree="update-deps" states={{ "update-deps": states }}>
@@ -64,7 +64,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 						<Working doing={[{ text: "変えたファイルをコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
 					</div>
 					<strong class="title">コミットしました</strong>
-					<p><code>chore/update-deps</code> に、コミットを 1 つ足しました。変えたのは 4 ファイルです。</p>
+					<p>4 ファイルを <code>chore/update-deps</code> に入れました。</p>
 					<div slot="end" class="end" data-spot="offers">
 						<i class="near close" data-spot="ring"></i>
 						<Suggestions

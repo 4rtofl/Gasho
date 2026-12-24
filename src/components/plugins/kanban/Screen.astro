@@ -53,6 +53,7 @@ const counts = (id: string, count: number) => {
 			<span class="kit-button"><RefreshCw />今すぐ見直す</span>
 		</div>
 	</div>
+	<i class="along" {...during(["along", "waiting"])}></i>
 	<div class="columns">
 		{
 			columns.map(({ id, name, color, width, brief, cards }) => (
@@ -247,6 +248,49 @@ const counts = (id: string, count: number) => {
 	.ship {
 		left: calc(326 * var(--u));
 		width: calc(482 * var(--u));
+	}
+
+	.along {
+		position: absolute;
+	}
+	/* Two columns fit on a phone. The next ones are scrolled to. */
+	@container (max-width: 560px) {
+		.column[data-spot="column-mine"] {
+			width: calc(250 * var(--u));
+		}
+		.along:not([hidden]) + .columns {
+			translate: calc(-262 * var(--u)) 0;
+		}
+		:global([data-playing]) .along:not([hidden]) + .columns {
+			animation: board-along 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+		}
+		.near {
+			width: calc(270 * var(--u));
+		}
+		.top b + span {
+			white-space: nowrap;
+		}
+		.tools > .kit-badge {
+			display: none;
+		}
+		.pick {
+			top: calc(318 * var(--u));
+		}
+		.menu {
+			top: calc(466 * var(--u));
+			width: calc(270 * var(--u));
+		}
+		.both {
+			width: calc(500 * var(--u));
+		}
+		.ship {
+			left: calc(14 * var(--u));
+		}
+	}
+	@keyframes board-along {
+		from {
+			translate: 0;
+		}
 	}
 
 	.menu {

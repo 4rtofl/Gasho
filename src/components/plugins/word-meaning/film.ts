@@ -12,7 +12,7 @@ export const { scenes, still, during } = film(
 			length: 7800,
 			beats: [
 				{ at: 0, moment: "reading" },
-				{ at: 300, look: { at: "text", zoom: 2.1, phone: 1.08 } },
+				{ at: 300, look: { at: "text", zoom: 2.1, phone: 1 } },
 				{ at: 1700, moment: "selecting", press: "first-start" },
 				{ at: 2500, moment: "selected", press: "first-end" },
 				{ at: 3500, moment: "asking", press: "first-ask" },
@@ -34,5 +34,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "told", look: { at: "text", zoom: 1.66, phone: 1.08 } },
+	{ moment: "told", look: { at: "text", zoom: 1.66, phone: 1 } },
 );

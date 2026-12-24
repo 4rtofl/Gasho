@@ -44,7 +44,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 | Node.js 24 以上 | プラグインの、working server で動く部分 |
 | hooks | 通知と、権限の確認への回答（次の「[通知を使う](#通知を使う)」） |
 
-Codex・Antigravity・Qwen Code は、使うものだけを、それぞれの手順で入れてログインしておきます。
+Codex・Antigravity・Qwen Code は、使うものだけを、それぞれの手順で入れてログインしておきます。使える機能の違いは、[エージェントとアカウント](https://gasho.app/agents/)にあります。
 
 ## 通知を使う
 

@@ -119,6 +119,8 @@ git worktree add -b fix/login-error ../my-app-login-error origin/main
 
 ## アカウントを使い分ける
 
+エージェントごとに使える機能の違いは、[エージェントとアカウント](https://gasho.app/agents/)にあります。
+
 「アカウント」で、working server ごとに Claude Code・Codex・Antigravity のアカウントを足し、新しいセッションで使う既定のものを選びます。Anthropic と同じ形の API を持つサーバーは、「API 接続」として足せます。
 
 動いている Claude Code のセッションは、入力欄の「＋」の「アカウントを切り替え」で、別のアカウントに移せます。使用量の上限に近いときも、同じ会話をそのまま続けられます。

@@ -1,0 +1,251 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's dialog that moves a session of Claude Code to another account: the conversation stays, the account at the
+// top changes.
+import ArrowLeftRight from "@lucide/astro/icons/arrow-left-right";
+import CircleUser from "@lucide/astro/icons/circle-user";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import AgentMark from "../plugins/kit/AgentMark.astro";
+---
+
+<div class="accounts" data-state="ask">
+	<div class="window">
+		<div class="about">
+			<b>ログインのエラー</b>
+			<span><AgentMark agent="claude" />mac-mini · /work/sample-app<span class="who"><CircleUser />me@example.com</span></span>
+		</div>
+		<div class="talk">
+			<small>1 件目 · あなた · 11:09</small>
+			<p>ログインでパスワードが違うときに落ちるのを直して</p>
+			<div class="reply"><small><AgentMark agent="claude" /><b>Claude</b></small><b>ログインのエラーを直して、PR #42 を出した</b></div>
+		</div>
+		<div class="ask" role="group" aria-label="アカウントを切り替え">
+			<b><ArrowLeftRight size={15} />アカウントを切り替え</b>
+			<p>このセッションを休止し、選んだアカウントで同じ会話を再開します。プロンプトのキャッシュが切れるため、次の返答は時間がかかり、使用量も多めになります。</p>
+			<small>今のアカウント：work@example.com</small>
+			<div class="target"><i></i>me@example.com<span>Pro</span></div>
+			<div class="buttons"><button type="button" data-switch>切り替える</button></div>
+		</div>
+		<div class="next"><small>2 件目 · あなた · 11:24</small><p>エラーの文の試験も足して</p><div class="now"><LoaderCircle size={16} /><div><small>いまの様子</small>足す試験を選んでいる</div></div></div>
+	</div>
+	<p class="says" aria-live="polite"><span data-says>Claude Code の会話の例です。「切り替える」を押すと、続きがどうなるかが見えます。</span><button type="button" data-again hidden>もう一度</button></p>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>(".accounts")) {
+		const press = root.querySelector<HTMLButtonElement>("[data-switch]");
+		const again = root.querySelector<HTMLButtonElement>("[data-again]");
+		const says = root.querySelector<HTMLElement>("[data-says]");
+		if (!press || !again || !says) continue;
+		const first = says.textContent;
+		press.addEventListener("click", () => {
+			press.disabled = true;
+			press.textContent = "切り替え中…";
+			setTimeout(() => {
+				root.dataset["state"] = "done";
+				says.textContent = "同じ会話の続きを、個人用のアカウントで進めています。";
+				again.hidden = false;
+				again.focus({ preventScroll: true });
+			}, 900);
+		});
+		again.addEventListener("click", () => {
+			root.dataset["state"] = "ask";
+			press.disabled = false;
+			press.textContent = "切り替える";
+			says.textContent = first;
+			again.hidden = true;
+			press.focus({ preventScroll: true });
+		});
+	}
+</script>
+
+<style>
+	.window {
+		--u: 1px;
+		--soft: #a3a3a3;
+		position: relative;
+		height: 420px;
+		overflow: clip;
+		border-radius: 12px;
+		background: #0a0a0a;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+		font: 400 14px / 1.65 var(--app-font);
+	}
+	.about {
+		padding: 14px 24px 12px;
+		border-bottom: 1px solid #ffffff1f;
+	}
+	.about > b {
+		font-size: 16px;
+	}
+	.about span,
+	small,
+	.ask > b,
+	.target {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
+	.about span {
+		white-space: nowrap;
+	}
+	.about span,
+	small {
+		--icon: 14;
+		color: var(--soft);
+		font-size: 12.5px;
+	}
+	.about .who {
+		margin-left: 8px;
+		color: #fafafa;
+	}
+	@media (max-width: 480px) {
+		.window {
+			height: 490px;
+		}
+		.about > span {
+			flex-wrap: wrap;
+		}
+		.about .who {
+			margin-left: 0;
+		}
+		[data-state="ask"] .who {
+			display: none;
+		}
+	}
+	.who :global(svg) {
+		width: 14px;
+		height: 14px;
+	}
+	.window p {
+		margin: 3px 0 0;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.talk,
+	.next {
+		padding: 18px 24px 0;
+	}
+	.reply {
+		margin-top: 14px;
+		padding: 13px 18px 15px;
+		border: 1px solid #ffffff1f;
+		border-radius: 14px;
+		background: #141414;
+	}
+	.reply small b {
+		color: #fafafa;
+	}
+	.reply > b {
+		display: block;
+		margin-top: 5px;
+	}
+	.now {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 14px;
+		padding: 11px 16px;
+		border-radius: 14px;
+		background: #1c1c1c;
+	}
+	.now :global(svg) {
+		flex: none;
+		color: #fe9a00;
+	}
+	.ask {
+		position: absolute;
+		right: 16px;
+		bottom: 16px;
+		left: 16px;
+		max-width: 440px;
+		margin: 0 auto;
+		padding: 18px 20px 16px;
+		border: 1px solid #ffffff2e;
+		border-radius: 16px;
+		background: #171717;
+		box-shadow: 0 16px 50px #000c;
+	}
+	.ask p {
+		margin: 8px 0 12px;
+		color: var(--soft);
+		font-size: 13px;
+	}
+	.target {
+		margin-top: 9px;
+		padding: 9px 12px;
+		border-radius: 10px;
+		background: #262626;
+	}
+	.target i {
+		width: 15px;
+		height: 15px;
+		border: 4.5px solid #fafafa;
+		border-radius: 50%;
+	}
+	.target span {
+		margin-left: auto;
+		color: var(--soft);
+		font-size: 12.5px;
+	}
+	.buttons {
+		display: flex;
+		justify-content: end;
+		margin-top: 14px;
+	}
+	.ask button {
+		height: 36px;
+		padding: 0 15px;
+		border: 0;
+		border-radius: 10px;
+		background: #e5e5e5;
+		color: #171717;
+		font: 560 13.5px / 1 var(--app-font);
+		cursor: pointer;
+	}
+	.ask button:disabled {
+		opacity: 0.55;
+		cursor: default;
+	}
+	.ask button:focus-visible {
+		outline: 2px solid #fafafa;
+		outline-offset: 3px;
+	}
+	[data-state="ask"] :is(.who, .next),
+	[data-state="done"] .ask {
+		visibility: hidden;
+		opacity: 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.who,
+		.next,
+		.ask {
+			transition:
+				opacity 0.3s,
+				visibility 0.3s;
+		}
+	}
+	.says {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		align-items: center;
+		min-height: 30px;
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	.says button {
+		padding: 0;
+		border: 0;
+		border-bottom: 1px solid var(--rule-strong);
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		cursor: pointer;
+	}
+</style>

@@ -202,6 +202,24 @@ const download = () =>
 		)
 		.join("");
 
+const agents = () =>
+	panel(
+		...[
+			["Claude Code", "ログインのエラー", busy],
+			["Codex", "README の手順", busy],
+			["Antigravity", "登録の画面", idle],
+			["Qwen Code", "依存の更新", busy],
+		].map(([name = "", session = "", color = ""], i) =>
+			row(
+				i * 134,
+				i > 0 ? line("M0 0H700", edge) : "",
+				dot(46, 68, 9, color),
+				text(name, 80, 60, { size: 36, weight: 650 }),
+				text(session, 80, 104, { size: 26, weight: 400, fill: dim }),
+			),
+		),
+	);
+
 const pricing = () =>
 	["Free", "Pro", "Enterprise"]
 		.map((name, i) =>
@@ -231,6 +249,7 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	index: { title: ["自分で", "作り変えられる、", "次世代の ADE。"], picture: window() },
 	customize: { title: ["どこまで、", "作り変え", "られるか。"], picture: customize() },
 	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
+	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
 	automations: { title: ["レビューが", "付いたら、", "直し始める。"], picture: automations() },
 	start: { title: ["最初の作業を、", "ここで試す。"], picture: start() },
 	screen: { title: ["作ったアプリを、", "動かして", "確かめさせる。"], picture: screen() },

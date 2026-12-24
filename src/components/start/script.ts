@@ -19,14 +19,15 @@ export function run(root: HTMLElement) {
 		if (!screen) return;
 		root.dataset.screen = screen.id;
 		root.dataset.moved = "";
+		root.toggleAttribute("data-waits", "goesOn" in screen);
 		for (const part of parts) part.toggleAttribute("hidden", !part.dataset.on?.split(" ").includes(screen.id));
 		items.forEach((item, i) => {
 			item.classList.toggle("past", i < screen.step);
 			if (i === screen.step) item.setAttribute("aria-current", "step");
 			else item.removeAttribute("aria-current");
 		});
-		const { title = "", press = "" } = steps[screen.step] ?? {};
-		if (says) says.textContent = "goesOn" in screen ? "作業中です" : `${title}。${press}`;
+		const { title = "", press = "", wait = "" } = steps[screen.step] ?? {};
+		if (says) says.textContent = "goesOn" in screen ? wait : `${title}。${press}`;
 		if ("goesOn" in screen) waiting = window.setTimeout(() => show(at + 1, focus), screen.goesOn);
 		const button = [...root.querySelectorAll<HTMLElement>("[data-next]")].find((button) => button.offsetParent);
 		// Who goes on with the keys finds the next one to press.

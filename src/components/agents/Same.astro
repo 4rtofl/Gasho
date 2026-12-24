@@ -37,7 +37,7 @@ const [repository] = repositories;
 			{
 				repository?.worktrees.map(({ name }) => {
 					const agent = agents.find(({ worktree }) => worktree === name);
-					return <div class="row" data-agent={agent?.id}>{agent ? <Bell /> : <i class="idle" />}{name}{agent && <em>確認</em>}</div>;
+					return <div class="row" data-agent={agent?.id}>{agent && <Bell />}<i class={agent ? "busy" : "idle"} />{name}{agent && <em>確認</em>}</div>;
 				})
 			}
 			<div class="account row"><CircleUser />アカウント</div>
@@ -131,6 +131,8 @@ const [repository] = repositories;
 	.same:has([value="codex"]:checked) .row[data-agent="codex"],
 	.same:has([value="antigravity"]:checked) .row[data-agent="antigravity"],
 	.same:has([value="qwen"]:checked) .row[data-agent="qwen"] {
+		--bell: none;
+		--dot: block;
 		background: #262626;
 		color: #fafafa;
 	}
@@ -215,9 +217,14 @@ const [repository] = repositories;
 	.row > i {
 		margin: 0 calc(3 * var(--u));
 	}
+	/* The bell is for what was not seen: the one that is open has none. */
 	.row[data-agent] :global(svg) {
 		--icon: 14;
+		display: var(--bell, block);
 		color: #fe9a00;
+	}
+	.row[data-agent] i {
+		display: var(--dot, none);
 	}
 	.row em {
 		margin-left: auto;

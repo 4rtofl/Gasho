@@ -9,41 +9,57 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleCheck from "@lucide/astro/icons/circle-check";
 import FolderPlus from "@lucide/astro/icons/folder-plus";
+import Hand from "@lucide/astro/icons/hand";
 import House from "@lucide/astro/icons/house";
 import KeyRound from "@lucide/astro/icons/key-round";
 import ListFilter from "@lucide/astro/icons/list-filter";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import Moon from "@lucide/astro/icons/moon";
 import PencilLine from "@lucide/astro/icons/pencil-line";
 import Plus from "@lucide/astro/icons/plus";
 import Puzzle from "@lucide/astro/icons/puzzle";
+import Send from "@lucide/astro/icons/send";
 import Settings from "@lucide/astro/icons/settings";
 import ShieldEllipsis from "@lucide/astro/icons/shield-ellipsis";
+import Zap from "@lucide/astro/icons/zap";
 import { type Screen, steps } from "./steps.ts";
 
 const first: Screen = "write";
 const on = (...ids: Screen[]) => ({ "data-on": ids.join(" "), hidden: !ids.includes(first) });
 /** The session of the first work, and that of the one that asks. */
 const login: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel", "waits"];
-const signUp: Screen[] = ["question", "picked", "building", "done"];
+const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
 const next: Screen[] = ["started", "parallel", "waits"];
 const more =
 	"README を書き直す作業と、会員登録の画面を作る作業を、worktree を分けて、別のセッションで進めて。できたら PR を作って";
 const lengths = [
-	{ id: "8", name: "8 文字以上（推奨）", about: "ログインの画面の説明と同じ長さです。" },
+	{ id: "8", name: "8 文字以上（推奨）", about: "入力しやすい長さです。" },
 	{ id: "12", name: "12 文字以上", about: "長いぶん、推測されにくくなります。" },
+];
+const tiles = [
+	{ icon: Zap, name: "作業中", count: 0, about: "なし" },
+	{ icon: Hand, name: "確認待ち", count: 0, about: "なし" },
+	{ icon: Moon, name: "待機中", count: 3, about: "会員登録の画面 ほか 2 件", all: true },
+	{ icon: Send, name: "送った指示", count: 4, about: "過去24時間" },
+];
+const sessions = [
+	{ name: "会員登録の画面", branch: "feat/sign-up", ago: "たった今" },
+	{ name: "README の書き直し", branch: "docs/readme", ago: "2 分前" },
+	{ name: "ログインのエラー", branch: "fix/login-error", ago: "8 分前" },
 ];
 ---
 
 <div class="try" data-screen={first} data-pick="8">
 	<ol class="steps">
 		{
-			steps.map(({ title, press, text }, i) => (
+			steps.map(({ title, press, wait, text }, i) => (
 				<li aria-current={i === 0 ? "step" : undefined}>
 					<button type="button" data-step={i}><span class="number">{i + 1}<span class="of"> / {steps.length}</span></span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
 					<div class="about"><div>
-						<p>{press && <b>{press}</b>}<Fragment set:html={text} /></p>
+						<p>{press && <b class="press">{press}</b>}{wait && <b class="wait">{wait}</b>}{text}</p>
 						{i === steps.length - 1 && (
 							<div class="next">
 								<a class="button" href="/download/">ダウンロード</a>
@@ -61,7 +77,9 @@ const lengths = [
 		<div class="app">
 			<div class="sidebar">
 				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-				<div class="menu"><House />ホーム</div>
+				<div class="menu" {...on(...login, "question", "picked", "building", "built")}><House />ホーム</div>
+				<button type="button" class="menu" data-next {...on("done")}><House />ホーム<em>1</em></button>
+				<div class="menu chosen" {...on("home")}><House />ホーム<em>1</em></div>
 				<div class="menu"><KeyRound />端末</div>
 				<div class="menu"><Puzzle />プラグイン</div>
 				<div class="menu"><Settings />設定</div>
@@ -71,21 +89,22 @@ const lengths = [
 				<div class="name"><ChevronDown />sample-app<Plus /></div>
 				<div class="worktree chosen" {...on("write")}><i class="state"></i>main</div>
 				<div class="worktree chosen" {...on("working", "testing")}><i class="state busy"></i>main</div>
-				<div class="worktree chosen" {...on("ask")}><Bell class="bell" />main<em>確認</em></div>
+				<div class="worktree chosen" {...on("ask")}><i class="state busy"></i>main<em>確認</em></div>
 				<div class="worktree chosen" {...on("answer", ...next)}><i class="state"></i>fix/login-error</div>
-				<div class="worktree" {...on(...signUp)}><i class="state"></i>fix/login-error</div>
-				<div class="worktree comes" {...on(...next, "question", "picked")}><i class="state busy"></i>docs/readme</div>
-				<div class="worktree" {...on("building", "done")}><i class="state"></i>docs/readme</div>
+				<div class="worktree" {...on(...signUp, "home")}><i class="state"></i>fix/login-error</div>
+				<div class="worktree comes" {...on(...next, "question", "picked", "building", "built")}><i class="state busy"></i>docs/readme</div>
+				<div class="worktree" {...on("done", "home")}><Bell class="bell" />docs/readme</div>
 				<div class="worktree comes second" {...on("started", "parallel")}><i class="state busy"></i>feat/sign-up</div>
 				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>確認</em></button>
-				<div class="worktree chosen" {...on("question", "picked")}><Bell class="bell" />feat/sign-up<em>確認</em></div>
+				<div class="worktree chosen" {...on("question", "picked")}><i class="state busy"></i>feat/sign-up<em>確認</em></div>
 				<div class="worktree chosen" {...on("building")}><i class="state busy"></i>feat/sign-up</div>
-				<div class="worktree chosen" {...on("done")}><i class="state"></i>feat/sign-up</div>
+				<div class="worktree chosen" {...on("built", "done")}><i class="state"></i>feat/sign-up</div>
+				<div class="worktree" {...on("home")}><i class="state"></i>feat/sign-up</div>
 			</div>
 
 			<div class="session" {...on(...login)}>
 				<div class="tabs">
-					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><Bell class="bell" {...on("ask")} /><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>ログインのエラー</span></span>
+					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>ログインのエラー</span></span>
 					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>ログインのエラー</span>
 					<Plus />
 				</div>
@@ -134,7 +153,7 @@ const lengths = [
 
 			<div class="session" {...on(...signUp)}>
 				<div class="tabs">
-					<span class="tab"><Bell class="bell" {...on("question", "picked")} /><i class="state busy" {...on("building")}></i><i class="state" {...on("done")}></i>会員登録の画面</span>
+					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>会員登録の画面</span>
 					<Plus />
 				</div>
 				<div class="talk">
@@ -149,7 +168,7 @@ const lengths = [
 						<div class="tool"><Check class="ok" />Edit<span>src/SignUpForm.tsx</span></div>
 						<div class="tool second"><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
 					</div>
-					<div class="answer" {...on("done")}>
+					<div class="answer" {...on("built", "done")}>
 						<div class="from"><b>Claude</b><span class="soft">4 分 37 秒</span></div>
 						<b class="conclusion">会員登録の画面を作って、PR #46 を出した</b>
 						<p>メールアドレスとパスワードで登録すると、ログインした状態でホームに移ります。</p>
@@ -174,9 +193,29 @@ const lengths = [
 						<button type="button" class="primary" data-next {...on("picked")}>回答する</button>
 					</div>
 				</div>
-				<div class="composer" {...on("building", "done")}>
-					<p class="soft"><span {...on("building")}>割り込んで指示する</span><span {...on("done")}>続けて指示する</span></p>
+				<div class="composer" {...on("building", "built", "done")}>
+					<p class="soft"><span {...on("building")}>割り込んで指示する</span><span {...on("built", "done")}>続けて指示する</span></p>
 					<span class="send"><ArrowUp /></span>
+				</div>
+			</div>
+
+			<div class="home" {...on("home")}>
+				<b class="page">ホーム</b>
+				<span class="soft">1 台の working server・3 セッション</span>
+				<div class="tiles">
+					{tiles.map(({ icon: Icon, name, count, about, all }) => <div class="tile"><span class="soft"><Icon />{name}</span><b>{count}</b><small>{about}</small><i class:list={["meter", { all }]}></i></div>)}
+				</div>
+				<div class="lists">
+					<div class="tile">
+						<b class="list">セッション</b>
+						<div class="cards">
+							{sessions.map(({ name, branch, ago }) => <div class="one"><span><i class="state"></i><small>{ago}</small></span><b>{name}</b><small>sample-app · {branch}</small></div>)}
+						</div>
+					</div>
+					<div class="tile">
+						<b class="list"><Bell />通知（1）</b>
+						<div class="one told"><CircleCheck /><span><b>README の書き直し</b><small>README を書き直して、PR #41 を出した</small></span></div>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -266,8 +305,9 @@ const lengths = [
 		text-underline-offset: 5px;
 	}
 	/* There is nothing to press until the agent has got that far. */
-	:is([data-screen="working"], [data-screen="testing"], [data-screen="started"], [data-screen="parallel"], [data-screen="building"]) .about b {
-		opacity: 0.35;
+	[data-waits] .press,
+	.try:not([data-waits]) .wait {
+		display: none;
 	}
 	.number,
 	.steps :global(.done) {
@@ -407,6 +447,7 @@ const lengths = [
 	.window .send::after {
 		border-radius: 50%;
 	}
+	.window .menu::after,
 	.window .worktree::after,
 	.window .option::after {
 		inset: calc(-1 * var(--u));
@@ -437,7 +478,7 @@ const lengths = [
 				rotate: 1turn;
 			}
 		}
-		[data-moved] :is(.answer, .permission, .asking, .now, .request, .activity .tool, .comes) {
+		[data-moved] :is(.answer, .permission, .asking, .now, .request, .activity .tool, .comes, .lists .one) {
 			animation: try-come 0.35s ease-out backwards;
 		}
 		:is([data-screen="working"], [data-screen="building"]) .activity .tool {
@@ -535,12 +576,21 @@ const lengths = [
 		padding: 0 calc(12 * var(--u));
 		border-radius: calc(8 * var(--u));
 	}
+	.window button.menu,
 	.window button.worktree {
 		width: 100%;
 		border: 0;
 		background: none;
 		color: inherit;
 		font: inherit;
+	}
+	.menu em {
+		margin-left: auto;
+		padding: 0 calc(7 * var(--u));
+		border-radius: calc(6 * var(--u));
+		background: #ffffff14;
+		font-size: calc(11 * var(--u));
+		font-style: normal;
 	}
 	.worktree em {
 		margin-left: auto;
@@ -712,6 +762,99 @@ const lengths = [
 	.refuse {
 		color: #ff6467;
 		font-size: calc(12 * var(--u));
+	}
+	.home {
+		--icon: 13;
+		padding: calc(20 * var(--u)) calc(22 * var(--u));
+	}
+	.page {
+		display: block;
+		font-size: calc(17 * var(--u));
+		line-height: 1.4;
+	}
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: calc(12 * var(--u));
+		margin: calc(14 * var(--u)) 0 calc(12 * var(--u));
+	}
+	.lists {
+		display: grid;
+		grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+		gap: calc(12 * var(--u));
+		align-items: start;
+	}
+	.tile {
+		min-width: 0;
+		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: #0f0f0f;
+	}
+	.tile > span,
+	.list {
+		display: flex;
+		align-items: center;
+		gap: calc(7 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.tile > span + b {
+		display: block;
+		font-size: calc(22 * var(--u));
+		line-height: 1.5;
+	}
+	.window .tile small {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.meter {
+		display: block;
+		height: calc(4 * var(--u));
+		margin-top: calc(12 * var(--u));
+		border-radius: 99px;
+		background: #ffffff12;
+	}
+	.all {
+		background: #00bc7d;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: calc(10 * var(--u));
+	}
+	.one {
+		min-width: 0;
+		padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+		border: 1px solid #ffffff0f;
+		border-radius: calc(11 * var(--u));
+		background: #ffffff08;
+	}
+	.list + * {
+		margin-top: calc(10 * var(--u));
+	}
+	.one > span:first-child {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.one b {
+		display: block;
+		margin-top: calc(4 * var(--u));
+	}
+	.told {
+		display: flex;
+		gap: calc(9 * var(--u));
+		background: #171717;
+	}
+	.told :global(svg) {
+		margin-top: calc(3 * var(--u));
+	}
+	.told b {
+		margin: 0;
+	}
+	.window .told small {
+		white-space: normal;
 	}
 	.asking {
 		--icon: 15;
@@ -913,11 +1056,11 @@ const lengths = [
 			inset: 0 auto 0 0;
 			width: calc(214 * var(--u));
 		}
-		.try:not([data-screen="parallel"], [data-screen="waits"]) .sidebar {
+		.try:not([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .sidebar {
 			display: none;
 		}
 		/* The sidebar is over the session. */
-		:is([data-screen="parallel"], [data-screen="waits"]) .session::after {
+		:is([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .session::after {
 			position: absolute;
 			z-index: 1;
 			inset: 0;
@@ -926,6 +1069,58 @@ const lengths = [
 		}
 		.session {
 			height: 100%;
+		}
+		.home {
+			padding: calc(16 * var(--u)) calc(14 * var(--u));
+		}
+		.tiles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: calc(8 * var(--u));
+			margin: calc(10 * var(--u)) 0 calc(8 * var(--u));
+		}
+		.tiles .tile {
+			padding: calc(7 * var(--u)) calc(12 * var(--u));
+		}
+		.tiles .tile > b {
+			line-height: 1.25;
+		}
+		.meter,
+		.tiles small {
+			display: none;
+		}
+		.lists {
+			grid-template-columns: minmax(0, 1fr);
+			gap: calc(8 * var(--u));
+		}
+		.lists .tile {
+			padding: calc(10 * var(--u)) calc(12 * var(--u));
+		}
+		/* What was not seen comes first. */
+		.lists .tile:last-child {
+			order: -1;
+		}
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+			gap: calc(6 * var(--u));
+		}
+		.cards .one {
+			display: flex;
+			align-items: center;
+			gap: calc(10 * var(--u));
+			padding: calc(5 * var(--u)) calc(12 * var(--u));
+		}
+		.cards .one > span {
+			display: contents;
+		}
+		.cards .one b {
+			margin: 0;
+		}
+		.cards .one span small {
+			order: 1;
+			margin-left: auto;
+		}
+		.cards .one > small {
+			display: none;
 		}
 		.talk {
 			padding: calc(16 * var(--u)) calc(14 * var(--u)) 0;

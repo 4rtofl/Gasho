@@ -26,8 +26,8 @@ const machines = [
 	{ name: "build-server", os: "Ubuntu", sessions: sessions.slice(2, 6) },
 	{ name: "gpu-server", os: "Ubuntu", sessions: sessions.slice(6) },
 ];
-const [finished] = sessions;
-const steps = ["原因を調べる", "落ちないように直す", "PR を出す"];
+const finished = sessions.find(({ name }) => name === "sign-up");
+const steps = ["入力欄を並べる", "送る処理を書く", "PR を出す"];
 const label = `${machines.map(({ name }) => name).join("・")} で動く ${sessions.length} つのセッションが、自分の Gasho サーバーを通って、アプリの一覧に並ぶ図。自分の MacBook を閉じているあいだも作業は続き、会社の Windows で開くと、終わった回答が読める`;
 
 /** Goes on, turns aside at `knee`, and goes on again. */
@@ -218,18 +218,18 @@ const nth = (place: number) => `--nth: ${place}`;
 					}
 				</div>
 				<div class="main">
-					<div class="bar"><span class="tab">ログインの画面</span><span class="windows"><Minus /><Square /><X /></span></div>
+					<div class="bar"><span class="tab">登録の画面</span><span class="windows"><Minus /><Square /><X /></span></div>
 					<div class="talk">
 						<small>2 件目 · あなた · 11:09</small>
-						<p>落ちるのを直して、PR を出して</p>
+						<p>登録の画面を作って、PR&nbsp;を出して</p>
 						<div class="card before">
 							<div><b>作業の工程</b><small>3 件中 1 件完了</small></div>
 							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span>{name}</p>)}
 						</div>
 						<div class="card after">
 							<div><b>Claude</b><small>完了 11:22 · 13 分</small></div>
-							<strong>落ちるのを直して、PR&nbsp;#42 を出した</strong>
-							<p>パスワードが違うときは、入力欄の下にエラーの文を出します。</p>
+							<strong>登録の画面を作り、PR&nbsp;#46 を出した</strong>
+							<p>登録済みのメールアドレスには、欄の下でログインを勧めます。</p>
 						</div>
 					</div>
 				</div>

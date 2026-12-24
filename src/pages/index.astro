@@ -46,7 +46,7 @@ import Page from "../layouts/Page.astro";
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>worktree に分けて、エージェントを並べて動かすことは、いまの多くの ADE でもできます。<br />Gasho は、画面・動き・場所まで、使う人が決められるようにしました。</p>
+			<p>worktree に分けて、エージェントを並べて動かすことは、いまの多くの ADE でもできます。<br />Gasho では、そのあとの進め方も変えられます。カンバンの列も、レビューが付いたときの動きも、会話で頼むと変わります。</p>
 			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
 
@@ -78,7 +78,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="agents" size="small">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p>Claude Code・Codex・Antigravity・Qwen Code を、セッションごとに選べます。どれも、同じ一覧に並びます。</p>
+			<p>Claude Code・Codex・Antigravity・<span class="phrase">Qwen Code を、</span>セッションごとに選べます。どれも、同じ一覧に並びます。</p>
 			<p>Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
 			<AccountsCard slot="side" />
 		</Stop>
@@ -88,9 +88,10 @@ import Page from "../layouts/Page.astro";
 			<p>Mac や Linux のマシンに gasho-daemon を入れると、重い作業をそこに任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
 			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 			<dl slot="side">
+				<div><dt>1 台で使うなら</dt><dd>Mac か Linux に、アプリもサーバーも入れます。</dd></div>
+				<div><dt>Windows では</dt><dd>アプリを入れて、エージェントは Mac か Linux のマシンで動かします。</dd></div>
 				<div><dt>別のパソコンから</dt><dd>登録コードを入れると、同じ一覧が開きます。</dd></div>
 				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Claude のアプリでも続けられます。</dd></div>
-				<div><dt>作業が終わったら</dt><dd>セッションは 90 分使わないと休止し、次の指示で続きから動きます。</dd></div>
 			</dl>
 			<MachinesFigure slot="figure" />
 		</Stop>

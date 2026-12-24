@@ -143,6 +143,7 @@ curl -fsSL https://gasho.4rtofl.org/senju/install.sh |
 - セッションが画面を使おうとすると、「今回だけ」「このセッションのあいだ」「断る」を聞かれます。聞かずに許すか、使わせないかは、「端末」の「セッションに許すこと」で変えられます
 - macOS では、画面収録とアクセシビリティの許可が要ります
 - どこで聞かれ、どう止めるかは、[画面の操作](https://gasho.app/screen/)で試せます
+- 打った文字は、操作されるパソコンの記録に全文が残ります。[置き場と、書かないようにする方法](https://gasho.app/screen/#record)
 
 対応している OS と、Windows での入れ方は、[Gasho.Senju の README](https://github.com/4rtofl/Gasho.Senju#readme) にあります。
 

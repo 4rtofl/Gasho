@@ -166,9 +166,9 @@ const ideas = [
 				</div>
 				<div {...during(["arrangement"])}>
 					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
-						<div class="rule">
+						<div class="rule" data-spot="code">
 							<small>my-board/index.ts</small>
-							{rule.map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
+							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
 						</div>
 					</Answer>
 				</div>
@@ -454,9 +454,9 @@ const ideas = [
 		padding: calc(16 * var(--u));
 		font-size: calc(13.5 * var(--u));
 	}
-	/* As high as the answer, so that the camera does not have to follow. */
+	/* As high as while Claude works, which is what the camera goes to. The answer reaches below it. */
 	.turn {
-		height: calc(392 * var(--u));
+		height: calc(236 * var(--u));
 		margin-bottom: auto;
 	}
 	.about-new {
@@ -552,8 +552,8 @@ const ideas = [
 		display: block;
 		color: #7ee2b8;
 		font-family: var(--mono);
-		font-size: calc(12.5 * var(--u));
-		line-height: 1.65;
+		font-size: calc(11.5 * var(--u));
+		line-height: 1.6;
 		white-space: pre;
 	}
 
@@ -583,6 +583,12 @@ const ideas = [
 		}
 		.ask .field {
 			font-size: calc(14 * var(--u));
+		}
+		.rule {
+			padding-inline: calc(11 * var(--u));
+		}
+		.line {
+			font-size: calc(10.2 * var(--u));
 		}
 		/* In one line, as the app has them when there are many. */
 		.card {

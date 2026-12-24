@@ -292,19 +292,17 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	/** The ones that are on at first go on one after another. */
 	const first = switches.filter(({ input }) => input.defaultChecked);
-	const reset = () => {
+	const follow = (state?: string) => {
+		for (const timer of timers) clearTimeout(timer);
 		for (const plugin of switches) {
-			plugin.input.checked = false;
+			plugin.input.checked = !state && plugin.input.defaultChecked;
 			show(plugin);
 		}
+		if (state === "on") timers = first.map((plugin, i) => window.setTimeout(() => turnOn(plugin), 450 + i * 1150));
 	};
 	const once = plugins?.closest<HTMLElement>(".once");
-	once?.addEventListener("once", () => {
-		for (const timer of timers) clearTimeout(timer);
-		reset();
-		timers = first.map((plugin, i) => window.setTimeout(() => turnOn(plugin), 450 + i * 1150));
-	});
-	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) reset();
+	once?.addEventListener("once", ({ detail }) => follow(detail));
+	follow(once?.dataset.moves);
 </script>
 
 <style>

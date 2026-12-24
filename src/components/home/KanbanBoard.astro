@@ -74,9 +74,9 @@ const drawn = [
 						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id} set:html={phrases(answer)} />)}
 						<div class="rule">
 							<small>my-board/index.ts</small>
-							{rule.slice(0, 3).map((line) => <span>{line}</span>)}
-							{requests.map(({ id, line }) => <span class="added" data-line={id} hidden={id !== pressed.id}>{line}</span>)}
-							{rule.slice(3).map((line) => <span>{line}</span>)}
+							{rule.before.map((line) => <span>{line}</span>)}
+							{requests.map(({ id, lines }) => <span class="added" data-line={id} hidden={id !== pressed.id}>{lines.join("\n")}</span>)}
+							{rule.after.map((line) => <span>{line}</span>)}
 						</div>
 					</div>
 				</div>
@@ -178,18 +178,16 @@ const drawn = [
 			settle();
 		});
 	}
-	const start = () => {
+	const follow = (state?: string) => {
 		clearTimeout(timer);
-		asked = [];
+		asked = state ? [] : ["failed"];
 		talk(false);
 		sort(false);
+		if (state === "on") timer = window.setTimeout(() => ask("failed"), 700);
 	};
-	trial?.closest(".once")?.addEventListener("once", () => {
-		start();
-		timer = window.setTimeout(() => ask("failed"), 700);
-	});
-	if (matchMedia("(prefers-reduced-motion: reduce)").matches) asked = ["failed"];
-	else start();
+	const once = trial?.closest<HTMLElement>(".once");
+	once?.addEventListener("once", ({ detail }) => follow(detail));
+	follow(once?.dataset.moves);
 </script>
 
 <style>
@@ -277,8 +275,8 @@ const drawn = [
 	.kanban {
 		--soft: #a3a3a3;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 280px;
-		height: 548px;
+		grid-template-columns: minmax(0, 1fr) 304px;
+		height: 560px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: #0a0a0a;
@@ -291,7 +289,7 @@ const drawn = [
 	.board {
 		min-width: 0;
 		overflow: hidden;
-		mask: linear-gradient(90deg, #000 calc(100% - 26px), #0000);
+		mask: linear-gradient(90deg, #000 calc(100% - 10px), #0000);
 	}
 	.top {
 		display: flex;
@@ -311,7 +309,7 @@ const drawn = [
 	/* The last one goes on behind the conversation, as in the app. */
 	.columns {
 		display: grid;
-		grid-template-columns: repeat(5, 168px);
+		grid-template-columns: repeat(5, 165px);
 		gap: 7px;
 		align-items: start;
 		padding: 0 10px;
@@ -362,7 +360,7 @@ const drawn = [
 		flex-direction: column;
 		gap: 3px;
 		min-width: 0;
-		padding: 8px 9px 9px;
+		padding: 8px 8px 9px;
 		border: 1px solid #ffffff14;
 		border-radius: 11px;
 		background: #101010;
@@ -375,9 +373,9 @@ const drawn = [
 	.about {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 5px;
 		font-size: 12.5px;
-		letter-spacing: -0.01em;
+		letter-spacing: -0.015em;
 		white-space: nowrap;
 	}
 	.about > :global(svg) {
@@ -458,14 +456,14 @@ const drawn = [
 	.talk {
 		display: grid;
 		gap: 13px;
-		padding: 14px 13px;
+		padding: 14px 11px;
 	}
 	small {
 		display: block;
 	}
 	.working,
 	.answer {
-		padding: 11px 11px 12px;
+		padding: 11px 10px 12px;
 		border-radius: 12px;
 		background: #171717;
 	}
@@ -499,13 +497,13 @@ const drawn = [
 	}
 	.rule > * {
 		display: block;
-		padding: 0 9px;
+		padding: 0 8px;
 	}
 	.rule span {
 		color: #7ee2a8;
 		font-family: var(--mono);
-		font-size: 11px;
-		line-height: 21px;
+		font-size: 10.5px;
+		line-height: 17.5px;
 		white-space: pre;
 	}
 	.rule .added:not(.old) {
@@ -514,11 +512,8 @@ const drawn = [
 	}
 
 	@container (max-width: 1000px) {
-		.kanban {
-			grid-template-columns: minmax(0, 1fr) 280px;
-		}
 		.columns {
-			grid-template-columns: repeat(5, 160px);
+			grid-template-columns: repeat(5, 156px);
 		}
 	}
 	/* All of the columns below each other, with a line for each card. */
@@ -566,7 +561,8 @@ const drawn = [
 			letter-spacing: 0;
 		}
 		.chat {
-			height: 420px;
+			min-height: 462px;
+			padding-bottom: 4px;
 			border-top: 1px solid #ffffff1a;
 			border-left: 0;
 		}

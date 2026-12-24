@@ -94,7 +94,7 @@ const table = [
 				<h2>部品の決まりを変える</h2>
 				<p>足した部品の中の決まりも、変えられます。カンバンは、どのカードをどの列に置くかを、短い TypeScript のファイルで決めています。画面の横の欄で頼むと、Claude がそのファイルを書き直し、カードがその場で動きます。</p>
 				<div class="choices requests" role="group" aria-label="頼むこと">
-					{requests.map(({ id, text }) => <button type="button" data-request={id}>{text}</button>)}
+					{requests.map(({ id, text }) => <button type="button" data-request={id} data-phrases>{text}</button>)}
 				</div>
 				<div class="inline"><Written depth={3} /></div>
 				<p class="note">会話で作る欄は、カンバンの Beta 機能です。コードを自分で書いても、同じように変わります。</p>

@@ -17,13 +17,13 @@ export const phrases = (text: string) => {
 			const next = all[i + 1];
 			// "Claude Code の": a line does not start with a particle.
 			if (word === " ") return next && /^[ぁ-ん]/.test(next) ? "&nbsp;" : word;
-			return next && ends.test(word) && !goesOn.test(next) ? `${word}<wbr>` : word;
+			return next && (next === "（" || (ends.test(word) && !goesOn.test(next))) ? `${word}<wbr>` : word;
 		})
 		.join("");
 };
 
 /**
- * Marks where the headings may break, for Safari and Firefox, which break Japanese in the middle of a word
+ * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
  * (global.css). Chrome finds the phrases by itself.
  */
 export const breaks = (): AstroIntegration => ({
@@ -33,7 +33,7 @@ export const breaks = (): AstroIntegration => ({
 			for (const { pathname } of pages) {
 				const file = new URL(pathname === "404/" ? "404.html" : `${pathname}index.html`, dir);
 				const html = readFileSync(file, "utf8").replace(
-					/(<(h[1-4]|th|dt)\b[^>]*>)(.*?)(<\/\2>)/gs,
+					/(<(h[1-4]|th|dt|\w+(?=[^>]* data-phrases))\b[^>]*>)(.*?)(<\/\2>)/gs,
 					(_, open, _name, inside: string, close) =>
 						open +
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +

@@ -76,7 +76,7 @@ const parts = headings.filter(({ depth }) => depth === 2);
 			parts.length > 1 && (
 				<nav class="parts" aria-label="このページの内容">
 					<p>このページの内容</p>
-					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
+					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`} data-phrases>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
 				</nav>
 			)
 		}

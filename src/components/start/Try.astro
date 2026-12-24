@@ -38,7 +38,13 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 					<button type="button" data-step={i}><span class="number">{i + 1}<span class="of"> / {steps.length}</span></span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
 					<div class="about"><div>
 						<p>{press && <b>{press}</b>}<Fragment set:html={text} /></p>
-						{i === steps.length - 1 && <button type="button" class="again" data-again>はじめから試す</button>}
+						{i === steps.length - 1 && (
+							<div class="next">
+								<a class="button" href="/download/">ダウンロード</a>
+								<a href="/customize/">どこまで作り変えられるか</a>
+								<button type="button" class="again" data-again>はじめから試す</button>
+							</div>
+						)}
 					</div></div>
 				</li>
 			))
@@ -171,10 +177,18 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 
 <style>
 	.try {
+		/* From the top of the page to the window, and a little under it (pages/start.astro). */
+		--above: 259px;
 		display: grid;
 		grid-template-columns: 292px minmax(0, 1fr);
 		gap: 28px 48px;
 		align-items: start;
+		scroll-margin-top: 14px;
+	}
+	@media (max-height: 860px) {
+		.try {
+			--above: 229px;
+		}
 	}
 	[hidden] {
 		display: none !important;
@@ -217,9 +231,19 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		position: absolute;
 		clip-path: inset(50%);
 	}
-	.steps .again {
+	.next {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 20px;
+		margin-top: 16px;
+	}
+	.next .button {
+		margin-right: 40px;
+	}
+	.next a:not(.button),
+	.steps .next .again {
 		width: fit-content;
-		margin-top: 10px;
 		padding: 0;
 		color: var(--ink);
 		font-size: 14.5px;
@@ -286,14 +310,17 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		}
 	}
 
-	/* The app. Its width is 876 of --u. */
+	/* The app. Its width is 876 of --u, and it needs 500 of it from top to bottom. */
 	.window {
 		--soft: #a3a3a3;
 		--edge: #ffffff1f;
 		--raised: #171717;
-		container-type: inline-size;
+		container-type: size;
 		position: relative;
+		width: 100%;
 		aspect-ratio: 876 / 590;
+		/* The button to press is in sight together with what the step says. */
+		max-height: max(430px, 100svh - var(--above));
 		overflow: clip;
 		border: 1px solid var(--rule-strong);
 		border-radius: 14px;
@@ -303,7 +330,8 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 	.pairing,
 	.app {
 		--across: 876;
-		--u: calc(100cqw / var(--across));
+		--down: 500;
+		--u: min(100cqw / var(--across), 100cqh / var(--down));
 		position: absolute;
 		inset: 0;
 		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
@@ -887,10 +915,12 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		}
 		.window {
 			aspect-ratio: 350 / 520;
+			max-height: max(400px, 100svh - 186px);
 		}
 		.pairing,
 		.app {
 			--across: 350;
+			--down: 505;
 		}
 		.card {
 			width: calc(318 * var(--u));

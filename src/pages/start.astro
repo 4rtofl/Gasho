@@ -32,7 +32,7 @@ const ways = [
 
 		<section>
 			<h2>自分のマシンで始める</h2>
-			<p>先に、Claude Code にログインしておきます。Codex・Antigravity・Qwen Code でも始められます。</p>
+			<p>先に、Claude Code を入れて、ログインしておきます。Codex・Antigravity・Qwen Code を使うときは、そのコマンドも足します。</p>
 			<div class="ways">
 				{ways.map(({ title, text, link, href }) => <div><h3>{title}</h3><p>{text}</p><a class="button" href={href}>{link}</a></div>)}
 			</div>
@@ -88,6 +88,14 @@ const ways = [
 	}
 	.ways .button {
 		margin-top: 20px;
+	}
+	@media (min-width: 1001px) and (max-height: 860px) {
+		.intro {
+			padding: 20px 0 24px;
+		}
+		h1 {
+			font-size: 40px;
+		}
 	}
 	@media (max-width: 1000px) {
 		.intro {

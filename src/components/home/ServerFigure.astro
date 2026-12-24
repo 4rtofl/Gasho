@@ -31,11 +31,13 @@ const own = [
 	.ways {
 		--dot: 11px;
 		--in: 28px;
-		--out: 200px;
+		/* As wide as the names outside of the frame. */
+		--out: 124px;
+		--apart: 96px;
 		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) var(--out);
-		column-gap: 88px;
+		column-gap: var(--apart);
 		color: var(--ink);
 	}
 	.own {
@@ -94,7 +96,7 @@ const own = [
 	.what {
 		position: absolute;
 		top: 49px;
-		left: calc(var(--in) + (100% - var(--out) - 88px - var(--in)) * 2 / 3 + 24px);
+		left: calc(var(--in) + (100% - var(--out) - var(--apart) - var(--in)) * 2 / 3 + 24px);
 	}
 	/* A request goes there, and the answer comes back. */
 	.way i {

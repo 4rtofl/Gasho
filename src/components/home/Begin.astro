@@ -31,7 +31,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <ol>
 	<li>
 		<b>マシンに入れる</b>
-		<p>Claude Code にログインした Mac か Linux に、<span class="phrase">セッションを動かす</span> <span class="phrase">gasho-daemon と、</span><span class="phrase">それをアプリに</span><span class="phrase">つなぐ</span> <span class="phrase">Gasho サーバーを</span>入れます。</p>
+		<p>Claude Code にログインした Mac か Linux に、<span class="phrase">セッションを動かす</span> <span class="phrase">gasho-daemon と、</span><span class="phrase">それをアプリに</span><span class="phrase">つなぐ</span> <span class="phrase">Gasho サーバー（gasho-hub）を</span>入れます。</p>
 		<div class="seen commands">
 			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code></div>)}
 		</div>
@@ -60,7 +60,8 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <style>
 	ol {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* The first is as wide as its commands. */
+		grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
 		gap: 24px;
 		margin: 0;
 		padding: 0;

@@ -139,15 +139,11 @@ const conversations = [
 
 <style>
 	.first {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		align-items: first baseline;
-		gap: 20px 24px;
 		margin-bottom: 64px;
 	}
 	.shown {
 		container-type: inline-size;
-		grid-column: 1 / -1;
+		margin-bottom: 20px;
 	}
 	h3 {
 		margin: 0;
@@ -157,7 +153,11 @@ const conversations = [
 		letter-spacing: -0.02em;
 		font-feature-settings: "palt";
 	}
+	h3 .phrase:first-child {
+		margin-right: 0.14em;
+	}
 	.first p {
+		margin-top: 4px;
 		color: var(--ink-soft);
 		font-size: 15.5px;
 		line-height: 1.85;
@@ -572,12 +572,10 @@ const conversations = [
 
 	@media (max-width: 1140px) {
 		.first {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 6px;
 			margin-bottom: 48px;
 		}
 		.shown {
-			margin: 0 0 10px calc(-1 * var(--beyond, 0px));
+			margin: 0 0 16px calc(-1 * var(--beyond, 0px));
 		}
 		h3 {
 			font-size: 19px;

@@ -165,7 +165,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		{inApp.length < plugins.length && <span><span>アプリに出るのは {inApp.join(" と ")}。<span class="phrase">ほかは、<a href="/faq/#browser">ブラウザーで開く画面</a>で使えます。</span></span></span>}
+		{inApp.length < plugins.length && <span><span>アプリに出るのは {inApp.join(" と ")}。<span class="phrase">ほかは、Gasho の<a href="/faq/#browser">ブラウザーで開く画面</a>に出ます。</span></span></span>}
 	</div>
 </div>
 </Once>
@@ -749,7 +749,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		width: 284px;
 		padding: 0 16px;
 		background: var(--paper);
-		border-radius: 0 13px 13px 0;
+		margin: 6px 6px 6px 0;
+		border-radius: 10px;
 		outline-offset: -1.5px;
 	}
 	.top {

@@ -10,13 +10,12 @@ import { lineOf, type TopicId, topics } from "./topics.ts";
 interface Props {
 	/** The topic whose line arrives here. */
 	topic: TopicId;
-	size?: "wide" | "large";
 }
-const { topic, size = "large" } = Astro.props;
+const { topic } = Astro.props;
 const line = lineOf(topic);
 ---
 
-<section class:list={["stop", size]} id={topic}>
+<section class="stop" id={topic}>
 	<Rail past={line} arrives />
 	<div class="words">
 		<p class="topic">{topics[line]?.name}</p>
@@ -93,7 +92,10 @@ const line = lineOf(topic);
 	}
 	@media (max-width: 860px) {
 		.stop {
-			padding-bottom: 88px;
+			padding-bottom: 80px;
+		}
+		.stop:has(.figure > :global(.once > button)) {
+			padding-bottom: 112px;
 		}
 		.topic {
 			font-size: 16.5px;

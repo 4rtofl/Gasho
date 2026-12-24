@@ -38,8 +38,8 @@ interface Props {
 	others?: string[];
 	/** When the panel is there. */
 	panel?: When | undefined;
-	/** The number of the last turn, and what the field says. */
-	turn?: number;
+	/** The numbers that the last turn has had, with `{}` for one that stays, and what the field says. */
+	turns?: { number: number; when: When }[];
 	placeholder?: string;
 }
 const {
@@ -51,7 +51,7 @@ const {
 	links = [],
 	others = [],
 	panel,
-	turn = 1,
+	turns = [{ number: 1, when: {} }],
 	placeholder = "続けて指示する",
 } = Astro.props;
 ---
@@ -87,7 +87,7 @@ const {
 		<div class="talk" data-spot="talk"><slot /></div>
 		<div class="composer" data-spot="composer">
 			<slot name="queue" />
-			<div class="pager"><ChevronLeft /><span>{turn} / {turn}</span><ChevronRight /><span class="list"><List />一覧</span></div>
+			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />一覧</span></div>
 			<div class="field">{placeholder}</div>
 			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i><ArrowUp /></i></div>
 		</div>
@@ -97,6 +97,7 @@ const {
 
 <style>
 	.body {
+		position: relative;
 		display: flex;
 		flex: 1;
 		min-height: 0;
@@ -218,5 +219,14 @@ const {
 		overflow: hidden;
 		border-left: 1px solid var(--edge);
 		background: var(--paper);
+	}
+	/* On a phone, the panel is there instead of the conversation. */
+	@container (max-width: 560px) {
+		.panel {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			border: 0;
+		}
 	}
 </style>

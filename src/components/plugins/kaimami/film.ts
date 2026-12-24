@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { film, typing } from "../../film/script.ts";
+
+export const question = "なぜ試験が落ちている？";
+const typed = typing(question, 70);
+
+export const { scenes, still, during } = film(
+	[
+		{
+			name: "作業を止めずに、いまを聞く",
+			about: "会話は動いたまま、横のパネルに答えが出ます。",
+			length: 9600,
+			beats: [
+				{ at: 0, moment: "working" },
+				{ at: 600, look: { at: "header", zoom: 1.7, phone: 1.25 } },
+				{ at: 2200, moment: "opened", press: "peek" },
+				{ at: 2500, look: { at: "both", zoom: 1.2, phone: 1 } },
+				{ at: 4100, moment: "peeking", press: "ask" },
+				{ at: 5000, moment: "wrote" },
+				{ at: 6000, moment: "answered" },
+				{ at: 6300, look: { at: "answers", zoom: 1.9, phone: 1.15, over: 900 } },
+			],
+		},
+		{
+			name: "気になることだけを聞く",
+			about: "質問も答えも、会話には残りません。",
+			length: 9400,
+			beats: [
+				{ at: 0, moment: "failed" },
+				{ at: 1000, moment: "typing", press: "field" },
+				{ at: 2000 + typed, moment: "asking", press: "ask" },
+				{ at: 3600 + typed, moment: "told" },
+				{ at: 6000 + typed, look: { at: "both", zoom: 1.2, phone: 1, over: 1200 } },
+				{ at: 6500 + typed, moment: "fixing" },
+			],
+		},
+	],
+	{ moment: "answered", look: { at: "both", zoom: 1.2, phone: 1 } },
+);

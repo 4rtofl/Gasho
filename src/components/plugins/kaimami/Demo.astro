@@ -1,0 +1,87 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Eye from "@lucide/astro/icons/eye";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Panel from "./Panel.astro";
+
+const opened = during(["opened"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="作業中のセッションで「覗く」を押すと、会話が動いている横のパネルに、いま・済んだこと・次と残りが出る。質問を書いて聞いても、会話には何も増えない"
+>
+	<Window worktree="readme">
+		<i class="near both" data-spot="both"></i><i class="near answers" data-spot="answers"></i>
+		<Session
+			name="README を書き直す"
+			worktree="readme"
+			repository="sample-app"
+			states={[{ is: "busy" }]}
+			links={[{ icon: Eye, label: "覗く", spot: "peek", open: opened }]}
+			panel={opened}
+		>
+			<i class="near" data-spot="header"></i>
+			<div class="turn">1 件目 · あなた · 10:19</div>
+			<div class="request">README を、初めて使う人に向けて書き直して</div>
+			<Working
+				doing={[
+					{ text: "「使い方」の例を書き直しています", when: during(["working", "wrote"]) },
+					{ text: "例のとおりに動くかを確かめています", when: during(["wrote", "failed"]) },
+					{ text: "試験が落ちた理由を調べています", when: during(["failed", "fixing"]) },
+					{ text: "例のコマンドの名前を直しています", when: during(["fixing"]) },
+				]}
+				tools={[
+					{ name: "Read", on: "README.md", done: {} },
+					{ name: "Edit", on: "README.md", under: during(["working", "wrote"]), done: during(["wrote"]) },
+					{ name: "Bash", on: "npm test", when: during(["wrote"]), under: during(["wrote", "failed"]), done: during(["failed"]) },
+					{ name: "Read", on: "cli/help.txt", when: during(["failed"]), under: during(["failed", "fixing"]), done: during(["fixing"]) },
+					{ name: "Edit", on: "README.md", when: during(["fixing"]), under: {} },
+				]}
+			/>
+			<Panel slot="panel" />
+		</Session>
+	</Window>
+</Film>
+
+<style>
+	/* Where the camera goes: the header with the start of the conversation, and the conversation beside the panel. */
+	.near {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: calc(700 * var(--u));
+		height: calc(330 * var(--u));
+	}
+	.near.both {
+		right: 0;
+		left: auto;
+		width: calc(1156 * var(--u));
+		height: calc(590 * var(--u));
+	}
+	.near.answers {
+		right: 0;
+		left: auto;
+		width: calc(640 * var(--u));
+		height: calc(370 * var(--u));
+	}
+	.turn {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		color: color-mix(in srgb, var(--text) 75%, transparent);
+		font-size: calc(15 * var(--u));
+	}
+</style>

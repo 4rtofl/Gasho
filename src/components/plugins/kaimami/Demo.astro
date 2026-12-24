@@ -35,19 +35,16 @@ const opened = during(["opened"]);
 			<i class="near" data-spot="header"></i>
 			<div class="turn">1 件目 · あなた · 10:19</div>
 			<div class="request">README を、初めて使う人に向けて書き直して</div>
-			<i class="said" {...during(["failed"])}></i>
 			<Working
-				doing={[
-					{ text: "テストが落ちた理由を調べています", when: during(["working", "fixing"]) },
-					{ text: "例のコマンドの名前を直しています", when: during(["fixing"]) },
-				]}
+				doing={[]}
 				tools={[
 					{ name: "Read", on: "README.md", done: {} },
 					{ name: "Edit", on: "README.md", under: during(["working", "stepped"]), done: during(["stepped"]) },
 					{ name: "Edit", on: "README.md", when: during(["stepped"]), under: during(["stepped", "checking"]), done: during(["checking"]) },
-					{ name: "Bash", on: "npm test", when: during(["checking"]), under: during(["checking", "failed"]), done: during(["failed"]) },
-					{ name: "Read", on: "cli/help.txt", when: during(["failed"]), under: during(["failed", "fixing"]), done: during(["fixing"]) },
-					{ name: "Edit", on: "README.md", when: during(["fixing"]), under: {} },
+					{ name: "Bash", on: "npm test", when: during(["checking"]), under: during(["checking", "failed"]), failed: during(["failed"]) },
+					{ name: "Read", on: "cli/help.txt", when: during(["looking"]), under: during(["looking", "fixing"]), done: during(["fixing"]) },
+					{ name: "Edit", on: "README.md", when: during(["fixing"]), under: during(["fixing", "again"]), done: during(["again"]) },
+					{ name: "Bash", on: "npm test", when: during(["again"]), under: {} },
 				]}
 			/>
 			<Panel slot="panel" />
@@ -80,13 +77,6 @@ const opened = during(["opened"]);
 		left: auto;
 		width: calc(640 * var(--u));
 		height: calc(370 * var(--u));
-	}
-	/* The agent has written nothing yet that says what it does: only its tools show. */
-	.said {
-		display: block;
-	}
-	.said[hidden] + :global(.now) {
-		display: none;
 	}
 	.turn {
 		color: var(--soft);

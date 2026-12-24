@@ -34,5 +34,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "told", look: { at: "text", zoom: 1.9, phone: 1.08 } },
+	{ moment: "told", look: { at: "text", zoom: 1.66, phone: 1.08 } },
 );

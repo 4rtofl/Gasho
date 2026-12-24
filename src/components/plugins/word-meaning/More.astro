@@ -21,11 +21,11 @@ const [near, far] = [around(200), around(600)];
 	<div class="passage">
 		<fieldset>
 			<legend>Claude Code に渡す文字数</legend>
-			{amounts.map((amount) => <label><input type="radio" name="amount" value={amount} checked={amount === 200} />{amount}{amount === 600 && <small>はじめの値</small>}</label>)}
+			{amounts.map((amount) => <label><input type="radio" name="amount" value={amount} checked={amount === 600} />{amount}{amount === 600 && <small>はじめの値</small>}</label>)}
 		</fieldset>
 		<p>{before.slice(0, -far)}<span class="far">{before.slice(-far, -near)}</span><span class="near">{before.slice(-near)}</span><mark>{word}</mark><span class="near">{after.slice(0, near)}</span><span class="far">{after.slice(near, far)}</span>{after.slice(far)}</p>
 	</div>
-	<p class="note">意味を調べるたびに Claude Code を 1 回動かすので、プランの使用量を使います。一度調べた語は、ページを開いているあいだ覚えています。</p>
+	<p class="note">意味を調べるたびに Claude Code を 1 回動かすので、プランの使用量を使います。</p>
 </More>
 
 <style>

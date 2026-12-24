@@ -24,8 +24,8 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありま�
 
 <a href={`/plugins/${id}/`} style={`--span: ${width}`}>
 	<div class="crop" style={asStyle(themes.gasho)} aria-hidden="true"><Crop /></div>
-	<h3>{plugin.name}<span>{plugin.inApp ? "アプリ・ブラウザー" : "ブラウザー"}</span></h3>
-	<p>{plugin.does}</p>
+	<h3>{plugin.use}</h3>
+	<p>{plugin.name}<span>{plugin.inApp ? "アプリ・ブラウザー" : "ブラウザー"}</span></p>
 </a>
 
 <style>
@@ -43,20 +43,24 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありま�
 		box-shadow: 0 0 0 1px var(--ink-soft);
 	}
 	h3 {
+		margin-top: 18px;
+		font-size: 19px;
+		font-weight: 640;
+		line-height: 1.55;
+		letter-spacing: -0.03em;
+	}
+	p {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		margin-top: 18px;
-		font-size: 20px;
-		font-weight: 660;
-		line-height: 1.6;
-		letter-spacing: -0.03em;
+		margin-top: 6px;
+		color: var(--ink-soft);
+		font-size: 15px;
 	}
-	h3 span {
+	p span {
 		padding: 0 8px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 5px;
-		color: var(--ink-soft);
 		font-size: 12px;
 		font-weight: 400;
 		line-height: 20px;
@@ -65,12 +69,6 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありま�
 	a:hover h3 {
 		text-decoration: underline 1px;
 		text-underline-offset: 5px;
-	}
-	p {
-		margin-top: 2px;
-		color: var(--ink-soft);
-		font-size: 14.5px;
-		line-height: 1.8;
 	}
 	@media (max-width: 1000px) {
 		a {

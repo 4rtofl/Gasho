@@ -5,17 +5,22 @@
 
 // A conversation with code in its answer, to see the colors of a theme on.
 import Answer from "./Answer.astro";
+
+interface Props {
+	/** Its changes are not committed yet. */
+	open?: boolean;
+}
 ---
 
 <Answer at="10:12" request="注文の API の型を、1 か所にまとめて" took="10:20 · 8 分">
 	<strong class="title">型を api/order.ts にまとめました</strong>
-	<p>3 つのファイルにあった同じ型を消し、<code>npm run typecheck</code> を通しました。PR <u>#38</u> です。</p>
+	<p>3 つのファイルにあった同じ型を消し、<code>npm run typecheck</code> を通しました。{Astro.props.open ? "コミットは、まだしていません。" : <>PR <u>#38</u> です。</>}</p>
 	<div class="source" data-spot="code">
 		<p>ts<span>コピー</span></p>
-		<pre><b>export type</b> Order = &#123;
-  id: <b>string</b>;
+		<pre>export type Order = &#123;
+  id: string;
   items: Item[];
-  paidAt: Date | <b>null</b>;
+  paidAt: Date | null;
 &#125;;</pre>
 	</div>
 </Answer>
@@ -43,10 +48,6 @@ import Answer from "./Answer.astro";
 		background: none;
 		font: inherit;
 		line-height: 1.65;
-	}
-	pre b {
-		color: var(--soft);
-		font-weight: 400;
 	}
 	u {
 		text-underline-offset: calc(2 * var(--u));

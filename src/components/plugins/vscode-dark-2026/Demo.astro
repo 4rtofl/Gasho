@@ -4,17 +4,50 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
+import Shelf from "../kit/Shelf.astro";
 import Types from "../kit/Types.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import Editor from "./Editor.astro";
 import { during, scenes, still } from "./film.ts";
-import Shelf from "./Shelf.astro";
 
 const shelf = during(["shelf", "talk"]);
+const worn = during(["worn"]);
+const plugins = {
+	id: "vscode-dark-2026",
+	shown: [
+		"kanban",
+		"github-review",
+		"vscode-dark-2026",
+		"kaimami",
+		"ok",
+		"word-meaning",
+		"just-chat",
+		"git",
+		"conversession",
+	],
+	tab: "探す",
+	installed: [
+		{ count: 0, when: during(["shelf", "worn"]) },
+		{ count: 1, when: worn },
+	],
+	out: during(["shelf", "worn"]),
+	in: worn,
+	open: during(["detail", "closed"]),
+	detail: { whens: { out: during(["detail", "going"]), going: during(["going", "worn"]), in: worn } },
+} as const;
 const talk = during(["talk"]);
-const write = { text: "README にも、使い方を書いておいて", written: true };
+const before = during(["talk", "sent"]);
+const sent = during(["sent"]);
+const request = "README にも、使い方を書いておいて";
+const write = { text: request, when: before, empty: sent, written: true };
+const states: Is[] = [
+	{ is: "idle", when: during(["shelf", "sent"]) },
+	{ is: "busy", when: sent },
+];
 ---
 
 <Film
@@ -22,7 +55,7 @@ const write = { text: "README にも、使い方を書いておいて", written:
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 を入れると、地の色も、コミットと送信のボタンの青も、VS Code と同じになる"
+	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 を入れると、背景の色も、コミットと送信のボタンの青も、VS Code と同じになる"
 >
 	<div class="left"><Editor /></div>
 	<div class="right">
@@ -33,10 +66,17 @@ const write = { text: "README にも、使い方を書いておいて", written:
 					{theme && <i class="flows" {...during(["worn", "closed"])} />}
 					{theme && <i class="worn" {...during(["worn"])} />}
 					<div class="whole">
-						<Window worktree="api-types" at={{ プラグイン: shelf }} theme={theme}>
-							<div class="fill" {...shelf}><Shelf /></div>
+						<Window worktree="api-types" states={{ "api-types": states }} at={{ プラグイン: shelf }} theme={theme}>
+							<div class="fill" {...shelf}><Shelf {...plugins} /></div>
 							<div class="fill" {...talk}>
-								<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" turns={[{ number: 1, when: talk }]} write={write}><Types /></Session>
+								<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={states} turns={[{ number: 1, when: before }, { number: 2, when: sent }]} write={write}>
+									<div {...before}><Types open /></div>
+									<div {...sent}>
+										<p class="turn">2 件目 · あなた · 10:31</p>
+										<p class="request">{request}</p>
+										<div {...during(["begun"])}><Working doing={[]} tools={[{ name: "Read", on: "README.md", under: {} }]} /></div>
+									</div>
+								</Session>
 							</div>
 						</Window>
 					</div>
@@ -69,6 +109,15 @@ const write = { text: "README にも、使い方を書いておいて", written:
 		flex-direction: column;
 		min-height: 0;
 	}
+	.turn {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		color: color-mix(in srgb, var(--text) 75%, transparent);
+		font-size: calc(15 * var(--u));
+	}
 	/* Where the camera goes: from the file on the left to what gets pressed on the right. */
 	.seam {
 		position: absolute;
@@ -100,17 +149,34 @@ const write = { text: "README にも、使い方を書いておいて", written:
 		position: absolute;
 		inset: 0 0 0 auto;
 		width: calc(2 * var(--u));
-		background: #fff;
+		background: #ffffff59;
 	}
 	.half:has(> .worn:not([hidden])) b {
 		opacity: 0;
 	}
-	:global([data-playing]) .half:has(> .flows:not([hidden])),
+	:global([data-playing]) .half:has(> .flows:not([hidden])) {
+		animation: theme-flow 1.4s cubic-bezier(0.5, 0, 0.1, 1);
+	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) .whole {
-		transition: transform 1.4s cubic-bezier(0.5, 0, 0.1, 1);
+		animation: theme-stay 1.4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) b {
-		transition: opacity 0.2s 1.2s;
+		animation: theme-edge 0.2s 1.2s backwards;
+	}
+	@keyframes theme-flow {
+		from {
+			transform: translateX(-100%);
+		}
+	}
+	@keyframes theme-stay {
+		from {
+			transform: translateX(100%);
+		}
+	}
+	@keyframes theme-edge {
+		from {
+			opacity: 1;
+		}
 	}
 	@container (max-width: 560px) {
 		.left {

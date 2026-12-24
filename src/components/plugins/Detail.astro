@@ -3,11 +3,11 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What the app shows of a plugin before it goes in.
+// What the app shows of a plugin, before it goes in and after.
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import X from "@lucide/astro/icons/x";
 import type { When } from "../film/script.ts";
-import type { Plugin } from "./catalog.ts";
+import { monogram, type Plugin } from "./catalog.ts";
 
 interface Props {
 	plugin: Plugin;
@@ -15,43 +15,43 @@ interface Props {
 	spot?: string;
 	/** In a film: while it can go in, while it goes in, and once it is in. */
 	whens?: { out: When; going: When; in: When };
+	/** In a film, of one that is in: while it is off, while that changes, and while it is on. */
+	turns?: { off: When; changing: When; on: When };
 }
-const { name, genre, does, permissions = [], runsOn } = Astro.props.plugin;
-const { spot, whens } = Astro.props;
-const [first = "", second = ""] = name.split(" ");
-const capitals = first.match(/[A-Z]/g) ?? [];
-/** The letters that the app makes from the name (`monogram` of Gasho.GPUI). */
-const letters = !/^[a-z]/i.test(first)
-	? first.slice(0, 1)
-	: second
-		? (first.slice(0, 1) + second.slice(0, 1)).toUpperCase()
-		: first.length <= 3
-			? first
-			: capitals.length >= 2
-				? capitals.slice(0, 2).join("")
-				: first.slice(0, 1).toUpperCase();
-const places = { machines: "画面と、すべての working server", hub: "画面と、Gasho サーバー" };
+const { name, genre, does, permissions = {}, runsOn } = Astro.props.plugin;
+const { spot, whens, turns } = Astro.props;
+const asked = Object.keys(permissions);
+const places = { machines: "画面と、すべての working server", hub: "画面のほかでも動くことがあります" };
 ---
 
 <div class="detail" role="img" aria-label={`アプリの、${name} を入れる画面`}>
 	<div class="top">
-		<b class="tile">{letters}</b>
+		<b class="tile">{monogram(name)}</b>
 		<div><b class="name">{name}</b><span>{genre}</span></div>
 		<i class="close" data-spot={spot && `${spot}-close`}><X /></i>
 	</div>
 	<p>{does}</p>
+	{turns && <span class="state soft" {...turns.off}>無効にしています。</span>}
 	<div class="box">
 		<div>
 			<small>Gasho に頼む操作</small>
-			{permissions.map((permission) => <p>{permission}</p>)}
-			{permissions.length === 0 && <p class="soft">セッションや worktree を操作しません</p>}
+			{asked.map((permission) => <p>{permission}</p>)}
+			{asked.length === 0 && <p class="soft">セッションや worktree を操作しません</p>}
 		</div>
 		<div>
 			<small>動く場所</small>
 			<p>{runsOn ? places[runsOn] : "画面の中だけ"}</p>
 		</div>
 	</div>
+	{turns ? (
+		<>
+			<div class="end" {...turns.off}><span></span><b class="in" data-spot={spot}>有効にする<ChevronDown /></b></div>
+			<div class="end" {...turns.changing}><span></span><b class="in going">変えています…<ChevronDown /></b></div>
+			<div class="end" {...turns.on}><span></span><b class="in">無効にする<ChevronDown /></b></div>
+		</>
+	) : (
 	<div class="end" {...whens?.out}><span>入れると、すぐに有効になります。</span><b data-spot={spot}>入れる</b></div>
+	)}
 	{whens && <div class="end" {...whens.going}><span>入れると、すぐに有効になります。</span><b class="going">入れています…</b></div>}
 	{whens && <div class="end" {...whens.in}><span></span><b class="in">無効にする<ChevronDown /></b></div>}
 </div>
@@ -140,6 +140,9 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 		font-size: calc(14 * var(--u, 1px));
 		font-weight: 500;
 		line-height: calc(36 * var(--u, 1px));
+	}
+	.state {
+		font-size: calc(12 * var(--u, 1px));
 	}
 	.end .going {
 		opacity: 0.5;

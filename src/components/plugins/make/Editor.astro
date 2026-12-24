@@ -3,50 +3,30 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The code of the plugin 「変更」 (docs/plugins.md), and the terminal that builds it whenever it is saved.
-import { button, count, during, LETTER } from "./film.ts";
+// The code of the plugin (sample.ts), and the terminal that builds it and links it to Gasho.
+import { added, COMMAND, during, LETTER, written } from "./film.ts";
+import { paint } from "./paint.ts";
+import { build, link, source } from "./sample.ts";
 
-const first = during(["empty", "again"]);
-const second = during(["again"]);
-const built = [
-	{ when: during(["built"]), at: "14:05:32" },
-	{ when: during(["rebuilt"]), at: "14:06:18" },
-];
+const lines = source.split("\n");
+const first = lines.findIndex((line) => line.startsWith("const requests"));
+const rest = lines.slice(first + 1, lines.indexOf("}") + 1);
+const filled = during(["saved"]);
 ---
 
-<div class="tab">src/web/index.tsx<i {...during(["typing", "saved"], ["counting", "resaved"])}></i></div>
+<div class="tab">src/web/index.tsx<i {...during(["writing", "saved"], ["adding", "resaved"])}></i></div>
 <div class="source">
 	<i class="near" data-spot="code"></i>
-	<div {...first}>
-		<p><s>export default</s> definePlugin(&#123;</p>
-		<p>  sessionHeader: [<span {...during(["empty", "typing"])}>],</span></p>
-		<div class="written" {...during(["typing", "again"])}>
-			<p>    <span data-typed={LETTER}  {...during(["typing"])}>{button}</span></p>
-			<p>  ],</p>
-		</div>
-		<p>  sessionPanels: &#123; changes: Changes &#125;,</p>
-		<p>&#125;);</p>
-	</div>
-	<div {...second}>
-		<p><s>function</s> Changes(&#123; machine, session &#125;: PanelProps) &#123;</p>
-		<p>  <s>const</s> &#123; data &#125; = useRequest(&#123;</p>
-		<p>    machine: machine.id,</p>
-		<p>    sessionId: session.sessionId,</p>
-		<p>    method: <u>"list"</u>,</p>
-		<p>  &#125;);</p>
-		<p>  <s>return</s> (</p>
-		<p class="edited" data-spot="line">    &lt;Panel title=<u {...during(["again", "counting"])}>"未コミットの変更"</u><u data-typed={LETTER} {...during(["counting"])}>{count}</u>&gt;</p>
-		<p>      &lt;ul&gt;&#123;data?.map((line) =&gt; &lt;li&gt;&#123;line&#125;&lt;/li&gt;)&#125;&lt;/ul&gt;</p>
-		<p>    &lt;/Panel&gt;</p>
-		<p>  );</p>
-		<p>&#125;</p>
-	</div>
+	<p class="edited"><s>const</s> requests = [<u data-typed={LETTER} {...during(["writing", "saved"])}>{written}</u><u {...filled}>{written}</u><u data-typed={LETTER} {...during(["adding", "resaved"])}>{added}</u><u {...during(["resaved"])}>{added}</u>];</p>
+	{rest.map((line) => <p set:html={paint(line) || " "} />)}
 </div>
-<div class="terminal">
-	<p><b>$</b> gasho-hub plugin add --link dist</p>
-	<p><b>$</b> npx gasho-plugin build --watch</p>
-	<p>gasho-plugin: watching changes; dist/ is written again on every change</p>
-	{built.map(({ when, at }) => <p class="appears done" {...when}>gasho-plugin: {at} built changes</p>)}
+<div class="terminal" data-spot="terminal">
+	<p><b>$</b> <span data-typed={COMMAND} {...during(["building", "built"])}>{build}</span><span {...during(["built"])}>{build}</span></p>
+	<p class="appears done" {...during(["built"])}>gasho-plugin: built requests 0.1.0 in dist</p>
+	<p {...during(["linking"])}><b>$</b> <span data-typed={COMMAND} {...during(["linking", "linked"])}>{link}</span><span {...during(["linked"])}>{link}</span></p>
+	<p class="appears done" {...during(["linked"])}>linked いつもの指示 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
+	<p {...during(["ready"])}><b>$</b> {build} --watch</p>
+	<p class="appears done" {...during(["rebuilt"])}>gasho-plugin: 14:07:12 built requests</p>
 </div>
 
 <style>
@@ -71,9 +51,9 @@ const built = [
 		position: relative;
 		flex: 1;
 		overflow: hidden;
-		padding: calc(18 * var(--u)) calc(22 * var(--u));
+		padding: calc(18 * var(--u)) calc(20 * var(--u));
 		border-top: 1px solid var(--edge);
-		font: calc(16 * var(--u)) / 1.75 var(--mono);
+		font: calc(14.5 * var(--u)) / 1.6 var(--mono);
 		white-space: pre;
 	}
 	/* Where the camera goes. */
@@ -82,32 +62,29 @@ const built = [
 		top: calc(-34 * var(--u));
 		left: 0;
 		width: 100%;
-		height: calc(360 * var(--u));
+		height: calc(340 * var(--u));
 	}
-	s {
+	.source :global(s) {
 		color: var(--soft);
 		text-decoration: none;
 	}
-	u {
-		color: #d4d4d4;
+	.source :global(u) {
+		color: #a7d6b8;
 		text-decoration: none;
 	}
-	.written {
-		margin: 0 calc(-8 * var(--u));
-		padding: 0 calc(8 * var(--u));
-		border-radius: calc(8 * var(--u));
-		background: #ffffff0d;
-	}
 	.edited {
-		width: 100%;
+		width: calc(100% + 16 * var(--u));
+		margin: 0 calc(-8 * var(--u));
+		padding: calc(3 * var(--u)) calc(8 * var(--u));
 		border-radius: calc(6 * var(--u));
-		background: #ffffff0d;
+		background: #ffffff12;
 	}
 	.terminal {
 		flex: none;
-		height: calc(146 * var(--u));
-		padding: calc(14 * var(--u)) calc(22 * var(--u));
+		height: calc(166 * var(--u));
+		padding: calc(14 * var(--u)) calc(20 * var(--u));
 		border-top: 1px solid var(--edge);
+		background: #0d0d0d;
 		color: var(--soft);
 		font: calc(13 * var(--u)) / 1.75 var(--mono);
 		white-space: nowrap;

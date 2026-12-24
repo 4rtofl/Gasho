@@ -21,7 +21,7 @@ import LoaderCircle from "@lucide/astro/icons/loader-circle";
 	<div class="checks">
 		{
 			["lint", "typecheck", "build", "test"].map((name, i) => (
-				<p><span class="swap"><i class="wait out" style={`--at: ${0.5 + i * 0.45}s`}><LoaderCircle class="kit-spin" /></i><i class="done pop" style={`--at: ${0.5 + i * 0.45}s`}><CircleCheck /></i></span>{name}<small>{["18秒", "22秒", "31秒", "46秒"][i]}</small></p>
+				<p><span class="swap"><i class="wait out" style={`--at: ${0.5 + i * 0.45}s`}><LoaderCircle class="kit-spin" /></i><i class="done pop" style={`--at: ${0.5 + i * 0.45}s`}><CircleCheck /></i></span>{name}</p>
 			))
 		}
 	</div>

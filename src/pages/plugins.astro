@@ -22,11 +22,11 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		<div class="intro">
 			<h1>プラグイン</h1>
 			<div>
-				<p class="lead">Gasho の画面に部品を足したり、一覧や配色を置き換えたりします。サイドバーの「プラグイン」から選んで「入れる」を押すと、すぐに使えます。</p>
+				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。プラグインを入れると、その画面に部品が増えたり、一覧や配色が替わったりします。サイドバーの「プラグイン」で選んで、「入れる」を押すと使えます。</p>
 				<p>
-					「ブラウザー」だけのものは、ブラウザーで開く Gasho に出ます。アプリに出す作業は、<a
+					「ブラウザー」だけのものは、ブラウザーで開く Gasho に出ます。Gasho サーバーと一緒に入っていて、同じマシンなら <code>http://127.0.0.1:7740</code> で開きます。アプリに出す作業は、<a
 						href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a
-					>で進めています。
+					> で進めています。
 				</p>
 				<!-- Where the system asks for less motion, the pictures wait for this. -->
 				<button class="moves" type="button" hidden><span><Play aria-hidden="true" />絵を動かす</span><span hidden><Pause aria-hidden="true" />絵を止める</span></button>
@@ -44,7 +44,7 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 
 		<section id="make">
 			<h2><span class="phrase">足りないものは、</span><span class="phrase">自分で作る</span></h2>
-			<p class="lead">画面の部分は React と TypeScript、マシンで動く部分は Node.js か Rust で書きます。画面は、ブラウザーで開く Gasho に出ます。</p>
+			<p class="lead">よく送る指示をボタンにするプラグインは、36 行で書けます。Gasho につないでおくと、保存するたびに、開いている画面が入れ替わります。</p>
 			<div class="making"><Make /></div>
 			<ul class="points">
 				<li>
@@ -53,14 +53,14 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 				</li>
 				<li>
 					<h3>Gasho の部品を使える</h3>
-					<p>会話、入力欄、ターミナル、Markdown の表示は、SDK の部品を置くだけで使えます。セッションを起動する、発言を送る、といった操作もできます。</p>
+					<p>画面は React と TypeScript、マシンで動く部分は Node.js か Rust で書きます。会話、入力欄、ターミナル、Markdown の表示は、SDK の部品を置くだけで使えます。セッションを起動する、発言を送る、といった操作もできます。</p>
 				</li>
 				<li>
 					<h3>自分だけでも、チームでも</h3>
 					<p>ビルドしたフォルダーは、そのまま自分の Gasho に入れられます。「探す」に並ぶ一覧は、チームのリポジトリのものに替えられます。</p>
 				</li>
 			</ul>
-			<p class="more"><a href="/docs/plugins/">プラグインを作る手順</a><a href={repository}>公開しているプラグインのコード</a></p>
+			<p class="more"><a href="/plugins/make/">このプラグインを、手順どおりに作る</a><a href="/plugins/make/#ask">Claude に頼んで作る</a><a href={repository}>公開しているプラグインのコード</a></p>
 		</section>
 	</div>
 	<Copy />
@@ -93,6 +93,9 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
+	}
+	.intro a {
+		white-space: nowrap;
 	}
 	.intro a:hover,
 	.more a:hover {
@@ -160,7 +163,13 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		color: var(--ink-soft);
 	}
 	.making {
+		/* Where the button that plays is, clear of the buttons that the film is about. */
+		--above: 87%;
 		margin-top: 44px;
+	}
+	/* Only what is under that button goes back, not what the plugin adds. */
+	.making :global(.start::before) {
+		inset-block-start: 76%;
 	}
 	.points {
 		display: grid;
@@ -201,6 +210,14 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		}
 		#make {
 			padding: 88px 0 96px;
+		}
+	}
+	@media (max-width: 600px) {
+		.making {
+			--above: 51%;
+		}
+		.making :global(.start::before) {
+			display: none;
 		}
 	}
 	@media (max-width: 700px) {

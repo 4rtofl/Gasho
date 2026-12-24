@@ -16,8 +16,8 @@ import { during, scenes, still } from "./film.ts";
 const chat = during(["choosing", "back"]);
 const back = during(["back"]);
 const states: Is[] = [
-	{ is: "busy", when: during(["working", "back"]) },
-	{ is: "idle", when: back },
+	{ is: "busy", when: during(["working", "done"]) },
+	{ is: "idle", when: during(["done"]) },
 ];
 ---
 
@@ -74,11 +74,6 @@ const states: Is[] = [
 		left: calc(288 * var(--u));
 		width: calc(860 * var(--u));
 	}
-	.result {
-		left: calc(130 * var(--u));
-		width: calc(900 * var(--u));
-		height: calc(440 * var(--u));
-	}
 	.writing {
 		top: auto;
 		bottom: 0;
@@ -86,6 +81,11 @@ const states: Is[] = [
 	.both {
 		width: calc(1060 * var(--u));
 		height: calc(540 * var(--u));
+	}
+	.result {
+		left: calc(20 * var(--u));
+		width: calc(1020 * var(--u));
+		height: calc(480 * var(--u));
 	}
 	@container (max-width: 560px) {
 		i {

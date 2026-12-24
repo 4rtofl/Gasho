@@ -8,7 +8,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "入れると、隣の VS Code とそろう",
-			about: "テーマをまだ選んでいなければ、設定は要りません。",
+			about: "入れた時点で画面の全体が替わります。設定は要りません。",
 			length: 9000,
 			beats: [
 				{ at: 0, moment: "shelf" },
@@ -21,14 +21,16 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "地の灰色も、ボタンの青も同じ",
-			about: "コミットのボタンと、Gasho の送信のボタンです。",
-			length: 9200,
+			name: "コミットも指示も、同じ青のボタン",
+			about: "背景の灰色も、VS Code と同じ値です。",
+			length: 11200,
 			beats: [
 				{ at: 0, moment: "talk" },
-				{ at: 900, look: { at: "commit", zoom: 2.5, phone: 1.6 } },
-				{ at: 3000, look: { at: "send", zoom: 2.5, phone: 1.6, over: 1500 } },
-				{ at: 6200, look: { over: 1300 } },
+				{ at: 1900, look: { at: "commit", zoom: 2.3, phone: 1.6 } },
+				{ at: 4100, look: { at: "send", zoom: 2.3, phone: 1.6, over: 1500 } },
+				{ at: 7200, moment: "sent", press: "send" },
+				{ at: 7700, look: { over: 1300 } },
+				{ at: 8800, moment: "begun" },
 			],
 		},
 	],

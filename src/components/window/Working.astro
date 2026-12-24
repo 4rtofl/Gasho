@@ -5,30 +5,38 @@
 
 // A turn while the agent works on it: what it is doing now, and the tools it has used so far.
 import Check from "@lucide/astro/icons/check";
+import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import type { When } from "../film/script.ts";
 
 interface Props {
+	/** None while the agent has written nothing yet: then only its tools show. */
 	doing: { text: string; when?: When }[];
-	/** When it is there at all, when it runs, and when it is done. */
-	tools: { name: string; on: string; when?: When; under?: When; done?: When }[];
+	/** When it is there at all, when it runs, when it is done, and when it has failed. */
+	tools: { name: string; on: string; when?: When; under?: When; done?: When; failed?: When }[];
 }
 const { doing, tools } = Astro.props;
+const errors = tools.flatMap(({ failed }) => failed ?? []);
 ---
 
-<div class="now appears">
-	<span class="spinner"><LoaderCircle /></span>
-	<div>
-		<small>いまの様子</small>
-		{doing.map(({ text, when }) => <b {...when}>{text}</b>)}
-	</div>
-</div>
-<div class="activity appears"><b>Activity</b><i></i><span>実行中</span></div>
 {
-	tools.map(({ name, on, when, under, done }) => (
+	doing.length > 0 && (
+		<div class="now appears">
+			<span class="spinner"><LoaderCircle /></span>
+			<div>
+				<small>いまの様子</small>
+				{doing.map(({ text, when }) => <b {...when}>{text}</b>)}
+			</div>
+		</div>
+	)
+}
+<div class="activity appears"><b>Activity</b><i></i><span>実行中</span>{errors.map((when, i) => <span class="error" {...when}>エラー {i + 1} 件</span>)}</div>
+{
+	tools.map(({ name, on, when, under, done, failed }) => (
 		<div class="tool appears" {...when}>
 			{done && <span class="mark" {...done}><Check stroke-width={3} /></span>}
 			{under && <span class="mark spinner" {...under}><LoaderCircle /></span>}
+			{failed && <span class="mark failed" {...failed}><CircleAlert /></span>}
 			<span>{name}</span>
 			<span class="on">{on}</span>
 		</div>
@@ -112,6 +120,14 @@ const { doing, tools } = Astro.props;
 		border-radius: 50%;
 		background: #00bc7d2b;
 		color: #34d399;
+	}
+	.mark.failed {
+		--icon: 14;
+		background: #fb2c3633;
+	}
+	.mark.failed,
+	.error {
+		color: #ff6467;
 	}
 	.mark.spinner {
 		--icon: 15;

@@ -40,14 +40,14 @@ const rules = [
 	{
 		put: `return { column: "mine", reason: "PR がまだない" };`,
 		to: "自分の番",
-		card: "og-image",
+		card: "receipt",
 		reason: "PR がまだない",
 	},
 ];
 ---
 
 <More title="どの列に置くかは、自分で決められます" text="列の決まりは、リポジトリごとに選べる短いコードです。書き換えて保存すると、開いているボードがその場で並び直ります。">
-	<p slot="words"><a href="/customize/#rules">会話で頼んで、書いてもらう</a></p>
+	<p slot="words"><a href="/customize/#rules">会話で頼んで、書いてもらう（Beta 機能）</a></p>
 	<div class="rules">
 		<p class="edge"><s>export const</s> state: State = (card) =&gt; &#123;</p>
 		{

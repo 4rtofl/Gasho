@@ -27,7 +27,7 @@ interface Props {
 	/** What the agents do, where it is not as in home/sample.ts. The attributes say when. */
 	states?: Record<string, Is[]>;
 	/** The worktrees that come on top of the ones of a repository, and when. */
-	added?: Record<string, { name: string; busy: boolean; when: When }[]>;
+	added?: Record<string, { name: string; states: Is[]; when: When }[]>;
 	/** The sidebar stays on a phone, for a plugin that changes it. */
 	narrow?: boolean;
 	/** The colors of a theme, and when the window wears them. */
@@ -65,8 +65,8 @@ const menu: { icon: Icon; label: string }[] = [
 					repositories.map(({ name, worktrees }) => (
 						<>
 							<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
-							{added[name]?.map(({ name, busy, when }) => (
-								<div class="worktree comes" {...when}><Dot states={[{ is: busy ? "busy" : "idle" }]} /><span>{name}</span></div>
+							{added[name]?.map(({ name, states, when }) => (
+								<div class="worktree comes" {...when}><Dot states={states} /><span>{name}</span></div>
 							))}
 							{worktrees.map(({ name, busy }) => (
 								<div class:list={["worktree", { chosen: name === worktree }]} data-spot={`worktree-${name}`} {...(name === worktree && until)}>

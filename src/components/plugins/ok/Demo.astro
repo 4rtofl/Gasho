@@ -64,14 +64,14 @@ const [first, second, third] = pages.map(({ when }) => when);
 						<Working doing={[{ text: "変えたファイルをコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
 					</div>
 					<strong class="title">コミットしました</strong>
-					<p><code>update-deps</code> に 1 つ足しました。変えたのは 4 ファイルです。</p>
+					<p><code>chore/update-deps</code> に、コミットを 1 つ足しました。変えたのは 4 ファイルです。</p>
 					<div slot="end" class="end" data-spot="offers">
 						<i class="near close" data-spot="ring"></i>
 						<Suggestions
 							predicting={during(["committed", "offered"])}
 							offered={during(["offered", "opening"])}
 							sending={during(["sent", "opening"])}
-							held={during(["trying", "released"], ["holding", "sent"])}
+							held={during(["holding", "sent"])}
 							texts={["PR を作って", "ほかの依存も上げて", "変更の一覧を書いて"]}
 						/>
 					</div>
@@ -80,7 +80,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 			<div {...third}>
 				<Answer turn={3} at="15:33" request="PR を作って" took="" when={during(["working", "working"])}>
 					<div slot="work">
-						<Working doing={[{ text: "PR の本文を書いています" }]} tools={[{ name: "Bash", on: "git push", under: {} }]} />
+						<Working doing={[{ text: "PR の本文を書いています" }]} tools={[{ name: "Bash", on: "gh pr create", under: {} }]} />
 					</div>
 				</Answer>
 			</div>

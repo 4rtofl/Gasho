@@ -1,0 +1,57 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the plugin puts below the conversation, in the look of the SDK's PANEL_BUTTON.
+import type { When } from "../../film/script.ts";
+import { another, requests } from "./sample.ts";
+
+interface Props {
+	/** When the last one is there, which gets written later. */
+	more?: When | undefined;
+}
+---
+
+<div class="buttons">
+	{requests.map((text, i) => <span data-spot={i === 0 ? "test" : undefined}>{text}</span>)}
+	<span class="new" {...Astro.props.more}>{another}</span>
+</div>
+
+<style>
+	.buttons {
+		display: flex;
+		gap: calc(8 * var(--u, 1px));
+	}
+	span {
+		padding: calc(4 * var(--u, 1px)) calc(10 * var(--u, 1px));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u, 1px));
+		font-size: calc(12 * var(--u, 1px));
+		white-space: nowrap;
+	}
+	span[hidden] {
+		display: none;
+	}
+	span[data-hover] {
+		border-color: #ffffff4d;
+	}
+	:global([data-playing]) .new {
+		animation: make-new 2s ease-out;
+	}
+	@keyframes make-new {
+		from {
+			box-shadow: 0 0 0 0 #fff;
+			opacity: 0;
+			scale: 0.6;
+		}
+		16% {
+			box-shadow: 0 0 0 calc(4 * var(--u, 1px)) #ffffff80;
+			opacity: 1;
+			scale: 1;
+		}
+		to {
+			box-shadow: 0 0 0 calc(4 * var(--u, 1px)) #fff0;
+		}
+	}
+</style>

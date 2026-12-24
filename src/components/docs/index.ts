@@ -59,11 +59,11 @@ export async function parts(): Promise<Part[]> {
 			}));
 		});
 	const questions = groups.flatMap(({ questions }) =>
-		questions.map(({ id, q, a: [answer = ""] }) => ({
+		questions.map(({ id, q, a }) => ({
 			href: `/faq/#${id}`,
 			page: "よくある質問",
 			heading: q,
-			text: html(answer),
+			text: html(a.join(" ")),
 		})),
 	);
 	return [...(await Promise.all(pages)).flat(), ...questions];

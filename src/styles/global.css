@@ -165,6 +165,10 @@ summary::-webkit-details-marker,
 .phrase {
 	display: inline-block;
 }
+/* The last word of a text (phrases.ts). */
+.whole {
+	white-space: nowrap;
+}
 
 code {
 	font-family: var(--mono);

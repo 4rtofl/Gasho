@@ -8,12 +8,11 @@ import App from "../components/customize/App.astro";
 import Lines from "../components/customize/Lines.astro";
 import { requests, themes } from "../components/customize/values.ts";
 import Written from "../components/customize/Written.astro";
-import { browserOnly, typescriptInApp } from "../components/plugins/catalog.ts";
+import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
 import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
 
 const both = "アプリとブラウザー";
-const mostly = "ブラウザー（一部はアプリ）";
 /** Whether some of these plugins show in the browser only, for now. */
 const away = (...ids: string[]) => browserOnly.some(({ id }) => ids.includes(id));
 const depths = [
@@ -22,7 +21,7 @@ const depths = [
 		id: "parts",
 		name: "プラグインを足す",
 		written: "書かずに、カタログから入れる",
-		works: browserOnly.length > 0 ? mostly : both,
+		works: browserOnly.length > 0 ? `ブラウザー（${plugins.length - browserOnly.length} 個はアプリでも）` : both,
 	},
 	{
 		id: "rules",
@@ -30,7 +29,12 @@ const depths = [
 		written: "会話で頼むと、Claude が書く",
 		works: away("kanban") ? "ブラウザー" : both,
 	},
-	{ id: "own-parts", name: "プラグインを作る", written: "TypeScript か Rust", works: typescriptInApp ? both : mostly },
+	{
+		id: "own-parts",
+		name: "プラグインを作る",
+		written: "TypeScript か Rust",
+		works: typescriptInApp ? both : "ブラウザー（Rust ならアプリ）",
+	},
 	{ id: "code", name: "本体を直す", written: "公開しているコードの、直したい行", works: "自分でビルドしたアプリ" },
 ];
 const issue = "https://github.com/4rtofl/Gasho.Epic/issues/1678";

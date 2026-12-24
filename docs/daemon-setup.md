@@ -75,8 +75,10 @@ Claude Code・Codex・Antigravity は、そのマシンでログインしてい�
 自動では更新しません。新しい版が出ると、アプリの「端末」の画面に出ます。「すべて更新」を押すか、そのマシンの右の「…」から更新します。ターミナルからもできます。
 
 ```sh
-gasho-daemon update            # 最新の版に
-gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
+# 最新の版にする
+gasho-daemon update
+# 版を決める。前の版に戻すときも使う
+gasho-daemon update <版>
 ```
 
 - Claude Code のセッションは止まりません。動かしているのは、`gasho-daemon` とは別のプログラムです
@@ -117,8 +119,8 @@ gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
 配っているファイルが GitHub Actions で作られたことは、GitHub CLI で確かめられます。
 
 ```sh
-curl -fsSLO \
-  https://gasho.4rtofl.org/daemon/<版>/gasho-daemon-linux-x64.tar.gz
+url=https://gasho.4rtofl.org/daemon/<版>
+curl -fsSLO "$url/gasho-daemon-linux-x64.tar.gz"
 gh attestation verify \
   gasho-daemon-linux-x64.tar.gz -R 4rtofl/Gasho.Daemon
 ```

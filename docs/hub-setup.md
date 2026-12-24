@@ -43,8 +43,10 @@ gasho-hub pair
 登録したあとのアプリからも、「端末」の画面の「＋」で出せます。登録を取り消すと、その端末は 30 秒以内に切れます。
 
 ```sh
-gasho-hub devices        # 登録したものの一覧
-gasho-hub revoke <ID>    # 取り消す
+# 登録したものの一覧
+gasho-hub devices
+# 取り消す
+gasho-hub revoke <ID>
 ```
 
 ## 外からもつなぐ

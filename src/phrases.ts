@@ -31,18 +31,34 @@ export const phrases = (text: string) => {
 		.join("");
 };
 
+/** The words, with the end of a verb that is cut off it put back: "確か" "め", "使" "え". */
+const cut = (text: string) =>
+	[...words.segment(text)].reduce<string[]>((all, { segment }) => {
+		const before = all.at(-1) ?? "";
+		if (/^[えけせねめれげべきしちみりぎびわらろま]$/.test(segment) && /[\p{sc=Han}ぁ-ん]$/u.test(before))
+			all[all.length - 1] = before + segment;
+		else all.push(segment);
+		return all;
+	}, []);
+
 /** What belongs to the word before it: "作業中", "落ちるたび". */
 const joined =
-	/^(?:中|後|前|用|側|先|たび|とき|こと|もの|ところ|ため|まま|だけ|ほど|など|ごと|ずつ|でも|しか|あいだ|よう|なら)$/;
-/** What a line does not start with: a space, a particle, "ています", or the end of a word whose beginning is a Chinese character: "出続けます". */
+	/^(?:中|後|前|用|側|先|化|たび|とき|こと|もの|ところ|ため|まま|だけ|ほど|など|ごと|ずつ|でも|しか|あいだ|よう|なら|かも|どおり|とおり)$/;
+/** What a line does not start with: a space, a particle, "ています", or the end of a word: "出続けます", "使えない", "かまいません", "置き換え". */
 const follows = (word: string, before: string) =>
 	(joined.test(word) && /[\p{L}]$/u.test(before)) ||
 	/^(?:\s|(?:を|は|が|に|で|と|も|の|へ|や|か|て|から|まで|より|ので)$|て)/.test(word) ||
 	(/^[ぁ-ん]/.test(word) && /[\p{sc=Han}\s]$/u.test(before)) ||
+	(/^な(?:い|く|かっ|けれ)/.test(word) &&
+		/[ぁ-ん]$/.test(before) &&
+		!/^(?:は|が|も|に|で|と|を|の|しか)$/.test(before)) ||
+	(/^[込換替直合付]/.test(word) && /.[いきしちみりぎびえけせめれげべ]$/.test(before)) ||
+	before === "かま" ||
+	(before === "つ" && word.startsWith("なが")) ||
 	(/^\p{sc=Han}/u.test(word) && /^\p{sc=Han}$/u.test(before));
 /** The end of a text, that goes to the next line together: so that no line is only "す。". */
 export const end = (text: string) => {
-	const all = [...words.segment(text)].map(({ segment }) => segment);
+	const all = cut(text);
 	const taken: string[] = [];
 	const letters = () => taken.join("").match(/[\p{L}\p{N}]/gu)?.length ?? 0;
 	/** In the middle of a name, "gasho-daemon", which stays whole. */

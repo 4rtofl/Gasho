@@ -114,8 +114,10 @@ Gasho サーバーのマシンでは、`gasho-daemon` を `gasho-hub` に替え�
 Gasho サーバーを入れるコマンドが出します。7742 番のポートをほかのプログラムが使っているので、Gasho サーバーは入っただけで、動いていません。どのプログラムが使っているかは、次で分かります。
 
 ```sh
-lsof -nP -iTCP:7742 -sTCP:LISTEN   # macOS
-ss -ltnp 'sport = :7742'           # Linux
+# macOS
+lsof -nP -iTCP:7742 -sTCP:LISTEN
+# Linux
+ss -ltnp 'sport = :7742'
 ```
 
 そのプログラムを止めて、`gasho-hub service install` を流します。

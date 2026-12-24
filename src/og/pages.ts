@@ -220,6 +220,29 @@ const agents = () =>
 		),
 	);
 
+const machines = () =>
+	[
+		["mac-mini", "2 つのセッション", busy],
+		["build-server", "4 つのセッション", busy],
+		["gpu-server", "2 つのセッション", busy],
+	]
+		.map(([name = "", count = "", color = ""], i) =>
+			row(
+				i * 112,
+				box(0, 0, 500, 92, { r: 16, fill: raised, stroke: edge }),
+				dot(34, 46, 9, color),
+				text(name, 62, 57, { size: 32, weight: 650, fill: ink }),
+				text(count, 474, 56, { size: 24, weight: 400, fill: soft, from: "end" }),
+			),
+		)
+		.join("")
+		.concat(
+			line("M250 312V372M241 361L250 372L259 361", ink, 3),
+			box(0, 380, 500, 120, { r: 16, stroke: edge }),
+			icon("laptop", 52, 440, 40, soft),
+			text("閉じている", 92, 451, { size: 30, weight: 500, fill: soft }),
+		);
+
 const pricing = () =>
 	["Free", "Pro", "Enterprise"]
 		.map((name, i) =>
@@ -273,6 +296,7 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	customize: { title: ["どこまで、", "作り変え", "られるか。"], picture: customize() },
 	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
 	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
+	machines: { title: ["手元を", "閉じても、", "作業は続く。"], picture: machines() },
 	automations: { title: ["レビューが", "付いたら、", "直し始める。"], picture: automations() },
 	start: { title: ["最初の作業を、", "ここで試す。"], picture: start() },
 	screen: { title: ["作ったアプリを、", "動かして", "確かめさせる。"], picture: screen() },

@@ -638,6 +638,9 @@ const nth = (place: number) => `--nth: ${place}`;
 	:global([data-moves]) .window {
 		animation: lid 2.7s 2s cubic-bezier(0.6, 0, 0.2, 1);
 	}
+	:global([data-moves]) .window > * {
+		animation: lid-inside 2.7s 2s;
+	}
 	:global([data-moves]) .meanwhile {
 		animation: meanwhile 2.1s 2.3s;
 	}
@@ -691,6 +694,17 @@ const nth = (place: number) => `--nth: ${place}`;
 		79% {
 			opacity: 1;
 			scale: 1 0.012;
+		}
+	}
+	/* Closed, it is a line, without what is left of the letters. */
+	@keyframes lid-inside {
+		5%,
+		94% {
+			opacity: 1;
+		}
+		12%,
+		84% {
+			opacity: 0;
 		}
 	}
 	@keyframes meanwhile {

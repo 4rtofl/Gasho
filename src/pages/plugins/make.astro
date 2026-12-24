@@ -6,6 +6,7 @@
 import { Code } from "astro:components";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
+import { typescriptInApp } from "../../components/plugins/catalog.ts";
 import Result from "../../components/plugins/make/Result.astro";
 import {
 	borrowed,
@@ -37,7 +38,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			</div>
 			<div>
 				<p class="lead">よく送る指示を、会話の下にボタンで置きます。書くファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
-				<p><a href="/docs/hub-setup/">Gasho サーバーを入れた</a>マシンで、上から順に進めます。Node.js 24 以上と、GitHub のアカウントを使います。ボタンは、ブラウザーで開く Gasho に出ます。</p>
+				<p><a href="/docs/hub-setup/">Gasho サーバーを入れた</a>マシンで、上から順に進めます。Node.js 24 以上と、GitHub のアカウントを使います。{!typescriptInApp && "ボタンは、ブラウザーで開く Gasho に出ます。"}</p>
 				<p class="ways"><a href="#write">自分で書く</a><a href="#ask">Claude に頼む</a></p>
 			</div>
 		</div>
@@ -73,7 +74,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 					<h2>ビルドして、Gasho につなぐ</h2>
 					<p>1 行めで <code>built</code>、2 行めで <code>linked</code> と出れば、入っています。</p>
 					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
-					<p>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。Gasho サーバーと同じマシンなら <code>http://127.0.0.1:7740</code> です。アプリだけを使っていたときは、はじめに登録コードを聞かれます。<code>gasho-hub pair</code> で出したコードを入れます。</p>
+					{!typescriptInApp && <p>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。Gasho サーバーと同じマシンなら <code>http://127.0.0.1:7740</code> です。アプリだけを使っていたときは、はじめに登録コードを聞かれます。<code>gasho-hub pair</code> で出したコードを入れます。</p>}
 					<p>セッションを開くと、会話の下にボタンが出ます。出ないときは、エージェントの作業が終わっているかを見ます。</p>
 					<div class="here"><Result made={2} /></div>
 				</li>

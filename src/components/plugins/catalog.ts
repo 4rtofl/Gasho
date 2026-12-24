@@ -31,7 +31,7 @@ export interface Plugin {
 	permissions?: Record<string, string>;
 	/** Where it runs besides the screen. */
 	runsOn?: "machines" | "hub";
-	/** Works in the app already. The others' screens show in the browser until 4rtofl/Gasho.Epic#1678. */
+	/** Its screen shows in the app, too. All that the pages say about the browser comes from this: see `browserOnly`. */
 	inApp?: true;
 }
 
@@ -300,7 +300,7 @@ export const plugins: Plugin[] = [
 			"just-chat": "1 つの AI に聞けば済むとき",
 		},
 		also: [
-			"ブラウザーを閉じても、会議は最後まで進みます。",
+			"画面を閉じても、会議は最後まで進みます。",
 			"参加するのは、Claude Code と Codex のモデルから 2〜5 体です。議事録は、Antigravity にも頼めます。",
 		],
 		runsOn: "machines",
@@ -335,3 +335,8 @@ export const plugins: Plugin[] = [
 		inApp: true,
 	},
 ];
+
+/** The ones that show in the browser only, until 4rtofl/Gasho.Epic#1678. Without any, no page says where a plugin works. */
+export const browserOnly = plugins.filter(({ inApp }) => !inApp);
+/** The same for one written in TypeScript, as on /plugins/make/. That issue leaves it out: the app shows the ones in Rust. */
+export const typescriptInApp: boolean = false;

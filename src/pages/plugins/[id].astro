@@ -5,7 +5,7 @@
 
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
-import { type Plugin, plugins } from "../../components/plugins/catalog.ts";
+import { browserOnly, type Plugin, plugins } from "../../components/plugins/catalog.ts";
 import Detail from "../../components/plugins/Detail.astro";
 import { buttons, demos } from "../../components/plugins/demos.ts";
 import { byOrder } from "../../components/plugins/groups.ts";
@@ -62,7 +62,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			<div>
 				<p class="genre"><a href="/plugins/">プラグイン</a><span>{genre}</span></p>
 				<h1 class={name.length > 17 ? "long" : undefined}>{name}</h1>
-				<p class="where">{inApp ? "アプリとブラウザーで使えます" : "いまは、ブラウザーで開く Gasho だけで使えます"}</p>
+				{browserOnly.length > 0 && <p class="where">{inApp ? "アプリとブラウザーで使えます" : "いまは、ブラウザーで開く Gasho だけで使えます"}</p>}
 			</div>
 			<div>
 				<p class="trouble" set:html={phrases(trouble)} />

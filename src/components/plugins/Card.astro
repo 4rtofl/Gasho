@@ -7,7 +7,7 @@
 // pointer.
 import "./kit/crop.css";
 import "./kit/kit.css";
-import { plugins } from "./catalog.ts";
+import { browserOnly, plugins } from "./catalog.ts";
 import { crops } from "./crops.ts";
 import { asStyle, themes } from "./kit/themes.ts";
 
@@ -25,7 +25,7 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありま�
 <a href={`/plugins/${id}/`} style={`--span: ${width}`}>
 	<div class="crop" style={asStyle(themes.gasho)} aria-hidden="true"><Crop /></div>
 	<h3>{plugin.use}</h3>
-	<p><b>{plugin.name}</b><span>{plugin.inApp ? "アプリとブラウザー" : "ブラウザーだけ"}</span></p>
+	<p><b>{plugin.name}</b>{browserOnly.length > 0 && <span>{plugin.inApp ? "アプリとブラウザー" : "ブラウザーだけ"}</span>}</p>
 </a>
 
 <style>

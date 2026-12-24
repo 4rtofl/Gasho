@@ -47,8 +47,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 						/>
 					</div>
 					<strong class="title">6 つの依存を、新しい版に上げました</strong>
-					<p>型のエラーが 2 つ出たので、直してあります。テストはすべて通りました。</p>
-					<p>コミットしますか？</p>
+					<p>型のエラーが 2 つ出たので、直してあります。テストはすべて通りました。コミットしますか？</p>
 					<Suggestions
 						slot="end"
 						spot="yes"
@@ -66,12 +65,13 @@ const [first, second, third] = pages.map(({ when }) => when);
 					</div>
 					<strong class="title">コミットしました</strong>
 					<p><code>update-deps</code> に 1 つ足しました。変えたのは 4 ファイルです。</p>
-					<div slot="end" data-spot="offers">
+					<div slot="end" class="end" data-spot="offers">
+						<i class="near close" data-spot="ring"></i>
 						<Suggestions
 							predicting={during(["committed", "offered"])}
 							offered={during(["offered", "opening"])}
 							sending={during(["sent", "opening"])}
-							held={during(["holding", "sent"])}
+							held={during(["trying", "released"], ["holding", "sent"])}
 							texts={["PR を作って", "ほかの依存も上げて", "変更の一覧を書いて"]}
 						/>
 					</div>
@@ -121,5 +121,20 @@ const [first, second, third] = pages.map(({ when }) => when);
 	}
 	.queue b[hidden] {
 		display: none;
+	}
+	.end {
+		position: relative;
+	}
+	.near.close {
+		top: calc(-112 * var(--u));
+		left: calc(-54 * var(--u));
+		width: calc(415 * var(--u));
+		height: calc(196 * var(--u));
+	}
+	@container (max-width: 560px) {
+		.near.close {
+			left: calc(-40 * var(--u));
+			width: calc(330 * var(--u));
+		}
 	}
 </style>

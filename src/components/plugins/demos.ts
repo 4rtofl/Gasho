@@ -8,3 +8,21 @@ const files = import.meta.glob<{ default: (props: object) => unknown }>("./*/Dem
 export const demos = new Map(
 	Object.entries(files).map(([path, { default: Demo }]) => [path.split("/")[1] ?? "", Demo]),
 );
+
+/** How far down the button that starts a film is, in % of the window: where its first picture is empty. */
+export const buttons: Record<string, [wide: number, phone: number]> = {
+	kanban: [88, 76],
+	"github-implement": [86, 79],
+	"github-review": [87, 78],
+	kaimami: [67, 62],
+	git: [58, 70],
+	github: [72, 71],
+	"session-list-rewind": [80, 64.5],
+	"remote-control-shell": [68, 50],
+	ok: [79, 84],
+	"word-meaning": [77.5, 84],
+	"just-chat": [64, 64],
+	conversession: [84, 77],
+	"ayu-dark": [87, 84],
+	"vscode-dark-2026": [89.5, 60],
+};

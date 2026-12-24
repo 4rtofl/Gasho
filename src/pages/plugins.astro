@@ -3,6 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
 import Copy from "../components/Copy.astro";
 import Card from "../components/plugins/Card.astro";
 import Make from "../components/plugins/make/Make.astro";
@@ -39,6 +41,8 @@ const groups: { name: string; rows: Record<string, number> }[] = [
 						href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a
 					>で進めています。
 				</p>
+				<!-- Where the system asks for less motion, the pictures wait for this. -->
+				<button class="moves" type="button" hidden><span><Play aria-hidden="true" />絵を動かす</span><span hidden><Pause aria-hidden="true" />絵を止める</span></button>
 			</div>
 		</div>
 
@@ -106,6 +110,37 @@ const groups: { name: string; rows: Record<string, number> }[] = [
 	.intro a:hover,
 	.more a:hover {
 		text-decoration-color: currentColor;
+	}
+
+	.moves {
+		margin-top: 22px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.moves span {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 42px;
+		padding: 0 18px 0 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 999px;
+		font-size: 14.5px;
+		font-weight: 600;
+	}
+	.moves:hover span {
+		border-color: currentColor;
+	}
+	.moves [hidden] {
+		display: none;
+	}
+	.moves :global(svg) {
+		width: 16px;
+		height: 16px;
+		fill: currentColor;
 	}
 
 	.group + .group {
@@ -191,3 +226,20 @@ const groups: { name: string; rows: Record<string, number> }[] = [
 		}
 	}
 </style>
+
+<script>
+	import { motion } from "../components/film/motion.ts";
+
+	const button = document.querySelector<HTMLElement>(".moves");
+	const [start, stop] = button?.children ?? [];
+	function show(plays: boolean) {
+		start?.toggleAttribute("hidden", plays);
+		stop?.toggleAttribute("hidden", !plays);
+	}
+	if (button && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		show(motion.welcome);
+		motion.onChange(show);
+		button.addEventListener("click", () => motion.ask(!motion.welcome));
+		button.hidden = false;
+	}
+</script>

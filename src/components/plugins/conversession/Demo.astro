@@ -1,0 +1,23 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import MessagesSquare from "@lucide/astro/icons/messages-square";
+import Film from "../../film/Film.astro";
+import Window from "../kit/Window.astro";
+import { scenes, still } from "./film.ts";
+import Page from "./Page.astro";
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="議題を書くと、3 体の AI が別々の意見から議論を始める。人が書き始めると手が挙がって会議が待ち、最後に決まったことが議事録になる"
+>
+	<Window item={{ icon: MessagesSquare, label: "Conversession" }}>
+		<Page />
+	</Window>
+</Film>

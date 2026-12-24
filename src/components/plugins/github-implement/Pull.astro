@@ -1,0 +1,490 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import CircleDot from "@lucide/astro/icons/circle-dot";
+import Clock from "@lucide/astro/icons/clock";
+// The screen of a pull request, from its checks until it is merged, and the dialog that removes its worktree.
+import ArrowUpRight from "@lucide/astro/icons/external-link";
+import FileDiff from "@lucide/astro/icons/file-diff";
+import FolderX from "@lucide/astro/icons/folder-x";
+import GitBranch from "@lucide/astro/icons/git-branch";
+import GitCommit from "@lucide/astro/icons/git-commit-horizontal";
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import ListChecks from "@lucide/astro/icons/list-checks";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import MessagesSquare from "@lucide/astro/icons/messages-square";
+import Pencil from "@lucide/astro/icons/pencil";
+import Plus from "@lucide/astro/icons/plus";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import Trash from "@lucide/astro/icons/trash";
+import { during } from "./film.ts";
+
+const checks = [
+	{ name: "lint", done: true },
+	{ name: "typecheck", done: true },
+	{ name: "build", done: true },
+	{ name: "test", done: false },
+];
+const tabs = [
+	{ icon: MessagesSquare, label: "会話" },
+	{ icon: GitCommit, label: "コミット", count: 3 },
+	{ icon: ListChecks, label: "チェック", count: checks.length, open: true },
+	{ icon: FileDiff, label: "ファイル", count: 5 },
+];
+const pending = during(["talking", "passed"]);
+const passed = during(["passed"]);
+const open = during(["talking", "merged"]);
+const merged = during(["merged"]);
+---
+
+<div class="pull">
+	<div class="main">
+		<i class="near" data-spot="checks"></i>
+		<i class="near head" data-spot="head"></i>
+		<div class="where"><span>Pull request #42 · example/sample-app</span><span class="kit-button small ghost">GitHub<ArrowUpRight /></span><RefreshCw /></div>
+		<div class="title"><b>ログインのエラーを直す</b><Pencil /></div>
+		<div class="state">
+			<span class="kit-badge success" {...open}><GitPullRequest />Open</span>
+			<span class="kit-badge merged appears" {...merged}><GitMerge />Merged</span>
+			<span>you が 40 分前に作成</span><span>更新 2 分前</span>
+			<span class="actions" {...open}><span class="kit-button small">Draft に戻す</span><span class="kit-button small">Pull request を閉じる</span></span>
+		</div>
+		<div class="row"><span>ブランチ</span><code>fix/login-error <s>→</s> main</code><span class="lines"><b>+48</b> <i>−12</i></span><span class="kit-badge success"><u></u>承認済み</span></div>
+
+		<div class="merge" {...pending}>
+			<span class="mark"><Clock /></span>
+			<div><b>チェックを待っています</b><small>test が終わると、マージできます</small></div>
+			<span class="kit-button">自動マージを入れる</span>
+		</div>
+		<div class="merge can" {...during(["passed", "confirming"], ["merging", "merged"])}>
+			<span class="mark"><CircleCheck /></span>
+			<div><b>マージできます</b><small>Squash・ブランチは残す</small></div>
+			<span class="split" data-spot="merge" {...during(["passed", "confirming"])}><span class="kit-button primary"><GitMerge />マージする…</span><span class="kit-button primary"><ChevronDown /></span></span>
+			<span class="kit-button primary doing" {...during(["merging", "merged"])}><LoaderCircle class="kit-spin" />マージしています…</span>
+		</div>
+		<div class="merge can" {...during(["confirming", "merging"])}>
+			<span class="mark"><GitMerge /></span>
+			<div><b>Squash でマージしますか？</b><small>ここでは元に戻せません</small></div>
+			<span class="kit-button">やめる</span><span class="kit-button primary" data-spot="confirm">マージする</span>
+		</div>
+		<div class="cleanup appears" {...merged}>
+			<b><FolderX />マージ済み</b>
+			<p>この Pull request はマージされました。<code>fix/login-error</code> の worktree が要らなければ、中のセッションと一緒に削除できます。</p>
+			<span class="kit-button danger" data-spot="remove"><Trash />worktree とセッションを削除…</span>
+		</div>
+
+		<div class="tabs">
+			{tabs.map(({ icon: Icon, label, count, open }) => <span class:list={{ open }}><Icon />{label}{count && <em>{count}</em>}</span>)}
+		</div>
+		<div class="counts">
+			<span class="kit-badge warning" {...pending}><u></u>実行中 1</span>
+			<span class="kit-badge success" {...pending}><u></u>成功 3</span>
+			<span class="kit-badge success" {...passed}><u></u>成功 4</span>
+		</div>
+		<div class="checks">
+			{
+				checks.map(({ name, done }) => (
+					<div>
+						{done ? (
+							<CircleCheck class="ok" />
+						) : (
+							<>
+								<span class="running" {...pending}><LoaderCircle class="kit-spin" /></span>
+								<span class="ok pops" {...passed}><CircleCheck /></span>
+							</>
+						)}
+						{name}
+					</div>
+				))
+			}
+		</div>
+	</div>
+	<div class="side">
+		<div><b>レビュアー</b><span class="kit-badge outline success"><CircleCheck />mio<small>承認</small></span></div>
+		<div><b>担当</b><span class="kit-badge outline">you</span></div>
+		<div><b>ラベル</b><span class="kit-badge outline"><u class="bug"></u>bug</span></div>
+		<div><b>閉じる Issue</b><span class="issue"><CircleDot />#40 パスワードが違うときに何も出ない</span></div>
+		<div><b>マイルストーン</b><span class="none">なし<Plus /></span></div>
+	</div>
+</div>
+
+<div class="shade" {...during(["asking", "removed"])}>
+	<div class="dialog appears" data-spot="dialog">
+		<b>worktree とセッションを削除</b>
+		<dl>
+			<dt>フォルダー</dt><dd>/work/login-error</dd>
+			<dt>ブランチ</dt><dd><GitBranch />fix/login-error</dd>
+			<dt>working server</dt><dd class="plain">mac-mini</dd>
+		</dl>
+		<p>一緒に終わるセッション（1）</p>
+		<p class="listed">ログインのエラー</p>
+		<p class="also"><i>✓</i>ローカルのブランチ <code>fix/login-error</code> も消す</p>
+		<div class="end">
+			<span class="kit-button">やめる</span>
+			<span class="kit-button danger" data-spot="delete" {...during(["asking", "removing"])}><Trash />削除する</span>
+			<span class="kit-button danger doing" {...during(["removing", "removed"])}><LoaderCircle class="kit-spin" />削除しています…</span>
+		</div>
+	</div>
+</div>
+
+<style>
+	.pull {
+		display: grid;
+		flex: 1;
+		grid-template-columns: minmax(0, 1fr) calc(288 * var(--u));
+		gap: calc(32 * var(--u));
+		align-items: start;
+		min-height: 0;
+		padding: calc(20 * var(--u)) calc(24 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.main {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: calc(14 * var(--u));
+		min-width: 0;
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		top: calc(94 * var(--u));
+		left: 0;
+		width: 100%;
+		height: calc(400 * var(--u));
+	}
+	.near.head {
+		top: calc(-12 * var(--u));
+		height: calc(330 * var(--u));
+	}
+	b {
+		font-weight: 600;
+	}
+	code {
+		font-family: var(--mono);
+	}
+	u {
+		width: calc(6 * var(--u));
+		height: calc(6 * var(--u));
+		border-radius: 50%;
+		background: currentColor;
+	}
+	.where,
+	.title,
+	.state,
+	.row,
+	.actions,
+	.counts,
+	.issue,
+	.none {
+		display: flex;
+		align-items: center;
+	}
+	.where {
+		--icon: 14;
+		gap: calc(12 * var(--u));
+		color: var(--soft);
+	}
+	.where > :first-child {
+		margin-right: auto;
+	}
+	.title {
+		--icon: 14;
+		justify-content: space-between;
+		margin-top: calc(-8 * var(--u));
+		font-size: calc(18 * var(--u));
+	}
+	.title > :global(svg) {
+		color: var(--soft);
+	}
+	.state {
+		gap: calc(10 * var(--u));
+		margin-top: calc(-4 * var(--u));
+		color: var(--soft);
+	}
+	.actions {
+		gap: calc(6 * var(--u));
+		margin-left: auto;
+	}
+	.row {
+		gap: calc(12 * var(--u));
+	}
+	.row > :first-child,
+	s {
+		color: var(--soft);
+		text-decoration: none;
+	}
+	.lines b {
+		color: #00d492;
+		font-weight: 400;
+	}
+	.lines i {
+		color: #ff6467;
+		font-style: normal;
+	}
+
+	.merge {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(58 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+	}
+	.merge > div {
+		flex: 1;
+	}
+	.merge b {
+		display: block;
+		font-size: calc(14 * var(--u));
+		line-height: 1.4;
+	}
+	.merge small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.mark {
+		--icon: 16;
+		display: grid;
+		place-items: center;
+		width: calc(32 * var(--u));
+		height: calc(32 * var(--u));
+		border-radius: 50%;
+		background: var(--raised);
+		color: var(--soft);
+	}
+	.can {
+		border-color: #00bc7d4d;
+	}
+	.can .mark {
+		background: #00bc7d1a;
+		color: #00d492;
+	}
+	.split {
+		display: flex;
+	}
+	.split > :first-child {
+		border-radius: calc(8 * var(--u)) 0 0 calc(8 * var(--u));
+	}
+	.split > :last-child {
+		width: calc(28 * var(--u));
+		padding: 0;
+		border-left: 1px solid #17171733;
+		border-radius: 0 calc(8 * var(--u)) calc(8 * var(--u)) 0;
+	}
+	.doing {
+		opacity: 0.55;
+	}
+	.cleanup {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		align-items: flex-start;
+		padding: calc(10 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+	}
+	.cleanup b {
+		--icon: 14;
+		display: flex;
+		gap: calc(6 * var(--u));
+		align-items: center;
+	}
+	.cleanup p {
+		color: var(--soft);
+	}
+
+	.tabs {
+		--icon: 14;
+		display: flex;
+		align-self: flex-start;
+		gap: calc(4 * var(--u));
+		padding: calc(4 * var(--u));
+		border: 1px solid #262626;
+		border-radius: calc(10 * var(--u));
+	}
+	.tabs span {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		height: calc(28 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border: 1px solid transparent;
+		border-radius: calc(7 * var(--u));
+		color: var(--soft);
+		font-weight: 500;
+	}
+	.tabs .open {
+		border-color: #262626;
+		background: #171717;
+		color: var(--text);
+	}
+	em {
+		padding: 0 calc(6 * var(--u));
+		border: 1px solid #262626;
+		border-radius: calc(4 * var(--u));
+		color: var(--soft);
+		font: 400 calc(10 * var(--u)) / calc(16 * var(--u)) var(--mono);
+	}
+	.counts {
+		gap: calc(6 * var(--u));
+	}
+	.checks {
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+	}
+	.checks div {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(40 * var(--u));
+		padding: 0 calc(12 * var(--u));
+	}
+	.checks div + div {
+		border-top: 1px solid var(--edge);
+	}
+	.checks span {
+		display: grid;
+	}
+	.checks .ok,
+	.checks :global(.ok) {
+		color: #00d492;
+	}
+	.running {
+		color: #ffb900;
+	}
+	:global([data-playing]) .pops {
+		animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+	}
+	@keyframes pop {
+		from {
+			scale: 0.3;
+		}
+	}
+
+	.side {
+		display: flex;
+		flex-direction: column;
+	}
+	.side > div {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		align-items: flex-start;
+		padding: calc(12 * var(--u)) 0;
+	}
+	.side > div:first-child {
+		padding-top: 0;
+	}
+	.side > div + div {
+		border-top: 1px solid var(--edge);
+	}
+	.side b {
+		color: var(--soft);
+		font-weight: 500;
+	}
+	.side small {
+		font-weight: 400;
+		opacity: 0.8;
+	}
+	.bug {
+		background: #ff6467;
+	}
+	.issue,
+	.none {
+		--icon: 14;
+		gap: calc(6 * var(--u));
+	}
+	.issue > :global(svg) {
+		color: #00d492;
+	}
+	.none {
+		color: var(--soft);
+	}
+
+	.shade {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: grid;
+		place-items: center;
+		background: #0006;
+	}
+	.dialog {
+		width: calc(512 * var(--u));
+		padding: calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: var(--surface);
+		box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) #000c;
+		font-size: calc(12 * var(--u));
+	}
+	.dialog > b {
+		font-size: calc(14 * var(--u));
+	}
+	dl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: calc(4 * var(--u)) calc(12 * var(--u));
+		margin: calc(12 * var(--u)) 0;
+	}
+	dt,
+	.listed {
+		color: var(--soft);
+	}
+	dd {
+		--icon: 12;
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+		margin: 0;
+		font-family: var(--mono);
+	}
+	.plain {
+		font-family: inherit;
+	}
+	.listed {
+		padding-left: calc(12 * var(--u));
+	}
+	.listed::before {
+		content: "• ";
+	}
+	.also {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		margin-top: calc(12 * var(--u));
+	}
+	.also i {
+		display: grid;
+		place-items: center;
+		width: calc(14 * var(--u));
+		height: calc(14 * var(--u));
+		border-radius: calc(3 * var(--u));
+		background: var(--text);
+		color: #171717;
+		font: 700 calc(10 * var(--u)) / 1 var(--app-font);
+	}
+	.end {
+		display: flex;
+		justify-content: flex-end;
+		gap: calc(8 * var(--u));
+		margin-top: calc(14 * var(--u));
+	}
+
+	@container (max-width: 560px) {
+		.pull {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.side,
+		.actions {
+			display: none;
+		}
+	}
+</style>

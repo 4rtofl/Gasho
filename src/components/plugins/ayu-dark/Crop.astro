@@ -1,0 +1,22 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Sample from "../kit/Sample.astro";
+import { themes } from "../kit/themes.ts";
+---
+
+<Sample colors={themes.ayu} />
+<div class="before"><Sample colors={themes.gasho} /></div>
+
+<style>
+	.before {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+	}
+	:global([data-playing]) .before {
+		animation: crop-out 0.9s 1s backwards;
+	}
+</style>

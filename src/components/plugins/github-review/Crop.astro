@@ -1,0 +1,145 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import FolderGit from "@lucide/astro/icons/folder-git";
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import Undo from "@lucide/astro/icons/undo-2";
+
+const pulls = [
+	{
+		number: 45,
+		title: "検索の結果を 20 件ずつ出す",
+		by: "mio",
+		verdict: "マージ可能",
+		good: true,
+		at: 0.9,
+		act: "マージしてもらう",
+	},
+	{ number: 44, title: "招待のメールを送り直せるようにする", by: "sora", verdict: "要修正", at: 1.9, act: "差し戻す" },
+	{ number: 30, title: "料金の表を、狭い画面で読めるようにする", by: "ren" },
+	{ number: 28, title: "使わなくなった画像を消す", by: "mio" },
+];
+---
+
+<div class="rows">
+	{
+		pulls.map(({ number, title, by, verdict, good, at, act }) => (
+			<div class="row" style={at && `--at: ${at}s`}>
+				<GitPullRequest />
+				<div>
+					<p>
+						<b>{title}</b>
+						<span class="swap"><em class:list={{ out: verdict }}><i class="pulse" />レビュー中</em>{verdict && <em class:list={["in", good ? "good" : "bad"]}><i />{verdict}</em>}</span>
+					</p>
+					<small>#{number} · {by} · <FolderGit /><code>review-{number > 40 ? "sample-app" : "sample-site"}-{number}</code></small>
+				</div>
+				{act && <span class="kit-button primary pop">{good ? <GitMerge /> : <Undo />}{act}</span>}
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.rows {
+		margin: 24px 24px 0;
+		border: 1px solid var(--edge);
+		border-radius: 14px;
+		background: var(--surface);
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		height: 72px;
+		padding: 0 18px;
+	}
+	.row + .row {
+		border-top: 1px solid var(--edge);
+	}
+	.row > :global(svg) {
+		align-self: flex-start;
+		margin-top: 16px;
+		color: #00d492;
+	}
+	.row > div {
+		flex: 1;
+		min-width: 0;
+	}
+	p {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 15px;
+		white-space: nowrap;
+	}
+	p b {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	small {
+		--icon: 13;
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		white-space: nowrap;
+	}
+	code {
+		font: 12px var(--mono);
+	}
+	em {
+		--dot: #a1a1a1;
+		display: flex;
+		align-items: center;
+		justify-self: start;
+		gap: 6px;
+		padding: 1px 9px;
+		border-radius: 12px;
+		background: #262626;
+		color: #d4d4d4;
+		font-size: 12px;
+		font-style: normal;
+	}
+	em i {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--dot);
+	}
+	.good {
+		--dot: #00bc7d;
+		background: #0b2a20;
+		color: #00d492;
+	}
+	.bad {
+		--dot: #fb2c36;
+		background: #351316;
+		color: #ff6467;
+	}
+	:global([data-playing]) .pulse {
+		animation: review-blink 1.2s infinite;
+	}
+	@keyframes review-blink {
+		50% {
+			opacity: 0.25;
+		}
+	}
+	@media (max-width: 480px) {
+		.rows {
+			margin: 20px 18px 0;
+		}
+		.row {
+			gap: 11px;
+			height: 66px;
+			padding: 0 14px;
+		}
+		.row > :global(svg) {
+			margin-top: 13px;
+		}
+		.row > :global(.kit-button) {
+			display: none;
+		}
+	}
+</style>

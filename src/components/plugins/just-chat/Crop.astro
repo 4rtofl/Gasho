@@ -1,0 +1,91 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import AgentMark from "../kit/AgentMark.astro";
+
+const chats = [
+	{ agent: "codex", name: "README の英語の言い回し" },
+	{ agent: "claude", name: "cron の書き方" },
+	{ agent: "antigravity", name: "色の名前の付け方" },
+] as const;
+---
+
+<div class="list">
+	<small>今日</small>
+	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">新しいチャット</span><span class="in" style="--at: 1.9s">409 と 422 の使い分け</span></span></p>
+	<small>昨日</small>
+	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} />{name}</p>)}
+</div>
+<div class="chat">
+	<p class="you">409 と 422 って、どう使い分ける？</p>
+	<div class="in" style="--at: 0.8s"><AgentMark agent="claude" /><p>いまの状態とぶつかるなら 409、中身が決まりに合わないなら 422 です。</p></div>
+	<div class="in" style="--at: 1.2s"><i></i><p>登録済みのメールなら 409、形が違うなら 422 を返します。</p></div>
+</div>
+
+<style>
+	.list {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 208px;
+		padding: 16px 10px;
+		border-right: 1px solid var(--edge);
+		background: #121212;
+		font-size: 13px;
+	}
+	.list small {
+		display: block;
+		padding: 8px 10px 4px;
+	}
+	.list p {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		overflow: hidden;
+		height: 34px;
+		padding: 0 10px;
+		border-radius: 9px;
+		color: var(--soft);
+		white-space: nowrap;
+	}
+	.list .open {
+		background: #262626;
+		color: var(--text);
+	}
+	.chat {
+		position: absolute;
+		inset: 0 0 0 208px;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 26px 24px;
+	}
+	.you {
+		align-self: flex-end;
+		padding: 9px 15px;
+		border-radius: 18px 18px 4px;
+		background: #262626;
+	}
+	.chat div {
+		--icon: 18;
+		display: grid;
+		grid-template-columns: 18px 1fr;
+		gap: 12px;
+		padding-top: 2px;
+	}
+	@media (max-width: 480px) {
+		.list {
+			width: 118px;
+		}
+		.list p:not(.open),
+		.list small + p {
+			font-size: 12px;
+		}
+		.chat {
+			left: 118px;
+			padding: 22px 16px;
+			font-size: 13px;
+		}
+	}
+</style>

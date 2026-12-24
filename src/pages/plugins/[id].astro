@@ -1,0 +1,228 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { type Plugin, plugins } from "../../components/plugins/catalog.ts";
+import Detail from "../../components/plugins/Detail.astro";
+import { demos } from "../../components/plugins/demos.ts";
+import Picture from "../../components/plugins/Picture.astro";
+import Page from "../../layouts/Page.astro";
+
+export function getStaticPaths() {
+	const shown = plugins.filter(({ id }) => demos.has(id));
+	return shown.map((plugin, i) => ({
+		params: { id: plugin.id },
+		props: {
+			plugin,
+			previous: shown.at(i - 1) ?? plugin,
+			next: shown[(i + 1) % shown.length] ?? plugin,
+		},
+	}));
+}
+interface Props {
+	plugin: Plugin;
+	previous: Plugin;
+	next: Plugin;
+}
+const { plugin, previous, next } = Astro.props;
+const { id, name, genre, does, trouble, relief, place, also, runs, inApp, shows } = plugin;
+
+const Demo = demos.get(id);
+---
+
+<Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${trouble}${relief}`}>
+	<div class="wrap">
+		<div class="intro">
+			<div>
+				<p class="genre"><a href="/plugins/">プラグイン</a><span>{genre}</span></p>
+				<h1>{name}</h1>
+			</div>
+			<div>
+				<p class="trouble">{trouble}</p>
+				<p class="lead">{relief}</p>
+			</div>
+		</div>
+
+		{Demo && <Demo />}
+
+		<div class="facts">
+			<section>
+				<h2>画面のどこに出るか</h2>
+				<div class="place"><Picture shows={shows} /></div>
+				<p>{place}{!inApp && "いまは、ブラウザーで開く Gasho だけに出ます。アプリに出す作業は、進めているところです。"}</p>
+			</section>
+			{
+				also && (
+					<section>
+						<h2>ほかにできること</h2>
+						<ul>{also.map((able) => <li>{able}</li>)}</ul>
+					</section>
+				)
+			}
+			<section>
+				<h2>入れ方と、使う権限</h2>
+				<Detail plugin={plugin} />
+				<p>
+					「プラグイン」の「探す」で「{name}」を選び、できる操作を確かめてから入れます。{
+						runs && `動かすコマンドは、${runs.join("・")} です。`
+					}
+				</p>
+			</section>
+		</div>
+		<p class="more">
+			<a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{name} のコード</a>
+			<a href="/plugins/#make">自分で作る</a>
+		</p>
+
+		<nav aria-label="前後のプラグイン">
+			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.does}</span></a>
+			<a href={`/plugins/${next.id}/`}><span><b>{next.name}</b>{next.does}</span><ArrowRight size={18} /></a>
+		</nav>
+	</div>
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 16px 40px;
+		align-items: end;
+		padding: 34px 0 34px;
+	}
+	.genre {
+		display: flex;
+		gap: 10px;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	.genre a:hover {
+		color: var(--ink);
+	}
+	.genre span::before {
+		margin-right: 10px;
+		content: "/";
+	}
+	.lead {
+		font-size: 19px;
+		font-weight: 560;
+		line-height: 1.75;
+	}
+	.trouble {
+		margin-bottom: 4px;
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.8;
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 64px 38px;
+		margin-top: 96px;
+	}
+	section {
+		grid-column: span 6;
+	}
+	section:last-child {
+		grid-row: 1 / span 2;
+		grid-column: 7 / span 6;
+	}
+	h2 {
+		margin-bottom: 18px;
+		padding-top: 18px;
+		border-top: 1px solid var(--rule-strong);
+		color: var(--ink-soft);
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: 0;
+	}
+	section p,
+	li {
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.9;
+	}
+	li + li {
+		margin-top: 8px;
+	}
+	.place {
+		max-width: 400px;
+		margin-bottom: 16px;
+	}
+	section > :global(.detail) {
+		margin-bottom: 16px;
+	}
+	.more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 32px;
+		margin-top: 48px;
+		font-size: 15px;
+	}
+	.more a {
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.more a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	nav {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 38px;
+		margin: 96px 0 120px;
+	}
+	nav a {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		padding: 22px 0;
+		border-top: 1px solid var(--rule-strong);
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.7;
+	}
+	nav a:last-child {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	nav b {
+		display: block;
+		color: var(--ink);
+		font-size: 18px;
+		font-weight: 640;
+	}
+	nav a:hover b {
+		text-decoration: underline 1px;
+		text-underline-offset: 5px;
+	}
+
+	@media (max-width: 860px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 20px 0 24px;
+		}
+		.lead {
+			font-size: 17px;
+		}
+		.facts {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 48px;
+			margin-top: 64px;
+		}
+		section,
+		section:last-child {
+			grid-row: auto;
+			grid-column: auto;
+		}
+		nav {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+			margin: 64px 0 80px;
+		}
+	}
+</style>

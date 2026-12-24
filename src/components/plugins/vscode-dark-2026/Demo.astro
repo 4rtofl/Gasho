@@ -1,0 +1,111 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Film from "../../film/Film.astro";
+import Session from "../kit/Session.astro";
+import Types from "../kit/Types.astro";
+import { themes } from "../kit/themes.ts";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Shelf from "./Shelf.astro";
+
+const shelf = during(["shelf", "before"]);
+const talk = during(["before"]);
+const write = { text: "README にも、使い方を書いておいて", written: true };
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="プラグインの画面で VS Code Dark 2026 を入れると、その場で画面の全体が替わる。同じ会話を、標準の配色と左右に並べて見比べる"
+>
+	<Window worktree="api-types" at={{ プラグイン: shelf }} theme={{ colors: themes.vscode, when: during(["worn", "before"]) }}>
+		<div class="fill" {...shelf}><Shelf /></div>
+		<div class="fill" {...talk}>
+			<i class="near" data-spot="talk"></i>
+			<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={[{ is: "idle" }]} turns={[{ number: 1, when: talk }]} write={write}><Types /></Session>
+		</div>
+	</Window>
+	<div class="themed" {...talk}>
+		<i {...during(["before", "half"])}></i>
+		<i class="whole" {...during(["after"])}></i>
+		<div class="half">
+			<div class="still">
+				<Window worktree="api-types" theme={{ colors: themes.vscode }}>
+					<div class="fill">
+						<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={[{ is: "idle" }]} turns={[{ number: 1 }]} write={write}><Types /></Session>
+					</div>
+				</Window>
+			</div>
+			<b></b>
+		</div>
+	</div>
+	<i class="near middle" data-spot="middle" {...talk}></i>
+</Film>
+
+<style>
+	.fill {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		inset: calc(60 * var(--u)) 0 0;
+	}
+	.near.middle {
+		inset: calc(200 * var(--u)) 20% calc(160 * var(--u));
+	}
+	/* The same window in the colors of the theme, on the left of a line that goes across: it comes in from the left, and
+	   what is in it goes the other way, so that it stays where it is. */
+	.themed {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		overflow: hidden;
+	}
+	.half,
+	.still {
+		position: absolute;
+		inset: 0;
+	}
+	.half {
+		overflow: hidden;
+		transform: translateX(-42%);
+	}
+	.still {
+		transform: translateX(42%);
+	}
+	.themed > i:not([hidden]) ~ .half {
+		transform: translateX(-100%);
+	}
+	.themed > i:not([hidden]) ~ .half .still {
+		transform: translateX(100%);
+	}
+	.themed > .whole:not([hidden]) ~ .half,
+	.themed > .whole:not([hidden]) ~ .half .still {
+		transform: none;
+	}
+	.half b {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: calc(2 * var(--u));
+		background: #fff;
+	}
+	.themed > .whole:not([hidden]) ~ .half b {
+		opacity: 0;
+	}
+	:global([data-playing]) :is(.half, .still) {
+		transition: transform 1.5s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	:global([data-playing]) .half b {
+		transition: opacity 0.2s 1.3s;
+	}
+</style>

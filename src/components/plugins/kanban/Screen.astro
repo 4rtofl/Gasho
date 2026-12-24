@@ -1,0 +1,269 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The Kanban plugin's page: a card is handed to its agent from its menu, and another comes back with a question.
+import ArrowUpDown from "@lucide/astro/icons/arrow-up-down";
+import ExternalLink from "@lucide/astro/icons/external-link";
+import Hourglass from "@lucide/astro/icons/hourglass";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import Send from "@lucide/astro/icons/send";
+import Settings2 from "@lucide/astro/icons/settings-2";
+import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import "../kit/kit.css";
+import Card from "./Card.astro";
+import { columns, handed, returned } from "./cards.ts";
+import { during } from "./film.ts";
+
+const before = during(["board", "handed"]);
+const passed = during(["handed", "returned"]);
+const back = during(["returned"]);
+const inPlace = during(["board", "returned"]);
+---
+
+<div class="kanban">
+	<div class="top">
+		<div><b>カンバン</b><span>2 個の repo・8 枚のカード</span></div>
+		<div class="tools">
+			<span class="kit-badge">09:12 更新</span>
+			<span class="kit-button"><Settings2 />表示するリポジトリ</span>
+			<span class="kit-button"><RefreshCw />今すぐ見直す</span>
+		</div>
+	</div>
+	<div class="columns">
+		{
+			columns.map(({ id, name, color, width, brief, cards }) => (
+				<div class="column" style={`--width: ${width}; --column: ${color}`} data-spot={`column-${id}`}>
+					<div class="head">
+						<i class:list={["kit-dot", { pulse: id === "agent" }]} style={`--dot: 8; --color: ${color}`} />
+						<b>{name}</b>
+						{id === "mine" || id === "agent" ? (
+							<>
+								<span class:list={["count", id]} {...before}>2</span>
+								<span class:list={["count", id]} {...passed}>{id === "mine" ? 1 : 3}</span>
+								<span class:list={["count", id]} {...back}>2</span>
+							</>
+						) : (
+							<span class={cards.length > 0 ? `count ${id}` : "count"}>{cards.length}</span>
+						)}
+					</div>
+					<div class="view">
+						<ArrowUpDown />
+						<span class="switch"><span class:list={[{ on: brief }]}>簡潔</span><span class:list={[{ on: !brief }]}>詳細</span></span>
+					</div>
+					<div class="cards">
+						{id === "mine" && (
+							<>
+								<Card card={returned[1]} move="arrives from-right" {...back} />
+								<Card card={handed[0]} move="leaves" spot="card" {...before} />
+							</>
+						)}
+						{id === "agent" && (
+							<>
+								<Card card={handed[1]} move="arrives from-left" {...passed} />
+								<Card card={handed[1]} {...back} />
+								<Card card={returned[0]} move="leaves" {...inPlace} />
+							</>
+						)}
+						{cards.map((card) => <Card card={card} brief={brief} />)}
+						{cards.length === 0 && <p class="none">なし</p>}
+					</div>
+				</div>
+			))
+		}
+	</div>
+
+	<i class="near tall" data-spot="hand" />
+	<i class="near both" data-spot="pass" />
+	<div class="menu appears" data-spot="menu" {...during(["menu", "chosen"])}>
+		<p><b>og-image</b><span>PR がまだない</span></p>
+		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
+		<hr />
+		<div class="item"><SquareTerminal />feat/og-image を開く</div>
+		<div class="item"><ExternalLink />Issue #31 を GitHub で開く</div>
+		<div class="item"><Hourglass />Blocked にする</div>
+	</div>
+</div>
+
+<style>
+	.kanban {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: calc(20 * var(--u));
+		min-width: 0;
+		padding: calc(24 * var(--u)) 0 calc(8 * var(--u)) calc(24 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	b {
+		font-weight: 500;
+	}
+	.top {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		padding-right: calc(24 * var(--u));
+	}
+	.top b {
+		display: block;
+		font-size: calc(20 * var(--u));
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.top div > span:not([class]) {
+		color: var(--soft);
+		font-size: calc(14 * var(--u));
+	}
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.columns {
+		display: flex;
+		flex: 1;
+		gap: calc(12 * var(--u));
+		min-height: 0;
+	}
+	.column {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		width: calc(var(--width) * var(--u));
+		border-radius: calc(16 * var(--u));
+		box-shadow: inset 0 0 0 1px #ffffff12;
+	}
+	/* Over its neighbor, from where a card comes. */
+	.column:has(.arrives:not([hidden])) {
+		z-index: 1;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));
+		color: #f5f5f5;
+		font-size: calc(13 * var(--u));
+	}
+	.head b {
+		white-space: nowrap;
+	}
+	.count {
+		margin-left: auto;
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(10 * var(--u));
+		background: #262626;
+		color: #d4d4d4;
+		font-weight: 500;
+		line-height: calc(20 * var(--u));
+	}
+	.count.mine {
+		background: #fe9a001a;
+		color: #ffb900;
+	}
+	.count.agent {
+		background: #00bc7d1a;
+		color: #00d492;
+	}
+	.view {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 calc(10 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
+		color: var(--soft);
+	}
+	.switch {
+		display: flex;
+		padding: calc(2 * var(--u));
+		border-radius: calc(8 * var(--u));
+		background: #ffffff0a;
+		font-size: calc(11 * var(--u));
+	}
+	.switch span {
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(6 * var(--u));
+		line-height: calc(20 * var(--u));
+	}
+	.switch .on {
+		background: #ffffff1a;
+		color: #fafafa;
+	}
+	.cards {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		padding: 0 calc(8 * var(--u)) calc(8 * var(--u));
+	}
+	.none {
+		padding: calc(20 * var(--u)) calc(12 * var(--u));
+		border: 1px dashed #ffffff0f;
+		border-radius: calc(12 * var(--u));
+		color: #737373;
+		text-align: center;
+	}
+
+	/* Where the camera goes: the first card with its menu, and the first cards of two columns. */
+	.near {
+		position: absolute;
+		top: calc(96 * var(--u));
+		left: calc(14 * var(--u));
+		width: calc(320 * var(--u));
+		height: calc(300 * var(--u));
+	}
+	.tall {
+		height: calc(390 * var(--u));
+	}
+	.both {
+		width: calc(562 * var(--u));
+	}
+
+	.menu {
+		--icon: 14;
+		position: absolute;
+		top: calc(292 * var(--u));
+		left: calc(32 * var(--u));
+		z-index: 2;
+		width: calc(284 * var(--u));
+		padding: calc(6 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: #121212;
+		box-shadow: 0 calc(20 * var(--u)) calc(40 * var(--u)) #000a;
+	}
+	.menu p {
+		display: flex;
+		gap: calc(8 * var(--u));
+		align-items: baseline;
+		padding: calc(6 * var(--u)) calc(8 * var(--u));
+		color: var(--soft);
+		font-size: calc(11 * var(--u));
+	}
+	.menu p b {
+		color: #fafafa;
+		font-size: calc(12 * var(--u));
+	}
+	.menu hr {
+		margin: calc(4 * var(--u)) 0;
+		border: 0;
+		border-top: 1px solid var(--edge);
+	}
+	.item {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(29 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(8 * var(--u));
+		color: #d4d4d4;
+	}
+	.item > :global(svg) {
+		color: var(--soft);
+	}
+	.item[data-hover] {
+		background: #262626;
+		color: #fafafa;
+	}
+</style>

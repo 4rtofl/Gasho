@@ -1,0 +1,141 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import Clock from "@lucide/astro/icons/clock";
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+---
+
+<div class="tabs"><span><i></i>ログインのエラー</span><span><i class="busy"></i>テストを足す</span><span class="open"><GitPullRequest />#42</span></div>
+<div class="pull">
+	<p class="title">ログインのエラーを直す</p>
+	<p class="state"><span class="kit-badge success"><GitPullRequest />Open</span><code>fix/login-error → main</code></p>
+	<div class="swap">
+		<div class="merge out" style="--at: 2.1s"><i class="mark"><Clock /></i><div><b>チェックを待っています</b><small>test が終わると、マージできます</small></div></div>
+		<div class="merge can in" style="--at: 2.1s"><i class="mark"><CircleCheck /></i><div><b>マージできます</b><small>Squash・ブランチは残す</small></div><span class="kit-button primary"><GitMerge />マージする…</span></div>
+	</div>
+	<div class="checks">
+		{
+			["lint", "typecheck", "build", "test"].map((name, i) => (
+				<p><span class="swap"><i class="wait out" style={`--at: ${0.5 + i * 0.45}s`}><LoaderCircle class="kit-spin" /></i><i class="done pop" style={`--at: ${0.5 + i * 0.45}s`}><CircleCheck /></i></span>{name}<small>{["18秒", "22秒", "31秒", "46秒"][i]}</small></p>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.tabs {
+		--icon: 14;
+		display: flex;
+		gap: 22px;
+		height: 44px;
+		padding: 0 22px;
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+	.tabs span {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
+	.tabs i {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.tabs .busy {
+		background: #fe9a00;
+	}
+	.tabs .open {
+		color: var(--text);
+		box-shadow: inset 0 -2px var(--text);
+	}
+	.tabs .open :global(svg),
+	.done {
+		color: #00d492;
+	}
+	.pull {
+		padding: 18px 22px;
+	}
+	.title {
+		font-size: 21px;
+		font-weight: 600;
+	}
+	.state {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 6px 0 16px;
+	}
+	code {
+		color: var(--soft);
+		font: 12px var(--mono);
+	}
+	.merge {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 12px 14px;
+		border: 1px solid var(--edge);
+		border-radius: 14px;
+		background: var(--surface);
+		white-space: nowrap;
+	}
+	.can {
+		border-color: #00bc7d4d;
+		background: #0b1512;
+	}
+	.merge div {
+		flex: 1;
+	}
+	.merge small {
+		display: block;
+	}
+	.mark {
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: #fe9a001a;
+		color: #ffb900;
+	}
+	.can .mark {
+		background: #00bc7d1a;
+		color: #00d492;
+	}
+	.checks {
+		--icon: 15;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 7px 28px;
+		margin-top: 16px;
+		font-size: 13px;
+	}
+	.checks p {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.checks small {
+		margin-left: auto;
+	}
+	.checks i {
+		display: grid;
+	}
+	.wait {
+		color: #ffb900;
+	}
+	@media (max-width: 480px) {
+		.merge small {
+			display: none;
+		}
+	}
+</style>

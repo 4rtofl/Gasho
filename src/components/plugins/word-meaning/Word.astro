@@ -1,0 +1,155 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A word of an answer that gets selected, and what comes up under it.
+import BookOpen from "@lucide/astro/icons/book-open";
+import Copy from "@lucide/astro/icons/copy";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import X from "@lucide/astro/icons/x";
+import type { When } from "../../film/script.ts";
+
+interface Props {
+	/** Its spots are `-start`, `-end` and `-ask` of this. */
+	spot: string;
+	word: string;
+	meaning: string;
+	selected: When;
+	offer: When;
+	asking: When;
+	told: When;
+}
+const { spot, word, meaning, selected, offer, asking, told } = Astro.props;
+---
+
+<span class="word"
+	><i class="selection" {...selected}></i><i class="edge" data-spot={`${spot}-start`}></i><i class="edge end" data-spot={`${spot}-end`}></i
+	><span class="text">{word}</span
+	><span class="popup" {...offer}><small>意味を調べる<X /></small><span class="act" data-spot={`${spot}-ask`}>意味を調べる<BookOpen /></span></span
+	><span class="popup" {...asking}><small>意味を調べる<X /></small><small>意味を調べています…</small><i class="bar"></i></span
+	><span class="popup" {...told}
+		><small>意味を調べる<X /></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
+			><span class="act">もう一度調べる<RefreshCw /></span><span class="act">コピー<Copy /></span></span
+		></span
+	></span
+>
+
+<style>
+	.word {
+		position: relative;
+		display: inline-block;
+	}
+	.text {
+		position: relative;
+	}
+	.selection {
+		position: absolute;
+		inset: calc(1 * var(--u)) calc(-1 * var(--u));
+		background: #4a4a4a;
+		transform-origin: left;
+	}
+	:global([data-playing]) .selection {
+		animation: select 0.8s 0.1s backwards cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes select {
+		from {
+			scale: 0 1;
+		}
+	}
+	/* Where the pointer goes down, and where it lets go. */
+	.edge {
+		position: absolute;
+		top: 40%;
+		left: 0;
+		width: calc(2 * var(--u));
+		height: calc(6 * var(--u));
+	}
+	.end {
+		right: 0;
+		left: auto;
+	}
+	.popup {
+		--icon: 13;
+		position: absolute;
+		top: calc(100% + 8 * var(--u));
+		left: calc(-24 * var(--u));
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		width: calc(340 * var(--u));
+		padding: calc(12 * var(--u)) calc(14 * var(--u));
+		border: 1px solid #ffffff1f;
+		border-radius: calc(14 * var(--u));
+		background: #1a1a1a;
+		box-shadow: 0 calc(16 * var(--u)) calc(36 * var(--u)) #000a;
+		color: var(--text);
+		font-size: calc(13.5 * var(--u));
+		line-height: 1.6;
+	}
+	@container (max-width: 560px) {
+		.popup {
+			left: calc(-120 * var(--u));
+		}
+	}
+	small {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.act {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		width: max-content;
+		margin: 0 calc(-2 * var(--u));
+		padding: calc(5 * var(--u)) calc(10 * var(--u));
+		border-radius: calc(8 * var(--u));
+		font-size: calc(12.5 * var(--u));
+		font-weight: 600;
+	}
+	.act[data-hover] {
+		background: #ffffff17;
+	}
+	.acts {
+		display: flex;
+		gap: calc(8 * var(--u));
+		margin-left: calc(-8 * var(--u));
+	}
+	.bar {
+		height: calc(3 * var(--u));
+		overflow: hidden;
+		border-radius: calc(2 * var(--u));
+		background: #ffffff1a;
+	}
+	.bar::before {
+		display: block;
+		width: 35%;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--text);
+		content: "";
+	}
+	:global([data-playing]) .bar::before {
+		animation: bar 1.1s infinite ease-in-out;
+	}
+	@keyframes bar {
+		from {
+			translate: -100%;
+		}
+		to {
+			translate: 290%;
+		}
+	}
+	:global([data-playing]) .meaning {
+		animation: mean 0.4s;
+	}
+	@keyframes mean {
+		from {
+			opacity: 0;
+		}
+	}
+</style>

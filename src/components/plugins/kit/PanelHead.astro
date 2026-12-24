@@ -1,0 +1,46 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The head of a panel that reads from GitHub: what it shows (the default slot), and the buttons of all of them.
+import ExternalLink from "@lucide/astro/icons/external-link";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import X from "@lucide/astro/icons/x";
+
+interface Props {
+	about: string;
+}
+---
+
+<div class="head">
+	<div><b><slot /></b><small>{Astro.props.about}</small></div>
+	<span class="kit-button small">GitHub<ExternalLink /></span><span class="kit-button small"><RefreshCw /></span><X />
+</div>
+
+<style>
+	.head {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	div {
+		flex: 1;
+	}
+	b {
+		display: block;
+		font-size: calc(16 * var(--u));
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.head > :global(svg) {
+		margin-left: calc(6 * var(--u));
+	}
+</style>

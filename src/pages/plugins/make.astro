@@ -4,9 +4,20 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { Code } from "astro:components";
+import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
 import Result from "../../components/plugins/make/Result.astro";
-import { build, changed, link, manifest, prepare, source, wish } from "../../components/plugins/make/sample.ts";
+import {
+	borrowed,
+	build,
+	changed,
+	link,
+	manifest,
+	prepare,
+	source,
+	token,
+	wish,
+} from "../../components/plugins/make/sample.ts";
 import Page from "../../layouts/Page.astro";
 
 const code = "https://github.com/4rtofl/Gasho.Plugins";
@@ -35,7 +46,15 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			<ol>
 				<li>
 					<h2>フォルダーと SDK を用意する</h2>
-					<p>SDK は GitHub Packages にあり、読むのに GitHub のトークンが要ります。GitHub CLI にログインしていれば、はじめの 3 行で設定できます。トークンは <code>~/.npmrc</code> に入ります。</p>
+					<p>SDK は GitHub Packages にあり、読むのに GitHub のトークンが要ります。<code>read:packages</code> だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作り、<code>&lt;トークン&gt;</code> と置き換えます。</p>
+					<Code code={token} lang="sh" theme="css-variables" />
+					<p>トークンは <code>~/.npmrc</code> に入ります。GitHub Packages のトークンをもう設定してあれば、置き換わります。</p>
+					<details>
+						<summary>GitHub CLI のトークンを使う<Plus size={16} /></summary>
+						<p>GitHub CLI にログインしていれば、トークンを作らずに設定できます。<code>~/.npmrc</code> に入るのは、GitHub CLI が使っているトークンです。<code>read:packages</code> のほかに、リポジトリの読み書きなど、GitHub CLI に許した権限をすべて持っています。</p>
+						<Code code={borrowed} lang="sh" theme="css-variables" />
+					</details>
+					<p>フォルダーを作って、SDK を入れます。</p>
 					<Code code={prepare} lang="sh" theme="css-variables" />
 				</li>
 				<li>
@@ -52,9 +71,10 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 				</li>
 				<li>
 					<h2>ビルドして、Gasho につなぐ</h2>
-					<p>1 行めで <code>built</code>、2 行めで <code>linked</code> と出れば、入っています。ブラウザーで Gasho のセッションを開くと、会話の下にボタンが出ます。</p>
+					<p>1 行めで <code>built</code>、2 行めで <code>linked</code> と出れば、入っています。</p>
 					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
-					<p>ボタンが出ないときは、エージェントの作業が終わっているかと、アプリでなくブラウザーで開いているかを見ます。</p>
+					<p>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。Gasho サーバーと同じマシンなら <code>http://127.0.0.1:7740</code> です。アプリだけを使っていたときは、はじめに登録コードを聞かれます。<code>gasho-hub pair</code> で出したコードを入れます。</p>
+					<p>セッションを開くと、会話の下にボタンが出ます。出ないときは、エージェントの作業が終わっているかを見ます。</p>
 					<div class="here"><Result made={2} /></div>
 				</li>
 				<li>
@@ -154,6 +174,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 	.ways a,
 	.after a,
 	.intro p a,
+	li p a,
 	dt a {
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
@@ -161,6 +182,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 	.ways a:hover,
 	.after a:hover,
 	.intro p a:hover,
+	li p a:hover,
 	dt a:hover {
 		text-decoration-color: currentColor;
 	}
@@ -194,10 +216,33 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		content: counter(step);
 	}
 	li p {
-		margin: 8px 0 18px;
+		margin: 16px 0 18px;
 		color: var(--ink-soft);
 		font-size: 15.5px;
 		line-height: 1.9;
+	}
+	li p a {
+		color: var(--ink);
+	}
+	li h2 + p {
+		margin-top: 8px;
+	}
+	details {
+		margin-bottom: 26px;
+		border-block: 1px solid var(--rule);
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 12px 0;
+		font-size: 15px;
+	}
+	details p {
+		margin-top: 0;
+	}
+	details :global(pre) {
+		margin-bottom: 18px;
 	}
 	li .file {
 		margin: 0 0 8px;

@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What every ADE has, each with a piece of the app's window that moves once as it comes into view, and again when it is
+// Ways through a long conversation, each with a piece of the app's window that moves once as it comes into view, and again when it is
 // pointed at. One button plays all of them.
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
@@ -13,7 +13,6 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
 import Once from "./Once.astro";
-import Waiting from "./Waiting.astro";
 
 /** In ms, before and after. */
 const pages = [
@@ -35,33 +34,7 @@ const conversations = [
 ---
 
 <div class="basics">
-	<div class="first">
-		<div class="shown" aria-hidden="true"><Waiting /></div>
-		<h3><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る</span></h3>
-		<p>質問や確認で止まったセッションは、ホームの先頭に移ります。設定でオンにすると、パソコンの通知でも知らせます。</p>
-	</div>
 	<dl>
-		<div>
-			<dd class="picture" aria-hidden="true">
-				<Once silent>
-					<div class="crop chart">
-						<p>登録の画面が、いちばん速くなりました。</p>
-						<div class="card">
-							<b>画面を開く時間（ms）</b>
-							<div class="plot">
-								{[400, 200, 0].map((value) => <span class="value" style={`bottom: ${(value / HIGHEST) * 100}%`}>{value}</span>)}
-								{pages.map(({ name, times }, i) => (
-									<div class="pair">{times.map((time, k) => <i style={`height: ${(time / HIGHEST) * 100}%; --n: ${i + k * 5}`} />)}<span>{name}</span></div>
-								))}
-							</div>
-							<div class="legend"><span>直す前</span><span>直した後</span></div>
-						</div>
-					</div>
-				</Once>
-			</dd>
-			<dt>回答の中の図と表</dt>
-			<dd>数の比較や推移を、文の途中に図で出します。</dd>
-		</div>
 		<div>
 			<dd class="picture" aria-hidden="true">
 				<Once silent>
@@ -104,8 +77,29 @@ const conversations = [
 			<dt>過去の会話</dt>
 			<dd>閉じた会話も、選ぶと続きから始まります。会話を引き継いだ、別のセッションも作れます。</dd>
 		</div>
+		<div>
+			<dd class="picture" aria-hidden="true">
+				<Once silent>
+					<div class="crop chart">
+						<p>登録の画面が、いちばん速くなりました。</p>
+						<div class="card">
+							<b>画面を開く時間（ms）</b>
+							<div class="plot">
+								{[400, 200, 0].map((value) => <span class="value" style={`bottom: ${(value / HIGHEST) * 100}%`}>{value}</span>)}
+								{pages.map(({ name, times }, i) => (
+									<div class="pair">{times.map((time, k) => <i style={`height: ${(time / HIGHEST) * 100}%; --n: ${i + k * 5}`} />)}<span>{name}</span></div>
+								))}
+							</div>
+							<div class="legend"><span>直す前</span><span>直した後</span></div>
+						</div>
+					</div>
+				</Once>
+			</dd>
+			<dt>回答の中の図と表</dt>
+			<dd>数の比較や推移を、文の途中に図で出します。</dd>
+		</div>
 	</dl>
-	<button type="button" hidden><Play size={13} fill="currentColor" />再生</button>
+	<button type="button" hidden><Play size={13} fill="currentColor" />3 つを再生</button>
 </div>
 
 <script>
@@ -138,30 +132,6 @@ const conversations = [
 </script>
 
 <style>
-	.first {
-		margin-bottom: 64px;
-	}
-	.shown {
-		container-type: inline-size;
-		margin-bottom: 20px;
-	}
-	h3 {
-		margin: 0;
-		font-size: 22px;
-		font-weight: 660;
-		line-height: 1.55;
-		letter-spacing: -0.02em;
-		font-feature-settings: "palt";
-	}
-	h3 .phrase:first-child {
-		margin-right: 0.14em;
-	}
-	.first p {
-		margin-top: 4px;
-		color: var(--ink-soft);
-		font-size: 15.5px;
-		line-height: 1.85;
-	}
 	dl {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -319,7 +289,7 @@ const conversations = [
 		background: #e76623;
 	}
 	:global([data-moves]) .pair i {
-		animation: grow-up 0.5s calc(0.1s + var(--n) * 0.07s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		animation: grow-up 0.5s calc(var(--after) + 0.1s + var(--n) * 0.07s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 	}
 	@keyframes grow-up {
 		from {
@@ -328,11 +298,11 @@ const conversations = [
 	}
 
 	@media (min-width: 1141px) {
-		:global([data-moves]:not([data-alone])) > .turns {
-			--after: 1.2s;
-		}
 		:global([data-moves]:not([data-alone])) > .past {
-			--after: 2.6s;
+			--after: 1.5s;
+		}
+		:global([data-moves]:not([data-alone])) > .chart {
+			--after: 3.6s;
 		}
 	}
 
@@ -414,7 +384,7 @@ const conversations = [
 		animation: to-back 0.9s var(--after) ease-in-out backwards;
 	}
 	:global([data-moves]) .turn-3 {
-		animation: leave 0.45s calc(var(--after) + 0.95s) cubic-bezier(0.4, 0, 0.2, 1) backwards;
+		animation: turn-leaves 0.45s calc(var(--after) + 0.95s) cubic-bezier(0.4, 0, 0.2, 1) backwards;
 	}
 	:global([data-moves]) .turn-2 {
 		animation: enter 0.45s calc(var(--after) + 0.95s) cubic-bezier(0.4, 0, 0.2, 1) backwards;
@@ -450,7 +420,7 @@ const conversations = [
 			opacity: 1;
 		}
 	}
-	@keyframes leave {
+	@keyframes turn-leaves {
 		from {
 			opacity: 1;
 		}
@@ -570,17 +540,6 @@ const conversations = [
 		}
 	}
 
-	@media (max-width: 1140px) {
-		.first {
-			margin-bottom: 48px;
-		}
-		.shown {
-			margin: 0 0 16px calc(-1 * var(--beyond, 0px));
-		}
-		h3 {
-			font-size: 19px;
-		}
-	}
 	@media (max-width: 1140px) {
 		/* One beside the other, to be swiped, with the edge of the next in view. */
 		dl {

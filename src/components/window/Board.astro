@@ -688,9 +688,9 @@ const ideas = [
 		}
 		:global([data-playing]) .kanban:has(.reloaded:not([hidden])) .panel:not([hidden]) {
 			display: flex;
-			animation: leave 0.4s cubic-bezier(0.4, 0, 1, 1) forwards;
+			animation: board-leaves 0.4s cubic-bezier(0.4, 0, 1, 1) forwards;
 		}
-		@keyframes leave {
+		@keyframes board-leaves {
 			to {
 				translate: 100% 0;
 				visibility: hidden;

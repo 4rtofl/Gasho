@@ -17,6 +17,7 @@ import PluginMap from "../components/home/PluginMap.astro";
 import ServerFigure from "../components/home/ServerFigure.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
+import Waiting from "../components/home/Waiting.astro";
 import { plugins } from "../components/plugins/catalog.ts";
 import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
@@ -45,18 +46,25 @@ import Page from "../layouts/Page.astro";
 	<div class="stage wrap"><Introduction /></div>
 
 	<div class="rails close wrap">
+		<Stop>
+			<h2><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る。</span></h2>
+			<p slot="side">いくつも並べて動かすと、質問や確認で止まったものが、ホームの先頭に移ります。ほかの作業は、そのまま続きます。設定でオンにすると、パソコンの通知でも知らせます。</p>
+			<p slot="side" class="more"><a href="/terminal/">ターミナルから移る</a></p>
+			<Waiting slot="figure" />
+		</Stop>
+
 		<div class="claim">
 			<Rail past={topics.length} />
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>worktree に分けて並べて動かし、返事を待つものが先頭に出る。<span class="phrase">ここまでは、</span><span class="phrase">最初から</span>できます。<br />そのあとの進め方は、下の 6 つから、自分の仕事に合わせて変えられます。</p>
-			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a><a href="/terminal/">ターミナルから移る</a></p>
+			<p>ここまでは、入れたらすぐに使えます。<span class="phrase">下の 6 つは、</span>自分の仕事に合わせて変えられます。</p>
+			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。途中の確認は、ふだんの設定のとおりに出て、答えるまで待ちます。</p>
+			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。確認が要る操作の前では、ふだんと同じように止まって、答えを待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
@@ -98,7 +106,7 @@ import Page from "../layouts/Page.astro";
 	</div>
 
 	<section class="part wrap">
-		<h2><span class="phrase">作り変える前から、</span><span class="phrase">これが使える。</span></h2>
+		<h2><span class="phrase">長い会話も、</span><span class="phrase">すぐに読み返せる。</span></h2>
 		<div class="figure"><Basics /></div>
 	</section>
 
@@ -227,7 +235,7 @@ import Page from "../layouts/Page.astro";
 
 	.claim {
 		position: relative;
-		padding: 96px 0 84px var(--indent);
+		padding: 20px 0 84px var(--indent);
 	}
 	.before {
 		display: block;
@@ -320,7 +328,7 @@ import Page from "../layouts/Page.astro";
 			padding-top: 36px;
 		}
 		.claim {
-			padding: 80px 0 64px var(--indent);
+			padding: 0 0 64px var(--indent);
 		}
 		.claim p,
 		.part p {

@@ -38,7 +38,7 @@ const choices = [
 ];
 ---
 
-<Once silent>
+<Once>
 	<div class="waiting">
 		<div class="crop home">
 			{
@@ -464,6 +464,7 @@ const choices = [
 		.waiting {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 14px;
+			margin-left: calc(-1 * var(--beyond, 0px));
 		}
 		.home {
 			padding: 12px;

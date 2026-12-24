@@ -4,21 +4,22 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // One section of the story: the words in the default slot, `side` to their right, and `figure` below across the page.
+// Without a topic, it is before those, and all of the lines run past.
 import Rail from "../Rail.astro";
 import { lineOf, type TopicId, topics } from "./topics.ts";
 
 interface Props {
 	/** The topic whose line arrives here. */
-	topic: TopicId;
+	topic?: TopicId;
 }
 const { topic } = Astro.props;
-const line = lineOf(topic);
+const line = topic ? lineOf(topic) : topics.length;
 ---
 
-<section class="stop" id={topic}>
-	<Rail past={line} arrives />
+<section class:list={["stop", { before: !topic }]} id={topic}>
+	<Rail past={line} arrives={!!topic} />
 	<div class="words">
-		<p class="topic">{topics[line]?.name}</p>
+		{topic && <p class="topic">{topics[line]?.name}</p>}
 		<slot />
 	</div>
 	{Astro.slots.has("side") && <div class="side"><slot name="side" /></div>}
@@ -37,6 +38,10 @@ const line = lineOf(topic);
 	.stop:has(.figure > :global(.once > button)) {
 		padding-bottom: 140px;
 	}
+	.before {
+		--to-heading: 19px;
+		padding-top: 88px;
+	}
 	.topic {
 		color: var(--ink);
 		font-size: 18.5px;
@@ -46,7 +51,7 @@ const line = lineOf(topic);
 		font-feature-settings: "palt";
 	}
 	/* Not up to the text next to it. */
-	.words :global(h3) {
+	.words :global(:is(h2, h3)) {
 		max-width: 470px;
 		font-size: 38px;
 		font-weight: 700;
@@ -64,7 +69,7 @@ const line = lineOf(topic);
 	}
 	.side > :global(p) {
 		/* On the first line of the heading. */
-		padding-top: 57px;
+		padding-top: var(--to-heading, 57px);
 	}
 	.side > :global(p + p) {
 		padding-top: 14px;
@@ -100,7 +105,10 @@ const line = lineOf(topic);
 		.topic {
 			font-size: 16.5px;
 		}
-		.words :global(h3) {
+		.before {
+			padding-top: 56px;
+		}
+		.words :global(:is(h2, h3)) {
 			font-size: 26px;
 			line-height: 39px;
 		}

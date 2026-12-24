@@ -83,42 +83,45 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p>Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。アプリでは、このマシンを working server と呼びます。</p>
-			<dl slot="side">
+			<p slot="side">Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。アプリでは、このマシンを working server と呼びます。</p>
+			<MachinesFigure slot="figure" />
+			<dl slot="figure">
 				<div><dt>1 台で使うなら</dt><dd>アプリ・gasho-daemon・Gasho サーバーの 3 つを、同じ Mac か Linux に入れます。</dd></div>
 				<div><dt>Windows では</dt><dd>アプリを入れて、エージェントは Mac か Linux のマシンで動かします。</dd></div>
 				<div><dt>別のパソコンから</dt><dd>アプリを入れてつなぐと、同じ一覧が開きます。</dd></div>
 				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Anthropic の Claude アプリでも続けられます。</dd></div>
 			</dl>
-			<MachinesFigure slot="figure" />
 		</Stop>
 
-		<Stop after="machines">
-			<h3><span class="phrase">worktree が</span> <span class="phrase">500 個でも、</span><span class="phrase">一覧は軽い。</span></h3>
-			<p slot="side">ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。</p>
-			<Numbers slot="figure" />
-		</Stop>
-
-		<Stop after="machines" size="full">
-			<h3 id="basics"><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h3>
-			<Basics slot="figure" />
-		</Stop>
-
-		<Stop topic="server" size="last">
-			<h2 class="closing">まとめるサーバーも、<br />自分のマシンに置く。</h2>
-			<p>Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。会話や使い方の記録は、Gasho の開発元に届きません。</p>
-			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
-			<div class="action">
-				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
-			</div>
-			<dl slot="side">
-				<div><dt>つなげるもの</dt><dd>登録コードで登録した、自分のパソコンとマシンだけです。外からは <a href="/docs/hub-setup/">Tailscale か HTTPS</a> でつなぎます。</dd></div>
-				<div><dt>コード</dt><dd><a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
-				<div><dt>やめるとき</dt><dd>repo も会話も、そのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</dd></div>
-			</dl>
-			<Begin slot="figure" />
+		<Stop topic="server">
+			<h3><span class="phrase">まとめるサーバーも、</span><span class="phrase">自分のマシンに置く。</span></h3>
+			<p slot="side">Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。会話や使い方の記録は、Gasho の開発元に届きません。</p>
+			<p slot="side">つながるのは、登録コードで登録した、自分のパソコンとマシンだけです。外からは <a href="/docs/hub-setup/">Tailscale か HTTPS</a> でつなぎます。</p>
+			<p slot="side" class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 		</Stop>
 	</div>
+
+	<section class="part wrap">
+		<div class="about">
+			<h2><span class="phrase">worktree が</span> <span class="phrase">500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
+			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。</p>
+		</div>
+		<div class="figure"><Numbers /></div>
+	</section>
+
+	<section class="part wrap">
+		<h2 id="basics"><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h2>
+		<div class="figure"><Basics /></div>
+	</section>
+
+	<section class="part end wrap">
+		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
+		<p>入れるのは、4 つのコマンドとアプリです。どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめても、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</p>
+		<div class="action">
+			<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
+		</div>
+		<div class="figure"><Begin /></div>
+	</section>
 </Page>
 
 <style is:global>
@@ -233,41 +236,66 @@ import Page from "../layouts/Page.astro";
 		gap: 0 28px;
 		font-size: 15px;
 	}
-	p a,
-	dd :is(a, code) {
+	p :is(a, code) {
 		white-space: nowrap;
 	}
-	.more a,
-	dd a {
+	p a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	p a:hover,
-	dd a:hover {
+	p a:hover {
 		text-decoration-color: currentColor;
 	}
 	dl {
-		align-self: start;
-		margin-top: 26px;
-		border-top: 1px solid var(--rule);
-		font-size: 15px;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0 28px;
+		margin-top: 72px;
+		font-size: 14.5px;
 	}
 	dl div {
 		padding: 13px 0 14px;
-		border-bottom: 1px solid var(--rule);
+		border-top: 1px solid var(--rule);
 	}
 	dt {
+		font-size: 15px;
 		font-weight: 620;
 	}
 	dd {
+		margin-top: 2px;
 		color: var(--ink-soft);
 	}
-	.closing {
-		margin-top: 14px;
-		font-size: clamp(34px, 4.4vw, 56px);
-		line-height: 1.22;
+
+	/* After the last of the lines, across the page. */
+	.part {
+		padding-block: 104px;
+	}
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 531px);
+		align-items: end;
+		gap: 20px 60px;
+	}
+	.part p {
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.9;
+	}
+	.figure {
+		container-type: inline-size;
+		margin-top: 48px;
+	}
+	.end h2 {
+		font-size: clamp(34px, 5vw, 64px);
+		line-height: 1.25;
 		letter-spacing: -0.045em;
+	}
+	.end > p {
+		margin-top: 22px;
+	}
+	.end .figure {
+		margin-top: 88px;
 	}
 
 	@media (max-width: 1140px) {
@@ -281,7 +309,10 @@ import Page from "../layouts/Page.astro";
 			grid-row: 2;
 		}
 		dl {
-			margin-top: 0;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.about {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	@media (max-width: 860px) {
@@ -294,8 +325,23 @@ import Page from "../layouts/Page.astro";
 		.claim {
 			padding: 80px 0 64px var(--indent);
 		}
-		.claim p {
+		.claim p,
+		.part p {
 			font-size: 15.5px;
+		}
+		.part {
+			padding-block: 72px;
+		}
+		.figure {
+			margin-top: 36px;
+		}
+		.end .figure {
+			margin-top: 64px;
+		}
+	}
+	@media (max-width: 560px) {
+		dl {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

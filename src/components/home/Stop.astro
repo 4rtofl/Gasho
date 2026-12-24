@@ -9,19 +9,17 @@ import { lineOf, type TopicId, topics } from "./topics.ts";
 
 interface Props {
 	/** The topic whose line arrives here. */
-	topic?: TopicId;
-	/** For a section without a topic: the last topic whose line has already arrived. */
-	after?: TopicId;
-	size?: "full" | "large" | "small" | "last";
+	topic: TopicId;
+	size?: "full" | "large" | "small";
 }
-const { topic, after, size = "large" } = Astro.props;
-const line = lineOf(topic ?? after ?? "plugins");
+const { topic, size = "large" } = Astro.props;
+const line = lineOf(topic);
 ---
 
 <section class:list={["stop", size]} id={topic}>
-	<Rail past={line} arrives={topic !== undefined} />
+	<Rail past={line} arrives />
 	<div class="words">
-		{topic && <p class="topic">{topics[line]?.name}</p>}
+		<p class="topic">{topics[line]?.name}</p>
 		<slot />
 	</div>
 	{Astro.slots.has("side") && <div class="side"><slot name="side" /></div>}
@@ -42,12 +40,6 @@ const line = lineOf(topic ?? after ?? "plugins");
 	.small {
 		padding-top: 20px;
 		padding-bottom: 84px;
-	}
-	.last {
-		--arrival: 64px;
-		grid-template-columns: minmax(0, 640px) minmax(0, 340px);
-		justify-content: space-between;
-		padding-top: 50px;
 	}
 	.topic {
 		color: var(--ink);
@@ -79,14 +71,8 @@ const line = lineOf(topic ?? after ?? "plugins");
 	.full .words :global(p) {
 		max-width: 640px;
 	}
-	.last .words :global(p) {
-		max-width: 560px;
-	}
 	.side > :global(p) {
 		padding-top: 44px;
-	}
-	.words:not(:has(.topic)) + .side > :global(p) {
-		padding-top: 9px;
 	}
 	.words + .side > :global(p + p) {
 		padding-top: 14px;
@@ -99,8 +85,7 @@ const line = lineOf(topic ?? after ?? "plugins");
 	}
 	@media (max-width: 1140px) {
 		.large,
-		.small,
-		.last {
+		.small {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.side {
@@ -113,10 +98,6 @@ const line = lineOf(topic ?? after ?? "plugins");
 		.side > :global(p + p) {
 			margin-top: 0;
 		}
-	}
-	/* No line goes on below the last arrival. */
-	.last > :is(.side, .figure) {
-		margin-left: calc(-1 * var(--beyond, 0px));
 	}
 	@media (max-width: 860px) {
 		.stop {

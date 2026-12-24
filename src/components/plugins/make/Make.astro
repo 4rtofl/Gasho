@@ -1,0 +1,160 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// How a plugin gets made: on the left its code, on the right the Gasho that it is linked to.
+import FileDiff from "@lucide/astro/icons/file-diff";
+import X from "@lucide/astro/icons/x";
+import Film from "../../film/Film.astro";
+import Answer from "../kit/Answer.astro";
+import Session from "../kit/Session.astro";
+import { asStyle, themes } from "../kit/themes.ts";
+import Window from "../kit/Window.astro";
+import Editor from "./Editor.astro";
+import { during, scenes, still } from "./film.ts";
+
+const opened = during(["opened"]);
+const files = ["src/sign-up.ts", "src/date.ts", "test/sign-up.test.ts"];
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 860]}
+	label="左でプラグインのコードを書いて保存すると、右の Gasho のヘッダーに「変更」のボタンが出る。押すとパネルが開き、コードを直すと開いたまま中身が入れ替わる"
+>
+	<div class="editor" style={asStyle(themes.gasho)}><Editor /></div>
+	<div class="app">
+		<i class="near" data-spot="result"></i>
+		<div class="shifted">
+			<Window worktree="sign-up">
+				<Session
+					name="登録の画面"
+					worktree="sign-up"
+					repository="sample-app"
+					machine="build-server"
+					states={[{ is: "idle" }]}
+					links={[{ icon: FileDiff, label: "変更", spot: "changes", open: opened, when: during(["shown"]) }]}
+					panel={opened}
+				>
+					<Answer at="13:40" request="登録の画面で、生まれた日も確かめて" took="13:52 · 12 分">
+						<h4>生まれた日を確かめるようにしました</h4>
+						<p>先の日付を入れると、登録できません。</p>
+					</Answer>
+					<div slot="panel">
+						<div class="head">
+							<b><span {...during(["opened", "swapped"])}>未コミットの変更</span><span class="new" {...during(["swapped"])}>未コミットの変更 3 件</span></b><X />
+						</div>
+						<ul>{files.map((file) => <li> M {file}</li>)}</ul>
+					</div>
+				</Session>
+			</Window>
+		</div>
+	</div>
+</Film>
+
+<style>
+	.editor {
+		position: absolute;
+		inset: 0 auto 0 0;
+		display: flex;
+		flex-direction: column;
+		width: calc(660 * var(--u));
+		border-right: 1px solid var(--edge);
+		background: #0d0d0d;
+		color: var(--text);
+	}
+	.app {
+		position: absolute;
+		inset: 0 0 0 calc(660 * var(--u));
+		overflow: hidden;
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		inset: 0 0 auto;
+		height: calc(400 * var(--u));
+	}
+	/* The sidebar is out of the picture. */
+	.shifted {
+		position: absolute;
+		inset: 0 0 0 calc(-248 * var(--u));
+	}
+	.app :global(.panel) {
+		width: calc(330 * var(--u));
+	}
+	/* What has just come in through the code. */
+	.app :global(.link) {
+		border-radius: calc(6 * var(--u));
+	}
+	:global([data-playing]) .app :global(.link) {
+		animation: arrived 2.2s ease-out;
+	}
+	@keyframes arrived {
+		from {
+			box-shadow: 0 0 0 0 #fff;
+			opacity: 0;
+			scale: 0.6;
+		}
+		14% {
+			box-shadow: 0 0 0 calc(5 * var(--u)) #ffffff80;
+			opacity: 1;
+			scale: 1;
+		}
+		60% {
+			box-shadow: 0 0 0 calc(5 * var(--u)) #ffffff40;
+		}
+		to {
+			box-shadow: 0 0 0 calc(5 * var(--u)) #fff0;
+		}
+	}
+	.head {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(18 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		font-size: calc(16 * var(--u));
+	}
+	.head b {
+		font-weight: 600;
+	}
+	:global([data-playing]) .new {
+		animation: fresh 1.6s ease-out;
+	}
+	@keyframes fresh {
+		from {
+			background: #ffffff59;
+		}
+	}
+	ul {
+		padding: calc(14 * var(--u)) calc(18 * var(--u));
+		font: calc(13 * var(--u)) / 2 var(--mono);
+		white-space: pre;
+	}
+	@container (max-width: 560px) {
+		.editor {
+			inset: 0 0 auto;
+			width: 100%;
+			height: calc(470 * var(--u));
+			border-right: 0;
+			border-bottom: 1px solid var(--edge);
+		}
+		.app {
+			inset: calc(470 * var(--u)) 0 0;
+		}
+		.shifted {
+			left: 0;
+		}
+		.app :global(.composer) {
+			display: none;
+		}
+		.app :global(.panel) {
+			left: auto;
+			width: calc(390 * var(--u));
+		}
+	}
+</style>

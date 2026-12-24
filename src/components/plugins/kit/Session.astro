@@ -25,6 +25,8 @@ interface Link {
 	spot?: string;
 	/** While its panel is open. */
 	open?: When;
+	/** Without it, it is always there. */
+	when?: When;
 }
 interface Props {
 	name: string;
@@ -76,8 +78,8 @@ const {
 				<span>{repository}</span>
 				<span><FolderOpen />ファイル</span>
 				{
-					links.map(({ icon: Icon, label, spot, open }) => (
-						<span class="link" data-spot={spot}>
+					links.map(({ icon: Icon, label, spot, open, when }) => (
+						<span class="link" data-spot={spot} {...when}>
 							{open && <i class="open" {...open} />}
 							<Icon />
 							{label}

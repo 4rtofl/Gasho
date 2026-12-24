@@ -59,7 +59,7 @@ const ready = [
 				<h2><span class="phrase">エージェントごとの</span><span class="phrase">違い</span></h2>
 			</div>
 			<div class="text">
-				<p>指示と停止、確認と質問への答え、モデルと Effort の切り替え、ファイルの添付、日時を決めた送信は、どれでも使えます。違うのは、次のところです。</p>
+				<p>指示と停止、確認と質問への答え、モデルと Effort の切り替え、ファイルの添付、日時を決めた送信は、どれでも使えます。おもな違いは、次のところです。</p>
 			</div>
 			<div>
 				<Differences />
@@ -78,7 +78,7 @@ const ready = [
 		<section>
 			<div class="text">
 				<h2><span class="phrase">仕事用と個人用を、</span><span class="phrase">分けて使う</span></h2>
-				<p>Claude Code・Codex・Antigravity は、アカウントをいくつでも足せます。セッションごとに選べ、違うアカウントのセッションを並べて動かせます。</p>
+				<p>Claude Code・Codex・Antigravity は、アカウントを足せます。もとのログインを含めて、エージェントごとに 20 個までです。セッションごとに選べ、違うアカウントのセッションを並べて動かせます。</p>
 				<p>Claude Code は、動いている会話を、同じ会話のまま別のアカウントに移せます。作業が終わって、待っているときに切り替えます。</p>
 			</div>
 			<Accounts />
@@ -161,6 +161,8 @@ const ready = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 		line-height: 1.8;
+		text-wrap: wrap;
+		word-break: normal;
 	}
 	.note {
 		margin-top: 18px;
@@ -188,11 +190,8 @@ const ready = [
 		}
 	}
 	@media (max-width: 860px) {
-		.intro,
-		.picks {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		.intro {
+			grid-template-columns: minmax(0, 1fr);
 			padding-top: 32px;
 		}
 		section {
@@ -204,6 +203,11 @@ const ready = [
 		.action {
 			margin-top: 72px;
 			padding-bottom: 96px;
+		}
+	}
+	@media (max-width: 640px) {
+		.picks {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

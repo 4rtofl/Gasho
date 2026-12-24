@@ -38,9 +38,16 @@ const columns = [
 const [open, draft, none] = [GitPullRequest, GitPullRequestDraft, GitBranch];
 /** By column and row, as the rule puts them before any request. */
 const cards = [
-	{ name: "og-image", icon: none, title: "feat/og-image", why: "PR がまだない", chip: "Issue #31", at: [0, 0] },
+	{ name: "og-image", icon: none, title: "feat/29-og-image", why: "PR がまだない", chip: "Issue #29", at: [0, 0] },
 	{ name: "readme", icon: draft, title: "README を書き直す", why: "Claude が作業している", chip: "PR #41", at: [1, 0] },
-	{ name: "top-page", icon: none, title: "feat/top-page", why: "Claude が作業している", chip: "Issue #35", at: [1, 1] },
+	{
+		name: "top-page",
+		icon: none,
+		title: "feat/26-top-page",
+		why: "Claude が作業している",
+		chip: "Issue #26",
+		at: [1, 1],
+	},
 	{ name: "update-deps", icon: open, title: "依存を更新する", why: "PR を出した", chip: "PR #44", at: [2, 0] },
 	{ name: "contact-form", icon: draft, title: "問い合わせの欄を足す", why: "PR を出した", chip: "PR #36", at: [2, 1] },
 	{ name: "login-error", icon: open, title: "ログインのエラーを直す", why: "PR を出した", chip: "PR #42", at: [2, 2] },
@@ -97,7 +104,7 @@ const changed = [
 					<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
 					<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
 					<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
-					<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力の試験を 2 件足した</li></ul>
+					<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
 					<div class="next added" {...part("ok")}><Sparkles /><span>CI の結果を教えて</span><span>PR をマージして</span></div>
 				</div>
 				<div class="composer"><span class="soft">続けて指示する</span><i><ArrowUp /></i></div>
@@ -626,7 +633,7 @@ const changed = [
 	}
 
 	/* On a phone, the window shows half of its width: the half in which something changes. */
-	@media (max-width: 1080px) {
+	@media (max-width: 640px) {
 		.app {
 			--across: 440;
 			width: calc(880 * var(--u));

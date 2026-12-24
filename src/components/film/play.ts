@@ -25,7 +25,7 @@ export function play(root: HTMLElement) {
 	const pointer = root.querySelector<HTMLElement>(".pointer");
 	if (!frame || !stage || !pointer) return;
 	const scenes: readonly Scene[] = JSON.parse(root.dataset.scenes ?? "[]");
-	const still: { number: number; look: Look } = JSON.parse(root.dataset.still ?? "{}");
+	const still: { number: number; scene: number; look: Look } = JSON.parse(root.dataset.still ?? "{}");
 	const buttons = [...root.querySelectorAll<HTMLElement>("[data-film-scene]")];
 	const { draw, rest, forget } = drawer(stage, pointer, scenes);
 
@@ -55,10 +55,13 @@ export function play(root: HTMLElement) {
 		cue = now;
 		root.dispatchEvent(new CustomEvent("film-cue", { detail: cue }));
 	}
+	function mark(scene: number) {
+		for (const [i, button] of buttons.entries()) button.setAttribute("aria-current", String(i === scene));
+	}
 	function begin(next: number) {
 		scene = next;
 		time = 0;
-		for (const [i, button] of buttons.entries()) button.setAttribute("aria-current", String(i === scene));
+		mark(scene);
 	}
 	/** From somewhere else in the film, so the window comes in anew. */
 	function cut(next: number) {
@@ -110,6 +113,7 @@ export function play(root: HTMLElement) {
 		stop();
 		started = false;
 		root.removeAttribute("data-playing");
+		mark(still.scene);
 		rest(still.number, still.look);
 	}
 

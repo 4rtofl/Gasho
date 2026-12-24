@@ -18,7 +18,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 <div class="day" style={`--rows: ${reactions.length}`}>
 	<div class="controls">
 		<button type="button" data-play><span class="play"><Play size={15} />1 日を再生</span><span class="pause"><Pause size={15} />止める</span></button>
-		<input type="range" min={start} max={end} value={end} step="1" aria-label="時刻" aria-valuetext={clock(end)} />
+		<input name="time" type="range" min={start} max={end} value={end} step="1" aria-label="時刻" aria-valuetext={clock(end)} />
 		<output data-clock>{clock(end)}</output>
 		<p>起動したセッション <b data-count>{started}</b><span>（1 日 20 まで）</span></p>
 	</div>
@@ -31,7 +31,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 			reactions.map(({ id, emoji, name, when, does }, i) => (
 				<label class="lane" style={`--row: ${i + 1}`}>
 					<span class="reaction"><b><i>{emoji}</i>{name}</b><span>{when}、</span><span>{does}</span></span>
-					<input type="checkbox" role="switch" checked data-reaction={id} aria-label={`${name}を動かす`} />
+					<input type="checkbox" role="switch" name={id} checked data-reaction={id} aria-label={`${name}を動かす`} />
 				</label>
 			))
 		}

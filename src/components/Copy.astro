@@ -18,7 +18,14 @@ import Copy from "@lucide/astro/icons/copy";
 		const button = template?.content.firstElementChild?.cloneNode(true);
 		if (!(button instanceof HTMLButtonElement)) break;
 		button.addEventListener("click", async () => {
-			await navigator.clipboard.writeText(pre.textContent.trimEnd());
+			try {
+				await navigator.clipboard.writeText(pre.textContent.trimEnd());
+			} catch {
+				// Not every browser lets a page write: the text is selected, for the reader to copy.
+				getSelection()?.selectAllChildren(pre);
+				button.ariaLabel = "コピーできないので、文字を選びました";
+				return;
+			}
 			button.ariaLabel = "コピーしました";
 			button.classList.add("copied");
 			setTimeout(() => {

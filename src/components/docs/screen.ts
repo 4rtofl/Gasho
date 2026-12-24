@@ -10,7 +10,8 @@ export function screen(root: HTMLElement) {
 	const window = root.querySelector<HTMLElement>(".window");
 	const light = root.querySelector<HTMLElement>(".light");
 	const items = [...root.querySelectorAll<HTMLElement>("li")];
-	const parts = items.map((_, i) => root.querySelector<HTMLElement>(`[data-part="${i + 1}"]`));
+	const about = items.map((item, i) => item.dataset.about ?? String(i + 1));
+	const parts = about.map((part) => root.querySelector<HTMLElement>(`[data-part="${part}"]`));
 	if (!window || !light) return;
 	let shown = -1;
 
@@ -20,10 +21,8 @@ export function screen(root: HTMLElement) {
 		items.forEach((item, at) => {
 			item.classList.toggle("lit", at === i);
 		});
-		parts.forEach((part, at) => {
-			part?.toggleAttribute("data-lit", at === i);
-		});
 		const part = parts[i];
+		for (const other of new Set(parts)) other?.toggleAttribute("data-lit", other === part);
 		window.toggleAttribute("data-lit", Boolean(part));
 		if (!part) return;
 		const outer = window.getBoundingClientRect();
@@ -38,17 +37,18 @@ export function screen(root: HTMLElement) {
 	root.addEventListener("pointerover", ({ target, pointerType }) => {
 		if (pointerType !== "mouse" || !(target instanceof Element)) return;
 		const item = target.closest("li");
-		show(item ? items.indexOf(item) : Number(target.closest<HTMLElement>("[data-part]")?.dataset.part ?? 0) - 1);
+		show(item ? items.indexOf(item) : about.indexOf(target.closest<HTMLElement>("[data-part]")?.dataset.part ?? ""));
 	});
 	root.addEventListener("pointerleave", () => show(-1));
 
 	/** Where the window stays above the list (a phone), it is the item that has come to be under it. */
 	function follow() {
 		if (!window || getComputedStyle(window).position !== "sticky") return;
-		const { bottom } = window.getBoundingClientRect();
+		const { bottom, left } = window.getBoundingClientRect();
 		const [first, last] = [items[0], items.at(-1)].map((item) => item?.getBoundingClientRect());
 		const line = bottom + 48;
-		if (!first || !last || first.top > bottom + 12 || last.bottom < line - 30) return show(-1);
+		if (!first || !last || first.right <= left) return;
+		if (first.top > bottom + 12 || last.bottom < line - 30) return show(-1);
 		show(items.findIndex((item) => item.getBoundingClientRect().bottom > line));
 	}
 	addEventListener("scroll", follow, { passive: true });

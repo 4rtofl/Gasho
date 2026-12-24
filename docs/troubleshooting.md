@@ -20,7 +20,7 @@ SPDX-License-Identifier: MPL-2.0
 gasho-daemon doctor
 ```
 
-登録・Gasho サーバーとの接続・Claude Code・hooks などを順に見て、結果を一覧で出します。`✗` の行が、動かない原因です。直し方は、その下の `→` に出ます。
+登録・Gasho サーバーとの接続・Claude Code・hooks などを順に見て、結果を一覧で出します。`✗` か `!` の行を見ます。`✗` は、直さないと動かないもの、`!` は、動いていないか、まだ入れていないものです。直し方は、その下の `→` に出ます。
 
 ```text
 gasho-daemon 1.126.0 のセットアップの確認
@@ -101,7 +101,7 @@ working server は、エージェントを動かすマシンのことです。�
 | `✗ 登録` | Gasho サーバーで `gasho-hub pair` を流し、そのマシンで `gasho-daemon register --server <URL> --code <登録コード>` を流す |
 | `✗ Gasho サーバー`（つながりません） | 上の「[Gasho サーバーにつながりません](#gasho-サーバーにつながりません)」と同じように、アドレスを確かめる |
 | `✗ Gasho サーバー`（許可されていません） | [`GASHO_ALLOW_NETS`](hub-setup.md#tailscale-でつなぐ) に、そのマシンのネットワークを足す |
-| `! daemon`（動いていません） | `gasho-daemon service install` を流す |
+| `! daemon`（動いていません） | ふだん `claude` を使うターミナルで、`gasho-daemon service install` を流す。`claude` と `gh` を探す場所（PATH）は、流したターミナルのものになる |
 
 ### ログアウトすると、オフラインになる（Linux）
 
@@ -147,6 +147,22 @@ Claude Code が、答えを待つ画面を出したまま止まっているこ�
 
 セッションは動いています。その MCP サーバーを使うときは、フォルダーのターミナルで `claude` を起動し、`/mcp` から有効にします。
 
+### 環境変数が、セッションに届かない
+
+シェルで `export` した変数は、Gasho から起動したセッションには渡りません。渡るのは、`PATH`・`HOME`・`SHELL`・`LANG` など、決まったものだけです。
+
+Claude Code に要る変数は、`~/.claude/settings.json` か、リポジトリの `.claude/settings.json` の `env` に書きます。
+
+```json
+{
+  "env": {
+    "NODE_ENV": "development"
+  }
+}
+```
+
+リポジトリの `.claude/settings.json` は commit されるので、キーやトークンは `~/.claude/settings.json` か `.claude/settings.local.json` に書きます。
+
 ## 確認や通知が来ない
 
 ### 権限の確認がアプリに出ない
@@ -157,11 +173,17 @@ Claude Code が、答えを待つ画面を出したまま止まっているこ�
 gasho-daemon hooks install
 ```
 
+Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き足します。ほかの hooks は残ります。前の中身は、同じフォルダーの `settings.json.gasho-backup-<時刻>` にあります。
+
 前から動いているセッションに出ないままなら、新しいセッションを起動して、出るかを見ます。
 
 ### 「この質問は Gasho に届いていないため、端末か公式アプリで答えてください。」
 
-質問が出ているあいだに `gasho-daemon` が起動し直したか、時間が切れました。そのマシンで `gasho-daemon attach <名前>` を流し、Claude Code の画面で答えます。
+質問が出ているあいだに `gasho-daemon` が起動し直したか、時間が切れました。そのマシンのターミナルで、Claude Code の画面を開いて答えます。
+
+1. `gasho-daemon attach` を流す。動いている端末の名前（`gasho-` で始まる）と、フォルダーが並ぶ
+2. そのセッションのフォルダーの行の名前を付けて、`gasho-daemon attach <名前>` を流す
+3. 答えたら、Ctrl+] で抜ける。セッションは動き続ける
 
 ### パソコンに通知が出ない
 
@@ -179,8 +201,8 @@ gasho-daemon hooks install
 
 | 理由 | すること |
 | --- | --- |
-| 送るのを待っている入力が残っているので、更新をやめました | 指示が送られてから、もう一度更新する |
-| 処理中の命令が終わらなかったので、更新をやめました | 終わってから、もう一度更新する |
+| 送るのを待っている入力が … 件残っているので、更新をやめました | 指示が送られてから、もう一度更新する |
+| 処理中の命令（…）が … 件、終わらなかったので、更新をやめました | 終わってから、もう一度更新する |
 | 読めませんでした・取れませんでした | そのマシンから `https://gasho.4rtofl.org` につながるかを確かめる |
 | SHA-256 が manifest.json と合いません | 届いたファイルが、配っているものと違う。もう一度更新し、続くときは入れずに [Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) で知らせる |
 
@@ -196,7 +218,9 @@ gasho-daemon hooks install
 
 `gasho-daemon` を 1.111 より前から入れていて、そのあと一度もログアウトしていない Mac で起こります。macOS は、更新のたびに別のプログラムとして扱います。
 
-`gasho-daemon service install` を一度流すと、更新しても、同じ場所の同じプログラムが動くようになります。流したあとに、フォルダーごとに 1 回ずつ聞かれるので、許可します。セッションは止まりません。
+`gasho-daemon service install` を一度流すと、更新しても、同じ場所の同じプログラムが動くようになります。流したあとに、フォルダーごとに 1 回ずつ聞かれるので、許可します。
+
+流すと、`gasho-daemon` が起動し直します。Claude Code のセッションは止まりません。Codex・Antigravity・Qwen Code は、作業中だと止まるので、終わってから流します。
 
 ## アプリが開かない
 

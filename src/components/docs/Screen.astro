@@ -26,6 +26,11 @@ import X from "@lucide/astro/icons/x";
 import { reactions } from "../home/sample.ts";
 import { menu } from "../window/menu.ts";
 
+interface Props {
+	/** Without the numbers: the items of the list say in `data-about` which part they are about. */
+	bare?: boolean;
+}
+const { bare } = Astro.props;
 const repositories = [
 	{
 		name: "sample-app",
@@ -46,7 +51,7 @@ const limits = [
 ];
 ---
 
-<div class="screen">
+<div class:list={["screen", { bare }]}>
 	<div class="window" aria-hidden="true">
 		<div class="sidebar">
 			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
@@ -82,8 +87,8 @@ const limits = [
 			<div class="talk" data-part="6">
 				<b class="number">6</b>
 				<small>2 件目 · あなた · 11:14</small>
-				<p>試験も足して、PR を出して</p>
-				<div class="now"><LoaderCircle /><div><small>いまの様子</small><b>試験を足したので、流して確かめる</b></div></div>
+				<p>テストも足して、PR を出して</p>
+				<div class="now"><LoaderCircle /><div><small>いまの様子</small><b>テストを足したので、流して確かめる</b></div></div>
 				<div class="tool"><Check />Edit <span>src/LoginForm.test.tsx</span></div>
 				<div class="tool"><LoaderCircle />Bash <span>npm test</span></div>
 			</div>
@@ -464,7 +469,7 @@ const limits = [
 		translate: -50% -50%;
 	}
 	.number,
-	.screen :global(li)::before {
+	.screen:not(.bare) :global(li)::before {
 		display: grid;
 		place-items: center;
 		width: var(--number, 19px);
@@ -533,7 +538,10 @@ const limits = [
 		line-height: 1.75;
 		counter-increment: part;
 	}
-	.screen :global(li)::before {
+	.bare .number {
+		display: none;
+	}
+	.screen:not(.bare) :global(li)::before {
 		position: absolute;
 		top: 14px;
 		left: 0;
@@ -544,7 +552,7 @@ const limits = [
 	.screen :global(strong) {
 		color: var(--ink);
 	}
-	.screen :global(ol:has(.lit) li:not(.lit)) {
+	.screen :global(:is(ol, ul):has(.lit) li:not(.lit)) {
 		opacity: 0.6;
 	}
 	/* On a phone the window stays while the list goes by under it. */

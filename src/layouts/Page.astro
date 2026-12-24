@@ -64,6 +64,8 @@ const about = data ?? (page === "" ? site : undefined);
 		<meta property="og:image:alt" content={title} />
 		<meta name="twitter:card" content="summary_large_image" />
 		{about && <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", ...about }).replaceAll("<", "\\u003c")} />}
+		{/* Browsers that know these rules get a page of the site while the pointer is over a link to it. */}
+		<script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] })} />
 		<script is:inline>
 			// The site starts dark. A saved light theme goes on before the first paint.
 			try {

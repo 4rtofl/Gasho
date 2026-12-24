@@ -1,0 +1,688 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A conversation of the terminal goes on in the app: the buttons to press are the app's own. What a step shows names
+// the steps it is on (`on`). Without scripts, the first one is there with what the others say.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import Bell from "@lucide/astro/icons/bell";
+import Check from "@lucide/astro/icons/check";
+import Plus from "@lucide/astro/icons/plus";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import History from "@lucide/astro/icons/rotate-ccw-clock";
+import X from "@lucide/astro/icons/x";
+import { menu } from "../window/menu.ts";
+
+const steps = [
+	{ title: "「Gasho に移す」を押す", text: "会話をしているフォルダー（worktree）をアプリで開くと、上に出ます。" },
+	{ title: "ターミナルのほうを終える", text: "記録は残ります。作業中の会話は途中で止まるので、終わってから移します。" },
+	{
+		title: "過去の会話から、同じ会話を開く",
+		text: "時計のボタンに並びます。Claude は、ここまでの会話を覚えたまま続けます。",
+	},
+];
+const on = (...at: number[]) => ({ "data-on": at.join(" "), hidden: !at.includes(0) });
+const name = "ログインのエラーを直す";
+const answer =
+	"落ちていたのは、LoginForm が undefined を読んでいたためです。エラーの文を出すようにしました。テストも通っています。";
+// What else goes on in the app, whatever becomes of the terminal's conversation.
+const repositories = [
+	{
+		name: "sample-app",
+		worktrees: [
+			{ name: "fix/login-error", state: "none" },
+			{ name: "docs/readme", state: "bell" },
+			{ name: "feat/sign-up", state: "busy" },
+			{ name: "feat/api-types", state: "idle" },
+		],
+	},
+	{
+		name: "sample-site",
+		worktrees: [
+			{ name: "feat/og-image", state: "idle" },
+			{ name: "feat/top-page", state: "busy" },
+		],
+	},
+];
+const others = [
+	{ name: "ログインの画面の下調べ", when: "2 時間前" },
+	{ name: "エラーの文を一覧にする", when: "昨日" },
+];
+---
+
+<div class="move" data-at="0">
+	<ol>
+		{
+			steps.map(({ title, text }, i) => (
+				<li aria-current={i === 0 ? "step" : undefined}><span class="number"><b>{i + 1}</b><Check size={14} stroke-width={2.4} /></span><div><b>{title}</b><p>{text}</p></div></li>
+			))
+		}
+	</ol>
+	<div class="both">
+		<div class="terminal">
+			<div class="bar"><i></i><i></i><i></i><span>login-error — zsh</span></div>
+			<div class="lines">
+				<p><em>login-error %</em> claude</p>
+				<p class="asked">&gt; ログインでパスワードが違うときに落ちるのを直して</p>
+				<p class="said">Update(src/LoginForm.tsx)</p>
+				<p class="said">Bash(npm test)</p>
+				<p class="said">{answer}</p>
+				<p class="prompt" {...on(0, 1)}>&gt; <i></i></p>
+				<p class="ended" {...on(2, 3, 4)}><em>login-error %</em> <i></i></p>
+			</div>
+		</div>
+
+		<div class="app">
+			<div class="sidebar" aria-hidden="true">
+				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
+				{Object.values(menu).map(({ icon: Icon, label }) => <div><Icon size={14} />{label}</div>)}
+				<small>worktree</small>
+				{
+					repositories.map(({ name, worktrees }) => (
+						<>
+							<div class="repository">{name}</div>
+							{worktrees.map(({ name, state }) => (
+								<div class={state}>{state === "bell" ? <Bell size={13} /> : <i />}{name}{state === "bell" && <em>確認</em>}</div>
+							))}
+						</>
+					))
+				}
+			</div>
+			<div class="main">
+			<div class="banner" {...on(0, 1)}><span>Gasho の外で 1 件の会話が開いています</span><button type="button" data-next {...on(0)}>Gasho に移す</button><span class="key" {...on(1)}>Gasho に移す</span><X size={13} /></div>
+			<div class="banner" {...on(2, 3, 4)}><span>1 件の会話の Claude Code を終了しました。タブの左の過去の会話から、Gasho で開き直せます。</span><X size={13} /></div>
+			<div class="tabs">
+				<button type="button" class="past" data-next aria-label="過去の会話" {...on(2)}><History size={17} /></button>
+				<span class="clock" {...on(0, 1, 3, 4)}><History size={17} /></span>
+				<span class="tab" {...on(4)}><i></i>{name}<X size={13} /></span>
+				<Plus size={16} />
+			</div>
+			<div class="screen">
+				<p class="none" {...on(0, 1, 2, 3)}>この worktree にセッションはありません。</p>
+				<div class="history" {...on(3)}>
+					<small>過去の会話</small>
+					<button type="button" data-next>{name}<small>たった今</small></button>
+					{others.map(({ name, when }) => <div>{name}<small>{when}</small></div>)}
+				</div>
+				<div class="session" {...on(4)}>
+					<small>1 件目 · あなた</small>
+					<p class="request">ログインでパスワードが違うときに落ちるのを直して</p>
+					<div class="answer"><small>Claude</small><p>{answer}</p></div>
+					<div class="composer"><span>続けて指示する</span><i><ArrowUp size={15} /></i></div>
+				</div>
+			</div>
+			</div>
+			<div class="dialog" {...on(1)}><div>
+				<b>この worktree の会話を Gasho に移しますか？</b>
+				<p>Gasho の外で開いている次の会話の Claude Code を終了します。</p>
+				<p>会話の記録は mac-mini に残ります。タブの左の過去の会話から、続けたい会話を Gasho で開き直せます。</p>
+				<div class="listed"><i></i>{name}<small>たった今</small></div>
+				<div class="buttons"><span class="key">キャンセル</span><button type="button" class="danger" data-next>終了する</button></div>
+			</div></div>
+		</div>
+	</div>
+	<div class="after">
+		<p aria-live="polite" data-says>枠の付いたボタンを押すと、次に進みます。</p>
+		<button type="button" data-again hidden><RotateCcw size={13} />はじめに戻す</button>
+	</div>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>(".move")) {
+		const items = [...root.querySelectorAll("li")];
+		const says = root.querySelector("[data-says]");
+		const again = root.querySelector<HTMLElement>("[data-again]");
+		const said = says?.textContent ?? "";
+		// What each step of the figure is about, among those of the list.
+		const about = [0, 1, 2, 2, 3];
+		let at = 0;
+		root.addEventListener("click", ({ target, detail }) => {
+			const button = target instanceof Element && target.closest<HTMLElement>("[data-next], [data-again]");
+			if (!button) return;
+			at = "again" in button.dataset ? 0 : at + 1;
+			root.dataset.at = String(at);
+			for (const part of root.querySelectorAll<HTMLElement>("[data-on]"))
+				part.hidden = !part.dataset.on?.split(" ").includes(String(at));
+			items.forEach((item, i) => {
+				item.classList.toggle("past", i < (about[at] ?? 0));
+				item.toggleAttribute("aria-current", false);
+				if (i === about[at]) item.setAttribute("aria-current", "step");
+			});
+			if (says) says.textContent = at === 4 ? "同じ会話が開きました。続きの指示を、ここから送れます。" : said;
+			if (again) again.hidden = at === 0;
+			// Who goes on with the keys finds the next one to press.
+			if (detail === 0)
+				[...root.querySelectorAll<HTMLElement>("[data-next], [data-again]")]
+					.find((next) => next.offsetParent)
+					?.focus({ preventScroll: true });
+		});
+	}
+</script>
+
+<style>
+	ol {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 36px;
+		margin: 0 0 26px;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: grid;
+		grid-template-columns: 26px minmax(0, 1fr);
+		gap: 13px;
+		align-items: start;
+		color: var(--ink-soft);
+		transition: color 0.25s;
+	}
+	li > div > b {
+		font-size: 15.5px;
+		font-weight: 620;
+		line-height: 26px;
+	}
+	li p {
+		margin-top: 3px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.75;
+		text-wrap: wrap;
+	}
+	.number {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		border: 1.5px solid var(--rule-strong);
+		border-radius: 50%;
+		font-size: 13px;
+	}
+	.number b {
+		font-weight: 600;
+	}
+	li[aria-current],
+	li.past {
+		color: var(--ink);
+	}
+	li[aria-current] .number {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	li:not(.past) .number :global(svg),
+	li.past .number b {
+		display: none;
+	}
+
+	.both {
+		display: grid;
+		grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+		gap: 22px;
+	}
+	.terminal,
+	.app {
+		position: relative;
+		height: 392px;
+		overflow: clip;
+		border: 1px solid var(--rule-strong);
+		border-radius: 13px;
+		color: #fafafa;
+	}
+	.terminal {
+		background: #17181b;
+	}
+	.bar {
+		display: flex;
+		gap: 7px;
+		align-items: center;
+		height: 38px;
+		padding: 0 14px;
+		border-bottom: 1px solid #ffffff14;
+		color: #a3a3a3;
+		font: 400 12px / 1 var(--app-font);
+	}
+	.bar i {
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: #ffffff2e;
+	}
+	.bar span {
+		margin-left: 8px;
+	}
+	.lines {
+		display: grid;
+		gap: 15px;
+		padding: 18px 20px;
+		font: 400 13px / 1.75 var(--mono);
+	}
+	.lines p {
+		text-wrap: wrap;
+	}
+	.lines em {
+		color: #a3a3a3;
+		font-style: normal;
+	}
+	.asked {
+		margin: 0 -8px;
+		padding: 5px 8px;
+		border-radius: 5px;
+		background: #ffffff14;
+	}
+	.said {
+		position: relative;
+		padding-left: 20px;
+	}
+	.said::before {
+		position: absolute;
+		top: 8px;
+		left: 3px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #fafafa;
+		content: "";
+	}
+	.said small {
+		display: block;
+		color: #a3a3a3;
+		font-size: 12.5px;
+	}
+	.prompt {
+		margin: 0 -8px;
+		padding: 8px;
+		border-block: 1px solid #ffffff3d;
+	}
+	.lines p > i {
+		display: inline-block;
+		width: 8px;
+		height: 16px;
+		background: #fafafa;
+		vertical-align: -3px;
+	}
+
+	.app {
+		display: grid;
+		grid-template-columns: 184px minmax(0, 1fr);
+		background: #0a0a0a;
+		font: 400 13px / 1.6 var(--app-font);
+	}
+	.sidebar {
+		padding: 9px 8px;
+		border-right: 1px solid #ffffff1f;
+		background: #121212;
+		color: #d4d4d4;
+		font-size: 12px;
+	}
+	.sidebar > * {
+		display: flex;
+		gap: 9px;
+		align-items: center;
+		height: 25px;
+		padding: 0 8px;
+		border-radius: 7px;
+		white-space: nowrap;
+	}
+	.sidebar .brand {
+		height: 28px;
+		margin-bottom: 3px;
+		color: #fafafa;
+		font-size: 13.5px;
+		font-weight: 650;
+	}
+	.brand img {
+		width: 17px;
+		height: 17px;
+	}
+	.sidebar small,
+	.repository {
+		font-size: 11px;
+	}
+	.sidebar small {
+		height: 27px;
+		padding-top: 7px;
+	}
+	.repository {
+		color: #a3a3a3;
+	}
+	/* The worktree on the screen: without a session until the conversation is there. */
+	.none:not(p) {
+		background: #ffffff1a;
+		color: #fafafa;
+	}
+	.sidebar i {
+		flex: none;
+		width: 8px;
+		height: 8px;
+		margin: 0 2.5px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.none:not(p) i {
+		background: #737373;
+	}
+	.move[data-at="4"] .none i {
+		background: #00bc7d;
+	}
+	.busy i {
+		background: #fe9a00;
+	}
+	.bell :global(svg) {
+		color: #fe9a00;
+	}
+	.sidebar em {
+		margin-left: auto;
+		padding: 0 5px;
+		border-radius: 5px;
+		background: #fe9a0033;
+		color: #ffb900;
+		font-style: normal;
+		font-size: 10.5px;
+		line-height: 17px;
+	}
+	.main {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.app small {
+		color: #a3a3a3;
+		font-size: 12px;
+	}
+	.banner {
+		display: flex;
+		gap: 10px;
+		align-items: center;
+		min-height: 40px;
+		padding: 6px 14px;
+		border-bottom: 1px solid #ffffff1f;
+		background: #121212;
+		color: #a3a3a3;
+		font-size: 12px;
+	}
+	.banner > span:first-child {
+		flex: 1;
+	}
+	.banner :global(svg) {
+		flex: none;
+	}
+	.app button,
+	.key {
+		flex: none;
+		padding: 5px 10px;
+		border: 1px solid #ffffff26;
+		border-radius: 7px;
+		background: none;
+		color: #fafafa;
+		font: 500 12px / 1.4 var(--app-font);
+		white-space: nowrap;
+	}
+	/* The one to press. */
+	.app button {
+		position: relative;
+		cursor: pointer;
+	}
+	.app button::after {
+		position: absolute;
+		inset: -5px;
+		border: 2px solid #fafafa;
+		border-radius: 11px;
+		content: "";
+	}
+	.app button:hover {
+		background: #ffffff1a;
+	}
+	.tabs {
+		display: flex;
+		gap: 18px;
+		align-items: center;
+		height: 42px;
+		padding: 0 18px;
+		border-bottom: 1px solid #ffffff1f;
+		color: #a3a3a3;
+	}
+	.clock {
+		display: grid;
+	}
+	.tabs .past {
+		display: grid;
+		margin: 0 -6px;
+		padding: 5px;
+		border-color: transparent;
+	}
+	.tab {
+		display: flex;
+		gap: 9px;
+		align-items: center;
+		min-width: 0;
+		height: 100%;
+		box-shadow: inset 0 -2px 0 #fafafa;
+		color: #fafafa;
+		font-weight: 560;
+		white-space: nowrap;
+	}
+	.tab i,
+	.listed i {
+		flex: none;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.screen {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+	}
+	.none {
+		padding: 22px 22px;
+		color: #a3a3a3;
+	}
+	.history {
+		position: absolute;
+		top: 8px;
+		left: 12px;
+		display: grid;
+		width: min(330px, 100% - 24px);
+		padding: 10px;
+		border: 1px solid #ffffff26;
+		border-radius: 14px;
+		background: #171717;
+		box-shadow: 0 16px 40px #0009;
+	}
+	.history > small {
+		padding: 0 8px 8px;
+	}
+	.history > :is(button, div) {
+		display: grid;
+		padding: 7px 9px;
+		border: 0;
+		border-radius: 9px;
+		font: 500 13px / 1.55 var(--app-font);
+		text-align: left;
+		white-space: normal;
+	}
+	.history button::after {
+		inset: 0;
+		border-radius: 9px;
+	}
+	.session {
+		display: flex;
+		flex-direction: column;
+		gap: 11px;
+		height: 100%;
+		padding: 16px 22px 18px;
+	}
+	.request {
+		align-self: end;
+		max-width: 88%;
+		padding: 9px 14px;
+		border-radius: 14px;
+		background: #262626;
+	}
+	.answer {
+		padding: 12px 16px 14px;
+		border: 1px solid #ffffff1f;
+		border-radius: 15px;
+		background: #171717;
+	}
+	.answer p {
+		margin-top: 4px;
+		font-weight: 500;
+		line-height: 1.75;
+	}
+	.composer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: auto;
+		padding: 9px 9px 9px 17px;
+		border: 1px solid #ffffff40;
+		border-radius: 16px;
+		background: #171717;
+		color: #a3a3a3;
+	}
+	.composer i {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background: #404040;
+	}
+	.dialog {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: #000000b8;
+	}
+	.dialog > div {
+		width: min(480px, 100% - 24px);
+		padding: 20px 22px;
+		border: 1px solid #ffffff26;
+		border-radius: 16px;
+		background: #171717;
+		box-shadow: 0 20px 60px #000a;
+	}
+	.dialog b {
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	.dialog p {
+		margin-top: 7px;
+		color: #a3a3a3;
+	}
+	.listed {
+		display: flex;
+		gap: 10px;
+		align-items: center;
+		margin-top: 14px;
+		padding: 11px 13px;
+		border: 1px solid #ffffff26;
+		border-radius: 10px;
+	}
+	.listed small {
+		margin-left: auto;
+	}
+	.buttons {
+		display: flex;
+		gap: 14px;
+		justify-content: end;
+		margin-top: 20px;
+	}
+	.buttons > * {
+		padding: 7px 14px !important;
+	}
+	.app .danger {
+		border-color: #ff646766;
+		color: #ff8a8c;
+	}
+	.after {
+		display: flex;
+		gap: 18px;
+		align-items: center;
+		min-height: 32px;
+		margin-top: 16px;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	.after button {
+		display: flex;
+		flex: none;
+		gap: 7px;
+		align-items: center;
+		padding: 5px 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		cursor: pointer;
+	}
+	/* They are flex and grid boxes. */
+	.move [hidden] {
+		display: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.dialog,
+		.history,
+		.session,
+		.ended {
+			animation: come 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
+	}
+	@keyframes come {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+
+	@media (max-width: 860px) {
+		ol {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+			margin-bottom: 18px;
+		}
+		/* The step the visitor is at, above the window. */
+		li {
+			padding: 7px 0;
+		}
+		li:not([aria-current]) p {
+			display: none;
+		}
+		/* At the end, the last one stays as it was. */
+		.move[data-at="4"] li:last-child p {
+			display: block;
+		}
+		.both {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 14px;
+		}
+		.terminal {
+			height: auto;
+			min-height: 268px;
+		}
+		.lines {
+			gap: 11px;
+			padding: 14px 16px;
+			font-size: 12px;
+		}
+	}
+	@media (max-width: 560px) {
+		.app {
+			grid-template-columns: minmax(0, 1fr);
+			height: auto;
+			min-height: 356px;
+		}
+		.sidebar {
+			display: none;
+		}
+	}
+	@media (scripting: none) {
+		.after {
+			visibility: hidden;
+		}
+	}
+</style>

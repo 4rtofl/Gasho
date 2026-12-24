@@ -6,6 +6,7 @@
 import { Code } from "astro:components";
 import Copy from "../components/Copy.astro";
 import { plugins } from "../components/plugins/catalog.ts";
+import { demos } from "../components/plugins/demos.ts";
 import Picture from "../components/plugins/Picture.astro";
 import Page from "../layouts/Page.astro";
 
@@ -54,7 +55,7 @@ const shell = plugins.find(({ id }) => id === "remote-control-shell");
 			{
 				plugins.map(({ id, name, genre, does, permissions, inApp, shows }) => (
 					<li>
-						<a href={`${repository}/tree/main/${id}`}>
+						<a href={demos.has(id) ? `/plugins/${id}/` : `${repository}/tree/main/${id}`}>
 							<Picture shows={shows} />
 							<span class="genre">{genre}{inApp && <span class="badge">アプリで動きます</span>}</span>
 							<h2>{name}</h2>

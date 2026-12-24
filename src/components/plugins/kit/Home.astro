@@ -1,0 +1,118 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The top of the app's home: how many sessions work, wait and rest.
+import Hand from "@lucide/astro/icons/hand";
+import Moon from "@lucide/astro/icons/moon";
+import Plus from "@lucide/astro/icons/plus";
+import Send from "@lucide/astro/icons/send";
+import Zap from "@lucide/astro/icons/zap";
+import Dot from "./Dot.astro";
+
+const counts = [
+	{ icon: Zap, name: "作業中", count: 4, about: "README を書き直す ほか 3 件", color: "#fe9a00" },
+	{ icon: Hand, name: "確認待ち", count: 0, about: "なし", color: "#3a2a0d" },
+	{ icon: Moon, name: "待機中", count: 3, about: "API の型 ほか 2 件", color: "#00bc7d" },
+	{ icon: Send, name: "送った指示", count: 38, about: "過去24時間", color: "#2b7fff" },
+];
+const sessions = [
+	{ name: "README を書き直す", place: "sample-app · mac-mini", busy: true, ago: "4 分前" },
+	{ name: "登録の画面", place: "sample-app · build-server", busy: true, ago: "6 分前" },
+	{ name: "依存を更新する", place: "sample-app · build-server", busy: true, ago: "9 分前" },
+	{ name: "トップページの文", place: "sample-site · gpu-server", busy: true, ago: "12 分前" },
+	{ name: "API の型", place: "sample-app · build-server", busy: false, ago: "3 時間前" },
+];
+---
+
+<div class="home">
+	<div class="top">
+		<div><b>ホーム</b><span>3 台の working server • 7 セッション</span></div>
+		<span class="kit-button primary"><Plus />新しいセッション</span>
+	</div>
+	<div class="counts">
+		{
+			counts.map(({ icon: Icon, name, count, about, color }) => (
+				<div class="tile"><span><Icon />{name}</span><b>{count}</b><span>{about}</span><i style={`background: ${color}`} /></div>
+			))
+		}
+	</div>
+	<div class="tile">
+		<span>セッション</span>
+		{sessions.map(({ name, place, busy, ago }) => <div><Dot states={[{ is: busy ? "busy" : "idle" }]} /><small>{ago}</small><b>{name}</b><small>{place}</small></div>)}
+	</div>
+</div>
+
+<style>
+	.home {
+		display: flex;
+		flex-direction: column;
+		gap: calc(16 * var(--u));
+		padding: calc(28 * var(--u)) calc(32 * var(--u));
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.top {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+	}
+	b {
+		color: var(--text);
+		font-weight: 500;
+	}
+	.top b {
+		display: block;
+		font-size: calc(21 * var(--u));
+		font-weight: 600;
+	}
+	.counts {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: calc(14 * var(--u));
+	}
+	.tile {
+		--icon: 15;
+		display: flex;
+		flex-direction: column;
+		gap: calc(6 * var(--u));
+		padding: calc(16 * var(--u));
+		border-radius: calc(18 * var(--u));
+		box-shadow: inset 0 0 0 1px #ffffff12;
+		white-space: nowrap;
+	}
+	.tile > span {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.counts b {
+		font-size: calc(30 * var(--u));
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.counts i {
+		height: calc(3 * var(--u));
+		margin-top: calc(6 * var(--u));
+		border-radius: calc(2 * var(--u));
+	}
+	.tile div {
+		display: grid;
+		grid-template-columns: auto calc(72 * var(--u)) 1fr auto;
+		gap: calc(12 * var(--u));
+		align-items: center;
+		height: calc(38 * var(--u));
+	}
+	.tile div + div {
+		border-top: 1px solid #ffffff0d;
+	}
+	small {
+		font-size: calc(12 * var(--u));
+	}
+	@container (max-width: 560px) {
+		.counts {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

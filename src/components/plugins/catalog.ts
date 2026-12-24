@@ -26,8 +26,19 @@ export interface Plugin {
 	name: string;
 	genre: string;
 	does: string;
+	/** Whose trouble it takes away, and how. */
+	trouble: string;
+	relief: string;
+	/** Where in the window it is. */
+	place: string;
+	/** What else it can do. */
+	also?: string[];
 	/** What the app asks before it goes in. */
 	permissions?: string[];
+	/** The commands that it runs. */
+	runs?: string[];
+	/** Where it runs besides the screen. */
+	runsOn?: "machines" | "hub";
 	/** Works in the app already. The others' screens show in the browser until 4rtofl/Gasho.Epic#1678. */
 	inApp?: true;
 	shows: Shows;
@@ -40,6 +51,15 @@ export const plugins: Plugin[] = [
 		name: "GitHub Implement",
 		genre: "連携",
 		does: "worktree の Issue と PR を、セッションの隣のタブで読み、返信やマージまで行う",
+		trouble: "PR を見るたびにブラウザーへ移り、マージしたあとの worktree も手で消している。",
+		relief: "会話の隣のタブで、チェックを待ち、マージして、要らなくなった worktree まで片付けます。",
+		place: "worktree のタブに、Issue と PR が 1 件ずつ並びます。",
+		also: [
+			"レビューがコードに付けたコメントを、差分と並べて読み、その場で返信できます。",
+			"コメントやチェックが増えると、開いていないタブに数が出ます。",
+			"担当・レビュアー・ラベルも、GitHub を開かずに変えられます。",
+		],
+		runsOn: "machines",
 		permissions: ["worktree を削除する"],
 		shows: { tabs: ["#12", "#42"] },
 	},
@@ -48,6 +68,10 @@ export const plugins: Plugin[] = [
 		name: "Git",
 		genre: "連携",
 		does: "リポジトリの開いている Issue と PR を、セッションの横に出す",
+		trouble: "いま話している PR に何が書いてあったかを、GitHub で探し直している。",
+		relief: "会話を開いたまま、右のパネルで本文・レビュー・チェックまで読めます。",
+		place: "セッションのヘッダーに「Issues」と「Pull requests」が出て、押すと右のパネルで開きます。",
+		runsOn: "machines",
 		shows: {
 			header: [
 				["Issues", 38],
@@ -61,6 +85,10 @@ export const plugins: Plugin[] = [
 		name: "GitHub",
 		genre: "連携",
 		does: "リポジトリの Actions・Projects・Packages を読む",
+		trouble: "push するたびに、CI が通ったかをブラウザーへ見に行っている。",
+		relief: "Actions の実行を、会話の横で確かめられます。",
+		place: "セッションのヘッダーに「Actions」「Projects」「Packages」が出て、押すと右のパネルで開きます。",
+		runsOn: "machines",
 		shows: {
 			header: [
 				["Actions", 42],
@@ -74,6 +102,15 @@ export const plugins: Plugin[] = [
 		name: "カンバン",
 		genre: "作業の管理",
 		does: "worktree と自分の PR を、次に動く人ごとの列に並べる",
+		trouble: "worktree が増えて、どれが自分を待っているのか、1 つずつ開かないと分からない。",
+		relief: "次に動く人ごとの列に分かれるので、左端の「自分の番」だけを見れば済みます。",
+		place: "サイドバーの「カンバン」から開くページです。",
+		also: [
+			"どのカードをどの列に置くかは、自分で書いた決まりに替えられます。",
+			"しばらく動けないカードは、理由を添えて「Blocked」に分けておけます。",
+			"見なくてよい列は「簡潔」にすると、1 枚が 1 行になります。",
+		],
+		runsOn: "machines",
 		permissions: ["セッションに発言を送る", "セッションを起動する"],
 		shows: { menu: "カンバン", page: "board" },
 	},
@@ -82,7 +119,17 @@ export const plugins: Plugin[] = [
 		name: "GitHub Review",
 		genre: "作業の管理",
 		does: "レビューする PR を選ぶと、worktree とセッションを作って、レビューを任せる",
-		permissions: ["セッションに発言を送る・起動する・削除する", "worktree を削除する", "通知を受け取る"],
+		trouble: "レビューを頼まれるたびに手を止めて、ブランチを取ってきて、フォルダーを用意している。",
+		relief: "PR を選ぶと、worktree とセッションができて、レビューが始まります。",
+		place: "サイドバーの「レビュー」から開くページです。",
+		runsOn: "machines",
+		permissions: [
+			"セッションに発言を送る",
+			"セッションを起動する",
+			"セッションを削除する",
+			"worktree を削除する",
+			"セッションの通知を受け取る",
+		],
 		shows: { menu: "レビュー", page: "review" },
 	},
 	{
@@ -90,6 +137,10 @@ export const plugins: Plugin[] = [
 		name: "KAIMAMI",
 		genre: "監視",
 		does: "作業中のセッションに、会話に何も残さず、いまの様子を聞く",
+		trouble: "長い作業の途中を知りたいけれど、聞くと会話に割り込んでしまう。",
+		relief: "会話の写しに聞くので、作業は止まらず、会話にも何も残りません。",
+		place: "セッションのヘッダーに「覗く」が出て、押すと右のパネルで開きます。",
+		runsOn: "machines",
 		shows: { header: [["覗く", 32]], panel: "peek" },
 	},
 	{
@@ -97,6 +148,10 @@ export const plugins: Plugin[] = [
 		name: "Session List Rewind",
 		genre: "見た目",
 		does: "サイドバーに、worktree の代わりにセッションを、リポジトリごとに並べる",
+		trouble: "1 つの worktree でいくつも会話していて、目当ての会話を開くまでに 2 回選んでいる。",
+		relief: "サイドバーにセッションがそのまま並ぶので、1 回で開けます。",
+		place: "サイドバーの worktree の一覧が、セッションの一覧に替わります。",
+		runsOn: "hub",
 		shows: { sessions: true },
 	},
 	{
@@ -104,6 +159,9 @@ export const plugins: Plugin[] = [
 		name: "Remote Control Shell",
 		genre: "開発ツール",
 		does: "セッションのフォルダーのターミナルを、会話の横で開く",
+		trouble: "コマンドを 1 つ打つためだけに、別のターミナルを開いて、同じフォルダーへ移動している。",
+		relief: "セッションのフォルダーのターミナルが、会話の横で開きます。",
+		place: "セッションのヘッダーに「シェル」が出て、押すと右のパネルで開きます。",
 		permissions: ["ターミナルを開く"],
 		shows: { header: [["シェル", 40]], panel: "terminal" },
 	},
@@ -112,6 +170,10 @@ export const plugins: Plugin[] = [
 		name: "OK",
 		genre: "その他",
 		does: "次に送りそうな指示を、回答の下にボタンで出す",
+		trouble: "「続けて」「テストも流して」と、決まった返事を毎回打っている。",
+		relief: "次に送りそうな指示がボタンで出るので、押すだけで送れます。",
+		place: "回答の下に、ボタンで出ます。",
+		runsOn: "machines",
 		permissions: ["セッションに発言を送る"],
 		shows: { answer: "requests" },
 	},
@@ -120,7 +182,12 @@ export const plugins: Plugin[] = [
 		name: "Word Meaning",
 		genre: "その他",
 		does: "回答で選んだ語の意味を、前後の文に合わせて一言で出す",
-		permissions: ["コマンドを動かす（claude）"],
+		trouble: "回答に知らない言葉が出るたびに、検索して、会話に戻ってきている。",
+		relief: "選んだその場で、前後の文に合った意味が出ます。",
+		place: "回答で語を選ぶと、そのそばに出ます。",
+		runsOn: "machines",
+		permissions: ["コマンドを動かす"],
+		runs: ["claude"],
 		inApp: true,
 		shows: { answer: "meaning" },
 	},
@@ -129,7 +196,11 @@ export const plugins: Plugin[] = [
 		name: "Just Chat",
 		genre: "その他",
 		does: "フォルダーを選ばずに、Claude・GPT・Gemini とチャットする",
-		permissions: ["セッションに発言を送る・起動する・削除する"],
+		trouble: "ちょっと聞きたいだけなのに、どのフォルダーで始めるかを選ばされる。",
+		relief: "フォルダーを選ばずに、すぐ聞けます。",
+		place: "サイドバーの「Chat」から開くページです。",
+		runsOn: "machines",
+		permissions: ["セッションを起動する", "セッションに発言を送る", "セッションを削除する"],
 		inApp: true,
 		shows: { menu: "Chat", page: "chat" },
 	},
@@ -138,6 +209,12 @@ export const plugins: Plugin[] = [
 		name: "Conversession",
 		genre: "その他",
 		does: "複数の AI と人が、制限時間つきで議論し、議事録まで作る",
+		trouble: "1 つの AI に聞くと、決めた理由が 1 通りしか出てこない。",
+		relief: "複数の AI に別々の立場で議論させて、決まったことを議事録で受け取れます。",
+		place: "サイドバーの「Conversession」から開くページです。",
+		runsOn: "machines",
+		permissions: ["コマンドを動かす"],
+		runs: ["claude", "codex", "agy"],
 		shows: { menu: "Conversession", page: "meeting" },
 	},
 	{
@@ -145,6 +222,9 @@ export const plugins: Plugin[] = [
 		name: "ayu Dark",
 		genre: "テーマ",
 		does: "画面を、ayu の暗い配色にする",
+		trouble: "毎日見る画面だけ、エディターと配色が違う。",
+		relief: "画面の全体が、ayu の暗い配色に替わります。",
+		place: "設定の「表示」で選びます。画面の全体に効きます。",
 		inApp: true,
 		shows: {
 			theme: {
@@ -162,6 +242,9 @@ export const plugins: Plugin[] = [
 		name: "VS Code Dark 2026",
 		genre: "テーマ",
 		does: "画面を、VS Code の Dark 2026 の配色にする",
+		trouble: "毎日見る画面だけ、VS Code と配色が違う。",
+		relief: "画面の全体が、VS Code の Dark 2026 の配色に替わります。",
+		place: "設定の「表示」で選びます。画面の全体に効きます。",
 		inApp: true,
 		shows: {
 			theme: {

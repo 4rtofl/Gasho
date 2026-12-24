@@ -1,0 +1,189 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's window with its sidebar, for a film (film/Film.astro). In the slot is the screen on its right.
+import BookOpen from "@lucide/astro/icons/book-open";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleUser from "@lucide/astro/icons/circle-user";
+import House from "@lucide/astro/icons/house";
+import KeyRound from "@lucide/astro/icons/key-round";
+import ListFilter from "@lucide/astro/icons/list-filter";
+import Plus from "@lucide/astro/icons/plus";
+import Puzzle from "@lucide/astro/icons/puzzle";
+import Settings from "@lucide/astro/icons/settings";
+import { repositories } from "../../home/sample.ts";
+import Dot, { type Is } from "./Dot.astro";
+
+type Icon = typeof House;
+interface Props {
+	/** What the plugin puts in the menu. */
+	item?: { icon: Icon; label: string };
+	/** The open worktree. Without it, the plugin's own page is open. */
+	worktree?: string;
+	/** What the agents do, where it is not as in home/sample.ts. The attributes say when. */
+	states?: Record<string, Is[]>;
+	/** When the open worktree is there, if it goes in the end. */
+	until?: object;
+}
+const { item, worktree, states = {}, until } = Astro.props;
+const menu: { icon: Icon; label: string }[] = [
+	{ icon: House, label: "ホーム" },
+	{ icon: KeyRound, label: "端末" },
+	{ icon: Puzzle, label: "プラグイン" },
+	...(item ? [item] : []),
+	{ icon: Settings, label: "設定" },
+];
+---
+
+<div class="app">
+		<div class="sidebar">
+			<div class="brand"><img src="/icon.svg" alt="" /><span>Gasho</span></div>
+			{
+				menu.map(({ icon: Icon, label }) => (
+					<div class:list={["menu", { chosen: !worktree && label === item?.label }]}>
+						<Icon /><span>{label}</span>
+					</div>
+				))
+			}
+			<slot name="list">
+				<div class="heading"><span>worktree</span><span class="tools"><ListFilter /><BookOpen /></span></div>
+				{
+					repositories.map(({ name, worktrees }) => (
+						<>
+							<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
+							{worktrees.map(({ name, busy }) => (
+								<div class:list={["worktree", { chosen: name === worktree }]} data-spot={`worktree-${name}`} {...(name === worktree && until)}>
+									<Dot states={states[name] ?? [{ is: busy ? "busy" : "idle" }]} />
+									<span>{name}</span>
+								</div>
+							))}
+						</>
+					))
+				}
+			</slot>
+			<div class="account"><CircleUser /><span>アカウント</span></div>
+		</div>
+		<div class="main"><slot /></div>
+</div>
+
+<style>
+	.app {
+		--paper: #0a0a0a;
+		--raised: #1b1b1b;
+		--hover: #262626;
+		--text: #fafafa;
+		--surface: #121212;
+		--primary: #e5e5e5;
+		--on-primary: #171717;
+		position: absolute;
+		inset: 0;
+		display: flex;
+		background: var(--paper);
+		color: var(--text);
+	}
+	.sidebar {
+		position: relative;
+		flex: none;
+		width: calc(248 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		color: var(--soft);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(60 * var(--u));
+		padding: 0 calc(9 * var(--u));
+		color: var(--text);
+		font-size: calc(17 * var(--u));
+		font-weight: 600;
+	}
+	.brand img {
+		width: calc(23 * var(--u));
+		height: calc(23 * var(--u));
+	}
+	.menu,
+	.account {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(14 * var(--u));
+	}
+	.menu {
+		height: calc(36 * var(--u));
+		padding: 0 calc(11 * var(--u));
+	}
+	.chosen {
+		border-radius: calc(9 * var(--u));
+		background: var(--hover);
+		color: var(--text);
+	}
+	.account {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		height: calc(53 * var(--u));
+		padding: 0 calc(19 * var(--u));
+		border-top: 1px solid var(--edge);
+	}
+	.heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(42 * var(--u));
+		padding: 0 calc(9 * var(--u));
+		color: #8a8a8a;
+		font-size: calc(12.5 * var(--u));
+	}
+	.tools {
+		display: flex;
+		gap: calc(12 * var(--u));
+		color: #c4c4c4;
+	}
+	.repository {
+		--icon: 13;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(8 * var(--u)) 0 calc(6 * var(--u));
+		font-size: calc(12.5 * var(--u));
+		font-weight: 500;
+	}
+	.repository > :global(:last-child) {
+		--icon: 15;
+		margin-left: auto;
+	}
+	.worktree {
+		display: flex;
+		align-items: center;
+		gap: calc(17 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(15 * var(--u));
+	}
+	/* The rows under a worktree that goes take its place. */
+	:global([data-playing]) .worktree[hidden] ~ :is(.worktree, .repository) {
+		animation: rise 0.55s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes rise {
+		from {
+			translate: 0 calc(35 * var(--u));
+		}
+	}
+	.main {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	@container (max-width: 560px) {
+		.sidebar {
+			display: none;
+		}
+	}
+</style>

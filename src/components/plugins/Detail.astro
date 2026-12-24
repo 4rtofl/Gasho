@@ -1,0 +1,132 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the app shows of a plugin before it goes in.
+import X from "@lucide/astro/icons/x";
+import type { Plugin } from "./catalog.ts";
+
+interface Props {
+	plugin: Plugin;
+}
+const { name, genre, does, permissions = [], runsOn } = Astro.props.plugin;
+const [first = "", second = ""] = name.split(" ");
+const capitals = first.match(/[A-Z]/g) ?? [];
+/** The letters that the app makes from the name (`monogram` of Gasho.GPUI). */
+const letters = !/^[a-z]/i.test(first)
+	? first.slice(0, 1)
+	: second
+		? (first.slice(0, 1) + second.slice(0, 1)).toUpperCase()
+		: first.length <= 3
+			? first
+			: capitals.length >= 2
+				? capitals.slice(0, 2).join("")
+				: first.slice(0, 1).toUpperCase();
+const places = { machines: "画面と、すべての working server", hub: "画面と、Gasho サーバー" };
+---
+
+<div class="detail" role="img" aria-label={`アプリの、${name} を入れる画面`}>
+	<div class="top">
+		<b class="tile">{letters}</b>
+		<div><b class="name">{name}</b><span>{genre}</span></div>
+		<X size={18} />
+	</div>
+	<p>{does}</p>
+	<div class="box">
+		<div>
+			<small>Gasho に頼む操作</small>
+			{permissions.map((permission) => <p>{permission}</p>)}
+			{permissions.length === 0 && <p class="soft">セッションや worktree を操作しません</p>}
+		</div>
+		<div>
+			<small>動く場所</small>
+			<p>{runsOn ? places[runsOn] : "画面の中だけ"}</p>
+		</div>
+	</div>
+	<div class="end"><span>入れると、すぐに有効になります。</span><b>入れる</b></div>
+</div>
+
+<style>
+	.detail {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		max-width: 560px;
+		padding: 20px;
+		border-radius: 18px;
+		background: #121212;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+		font: 13px / 1.55 var(--app-font);
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
+	.top > :global(svg) {
+		margin: 0 11px 0 auto;
+		color: #a1a1a1;
+	}
+	.tile {
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 56px;
+		border: 1px solid #ffffff1f;
+		border-radius: 14px;
+		background: #1b1b1b;
+		font-size: 17px;
+		font-weight: 600;
+	}
+	.name {
+		display: block;
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+	.top span,
+	small,
+	.soft,
+	.end span {
+		color: #a1a1a1;
+	}
+	.top span,
+	small,
+	.end span {
+		font-size: 12px;
+	}
+	.detail > p {
+		color: #dadada;
+		font-size: 14px;
+	}
+	.box {
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+	}
+	.box > div {
+		padding: 10px 14px;
+	}
+	.box > div + div {
+		border-top: 1px solid #ffffff1a;
+	}
+	small {
+		display: block;
+		margin-bottom: 2px;
+	}
+	.end {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.end b {
+		padding: 0 20px;
+		border-radius: 18px;
+		background: #e5e5e5;
+		color: #171717;
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 36px;
+	}
+</style>

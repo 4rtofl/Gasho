@@ -56,7 +56,7 @@ const [open, ...others] = reactions;
 		<div class="intro" {...during(["empty", "taught"])}>
 			<span class="emoji">{open.emoji}</span>
 			<b>{open.name}</b>
-			<p>この会話で、いつ何をするかを決めます。たとえば「CI が落ちたら、原因を調べて直して」と書いてください。</p>
+			<p>この会話で、いつ何をするかを決めます。<span class="phrase">たとえば</span>「CI が落ちたら、原因を調べて直して」と書いてください。</p>
 		</div>
 		<div class="page" {...during(["taught", "reviewed"])}>
 			<Turn heading="1 件目 · あなた · 11:36">{request}</Turn>
@@ -199,7 +199,7 @@ const [open, ...others] = reactions;
 	/* From the first line of the conversation to the field. */
 	.lower {
 		position: absolute;
-		inset: calc(140 * var(--u)) 0 calc(20 * var(--u));
+		inset: calc(300 * var(--u)) calc(18 * var(--u)) calc(20 * var(--u));
 	}
 	/* The same, below the rule: what happens because of it. */
 	.event-view {

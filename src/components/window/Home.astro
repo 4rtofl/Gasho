@@ -341,8 +341,8 @@ const fields: Field[] = [
 	/* What the camera looks at. */
 	.tile .upper {
 		position: absolute;
-		inset: 0;
-		height: auto;
+		inset: 0 0 auto;
+		height: calc(286 * var(--u));
 		margin: 0;
 	}
 	.label {
@@ -572,7 +572,7 @@ const fields: Field[] = [
 			display: none;
 		}
 		.tile .upper {
-			height: calc(420 * var(--u));
+			height: calc(246 * var(--u));
 		}
 		.counts > :nth-child(n + 3) {
 			display: none;

@@ -231,9 +231,7 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 	}
 	@media (max-width: 860px) {
 		.intro,
-		.attach,
-		.two,
-		.three {
+		.attach {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.intro {
@@ -252,6 +250,12 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		.action {
 			margin-top: 72px;
 			padding-bottom: 96px;
+		}
+	}
+	@media (max-width: 640px) {
+		.two,
+		.three {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

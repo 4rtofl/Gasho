@@ -241,16 +241,8 @@ const shared = [
 		border-bottom: 1px solid var(--rule-strong);
 	}
 	@media (max-width: 1000px) {
-		section,
-		ol {
+		section {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		li .on {
-			min-height: 0;
-		}
-		li a {
-			margin-top: 14px;
-			translate: none;
 		}
 	}
 	@media (max-width: 860px) {
@@ -267,6 +259,18 @@ const shared = [
 		.action {
 			margin-top: 72px;
 			padding-bottom: 96px;
+		}
+	}
+	@media (max-width: 680px) {
+		ol {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		li .on {
+			min-height: 0;
+		}
+		li a {
+			margin-top: 14px;
+			translate: none;
 		}
 	}
 </style>

@@ -90,6 +90,19 @@ import { agents, differences } from "./agents.ts";
 		clip-path: inset(50%);
 	}
 	@media (max-width: 860px) {
+		thead > tr > :first-child {
+			width: 34%;
+		}
+		thead th {
+			--icon: 15;
+			padding-right: 0;
+			font-size: 12.5px;
+		}
+		thead :global(svg) {
+			margin-right: 6px;
+		}
+	}
+	@media (max-width: 640px) {
 		table,
 		tbody {
 			display: block;

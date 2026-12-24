@@ -161,6 +161,8 @@ const ready = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 		line-height: 1.8;
+		text-wrap: wrap;
+		word-break: normal;
 	}
 	.note {
 		margin-top: 18px;
@@ -188,11 +190,8 @@ const ready = [
 		}
 	}
 	@media (max-width: 860px) {
-		.intro,
-		.picks {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		.intro {
+			grid-template-columns: minmax(0, 1fr);
 			padding-top: 32px;
 		}
 		section {
@@ -204,6 +203,11 @@ const ready = [
 		.action {
 			margin-top: 72px;
 			padding-bottom: 96px;
+		}
+	}
+	@media (max-width: 640px) {
+		.picks {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

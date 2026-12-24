@@ -97,7 +97,7 @@ export const groups = [
 				q: "会社の仕事で使えますか",
 				a: [
 					"使えます。コードは MPL-2.0 で公開していて、見積もりや契約は要りません。書き換えた Gasho を配るときは、書き換えたファイルのコードも、受け取る人が見られるようにします。",
-					'開発しているのは 4rtofl の 3 人です。不具合と質問は、<a href="https://github.com/4rtofl/Gasho.Epic/issues">GitHub の Issue</a> で受け付けます。サポートの契約はありません。',
+					'開発しているのは 4rtofl の 3 人です。不具合は <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">GitHub の Issue</a>、質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Discussions の Q&amp;A</a> で受け付けます。サポートの契約はありません。',
 					'push の前の確認など、Claude Code の設定を会社でまとめて決めるときは、公式の<a href="https://code.claude.com/docs/ja/managed-settings">管理設定</a>を使います。Gasho は、そのマシンの Claude Code をそのまま起動します。',
 				],
 			},

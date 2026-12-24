@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
 				.map(({ label, href }) => `- [${label}](${at(href)})`)
 				.join("\n"),
 			"## コード",
-			"- [4rtofl](https://github.com/4rtofl): それぞれのプログラムのリポジトリ\n- [Issue](https://github.com/4rtofl/Gasho.Epic/issues): 不具合と提案",
+			"- [4rtofl](https://github.com/4rtofl): それぞれのプログラムのリポジトリ\n- [Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose): 不具合と、変更の提案\n- [Q&A](https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a): 質問",
 		]
 			.join("\n\n")
 			.concat("\n"),

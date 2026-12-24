@@ -270,4 +270,4 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 ## それでも直らないとき
 
-[Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「不具合」で知らせてください。`gasho-daemon doctor` の一覧と、出た文、ログの末尾があると、早く分かります。どちらにも、マシンの名前やフォルダーの場所が入っています。貼る前に、見せたくないものを消してください。
+[Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「不具合」で知らせてください。`gasho-daemon doctor` の一覧と、出た文、ログの末尾があると、早く分かります。どちらにも、マシンの名前やフォルダーの場所が入っています。貼る前に、見せたくないものを消してください。使い方の質問は、[Q&A](https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a) で聞けます。

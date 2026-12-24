@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # 自動処理
 
-GitHub の出来事や決まった時刻に、セッションを起動して指示を送る機能です。アプリの画面では「Reactions」と出ます。
+GitHub の出来事や決まった時刻、ほかのセッションが質問で止まったことをきっかけに、セッションを起動して指示を送る機能です。アプリの画面では「Reactions」と出ます。
 
 たとえば、次のことを任せられます。
 
@@ -42,8 +42,11 @@ GitHub の出来事は、working server の GitHub CLI で見ます。先に `gh
 | PR の CI が終わった | 成功したか、失敗したか |
 | Issue か PR にコメントが付いた | Issue か PR か、書いた人、本文にある文字 |
 | 決まった時刻になった | 時刻と曜日。時刻は working server の時計で見る |
+| Claude Code のセッションが止まった | フォルダー、質問で止まったか・返答を終えたか、質問や最後の返答にある文字 |
 
 レビューの依頼は、人への依頼だけを見ます。チームへの依頼では起動しません。
+
+セッションのきっかけでは、権限の確認や計画の承認で止まったとき、自動処理が起動したセッションが止まったときは、起動しません。起動する前に自分で答えたときも、起動しません。
 
 ## セッションを起動するフォルダー
 
@@ -51,6 +54,8 @@ GitHub の出来事は、working server の GitHub CLI で見ます。先に `gh
 
 - **PR のブランチの worktree**：Gasho に登録したリポジトリの worktree から、その PR のブランチのものを探して起動します。worktree が無いときと、fork からの PR のときは、新しく作らずに見送ります
 - **決めたフォルダー**：いつも同じフォルダーで起動します
+
+セッションのきっかけでは、止まったセッションと同じフォルダーでも起動できます。
 
 Claude Code がまだ信頼していないフォルダーでは起動できません。先に、そのフォルダーで一度セッションを起動して、信頼しておきます。
 
@@ -91,6 +96,7 @@ gasho-daemon automation add --name レビュー対応 \
 | `checks` | `--conclusion success`（`failure`） |
 | `comment` | `--comment-on issue`（`pr`）、`--author <ID>`、`--body <文字>` |
 | `schedule` | `--at 09:00`、`--days mon,tue,wed,thu,fri`（省くと毎日） |
+| `session` | `--in <フォルダー>`（必ず書く。その下のフォルダーも見る）、`--state question`（質問で止まった。`ended` は返答を終えた）、`--body <文字>` |
 
 `<ID>` は GitHub のユーザー名です。フォルダーは `--worktree`（PR のブランチの worktree）か `--cwd <フォルダー>` で決めます。`--chrome` を付けると、ブラウザーを操作できる Claude in Chrome つきで起動します。
 
@@ -103,7 +109,10 @@ gasho-daemon automation add --name レビュー対応 \
 | `{branch}` | PR のブランチ |
 | `{url}` | Issue・PR・レビュー・コメントの URL |
 | `{author}` | レビューやコメントを書いた人。レビューの依頼では、PR を立てた人 |
-| `{title}` | Issue か PR の題 |
+| `{title}` | Issue か PR の題。セッションのきっかけでは、止まったセッションの名前 |
+| `{session}`・`{cwd}` | 止まったセッションの ID と、そのフォルダー。セッションのきっかけだけで使える |
+
+質問で止まったセッションには、起動したセッションから `gasho-daemon session answer <ID>` で答えられます。ID だけで流すと、質問と選択肢が出ます。`--id <質問の ID> --answer <答え>` を付けると、答えを送ります。
 
 作ったものは、名前で指して操作します。
 

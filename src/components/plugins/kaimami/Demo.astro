@@ -31,7 +31,7 @@ const opened = during(["opened"]);
 			states={[{ is: "busy" }]}
 			links={[{ icon: Eye, label: "覗く", spot: "peek", open: opened }]}
 			panel={opened}
-			aside={during(["checking", "wondering"], ["fixing"])}
+			aside={during(["tested", "wondering"], ["fixing"])}
 		>
 			<div class="turn">1 件目 · あなた · 10:19</div>
 			<div class="request">README を、初めての人向けに書き直して</div>
@@ -39,8 +39,8 @@ const opened = during(["opened"]);
 				doing={[]}
 				tools={[
 					{ name: "Edit", on: "README.md", under: during(["working", "stepped"]), done: during(["stepped"]) },
-					{ name: "Edit", on: "README.md", when: during(["stepped"]), under: during(["stepped", "checking"]), done: during(["checking"]) },
-					{ name: "Bash", on: "npm test", when: during(["checking"]), under: during(["checking", "failed"]), failed: during(["failed"]) },
+					{ name: "Edit", on: "README.md", when: during(["stepped"]), under: during(["stepped", "tested"]), done: during(["tested"]) },
+					{ name: "Bash", on: "npm test", when: during(["tested"]), under: during(["tested", "failed"]), failed: during(["failed"]) },
 					{ name: "Read", on: "cli/help.txt", when: during(["looking"]), under: during(["looking", "fixing"]), done: during(["fixing"]) },
 					{ name: "Edit", on: "README.md", when: during(["fixing"]), under: during(["fixing", "again"]), done: during(["again"]) },
 					{ name: "Bash", on: "npm test", when: during(["again"]), under: during(["again", "passed"]), done: during(["passed"]) },

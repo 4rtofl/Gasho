@@ -40,7 +40,7 @@ const themes = plugins.filter(({ genre }) => genre === "テーマ");
 	<div class="cards">
 		{
 			themes.map(({ name, genre, does, id: own }) => (
-				<div class="card">
+				<div class="card" data-spot={`card-${own}`}>
 					<div class="name"><i class="letters">{monogram(name)}</i><p><b>{name}</b><small>{genre}</small></p></div>
 					<p class="soft">{does}</p>
 					<div class="end">

@@ -10,7 +10,7 @@ import Play from "@lucide/astro/icons/play";
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 
 interface Props {
-	/** Without a button of its own: a `play` event does the same (Basics.astro). */
+	/** Without a button of its own: a `play` event does the same. */
 	silent?: boolean;
 }
 const { silent } = Astro.props;
@@ -144,5 +144,19 @@ const { silent } = Astro.props;
 		position: absolute;
 		inset: -18px 0 0;
 		content: "";
+	}
+	/* In a contrast theme: its colors, also where a background or a shadow draws the line. */
+	@media (forced-colors: active) {
+		.once {
+			--ink: CanvasText;
+			--ink-soft: CanvasText;
+			--ink-faint: GrayText;
+			--line: CanvasText;
+			--rule: GrayText;
+			--rule-strong: CanvasText;
+			--paper: Canvas;
+			forced-color-adjust: none;
+			color: CanvasText;
+		}
 	}
 </style>

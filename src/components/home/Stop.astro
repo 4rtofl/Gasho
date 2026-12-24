@@ -31,11 +31,11 @@ const line = lineOf(topic);
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0 24px;
-		padding: 22px 0 96px var(--indent);
+		padding: 22px 0 88px var(--indent);
 	}
 	/* With the button below the figure. */
 	.stop:has(.figure > :global(.once > button)) {
-		padding-bottom: 140px;
+		padding-bottom: 124px;
 	}
 	.topic {
 		color: var(--ink);
@@ -92,10 +92,13 @@ const line = lineOf(topic);
 	}
 	@media (max-width: 860px) {
 		.stop {
-			padding-bottom: 80px;
+			padding-bottom: 60px;
 		}
 		.stop:has(.figure > :global(.once > button)) {
-			padding-bottom: 112px;
+			padding-bottom: 88px;
+		}
+		.figure {
+			margin-top: 32px;
 		}
 		.topic {
 			font-size: 16.5px;
@@ -106,6 +109,7 @@ const line = lineOf(topic);
 		}
 		.side > :global(p) {
 			font-size: 15.5px;
+			line-height: 1.8;
 		}
 	}
 </style>

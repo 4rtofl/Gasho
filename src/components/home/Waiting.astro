@@ -33,12 +33,12 @@ const from = (i: number) => {
 	return `--x: ${(was % 2) - (i % 2)}; --y: ${Math.floor(was / 2) - Math.floor(i / 2)}; --below: ${i === 0 ? 2 : -1}`;
 };
 const choices = [
-	{ name: "入力欄の下（推奨）", about: "どの欄を直すかが、すぐに分かります。" },
+	{ name: "入力欄の下（推奨）", about: "直す欄が、すぐに分かります。" },
 	{ name: "画面の上", about: "まとめて読めます。" },
 ];
 ---
 
-<Once silent>
+<Once>
 	<div class="waiting">
 		<div class="crop home">
 			{
@@ -90,7 +90,8 @@ const choices = [
 		--goes: 1.5s;
 		--answers: 3.6s;
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		/* The second is under the text above (index.astro). */
+		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
 		gap: 24px;
 	}
 	.crop {
@@ -98,6 +99,8 @@ const choices = [
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
 		background: #0a0a0a;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
 		color: #a3a3a3;
 		font: 13px / 1.55 var(--app-font);
 		white-space: nowrap;
@@ -171,9 +174,6 @@ const choices = [
 	}
 	.state > .idle {
 		background: var(--idle);
-	}
-	.state .badge {
-		margin-left: -4px;
 	}
 	.before {
 		position: absolute;
@@ -464,15 +464,17 @@ const choices = [
 		.waiting {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 14px;
+			margin-left: calc(-1 * var(--beyond, 0px));
 		}
 		.home {
 			padding: 12px;
 		}
-		.why {
-			margin-bottom: 0;
+		/* What it says is in the window below. */
+		.session .why {
+			display: none;
 		}
 		.model {
-			display: none;
+			margin-top: 8px;
 		}
 		.turn {
 			display: none;

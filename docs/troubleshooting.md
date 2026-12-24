@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
 
 <!-- picture: messages -->
 
-文が出ていないときは、起きていることを選びます。どこでつながらなくなっているかと、はじめに見るものが分かります。
+文が出ていないときは、起きていることを選びます。どこでつながらなくなっているかと、はじめに見るものが分かります。窓が出ないときは、「[アプリが開かない](#アプリが開かない)」を見ます。
 
 <!-- picture: trouble -->
 
@@ -22,7 +22,12 @@ SPDX-License-Identifier: MPL-2.0
 gasho-daemon doctor
 ```
 
-登録・Gasho サーバーとの接続・Claude Code・hooks などを順に見て、結果を一覧で出します。`✗` か `!` の行を見ます。`✗` は、直さないと動かないもの、`!` は、動いていないか、まだ入れていないものです。直し方は、その下の `→` に出ます。
+登録・Gasho サーバーとの接続・Claude Code・hooks などを順に見て、結果を一覧で出します。`✗` か `!` の行を見ます。直し方は、その下の `→` に出ます。
+
+- `✗`：直さないと、セッションを動かせない。Codex だけを使うときは、Claude Code の行の `✗` は、そのままでよい
+- `!`：動いていないか、まだ入れていない。`! daemon` は動かす。ほかは、`→` に書いてある機能を使わなければ、そのままでよい
+
+<!-- picture: doctor -->
 
 ```text
 gasho-daemon 1.127.1 のセットアップの確認
@@ -36,7 +41,7 @@ gasho-daemon 1.127.1 のセットアップの確認
 ✗ が 1 件あります。直してから daemon を動かしてください。
 ```
 
-一覧で分からないときは、ログを見ます。
+一覧で分からないときは、ログの末尾を見て、出ている文をこのページで探します。
 
 - **Linux**：`journalctl --user -u gasho-daemon -n 100`
 - **macOS**：`~/Library/Logs/gasho-daemon.log`
@@ -58,15 +63,14 @@ Gasho サーバーのマシンでは、`gasho-daemon` を `gasho-hub` に替え�
 
 ### 家ではつながるのに、外に出るとつながらない
 
-「サーバー URL」が、家の LAN のアドレス（`192.168.…` など）になっています。[Tailscale](hub-setup.md#tailscale-でつなぐ) を使うと、外からもつながります。
-
-1. Gasho サーバーのマシンで、Tailscale からの接続を許可する（[書く行と、起動し直すコマンド](hub-setup.md#tailscale-でつなぐ)）
-2. 同じマシンで `tailscale ip -4` を流し、`100.` で始まるアドレスを調べる
-3. アプリの「サーバー URL」を `http://<そのアドレス>:7742` に変えて、「再接続」を押す
+「サーバー URL」が、家の LAN のアドレス（`192.168.…` など）になっています。Tailscale を使うと、外からもつながります。[手順](hub-setup.md#tailscale-でつなぐ)のとおりに Gasho サーバーを用意して、アプリの「サーバー URL」を `http://<Tailscale のアドレス>:7742` に変え、「再接続」を押します。登録し直さなくても使えます。
 
 ### 「この端末は登録されていません。」
 
-登録が取り消されたか、別の Gasho サーバーにつないでいます。Gasho サーバーで `gasho-hub pair` を流し、出た登録コードで登録し直します。
+登録が取り消されたか、別の Gasho サーバーにつないでいます。いっしょに出ている「この端末を登録する」で、登録し直します。
+
+1. 下の「接続先サーバー」が違っていたら、「変更」を押して直す
+2. その Gasho サーバーのマシンで `gasho-hub pair` を流し、出たコードを「登録コード」に入れて、「登録する」を押す
 
 ### 「コードが正しくないか、使用済みか、期限が切れています。」
 
@@ -105,17 +109,32 @@ working server は、エージェントを動かすマシンのことです。�
 | `✗ Gasho サーバー`（許可されていません） | [`GASHO_ALLOW_NETS`](hub-setup.md#tailscale-でつなぐ) に、そのマシンのネットワークを足す |
 | `! daemon`（動いていません） | ふだん `claude` を使うターミナルで、`gasho-daemon service install` を流す。`claude` と `gh` を探す場所（PATH）は、流したターミナルのものになる |
 
+### 「registration failed (404): this is gasho-web」
+
+登録先のポートが違います。登録を受けるのは 7742（`gasho-hub`）で、7740 は、ブラウザーで開く画面のポートです。Gasho サーバーのマシンで `gasho-hub pair` を流してコードを出し、エージェントを動かすマシンで次を流します。
+
+```sh
+gasho-daemon register \
+  --server http://<Gasho サーバー>:7742 --code <登録コード>
+```
+
+インストーラー（1.128.0 まで）は 7740 に登録しようとするので、`gasho-daemon` の登録で、この文が出ます。上のコマンドで登録できます。不具合の記録は [4rtofl/Gasho.Epic#1496](https://github.com/4rtofl/Gasho.Epic/issues/1496) にあります。
+
+### 「could not register gasho-senju with …」
+
+文の中の URL が 7740 なら、上と同じ原因です。Gasho Senju は、インストーラーを使わずに、[7742 を付けたコマンド](https://gasho.app/screen/#install)で入れます。
+
 ### ログアウトすると、オフラインになる（Linux）
 
 次を一度流すと、SSH を切ったあとも `gasho-daemon` が動き続けます。
 
 ```sh
-loginctl enable-linger "$USER"
+loginctl enable-linger
 ```
 
 ### 「command not found: gasho-daemon」
 
-入れたあとに、ターミナルを開き直していません。新しいターミナルを開くか、`~/.local/bin/gasho-daemon` と打ちます。
+`gasho-hub` でも同じです。入れたあとに、ターミナルを開き直していません。新しいターミナルを開くか、`~/.local/bin/gasho-daemon` のように、場所を付けて打ちます。
 
 ## セッションが起動しない
 
@@ -218,7 +237,7 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 ### 「バージョン … に更新できませんでした。今のバージョンのまま使えます。」
 
-アプリの更新です。前の版のまま使えます。「もう一度」を押します。続くときは、[ダウンロードのページ](https://gasho.app/download/)から取り直して、入っているアプリと置き換えます。
+アプリの更新です。いっしょに出ている「もう一度」を押します。続くときは、[ダウンロードのページ](https://gasho.app/download/)から取り直して、入っているアプリと置き換えます。登録は残ります。
 
 ### 「バージョン … が起動しなかったので、前のバージョン … に戻しました。」
 
@@ -246,8 +265,8 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 ## アプリが開かない
 
 - **Mac**：Apple シリコンの Mac で動きます。Apple の公証を受けたアプリなので、初めて開くときの確認では「開く」を押します
-- **Linux**：Ubuntu 22.04 か、それより新しいものが要ります。`libxkbcommon-x11-0` と、Vulkan のドライバーも入れます
-- **Windows**：署名がまだ無いので、SmartScreen の確認が出ることがあります
+- **Linux**：Ubuntu 22.04 か、それより新しいものが要ります。`sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` で、画面に要るライブラリーを入れます。それでも開かないときは、ターミナルで `~/gasho/gasho-gpui` のように打って開き、出た文を Issue で知らせてください
+- **Windows**：署名がまだ無いので、SmartScreen の確認が出ることがあります。「詳細情報」の「実行」を押すと開きます。インストーラーで入れたアプリは、`%LOCALAPPDATA%\Programs\gasho-gpui\` の `gasho-gpui.exe` です。スタートメニューには出ません
 
 ## それでも直らないとき
 

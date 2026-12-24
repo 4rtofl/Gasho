@@ -9,6 +9,7 @@ import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
 import Answers from "../../components/docs/Answers.astro";
+import Doctor from "../../components/docs/Doctor.astro";
 import Messages from "../../components/docs/Messages.astro";
 import PageList from "../../components/docs/PageList.astro";
 import { type Doc, docs } from "../../components/docs/pages.ts";
@@ -32,14 +33,16 @@ const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
 /** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
 const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
-const drawn = { answers: Answers, messages: Messages, trouble: Trouble };
+const drawn = { answers: Answers, doctor: Doctor, messages: Messages, trouble: Trouble };
 /** These are of the list under them: the numbers on the screen are its numbers. */
 const listed: Record<string, typeof Screen> = { screen: Screen, ways: Ways };
 const pictures = rest.flatMap((name, i) => {
 	if (i % 2) return [];
 	const html = rest[i + 1] ?? "";
 	const Listed = listed[name];
-	const list = Listed ? html.search(/<\/[ou]l>/) + 5 : 0;
+	const block = Listed ? /<\/[ou]l>/ : name === "doctor" ? /<\/pre>/ : undefined;
+	const end = block?.exec(html);
+	const list = end ? end.index + end[0].length : 0;
 	return [{ Listed, Picture: drawn[name as keyof typeof drawn], list: html.slice(0, list), after: html.slice(list) }];
 });
 const parts = headings.filter(({ depth }) => depth === 2);
@@ -68,7 +71,7 @@ const trail = {
 				{
 					pictures.map(({ Listed, Picture, list, after }) => (
 						<>
-							{Listed ? <Listed><Fragment set:html={list} /></Listed> : <Picture headings={headings} />}
+							{Listed ? <Listed><Fragment set:html={list} /></Listed> : <Picture headings={headings} html={list} />}
 							<Fragment set:html={after} />
 						</>
 					))
@@ -78,7 +81,7 @@ const trail = {
 				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />前のページ</span>{previous.title}</a>}
 				{next && <a class="turn next" href={next.href}><span>次のページ<ArrowRight size={14} /></span>{next.title}</a>}
 				<p>
-					まちがいや足りないことは、<a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> で知らせてください。<a href={`https://github.com/4rtofl/Gasho/blob/main/docs/${doc.entry.id}.md`}>このページの Markdown</a>
+					まちがいや足りないことは、<a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> で知らせてください。<a href={`/docs/${doc.entry.id}.md`}>このページの Markdown</a>
 				</p>
 			</footer>
 		</div>

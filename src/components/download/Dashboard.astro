@@ -8,6 +8,7 @@ import CircleCheck from "@lucide/astro/icons/circle-check";
 import PanelsTopLeft from "@lucide/astro/icons/panels-top-left";
 import Plus from "@lucide/astro/icons/plus";
 import Server from "@lucide/astro/icons/server";
+import { newestVersions } from "../changelog/releases.ts";
 
 const columns = [
 	{ name: "Hub", program: "gasho-hub" },
@@ -16,41 +17,41 @@ const columns = [
 	{ name: "Senju", program: "gasho-senju" },
 	{ name: "Claude Code", program: "claude" },
 ];
-const latest = { installer: "1.127.0", hub: "1.126.0", daemon: "1.127.1", app: "1.127.0", senju: "1.127.0" };
+const [latest] = await newestVersions();
 /** What a cell shows: a version that is in, a newer one, a button, or nothing that can go in. */
 const none = { kind: "none", text: "—" };
 const put = { kind: "action", text: "インストール" };
 const current = (text: string) => ({ kind: "in", text });
-const old = { kind: "old", text: `→ ${latest.daemon}` };
+const old = { kind: "old", text: `→ ${latest}` };
 const loggedIn = { kind: "in", text: "ログイン済み" };
 const machines = [
 	{
 		name: "このコンピューター",
 		system: "macOS 26.2 · arm64",
 		here: true,
-		cells: [none, put, current(latest.app), put, none],
+		cells: [none, put, current(latest), put, none],
 	},
 	{
 		name: "mac-mini",
 		system: "macOS 26.2 · arm64",
-		cells: [current(latest.hub), current(latest.daemon), none, current(latest.senju), loggedIn],
+		cells: [current(latest), current(latest), none, current(latest), loggedIn],
 	},
 	{ name: "build-server", system: "Ubuntu 24.04 · x86_64", cells: [none, old, none, none, loggedIn] },
 	{
 		name: "gpu-server",
 		system: "Ubuntu 24.04 · x86_64",
-		cells: [none, current(latest.daemon), none, none, { kind: "action", text: "ログインする" }],
+		cells: [none, current(latest), none, none, { kind: "action", text: "ログインする" }],
 	},
 ];
 ---
 
 <div class="installer" role="img" aria-label="インストーラーのダッシュボード。マシンを行、入れるものを列にした表に、入っている版と、入れるボタンが並ぶ">
 	<div class="band" aria-hidden="true">
-		<img src="/icon.svg" alt="" /><b>Gasho インストーラー</b><span class="version">{latest.installer} · Beta チャネル</span><span>更新を調べる</span>
+		<img src="/icon.svg" alt="" /><b>Gasho インストーラー</b><span class="version">{latest} · Beta チャネル</span><span>更新を調べる</span>
 	</div>
 	<div class="body" aria-hidden="true">
 		<div class="heading"><b>マシン</b><span>{machines.length} 台</span><span class="button"><Plus size={15} />マシンを足す</span></div>
-		<div class="update"><b>{latest.daemon} が出ています</b><span class="button filled">1 つを更新する</span></div>
+		<div class="update"><b>{latest} が出ています</b><span class="button filled">1 つを更新する</span></div>
 		<div class="table">
 			<div class="row head">
 				<span class="machine">マシン</span>
@@ -82,6 +83,7 @@ const machines = [
 		border: 1px solid #ffffff24;
 		border-radius: 14px;
 		background: #0a0a0a;
+		forced-color-adjust: none;
 		color: #fafafa;
 		font: 500 13px / 1.5 var(--app-font);
 	}

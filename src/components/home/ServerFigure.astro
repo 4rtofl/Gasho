@@ -22,8 +22,8 @@ const own = [
 		<div class="end service" aria-hidden="true"><i /><strong>AI のサービス</strong><small>Claude など</small></div>
 		<small class="what" aria-hidden="true">指示と回答</small>
 		<div class="way" aria-hidden="true"><i></i><i></i></div>
-		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong></div>
-		<div class="aside" aria-hidden="true"><small><span class="phrase">新しい版の確認と、</span><span class="phrase">ダウンロードだけ</span></small></div>
+		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong><small><span class="phrase">新しい版の確認と、</span><span class="phrase">ダウンロードだけ</span></small></div>
+		<div class="aside" aria-hidden="true"></div>
 	</div>
 </Once>
 
@@ -45,7 +45,8 @@ const own = [
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		padding: 18px 0 24px var(--in);
 		border-radius: 16px;
-		box-shadow: 0 0 0 1px var(--rule-strong);
+		background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
 	}
 	.own > b {
 		grid-column: 1 / -1;
@@ -92,11 +93,13 @@ const own = [
 		overflow: hidden;
 		background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
 	}
-	/* Above the way, after the last stop in the frame. */
+	/* Above the way, where it is out of the frame. */
 	.what {
 		position: absolute;
 		top: 49px;
-		left: calc(var(--in) + (100% - var(--out) - var(--apart) - var(--in)) * 2 / 3 + 24px);
+		right: var(--out);
+		width: var(--apart);
+		text-align: center;
 	}
 	/* A request goes there, and the answer comes back. */
 	.way i {
@@ -139,6 +142,13 @@ const own = [
 		grid-column: 2;
 		margin-top: 6px;
 	}
+	/* What gets there, on its way. */
+	.maker small {
+		position: absolute;
+		top: 9px;
+		right: calc(100% + 14px);
+		white-space: nowrap;
+	}
 	.maker > i {
 		background: none;
 		box-shadow: inset 0 0 0 1.5px var(--ink-soft);
@@ -149,7 +159,6 @@ const own = [
 		bottom: 44px;
 		left: calc(var(--in) + 5px);
 		height: 41px;
-		padding: 12px 0 0 24px;
 		border: 0 dashed var(--ink-soft);
 		border-width: 0 0 1px 1px;
 		border-bottom-left-radius: 14px;
@@ -189,8 +198,9 @@ const own = [
 		.service {
 			left: var(--in);
 		}
-		.maker {
-			padding-bottom: 44px;
+		.maker small {
+			position: static;
+			white-space: normal;
 		}
 		:is(.service, .maker) > i {
 			top: 48px;
@@ -217,7 +227,9 @@ const own = [
 		}
 		.what {
 			top: calc(var(--frame) + 10px);
+			right: auto;
 			left: calc(var(--in) + 28px);
+			width: auto;
 		}
 		.aside {
 			top: var(--frame);
@@ -225,15 +237,8 @@ const own = [
 			bottom: auto;
 			left: calc(50% + 5px);
 			height: 48px;
-			padding: 0;
 			border-width: 0 0 0 1px;
 			border-radius: 0;
-		}
-		.aside small {
-			position: absolute;
-			top: 66px;
-			left: 22px;
-			width: 10em;
 		}
 	}
 	@keyframes goes-down {

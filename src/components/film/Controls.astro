@@ -14,7 +14,7 @@ interface Props {
 	now: number;
 }
 const { scenes, now } = Astro.props;
-/** Names alone are short enough for one row, also on a phone. */
+/** Names alone are short enough for one row, and for two on a phone. */
 const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 ---
 
@@ -152,24 +152,27 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 	}
 	@media (max-width: 560px) {
 		.short {
-			grid-template-columns: repeat(var(--scenes), auto);
-			gap: 14px 8px;
+			grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+			gap: 14px 16px;
 		}
-		.short b {
-			font-size: 12.5px;
-			white-space: nowrap;
-		}
-		:global(.film[data-ready]:not([data-on], [data-playing])) .toggle {
-			visibility: hidden;
-		}
+		/* Next to both rows. */
 		.short .toggle {
-			grid-column: 1 / -1;
-			justify-self: end;
+			grid-area: 1 / 3 / 3;
+			align-self: center;
 		}
 	}
-	@media (max-width: 389px) {
-		.short {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+	/* In a contrast theme: its colors, also where a background or a shadow draws the line. */
+	@media (forced-colors: active) {
+		.controls {
+			--ink: CanvasText;
+			--ink-soft: CanvasText;
+			--ink-faint: GrayText;
+			--line: CanvasText;
+			--rule: GrayText;
+			--rule-strong: CanvasText;
+			--paper: Canvas;
+			forced-color-adjust: none;
+			color: CanvasText;
 		}
 	}
 </style>

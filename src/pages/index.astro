@@ -5,18 +5,18 @@
 
 import AgentsFigure from "../components/home/AgentsFigure.astro";
 import AutomationsDay from "../components/home/AutomationsDay.astro";
-import Basics from "../components/home/Basics.astro";
 import Begin from "../components/home/Begin.astro";
 import Dial from "../components/home/Dial.astro";
 import InBrowser from "../components/home/InBrowser.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
 import MachinesFigure from "../components/home/MachinesFigure.astro";
-import Numbers from "../components/home/Numbers.astro";
+import Palette from "../components/home/Palette.astro";
 import PluginMap from "../components/home/PluginMap.astro";
 import ServerFigure from "../components/home/ServerFigure.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
+import Waiting from "../components/home/Waiting.astro";
 import { plugins } from "../components/plugins/catalog.ts";
 import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
@@ -50,41 +50,41 @@ import Page from "../layouts/Page.astro";
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>worktree に分けて並べて動かし、返事を待つものが先頭に出る。<span class="phrase">ここまでは、</span><span class="phrase">最初から</span>できます。<br />そのあとの進め方は、下の 6 つから、自分の仕事に合わせて変えられます。</p>
-			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a><a href="/terminal/">ターミナルから移る</a></p>
+			<p>選ぶ、プラグインを足す、Claude に頼む。<span class="then">この 3 とおりで、次の 6 つを自分の仕事に合わせます。</span></p>
+			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。だれのコメントで動くかも、絞れます。確認を出すかは、ふだんの Claude Code の設定のとおりで、出たときは、答えるまで待ちます。</p>
+			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。push も返信も、許可してあれば進み、許可していなければ、その前で止まって待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。ターミナルで使っていた Claude Code の設定とスキルは、どのアカウントでもそのまま使えます。</p>
+			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。いまの Claude&nbsp;Code の設定とスキルは、どのアカウントでも使えます。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins">
 			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
-			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で自分で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
+			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で書きます。下の 6 つは、押して試せます。<InBrowser /></p>
 			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop topic="board">
 			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に頼んで変える。</span></h3>
-			<p slot="side">カードをどの列に置くかは、自分のコードで決められます。Claude が書き終わると、すぐに列が変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
+			<p slot="side">どのカードをどの列に置くかを頼むと、Claude がコードを書き、カードが動きます。下の 3 つは、押して試せます（Beta 機能）。<InBrowser plugin="kanban" /></p>
 			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">1 台だけでも使えます。ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude Code のセッションは、スマートフォンの Claude アプリでも続けられます。</p>
+			<p slot="side">ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude&nbsp;Code の会話は、スマートフォンの Claude アプリでも続けられます。</p>
 			<p slot="side" class="more"><a href="/machines/">マシンの選び方を見る</a></p>
 			<MachinesFigure slot="figure" />
 		</Stop>
@@ -92,35 +92,40 @@ import Page from "../layouts/Page.astro";
 		<Stop topic="server">
 			<h3><span class="phrase">会話も、</span><span class="phrase">使い方の記録も、</span><span class="phrase">開発元に届かない。</span></h3>
 			<p slot="side">セッションをまとめる Gasho サーバーも、自分のマシンに置くからです。1 台で使うなら同じマシンに、何台も使うなら自宅の Mac か VPS に入れます。</p>
-			<p slot="side" class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a><a href="/docs/hub-setup/">外からもつなぐ</a></p>
+			<p slot="side" class="more"><a href="/how-it-works/">データの行き先を見る</a><a href="/docs/hub-setup/">外からもつなぐ</a></p>
 			<ServerFigure slot="figure" />
 		</Stop>
 	</div>
 
 	<section class="part wrap">
 		<div class="about">
-			<h2><span class="phrase">worktree が 500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
-			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
+			<h2><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る。</span></h2>
+			<p>質問や確認で止まったセッションが、ホームの先頭に移ります。ほかの作業は、そのまま続きます。設定でオンにすると、パソコンの通知でも知らせます。</p>
+			<p class="more"><a href="/docs/usage/#確認と質問に答える">確認と質問への答え方を見る</a></p>
 		</div>
-		<div class="figure"><Numbers /></div>
+		<div class="figure"><Waiting /></div>
 	</section>
 
 	<section class="part wrap">
-		<h2><span class="phrase">作り変える前から、</span><span class="phrase">これが使える。</span></h2>
-		<div class="figure"><Basics /></div>
+		<div class="about">
+			<h2><span class="phrase">会話が 1,000 個でも、</span><span class="phrase">待たずに選べる。</span></h2>
+			<p>名前の一部を打つと、1 字ごとに絞り込みます。中にブラウザーを持たない Rust のアプリで、エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
+		</div>
+		<div class="figure"><Palette /></div>
 	</section>
 
 	<section class="part wrap">
 		<div class="about">
 			<h2><span class="phrase">入れて、</span><span class="phrase">つないで、</span><span class="phrase">頼む。</span></h2>
-			<p>1 台のマシンで始めるときの手順です。別のマシンで動かすときは、<a href="/download/">インストーラー</a>が SSH で順に入れます。<a href="/docs/">手順をすべて読む</a></p>
+			<p>いまターミナルで開いている会話も、<a href="/terminal/">続きから移せます</a>。<code>claude --resume</code> で、いつでもターミナルに戻れます。別のマシンには、<a href="/download/">インストーラー</a>が SSH で入れます。</p>
+			<p class="more"><a href="/docs/">手順をすべて読む</a></p>
 		</div>
 		<div class="figure"><Begin /></div>
 	</section>
 
 	<section class="part end wrap">
 		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
-		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめるときも、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。<a href="/docs/uninstall/">消し方を見る</a></p>
+		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。</p>
 		<div class="action">
 			<a class="button" href="/download/"><span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード</a><a class="button try" href="/start/">入れずに試す</a>
 		</div>
@@ -132,6 +137,7 @@ import Page from "../layouts/Page.astro";
 	@supports not (word-break: auto-phrase) {
 		main :is(p, li, dd, b) {
 			overflow-wrap: break-word;
+			text-wrap: wrap;
 			word-break: keep-all;
 		}
 	}
@@ -139,7 +145,7 @@ import Page from "../layouts/Page.astro";
 
 <script>
 	// What goes on beside the screen of a phone is reached with the keyboard, too.
-	const rows = document.querySelectorAll<HTMLElement>(".plugins .frame, .day, .basics dl");
+	const rows = document.querySelectorAll<HTMLElement>(".plugins .frame, .day");
 	const reach = () => {
 		for (const row of rows) {
 			const goesOn = row.scrollWidth > row.clientWidth && getComputedStyle(row).overflowX === "auto";
@@ -227,9 +233,10 @@ import Page from "../layouts/Page.astro";
 
 	.claim {
 		position: relative;
-		padding: 96px 0 84px var(--indent);
+		padding: 80px 0 72px var(--indent);
 	}
-	.before {
+	.before,
+	.then {
 		display: block;
 		color: var(--ink-soft);
 	}
@@ -249,6 +256,10 @@ import Page from "../layouts/Page.astro";
 	p :is(a, code) {
 		white-space: nowrap;
 	}
+	/* They break also what stays on one line (phrases.ts). */
+	p a :global(wbr) {
+		display: none;
+	}
 	p a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
@@ -259,16 +270,18 @@ import Page from "../layouts/Page.astro";
 	}
 	/* After the last of the lines, across the page. */
 	.part {
-		padding-block: 92px;
+		padding-block: 76px;
 	}
 	.about {
 		display: grid;
 		/* The text is where the ones above are (Stop.astro). */
 		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
 		align-items: first baseline;
-		gap: 20px 24px;
+		gap: 14px 24px;
 	}
-	.part > h2,
+	.about .more {
+		grid-column: -2;
+	}
 	.about h2 {
 		max-width: 600px;
 		font-size: clamp(26px, 3vw, 38px);
@@ -280,11 +293,11 @@ import Page from "../layouts/Page.astro";
 	}
 	.figure {
 		container-type: inline-size;
-		margin-top: 48px;
+		margin-top: 44px;
 	}
 	/* The letters are set tight, and a comma still needs its room. */
 	h3 .phrase:not(:last-child),
-	.part > h2 .phrase:not(:last-child),
+	.end > h2 .phrase:not(:last-child),
 	.about h2 .phrase:not(:last-child) {
 		margin-right: 0.14em;
 	}
@@ -311,6 +324,9 @@ import Page from "../layouts/Page.astro";
 		.about {
 			grid-template-columns: minmax(0, 1fr);
 		}
+		.about h2 {
+			margin-bottom: 6px;
+		}
 	}
 	@media (max-width: 860px) {
 		.hero {
@@ -320,17 +336,21 @@ import Page from "../layouts/Page.astro";
 			padding-top: 36px;
 		}
 		.claim {
-			padding: 80px 0 64px var(--indent);
+			padding: 48px 0 48px var(--indent);
+		}
+		.then {
+			display: inline;
 		}
 		.claim p,
 		.part p {
 			font-size: 15.5px;
+			line-height: 1.8;
 		}
 		.part {
-			padding-block: 72px;
+			padding-block: 56px;
 		}
 		.figure {
-			margin-top: 36px;
+			margin-top: 28px;
 		}
 	}
 </style>

@@ -15,9 +15,8 @@ const services = [
 		what: "指示・回答と、読んだファイル",
 		when: "作業しているとき",
 		to: "そのエージェントの会社",
-		can: false,
-		stop: "止められない",
-		more: ["エージェントが、その会社のサービスで動くためのものです。ターミナルで動かすときも、同じように届きます。"],
+		stop: "エージェントが動くのに要る",
+		more: ["どのエージェントも、その会社のサービスで動きます。ターミナルで動かすときも、同じように届きます。"],
 	},
 	{
 		what: "会話の記録",
@@ -27,7 +26,7 @@ const services = [
 		stop: "Claude Code の設定で止める",
 		more: [
 			"Gasho は、公式の Remote Control（スマートフォンの Claude アプリから続ける機能）をオンにして、Claude Code を起動します。記録は、そのために Anthropic のサーバーに残ります。API キーで動かしているセッションでは、使われません。",
-			'<a href="https://code.claude.com/docs/en/data-usage">残る期間と消し方</a>は、Anthropic が決めています。止めるには、<a href="https://code.claude.com/docs/en/remote-control">Claude Code の公式の設定</a> <code>disableRemoteControl</code> を使います。オンにしたマシンで Gasho がどう動くかは、まだ確かめていません。',
+			'<a href="https://code.claude.com/docs/ja/data-usage#data-retention">残る期間と消し方</a>は、Anthropic が決めています。止めるには、<a href="https://code.claude.com/docs/ja/remote-control">Claude Code の公式の設定</a> <code>disableRemoteControl</code> を使います。オンにしたマシンで Gasho がどう動くかは、まだ確かめていません。',
 		],
 	},
 	{
@@ -147,7 +146,7 @@ const connections = [
 		<section class="wide" id="services">
 			<h2><span class="phrase">AI のサービスに</span><span class="phrase">届くもの</span></h2>
 			<div class="text">
-				<p>どのエージェントも、その会社のサービスを使って動きます。ターミナルで動かすときと比べて増えるのは、Remote Control で残る記録と、見出しを付けるために送る文と、工程や図をアプリに出すための説明です。</p>
+				<p>どのエージェントも、その会社のサービスを使って動きます。Gasho から動かすと、ターミナルで動かすときに加えて、3 つが届きます。Remote Control で残る会話の記録、見出しを付けるための文、工程や図をアプリに出すための説明です。</p>
 				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
 			</div>
 			<div>

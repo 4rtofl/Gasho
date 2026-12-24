@@ -84,7 +84,7 @@ const ideas = [
 
 <div class="kanban">
 	<i class="upper" data-spot="columns"></i>
-	<i class="lower" data-spot="request"></i>
+	<i class="sorting" data-spot="sorting"></i>
 	<div class="board">
 		<div class="top">
 			<div><b>カンバン</b><span>{repositories.length} 個の repo・{pile.length} 枚のカード</span></div>
@@ -136,14 +136,17 @@ const ideas = [
 		<div class="new" {...asks}>
 			<div class="about-new">
 				<b>新しいプラグイン</b>
+				<small class="where">working server</small>
+				<span class="select where">mac-mini<ChevronDown /></span>
 				<small>名前</small>
 				<span class="select name">my-board</span>
 				<small>使う repo</small>
 				{repositories.map(({ name }) => <span class="use"><i><Check stroke-width={3} /></i>{name}<small>プラグインなし</small></span>)}
+				<span class="use sample"><i></i>見本（example）を写して始める</span>
 			</div>
 			<small>はじめに頼むこと</small>
 			{ideas.map((idea) => <span class="idea">{idea}</span>)}
-			<div class="ask">
+			<div class="ask" data-spot="request">
 				<div class="field">
 					<span class="placeholder" data-spot="arrange" {...during(["making", "arranging"])}>どのカードを、どの列に置くかを書く</span>
 					<span data-typed {...during(["arranging", "arranged"])}>{requests.arrange}</span>
@@ -170,9 +173,9 @@ const ideas = [
 						]}
 					/>
 				</div>
-				<div data-spot="code" {...during(["arrangement"])}>
+				<div {...during(["arrangement"])}>
 					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
-						<div class="rule">
+						<div class="rule" data-spot="code">
 							<small>my-board/index.ts</small>
 							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--row: ${i * 0.8}`}>{line}</span>)}
 						</div>
@@ -207,15 +210,18 @@ const ideas = [
 		overflow: hidden;
 	}
 	/* What the camera looks at: all of the board, also behind the panel, and nothing beside it. */
-	.upper,
-	.lower {
+	.upper {
 		position: absolute;
 		inset: calc(20 * var(--u)) calc(23 * var(--u)) auto;
 		height: calc(560 * var(--u));
 	}
-	.lower {
-		top: auto;
-		bottom: 0;
+	/* The columns next to the panel. */
+	.sorting {
+		position: absolute;
+		top: calc(70 * var(--u));
+		left: calc(28 * var(--u));
+		width: calc(650 * var(--u));
+		height: calc(360 * var(--u));
 	}
 	.top {
 		display: flex;
@@ -278,6 +284,7 @@ const ideas = [
 		color: #fafafa;
 	}
 	.reloaded i {
+		flex: none;
 		width: calc(8 * var(--u));
 		height: calc(8 * var(--u));
 		border-radius: 50%;
@@ -566,6 +573,10 @@ const ideas = [
 		background: #fafafa;
 		color: #171717;
 	}
+	.sample i {
+		border: 1px solid #ffffff40;
+		background: none;
+	}
 	.new > small {
 		margin-top: calc(16 * var(--u));
 	}
@@ -586,8 +597,8 @@ const ideas = [
 		background: var(--raised);
 	}
 	.ask .field {
-		font-size: calc(15.5 * var(--u));
-		height: calc(48 * var(--u));
+		font-size: calc(15 * var(--u));
+		height: calc(60 * var(--u));
 	}
 	.placeholder {
 		color: #8f8f8f;
@@ -643,7 +654,8 @@ const ideas = [
 		.extra,
 		.view,
 		.none,
-		.empty {
+		.empty,
+		.where {
 			display: none;
 		}
 		.columns {
@@ -652,8 +664,12 @@ const ideas = [
 		.column {
 			width: 100%;
 		}
-		.upper,
-		.lower {
+		.upper {
+			height: calc(400 * var(--u));
+		}
+		.sorting {
+			inset: calc(20 * var(--u)) calc(23 * var(--u)) auto;
+			width: auto;
 			height: calc(400 * var(--u));
 		}
 		.ask .field {
@@ -680,13 +696,22 @@ const ideas = [
 			width: auto;
 			border: 0;
 		}
+		/* It makes way for the cards when they move. */
+		.kanban:has(.reloaded:not([hidden])) .panel {
+			display: none;
+		}
+		:global([data-playing]) .kanban:has(.reloaded:not([hidden])) .panel:not([hidden]) {
+			display: flex;
+			animation: board-leaves 0.4s cubic-bezier(0.4, 0, 1, 1) forwards;
+		}
+		@keyframes board-leaves {
+			to {
+				translate: 100% 0;
+				visibility: hidden;
+			}
+		}
 		:global([data-playing]) .sorted {
 			animation-name: sort-below;
-		}
-		/* They wait until the panel has gone. */
-		:global([data-playing]) .kanban:has(> .panel:not([hidden])) .sorted,
-		:global([data-playing]) .kanban:has(> .panel:not([hidden])) .sorted::after {
-			animation-name: none;
 		}
 		@keyframes sort-below {
 			from {

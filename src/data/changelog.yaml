@@ -2,6 +2,15 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.128:
+  date: 2026-12-25
+  summary: iPhone のアプリに向けて、指で使える画面にした
+  added:
+    - text: 指で使う端末で、時計やキーボードに隠れない範囲に画面を収め、右クリックのメニューを長押しで出す。これを使う iPhone のアプリは、まだ配っていない
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1662]
+
 v1.127:
   date: 2026-12-25
   summary: アプリが、自分の新しい版に置き換わる
@@ -16,6 +25,10 @@ v1.127:
       in: [daemon, プラグイン]
       by: [4rna-y]
       refs: [1356, 1671]
+    - text: 起動したプロセスに、ログインの端末や、別のコマンドの出力が渡ることがあるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1682]
 
 v1.126:
   date: 2026-12-24

@@ -46,17 +46,17 @@ const shared = [
 ];
 ---
 
-<Page title="動かすマシン — Gasho" description="エージェントを動かすマシンと、それを見るパソコンを、別々に選べます。どれかを止めたときに、何が続き、何が見えなくなるかを、図で試せます。">
+<Page title="エージェントを動かすマシン — Gasho" description="エージェントを動かすマシンと、それを見るパソコンを、別々に選べます。どれかを止めたときに、何が続き、何が見えなくなるかを、図で試せます。">
 	<div class="wrap">
 		<div class="intro">
 			<h1><span class="phrase">手元を閉じても、</span><span class="phrase">作業は続く。</span></h1>
-			<p>エージェントを動かすマシンと、それを見るパソコンは、別々に選べます。いつも動くマシンに任せておけば、手元のパソコンは閉じてかまいません。スイッチを切り替えて、どうなるかを見てください。</p>
+			<p>エージェントを動かすマシンと、それを見るパソコンは、別々に選べます。いつも動くマシンに任せておけば、手元のパソコンは閉じてかまいません。どうなるかは、下のスイッチで試せます。</p>
 		</div>
 		<Stops />
 
 		<section class="wide" id="choose">
 			<h2><span class="phrase">マシンの</span><span class="phrase">選び方</span></h2>
-			<div class="text"><p>1 台で始めて、あとから足せます。どの形でも、アプリの使い方は同じです。</p></div>
+			<div class="text"><p>1 台で始めて、あとから足せます。どの形でも、アプリの使い方は同じです。ノート PC に入れた Gasho サーバーは、<a href="/docs/hub-setup/#別のマシンに移す">いつも動くマシンに移せます</a>。</p></div>
 			<ol>
 				{ways.map(({ name, on, good, but, link }) => <li><h3>{name}</h3><p class="on">{on}</p><p>{good}</p><p>{but}</p><a href={link[1]}>{link[0]}</a></li>)}
 			</ol>
@@ -172,6 +172,11 @@ const shared = [
 		font-size: 14.5px;
 		translate: 0 6px;
 	}
+	.text a {
+		border-bottom: 1px solid var(--rule-strong);
+		color: var(--ink);
+	}
+	.text a:hover,
 	li a:hover,
 	.action a:not(.button):hover {
 		border-color: currentColor;

@@ -76,6 +76,8 @@ body {
 	dt,
 	[data-phrases] {
 		overflow-wrap: anywhere;
+		/* Safari draws the end of a line twice where "pretty" meets "keep-all". */
+		text-wrap: wrap;
 		word-break: keep-all;
 	}
 }
@@ -317,6 +319,25 @@ pre code {
 	from {
 		opacity: 0;
 		transform: translateY(7px);
+	}
+}
+
+/* Where the system sets the colors (the contrast themes of Windows), what only a background said gets one of its colors. */
+@media (forced-colors: active) {
+	.button {
+		border: 1px solid ButtonText;
+	}
+	:root label:has(> input:not([role="switch"]):checked):not(:has(:focus-visible)) {
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
+	}
+	:root:root:root [role="switch"]::before,
+	:root:root:root [role="switch"] + .switch::after {
+		background: ButtonText;
+	}
+	:root:root:root [role="switch"]:checked,
+	:root:root:root [role="switch"]:checked + .switch {
+		background: Highlight;
 	}
 }
 

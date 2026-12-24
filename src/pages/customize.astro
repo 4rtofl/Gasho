@@ -8,12 +8,11 @@ import App from "../components/customize/App.astro";
 import Lines from "../components/customize/Lines.astro";
 import { requests, themes } from "../components/customize/values.ts";
 import Written from "../components/customize/Written.astro";
-import { browserOnly, typescriptInApp } from "../components/plugins/catalog.ts";
+import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
 import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
 
 const both = "アプリとブラウザー";
-const mostly = "ブラウザー（一部はアプリ）";
 /** Whether some of these plugins show in the browser only, for now. */
 const away = (...ids: string[]) => browserOnly.some(({ id }) => ids.includes(id));
 const depths = [
@@ -22,7 +21,7 @@ const depths = [
 		id: "parts",
 		name: "プラグインを足す",
 		written: "書かずに、カタログから入れる",
-		works: browserOnly.length > 0 ? mostly : both,
+		works: browserOnly.length > 0 ? `ブラウザー（${plugins.length - browserOnly.length} 個はアプリでも）` : both,
 	},
 	{
 		id: "rules",
@@ -30,7 +29,12 @@ const depths = [
 		written: "会話で頼むと、Claude が書く",
 		works: away("kanban") ? "ブラウザー" : both,
 	},
-	{ id: "own-parts", name: "プラグインを作る", written: "TypeScript か Rust", works: typescriptInApp ? both : mostly },
+	{
+		id: "own-parts",
+		name: "プラグインを作る",
+		written: "TypeScript か Rust",
+		works: typescriptInApp ? both : "ブラウザー（Rust ならアプリ）",
+	},
 	{ id: "code", name: "本体を直す", written: "公開しているコードの、直したい行", works: "自分でビルドしたアプリ" },
 ];
 const issue = "https://github.com/4rtofl/Gasho.Epic/issues/1678";
@@ -57,7 +61,7 @@ const table = [
 		<div class="text">
 			<section class="opening" data-depth="0">
 				<h1>どこまで、<br />作り変えられるか。</h1>
-				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。色だけ変えることも、本体を書き換えることもできます。何を書くと、どこが変わるかを、手間の少ないものから 5 段階で見せます。</p>
+				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。色だけ変えることも、本体を書き換えることもできます。手間の少ないものから 5 段階で、書くものと、変わる所を見せます。</p>
 				<ul class="phone">{depths.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
 			</section>
 
@@ -71,7 +75,7 @@ const table = [
 				<div class="inline"><Written depth={1} /></div>
 				<p>コードを、上に出ている名前で保存します。Gasho サーバーのマシンで次を流すと、アプリとブラウザーの画面が、この色になります。</p>
 				<pre><code>gasho-hub plugin add my-theme</code></pre>
-				<p class="note">ほかのテーマを入れているときは、アプリの「プラグイン」で、先に無効にします。文字や線の一部は、暗い地に合わせた色のまま残るので、いまは、暗い配色が向いています。</p>
+				<p class="note">ほかのテーマを入れていたら、先にアプリの「プラグイン」で無効にします。このコマンドで入れたときは、前のテーマが自動では外れません。文字や線の一部は、暗い地に合わせた色のまま残るので、いまは、暗い配色が向いています。</p>
 			</section>
 
 			<section id="parts" data-depth="2">
@@ -79,7 +83,7 @@ const table = [
 				<h2>プラグインを足す</h2>
 				<p>タブ・ボタン・パネル・ページは、プラグインで足します。カタログに 14 個あり、入れると、起動し直さずに画面に出ます。スイッチで、入れたり外したりしてみてください。</p>
 				<div class="inline"><Written depth={2} /></div>
-				{away("github-implement", "remote-control-shell", "ok", "kanban") && <p class="note">この 4 つは、いまはブラウザーで開く Gasho に出ます。アプリに出す作業は、<a href={issue}>GitHub の Issue</a> で進めています。</p>}
+				{away("github-implement", "remote-control-shell", "ok", "kanban") && <p class="note">この 4 つは、いまはブラウザーで開く Gasho に出ます。アプリに出す作業は、<a href={issue}>この Issue</a> で進めています。</p>}
 				<p class="more"><a href="/plugins/">14 個のプラグインを見る</a></p>
 			</section>
 
@@ -97,10 +101,10 @@ const table = [
 			<section id="own-parts" data-depth="4">
 				<Lines depth={4} />
 				<h2>プラグインを作る</h2>
-				<p>カタログに無いものは、自分で作れます。画面は React と TypeScript、マシンで動く処理は Node.js で書きます。ボタンや画面を出せる場所は、サイドバーや入力欄の下など、<a href="/docs/plugins/#画面に足せる場所">18 か所</a>あります。</p>
+				<p>カタログに無いものは、自分で作れます。画面は React と TypeScript、マシンで動く処理は Node.js で書きます。ボタンや画面は、サイドバーや入力欄の下など、<a href="/docs/plugins/#画面に足せる場所">18 か所</a>に出せます。</p>
 				<p>コードの中のボタンの名前を、書き換えてみてください。作っているフォルダーを Gasho につないでおくと、このように、保存するたびに画面が入れ替わります。</p>
 				<div class="inline"><Written depth={4} /></div>
-				{!typescriptInApp && <p class="note">TypeScript で書いたものは、いまはブラウザーで開く Gasho に出ます。アプリに出すには、Rust で書きます。いま出せるのは、回答の文を選んだときに、そのそばに開く所だけです。</p>}
+				{!typescriptInApp && <p class="note">TypeScript で書いたものは、いまはブラウザーで開く Gasho に出ます。アプリに出すには、Rust で書きます。いま Rust で足せるのは、回答の文を選んだときに、すぐそばに開く小さな画面だけです。</p>}
 				<p class="more"><a href="/docs/plugins/">この「変更」のボタンを作る手順</a></p>
 			</section>
 

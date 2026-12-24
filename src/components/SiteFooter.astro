@@ -138,4 +138,12 @@ const groups = [
 			margin-left: 0;
 		}
 	}
+	/* The system paints behind the letters, over what is above them. */
+	@media (forced-colors: active) {
+		.wordmark {
+			forced-color-adjust: none;
+			background: none;
+			color: CanvasText;
+		}
+	}
 </style>

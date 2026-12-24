@@ -5,7 +5,9 @@
 
 // The way from here to the first request, each step with what the reader sees in it.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Copy from "@lucide/astro/icons/copy";
 import KeyRound from "@lucide/astro/icons/key-round";
 import { requests } from "../window/scenes.ts";
 
@@ -23,7 +25,7 @@ const commands = [
 			"--code <登録コード>",
 		],
 	},
-	{ does: "Claude Code の設定に、確認と通知の hooks を足す", parts: ["gasho-daemon hooks install"] },
+	{ does: "Claude Code に、確認と通知の hooks を足す（今ある hooks は残る）", parts: ["gasho-daemon hooks install"] },
 ];
 const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---
@@ -31,24 +33,24 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <ol>
 	<li>
 		<b>マシンに入れる</b>
-		<p>Claude Code にログインした Mac か Linux に、<span class="phrase">セッションを動かす</span> <span class="phrase">gasho-daemon と、</span><span class="phrase">それをアプリに</span><span class="phrase">つなぐ</span> <span class="phrase">Gasho サーバー（gasho-hub）を</span>入れます。</p>
+		<p>Claude Code か Codex にログインした Mac か Linux に、セッションを動かす <span class="phrase">gasho-daemon と、</span>それをアプリにつなぐ <span class="phrase">gasho-hub を</span>入れます。</p>
 		<div class="seen commands">
-			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code></div>)}
+			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={`コピー：${parts.join(" ")}`} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
 		</div>
 	</li>
 	<li>
 		<b>アプリをつなぐ</b>
-		<p>アプリをダウンロードして開きます。手順 1 の登録コードは使い終わっているので、<span class="phrase">gasho-hub pair で</span><span class="phrase">もう 1&nbsp;つ出して</span>入れます。</p>
+		<p>アプリをダウンロードして開き、登録コードを入れます。手順 1 の分は gasho-daemon に使ったので、<span class="phrase">gasho-hub pair で</span>もう 1&nbsp;つ出します。</p>
 		<div class="seen pair" aria-hidden="true">
 			<span class="title"><KeyRound size={15} /><span>この端末を登録する</span></span>
 			<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>
-			<span class="field"><small>サーバー URL</small>http://127.0.0.1:7742</span>
+			<span class="field"><small>この端末の名前</small>自宅の Mac</span>
 			<span class="register">登録する</span>
 		</div>
 	</li>
 	<li>
 		<b>repo を選んで、頼む</b>
-		<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。選んで、ふだんの言葉で頼みます。worktree を分けて進めることも、頼めます。</p>
+		<p>Claude Code が信頼した repo を選ぶか、フォルダーのパスを入れて、ふだんの言葉で頼みます。worktree を分けるのも、頼めます。</p>
 		<div class="seen work" aria-hidden="true">
 			<span class="repository"><ChevronDown size={14} />sample-app</span>
 			{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}
@@ -56,6 +58,30 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		</div>
 	</li>
 </ol>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copies]")) {
+		const { copies = "" } = button.dataset;
+		const name = button.ariaLabel;
+		button.hidden = false;
+		button.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(copies);
+			} catch {
+				// Not every browser lets a page write: the command is selected, for the reader to copy.
+				if (button.previousElementSibling) getSelection()?.selectAllChildren(button.previousElementSibling);
+				button.ariaLabel = "コピーできないので、文字を選びました";
+				return;
+			}
+			button.ariaLabel = "コピーしました";
+			button.classList.add("copied");
+			setTimeout(() => {
+				button.ariaLabel = name;
+				button.classList.remove("copied");
+			}, 1800);
+		});
+	}
+</script>
 
 <style>
 	ol {
@@ -116,8 +142,40 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	i {
 		font-style: normal;
 	}
+	/* A picture of the app keeps its colors (contrast themes). */
+	.seen[aria-hidden] {
+		forced-color-adjust: none;
+	}
 	.commands {
 		gap: 10px;
+	}
+	.commands > div {
+		position: relative;
+	}
+	.commands button {
+		position: absolute;
+		top: -4px;
+		right: -6px;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: 0;
+		border-radius: 7px;
+		background: none;
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	.commands button:not([hidden]) {
+		display: grid;
+		place-items: center;
+	}
+	.commands button:hover {
+		background: var(--rule);
+		color: var(--ink);
+	}
+	.commands button:not(.copied) > :global(:last-child),
+	.commands .copied > :global(:first-child) {
+		display: none;
 	}
 	code::before {
 		display: inline-block;
@@ -258,6 +316,12 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	@container (max-width: 560px) {
 		ol {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+		}
+		/* Without the row of what is hidden. */
+		li {
+			display: block;
+			grid-row: auto;
 		}
 		:is(.pair, .work) {
 			display: none;

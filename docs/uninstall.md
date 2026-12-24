@@ -24,7 +24,7 @@ SPDX-License-Identifier: MPL-2.0
 
 まず、Claude Code の設定から、Gasho の hooks を消します。`~/.claude/settings.json` を開き、`hooks` の中の、`command` に `gasho-daemon` がある項目を消します。`gasho-daemon hooks install` が残した前の写しは、同じフォルダーの `settings.json.gasho-backup-…` にあります。
 
-Antigravity を使っていたときは、その hooks も外します。
+Antigravity を使っていたときは、`gasho-daemon` が自分で足した hook も外します。
 
 ```sh
 gasho-daemon antigravity-hooks uninstall
@@ -43,6 +43,8 @@ Linux では、次の 2 行です。
 systemctl --user disable --now gasho-daemon
 rm ~/.config/systemd/user/gasho-daemon.service
 ```
+
+Linux で `loginctl enable-linger` を流してあり、ほかのプログラムでも使っていなければ、`loginctl disable-linger` で戻します。
 
 ## 3. Gasho サーバーを外す
 
@@ -87,9 +89,9 @@ rm ~/.config/systemd/user/gasho-web.service
 | --- | --- | --- |
 | Mac | 「アプリケーション」の `Gasho Canary.app` | `~/Library/Application Support/gasho/` |
 | Windows | 展開したフォルダー | `%APPDATA%\gasho\` の `gpui-canary.json`・`gpui.json`・`plugins\` |
-| Linux | 展開したフォルダー | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`plugins/` |
+| Linux | 展開したフォルダー（手順のとおりなら `~/gasho/`） | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`plugins/` |
 
-Windows と Linux では、設定のフォルダーごと消さないでください。同じフォルダーに、Gasho Senju の登録も入ります。Linux では、`gasho-daemon` と Gasho サーバーの登録・足したアカウントのログイン・自動処理も、ここにあります。
+全部を外していて、4 で `~/.config/gasho/` を消したマシンには、設定はもう残っていません。アプリだけを外すときは、設定のフォルダーごと消さず、表のものだけを消します。同じフォルダーに、`gasho-daemon` と Gasho サーバーの登録・足したアカウントのログイン・自動処理・Gasho Senju の登録も入っているためです。
 
 インストーラーで入れたアプリは、次の場所にあります。
 
@@ -100,7 +102,8 @@ Linux では、メニューの項目とアイコンも消します。
 
 ```sh
 cd ~/.local/share
-rm -f applications/gasho-gpui.desktop applications/gasho-gpui-canary.desktop
+rm -f applications/gasho-gpui.desktop
+rm -f applications/gasho-gpui-canary.desktop
 rm -f icons/hicolor/256x256/apps/gasho-gpui.png
 rm -f icons/hicolor/256x256/apps/gasho-gpui-canary.png
 ```
@@ -126,15 +129,17 @@ Linux では、次のとおりです。
 
 ```sh
 pkill -x gasho-senju
-rm ~/.local/bin/gasho-senju ~/.config/autostart/local.gasho.senju.desktop
+rm ~/.local/bin/gasho-senju
+rm ~/.config/autostart/local.gasho.senju.desktop
 rm -f ~/.config/gasho/senju.json ~/.local/state/gasho/senju.jsonl
 rm -f ~/.local/state/gasho/senju-wayland.token
 ```
 
-Windows では、Gasho Senju を終わらせてから、`%LOCALAPPDATA%\Programs\gasho-senju\` と、`%APPDATA%\gasho\` の `senju.json`・`senju-settings.json` を消します。ログオンのときに始まる設定は、次で消します。
+Windows では、Gasho Senju を終わらせてから、`%LOCALAPPDATA%\Programs\gasho-senju\` と、`%APPDATA%\gasho\` の `senju.json`・`senju-settings.json`、`%LOCALAPPDATA%\gasho\senju.jsonl`（操作の記録）を消します。ログオンのときに始まる設定は、次で消します。
 
 ```powershell
-reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v "Gasho Senju" /f
+reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run `
+  /v "Gasho Senju" /f
 ```
 
 Gasho Senju の登録も、5 と同じように、Gasho サーバーで `gasho-hub revoke` を流して消します。

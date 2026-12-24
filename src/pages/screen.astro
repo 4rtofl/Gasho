@@ -56,13 +56,13 @@ const waits = [
 	{
 		name: "管理者の権限で動く窓がある（Windows）",
 		cells: [
-			"その窓が前にあるときは、人が閉じるか済ませるのを待ちます。前に無くても、押す所に重なっていれば、その操作だけを断ります。",
+			"その窓がいちばん前にあるあいだは、人が済ませるのを待ちます。後ろにあっても、押したい所がその窓に重なるなら、その操作だけを断ります。",
 		],
 	},
 ];
 ---
 
-<Page title="画面の操作 — Gasho" description="エージェントが、別のパソコンの画面を見て、押し、文字を打って、作ったアプリを確かめます。どこで聞かれ、どう止めるかを、その場で試せます。">
+<Page title="エージェントによる画面の操作 — Gasho" description="エージェントが、別のパソコンの画面を見て、押し、文字を打って、作ったアプリを確かめます。どこで聞かれ、どう止めるかを、その場で試せます。">
 	<div class="wrap">
 		<div class="intro">
 			<h1><span class="phrase">作ったアプリを、</span><span class="phrase">動かして</span><span class="phrase">確かめさせる。</span></h1>
@@ -79,7 +79,7 @@ const waits = [
 		<section id="permissions">
 			<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
 			<div class="text">
-				<p>Gasho サーバーは、アプリで押された答えを、許可として残します。許可が無い操作は、エージェントのマシンが「許されている」と伝えてきても、通しません。</p>
+				<p>操作を通すかどうかは、Gasho サーバーが決めます。あなたが許していない操作は、エージェントのマシンから頼まれても、操作されるパソコンに届きません。</p>
 				<p>聞かれて許すと、そのパソコンを操作できるのは、そのセッションだけになります。ほかのセッションが操作しようとすると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
 				<div class="table"><Table heads={["許可", "消えるとき"]} rows={ends} /></div>
 			</div>
@@ -114,7 +114,7 @@ const waits = [
 			<div class="text">
 				<p>操作されるパソコンで、1 行流します。登録コードは、アプリの「端末」の「＋」で出します。入れたあとに起動した、Claude Code・Codex・Antigravity のセッションから使えます。Qwen Code では使えません。</p>
 				<pre><code>{"curl -fsSL https://gasho.4rtofl.org/senju/install.sh |\n  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>"}</code></pre>
-				<p>macOS では、このあと、画面収録とアクセシビリティを許し、メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。Linux では、先に PipeWire のライブラリを入れておきます。GNOME や KDE Plasma には、たいてい入っています。</p>
+				<p>macOS では、このあと、画面収録とアクセシビリティを許し、メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。Linux では、先に PipeWire のライブラリーを入れておきます。GNOME や KDE Plasma には、たいてい入っています。</p>
 				<p>Windows では、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に URL と登録コードを入れます。</p>
 				<p><a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとの入れ方と、要るもの</a></p>
 			</div>

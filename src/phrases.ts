@@ -46,7 +46,9 @@ export const end = (text: string) => {
 	const letters = () => taken.join("").match(/[\p{L}\p{N}]/gu)?.length ?? 0;
 	/** In the middle of a name, "gasho-daemon", which stays whole. */
 	const named = () => taken[0] === "-" || (all.at(-1) === "-" && /^[a-z]/i.test(taken[0] ?? ""));
-	while (all.length > 0 && (named() || letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
+	/** "この端末": what points at the word after it stays with it. */
+	const points = () => /^(?:この|その|あの|どの)$/.test(all.at(-1) ?? "");
+	while (all.length > 0 && (named() || points() || letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
 		const inside = named();
 		const word = all.pop() ?? "";
 		if (!inside && letters() > 2 && letters() + word.length > 12) break;

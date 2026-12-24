@@ -9,6 +9,7 @@ import Film from "../film/Film.astro";
 import Rail from "../Rail.astro";
 import AppWindow from "../window/AppWindow.astro";
 import { during, scenes, still } from "../window/scenes.ts";
+import { onlyInBrowser } from "./browser.ts";
 import { topics } from "./topics.ts";
 ---
 
@@ -16,13 +17,14 @@ import { topics } from "./topics.ts";
 	<Film
 		scenes={scenes}
 		still={still}
-		label="Gasho のカンバン。Claude に「カードを、進み具合に合う列に分けて」と頼むと、列の決め方がコードで書かれ、9 枚のうち 8 枚のカードが「自分の番」から別の列へ移った"
+		label="Gasho の Reactions の画面。「PR にレビューが付いたら、直して返事をして」と頼むと、レビューが付いたときに、その PR のブランチの worktree でセッションを起動すると決まった"
 	>
 		<AppWindow />
 		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b>PR #42 に、レビューが付いた</p>
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} now={still.scene} />
+			<p class="where">{onlyInBrowser(["kanban"])}</p>
 		</div>
 	</Film>
 </div>
@@ -45,6 +47,27 @@ import { topics } from "./topics.ts";
 	.below {
 		position: relative;
 		padding-left: var(--indent);
+	}
+	/* During the scene with the board. */
+	.where {
+		position: absolute;
+		top: 100%;
+		margin: 6px 0 0;
+		visibility: hidden;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	/* Next to the button, which is in a row of its own there. */
+	@media (max-width: 560px) {
+		.where {
+			inset: auto 64px 0 var(--indent);
+			margin: 0;
+			font-size: 12.5px;
+			line-height: 1.6;
+		}
+	}
+	:global(.film[data-playing][data-scene="1"]) .where {
+		visibility: visible;
 	}
 	.later {
 		position: absolute;

@@ -44,6 +44,14 @@ export const groups = [
 				],
 			},
 			{
+				id: "changes",
+				q: "入れると、マシンの何が変わりますか",
+				a: [
+					"ホームフォルダーにプログラムが入り、ログインすると裏で動き始めます。管理者の権限は要りません。シェルの設定に、コマンドの場所を足すことがあります。<code>gasho-daemon hooks install</code> を流すと、Claude Code の設定に行を足します。",
+					'<a href="/docs/uninstall/">入る場所と、外す手順</a>',
+				],
+			},
+			{
 				id: "without-claude",
 				q: "Claude Code を入れずに、Codex だけで使えますか",
 				a: [
@@ -99,6 +107,7 @@ export const groups = [
 					"使えます。コードは MPL-2.0 で公開していて、見積もりや契約は要りません。書き換えた Gasho を配るときは、書き換えたファイルのコードも、受け取る人が見られるようにします。",
 					'開発しているのは 4rtofl の 3 人です。不具合は <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">GitHub の Issue</a>、質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Discussions の Q&amp;A</a> で受け付けます。サポートの契約はありません。',
 					'push の前の確認など、Claude Code の設定を会社でまとめて決めるときは、公式の<a href="https://code.claude.com/docs/ja/managed-settings">管理設定</a>を使います。Gasho は、そのマシンの Claude Code をそのまま起動します。',
+					'<a href="/docs/spec/#ポートと外の通信の相手">開くポートと、外の通信の相手</a>・<a href="/docs/spec/#どこに何が残るか">どこに何日残るか</a>',
 				],
 			},
 			{
@@ -146,7 +155,7 @@ export const groups = [
 				id: "push",
 				q: "確認なしに、push や削除をしませんか",
 				a: [
-					"エージェントの権限の設定のとおりに動きます。Gasho は、その設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Codex は、<code>~/.codex/config.toml</code> の設定のとおりに確認を出します。",
+					"エージェントの権限の設定のとおりに動きます。Claude Code と Codex は、いまの設定を変えずに起動します。設定が確認を出すときは、アプリで許すまで進みません。Claude Code の auto モードでは、作業しているリポジトリへの push に確認が出ません。Antigravity は、Gasho が auto モードで起動するので、編集やコマンドのたびには確認が出ません。",
 					'<a href="/automations/#ask">push の前に確認を出す設定</a>',
 				],
 			},

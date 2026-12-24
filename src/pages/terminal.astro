@@ -44,11 +44,11 @@ const changes = [
 const same = [
 	{
 		name: "設定・スキル・MCP・hooks",
-		text: "<code>~/.claude</code> と、リポジトリの <code>CLAUDE.md</code> や <code>.claude/</code> を、そのまま読みます。質問をアプリに出す hook と、Gasho の MCP サーバーは、起動するときに足します。",
+		text: '<code>~/.claude</code> と、リポジトリの <code>CLAUDE.md</code> や <code>.claude/</code> を、そのまま読みます。<a href="/docs/spec/#gasho-から起動したセッションに付くもの">hook・MCP サーバー・スキル</a>を、Gasho が起動するときに足します。',
 	},
 	{
 		name: "動く場所と料金",
-		text: "Claude Code は、いまと同じマシンで、同じログインで動きます。Gasho のアプリ（Mac・Windows・Linux）は無料です。",
+		text: "Claude Code は、いまと同じマシンで、同じログインで動きます。worktree はふつうのフォルダーなので、Neovim などのエディターも tmux も、いままでどおり使えます。Gasho は無料です。",
 	},
 	{
 		name: "会話の記録",
@@ -117,7 +117,7 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		<section class="attach" id="attach">
 			<div>
 				<h2><span class="phrase">ターミナルで</span><span class="phrase">続けること</span></h2>
-				<p>権限のモードの切り替えと、Claude Code が自分の画面を開くコマンドは、アプリでは使えません。</p>
+				<p>権限のモードの切り替えと、Claude Code が自分の画面を開くコマンドは、アプリでは使えません。<code>/config</code> と <code>/mcp</code> は、引数を付ければアプリから送れます。</p>
 				<p class="panels">{panels.map((key) => <kbd>{key}</kbd>)}</p>
 				<p><a href="/docs/usage/#スラッシュコマンドを使う">アプリから送れないコマンドと、かわりの操作</a></p>
 			</div>
@@ -204,6 +204,14 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 	dd :global(code) {
 		color: var(--ink);
 		font: 400 13px / 1 var(--mono);
+	}
+	dd :global(a) {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	dd :global(a:hover) {
+		text-decoration-color: currentColor;
 	}
 	.attach {
 		display: grid;

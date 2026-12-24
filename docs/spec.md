@@ -35,16 +35,44 @@ Claude Code も Codex も、公式のコマンドをそのまま動かします�
 
 ## どこに何が残るか
 
-| もの | 残るところ |
-| --- | --- |
-| コードと worktree、会話の記録 | エージェントを動かすマシン。Claude Code の会話は `~/.claude/projects/`。セッションが開いているあいだの記録は、[Anthropic のサーバーにも残る](iphone.md#会話の記録が残る場所) |
-| エージェントのログイン | エージェントを動かすマシン。それぞれの公式のコマンドが保存する |
-| 登録、通知、操作の記録、worktree に付けた名前 | Gasho サーバーの `~/.local/share/gasho/hub.db` |
-| 文字の大きさや、送信のキーなどの設定 | アプリを使うパソコン |
+| もの | 残るところ | 残るあいだ |
+| --- | --- | --- |
+| コードと worktree | エージェントを動かすマシン | 自分で消すまで |
+| Claude Code の会話の記録 | そのマシンの `~/.claude/projects/` | [Claude Code の設定](https://code.claude.com/docs/ja/data-usage)のとおり。はじめは 30 日 |
+| その記録の、セッションが開いているあいだの分 | [Anthropic のサーバー](iphone.md#会話の記録が残る場所) | Anthropic が決めている |
+| 指示に添えたファイル | そのマシンの `~/.local/share/gasho/attachments/` | セッションを終わらせたあと、`gasho-daemon` が次に起動するまで |
+| エージェントのログイン | そのマシン。それぞれの公式のコマンドが保存する | ログアウトするまで |
+| 操作の記録（指示は、はじめの 300 文字まで） | Gasho サーバーの `~/.local/share/gasho/hub.db` | 7 日 |
+| 通知（回答は、はじめの 300 文字まで） | 同じ `hub.db` | 30 日 |
+| 登録、worktree に付けた名前 | 同じ `hub.db` | 自分で消すまで |
+| 文字の大きさや、送信のキーなどの設定 | アプリを使うパソコン | 自分で消すまで |
+
+## ポートと、外の通信の相手
+
+ファイアウォールを設定するときや、会社に申請するときに使う一覧です。
+
+| ポート | 受けるもの | 通すとき |
+| --- | --- | --- |
+| 7742 | Gasho サーバーの `gasho-hub` | アプリ・`gasho-daemon`・Senju が、別のマシンにある |
+| 7740 | Gasho サーバーの `gasho-web` | 別のパソコンのブラウザーで開く |
+| 7741 | エージェントを動かすマシンの `gasho-daemon` | 通さない。同じマシンの中からだけつながる |
+
+外へは、HTTPS（443）でつなぎます。
+
+| 相手 | つなぐもの | 使いみち |
+| --- | --- | --- |
+| `gasho.4rtofl.org` | アプリ・Gasho サーバー・`gasho-daemon` | 新しい版の確認とダウンロード |
+| `github.com`・`release-assets.githubusercontent.com` | 同じ 3 つ | ダウンロードするファイルの置き場所 |
+| `api.github.com` | Gasho サーバーと、エージェントを動かすマシンの `gh` | プラグインの一覧、Issue と PR のカード、自動処理 |
+| `avatars.githubusercontent.com` | アプリ | Issue と PR のカードに出す、作った人のアイコン |
+| 回答の中の画像を置いているサイト | アプリ | 画像を出す |
+| エージェントの会社のサービス | エージェントを動かすマシン | エージェントが動くのに要る。Claude Code の相手は、[公式の一覧](https://code.claude.com/docs/ja/network-config)にある |
+
+入れたプラグインと、エージェントが流すコマンドは、このほかの相手にもつなぎます。ブラウザーで開く Gasho の通知をオンにすると、Gasho サーバーが、ブラウザーの会社の通知サービスにもつなぎます。
 
 ## Gasho から起動したセッションに付くもの
 
-Gasho から起動した Claude Code には、次のものが付きます。付くのはそのセッションだけで、`~/.claude/settings.json` は変えません。
+Gasho から起動した Claude Code には、次のものが付きます。起動するときに渡すもので、`~/.claude/settings.json` には書きません。
 
 - **Remote Control**：[スマートフォンの Claude アプリから続ける](iphone.md)ための、Claude Code の公式の機能
 - **スキル**：worktree を作ってセッションを起動する、自動処理を作る、worktree を片付ける、Chrome で動きを確かめる、の 4 つ

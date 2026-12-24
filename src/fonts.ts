@@ -79,11 +79,9 @@ export const fonts = (): AstroIntegration => ({
 			const all = [...count].filter(([letter]) => letter >= " ");
 
 			const write = async (name: string, font: Buffer, has: string[]) => {
-				const data = await subset(font, has.sort().join(""), {
-					targetFormat: "woff2",
-					variationAxes: { wght: weights },
-					keepFeatures: features,
-				});
+				// Apart from the call, since the package's types do not have keepFeatures.
+				const options = { targetFormat: "woff2" as const, variationAxes: { wght: weights }, keepFeatures: features };
+				const data = await subset(font, has.sort().join(""), options);
 				const path = `/_astro/${name}.${digest(data).slice(0, 8)}.woff2`;
 				writeFileSync(new URL(`.${path}`, dir), data);
 				return { path, size: data.length };

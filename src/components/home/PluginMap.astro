@@ -6,6 +6,7 @@
 // Switches for the plugins, and the screen of a session that they put their parts in, each framed and at the end of a
 // line from its switch.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import Eye from "@lucide/astro/icons/eye";
@@ -25,17 +26,17 @@ const plugins = [
 		id: "github-implement",
 		name: "GitHub Implement",
 		does: "Issue と PR を、タブで開く",
-		short: "Issue と PR のタブ",
+		short: "Issue と PR",
 		on: true,
 	},
-	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに、いまの様子を聞く", short: "いまの様子を聞く", on: true },
-	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", short: "次の指示のボタン", on: true },
+	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに、いまの様子を聞く", short: "様子を聞く", on: true },
+	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", short: "次の指示", on: true },
 	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を、一言で出す", short: "語の意味" },
 	{
 		id: "session-list-rewind",
 		name: "Session List Rewind",
 		does: "左の一覧に、セッションを並べる",
-		short: "セッションの一覧",
+		short: "セッション一覧",
 	},
 	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする", short: "ayu の配色" },
 ];
@@ -80,12 +81,13 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 					<span class="switch" aria-hidden="true" />
 					<span class="name">{name}</span>
 					<span class="short">{short}</span>
+					<span class="check"><Check size={14} /></span>
 				</label>
 			))
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}</span></>}</p>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>プラグイン：{last.name}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label="Gasho のセッションの画面の図。入れたプラグインの部品を、枠で囲む">
@@ -163,7 +165,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		{inApp.length < plugins.length && <span><span>いまアプリに出るのは {inApp.join(" と ")} で、<span class="phrase">ほかは<a href="/faq/#browser">ブラウザーで開く Gasho</a> に出ます。</span></span></span>}
+		{inApp.length < plugins.length && <span><span>アプリに出るのは {inApp.join(" と ")}。<span class="phrase">ほかは、Gasho の<a href="/faq/#browser">ブラウザーで開く画面</a>に出ます。</span></span></span>}
 	</div>
 </div>
 </Once>
@@ -255,19 +257,12 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		const pane = part?.closest<HTMLElement>(".sidebar, .main, .panel");
 		if (pane) frame?.scrollTo({ left: pane.offsetLeft, behavior });
 	}
-	/** Its switch comes to the middle of the row. */
-	function reach(input: HTMLInputElement, behavior: ScrollBehavior = "smooth") {
-		const label = input.parentElement;
-		const row = label?.parentElement;
-		if (label && row)
-			row.scrollTo({ left: label.offsetLeft - row.offsetLeft - (row.clientWidth - label.clientWidth) / 2, behavior });
-	}
 	function turnOn(plugin: Switch) {
 		const { input, parts } = plugin;
 		input.checked = true;
 		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.cloneNode(true).childNodes ?? []);
 		now?.querySelector("b")?.replaceChildren(...(words[0] ?? []));
-		now?.querySelector("span")?.replaceChildren(...(words[1] ?? []));
+		now?.querySelector("span")?.replaceChildren("プラグイン：", ...(words[1] ?? []));
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
 		if (knob && wide.matches) {
@@ -276,7 +271,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			for (const part of parts) part.hidden = true;
 		} else {
 			lookAt(parts.at(-1));
-			reach(input);
 		}
 		setTimeout(
 			() => {
@@ -386,7 +380,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		font-size: 13px;
 		line-height: 1.6;
 	}
-	.short {
+	.short,
+	.check {
 		display: none;
 	}
 	.switch {
@@ -754,7 +749,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		width: 284px;
 		padding: 0 16px;
 		background: var(--paper);
-		border-radius: 0 13px 13px 0;
+		margin: 6px 6px 6px 0;
+		border-radius: 10px;
 		outline-offset: -1.5px;
 	}
 	.top {
@@ -897,34 +893,36 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	}
 	/* Names to press, and one part of the app at a time, at a size to read. */
 	@media (max-width: 860px) {
-		/* One row to swipe, so that the screen that changes stays in sight. */
+		/* All six in sight, and the screen that changes too. */
 		.switches {
-			display: flex;
+			grid-template-columns: repeat(auto-fit, minmax(max(110px, 30%), 1fr));
 			gap: 8px;
-			margin: 0 -20px 0 calc(-1 * var(--beyond, 0px) - 20px);
-			padding: 2px 20px;
-			overflow-x: auto;
 			border: 0;
-			scrollbar-width: none;
 		}
 		label {
-			display: block;
-			flex: none;
-			padding: 8px 14px 9px;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-content: center;
+			gap: 4px;
+			height: 44px;
+			padding: 0 11px 0 13px;
 			border: 0;
-			border-radius: 20px;
+			border-radius: 12px;
 			box-shadow: inset 0 0 0 1px var(--rule-strong);
-			font-size: 14px;
+			color: var(--ink-soft);
+			font-size: clamp(13px, 3.7vw, 14.5px);
+			font-weight: 560;
+			white-space: nowrap;
 		}
 		label:has(:checked) {
-			background: var(--ink);
-			color: var(--paper);
+			box-shadow: inset 0 0 0 1.5px var(--ink);
+			color: var(--ink);
 		}
 		label > span {
 			display: none;
 		}
-		label .short {
-			display: inline;
+		label .short,
+		:checked ~ .check {
+			display: block;
 		}
 		.now {
 			display: block;

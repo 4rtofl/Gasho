@@ -1,0 +1,259 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The way of a request: through the reader's own machines to the AI service, and past those who make Gasho.
+import Once from "./Once.astro";
+
+const own = [
+	{ name: "アプリ", about: "手元のパソコン" },
+	{ name: "Gasho サーバー", about: "自宅の Mac か VPS" },
+	{ name: "エージェント", about: "Claude Code・Codex ほか" },
+];
+---
+
+<Once silent>
+	<div class="ways" role="img" aria-label="指示と回答は、自分のマシンにあるアプリ・Gasho サーバー・エージェントと、Claude などの AI のサービスのあいだを通る。Gasho の開発元に届くのは、新しい版の確認と、ダウンロードの要求だけ">
+		<div class="own" aria-hidden="true">
+			<b>自分のマシン</b>
+			{own.map(({ name, about }) => <div class="end"><i /><strong>{name}</strong><small>{about}</small></div>)}
+		</div>
+		<div class="end service" aria-hidden="true"><i /><strong>AI のサービス</strong><small>Claude など</small></div>
+		<small class="what" aria-hidden="true">指示と回答</small>
+		<div class="way" aria-hidden="true"><i></i><i></i></div>
+		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong></div>
+		<div class="aside" aria-hidden="true"><small><span class="phrase">新しい版の確認と、</span><span class="phrase">ダウンロードだけ</span></small></div>
+	</div>
+</Once>
+
+<style>
+	.ways {
+		--dot: 11px;
+		--in: 28px;
+		/* As wide as the names outside of the frame. */
+		--out: 124px;
+		--apart: 96px;
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--out);
+		column-gap: var(--apart);
+		color: var(--ink);
+	}
+	.own {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		padding: 18px 0 24px var(--in);
+		border-radius: 16px;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+	}
+	.own > b {
+		grid-column: 1 / -1;
+		font-size: 13.5px;
+		font-weight: 560;
+		line-height: 22px;
+	}
+	.end {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding-top: 54px;
+	}
+	.end > i {
+		position: absolute;
+		top: 30px;
+		left: 0;
+		z-index: 1;
+		width: var(--dot);
+		height: var(--dot);
+		border-radius: 50%;
+		background: var(--ink);
+	}
+	strong {
+		font-size: 16.5px;
+		font-weight: 640;
+		line-height: 26px;
+	}
+	small {
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 21px;
+	}
+	/* As high as those in the frame. */
+	.service {
+		margin-top: 40px;
+	}
+	.way {
+		position: absolute;
+		top: 74px;
+		right: calc(var(--out) - var(--dot));
+		left: var(--in);
+		height: 3px;
+		overflow: hidden;
+		background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+	}
+	/* Above the way, after the last stop in the frame. */
+	.what {
+		position: absolute;
+		top: 49px;
+		left: calc(var(--in) + (100% - var(--out) - var(--apart) - var(--in)) * 2 / 3 + 24px);
+	}
+	/* A request goes there, and the answer comes back. */
+	.way i {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, transparent calc(100% - 120px), var(--ink));
+		opacity: 0;
+	}
+	.way i + i {
+		scale: -1 1;
+	}
+	:global([data-moves]) .way i {
+		animation: goes 1.1s 0.4s cubic-bezier(0.5, 0, 0.3, 1);
+	}
+	:global([data-moves]) .way i + i {
+		animation: comes 1.1s 1.9s cubic-bezier(0.5, 0, 0.3, 1);
+	}
+	@keyframes goes {
+		from {
+			opacity: 1;
+			translate: -100% 0;
+		}
+		to {
+			opacity: 1;
+			translate: 120px 0;
+		}
+	}
+	@keyframes comes {
+		from {
+			opacity: 1;
+			translate: 100% 0;
+		}
+		to {
+			opacity: 1;
+			translate: -120px 0;
+		}
+	}
+	/* Out of the frame, below what is said and answered. */
+	.maker {
+		grid-column: 2;
+		margin-top: 6px;
+	}
+	.maker > i {
+		background: none;
+		box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+	}
+	.aside {
+		position: absolute;
+		right: var(--out);
+		bottom: 44px;
+		left: calc(var(--in) + 5px);
+		height: 41px;
+		padding: 12px 0 0 24px;
+		border: 0 dashed var(--ink-soft);
+		border-width: 0 0 1px 1px;
+		border-bottom-left-radius: 14px;
+	}
+	/* From the top to the bottom, and the two outside of the frame next to each other. */
+	@container (max-width: 760px) {
+		.ways {
+			--in: 20px;
+			/* The frame with a title and three stops. */
+			--frame: 186px;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 0;
+			margin-left: calc(-1 * var(--beyond, 0px));
+		}
+		.own {
+			grid-column: 1 / -1;
+			grid-template-columns: minmax(0, 1fr);
+			box-sizing: border-box;
+			height: var(--frame);
+			padding: 14px 16px 0 var(--in);
+		}
+		.own .end {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			height: 44px;
+			padding: 0 0 0 28px;
+		}
+		.own .end > i {
+			top: 17px;
+		}
+		.service,
+		.maker {
+			margin: 0;
+			padding: 40px 0 0 28px;
+		}
+		.service {
+			left: var(--in);
+		}
+		.maker {
+			padding-bottom: 44px;
+		}
+		:is(.service, .maker) > i {
+			top: 48px;
+		}
+		.way {
+			top: 64px;
+			right: auto;
+			left: calc(var(--in) + 4px);
+			width: 3px;
+			height: calc(var(--frame) - 12px);
+			background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+		}
+		.way i {
+			background: linear-gradient(transparent calc(100% - 60px), var(--ink));
+		}
+		.way i + i {
+			scale: 1 -1;
+		}
+		:global([data-moves]) .way i {
+			animation-name: goes-down;
+		}
+		:global([data-moves]) .way i + i {
+			animation-name: comes-up;
+		}
+		.what {
+			top: calc(var(--frame) + 10px);
+			left: calc(var(--in) + 28px);
+		}
+		.aside {
+			top: var(--frame);
+			right: auto;
+			bottom: auto;
+			left: calc(50% + 5px);
+			height: 48px;
+			padding: 0;
+			border-width: 0 0 0 1px;
+			border-radius: 0;
+		}
+		.aside small {
+			position: absolute;
+			top: 66px;
+			left: 22px;
+			width: 10em;
+		}
+	}
+	@keyframes goes-down {
+		from {
+			opacity: 1;
+			translate: 0 -100%;
+		}
+		to {
+			opacity: 1;
+			translate: 0 60px;
+		}
+	}
+	@keyframes comes-up {
+		from {
+			opacity: 1;
+			translate: 0 100%;
+		}
+		to {
+			opacity: 1;
+			translate: 0 -60px;
+		}
+	}
+</style>

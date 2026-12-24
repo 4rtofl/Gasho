@@ -45,9 +45,12 @@ import { topics } from "./topics.ts";
 	/* Below what Claude wrote, where nothing else is. */
 	.introduction {
 		--above: 65%;
-		--aside: 32%;
+		/* In the middle of the composer below it. */
+		--aside: 36%;
 	}
-	.introduction :global(.start span) {
+	.introduction :global(.film .start span) {
+		height: 54px;
+		background: #ecebe6;
 		box-shadow: none;
 	}
 	@media (max-width: 900px) {
@@ -63,7 +66,7 @@ import { topics } from "./topics.ts";
 		}
 		/* There is no place without words. */
 		.introduction :global(.start) {
-			background: linear-gradient(#0a0a0a00 64%, #0a0a0af7 86%);
+			background: linear-gradient(#0a0a0a00 64%, #0a0a0a 84%);
 		}
 	}
 	.below {
@@ -101,7 +104,7 @@ import { topics } from "./topics.ts";
 		align-items: center;
 		justify-content: center;
 		gap: 0.5em;
-		background: #0a0a0af5;
+		background: #0a0a0a;
 		color: #a1a1a1;
 		font-size: clamp(16px, 2cqw, 28px);
 	}

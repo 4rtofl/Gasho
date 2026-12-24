@@ -53,3 +53,10 @@ const worked: Record<string, object> = {
 	<div class="main" {...home}><Home /></div>
 	<div class="main" {...form}><Form /></div>
 </Window>
+
+<style>
+	/* Before it is played, nobody has put the board in. */
+	:global(.film:not([data-moment]) .menu[data-spot="board"]) {
+		display: none;
+	}
+</style>

@@ -40,6 +40,8 @@ const site = {
 	],
 };
 const about = data ?? (page === "" ? site : undefined);
+/** What is read of a page of the Docs is beside the list of them ([...page].astro). */
+const inside = page.startsWith("docs");
 ---
 
 <!doctype html>
@@ -78,8 +80,9 @@ const about = data ?? (page === "" ? site : undefined);
 		</script>
 	</head>
 	<body>
+		<a class="to-content" href="#content">本文へ</a>
 		<SiteHeader />
-		<main><slot /></main>
+		<main id={inside ? undefined : "content"} tabindex={inside ? undefined : "-1"}><slot /></main>
 		<SiteFooter />
 	</body>
 </html>

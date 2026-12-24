@@ -36,11 +36,9 @@ const conversations = [
 
 <div class="basics">
 	<div class="first">
-		<div class="about">
-			<h3><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る</span></h3>
-			<p>質問や確認で止まったセッションは、ホームの先頭に移ります。会話を開いて答えると、作業が続きます。</p>
-		</div>
 		<div class="shown" aria-hidden="true"><Waiting /></div>
+		<h3><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る</span></h3>
+		<p>質問や確認で止まったセッションは、ホームの先頭に移ります。設定でオンにすると、パソコンの通知でも知らせます。</p>
 	</div>
 	<dl>
 		<div>
@@ -116,12 +114,15 @@ const conversations = [
 	const basics = document.querySelector<HTMLElement>(".basics");
 	const button = basics?.querySelector<HTMLButtonElement>(":scope > button");
 	const pieces = [...(basics?.querySelectorAll<HTMLElement>(".once") ?? [])];
-	const play = (piece: HTMLElement) => piece.dispatchEvent(new Event("play"));
+	const play = (piece: HTMLElement, alone: boolean) => {
+		piece.toggleAttribute("data-alone", alone);
+		piece.dispatchEvent(new Event("play"));
+	};
 
 	if (button) {
 		button.hidden = motion.welcome;
 		button.addEventListener("click", () => {
-			for (const piece of pieces) play(piece);
+			for (const piece of pieces) play(piece, false);
 			motion.ask(true);
 		});
 		motion.onChange((welcome) => {
@@ -131,22 +132,18 @@ const conversations = [
 	for (const piece of pieces) {
 		piece.addEventListener("pointerenter", () => {
 			const moves = piece.getAnimations({ subtree: true }).some(({ playState }) => playState === "running");
-			if (motion.welcome && !moves) play(piece);
+			if (motion.welcome && !moves) play(piece, true);
 		});
 	}
 </script>
 
 <style>
 	.first {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		align-items: start;
-		gap: 24px;
-		margin-bottom: 56px;
+		margin-bottom: 64px;
 	}
 	.shown {
 		container-type: inline-size;
-		grid-column: span 2;
+		margin-bottom: 20px;
 	}
 	h3 {
 		margin: 0;
@@ -156,8 +153,11 @@ const conversations = [
 		letter-spacing: -0.02em;
 		font-feature-settings: "palt";
 	}
-	.about p {
-		margin-top: 12px;
+	h3 .phrase:first-child {
+		margin-right: 0.14em;
+	}
+	.first p {
+		margin-top: 4px;
 		color: var(--ink-soft);
 		font-size: 15.5px;
 		line-height: 1.85;
@@ -165,7 +165,7 @@ const conversations = [
 	dl {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 48px 28px;
+		gap: 24px;
 	}
 	dl > div {
 		display: flex;
@@ -205,13 +205,14 @@ const conversations = [
 
 	/* Pieces of the app, which is dark also on a light page. */
 	.crop {
+		/* In a row, one moves after the other. */
+		--after: 0s;
 		--soft: #a3a3a3;
 		--edge: #ffffff1a;
-		--start: 0.2s;
 		position: relative;
 		height: 226px;
 		overflow: hidden;
-		border-radius: 14px;
+		border-radius: 16px;
 		background: #0a0a0a;
 		box-shadow: 0 0 0 1px var(--rule-strong);
 		color: #fafafa;
@@ -234,12 +235,6 @@ const conversations = [
 		border: 1px solid var(--edge);
 		border-radius: 14px;
 		background: #121212;
-	}
-	.kind {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		font-size: 12px;
 	}
 	.pointer {
 		position: absolute;
@@ -324,11 +319,20 @@ const conversations = [
 		background: #e76623;
 	}
 	:global([data-moves]) .pair i {
-		animation: grow-up 0.6s calc(0.4s + var(--n) * 0.12s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		animation: grow-up 0.5s calc(0.1s + var(--n) * 0.07s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 	}
 	@keyframes grow-up {
 		from {
 			scale: 1 0.1;
+		}
+	}
+
+	@media (min-width: 1141px) {
+		:global([data-moves]:not([data-alone])) > .turns {
+			--after: 1.2s;
+		}
+		:global([data-moves]:not([data-alone])) > .past {
+			--after: 2.6s;
 		}
 	}
 
@@ -407,29 +411,43 @@ const conversations = [
 		translate: 38px 190px;
 	}
 	:global([data-moves]) .turns .pointer {
-		animation: to-back 1.5s 0.3s ease-in-out backwards;
+		animation: to-back 0.9s var(--after) ease-in-out backwards;
 	}
 	:global([data-moves]) .turn-3 {
-		animation: leave 0.45s 1.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+		animation: leave 0.45s calc(var(--after) + 0.95s) cubic-bezier(0.4, 0, 0.2, 1) backwards;
 	}
 	:global([data-moves]) .turn-2 {
-		animation: enter 0.45s 1.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+		animation: enter 0.45s calc(var(--after) + 0.95s) cubic-bezier(0.4, 0, 0.2, 1) backwards;
 	}
 	:global([data-moves]) .pager .open {
-		animation: shut 0.25s 1.9s backwards;
+		animation: shut 0.25s calc(var(--after) + 0.95s) backwards;
 	}
 	:global([data-moves]) .pager .last {
-		animation: opened 0.25s 1.9s backwards;
+		animation: opened 0.25s calc(var(--after) + 0.95s) backwards;
 	}
 	:global([data-moves]) .of > span {
-		animation: seen 1ms 1.95s backwards;
+		animation: before-back 1ms calc(var(--after) + 1s) backwards;
 	}
 	:global([data-moves]) .of > span + span {
-		animation: gone 1ms 1.95s backwards;
+		animation: until-back 1ms calc(var(--after) + 1s) backwards;
 	}
 	@keyframes to-back {
 		from {
+			opacity: 0;
 			translate: 190px 120px;
+		}
+		20% {
+			opacity: 1;
+		}
+	}
+	@keyframes before-back {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes until-back {
+		from {
+			opacity: 1;
 		}
 	}
 	@keyframes leave {
@@ -519,17 +537,21 @@ const conversations = [
 		translate: 178px 138px;
 	}
 	:global([data-moves]) .past .pointer {
-		animation: to-past 3s 0.2s ease-in-out backwards;
+		animation: to-past 2.2s var(--after) ease-in-out backwards;
 	}
 	:global([data-moves]) .menu {
-		animation: open 0.22s 1.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		animation: open 0.22s calc(var(--after) + 0.85s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 	}
 	:global([data-moves]) .menu > div:nth-of-type(2) {
-		animation: unlit 0.15s 2.7s backwards;
+		animation: unlit 0.15s calc(var(--after) + 1.95s) backwards;
 	}
 	@keyframes to-past {
 		from {
+			opacity: 0;
 			translate: 210px 170px;
+		}
+		10% {
+			opacity: 1;
 		}
 		32%,
 		55% {
@@ -550,13 +572,10 @@ const conversations = [
 
 	@media (max-width: 1140px) {
 		.first {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 24px;
-			margin-bottom: 44px;
+			margin-bottom: 48px;
 		}
 		.shown {
-			grid-column: auto;
-			margin-left: calc(-1 * var(--beyond, 0px));
+			margin: 0 0 16px calc(-1 * var(--beyond, 0px));
 		}
 		h3 {
 			font-size: 19px;

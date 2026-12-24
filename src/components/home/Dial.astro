@@ -24,8 +24,8 @@ const shapes: { fit: "wide" | "middle" | "slim" | "tiny"; shape: DialShape }[] =
 			choiceSize: 13,
 			groups: [
 				{ label: "場所", angles: [4, 26.5] },
-				{ label: "動き", angles: [41, 55] },
-				{ label: "画面", angles: [69.5, 83.5] },
+				{ label: "画面", angles: [41, 55] },
+				{ label: "動き", angles: [69.5, 83.5] },
 			],
 		},
 	},
@@ -35,8 +35,8 @@ const shapes: { fit: "wide" | "middle" | "slim" | "tiny"; shape: DialShape }[] =
 		shape: {
 			width: 600,
 			height: 372,
-			firstLine: 6.5,
-			lineGap: 2.5,
+			firstLine: 12.5,
+			lineGap: 3,
 			centerBelow: 5,
 			ring: 306,
 			dots: 234,
@@ -53,8 +53,8 @@ const shapes: { fit: "wide" | "middle" | "slim" | "tiny"; shape: DialShape }[] =
 		shape: {
 			width: 350,
 			height: 262,
-			firstLine: 6.5,
-			lineGap: 2.5,
+			firstLine: 5.5,
+			lineGap: 3,
 			centerBelow: 5,
 			ring: 208,
 			dots: 158,
@@ -71,8 +71,8 @@ const shapes: { fit: "wide" | "middle" | "slim" | "tiny"; shape: DialShape }[] =
 		shape: {
 			width: 280,
 			height: 216,
-			firstLine: 6.5,
-			lineGap: 2.5,
+			firstLine: 5.5,
+			lineGap: 3,
 			centerBelow: 5,
 			ring: 164,
 			dots: 122,
@@ -96,7 +96,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 	<p class="caption" aria-hidden="true">自分で決められること</p>
 	{
 		dials.map(({ fit, shape, drawing }) => (
-			<svg class={fit} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`}>
+			<svg class={fit} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`} role="none">
 				<linearGradient id={`ring-${fit}`} gradientUnits="userSpaceOnUse" x1={-shape.ring} x2="0">
 					<stop /><stop offset="1" />
 				</linearGradient>
@@ -104,7 +104,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 					<path class="ring" d={drawing.ring} stroke={`url(#ring-${fit})`} />
 					<path class="ticks" d={drawing.ticks} />
 					{drawing.lines.map(({ topic, path, lead, dot, name, choice }, line) => (
-						<a href={`#${topic.id}`} data-line={line}>
+						<a href={`#${topic.id}`} data-line={line} aria-label={`${topic.name}：${topic.choice}`}>
 							<path class="line" d={path} pathLength="1" style={`--nth: ${line}`} />
 							<path class="lead" d={lead} />
 							<path class="pulse" d={path} style={delay(line)} />

@@ -42,11 +42,12 @@ export function play(root: HTMLElement) {
 
 	const playing = () => wanted && seen;
 	function show(jumps = false) {
-		draw(scene, time, playing(), jumps);
 		const { beats = [], length = 1 } = scenes[scene] ?? {};
 		const passed = beats.filter(({ at }) => at <= time);
+		// Before the parts are measured: some depend on it.
 		root.dataset.scene = String(scene);
 		root.dataset.moment = passed.findLast(({ moment }) => moment)?.moment ?? "";
+		draw(scene, time, playing(), jumps);
 		for (const [i, button] of buttons.entries()) {
 			button.style.setProperty("--progress", String(i === scene ? Math.min(time / length, 1) : 0));
 		}

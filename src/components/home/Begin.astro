@@ -31,14 +31,14 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <ol>
 	<li>
 		<b>マシンに入れる</b>
-		<p>Claude Code にログインした Mac か Linux に、<span class="phrase">セッションを動かす</span> <span class="phrase">gasho-daemon と、</span><span class="phrase">それをアプリに</span><span class="phrase">つなぐ</span> <span class="phrase">Gasho サーバーを</span>入れます。</p>
+		<p>Claude Code にログインした Mac か Linux に、<span class="phrase">セッションを動かす</span> <span class="phrase">gasho-daemon と、</span><span class="phrase">それをアプリに</span><span class="phrase">つなぐ</span> <span class="phrase">Gasho サーバー（gasho-hub）を</span>入れます。</p>
 		<div class="seen commands">
 			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code></div>)}
 		</div>
 	</li>
 	<li>
 		<b>アプリをつなぐ</b>
-		<p>アプリをダウンロードして開きます。登録コードは 1&nbsp;回で使い終わるので、<span class="phrase">gasho-hub pair で</span><span class="phrase">もう 1&nbsp;つ出して</span>入れます。</p>
+		<p>アプリをダウンロードして開きます。手順 1 の登録コードは使い終わっているので、<span class="phrase">gasho-hub pair で</span><span class="phrase">もう 1&nbsp;つ出して</span>入れます。</p>
 		<div class="seen pair" aria-hidden="true">
 			<span class="title"><KeyRound size={15} /><span>この端末を登録する</span></span>
 			<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>
@@ -48,7 +48,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	</li>
 	<li>
 		<b>repo を選んで、頼む</b>
-		<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。worktree を選んで、ふだんの言葉で頼みます。</p>
+		<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。選んで、ふだんの言葉で頼みます。worktree を分けて進めることも、頼めます。</p>
 		<div class="seen work" aria-hidden="true">
 			<span class="repository"><ChevronDown size={14} />sample-app</span>
 			{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}
@@ -60,7 +60,8 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <style>
 	ol {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		/* The first is as wide as its commands. */
+		grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
 		gap: 24px;
 		margin: 0;
 		padding: 0;
@@ -107,9 +108,9 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		gap: 12px;
 		margin-top: 18px;
 		padding: 16px;
-		border-radius: 12px;
+		border-radius: 16px;
 		background: var(--paper);
-		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		box-shadow: inset 0 0 0 1px #ffffff42;
 		color: var(--ink);
 	}
 	i {

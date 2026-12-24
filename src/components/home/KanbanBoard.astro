@@ -48,7 +48,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 				<div class="columns">
 					{
 						drawn.map(({ name, color, cards }) => (
-							<div class="column" data-column={name}>
+							<div class:list={["column", { closed: name !== first?.name && !cards.some(({ is }) => is) }]} data-column={name}>
 								<div class="head"><i style={`background: ${color}`} /><b>{name}</b><span>{cards.filter((card) => !gone(card, name)).length}</span></div>
 								<div class="cards">
 									{cards.map((card) => (
@@ -429,6 +429,13 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		color: #60a5fa;
 		font-size: calc(11 * var(--u));
 	}
+	/* The others go back, so that the one stands out. */
+	.columns:has(.moved) .card:not(.moved) > * {
+		opacity: 0.72;
+	}
+	.card > * {
+		transition: opacity 0.3s;
+	}
 	.card.moved {
 		border-color: #60a5fa;
 		box-shadow: 0 0 0 calc(3 * var(--u)) #60a5fa21;
@@ -604,16 +611,15 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		width: calc(var(--icon, 14) * var(--u));
 		height: calc(var(--icon, 14) * var(--u));
 	}
-	/* All of the columns below each other, with a line for each card. */
+	/* The columns below each other, with a line for each card. */
 	@container (max-width: 760px) {
 		.requests {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 8px;
 		}
 		.note {
-			top: calc(100% + 38px);
-			right: auto;
-			left: 0;
+			position: static;
+			line-height: 22px;
 		}
 		button {
 			min-height: 48px;
@@ -629,6 +635,9 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		}
 		.columns {
 			grid-template-columns: minmax(0, 1fr);
+			align-content: start;
+			/* With the place that a card has left, so that nothing below moves. */
+			min-height: 433px;
 			padding-bottom: 14px;
 		}
 		.cards {
@@ -636,6 +645,13 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		}
 		.column:has(.none) {
 			display: none;
+		}
+		/* Only the two between which the cards move are open. */
+		.closed .cards {
+			display: none;
+		}
+		.closed {
+			padding-bottom: 3px;
 		}
 		.head {
 			height: 29px;

@@ -174,7 +174,7 @@ const ideas = [
 					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
 						<div class="rule">
 							<small>my-board/index.ts</small>
-							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--row: ${i}`}>{line}</span>)}
+							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--row: ${i * 0.8}`}>{line}</span>)}
 						</div>
 					</Answer>
 				</div>
@@ -383,12 +383,30 @@ const ideas = [
 	}
 	@keyframes sort {
 		from {
-			border-color: #ffffff14;
 			translate: calc(var(--right) * -192 * var(--u)) calc(var(--down) * -1 * var(--u));
 		}
 		40% {
 			rotate: -1.4deg;
-			box-shadow: 0 calc(18 * var(--u)) calc(34 * var(--u)) #000c;
+		}
+	}
+	/* The shadow on the way, drawn once and faded, instead of drawn again in every frame. */
+	.sorted {
+		position: relative;
+	}
+	.sorted::after {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: 0 calc(18 * var(--u)) calc(34 * var(--u)) #000c;
+		opacity: 0;
+		content: "";
+	}
+	:global([data-playing]) .sorted::after {
+		animation: lift 1.2s calc(var(--nth) * 130ms) cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	@keyframes lift {
+		40% {
+			opacity: 1;
 		}
 	}
 	/* The line above has pushed them down. */
@@ -666,17 +684,16 @@ const ideas = [
 			animation-name: sort-below;
 		}
 		/* They wait until the panel has gone. */
-		:global([data-playing]) .kanban:has(> .panel:not([hidden])) .sorted {
+		:global([data-playing]) .kanban:has(> .panel:not([hidden])) .sorted,
+		:global([data-playing]) .kanban:has(> .panel:not([hidden])) .sorted::after {
 			animation-name: none;
 		}
 		@keyframes sort-below {
 			from {
-				border-color: #ffffff14;
 				translate: 0 calc(var(--down-phone) * -1 * var(--u));
 			}
 			40% {
 				rotate: -1deg;
-				box-shadow: 0 calc(18 * var(--u)) calc(34 * var(--u)) #000c;
 			}
 		}
 	}

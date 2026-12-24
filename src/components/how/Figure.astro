@@ -119,7 +119,7 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		}
 	</div>
 
-	<div class="rows">
+	<div class="rows" aria-live="polite">
 		{
 			things.map(({ id, name, goes, kept, outside }) => (
 				<section class:list={["row", { chosen: id === first?.id }]} data-row={id}>

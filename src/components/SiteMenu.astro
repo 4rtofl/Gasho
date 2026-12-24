@@ -131,10 +131,6 @@ const here = groups.some(({ links }) => links.some(({ href }) => pathname.starts
 	[open] > summary :global(svg) {
 		rotate: 180deg;
 	}
-	/* global.css takes a part of the icon away, for a plus to become a minus. */
-	[open] > summary :global(path) {
-		display: inline;
-	}
 	/* The gap over it is its own, so that the pointer gets there. */
 	.panel {
 		position: absolute;

@@ -1,0 +1,65 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The ways to begin, from the list of docs/getting-started.md (the slot): each of its items is a link as a whole.
+---
+
+<div class="ways"><slot /></div>
+
+<style>
+	.ways :global(ul) {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+		margin-top: 28px;
+		padding: 0;
+		list-style: none;
+	}
+	.ways :global(li) {
+		position: relative;
+		margin: 0;
+		padding: 16px 18px 18px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 12px;
+	}
+	.ways :global(li:hover) {
+		border-color: var(--ink-soft);
+	}
+	/* The one that this page goes on with. */
+	.ways :global(li:first-child) {
+		border-color: var(--ink);
+		background: var(--inset);
+	}
+	.ways :global(a) {
+		display: block;
+		font-size: 16px;
+		font-weight: 620;
+		line-height: 1.55;
+		text-decoration: none;
+	}
+	.ways :global(a::after) {
+		position: absolute;
+		inset: 0;
+		border-radius: 12px;
+		content: "";
+	}
+	.ways :global(a:focus-visible) {
+		outline: none;
+	}
+	.ways :global(a:focus-visible::after) {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+	.ways :global(p + p) {
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.75;
+	}
+	@media (max-width: 1240px) {
+		.ways :global(ul) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

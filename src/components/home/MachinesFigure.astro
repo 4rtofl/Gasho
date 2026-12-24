@@ -194,8 +194,8 @@ const nth = (place: number) => `--nth: ${place}`;
 				}
 				<rect class="hub" x={slim.hub - 7} y={slim.middle - 56} width="14" height="112" rx="7" />
 			</g>
-			<text class="server" y={slim.hub + 4.5}>Gasho サーバー</text>
-			<text class="note small" x="330" y={slim.hub + 4} text-anchor="end">自宅のマシンか VPS</text>
+			<text class="server" x="11" y={slim.hub + 4.5}>Gasho サーバー</text>
+			<text class="note small" x="330" y={slim.hub + 4} text-anchor="end">自宅か VPS</text>
 		</svg>
 
 		<div class="screen" aria-hidden="true">
@@ -249,6 +249,8 @@ const nth = (place: number) => `--nth: ${place}`;
 		position: relative;
 		/* Without the names of the computers, which are in the row of the button (Once.astro). */
 		height: calc(388 * var(--u));
+		/* The drawing starts with a space. */
+		margin-top: calc(-20 * var(--u));
 	}
 	svg.wide {
 		width: calc(540 * var(--u));
@@ -501,10 +503,10 @@ const nth = (place: number) => `--nth: ${place}`;
 		border-radius: 50%;
 		font-size: calc(11 * var(--u));
 	}
-	.before .later span {
+	.before .later > :first-child {
 		border-color: var(--edge);
 	}
-	.before .done span {
+	.before .done > :first-child {
 		background: #fafafa;
 		color: #0a0a0a;
 	}
@@ -541,7 +543,6 @@ const nth = (place: number) => `--nth: ${place}`;
 	.computers {
 		--icon: 17;
 		display: flex;
-		justify-content: center;
 		gap: calc(34 * var(--u));
 		/* In the middle of the row of the button, too. */
 		padding-top: calc(31px - 10.5 * var(--u));
@@ -682,9 +683,10 @@ const nth = (place: number) => `--nth: ${place}`;
 
 	@container (max-width: 660px) {
 		.figure {
-			--u: calc(min(100cqw, 440px) / 330);
+			--u: calc(min(100cqw + var(--beyond, 0px), 440px) / 330);
 			width: calc(330 * var(--u));
 			height: auto;
+			margin: 0 0 0 calc(-1 * var(--beyond, 0px));
 		}
 		svg.wide {
 			display: none;
@@ -697,7 +699,7 @@ const nth = (place: number) => `--nth: ${place}`;
 			font-size: 15px;
 		}
 		.server {
-			font-size: 13px;
+			font-size: 12.5px;
 		}
 		.screen {
 			position: relative;
@@ -731,11 +733,13 @@ const nth = (place: number) => `--nth: ${place}`;
 		.computers {
 			justify-content: space-between;
 			gap: 0;
+			margin-left: var(--beyond, 0px);
 			padding-top: calc(17 * var(--u));
-			font-size: calc(13 * var(--u));
+			font-size: min(12.5px, 3.2vw);
+			white-space: nowrap;
 		}
 		.computers em {
-			font-size: calc(12 * var(--u));
+			font-size: 11px;
 		}
 	}
 </style>

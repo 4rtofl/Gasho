@@ -58,15 +58,14 @@ const sessions: { name: string; rows: Row[]; folds?: boolean }[] = [
 	},
 ];
 const chosen: Record<string, When> = {
-	"api-types": during(["api", "other"]),
-	"login-error": during(["other", "sessions"]),
+	"login-error": during(["login", "sessions"]),
 };
 const folded = during(["folded", "unfolded"]);
 /** Folded, only the row of the open session stays. */
 const unfolded = during(["sessions", "folded"], ["unfolded"]);
 ---
 
-<div {...during(["api", "sessions"])}>
+<div {...during(["login", "sessions"])}>
 	<div class="heading"><span>worktree</span><ListFilter /><BookOpen /></div>
 	{
 		repositories.map(({ name, worktrees }) => (
@@ -80,7 +79,7 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 	}
 </div>
 <div class="after" {...during(["sessions"])}>
-	<i class="arrives" {...during(["sessions", "listed"])}></i><i class="opens" {...during(["unfolded"])}></i>
+	<i class="arrives" {...during(["sessions", "one"])}></i><i class="opens" {...during(["unfolded"])}></i>
 	<div class="heading"><span>セッション</span><FolderGit /><Plus /></div>
 	{
 		sessions.map(({ name, rows, folds }, i) => (

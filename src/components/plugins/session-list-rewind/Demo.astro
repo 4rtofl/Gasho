@@ -7,31 +7,23 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
 import Film from "../../film/Film.astro";
-import type { When } from "../../film/script.ts";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Dot from "../kit/Dot.astro";
-import { WINDOW } from "../kit/look.ts";
 import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
-import Types from "../kit/Types.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
 import List from "./List.astro";
 
-const api = during(["api", "other"]);
-const test = during(["other", "login"], ["one", "asked"]);
+const test = during(["one", "asked"]);
 const login = during(["login", "one"]);
+/** Before the plugin: the sessions of one worktree are tabs. */
+const before = during(["login", "sessions"]);
 const tabs = [
-	{ when: api, sessions: [{ name: "API の型", busy: false, open: api }] },
-	{
-		when: during(["other", "sessions"]),
-		sessions: [
-			{ name: "テストを足す", busy: true, open: during(["other", "login"]) },
-			{ name: "ログインのエラー", busy: false, spot: "tab-login", open: during(["login", "sessions"]) },
-			{ name: "言い回しを直す", busy: false },
-		],
-	},
+	{ name: "テストを足す", busy: true },
+	{ name: "ログインのエラー", busy: false, open: true },
+	{ name: "言い回しを直す", busy: false },
 ];
 const asked = during(["asked", "allowed"]);
 const allowed = during(["allowed", "resumed"]);
@@ -41,7 +33,7 @@ const resumed = during(["resumed"]);
 <Film
 	scenes={scenes}
 	still={still}
-	size={WINDOW}
+	size={[1400, 720]}
 	phone={[520, 720]}
 	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。畳んでも返事を待つ数が残り、その会話を 1 回で開いて答えられる"
 >
@@ -51,18 +43,11 @@ const resumed = during(["resumed"]);
 			<i class="near" data-spot="left"></i>
 			<History />
 			{
-				tabs.map(({ when, sessions }) => (
-					<>
-						{sessions.map(({ name, busy, spot, open }: { name: string; busy: boolean; spot?: string; open?: When }) => (
-							<span data-spot={spot} {...when}>{open && <i class="open" {...open} />}<Dot states={[{ is: busy ? "busy" : "idle" }]} />{name}<X /></span>
-						))}
-					</>
+				tabs.map(({ name, busy, open }) => (
+					<span {...before}>{open && <i class="open" />}<Dot states={[{ is: busy ? "busy" : "idle" }]} />{name}<X /></span>
 				))
 			}
-			<b {...during(["api", "sessions"])}><Plus /></b>
-		</div>
-		<div class="screen" {...api}>
-			<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server"><Fragment slot="tabs"></Fragment><Types /></Session>
+			<b {...before}><Plus /></b>
 		</div>
 		<div class="screen" {...test}>
 			<Session name="テストを足す" worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>

@@ -94,9 +94,14 @@ const { silent } = Astro.props;
 	.once:not([data-moves="on"]) :global(.pointer) {
 		visibility: hidden;
 	}
-	[data-moves="on"] :global(.pointer) {
-		opacity: 0;
-		transition: opacity 0.4s 5s;
+	/* Its path, as the figures have animations for the opacity of the whole. */
+	[data-moves="on"] :global(.pointer path) {
+		animation: pointer-leaves 0.4s 5s forwards;
+	}
+	@keyframes pointer-leaves {
+		to {
+			opacity: 0;
+		}
 	}
 	/* Below the figure, in the space before the next section. */
 	button {

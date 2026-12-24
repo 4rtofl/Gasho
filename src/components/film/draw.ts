@@ -207,11 +207,13 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			}
 			const own = changes[number] ?? [];
 			show(own.findLast(({ at }) => at <= time)?.moment ?? 0);
+			let types = false;
 			for (const { element, spans, text, times } of fields) {
 				if (element.hidden) continue;
 				const since = own.find(({ moment }) => spans.some(([from]) => from === moment));
 				const typed = since ? times.filter((typed) => typed <= time - since.at).length : text.length;
 				element.textContent = text.slice(0, typed).join("");
+				types ||= typed > 0 && typed < text.length;
 			}
 
 			const track = tracks[number];
@@ -223,7 +225,8 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			const coming = next !== undefined && time >= next.at - REACH;
 			const spot = coming ? undefined : last?.spot;
 			pointer.hidden = track.presses.length === 0;
-			pointer.toggleAttribute("data-away", !coming && !(last && time < last.at + REST));
+			// As on a Mac, it is not in the way of what is typed.
+			pointer.toggleAttribute("data-away", !coming && (types || !last || time >= last.at + REST));
 			pointer.toggleAttribute("data-pressing", last !== undefined && time < last.at + PRESS);
 			if (spot !== under) {
 				under?.removeAttribute("data-hover");

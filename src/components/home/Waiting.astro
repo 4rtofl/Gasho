@@ -20,8 +20,18 @@ const sessions = [
 		asks: "質問への回答を待っています",
 	},
 	{ name: "ログインのエラー", place: "fix/login-error · mac-mini", model: "claude-opus-5-6", ago: "いま" },
+	{ name: "README", place: "docs/readme · mac-mini", model: "claude-sonnet-5-6", ago: "4 分前" },
 	{ name: "依存の更新", place: "chore/update-deps · build-server", model: "gpt-6.2", ago: "9 分前" },
+	{ name: "トップ", place: "feat/top-page · gpu-server", model: "gemini-4-neon", ago: "12 分前" },
+	{ name: "API の型", place: "feat/api-types · build-server", model: "gpt-6.2", ago: "3 時間前", idle: true },
 ];
+/** Before it asks, that one is after those that have done something since. */
+const LAST = 4;
+/** How many places away each of them was: in two columns, and in one, which has only the first three. */
+const from = (i: number) => {
+	const was = i === 0 ? LAST : i <= LAST ? i - 1 : i;
+	return `--x: ${(was % 2) - (i % 2)}; --y: ${Math.floor(was / 2) - Math.floor(i / 2)}; --below: ${i === 0 ? 2 : -1}`;
+};
 const choices = [
 	{ name: "入力欄の下（推奨）", about: "どの欄を直すかが、すぐに分かります。" },
 	{ name: "画面の上", about: "まとめて読めます。" },
@@ -32,10 +42,10 @@ const choices = [
 	<div class="waiting">
 		<div class="crop home">
 			{
-				sessions.map(({ name, place, model, ago, asks }) => (
-					<div class:list={["session", { asks }]} style={`--from: ${asks ? sessions.length - 1 : -1}`}>
+				sessions.map(({ name, place, model, ago, asks, idle }, i) => (
+					<div class:list={["session", { asks }]} style={from(i)}>
 						<div class="state">
-							{asks ? <span class="badge"><i />確認待ち</span> : <i />}
+							{asks ? <span class="badge"><i />確認待ち</span> : <i class:list={{ idle }} />}
 							{asks && <i class="before" />}
 							<small class="ago">{ago}</small>
 							{asks && <small class="before ago">18 分前</small>}
@@ -126,6 +136,8 @@ const choices = [
 	.home {
 		--gap: 11px;
 		display: grid;
+		/* As the app does it at this width. */
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		grid-auto-rows: 1fr;
 		gap: var(--gap);
 		padding: 16px;
@@ -156,6 +168,9 @@ const choices = [
 		height: 9px;
 		border-radius: 50%;
 		background: var(--busy);
+	}
+	.state > .idle {
+		background: var(--idle);
 	}
 	.state .badge {
 		margin-left: -4px;
@@ -196,7 +211,7 @@ const choices = [
 		overflow: hidden;
 	}
 	.turn {
-		padding: 14px 20px 16px;
+		padding: 14px 20px 12px;
 		color: #fafafa;
 		font-size: 13.5px;
 	}
@@ -236,6 +251,8 @@ const choices = [
 		font-size: 17px;
 	}
 	.question {
+		/* For the way of the pointer. */
+		container-type: inline-size;
 		position: relative;
 		margin: auto 16px 16px;
 		padding: 11px 15px 0;
@@ -380,7 +397,7 @@ const choices = [
 	}
 	@keyframes waiting-goes {
 		from {
-			translate: 0 calc(var(--from) * (100% + var(--gap)));
+			translate: calc(var(--x) * (100% + var(--gap))) calc(var(--y) * (100% + var(--gap)));
 		}
 	}
 	@keyframes waiting-asks {
@@ -427,13 +444,24 @@ const choices = [
 		}
 		42%,
 		58% {
-			translate: calc(-1 * (100cqw * var(--opened, 0.53) - 124px)) -158px;
+			translate: calc(46px - 100cqw) -156px;
 		}
 	}
-	/* One below the other, and fewer of the sessions. */
+	@container (max-width: 900px) {
+		.home {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.session {
+			--x: 0 !important;
+			--y: var(--below) !important;
+		}
+		.session:nth-child(n + 4) {
+			display: none;
+		}
+	}
+	/* One below the other. */
 	@container (max-width: 560px) {
 		.waiting {
-			--opened: 1;
 			grid-template-columns: minmax(0, 1fr);
 			gap: 14px;
 		}
@@ -443,8 +471,14 @@ const choices = [
 		.model {
 			display: none;
 		}
+		.turn {
+			display: none;
+		}
+		.now {
+			top: 104px;
+		}
 		.question {
-			margin: 0 12px 12px;
+			margin: 12px;
 		}
 	}
 </style>

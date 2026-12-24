@@ -36,11 +36,9 @@ const conversations = [
 
 <div class="basics">
 	<div class="first">
-		<div class="about">
-			<h3><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る</span></h3>
-			<p>質問や確認で止まったセッションは、ホームの先頭に移ります。会話を開いて答えると、作業が続きます。</p>
-		</div>
 		<div class="shown" aria-hidden="true"><Waiting /></div>
+		<h3><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る</span></h3>
+		<p>質問や確認で止まったセッションは、ホームの先頭に移ります。会話を開いて答えると、作業が続きます。</p>
 	</div>
 	<dl>
 		<div>
@@ -139,14 +137,14 @@ const conversations = [
 <style>
 	.first {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		align-items: start;
-		gap: 24px;
-		margin-bottom: 56px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: first baseline;
+		gap: 20px 24px;
+		margin-bottom: 64px;
 	}
 	.shown {
 		container-type: inline-size;
-		grid-column: span 2;
+		grid-column: 1 / -1;
 	}
 	h3 {
 		margin: 0;
@@ -156,8 +154,7 @@ const conversations = [
 		letter-spacing: -0.02em;
 		font-feature-settings: "palt";
 	}
-	.about p {
-		margin-top: 12px;
+	.first p {
 		color: var(--ink-soft);
 		font-size: 15.5px;
 		line-height: 1.85;
@@ -165,7 +162,7 @@ const conversations = [
 	dl {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 48px 28px;
+		gap: 24px;
 	}
 	dl > div {
 		display: flex;
@@ -551,12 +548,11 @@ const conversations = [
 	@media (max-width: 1140px) {
 		.first {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 24px;
-			margin-bottom: 44px;
+			gap: 6px;
+			margin-bottom: 48px;
 		}
 		.shown {
-			grid-column: auto;
-			margin-left: calc(-1 * var(--beyond, 0px));
+			margin: 0 0 10px calc(-1 * var(--beyond, 0px));
 		}
 		h3 {
 			font-size: 19px;

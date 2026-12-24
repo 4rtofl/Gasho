@@ -9,6 +9,7 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 import Check from "@lucide/astro/icons/check";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Zap from "@lucide/astro/icons/zap";
+import { phrases } from "../../phrases.ts";
 import { columns } from "./board.ts";
 import Once from "./Once.astro";
 import { requests, rule } from "./rules.ts";
@@ -70,7 +71,7 @@ const drawn = [
 					<div class="answer">
 						<small>Claude</small>
 						<b data-turn="" hidden>カードを、進み具合に合う列に置くようにした</b>
-						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id}>{answer}</b>)}
+						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id} set:html={phrases(answer)} />)}
 						<div class="rule">
 							<small>my-board/index.ts</small>
 							{rule.slice(0, 3).map((line) => <span>{line}</span>)}
@@ -483,6 +484,7 @@ const drawn = [
 	}
 	.answer > b {
 		display: block;
+		word-break: keep-all;
 		margin-top: 2px;
 		font-size: 14px;
 		font-weight: 600;

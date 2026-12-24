@@ -54,11 +54,19 @@ const basics = [
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
 			<p>worktree に分けて、エージェントを並べて動かすことは、いまの多くの ADE でもできます。<br />Gasho は、画面・動き・場所まで、使う人が決められるようにしました。</p>
+			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
+
+		<Stop topic="board">
+			<h3>会話で、作り変える。</h3>
+			<p slot="side">どのカードをどの列に置くかは、進め方によって違います。頼むと、Claude が決め方のコードを書き直し、カードがその場で移ります。下の 3 つを押すと、試せます。Claude を待つ時間は省いています。</p>
+			<KanbanBoard slot="figure" />
+		</Stop>
 
 		<Stop topic="plugins" size="full">
 			<h3><span class="phrase">サイドバーから</span><span class="phrase">回答の中まで、</span><span class="phrase">プラグインで変えられる。</span></h3>
 			<p>プラグインの部品を置ける場所は、<span class="phrase">18 か所</span>あります。タブを足し、一覧を並べ替え、回答の中にボタンを出せます。カタログから選んで入れるか、TypeScript か Rust で自分で書きます。入れても書き直しても、起動し直さずに画面が変わります。</p>
+			<p class="more"><a href="/plugins/">14 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
 
@@ -68,15 +76,10 @@ const basics = [
 			<Numbers slot="side" />
 		</Stop>
 
-		<Stop topic="board">
-			<h3>会話で、作り変える。</h3>
-			<p slot="side">どのカードをどの列に置くかは、進め方によって違います。頼むと、Claude が決め方のコードを書き直し、カードがその場で移ります。下の 3 つを押すと、試せます。Claude を待つ時間は省いています。</p>
-			<KanbanBoard slot="figure" />
-		</Stop>
-
 		<Stop topic="triggers" size="small">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
 			<p>「レビューが付いたら、直して返事をする」と会話で伝えておくと、そのときにセッションが起動して、作業を始めます。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。</p>
+			<p class="more"><a href="/automations/">1 日の動きを、図で見る</a></p>
 			<AutomationsCard slot="side" />
 		</Stop>
 
@@ -90,6 +93,7 @@ const basics = [
 		<Stop topic="machines">
 			<h3><span class="phrase">どのマシンで動かすかも、</span><span class="phrase">自分で決める。</span></h3>
 			<p>Mac や Linux のマシンに gasho-daemon というプログラムを入れると、そこでセッションが動きます。重い作業は別のマシンに任せて、手元には画面だけを出せます。アプリを閉じても、作業は続きます。</p>
+			<p class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
 			<dl slot="side">
 				<div><dt>別のパソコンから</dt><dd>登録コードを入れると、同じ一覧が開きます。</dd></div>
 				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Claude のアプリでも続けられます。</dd></div>
@@ -179,6 +183,17 @@ const basics = [
 		color: var(--ink-soft);
 		font-size: 16.5px;
 		line-height: 1.9;
+	}
+	.more {
+		font-size: 15px;
+	}
+	.more a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.more a:hover {
+		text-decoration-color: currentColor;
 	}
 	dl {
 		align-self: start;

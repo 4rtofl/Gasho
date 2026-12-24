@@ -141,7 +141,7 @@ summary {
 	list-style: none;
 }
 summary::-webkit-details-marker,
-[open] > summary path:last-child {
+[open] > summary .lucide-plus path:last-child {
 	display: none;
 }
 

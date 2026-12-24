@@ -11,12 +11,12 @@ import type { When } from "../../film/script.ts";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Dot from "../kit/Dot.astro";
+import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import Types from "../kit/Types.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
 import List from "./List.astro";
-import Permission from "./Permission.astro";
 
 const api = during(["api", "other"]);
 const test = during(["other", "login"], ["one", "asked"]);

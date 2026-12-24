@@ -7,6 +7,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import Shelf from "../kit/Shelf.astro";
 import { themes } from "../kit/themes.ts";
@@ -27,10 +28,11 @@ const plugins = {
 } as const;
 const first = during(["plain", "shelf"], ["back", "asked"]);
 const second = during(["asked"]);
-const busy = during(["asked"]);
+const wanted = during(["wanted", "allowed"]);
 const states: Is[] = [
 	{ is: "idle", when: during(["plain", "asked"]) },
-	{ is: "busy", when: busy },
+	{ is: "busy", when: during(["asked", "wanted"], ["allowed"]) },
+	{ is: "waiting", when: wanted },
 ];
 const fields = [
 	["お名前", "name", "必須"],
@@ -70,9 +72,21 @@ const fields = [
 				</div>
 				<div {...second}>
 					<Answer turn={2} at="16:44" request={request} took="" when={during(["plain", "plain"])}>
-						<div slot="work" {...busy}><Working doing={[{ text: "種類の欄を、必須に直しています" }]} tools={[{ name: "Read", on: "src/form.ts", done: {} }, { name: "Edit", on: "src/form.ts", under: {} }]} /></div>
+						<div slot="work" {...second}>
+							<Working
+								doing={[
+									{ text: "種類の欄を、必須に直しています", when: during(["asked", "wanted"]) },
+									{ text: "直した所を、テストで確かめます", when: during(["wanted"]) },
+								]}
+								tools={[
+									{ name: "Edit", on: "src/form.ts", under: during(["asked", "wanted"]), done: during(["wanted"]) },
+									{ name: "Bash", on: "npm test", when: during(["wanted"]), under: during(["wanted"]) },
+								]}
+							/>
+						</div>
 					</Answer>
 				</div>
+				<div slot="queue" {...wanted}><Permission tool="Bash" on="npm test" /></div>
 			</Session>
 		</div>
 	</Window>

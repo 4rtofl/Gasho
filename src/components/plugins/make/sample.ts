@@ -55,7 +55,7 @@ function Requests({ machine, session }: ConversationEndProps) {
 export default definePlugin({
   conversationEnd: [
     {
-      id: "requests",
+      id: "buttons",
       when: ({ session }) => session.status === "idle",
       component: Requests,
     },
@@ -64,13 +64,13 @@ export default definePlugin({
 
 /** Lets npm read GitHub Packages: with a token for this only, or with the one of the GitHub CLI. */
 export const token = `npm config set @4rtofl:registry https://npm.pkg.github.com
-npm config set //npm.pkg.github.com/:_authToken <トークン>`;
+npm config set //npm.pkg.github.com/:_authToken "<トークン>"`;
 export const borrowed = `gh auth refresh -s read:packages
 npm config set @4rtofl:registry https://npm.pkg.github.com
 npm config set //npm.pkg.github.com/:_authToken "$(gh auth token)"`;
 export const prepare = `mkdir -p requests/src/web && cd requests
 npm init -y
-npm install -D @gasho/plugin-sdk@npm:@4rtofl/gasho-plugin-sdk@^1`;
+npm install -D "@gasho/plugin-sdk@npm:@4rtofl/gasho-plugin-sdk@^1"`;
 export const build = "npx gasho-plugin build";
 export const link = "gasho-hub plugin add --link dist";
 
@@ -81,9 +81,9 @@ export const wish = `Gasho のプラグインを、このフォルダーに作�
 ボタンにする指示：「${requests.join("」「")}」「${another}」
 
 先に読むもの：
-- node_modules/@gasho/plugin-sdk/lib/index.d.ts（画面に足せる場所と、使える関数の型）
-- https://gasho.app/docs/plugins/（作り方と、gasho-plugin.json の書き方）
-- https://github.com/4rtofl/Gasho.Plugins/tree/main/ok（似たことをするプラグインのコード）
+- node_modules/@gasho/plugin-sdk/lib/index.d.ts （画面に足せる場所と、使える関数の型）
+- https://gasho.app/docs/plugins/ （作り方と、gasho-plugin.json の書き方）
+- https://github.com/4rtofl/Gasho.Plugins/tree/main/ok （似たことをするプラグインのコード）
 
-gasho-plugin.json の api には、使ったもののうち、いちばん新しい版を書いてください。permissions には、使う権限だけを書いてください。
+gasho-plugin.json の api には、使った場所と関数が要る版のうち、いちばん新しいものを書いてください。permissions には、使う権限だけを書いてください。
 npx gasho-plugin build が通ったら、gasho-hub plugin add --link dist で入れてください。`;

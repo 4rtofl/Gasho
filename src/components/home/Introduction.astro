@@ -45,4 +45,10 @@ import { topics } from "./topics.ts";
 		position: relative;
 		padding-left: var(--indent);
 	}
+	/* On a wide screen, the window goes beyond the text on both sides, as long as all of it fits on the screen. */
+	@media (min-width: 1440px) {
+		.introduction :global(.frame) {
+			margin-inline: calc(-1 * clamp(0px, min(100vw - 1408px, 143vh - 1216px) / 2, 120px));
+		}
+	}
 </style>

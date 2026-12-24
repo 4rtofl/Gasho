@@ -11,7 +11,17 @@ import Turn from "./Turn.astro";
 import Working from "./Working.astro";
 ---
 
-<Session name="お問い合わせのフォーム" machine="gpu-server" repository="sample-site" idle={during(["empty", "added"])} busy={during(["added"])}>
+<Session
+	name="お問い合わせのフォーム"
+	untitled={during(["empty", "added"])}
+	titled={during(["added"])}
+	machine="gpu-server"
+	repository="sample-site"
+	folder="contact-form"
+	idle={during(["empty", "added"])}
+	busy={during(["added"])}
+>
+	<p class="none" {...during(["empty", "added"])}>まだ会話がありません</p>
 	<div {...during(["added"])}>
 		<Turn heading="1 件目 · あなた · 14:20">{requests.add}</Turn>
 		<Working
@@ -31,3 +41,12 @@ import Working from "./Working.astro";
 		turns={[{ under: during(["added"]) }]}
 	/>
 </Session>
+
+<style>
+	.none {
+		margin-top: calc(200 * var(--u));
+		color: var(--soft);
+		font-size: calc(14 * var(--u));
+		text-align: center;
+	}
+</style>

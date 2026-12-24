@@ -3,184 +3,188 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The Kanban plugin's page. A request in the panel on its right changes the rule by which a card gets into a column, and
-// one of the cards moves.
+// The Kanban plugin's page. At first every card is in the first column. A request in the panel on its right makes Claude
+// write the rule that puts them into the others.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import GitMerge from "@lucide/astro/icons/git-merge";
-import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Settings2 from "@lucide/astro/icons/settings-2";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
 import Zap from "@lucide/astro/icons/zap";
-import { columns } from "../home/board.ts";
+import { type Card, pulls } from "../home/board.ts";
+import { repositories } from "../home/sample.ts";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
 import { during, requests } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
 
-const open = { icon: GitPullRequest, color: "#34d399" };
-const merged = { icon: GitMerge, color: "#a684ff" };
-const board = [
-	...columns,
+const { open, draft, none, merged } = pulls;
+/** One for each worktree, and a pull request without one, in the order in which they are piled up. */
+const pile: Card[] = [
+	{ pull: open, name: "login-error", ago: "26 分前", title: "ログインのエラーを直す", chip: "PR #42" },
+	{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", busy: true },
+	{ pull: none, name: "og-image", ago: "1 時間前", title: "feat/og-image", chip: "Issue #31" },
+	{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文を直す", chip: "PR #37" },
+	{ pull: none, name: "top-page", ago: "12 分前", title: "feat/top-page", chip: "Issue #35", busy: true },
+	{ pull: open, name: "update-deps", ago: "2 分前", title: "依存を更新する", chip: "PR #44" },
+	{ pull: merged, name: "api-types", ago: "3 時間前", title: "API の型を足す", chip: "PR #38" },
+	{ pull: none, name: "sign-up", ago: "6 分前", title: "feat/sign-up", chip: "Issue #29", busy: true },
+	{ pull: open, name: "PR #45", ago: "昨日", title: "手順に図を足す", chip: "worktree なし" },
+];
+const columns = [
+	{ name: "自分の番", color: "#fe9a00", why: "PR がまだない", cards: ["og-image"] },
 	{
-		name: "レビュー待ち",
-		color: "#a684ff",
-		cards: [
-			{
-				pull: open,
-				name: "sign-up",
-				ago: "2 時間前",
-				title: "登録の画面を足す",
-				why: "レビューを待っている",
-				chip: "PR #39",
-			},
-			{
-				pull: open,
-				name: "contact-form",
-				ago: "昨日",
-				title: "フォームの文を直す",
-				why: "レビューを待っている",
-				chip: "PR #37",
-			},
-		],
+		name: "エージェント作業中",
+		color: "#00bc7d",
+		why: "Claude が作業している",
+		cards: ["readme", "top-page", "sign-up"],
 	},
-	{
-		name: "完了",
-		color: "#737373",
-		cards: [
-			{ pull: merged, name: "PR #36", ago: "昨日", title: "検索を速くする", why: "マージした", chip: "worktree なし" },
-			{ pull: merged, name: "PR #34", ago: "2 日前", title: "色をそろえる", why: "マージした", chip: "worktree なし" },
-			{
-				pull: merged,
-				name: "PR #30",
-				ago: "3 日前",
-				title: "登録の文を直す",
-				why: "マージした",
-				chip: "worktree なし",
-			},
-		],
-	},
-].map(({ cards, ...column }: (typeof columns)[number]) => ({
+	{ name: "GitHub 待ち", color: "#00a6f4", why: "CI が動いている", cards: ["login-error", "update-deps"] },
+	{ name: "レビュー待ち", color: "#a684ff", why: "PR がレビュー待ち", cards: ["contact-form", "PR #45"] },
+	{ name: "完了", color: "#737373", why: "マージ済み", cards: ["api-types"] },
+];
+const moved = pile.length - (columns[0]?.cards.length ?? 0);
+
+/** In `--u`, as in the styles: a card with the gap before it, the same on a phone, and a column without its cards. */
+const CARD = 122;
+const ROW = 42;
+const COLUMN = 63;
+/** The columns with the cards where the rule puts them, and how far each has come from its place in the pile. */
+const sorted = columns.map(({ cards, why, ...column }, x) => ({
 	...column,
-	cards: cards.map((card) => ({ card, move: "stays" })),
+	cards: cards.flatMap((name, y) => {
+		const from = pile.findIndex((card) => card.name === name);
+		const card = pile[from];
+		if (!card) return [];
+		const above = columns.slice(0, x).reduce((sum, { cards }) => sum + COLUMN + cards.length * ROW, 0);
+		const way = `--nth: ${from}; --right: ${x}; --down: ${(y - from) * CARD}; --down-phone: ${(y - from) * ROW + above}`;
+		return [{ ...card, why, way, from: x > 0 && `${columns[0]?.name}から` }];
+	}),
 }));
-board[0]?.cards.push({
-	card: {
-		pull: open,
-		name: "PR #45",
-		ago: "昨日",
-		title: "手順に図を足す",
-		why: "レビューを頼まれた",
-		chip: "worktree なし",
-	},
-	move: "stays",
-});
-const count = board.reduce((sum, { cards }) => sum + cards.length, 0);
-const [arrival] = board[0]?.cards ?? [];
-if (arrival) {
-	const { movedFrom, ...card } = arrival.card;
-	arrival.move = "arrives";
-	board[2]?.cards.unshift({ card, move: "leaves" });
-}
-const when: Record<string, object> = { arrives: during(["moved"]), leaves: during(["empty", "moved"]) };
+const before = during(["empty", "moved"]);
+const after = during(["moved"]);
+const asks = during(["making", "arranged"]);
+const talks = during(["arranged"]);
 
 /** The rule, as Claude writes it into the plugin of the board. */
 const rule = [
-	'if (open?.ci === "failure") {',
-	"  return {",
-	'    column: "mine",',
-	'    reason: "CI が落ちた",',
-	"  };",
-	"}",
+	"const column =",
+	'  merged ? "done" :',
+	'  busy ? "agent" :',
+	'  ci === "pending" ? "github" :',
+	'  open ? "review" :',
+	'  "mine";',
+];
+const ideas = [
+	"CI が落ちている PR のカードを「自分の番」に置く",
+	"Draft の PR のカードを「自分の番」に置く",
+	"PR のラベルで、カードを置く列を決める",
 ];
 ---
 
 <div class="kanban">
+	<i class="upper" data-spot="columns"></i>
 	<div class="board">
 		<div class="top">
-			<div><b>カンバン</b><span>2 個の repo・{count} 枚のカード</span></div>
+			<div><b>カンバン</b><span>{repositories.length} 個の repo・{pile.length} 枚のカード</span></div>
 			<div class="buttons">
 				<span class="push extra"><Settings2 />表示するリポジトリ</span>
-				<span class="push make" data-spot="make"><i {...during(["making"])}></i><Sparkles color="#51a2ff" />プラグインを作る</span>
+				<span class="push make" data-spot="make"><i {...during(["making", "closed"])}></i><Sparkles color="#51a2ff" />プラグインを作る</span>
 				<span class="push extra"><RefreshCw />今すぐ見直す</span>
 			</div>
 		</div>
-		<div class="below">
-			<i class="upper" data-spot="columns"></i>
-			<div class="reloaded appears" {...during(["moved"])}><i></i><span><b>my-board</b> を読み込み直しました。1 枚のカードの列が変わりました。</span><X /></div>
-			<div class="columns">
-				{
-					board.map(({ name, color, cards }) => (
-						<div class="column">
-							<div class="head">
-								<i style={`background: ${color}`} /><b>{name}</b>
-								<span {...when["leaves"]}>{cards.filter(({ move }) => move !== "arrives").length}</span>
-								<span {...when["arrives"]}>{cards.filter(({ move }) => move !== "leaves").length}</span>
-							</div>
-							{cards.map(({ card: { pull, name, ago, title, why, movedFrom, chip, busy }, move }) => (
-								<div class:list={["card", move]} {...when[move]}>
-									<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
-									<div class="title">{title}</div>
-									<div class="why">{why}{movedFrom && <span>{movedFrom}</span>}</div>
-									<div class="chips"><span>{chip}</span>{busy && <span><Zap color="#34d399" />作業中</span>}</div>
-								</div>
-							))}
+		<div class="reloaded appears" {...after}><i></i><span><b>my-board</b> を読み込み直しました。{moved} 枚のカードの列が変わりました。</span><X /></div>
+		<div class="columns">
+			{
+				sorted.map(({ name, color, cards }, x) => (
+					<div class="column">
+						<div class="head">
+							<i style={`background: ${color}`} /><b>{name}</b>
+							<span {...before}>{x === 0 ? pile.length : 0}</span>
+							<span {...after}>{cards.length}</span>
 						</div>
-					))
-				}
-			</div>
+						{x === 0 && pile.map(({ pull, name, ago, title, chip, busy }) => (
+							<div class="card" {...before}>
+								<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
+								<div class="title">{title}</div>
+								<div class="chips"><span>{chip}</span>{busy && <span><Zap color="#34d399" />作業中</span>}</div>
+							</div>
+						))}
+						{cards.map(({ pull, name, ago, title, chip, busy, why, way, from }) => (
+							<div class:list={["card sorted", { moved: from }]} style={way} {...after}>
+								<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
+								<div class="title">{title}</div>
+								<div class="why">{why}{from && <span>{from}</span>}</div>
+								<div class="chips"><span>{chip}</span>{busy && <span><Zap color="#34d399" />作業中</span>}</div>
+							</div>
+						))}
+					</div>
+				))
+			}
 		</div>
 	</div>
-	<div class="panel" {...during(["making"])}>
+	<div class="panel" {...during(["making", "closed"])}>
 		<div class="bar">
-			<div class="row"><b>プラグインを作る</b><span class="push">新しい会話</span><X /></div>
+			<div class="row"><b>プラグインを作る</b><span class="push" {...talks}>新しい会話</span><span data-spot="close"><X /></span></div>
 			<small>プラグイン</small>
-			<div class="row"><span class="select">my-board<ChevronDown /></span><span class="push"><Plus />新しく作る</span></div>
-			<small>使っている repo：sample-app・sample-site</small>
+			<div class="row"><span class="select"><span {...asks}>新しく作る</span><span {...talks}>my-board</span><ChevronDown /></span><span class="push"><Plus />新しく作る</span></div>
+			<small {...talks}>使っている repo：{repositories.map(({ name }) => name).join("・")}</small>
 		</div>
-		<div class="talk">
-			<div class="turns">
-				<Turn heading="1 件目 · あなた · 昨日 18:30">エージェントが動いているカードを、1 つの列に集めて</Turn>
-				<div class="told"><p>「エージェント作業中」に置くようにしました。質問で止まっているときは「自分の番」に置きます。</p></div>
-				<div class="turn" data-spot="arrangement" {...during(["arranged"])}>
-					<Turn heading="2 件目 · あなた · 11:31">{requests.arrange}</Turn>
-					<div {...during(["arranged", "arrangement"])}>
-						<Working
-							doing={[
-								{ text: "列の決め方を読んでいます。", when: during(["arranged", "rewriting"]) },
-								{ text: "決め方を書き換えています。", when: during(["rewriting"]) },
-							]}
-							tools={[
-								{ name: "Read", on: "my-board/index.ts", under: during(["arranged", "rewriting"]), done: during(["rewriting"]) },
-								{ name: "Edit", on: "my-board/index.ts", when: during(["rewriting"]), under: during(["rewriting"]) },
-							]}
-						/>
-					</div>
-					<div {...during(["arrangement"])}>
-						<Answer state="完了 11:32 · 1 分" conclusion="CI が落ちた PR を「自分の番」に置くようにした">
-							<div class="rule">
-								<small>my-board/index.ts</small>
-								{rule.map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
-							</div>
-						</Answer>
-					</div>
+		<div class="new" {...asks}>
+			<div class="about-new">
+				<b>新しいプラグイン</b>
+				<small>名前</small>
+				<span class="select name">my-board</span>
+				<small>使う repo</small>
+				{repositories.map(({ name }) => <span class="use"><i><Check stroke-width={3} /></i>{name}<small>プラグインなし</small></span>)}
+			</div>
+			<small>はじめに頼むこと</small>
+			{ideas.map((idea) => <span class="idea">{idea}</span>)}
+			<div class="ask" data-spot="composer">
+				<div class="field">
+					<span class="placeholder" data-spot="arrange" {...during(["making", "arranging"])}>どのカードを、どの列に置くかを書く</span>
+					<span data-typed {...during(["arranging", "arranged"])}>{requests.arrange}</span>
+				</div>
+				<div class="row">
+					<small>送ると my-board を作り、{repositories.map(({ name }) => name).join("・")} で使います</small>
+					<span class="submit" {...during(["making", "arranging"])}><ArrowUp /></span>
+					<span class="submit ready" data-spot="send" {...during(["arranging", "arranged"])}><ArrowUp /></span>
+				</div>
+			</div>
+		</div>
+		<div class="talk" {...talks}>
+			<div class="turn" data-spot="arrangement">
+				<Turn heading="1 件目 · あなた · 11:31">{requests.arrange}</Turn>
+				<div {...during(["arranged", "arrangement"])}>
+					<Working
+						doing={[
+							{ text: "カードの情報を調べています。", when: during(["arranged", "rewriting"]) },
+							{ text: "列の決め方を書いています。", when: during(["rewriting"]) },
+						]}
+						tools={[
+							{ name: "Read", on: "types.ts", under: during(["arranged", "rewriting"]), done: during(["rewriting"]) },
+							{ name: "Write", on: "my-board/index.ts", when: during(["rewriting"]), under: during(["rewriting"]) },
+						]}
+					/>
+				</div>
+				<div {...during(["arrangement"])}>
+					<Answer state="完了 11:32 · 1 分" conclusion="進み具合で、5 つの列に分けるようにした">
+						<div class="rule">
+							<small>my-board/index.ts</small>
+							{rule.map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
+						</div>
+					</Answer>
 				</div>
 			</div>
 			<Composer
-				text={requests.arrange}
 				placeholder="どのカードを、どの列に置くかを書く"
-				spot="arrange"
-				empty={during(["empty", "arranging"])}
-				typing={during(["arranging", "arranged"])}
 				working={during(["arranged", "arrangement"])}
 				done={during(["arrangement"])}
-				turns={[
-					{ last: during(["empty", "arranged"]), done: {} },
-					{ last: during(["arranged"]), under: during(["arranged", "arrangement"]), done: during(["arrangement"]) },
-				]}
+				turns={[{ under: during(["arranged", "arrangement"]), done: during(["arrangement"]) }]}
 			/>
 		</div>
 	</div>
@@ -188,6 +192,7 @@ const rule = [
 
 <style>
 	.kanban {
+		position: relative;
 		display: flex;
 		flex: 1;
 		min-height: 0;
@@ -201,6 +206,12 @@ const rule = [
 		min-width: 0;
 		padding: calc(24 * var(--u)) 0 0 calc(24 * var(--u));
 		overflow: hidden;
+	}
+	/* What the camera looks at: all of the board, also behind the panel, and nothing beside it. */
+	.upper {
+		position: absolute;
+		inset: calc(20 * var(--u)) calc(23 * var(--u)) auto;
+		height: calc(560 * var(--u));
 	}
 	.top {
 		display: flex;
@@ -247,15 +258,6 @@ const rule = [
 		border: 1px solid #51a2ff;
 		border-radius: inherit;
 	}
-	.below {
-		position: relative;
-	}
-	/* What the camera looks at. */
-	.upper {
-		position: absolute;
-		inset: 0;
-		height: calc(480 * var(--u));
-	}
 	.reloaded {
 		--icon: 14;
 		display: flex;
@@ -290,7 +292,7 @@ const rule = [
 		flex: none;
 		flex-direction: column;
 		gap: calc(8 * var(--u));
-		width: calc(226 * var(--u));
+		width: calc(212 * var(--u));
 		padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u));
 		border-radius: calc(16 * var(--u));
 		box-shadow: 0 0 0 1px #ffffff12;
@@ -322,53 +324,42 @@ const rule = [
 	.head span {
 		margin-left: auto;
 	}
-	/* Of one height, so that the others can make room for the one that moves. */
+	/* Of one height, so that each knows where the others were. */
 	.card {
-		--height: 114;
 		display: flex;
 		flex-direction: column;
 		gap: calc(3 * var(--u));
-		height: calc(var(--height) * var(--u));
-		padding: calc(11 * var(--u)) calc(12 * var(--u));
+		height: calc(114 * var(--u));
+		padding: calc(11 * var(--u)) calc(10 * var(--u));
 		border: 1px solid #ffffff14;
 		border-radius: calc(12 * var(--u));
 		background: #111;
 		font-size: calc(13 * var(--u));
 	}
-	.arrives {
-		z-index: 1;
+	.moved {
 		border-color: #51a2ff;
-		box-shadow: 0 0 0 calc(3 * var(--u)) #51a2ff26;
 	}
-	/* From the third column to the first: it lifts, goes over the second, and is set down. */
-	:global([data-playing]) .arrives {
-		animation: arrive 1.15s cubic-bezier(0.45, 0, 0.15, 1);
+	/* From the pile to where the rule puts it. */
+	:global([data-playing]) .sorted {
+		animation: sort 1s calc(var(--nth) * 75ms) cubic-bezier(0.5, 0, 0.1, 1) backwards;
 	}
-	@keyframes arrive {
+	@keyframes sort {
 		from {
-			translate: calc((226 + 12) * 2 * var(--u)) 0;
-			box-shadow: 0 0 0 0 #51a2ff00;
+			border-color: #ffffff14;
+			translate: calc(var(--right) * -224 * var(--u)) calc(var(--down) * -1 * var(--u));
 		}
-		50% {
-			rotate: -1.6deg;
-			scale: 1.05;
-			box-shadow: 0 calc(22 * var(--u)) calc(40 * var(--u)) #000d;
+		40% {
+			rotate: -1.4deg;
+			box-shadow: 0 calc(18 * var(--u)) calc(34 * var(--u)) #000c;
 		}
 	}
-	:global([data-playing]) .arrives:not([hidden]) ~ .card {
-		animation: sink 0.55s 0.3s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+	/* The line above has pushed them down. */
+	:global([data-playing]) .reloaded:not([hidden]) + .columns {
+		animation: settle 0.35s ease-out;
 	}
-	@keyframes sink {
+	@keyframes settle {
 		from {
-			translate: 0 calc((var(--height) + 8) * -1 * var(--u));
-		}
-	}
-	:global([data-playing]) .leaves[hidden] ~ .card {
-		animation: rise 0.55s 0.25s cubic-bezier(0.3, 0, 0.1, 1) backwards;
-	}
-	@keyframes rise {
-		from {
-			translate: 0 calc((var(--height) + 8) * var(--u));
+			translate: 0 calc(-54 * var(--u));
 		}
 	}
 	.about {
@@ -392,9 +383,9 @@ const rule = [
 	}
 	.why {
 		display: flex;
-		gap: calc(8 * var(--u));
+		gap: calc(5 * var(--u));
 		color: #8a8a8a;
-		font-size: calc(11 * var(--u));
+		font-size: calc(10.5 * var(--u));
 		white-space: nowrap;
 	}
 	.why span {
@@ -456,34 +447,95 @@ const rule = [
 		background: var(--raised);
 		font-size: calc(13 * var(--u));
 	}
-	/* What was said last is right over the field. */
-	.talk {
+	.talk,
+	.new {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		justify-content: end;
-		gap: calc(16 * var(--u));
 		min-height: 0;
-		overflow: hidden;
-		padding: 0 calc(16 * var(--u)) calc(16 * var(--u));
+		padding: calc(16 * var(--u));
 		font-size: calc(13.5 * var(--u));
 	}
-	.turns {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		justify-content: end;
-		min-height: 0;
-	}
-	/* As high as the answer, so that nothing moves when it comes. */
+	/* As high as the answer, so that the camera does not have to follow. */
 	.turn {
-		height: calc(394 * var(--u));
-		margin-top: calc(26 * var(--u));
+		height: calc(392 * var(--u));
+		margin-bottom: auto;
 	}
-	.told p {
-		margin-top: calc(10 * var(--u));
-		color: #fafafa;
-		line-height: 1.75;
+	.about-new {
+		display: flex;
+		flex-direction: column;
+		padding: calc(13 * var(--u)) calc(14 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: var(--raised);
+		font-size: calc(13 * var(--u));
+	}
+	.name {
+		flex: none;
+		background: #0a0a0a;
+		font-family: var(--mono);
+	}
+	.use {
+		--icon: 12;
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(27 * var(--u));
+	}
+	.use small {
+		margin: 0 0 0 auto;
+	}
+	.use i {
+		display: grid;
+		place-items: center;
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+		border-radius: calc(5 * var(--u));
+		background: #fafafa;
+		color: #171717;
+	}
+	.new > small {
+		margin-top: calc(16 * var(--u));
+	}
+	.idea {
+		margin-top: calc(6 * var(--u));
+		padding: calc(9 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: var(--raised);
+		color: #e5e5e5;
+		font-size: calc(13 * var(--u));
+	}
+	.ask {
+		margin-top: auto;
+		padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u));
+		border: 1px solid #ffffff2b;
+		border-radius: calc(16 * var(--u));
+		background: var(--raised);
+	}
+	.ask .field {
+		height: calc(48 * var(--u));
+	}
+	.placeholder {
+		color: #8f8f8f;
+	}
+	.ask small {
+		flex: 1;
+		margin: 0;
+	}
+	.submit {
+		--icon: 16;
+		display: grid;
+		place-items: center;
+		width: calc(32 * var(--u));
+		height: calc(32 * var(--u));
+		border-radius: 50%;
+		background: #fafafa;
+		color: #171717;
+		opacity: 0.4;
+	}
+	.ready {
+		opacity: 1;
 	}
 	.panel :global(.composer) {
 		position: relative;
@@ -506,7 +558,7 @@ const rule = [
 		white-space: pre;
 	}
 
-	/* On a phone the columns are one below the other, and the panel covers them, until a card has moved. */
+	/* On a phone the columns are one below the other, and the panel covers them. */
 	@container (max-width: 560px) {
 		.board {
 			padding: calc(18 * var(--u)) calc(16 * var(--u)) 0;
@@ -515,9 +567,7 @@ const rule = [
 		.reloaded {
 			margin-right: 0;
 		}
-		.extra,
-		.column:nth-child(2),
-		.column:nth-child(4) {
+		.extra {
 			display: none;
 		}
 		.columns {
@@ -526,27 +576,35 @@ const rule = [
 		.column {
 			width: 100%;
 		}
+		.upper {
+			height: calc(400 * var(--u));
+		}
+		/* In one line, as the app has them when there are many. */
+		.card {
+			height: calc(34 * var(--u));
+			padding: 0 calc(11 * var(--u));
+			justify-content: center;
+		}
+		.card > .about ~ * {
+			display: none;
+		}
 		.panel {
 			position: absolute;
 			inset: 0;
 			width: auto;
 			border: 0;
 		}
-		:global(.film[data-moment="moved"]) .panel {
-			display: none;
+		:global([data-playing]) .sorted {
+			animation-name: sort-below;
 		}
-		:global([data-playing]) .arrives {
-			animation-name: arrive-below;
-		}
-		@keyframes arrive-below {
+		@keyframes sort-below {
 			from {
-				translate: 0 calc((var(--height) * 3 + 87) * var(--u));
-				box-shadow: 0 0 0 0 #51a2ff00;
+				border-color: #ffffff14;
+				translate: 0 calc(var(--down-phone) * -1 * var(--u));
 			}
-			50% {
-				rotate: -1.2deg;
-				scale: 1.04;
-				box-shadow: 0 calc(22 * var(--u)) calc(40 * var(--u)) #000d;
+			40% {
+				rotate: -1deg;
+				box-shadow: 0 calc(18 * var(--u)) calc(34 * var(--u)) #000c;
 			}
 		}
 	}

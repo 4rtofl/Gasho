@@ -42,7 +42,7 @@ const [open, ...others] = reactions;
 		<div class="header">
 			<div><b>{open.emoji} {open.name}</b><span>mac-mini · Claude</span></div>
 			<div class="actions">
-				<i class="switch" {...during(["empty", "enabled"])}></i>
+				<i class="switch" data-spot="enable" {...during(["empty", "enabled"])}></i>
 				<i class="switch on" {...during(["enabled"])}></i>
 				<Play /><Pencil /><Trash />
 			</div>
@@ -56,7 +56,7 @@ const [open, ...others] = reactions;
 			<b>{open.name}</b>
 			<p>この会話で、いつ何をするかを決めます。たとえば「CI が落ちたら、原因を調べて直して」と書いてください。</p>
 		</div>
-		<div class="page" data-spot="turn" {...during(["taught", "reviewed"])}>
+		<div class="page" {...during(["taught", "reviewed"])}>
 			<Turn heading="1 件目 · あなた · 11:36">{request}</Turn>
 			<div {...during(["taught", "registered"])}>
 				<Working
@@ -71,16 +71,16 @@ const [open, ...others] = reactions;
 				</Answer>
 			</div>
 		</div>
-		<div class="page" data-spot="turn" {...during(["reviewed"])}>
+		<div class="page" {...during(["reviewed"])}>
 			<Turn heading={`2 件目 · ${open.name} が動いた · 14:05`}><span class="event"><Zap /><span>出来事：<u>レビュー #42 ログインのエラーを直す（変更の要求）</u></span></span></Turn>
-			<div {...during(["reviewed", "replied"])}>
+			<div {...during(["reading", "replied"])}>
 				<Working
 					doing={[
-						{ text: "レビューの指摘を読んでいます。", when: during(["reviewed", "replying"]) },
+						{ text: "レビューの指摘を読んでいます。", when: during(["reading", "replying"]) },
 						{ text: "指摘の 2 件を直しています。", when: during(["replying"]) },
 					]}
 					tools={[
-						{ name: "Bash", on: "gh pr view 42 --comments", under: during(["reviewed", "replying"]), done: during(["replying"]) },
+						{ name: "Bash", on: "gh pr view 42 --comments", under: during(["reading", "replying"]), done: during(["replying"]) },
 						{ name: "Edit", on: "src/LoginForm.tsx", when: during(["replying"]), under: during(["replying"]) },
 					]}
 				/>
@@ -159,12 +159,18 @@ const [open, ...others] = reactions;
 	}
 	/* It comes by itself. */
 	:global([data-playing]) .event {
-		animation: event 1.6s ease-out;
+		animation: event 1.8s ease-out;
 	}
 	@keyframes event {
-		from,
-		35% {
+		from {
+			opacity: 0;
+			translate: 0 calc(10 * var(--u));
+		}
+		20%,
+		65% {
 			color: #79c0ff;
+			opacity: 1;
+			translate: none;
 		}
 	}
 	.row.open {
@@ -185,7 +191,7 @@ const [open, ...others] = reactions;
 	/* What the camera looks at: without the field at the bottom. */
 	.upper {
 		position: absolute;
-		inset: 0 0 calc(420 * var(--u));
+		inset: 0 calc(18 * var(--u)) calc(420 * var(--u));
 	}
 	.header {
 		display: flex;

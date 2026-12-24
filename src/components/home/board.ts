@@ -3,20 +3,26 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import GitBranch from "@lucide/astro/icons/git-branch";
+import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import GitPullRequestDraft from "@lucide/astro/icons/git-pull-request-draft";
 
-const open = { icon: GitPullRequest, color: "#34d399" };
-const draft = { icon: GitPullRequestDraft, color: "#a3a3a3" };
-const none = { icon: GitBranch, color: "#737373" };
+/** The state of a card's pull request. */
+export const pulls = {
+	open: { icon: GitPullRequest, color: "#34d399" },
+	draft: { icon: GitPullRequestDraft, color: "#a3a3a3" },
+	none: { icon: GitBranch, color: "#737373" },
+	merged: { icon: GitMerge, color: "#a684ff" },
+};
+const { open, draft, none } = pulls;
 
 export interface Card {
-	pull: typeof open;
+	pull: { icon: typeof GitBranch; color: string };
 	name: string;
 	ago: string;
 	title: string;
-	/** Why the card is in this column. */
-	why: string;
+	/** Why the card is in its column. Without a rule, there is no reason. */
+	why?: string;
 	movedFrom?: string;
 	chip: string;
 	busy?: boolean;

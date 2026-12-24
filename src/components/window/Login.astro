@@ -54,7 +54,7 @@ const steps = [
 ];
 ---
 
-<Session name="ログインの画面" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" idle={during(["empty", "asked"])} busy={during(["asked"])}>
+<Session name="ログインの画面" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" folder="login-error" idle={during(["empty", "asked"])} busy={during(["asked"])}>
 	<div {...during(["empty", "asked"])}>
 		<Turn heading="1 件目 · あなた · 11:02">ログインの画面を試して</Turn>
 		<Answer state="完了 11:06 · 4 分" conclusion="パスワードが違うと、画面が落ちます">
@@ -73,9 +73,10 @@ const steps = [
 		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
 		<Progress steps={steps} />
 	</div>
-	<div {...during(["opened"])}>
+	<div class="end" {...during(["opened"])}>
+		<i class="upper" data-spot="answer"></i>
 		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
-		<div class="answered" data-spot="answer">
+		<div class="answered">
 			<Answer state="作業中 · 11:22 から" conclusion="落ちるのを直して、PR #42 を出した">
 				<p>パスワードが違うときに、<code>LoginForm</code> が無い値を読んで落ちていました。</p>
 				<ul>
@@ -129,6 +130,17 @@ const steps = [
 	.working {
 		width: max-content;
 	}
+	.end {
+		position: relative;
+	}
+	/* What the camera looks at: the answer and the steps, without the title above. */
+	.upper {
+		position: absolute;
+		top: calc(-5 * var(--u));
+		right: calc(-176 * var(--u));
+		left: 0;
+		height: calc(575 * var(--u));
+	}
 	/* The answer makes room for the steps, which go beyond the column. */
 	.answered {
 		display: grid;
@@ -147,6 +159,10 @@ const steps = [
 		}
 		.beside {
 			display: none;
+		}
+		.upper {
+			right: 0;
+			height: calc(400 * var(--u));
 		}
 	}
 </style>

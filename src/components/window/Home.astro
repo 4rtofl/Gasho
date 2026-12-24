@@ -17,7 +17,15 @@ import State from "./State.astro";
 import { during, type Moment } from "./scenes.ts";
 
 const counts = [
-	{ icon: Zap, name: "作業中", count: 5, after: 6, about: "ログインのエラー ほか 4 件", color: "var(--busy)" },
+	{
+		icon: Zap,
+		name: "作業中",
+		count: 5,
+		after: 6,
+		about: "ログインのエラー ほか 4 件",
+		later: "ログインのエラー ほか 5 件",
+		color: "var(--busy)",
+	},
 	{ icon: Hand, name: "確認待ち", count: 0, about: "なし", color: "#3a2a0d" },
 	{ icon: Moon, name: "待機中", count: 4, about: "API の型 ほか 3 件", color: "var(--idle)" },
 	{ icon: Send, name: "送った指示", count: 38, after: 39, about: "過去24時間", color: "#2b7fff" },
@@ -88,7 +96,7 @@ const fields: Field[] = [
 		],
 		after: "Codex",
 	},
-	{ label: "フォルダー", before: "/work/sample-app", picked: "machine", after: "/work/sample-site" },
+	{ label: "フォルダー", before: "/work/sample-app", picked: "machine", after: "/work/contact-form" },
 ];
 ---
 
@@ -99,11 +107,11 @@ const fields: Field[] = [
 	</div>
 	<div class="counts">
 		{
-			counts.map(({ icon: Icon, name, count, after = count, about, color }) => (
+			counts.map(({ icon: Icon, name, count, after = count, about, later = about, color }) => (
 				<div class="tile">
 					<span class="label"><Icon />{name}</span>
 					<b><span {...before}>{count}</span><span {...started}>{after}</span></b>
-					<span>{about}</span>
+					<span {...before}>{about}</span><span {...started}>{later}</span>
 					<i style={`background: ${color}`} />
 				</div>
 			))
@@ -271,7 +279,7 @@ const fields: Field[] = [
 		border-color: #ffffff40;
 	}
 	:global([data-playing]) .started {
-		animation: appear 0.4s 0.25s ease-out backwards;
+		animation: appear 0.4s ease-out;
 	}
 	.state {
 		display: flex;

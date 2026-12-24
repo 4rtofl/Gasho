@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import AccountsCard from "../components/home/AccountsCard.astro";
 import AutomationsCard from "../components/home/AutomationsCard.astro";
 import Dial from "../components/home/Dial.astro";
 import Introduction from "../components/home/Introduction.astro";
@@ -12,17 +13,16 @@ import Numbers from "../components/home/Numbers.astro";
 import PluginMap from "../components/home/PluginMap.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
-import UsageCard from "../components/home/UsageCard.astro";
 import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
 
 const basics = [
-	"worktree ごとの一覧",
-	"指示と回答を、1 組ずつめくれる会話",
-	"作業の工程の表示",
-	"確認と質問への返事",
-	"回答の中の図と表",
-	"過去の会話の再開と枝分かれ",
+	{ name: "worktree ごとの一覧", about: "動いている作業は点の色で、まだ読んでいない回答はベルで分かります。" },
+	{ name: "作業の工程", about: "どこまで進んだかと、いま何を待っているかを、会話の横に出します。" },
+	{ name: "確認と質問への返事", about: "コマンドの許可も、Claude からの質問も、会話の中で答えます。" },
+	{ name: "回答の中の図と表", about: "数の比較や推移を、文の途中に図で出します。" },
+	{ name: "指示ごとにめくる会話", about: "指示と回答を、1 組ずつ読みます。前の指示にも、すぐに戻れます。" },
+	{ name: "過去の会話", about: "前の会話を再開したり、途中から枝分かれさせたりできます。" },
 ];
 ---
 
@@ -81,9 +81,10 @@ const basics = [
 		</Stop>
 
 		<Stop topic="agents" size="small">
-			<h3><span class="phrase">エージェントを替えても、</span><span class="phrase">画面はそのまま。</span></h3>
-			<p>Claude Code・Codex・Antigravity・Qwen Code を、セッションごとに選べます。仕事用と個人用のアカウントも、使用量を見ながら使い分けられます。</p>
-			<UsageCard slot="side" />
+			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
+			<p>Claude Code・Codex・Antigravity・Qwen Code を、セッションごとに選べます。どれで動かしても、同じ一覧に並び、同じ画面で会話できます。</p>
+			<p>Claude Code のセッションは、会話の途中でも、仕事用と個人用のアカウントを切り替えて続けられます。使用量は、会話の下にいつも出ています。</p>
+			<AccountsCard slot="side" />
 		</Stop>
 
 		<Stop topic="machines">
@@ -97,10 +98,9 @@ const basics = [
 			<MachinesFigure slot="figure" />
 		</Stop>
 
-		<Stop after="machines">
+		<Stop after="machines" size="full">
 			<h3><span class="phrase">最初から、</span><span class="phrase">ADE の基本は</span><span class="phrase">そろっている。</span></h3>
-			<p>プラグインを入れる前から、どれも使えます。</p>
-			<ul slot="side">{basics.map((basic) => <li>{basic}</li>)}</ul>
+			<dl slot="figure" class="basics">{basics.map(({ name, about }) => <div><dt>{name}</dt><dd>{about}</dd></div>)}</dl>
 		</Stop>
 
 		<Stop topic="server" size="last">
@@ -196,18 +196,25 @@ const basics = [
 	dd {
 		color: var(--ink-soft);
 	}
-	ul {
+	.basics {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0 32px;
-		margin-top: 6px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 34px 40px;
+		margin: 0;
+		border: 0;
 	}
-	li {
-		padding: 15px 0 16px;
-		border-top: 1px solid var(--rule);
-		font-size: 15.5px;
-		font-weight: 560;
-		line-height: 1.6;
+	.basics div {
+		padding: 14px 0 0;
+		border-top: 1px solid var(--rule-strong);
+		border-bottom: 0;
+	}
+	.basics dt {
+		font-size: 16px;
+	}
+	.basics dd {
+		margin-top: 5px;
+		font-size: 14.5px;
+		line-height: 1.75;
 	}
 	.closing {
 		margin-top: 14px;
@@ -243,8 +250,9 @@ const basics = [
 		.claim p {
 			font-size: 15.5px;
 		}
-		ul {
+		.basics {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 22px;
 		}
 	}
 </style>

@@ -6,6 +6,7 @@
 // The panel of the plugin: what is open in the repository, and one of them.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
+import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import PanelHead from "../kit/PanelHead.astro";
@@ -117,7 +118,8 @@ const pulls = [
 		<div class="summary soft">
 			<code>fix/31-sent → main</code>
 			<p><span><b class="good">+62</b> <b class="bad">−8</b></span><span>4 ファイル</span><span>2 コミット</span><span class="good">承認済み</span></p>
-			<p><ChevronRight /><span>チェック： <b class="good">成功 3</b></span></p>
+			<p class="checks" data-spot="checks"><i {...during(["checks"])}></i><ChevronRight /><span>チェック： <b class="good">成功 3</b></span></p>
+			<ul {...during(["checks"])}>{["lint", "test", "build"].map((name) => <li><CircleCheck />{name}</li>)}</ul>
 		</div>
 		<div class="card">
 			<p><b>you</b>6 分前</p>
@@ -264,8 +266,24 @@ const pulls = [
 		align-items: center;
 		gap: calc(12 * var(--u));
 	}
-	.summary p:last-child {
+	.summary .checks {
 		gap: calc(4 * var(--u));
+	}
+	.checks:has(> i:not([hidden])) > :global(svg) {
+		rotate: 90deg;
+	}
+	.summary ul {
+		display: grid;
+		gap: calc(4 * var(--u));
+		padding-left: calc(18 * var(--u));
+	}
+	.summary li {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+	}
+	.summary li > :global(svg) {
+		color: #00d492;
 	}
 	.summary b {
 		font-weight: 400;

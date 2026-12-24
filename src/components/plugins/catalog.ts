@@ -90,10 +90,7 @@ export const plugins: Plugin[] = [
 			github: "CI のログや、Projects を見るとき",
 			"github-implement": "コメントを書いたり、マージしたりするとき",
 		},
-		also: [
-			"PR のチェックは、1 件ずつの名前と結果まで見えます。",
-			"ホームには、リポジトリごとの Issue と PR の数が出ます。",
-		],
+		also: ["ホームには、リポジトリごとの Issue と PR の数が出ます。"],
 		runsOn: "machines",
 	},
 	{

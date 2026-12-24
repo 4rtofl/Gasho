@@ -29,13 +29,14 @@ export const { scenes, still, during } = film(
 		{
 			name: "できた PR も、同じ場所で読む",
 			about: "チェックとレビューの結果が、本文と一緒に並びます。",
-			length: 7600,
+			length: 9200,
 			beats: [
 				{ at: 0, moment: "finished", look: beside },
 				{ at: 1500, moment: "pulls", press: "pulls" },
 				{ at: 1600, look: { at: "panel-top", zoom: 1.5, phone: 1 } },
 				{ at: 3000, moment: "pull", press: "pull-33" },
-				{ at: 4400, look: { at: ["pull-title", "approval"], zoom: 1.6, phone: 1, over: 1200 } },
+				{ at: 4200, look: { at: ["pull-title", "approval"], zoom: 1.32, phone: 1, over: 1200 } },
+				{ at: 6400, moment: "checks", press: "checks" },
 			],
 		},
 	],

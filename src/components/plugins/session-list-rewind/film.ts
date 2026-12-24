@@ -9,14 +9,15 @@ export const { scenes, still, during } = film(
 		{
 			name: "タブの中の会話まで、左に並ぶ",
 			about: "worktree とタブを順に選んでいたのが、1 回で済みます。上のタブは消えます。",
-			length: 10500,
+			length: 11400,
 			beats: [
 				{ at: 0, moment: "api", look: {} },
 				{ at: 600, look: { at: "left", zoom: 1.6, phone: 1 } },
 				{ at: 2200, moment: "other", press: "worktree-login-error" },
 				{ at: 3700, moment: "login", press: "tab-login" },
-				{ at: 5500, moment: "sessions" },
-				{ at: 8300, moment: "one", press: "test" },
+				{ at: 5100, moment: "installed" },
+				{ at: 6400, moment: "sessions" },
+				{ at: 9200, moment: "one", press: "test" },
 			],
 		},
 		{

@@ -36,6 +36,8 @@ export const collections = {
 		schema: z.strictObject({
 			date: z.date(),
 			summary: z.string().max(34),
+			/** What Gasho works with, or where it runs, grew: the page shows the line larger, and can show these alone. */
+			major: z.literal(true).optional(),
 			added: z.array(change).min(1).optional(),
 			fixed: z.array(change).min(1).optional(),
 			/** Changes to how Gasho is built and tested. The page shows how many there are, and by whom. */

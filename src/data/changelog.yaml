@@ -5,6 +5,7 @@
 v1.127:
   date: 2026-12-25
   summary: アプリが、自分の新しい版に置き換わる
+  major: true
   added:
     - text: 新しい版が出ると、アプリの上の帯で知らせる。「更新して開き直す」を押すと、ダウンロードして置き換わる。新しい版が起動しなければ、前の版に戻る
       in: [アプリ]
@@ -105,6 +106,7 @@ v1.125:
 v1.124:
   date: 2026-12-23
   summary: アプリで、選んだ文の意味を調べるプラグインが動く
+  major: true
   added:
     - text: プラグインの画面を、アプリの部品で描けるようにした。最初に動くのは、回答の文を選んで意味を調べる Word Meaning
       in: [Gasho Canary, プラグイン]
@@ -358,6 +360,7 @@ v1.117:
 v1.116:
   date: 2026-12-21
   summary: インストーラーを公開した
+  major: true
   added:
     - text: macOS・Linux・Windows のインストーラーを、GitHub Releases で公開した
       in: [インストーラー]
@@ -670,6 +673,7 @@ v1.99:
 v1.98:
   date: 2026-12-17
   summary: エージェントが、パソコンの画面を操作できる
+  major: true
   added:
     - text: Senju で、エージェントが Windows・macOS・Linux の画面を見て操作できる（Senju の公開は 1.104）
       in: [アプリ, Web 版, プラグイン, Senju]
@@ -848,6 +852,7 @@ v1.91:
 v1.90:
   date: 2026-12-15
   summary: Qwen Code のセッションを使える
+  major: true
   added:
     - text: Qwen Code のセッションを Gasho から起動し、Effort を選べる
       in: [Web 版]
@@ -1154,6 +1159,7 @@ v1.70:
 v1.69:
   date: 2026-12-11
   summary: 違うアカウントのセッションを、同時に動かせる
+  major: true
   added:
     - text: セッションごとに Claude Code のアカウントを選び、並行して動かせる
       in: [アプリ, Web 版]
@@ -1454,6 +1460,7 @@ v1.57:
 v1.56:
   date: 2026-12-10
   summary: GitHub の出来事で、セッションを自動で起動できる
+  major: true
   added:
     - text: GitHub の出来事をきっかけにセッションを起動し、文を送る自動処理を、会話で作れる
       in: [Web 版]
@@ -1642,6 +1649,7 @@ v1.42:
 v1.41:
   date: 2026-12-09
   summary: アプリで、プラグインを入れられる
+  major: true
   added:
     - text: プラグインの画面で、カタログからの追加・更新・削除・設定ができる
       in: [アプリ]
@@ -1753,6 +1761,7 @@ v1.31:
 v1.30:
   date: 2026-12-09
   summary: Antigravity のセッションを使える
+  major: true
   added:
     - text: Antigravity CLI（agy）のセッションを、Gasho から起動して使える
       in: [Web 版]
@@ -1776,6 +1785,7 @@ v1.29:
 v1.28:
   date: 2026-12-09
   summary: デスクトップアプリを公開した
+  major: true
   added:
     - text: macOS・Linux・Windows のアプリを、GitHub Releases で公開した
       in: [アプリ]
@@ -2163,6 +2173,7 @@ v1.1:
 v1.0:
   date: 2026-12-02
   summary: サーバーを Go、daemon を Rust で書き直した
+  major: true
   added:
     - text: Gasho サーバー（gasho-hub）を Go で書き直した
       in: [サーバー]
@@ -2303,6 +2314,7 @@ hub-v0.18:
 hub-v0.17:
   date: 2026-11-19
   summary: Codex のセッションを使える
+  major: true
   added:
     - text: Codex のセッションを起動して操作できる
       by: [4rna-y]
@@ -2392,6 +2404,7 @@ hub-v0.8:
 hub-v0.7:
   date: 2026-11-16
   summary: スマートフォンに、通知が届く
+  major: true
   added:
     - text: ホーム画面に置いた Gasho に、通知が届く
       by: [4rna-y]
@@ -2447,6 +2460,7 @@ hub-v0.2:
 hub-v0.1:
   date: 2026-11-15
   summary: 最初の公開。ブラウザーで、セッションを見て操作できる
+  major: true
   added:
     - text: ブラウザーの画面で会話を読み、メッセージや、質問への答えを送れる
       by: [4rna-y]
@@ -2720,6 +2734,7 @@ daemon-v0.13:
 daemon-v0.12:
   date: 2026-11-14
   summary: プラグインで、機能を足せる
+  major: true
   added:
     - text: プラグインで機能を足せるようにし、GitHub の Issue と PR をプラグインに移した
       by: [4rna-y]
@@ -2742,6 +2757,7 @@ daemon-v0.11:
 daemon-v0.10:
   date: 2026-11-14
   summary: 最初の公開。画面からセッションを起動して入力できる
+  major: true
   added:
     - text: Gasho から起動したセッションに、ブラウザーの画面から入力できる
       by: [4rna-y]

@@ -43,7 +43,8 @@ const words = [
 				<p class="count" role="status"></p>
 			</search>
 			<div class="tools">
-				<button type="button">すべて開く</button>
+				<button type="button" data-open>すべて開く</button>
+				<button type="button" data-major aria-pressed="false">大きな変化だけを見る</button>
 				<nav aria-label="バージョン">
 					<a href="#v1.100">1.100</a>
 					<a href="#v1.50">1.50</a>
@@ -89,12 +90,12 @@ const words = [
 					}
 					if (row.kind === "day") {
 						return (
-							<div class="day" style={`--row: ${index + 1}; --versions: ${row.versions}`}>
+							<div class:list={["day", { minor: !row.major }]} style={`--row: ${index + 1}; --versions: ${row.versions}`}>
 								<h2><time datetime={row.date.toISOString().slice(0, 10)}>{day(row.date)}</time></h2>
 							</div>
 						);
 					}
-					return <div class="release" style={at}><ReleaseRow {...row} /></div>;
+					return <div class:list={["release", { minor: !row.release.major }]} style={at}><ReleaseRow {...row} /></div>;
 				})
 			}
 		</div>
@@ -105,7 +106,7 @@ const words = [
 	import { find } from "../components/changelog/find.ts";
 
 	const releases = document.querySelectorAll<HTMLDetailsElement>(".release > details");
-	const button = document.querySelector<HTMLButtonElement>(".tools button");
+	const button = document.querySelector<HTMLButtonElement>("[data-open]");
 	button?.addEventListener("click", () => {
 		const open = button.textContent === "すべて開く";
 		for (const release of releases) release.open = open;
@@ -113,6 +114,12 @@ const words = [
 	});
 
 	const page = document.querySelector<HTMLElement>(".page");
+	const major = document.querySelector<HTMLButtonElement>("[data-major]");
+	major?.addEventListener("click", () => {
+		const only = major.getAttribute("aria-pressed") !== "true";
+		major.setAttribute("aria-pressed", String(only));
+		page?.toggleAttribute("data-only-major", only);
+	});
 	const list = document.querySelector<HTMLElement>(".list");
 	const input = document.querySelector<HTMLInputElement>("search input");
 	const count = document.querySelector<HTMLElement>(".count");
@@ -236,6 +243,19 @@ const words = [
 	}
 	button:hover {
 		border-color: var(--ink-soft);
+	}
+	[aria-pressed="true"] {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	/* What is typed is looked for in all versions. */
+	[data-only-major]:not([data-found]:not([data-found="all"])) .minor {
+		display: none;
+	}
+	[data-found]:not([data-found="all"]) [data-major],
+	[data-only-major] nav {
+		display: none;
 	}
 	nav {
 		display: flex;
@@ -369,6 +389,13 @@ const words = [
 		font-size: 13.5px;
 		font-weight: 400;
 		line-height: 24px;
+	}
+	@media (min-width: 861px) {
+		/* On the line of the larger row beside it. */
+		.day:has(+ .release > :global(.major)) h2,
+		[data-only-major] .day h2 {
+			padding-top: 25px;
+		}
 	}
 	@media (max-width: 860px) {
 		.page {

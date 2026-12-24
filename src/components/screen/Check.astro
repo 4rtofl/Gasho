@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // An agent checks the app on another computer's screen. What the reader lets it do decides where it is asked about and
-// how far it gets (rules.ts). Without scripts, it waits for the first answer.
+// how far it gets (rules.ts). It is drawn at its end, with what the agent found, and played from the first question.
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import List from "@lucide/astro/icons/list";
@@ -12,7 +12,7 @@ import MonitorSmartphone from "@lucide/astro/icons/monitor-smartphone";
 import { calls, policies, words } from "./rules.ts";
 ---
 
-<div class="check" data-stage="asks" data-doing="-1">
+<div class="check" data-stage="done" data-doing={calls.length - 1}>
 	<fieldset>
 		<legend>test-pc で、セッションに許すこと</legend>
 		<div class="policies">
@@ -23,8 +23,8 @@ import { calls, policies, words } from "./rules.ts";
 	</fieldset>
 
 	<div class="result">
-		<output data-says>見る前に、許すかを聞かれます。下のボタンを押すと進みます。</output>
-		<button type="button" data-again hidden>はじめから</button>
+		<output data-says>5 回の操作で確かめました。</output>
+		<button type="button" data-again hidden>はじめから押してみる</button>
 	</div>
 
 	<div class="both">
@@ -48,13 +48,13 @@ import { calls, policies, words } from "./rules.ts";
 							<button type="button" class="deny" data-answer="deny">断る</button>
 						</div>
 					</div>
-					<span class="field" aria-hidden="true">割り込んで指示する</span>
+					<span class="field" aria-hidden="true"><span class="while">割り込んで</span><span class="after">続けて</span>指示する</span>
 				</div>
 			</div>
 		</div>
 
 		<div class="computer">
-			<div class="head"><h2>test-pc の画面</h2><span class="mark" aria-hidden="true"></span><button type="button" data-stop>止める</button></div>
+			<div class="head"><h2>test-pc の画面</h2><span class="mark" aria-hidden="true"></span><button type="button" data-stop hidden>止める</button></div>
 			<div class="screen" role="img" aria-label="test-pc の画面。sample-app のログインの画面が開いている"><div class="desk">
 				<div class="window">
 					<div class="title"><i></i><i></i><i></i>sample-app</div>
@@ -62,9 +62,9 @@ import { calls, policies, words } from "./rules.ts";
 					<span class="label">メールアドレス</span>
 					<span class="input">user@example.com</span>
 					<span class="label">パスワード</span>
-					<span class="input password" data-from="1"><span class="dots" data-from="2">{[..."wrong"].map((_, i) => <i style={`--i: ${i}`}></i>)}</span></span>
-					<span class="wrong" data-from="3">パスワードが違います。もう一度入れてください。</span>
-					<span class="login" data-from="3">ログイン</span>
+					<span class="input password on" data-from="1"><span class="dots on" data-from="2">{[..."wrong"].map((_, i) => <i style={`--i: ${i}`}></i>)}</span></span>
+					<span class="wrong on" data-from="3">パスワードが違います。もう一度入れてください。</span>
+					<span class="login on" data-from="3">ログイン</span>
 				</div>
 				<svg class="pointer" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.3z" /></svg>
 				<i class="press"></i>
@@ -76,8 +76,8 @@ import { calls, policies, words } from "./rules.ts";
 
 	<div class="heads" aria-hidden="true"><span>エージェントの操作</span><span>すること</span><span>要る許可</span><span>結果</span></div>
 	<ol>
-		{calls.map(({ level, does, about }, i) => (
-			<li data-call={i === 0 ? "waits" : ""}><span class="does">{does}</span><span class="about">{about}</span><span class="level">{words[level]}</span><span class="end" data-result>{i === 0 && "答えを待つ"}</span></li>
+		{calls.map(({ level, does, about }) => (
+			<li data-call="done"><span class="does">{does}</span><span class="about">{about}</span><span class="level">{words[level]}</span><span class="end" data-result>済み</span></li>
 		))}
 	</ol>
 </div>
@@ -310,6 +310,10 @@ import { calls, policies, words } from "./rules.ts";
 	}
 	[data-stage="done"] .reply {
 		visibility: visible;
+	}
+	[data-stage="works"] .after,
+	.check:not([data-stage="works"]) .while {
+		display: none;
 	}
 
 	/* The other computer, in the pixels of the picture that the agent is given: 880 by 436. */

@@ -8,11 +8,12 @@ import Session from "../kit/Session.astro";
 import Types from "../kit/Types.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
+import Editor from "./Editor.astro";
 import { during, scenes, still } from "./film.ts";
 import Shelf from "./Shelf.astro";
 
-const shelf = during(["shelf"]);
-const talk = during(["before", "shelf"]);
+const shelf = during(["shelf", "talk"]);
+const talk = during(["talk"]);
 const write = { text: "README にも、使い方を書いておいて", written: true };
 ---
 
@@ -21,33 +22,46 @@ const write = { text: "README にも、使い方を書いておいて", written:
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="同じ会話を、標準の配色と左右に並べて見比べる。プラグインの画面で VS Code Dark 2026 を入れると、その場で画面の全体が替わる"
+	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 を入れると、地の色も、コミットと送信のボタンの青も、VS Code と同じになる"
 >
-	<Window worktree="api-types" at={{ プラグイン: shelf }} theme={{ colors: themes.vscode, when: during(["worn"]) }}>
-		<div class="fill" {...shelf}><Shelf /></div>
-		<div class="fill" {...talk}>
-			<i class="near" data-spot="talk"></i>
-			<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={[{ is: "idle" }]} turns={[{ number: 1, when: talk }]} write={write}><Types /></Session>
-		</div>
-	</Window>
-	<div class="themed" {...talk}>
-		<i {...during(["before", "half"])}></i>
-		<i class="whole" {...during(["after", "shelf"])}></i>
-		<div class="half">
-			<div class="still">
-				<Window worktree="api-types" theme={{ colors: themes.vscode }}>
-					<div class="fill">
-						<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" states={[{ is: "idle" }]} turns={[{ number: 1 }]} write={write}><Types /></Session>
+	<div class="left"><Editor /></div>
+	<div class="right">
+		<i class="near seam" data-spot="seam"></i>
+		{
+			[undefined, { colors: themes.vscode }].map((theme) => (
+				<div class:list={[{ half: theme }]}>
+					{theme && <i class="flows" {...during(["worn", "closed"])} />}
+					{theme && <i class="worn" {...during(["worn"])} />}
+					<div class="whole">
+						<Window worktree="api-types" at={{ プラグイン: shelf }} theme={theme}>
+							<div class="fill" {...shelf}><Shelf /></div>
+							<div class="fill" {...talk}>
+								<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" turns={[{ number: 1, when: talk }]} write={write}><Types /></Session>
+							</div>
+						</Window>
 					</div>
-				</Window>
-			</div>
-			<b></b>
-		</div>
+					{theme && <b />}
+				</div>
+			))
+		}
 	</div>
-	<i class="near side" data-spot="side" {...talk}></i>
 </Film>
 
 <style>
+	.left,
+	.right {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(540 * var(--u));
+		overflow: hidden;
+	}
+	.right {
+		right: 0;
+		left: calc(540 * var(--u));
+		width: auto;
+		isolation: isolate;
+		border-left: calc(2 * var(--u)) solid #000;
+	}
 	.fill {
 		position: relative;
 		display: flex;
@@ -55,44 +69,31 @@ const write = { text: "README にも、使い方を書いておいて", written:
 		flex-direction: column;
 		min-height: 0;
 	}
-	/* Where the camera goes. */
-	.near {
+	/* Where the camera goes: from the file on the left to what gets pressed on the right. */
+	.seam {
 		position: absolute;
-		inset: calc(60 * var(--u)) 0 0;
+		top: calc(120 * var(--u));
+		left: calc(-150 * var(--u));
+		width: calc(880 * var(--u));
+		height: calc(450 * var(--u));
 	}
-	.near.side {
-		right: auto;
-		width: calc(520 * var(--u));
-		height: calc(330 * var(--u));
-	}
-	/* The same window in the colors of the theme, on the left of a line that goes across: it comes in from the left, and
-	   what is in it goes the other way, so that it stays where it is. */
-	.themed {
-		position: absolute;
-		inset: 0;
-		z-index: 3;
-		overflow: hidden;
-	}
+	/* The colors flow in from VS Code: the same window in the theme comes in from the left, and what is in it goes the
+	   other way, so that it stays where it is. */
 	.half,
-	.still {
+	.whole {
 		position: absolute;
 		inset: 0;
 	}
 	.half {
+		z-index: 3;
 		overflow: hidden;
-		transform: translateX(-42%);
-	}
-	.still {
-		transform: translateX(42%);
-	}
-	.themed > i:not([hidden]) ~ .half {
 		transform: translateX(-100%);
 	}
-	.themed > i:not([hidden]) ~ .half .still {
+	.half .whole {
 		transform: translateX(100%);
 	}
-	.themed > .whole:not([hidden]) ~ .half,
-	.themed > .whole:not([hidden]) ~ .half .still {
+	.half:has(> .worn:not([hidden])),
+	.half:has(> .worn:not([hidden])) .whole {
 		transform: none;
 	}
 	.half b {
@@ -101,13 +102,35 @@ const write = { text: "README にも、使い方を書いておいて", written:
 		width: calc(2 * var(--u));
 		background: #fff;
 	}
-	.themed > .whole:not([hidden]) ~ .half b {
+	.half:has(> .worn:not([hidden])) b {
 		opacity: 0;
 	}
-	:global([data-playing]) :is(.half, .still) {
-		transition: transform 1.5s cubic-bezier(0.5, 0, 0.1, 1);
+	:global([data-playing]) .half:has(> .flows:not([hidden])),
+	:global([data-playing]) .half:has(> .flows:not([hidden])) .whole {
+		transition: transform 1.4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
-	:global([data-playing]) .half b {
-		transition: opacity 0.2s 1.3s;
+	:global([data-playing]) .half:has(> .flows:not([hidden])) b {
+		transition: opacity 0.2s 1.2s;
+	}
+	@container (max-width: 560px) {
+		.left {
+			inset: 0 0 auto;
+			width: auto;
+			height: calc(236 * var(--u));
+		}
+		.right {
+			top: calc(236 * var(--u));
+			left: 0;
+			border-top: calc(2 * var(--u)) solid #000;
+			border-left: 0;
+		}
+		.right :global(.source) {
+			display: none;
+		}
+		.seam {
+			top: calc(-60 * var(--u));
+			left: 0;
+			width: 100%;
+		}
 	}
 </style>

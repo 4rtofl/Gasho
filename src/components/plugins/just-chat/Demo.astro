@@ -5,9 +5,20 @@
 
 import MessageCircle from "@lucide/astro/icons/message-circle";
 import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
+import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import Chat from "./Chat.astro";
-import { scenes, still } from "./film.ts";
+import { during, scenes, still } from "./film.ts";
+
+const chat = during(["choosing", "back"]);
+const back = during(["back"]);
+const states: Is[] = [
+	{ is: "busy", when: during(["working", "back"]) },
+	{ is: "idle", when: back },
+];
 ---
 
 <Film
@@ -15,17 +26,43 @@ import { scenes, still } from "./film.ts";
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="「Claude でチャットを始める」を押すと、フォルダーを聞かれずに会話の画面になり、質問に答えが返る。GPT との会話も同じ一覧に並ぶ"
+	label="エージェントが作業している途中で「Chat」を開き、「Claude でチャットを始める」を押して質問する。答えを読んで元の会話に戻ると、作業は終わっている"
 >
-	<Window item={{ icon: MessageCircle, label: "Chat" }}>
+	<Window worktree="sign-up" states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat" }} at={{ Chat: chat }}>
 		<i class="writing" data-spot="writing"></i><i class="reply" data-spot="reply"></i>
-		<i class="both" data-spot="both"></i>
-		<Chat />
+		<i class="both" data-spot="both"></i><i class="result" data-spot="result"></i>
+		<div class="fill" {...chat}><Chat /></div>
+		<div class="fill" {...during(["working", "choosing"], ["back"])}>
+			<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 2, when: {} }]}>
+				<Answer turn={2} at="16:17" request="登録済みのメールで登録したら、分かるようにして" took="16:22 · 5 分" when={back}>
+					<div slot="work" {...during(["working", "back"])}>
+						<Working
+							doing={[{ text: "登録済みのときに、409 を返すようにしています" }]}
+							tools={[
+								{ name: "Read", on: "src/sign-up.tsx", done: {} },
+								{ name: "Edit", on: "api/sign-up.ts", under: {} },
+							]}
+						/>
+					</div>
+					<strong class="title">登録済みのメールだと、その場で分かるようにしました</strong>
+					<p>サーバーは 409 を返し、画面には「このメールは登録済みです」と出します。</p>
+					<p>その下に、ログインへのリンクも置きました。</p>
+				</Answer>
+			</Session>
+		</div>
 	</Window>
 </Film>
 
 <style>
-	/* Where the camera goes: where to write, the start of the chat, and the list with what is next to it. */
+	.fill {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+	/* Where the camera goes: where to write, the start of the chat, the list with what is next to it, and the answer of
+	   the session. */
 	i {
 		position: absolute;
 		top: 0;
@@ -36,6 +73,11 @@ import { scenes, still } from "./film.ts";
 	.reply {
 		left: calc(288 * var(--u));
 		width: calc(860 * var(--u));
+	}
+	.result {
+		left: calc(130 * var(--u));
+		width: calc(900 * var(--u));
+		height: calc(440 * var(--u));
 	}
 	.writing {
 		top: auto;

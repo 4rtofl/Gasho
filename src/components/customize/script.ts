@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { motion } from "../film/motion.ts";
 import { colorNames, label, requests, themes, working } from "./values.ts";
 
 /**
@@ -14,7 +15,6 @@ export function customize(walk: HTMLElement) {
 	const stage = walk.querySelector<HTMLElement>(".stage");
 	if (!app || !stage) return;
 	const all = <T extends HTMLElement = HTMLElement>(selector: string) => [...walk.querySelectorAll<T>(selector)];
-	const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 	let depth = 0;
 	let colors = { ...themes[1]?.colors } as Record<string, string>;
@@ -97,7 +97,7 @@ export function customize(walk: HTMLElement) {
 				asked.add(requests[0].id);
 				draw();
 			};
-			if (still.matches) ask();
+			if (!motion.welcome) ask();
 			else first = setTimeout(ask, 1300);
 		}
 		draw();

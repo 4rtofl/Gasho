@@ -45,9 +45,9 @@ const { states } = Astro.props;
 		background: #fe9a00;
 	}
 	:global([data-playing]) .busy {
-		animation: ping 1.9s ease-out infinite;
+		animation: dot-ping 1.9s ease-out infinite;
 	}
-	@keyframes ping {
+	@keyframes dot-ping {
 		from {
 			box-shadow: 0 0 0 0 #fe9a0099;
 		}

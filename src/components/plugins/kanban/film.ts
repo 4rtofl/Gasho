@@ -17,7 +17,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "カードから指示する",
-			about: "Issue の実装を頼むと、カードがエージェントの列へ移ります。",
+			about: "実装を頼むと、カードがエージェントの列へ移ります。",
 			length: 6600,
 			beats: [
 				{ at: 0, moment: "resting" },

@@ -38,7 +38,8 @@ const also: Record<string, string[]> = {
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** What finds a word, or one that means the same. */
-const finder = (word: string) => RegExp([word, ...(also[word] ?? [])].map(literal).join("|"), "gi");
+export const finder = (word: string) =>
+	RegExp([word, ...(also[word.toLowerCase()] ?? [])].map(literal).join("|"), "gi");
 
 /** The words of what is typed, cut where the browser says that one ends, without the kana that a verb changes. */
 function cut(typed: string) {

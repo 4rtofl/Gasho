@@ -1,0 +1,223 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// VS Code beside the app, in the colors of its Dark 2026 (`2026-dark.json` of microsoft/vscode, MIT): the changes of the
+// worktree, and the file that the conversation is about.
+import Ellipsis from "@lucide/astro/icons/ellipsis";
+import Files from "@lucide/astro/icons/files";
+import GitBranch from "@lucide/astro/icons/git-branch";
+import Search from "@lucide/astro/icons/search";
+import X from "@lucide/astro/icons/x";
+
+const changes = ["order.ts", "cart.ts", "invoice.ts"];
+/** Each line in parts: the words that have a color of their own, and those without. */
+const lines: [text: string, color?: "word" | "name" | "type"][][] = [
+	[["import type", "word"], [" { "], ["Item", "name"], [" } "], ["from", "word"], [' "./item";', "type"]],
+	[],
+	[["export type", "word"], [" "], ["Order", "name"], [" = {"]],
+	[["  id: "], ["string", "type"], [";"]],
+	[["  items: "], ["Item", "name"], ["[];"]],
+	[["  paidAt: "], ["Date", "name"], [" | "], ["null", "type"], [";"]],
+	[["};"]],
+	[],
+	[["export type", "word"], [" "], ["Paid", "name"], [" = "], ["Order", "name"], [" & {"]],
+	[["  paidAt: "], ["Date", "name"], [";"]],
+	[["};"]],
+];
+---
+
+<div class="editor">
+	<div class="title">order.ts — sample-app — Visual Studio Code</div>
+	<div class="parts">
+		<div class="activities"><Files /><Search /><span><GitBranch /></span></div>
+		<div class="changes">
+			<p class="head">ソース管理<Ellipsis /></p>
+			<p class="message">注文の型を、1 か所にまとめる</p>
+			<p class="commit" data-spot="commit">コミット</p>
+			<p class="head">変更<i>{changes.length}</i></p>
+			{changes.map((name, i) => <p class:list={["file", { open: i === 0 }]}><span>{name}</span><small>api</small><b>M</b></p>)}
+		</div>
+		<div class="file-view">
+			<p class="tab"><span>order.ts<X /></span></p>
+			<div class="lines">{lines.map((parts, i) => <p><i>{i + 1}</i>{parts.map(([text, color]) => <span class={color}>{text}</span>)}</p>)}</div>
+		</div>
+	</div>
+	<div class="status"><GitBranch />api-types</div>
+</div>
+
+<style>
+	.editor {
+		--icon: 16;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		background: #191a1b;
+		color: #bfbfbf;
+		font-size: calc(12.5 * var(--u));
+	}
+	.title,
+	.status {
+		flex: none;
+		color: #8c8c8c;
+		font-size: calc(11.5 * var(--u));
+	}
+	.title {
+		overflow: hidden;
+		border-bottom: 1px solid #2a2b2c;
+		line-height: calc(34 * var(--u));
+		text-align: center;
+		white-space: nowrap;
+	}
+	.status {
+		--icon: 12;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		height: calc(24 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-top: 1px solid #2a2b2c;
+	}
+	.parts {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+	}
+	.activities {
+		--icon: 20;
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: center;
+		gap: calc(24 * var(--u));
+		width: calc(46 * var(--u));
+		padding-top: calc(16 * var(--u));
+		border-right: 1px solid #2a2b2c;
+		color: #8c8c8c;
+	}
+	.activities span {
+		color: #bfbfbf;
+	}
+	.changes {
+		flex: none;
+		width: calc(212 * var(--u));
+		border-right: 1px solid #2a2b2c;
+	}
+	.changes p {
+		margin: 0 calc(12 * var(--u));
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(36 * var(--u));
+		font-size: calc(11.5 * var(--u));
+	}
+	.head i {
+		min-width: calc(17 * var(--u));
+		border-radius: calc(9 * var(--u));
+		background: #307e9f;
+		color: #fff;
+		font-size: calc(10.5 * var(--u));
+		font-style: normal;
+		line-height: calc(17 * var(--u));
+		text-align: center;
+	}
+	.message {
+		overflow: hidden;
+		padding: 0 calc(8 * var(--u));
+		border: 1px solid #333536;
+		border-radius: calc(4 * var(--u));
+		background: #191a1b;
+		line-height: calc(26 * var(--u));
+		white-space: nowrap;
+	}
+	.changes .commit {
+		margin-block: calc(8 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: #297aa0;
+		color: #fff;
+		line-height: calc(28 * var(--u));
+		text-align: center;
+	}
+	.changes .file {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		height: calc(24 * var(--u));
+		margin: 0;
+		padding: 0 calc(12 * var(--u)) 0 calc(22 * var(--u));
+	}
+	.file span,
+	.file b {
+		color: #e5ba7d;
+	}
+	.file small {
+		color: #8c8c8c;
+		font-size: calc(11 * var(--u));
+	}
+	.file b {
+		margin-left: auto;
+		font-weight: 400;
+	}
+	.file.open {
+		background: #ffffff22;
+	}
+	.file-view {
+		flex: 1;
+		min-width: 0;
+		background: #121314;
+	}
+	.tab {
+		--icon: 13;
+		display: flex;
+		height: calc(35 * var(--u));
+		border-bottom: 1px solid #2a2b2c;
+		background: #191a1b;
+	}
+	.tab span {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(35 * var(--u) + 1px);
+		padding: 0 calc(12 * var(--u));
+		border-right: 1px solid #2a2b2c;
+		background: #121314;
+		box-shadow: inset 0 1px #3994bc;
+	}
+	.lines {
+		padding: calc(10 * var(--u)) 0;
+		overflow: hidden;
+		color: #c9d1d9;
+		font: calc(12 * var(--u)) / 1.7 var(--mono);
+		white-space: pre;
+	}
+	.lines p {
+		min-height: 1.7em;
+	}
+	.lines i {
+		display: inline-block;
+		width: calc(34 * var(--u));
+		margin-right: calc(16 * var(--u));
+		color: #858889;
+		font-style: normal;
+		text-align: right;
+	}
+	.word {
+		color: #ff7b72;
+	}
+	.name {
+		color: #ffa657;
+	}
+	.type {
+		color: #79c0ff;
+	}
+	/* On a phone, there is no room for the file. */
+	@container (max-width: 560px) {
+		.changes {
+			width: calc(300 * var(--u));
+		}
+	}
+</style>

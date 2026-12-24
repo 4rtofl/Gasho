@@ -20,11 +20,12 @@ const link = (ref: number | string) => {
 };
 ---
 
+<section data-changes>
 <h3>{title}</h3>
 <ul>
 	{
 		changes.map(({ text, in: places = [], by, refs = [] }) => (
-			<li>
+			<li data-change>
 				<p>{text}</p>
 				<p class="meta">
 					{places.length > 0 && <span>{places.join("・")}</span>}
@@ -35,6 +36,7 @@ const link = (ref: number | string) => {
 		))
 	}
 </ul>
+</section>
 
 <style>
 	h3 {
@@ -43,7 +45,7 @@ const link = (ref: number | string) => {
 		font-weight: 500;
 		line-height: 24px;
 	}
-	ul + :global(h3) {
+	section:not([hidden]) + :global(section) {
 		margin-top: 18px;
 	}
 	li {

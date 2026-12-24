@@ -1,0 +1,400 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The three ways in which the agent waits for an answer, as they are in the app. An answer says what comes of it.
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import ClipboardList from "@lucide/astro/icons/clipboard-list";
+import List from "@lucide/astro/icons/list";
+import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import PencilLine from "@lucide/astro/icons/pencil-line";
+import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+
+const kinds = [
+	{ id: "permission", name: "権限の確認" },
+	{ id: "question", name: "質問" },
+	{ id: "plan", name: "計画の承認" },
+];
+const options = [
+	{ name: "入力欄の下に出す（推奨）", about: "ほかの入力のエラーと同じ出し方です。" },
+	{ name: "画面の上に出す", about: "画面を閉じるまで残ります。" },
+];
+---
+
+<div class="answers">
+	<fieldset>
+		<legend>確認の種類</legend>
+		{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
+	</fieldset>
+	<div class="window">
+		{
+			kinds.map(({ id }) => (
+				<div class={`stage ${id}`}>
+					<div class="turn"><small>1 件目 · あなた · 11:09</small>ログインでパスワードが違うときに落ちるのを直して</div>
+					<div class="composer">
+						<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />一覧</div>
+						{id === "permission" && (
+							<div class="card">
+								<b class="kind"><ShieldAlert />権限の確認</b>
+								<p class="command"><strong>Bash</strong> npm test</p>
+								<div class="buttons">
+									<button type="button" class="primary" data-says="コマンドを流して、作業を続けます。">許可</button>
+									<button type="button" data-says="コマンドを流します。npm test で始まるコマンドは、次から聞かれません。">今後も許可（Bash(npm test:*)）</button>
+									<button type="button" class="stop" data-says="コマンドを流さずに作業を止めて、次の指示を待ちます。">拒否</button>
+								</div>
+							</div>
+						)}
+						{id === "question" && (
+							<div class="card">
+								<b class="kind"><MessageCircleQuestion /><span>Claude からの質問</span></b>
+								<span class="chip">エラー</span>
+								<p class="asks">エラーの文は、どこに出しますか？</p>
+								{options.map(({ name, about }, i) => (
+									<label class="option"><input type="radio" name="option" /><span class="key">{i + 1}</span><span><b>{name}</b><small>{about}</small></span></label>
+								))}
+								<div class="option"><span class="key"><PencilLine /></span><span class="own">その他（自分の言葉で答える）</span></div>
+								<div class="buttons">
+									<small><span data-count>0</span> / 1 問に答えました</small>
+									<button type="button" class="quiet" data-says="質問に答えずに作業を止めて、次の指示を待ちます。">答えずに止める</button>
+									<button type="button" class="primary" data-send data-says="答えを受け取って、作業を続けます。">回答する</button>
+								</div>
+							</div>
+						)}
+						{id === "plan" && (
+							<div class="card">
+								<b class="kind"><ClipboardList />計画の承認</b>
+								<small>Claude が計画を立てました。この計画で進めますか？</small>
+								<div class="steps"><b>ログインのエラーを直す</b><ol><li>落ちる原因を直す</li><li>エラーの文を、入力欄の下に出す</li><li>同じ入力の試験を足す</li></ol></div>
+								<div class="buttons">
+									<button type="button" class="primary" data-says="Claude Code の auto モードに切り替えて、作業を始めます。">はい、auto モードで進める</button>
+									<button type="button" data-says="作業を始めます。ファイルを書き換える前に、毎回確認が出ます。">はい、編集はその都度承認する</button>
+									<button type="button" data-says="入力する欄が開きます。書いて送ると、計画を立て直します。">直してほしいところを伝える</button>
+									<button type="button" class="quiet" data-says="作業を止めて、次の指示を待ちます。">止める</button>
+								</div>
+							</div>
+						)}
+						<span class="write" aria-hidden="true">指示を書く</span>
+					</div>
+				</div>
+			))
+		}
+	</div>
+	<output hidden>ボタンを押すと、そのあと何が起きるかがここに出ます。</output>
+</div>
+
+<script>
+	import { answers } from "./answers.ts";
+	for (const root of document.querySelectorAll<HTMLElement>(".answers")) answers(root);
+</script>
+
+<style>
+	fieldset {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 26px;
+		margin: 24px 0 14px;
+		padding: 0;
+		border: 0;
+	}
+	legend,
+	input {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	fieldset label {
+		padding: 6px 0;
+		border-bottom: 1.5px solid transparent;
+		color: var(--ink-soft);
+		font-size: 15px;
+		cursor: pointer;
+	}
+	fieldset label:hover {
+		color: var(--ink);
+	}
+	fieldset :checked {
+		accent-color: var(--ink);
+	}
+	fieldset label:has(:checked) {
+		border-color: var(--ink);
+		color: var(--ink);
+		font-weight: 600;
+	}
+	label:has(:focus-visible) {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+	.window {
+		--soft: #a3a3a3;
+		display: grid;
+		overflow: clip;
+		border-radius: 12px;
+		background: #0a0a0a;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+		font: 400 13.5px / 1.6 var(--app-font);
+	}
+	.window :global(svg) {
+		flex: none;
+		width: 16px;
+		height: 16px;
+	}
+	.stage {
+		display: flex;
+		grid-area: 1 / 1;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 24px;
+		padding: 22px 28px 24px;
+		visibility: hidden;
+	}
+	.answers:has([value="permission"]:checked) .permission,
+	.answers:has([value="question"]:checked) .question,
+	.answers:has([value="plan"]:checked) .plan {
+		visibility: visible;
+	}
+	small {
+		display: block;
+		color: var(--soft);
+		font-size: 12.5px;
+	}
+	.composer {
+		--edge: #4d3a0c;
+		padding: 0 9px 12px;
+		border: 1px solid var(--edge);
+		border-radius: 20px;
+		background: #131313;
+	}
+	.question .composer {
+		--edge: #0b4763;
+	}
+	.pager {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin: 0 -9px 9px;
+		padding: 9px 18px;
+		border-bottom: 1px solid #ffffff14;
+		color: #d4d4d4;
+	}
+	.pager :global(svg:first-child) {
+		margin-right: auto;
+	}
+	.pager :global(svg:not(:nth-last-child(1))) {
+		color: #737373;
+	}
+	.pager i {
+		width: 7px;
+		height: 21px;
+		border-radius: 3px;
+		background: #79b8ff;
+		box-shadow:
+			0 0 0 2px #131313,
+			0 0 0 3px #fafafa;
+	}
+	.card {
+		padding: 13px 14px 14px;
+		border: 1px solid #fe9a0059;
+		border-radius: 14px;
+		background: #1a1508;
+	}
+	.question .card {
+		border-color: #ffffff1f;
+		background: #191919;
+	}
+	.plan .card {
+		border-color: #55389b;
+		background: #171717;
+	}
+	.kind {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 4px;
+		color: #ffb900;
+		font-size: 13px;
+		font-weight: 560;
+	}
+	.question .kind {
+		color: #00bcff;
+	}
+	.question .kind span {
+		color: #d4d4d4;
+	}
+	.plan .kind {
+		color: #a684ff;
+	}
+	.window p {
+		margin: 0;
+	}
+	.command {
+		padding-left: 24px;
+		color: #d4d4d4;
+		font: 400 13.5px / 1.6 var(--mono);
+	}
+	.command strong {
+		margin-right: 6px;
+		color: #fafafa;
+	}
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-top: 13px;
+	}
+	button {
+		padding: 6px 13px;
+		border: 0;
+		border-radius: 10px;
+		background: #2a2a2a;
+		color: #fafafa;
+		font: 560 12.5px / 1.6 var(--app-font);
+		cursor: pointer;
+	}
+	button:hover {
+		background: #383838;
+	}
+	button:focus-visible {
+		outline: 2px solid #fafafa;
+		outline-offset: 2px;
+	}
+	.primary {
+		background: #e5e5e5;
+		color: #171717;
+	}
+	.primary:hover {
+		background: #fff;
+	}
+	.primary:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+	.stop,
+	.quiet {
+		background: none;
+		color: #ff6467;
+	}
+	.quiet {
+		color: var(--soft);
+	}
+	.chosen {
+		box-shadow:
+			0 0 0 2px #131313,
+			0 0 0 3.5px #fafafa;
+	}
+	.question .buttons {
+		margin: 12px -14px -8px;
+		padding: 8px 8px 0 14px;
+		border-top: 1px solid #ffffff14;
+	}
+	.question .buttons small {
+		margin-right: auto;
+	}
+	.chip {
+		display: inline-block;
+		margin-top: 6px;
+		padding: 1px 8px;
+		border-radius: 7px;
+		background: #052f4a;
+		color: #74d4ff;
+		font-size: 12px;
+		font-weight: 600;
+	}
+	.window .asks {
+		margin: 5px 0 4px;
+		font-weight: 600;
+	}
+	.option {
+		display: flex;
+		align-items: center;
+		gap: 13px;
+		padding: 6px 0;
+	}
+	label.option {
+		cursor: pointer;
+	}
+	.option b {
+		font-weight: 560;
+	}
+	.key {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 31px;
+		height: 31px;
+		border: 1px solid #ffffff1a;
+		border-radius: 50%;
+		background: #242424;
+		color: #d4d4d4;
+		font-size: 12.5px;
+	}
+	label.option:hover .key {
+		background: #333;
+	}
+	.option:has(:checked) .key {
+		background: #fafafa;
+		color: #171717;
+	}
+	.own {
+		flex: 1;
+		padding: 5px 12px;
+		border: 1px solid #ffffff1a;
+		border-radius: 10px;
+		background: #0f0f0f;
+		color: #8f8f8f;
+	}
+	.steps {
+		margin-top: 9px;
+		padding: 11px 15px 12px;
+		border: 1px solid #ffffff14;
+		border-radius: 11px;
+		background: #101010;
+	}
+	.steps ol {
+		margin: 5px 0 0;
+		padding-left: 1.5em;
+	}
+	.steps li {
+		margin: 2px 0 0;
+	}
+	.write {
+		display: block;
+		margin: 11px 11px 0 0;
+		color: var(--soft);
+		font-size: 12.5px;
+		text-align: right;
+	}
+	output {
+		display: block;
+		min-height: 3.6em;
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.8;
+	}
+	output[hidden] {
+		display: none;
+	}
+	output.said {
+		color: var(--ink);
+	}
+	@media (max-width: 560px) {
+		.stage {
+			padding: 16px 10px 12px;
+		}
+		.question .buttons {
+			gap: 0;
+		}
+		.question button {
+			padding-inline: 10px;
+		}
+		.question .buttons small {
+			font-size: 11.5px;
+		}
+		.question .quiet {
+			padding-inline: 6px;
+		}
+	}
+</style>

@@ -42,6 +42,8 @@ interface Props {
 	others?: string[];
 	/** When the panel is there. */
 	panel?: When | undefined;
+	/** The panel is drawn out as wide as it gets. */
+	wide?: boolean;
 	/** When a phone, which has no room for both, shows the conversation instead of the panel. */
 	aside?: When;
 	/** The numbers that the last turn has had, with `{}` for one that stays, and what the field says. */
@@ -59,6 +61,7 @@ const {
 	links = [],
 	others = [],
 	panel,
+	wide,
 	aside,
 	turns = [{ number: 1, when: {} }],
 	placeholder = "続けて指示する",
@@ -108,7 +111,7 @@ const {
 		</div>
 	</div>
 	{aside && <i class="aside" {...aside}></i>}
-	{panel && <div class="panel" data-spot="panel" {...panel}><slot name="panel" /></div>}
+	{panel && <div class="panel" style={wide ? "--panel: 620" : undefined} data-spot="panel" {...panel}><slot name="panel" /></div>}
 </div>
 
 <style>
@@ -246,7 +249,7 @@ const {
 	.panel {
 		position: relative;
 		flex: none;
-		width: calc(540 * var(--u));
+		width: calc(var(--panel, 512) * var(--u));
 		overflow: hidden;
 		border-left: 1px solid var(--edge);
 		background: var(--paper);

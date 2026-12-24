@@ -8,6 +8,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import Chat from "./Chat.astro";
@@ -24,13 +25,12 @@ const states: Is[] = [
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="エージェントが作業している途中で「Chat」を開き、「Claude でチャットを始める」を押して質問する。答えを読んで元の会話に戻ると、作業は終わっている"
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat" }} at={{ Chat: chat }}>
-		<i class="writing" data-spot="writing"></i><i class="reply" data-spot="reply"></i>
-		<i class="result" data-spot="result"></i>
+		<i class="writing" data-spot="writing"></i><i data-spot="reply"></i>
 		<div class="fill" {...chat}><Chat /></div>
 		<div class="fill" {...during(["working", "choosing"], ["back"])}>
 			<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 2, when: {} }]}>
@@ -61,30 +61,20 @@ const states: Is[] = [
 		flex-direction: column;
 		min-height: 0;
 	}
-	/* Where the camera goes: where to write, the start of the chat, and the answer of the session. */
+	/* Where the camera goes: the start of the chat, and where to write. */
 	i {
 		position: absolute;
 		top: 0;
-		left: 0;
-		height: calc(400 * var(--u));
-	}
-	.writing,
-	.reply {
-		left: calc(288 * var(--u));
-		width: calc(860 * var(--u));
+		right: 0;
+		width: calc(700 * var(--u));
+		height: calc(340 * var(--u));
 	}
 	.writing {
 		top: auto;
-		bottom: 0;
-	}
-	.result {
-		left: calc(20 * var(--u));
-		width: calc(1020 * var(--u));
-		height: calc(480 * var(--u));
+		bottom: calc(32 * var(--u));
 	}
 	@container (max-width: 560px) {
 		i {
-			left: 0;
 			width: 100%;
 		}
 	}

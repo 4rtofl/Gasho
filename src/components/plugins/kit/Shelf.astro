@@ -3,36 +3,28 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// 「プラグイン」 of the app: what is in or can go in, and the detail of the one that a film is about.
+// 「プラグイン」 of the app, with the themes picked. A theme asks Gasho for nothing, so that ＋ puts it in at once.
 import Check from "@lucide/astro/icons/check";
-import Lock from "@lucide/astro/icons/lock";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Search from "@lucide/astro/icons/search";
-import type { ComponentProps } from "astro/types";
 import type { When } from "../../film/script.ts";
 import { monogram, plugins } from "../catalog.ts";
-import Detail from "../Detail.astro";
 
 interface Props {
+	/** The one that the film is about. */
 	id: string;
-	/** Those on the page. */
-	shown: readonly string[];
-	tab: "入れているもの" | "探す";
-	/** How many are in, and when. */
-	installed: readonly { count: number; when: When }[];
-	/** Of the one that the film is about: while it is not in, once it is, and while it is in but off. */
-	out?: When;
-	in?: When;
-	off?: When;
-	/** While its detail is open, and what that shows. */
-	open: When;
-	detail: Omit<ComponentProps<typeof Detail>, "plugin" | "spot">;
+	/** While it is not in, while it goes in, and once it is in. */
+	out: When;
+	going: When;
+	in: When;
+	/** How many others are in. */
+	others: number;
 }
-const { id, shown, tab, installed, out, in: put, off, open, detail } = Astro.props;
-const cards = shown.flatMap((id) => plugins.find((plugin) => plugin.id === id) ?? []);
-const one = plugins.find((plugin) => plugin.id === id);
-const all = tab === "入れているもの";
+const { id, out, going, in: put, others } = Astro.props;
+const genres = ["すべて", "連携", "作業の管理", "監視", "見た目", "開発ツール", "テーマ", "その他"];
+const themes = plugins.filter(({ genre }) => genre === "テーマ");
 ---
 
 <div class="shelf">
@@ -41,26 +33,32 @@ const all = tab === "入れているもの";
 		<span class="round"><RefreshCw />再読み込み</span>
 		<span class="round wide"><Search /><span class="soft">名前・できることで探す</span></span>
 	</div>
-	<div class="round tabs"><span class:list={{ open: all }}>入れているもの<small>{installed.map(({ count, when }) => <span {...when}>{count}</span>)}</small></span><span class:list={{ open: !all }}>探す<small>{plugins.length}</small></span><span>更新<small>0</small></span></div>
+	<div class="picks">
+		<div class="round tabs"><span>入れているもの<small {...out}>{others}</small><small {...going}>{others}</small><small {...put}>{others + 1}</small></span><span class="open">探す<small>{plugins.length}</small></span><span>更新<small>0</small></span></div>
+		{genres.map((genre) => <span class:list={["genre", { picked: genre === "テーマ" }]}>{genre}</span>)}
+	</div>
 	<div class="cards">
 		{
-			cards.map((plugin) => (
-				<div class="card" data-spot={plugin === one ? "card" : undefined}>
-					<p><i class="letters">{monogram(plugin.name)}</i><b>{plugin.name}</b></p>
-					<p class="soft">{plugin.does}</p>
-					{off && plugin === one && <p class="soft off" {...off}>無効にしています。</p>}
-					<p class="end">
-						{plugin.permissions && <span class="asks"><Lock />操作 {Object.keys(plugin.permissions).length}</span>}
-						{!all && <i class="add" {...(plugin === one ? out : {})}><Plus /></i>}
-						{(all || plugin === one) && <i class="add in" {...(plugin === one ? put : {})}><Check /></i>}
-					</p>
+			themes.map(({ name, genre, does, id: own }) => (
+				<div class="card">
+					<div class="name"><i class="letters">{monogram(name)}</i><p><b>{name}</b><small>{genre}</small></p></div>
+					<p class="soft">{does}</p>
+					<div class="end">
+						<small>v1.0.4</small>
+						{own === id ? (
+							<>
+								<i class="add" data-spot="add" {...out}><Plus /></i>
+								<i class="add in" {...going}><LoaderCircle class="kit-spin" /></i>
+								<i class="add in appears" {...put}><Check /></i>
+							</>
+						) : (
+							<i class="add"><Plus /></i>
+						)}
+					</div>
 				</div>
 			))
 		}
 	</div>
-</div>
-<div class="shade" {...open}>
-	<div class="dialog appears" data-spot="detail">{one && <Detail plugin={one} spot="install" {...detail} />}</div>
 </div>
 
 <style>
@@ -101,10 +99,29 @@ const all = tab === "入れているもの";
 		width: calc(220 * var(--u));
 		font-weight: 400;
 	}
-	.tabs {
-		width: fit-content;
-		gap: 0;
+	.picks {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(12 * var(--u)) calc(6 * var(--u));
 		margin: calc(20 * var(--u)) 0;
+	}
+	.genre {
+		height: calc(30 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(15 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+		line-height: calc(28 * var(--u));
+	}
+	.genre.picked {
+		border-color: var(--soft);
+		color: var(--text);
+	}
+	.tabs {
+		gap: 0;
+		margin-right: calc(6 * var(--u));
 		padding: 0 calc(3 * var(--u));
 		color: var(--soft);
 	}
@@ -123,30 +140,32 @@ const all = tab === "入れているもの";
 	}
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(calc(240 * var(--u)), 1fr));
 		gap: calc(14 * var(--u));
+		max-width: calc(1024 * var(--u));
 	}
 	.card {
 		display: flex;
 		flex-direction: column;
 		gap: calc(12 * var(--u));
-		height: calc(186 * var(--u));
+		min-height: calc(172 * var(--u));
 		padding: calc(17 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(20 * var(--u));
 		background: var(--surface);
 		line-height: 1.6;
 	}
-	.card[data-hover] {
-		background: var(--raised);
-	}
-	.card p:first-child,
+	.name,
 	.end {
 		display: flex;
 		align-items: center;
 		gap: calc(12 * var(--u));
 	}
-	.card p:first-child b {
+	.name p {
+		line-height: 1.5;
+	}
+	.name b {
+		display: block;
 		font-size: calc(16 * var(--u));
 		white-space: nowrap;
 	}
@@ -162,22 +181,8 @@ const all = tab === "入れているもの";
 		font-style: normal;
 		font-weight: 600;
 	}
-	.off {
-		font-size: calc(12 * var(--u));
-	}
 	.end {
 		margin-top: auto;
-	}
-	.asks {
-		--icon: 12;
-		display: flex;
-		align-items: center;
-		gap: calc(6 * var(--u));
-		padding: calc(2 * var(--u)) calc(10 * var(--u));
-		border: 1px solid var(--edge);
-		border-radius: calc(12 * var(--u));
-		color: var(--soft);
-		font-size: calc(11.5 * var(--u));
 	}
 	.add {
 		--icon: 15;
@@ -195,34 +200,17 @@ const all = tab === "入れているもの";
 		background: none;
 		color: var(--soft);
 	}
-	.shade {
-		position: absolute;
-		inset: 0 0 0 calc(-248 * var(--u));
-		z-index: 2;
-		display: grid;
-		place-items: center;
-		background: #0009;
-	}
-	.dialog {
-		width: calc(500 * var(--u));
-		border: 1px solid var(--edge);
-		border-radius: calc(18 * var(--u));
-		box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) #000a;
-	}
 	@container (max-width: 560px) {
-		.shade {
-			left: 0;
-		}
 		.top .round:not(.wide) {
 			display: none;
 		}
 		.card {
 			padding: calc(14 * var(--u));
 		}
-		.card p:first-child {
+		.name {
 			gap: calc(9 * var(--u));
 		}
-		.card p:first-child b {
+		.name b {
 			font-size: calc(14 * var(--u));
 		}
 	}

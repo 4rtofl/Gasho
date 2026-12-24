@@ -6,6 +6,7 @@
 import Eye from "@lucide/astro/icons/eye";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
@@ -17,7 +18,7 @@ const opened = during(["opened"]);
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="作業中のセッションで「覗く」を押すと、会話が動いている横のパネルに、いま・済んだこと・次と残りが出る。質問を書いて聞いても、会話には何も増えない"
 >
@@ -33,11 +34,10 @@ const opened = during(["opened"]);
 			aside={during(["checking", "wondering"], ["fixing"])}
 		>
 			<div class="turn">1 件目 · あなた · 10:19</div>
-			<div class="request">README を、初めて使う人に向けて書き直して</div>
+			<div class="request">README を、初めての人向けに書き直して</div>
 			<Working
 				doing={[]}
 				tools={[
-					{ name: "Read", on: "README.md", done: {} },
 					{ name: "Edit", on: "README.md", under: during(["working", "stepped"]), done: during(["stepped"]) },
 					{ name: "Edit", on: "README.md", when: during(["stepped"]), under: during(["stepped", "checking"]), done: during(["checking"]) },
 					{ name: "Bash", on: "npm test", when: during(["checking"]), under: during(["checking", "failed"]), failed: during(["failed"]) },
@@ -57,8 +57,8 @@ const opened = during(["opened"]);
 		position: absolute;
 		top: 0;
 		right: 0;
-		width: calc(640 * var(--u));
-		height: calc(370 * var(--u));
+		width: calc(610 * var(--u));
+		height: calc(340 * var(--u));
 	}
 	.turn {
 		color: var(--soft);

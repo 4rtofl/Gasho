@@ -11,6 +11,7 @@ import type { When } from "../../film/script.ts";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Dot from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
 import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import Types from "../kit/Types.astro";
@@ -40,7 +41,7 @@ const resumed = during(["resumed"]);
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。畳んでも返事を待つ数が残り、その会話を 1 回で開いて答えられる"
 >

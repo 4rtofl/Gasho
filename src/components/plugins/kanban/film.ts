@@ -9,23 +9,24 @@ export const { scenes, still, during } = film(
 		{
 			name: "次の 1 枚を見つける",
 			about: "自分が動くカードは、左の「自分の番」に集まります。",
-			length: 3800,
+			length: 5600,
 			beats: [
 				{ at: 0, moment: "board" },
-				{ at: 1200, look: { at: "near", zoom: 1.4, phone: 1, over: 1300 } },
+				{ at: 900, look: { at: "columns", zoom: 1.8, phone: 1, over: 1300 } },
 			],
 		},
 		{
 			name: "カードから指示する",
 			about: "実装を頼むとエージェントの列へ、PR ができると GitHub 待ちへ移ります。",
-			length: 9800,
+			length: 11000,
 			beats: [
-				{ at: 0, moment: "resting" },
-				{ at: 900, moment: "menu", press: "card" },
-				{ at: 2900, moment: "chosen", press: "instruct" },
-				{ at: 3500, moment: "handed" },
-				{ at: 6500, moment: "along" },
-				{ at: 6700, moment: "shipped" },
+				{ at: 0, moment: "resting", look: { at: "cards", zoom: 1.8, phone: 1 } },
+				{ at: 1500, moment: "menu", press: "card" },
+				{ at: 3500, moment: "chosen", press: "instruct" },
+				{ at: 3800, look: { at: "columns", zoom: 1.8, phone: 1 } },
+				{ at: 4900, moment: "handed" },
+				{ at: 7700, moment: "along" },
+				{ at: 7900, moment: "shipped" },
 			],
 		},
 		{

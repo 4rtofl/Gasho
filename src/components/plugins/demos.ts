@@ -16,7 +16,7 @@ export const buttons: Record<string, [wide: number, phone: number]> = {
 	"github-review": [87, 78],
 	kaimami: [67, 62],
 	git: [84, 72],
-	github: [75.5, 87],
+	github: [90.5, 87],
 	"session-list-rewind": [63, 64.5],
 	"remote-control-shell": [80, 80],
 	ok: [82, 84],

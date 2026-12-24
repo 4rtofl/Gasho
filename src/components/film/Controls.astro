@@ -109,6 +109,10 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 	[aria-current="true"] b {
 		color: var(--ink);
 	}
+	/* What the still is of. */
+	[aria-current="true"] {
+		--progress: 1;
+	}
 	@media (max-width: 1140px) {
 		.controls:not(.short) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));

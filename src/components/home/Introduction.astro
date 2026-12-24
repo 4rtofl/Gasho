@@ -42,8 +42,22 @@ import { topics } from "./topics.ts";
 </script>
 
 <style>
+	/* Below what Claude wrote, where nothing else is. */
 	.introduction {
-		--above: 87%;
+		--above: 65%;
+		--aside: 32%;
+	}
+	.introduction :global(.start span) {
+		box-shadow: none;
+	}
+	@media (max-width: 560px) {
+		.introduction {
+			--above: 87%;
+			--aside: 0;
+		}
+		.introduction :global(.start span) {
+			box-shadow: 0 0 80px 46px #0a0a0ae0;
+		}
 	}
 	.below {
 		position: relative;
@@ -104,10 +118,10 @@ import { topics } from "./topics.ts";
 			opacity: 1;
 		}
 	}
-	/* On a wide screen, the window goes beyond the text on both sides, as long as all of it fits on the screen. */
+	/* On a wide screen, the window goes well beyond the text on both sides, as long as all of it fits on the screen. */
 	@media (min-width: 1440px) {
 		.introduction :global(.frame) {
-			margin-inline: calc(-1 * clamp(0px, min(100vw - 1408px, 143vh - 1216px) / 2, 120px));
+			margin-inline: calc(-1 * round(down, clamp(0px, min(100vw - 1408px, 143vh - 1216px) / 2, 120px), 40px));
 		}
 	}
 </style>

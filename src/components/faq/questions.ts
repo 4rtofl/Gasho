@@ -27,7 +27,7 @@ export const groups = [
 				id: "windows",
 				q: "Windows で使えますか",
 				a: [
-					"アプリは Windows で動きます。エージェントを動かすマシンには、Mac か Linux が別に要ります。WSL で動くかは、まだ確かめていません。",
+					"アプリだけ、使えます。エージェントを動かすマシンには、Mac か Linux が別に要ります。WSL で動くかは、まだ確かめていません。",
 				],
 			},
 			{
@@ -47,7 +47,7 @@ export const groups = [
 				id: "without-claude",
 				q: "Claude Code を入れずに、Codex だけで使えますか",
 				a: [
-					"Codex のセッションは起動して、指示も送れます。ただし、会話の見出しが付きません。見出しは、Claude Code に付けさせているためです。足りないものを調べる <code>gasho-daemon doctor</code> にも、Claude Code の行に <code>✗</code> が出続けます。",
+					"使えます。Codex のセッションを起動して、指示を送れます。ただし、会話の見出しが付きません。見出しは、Claude Code に付けさせているためです。足りないものを調べる <code>gasho-daemon doctor</code> にも、Claude Code の行に <code>✗</code> が出続けます。",
 				],
 			},
 			{

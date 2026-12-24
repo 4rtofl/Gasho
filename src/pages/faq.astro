@@ -37,7 +37,7 @@ const data = {
 							<div class="question" id={id}>
 								<h3>{q}</h3>
 								<div>
-									<p set:html={answer?.replace(/^.+?。/, "<strong>$&</strong>")} />
+									<p set:html={answer?.replace(/^.+?。/, "<strong data-phrases>$&</strong>")} />
 									{more.map((text) => <p class="more" set:html={text} />)}
 								</div>
 							</div>
@@ -114,8 +114,9 @@ const data = {
 		border-bottom: 1px solid var(--rule);
 	}
 	h3 {
+		padding-top: 1px;
 		font-size: 16px;
-		font-weight: 620;
+		font-weight: 450;
 		line-height: 1.75;
 	}
 	.question p {
@@ -127,8 +128,18 @@ const data = {
 	}
 	/* The answer itself: what follows only explains it. */
 	.question :global(strong) {
+		display: block;
+		margin-bottom: 5px;
 		color: var(--ink);
-		font-weight: inherit;
+		font-size: 18px;
+		font-weight: 620;
+		letter-spacing: -0.015em;
+		line-height: 1.65;
+	}
+	@supports (word-break: auto-phrase) {
+		.question :global(strong) {
+			word-break: auto-phrase;
+		}
 	}
 	.more {
 		margin-top: 6px;

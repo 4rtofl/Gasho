@@ -198,9 +198,9 @@ const unfolded = during(["worktrees", "folded"]);
 	}
 	/* They come out one after the other. */
 	:global([data-playing]) .session {
-		animation: come 0.45s calc(0.25s + var(--i) * 55ms) backwards cubic-bezier(0.2, 0.8, 0.2, 1);
+		animation: list-come 0.45s calc(0.25s + var(--i) * 55ms) backwards cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
-	@keyframes come {
+	@keyframes list-come {
 		from {
 			opacity: 0;
 			translate: calc(14 * var(--u)) 0;
@@ -226,14 +226,14 @@ const unfolded = during(["worktrees", "folded"]);
 		animation: land 0.4s calc(0.85s + var(--i) * 110ms) backwards;
 	}
 	:global([data-playing]) .tab:first-child > .open {
-		animation: settle 0.4s 0.85s backwards;
+		animation: list-settle 0.4s 0.85s backwards;
 	}
 	@keyframes land {
 		from {
 			opacity: 1;
 		}
 	}
-	@keyframes settle {
+	@keyframes list-settle {
 		from {
 			opacity: 0;
 		}
@@ -251,9 +251,9 @@ const unfolded = during(["worktrees", "folded"]);
 	}
 	/* The next repository moves up when the one above it folds. */
 	:global([data-playing]) .rows[hidden] ~ * {
-		animation: rise 0.3s cubic-bezier(0.3, 0, 0.1, 1);
+		animation: list-rise 0.3s cubic-bezier(0.3, 0, 0.1, 1);
 	}
-	@keyframes rise {
+	@keyframes list-rise {
 		from {
 			translate: 0 calc(220 * var(--u));
 		}

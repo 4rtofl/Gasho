@@ -600,9 +600,9 @@ const raised = during(["raised", "spoke"]);
 		font-size: calc(12 * var(--u));
 	}
 	:global([data-playing]) .comes {
-		animation: comes 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+		animation: say-comes 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
-	@keyframes comes {
+	@keyframes say-comes {
 		from {
 			margin-bottom: calc(-40 * var(--u));
 			opacity: 0;

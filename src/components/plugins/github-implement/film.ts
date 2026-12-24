@@ -44,14 +44,15 @@ export const { scenes, still, during } = film(
 		{
 			name: "worktree まで片付ける",
 			about: "要らなくなった worktree を、中のセッションごと消します。",
-			length: 7800,
+			length: 9400,
 			beats: [
 				{ at: 0, moment: "leftover" },
 				{ at: 900, moment: "asking", press: "remove" },
 				{ at: 1100, look: { at: "dialog", zoom: 1.7, phone: 1, over: 800 } },
 				{ at: 3000, moment: "removing", press: "delete" },
-				{ at: 3500, look: { over: 1300 } },
+				{ at: 3500, look: { at: "worktree-login-error", zoom: 1.7, phone: 1, over: 1100 } },
 				{ at: 5000, moment: "removed" },
+				{ at: 6500, look: { over: 1200 } },
 			],
 		},
 	],

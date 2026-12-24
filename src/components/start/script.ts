@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { motion } from "../film/motion.ts";
 import { screens, steps } from "./steps.ts";
 
 export function run(root: HTMLElement) {
@@ -32,7 +33,7 @@ export function run(root: HTMLElement) {
 		if (focus) button?.focus({ preventScroll: true });
 		if ([button, items[screen.step]].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
 			root.scrollIntoView({
-				behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+				behavior: motion.welcome ? "smooth" : "auto",
 			});
 	}
 

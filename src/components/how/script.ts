@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { motion } from "../film/motion.ts";
 import {
 	arrange,
 	type Box,
@@ -28,7 +29,6 @@ export function how(root: HTMLElement) {
 		const shape = svg.dataset.shape as Shape;
 		return { svg, shape, boxes: arrange(shape, root.dataset.setup as Setup) as Boxes };
 	});
-	const calm = matchMedia("(prefers-reduced-motion: reduce)");
 	let thing = things[0] as Thing;
 	let setup = root.dataset.setup as Setup;
 	let moving = 0;
@@ -125,7 +125,7 @@ export function how(root: HTMLElement) {
 		light(0);
 		const start = performance.now();
 		const tick = (now: number) => {
-			const t = calm.matches ? 1 : ease(Math.min(1, (now - start) / MOVE));
+			const t = !motion.welcome ? 1 : ease(Math.min(1, (now - start) / MOVE));
 			for (const [i, drawing] of drawings.entries()) {
 				const [a, b] = [from[i] as Boxes, to[i] as Boxes];
 				drawing.boxes = Object.fromEntries(

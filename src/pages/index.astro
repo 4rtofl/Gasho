@@ -311,7 +311,25 @@ import Page from "../layouts/Page.astro";
 		margin-top: 22px;
 	}
 
+	/* With the smaller dial. */
+	@media (max-width: 1239px) {
+		.hero {
+			grid-template-columns: minmax(468px, 1fr) minmax(0, 576px);
+			column-gap: 24px;
+		}
+		.hero h1 {
+			font-size: clamp(34px, 4.3vw, 60px);
+		}
+	}
 	@media (max-width: 1140px) {
+		.about {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.about h2 {
+			margin-bottom: 6px;
+		}
+	}
+	@media (max-width: 959px) {
 		.hero {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -320,12 +338,6 @@ import Page from "../layouts/Page.astro";
 		}
 		.dial {
 			grid-row: 2;
-		}
-		.about {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.about h2 {
-			margin-bottom: 6px;
 		}
 	}
 	@media (max-width: 860px) {

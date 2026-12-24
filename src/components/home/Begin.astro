@@ -28,7 +28,10 @@ const commands = [
 			"--code <登録コード>",
 		],
 	},
-	{ does: "Claude Code に、確認と通知の hooks を足す（今ある hooks は残る）", parts: ["gasho-daemon hooks install"] },
+	{
+		does: "Claude Code を使うなら、確認と通知の hooks を足す（今ある hooks は残る）",
+		parts: ["gasho-daemon hooks install"],
+	},
 ];
 const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---

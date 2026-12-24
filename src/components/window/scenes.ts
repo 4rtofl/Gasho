@@ -113,12 +113,12 @@ export const { scenes, still, during } = film(
 				{ at: send.add + 200, look: { at: "opening", zoom: 1.6, phone: 1.59, over: 800 } },
 				{ at: send.add + 1200, look: { over: 700 } },
 				{ at: send.add + 2400, moment: "overview", press: "home" },
-				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.217, phone: 1.66 } },
+				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.25, phone: 1.66 } },
 				{ at: send.add + 4600, moment: "waiting" },
 			],
 		},
 	],
 	// When it runs and what is asked for, and what has come of it.
-	{ moment: "waiting", look: { at: ["counts", "sessions"], zoom: 1, tablet: 1.217, phone: 1.66 } },
+	{ moment: "waiting", look: { at: ["counts", "sessions"], zoom: 1, tablet: 1.25, phone: 1.66 } },
 );
 export type Moment = Parameters<typeof during>[number][0];

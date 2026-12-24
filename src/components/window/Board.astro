@@ -15,6 +15,7 @@ import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
 import Zap from "@lucide/astro/icons/zap";
 import { type Card, pulls } from "../home/board.ts";
+import { rule } from "../home/rules.ts";
 import { repositories } from "../home/sample.ts";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
@@ -70,15 +71,6 @@ const after = during(["moved"]);
 const asks = during(["making", "arranged"]);
 const talks = during(["arranged"]);
 
-/** The rule, as Claude writes it into the plugin of the board. */
-const rule = [
-	"const column =",
-	'  merged ? "done" :',
-	'  busy ? "agent" :',
-	'  ci === "pending" ? "github" :',
-	'  open ? "review" :',
-	'  "mine";',
-];
 const ideas = [
 	"CI が落ちている PR のカードを「自分の番」に置く",
 	"Draft の PR のカードを「自分の番」に置く",

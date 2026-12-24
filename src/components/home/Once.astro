@@ -1,0 +1,97 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A figure that moves once, when it comes into view, and then stays as it is drawn. What moves in the slot is CSS
+// animations under `[data-moves]`, filled `backwards`, so that without scripts, and before the button is pressed where
+// motion is reduced, the end is what shows. All of it is over within 5 seconds.
+import Play from "@lucide/astro/icons/play";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+---
+
+<div class="once">
+	<slot />
+	<button type="button" hidden>
+		<span class="first"><Play size={13} fill="currentColor" />再生</span><span class="again"><RotateCcw size={13} />もう一度</span>
+	</button>
+</div>
+
+<script>
+	const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	/** How far into the window the top of the figure, or of its part that moves, has to be. */
+	const inside = { rootMargin: "0px 0px -40% 0px" };
+
+	for (const once of document.querySelectorAll<HTMLElement>(".once")) {
+		const button = once.querySelector<HTMLButtonElement>(":scope > button");
+		const run = () => {
+			// From the start again, also in the middle.
+			once.removeAttribute("data-moves");
+			void once.offsetWidth;
+			once.dataset.moves = "on";
+			once.dispatchEvent(new CustomEvent("once"));
+		};
+		if (button) button.hidden = false;
+		button?.addEventListener("click", run);
+		if (calm) continue;
+		once.dataset.moves = "waits";
+		const watch = new IntersectionObserver(([figure]) => {
+			if (!figure?.isIntersecting) return;
+			watch.disconnect();
+			run();
+		}, inside);
+		watch.observe(once.querySelector("[data-watch]") ?? once);
+	}
+</script>
+
+<style>
+	.once {
+		position: relative;
+	}
+	[data-moves="waits"] :global(*) {
+		animation-play-state: paused !important;
+	}
+	/* Below the figure, in the space before the next section. */
+	button {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		height: 34px;
+		margin-top: 16px;
+		padding: 0 15px 0 12px;
+		border: 0;
+		border-radius: 17px;
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		color: var(--ink);
+		font: 560 13px / 1 var(--font);
+		cursor: pointer;
+	}
+	button:hover {
+		background: var(--rule);
+	}
+	button span {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
+	.once:not([data-moves]) > button .again,
+	[data-moves] > button .first {
+		display: none;
+	}
+	/* It has moved already, so the button only shows itself to who looks for it. */
+	[data-moves] > button {
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+	[data-moves="on"]:hover > button,
+	[data-moves="on"] > button:is(:hover, :focus-visible) {
+		opacity: 1;
+	}
+	/* Keeps the pointer on the figure on its way to the button. */
+	button::before {
+		position: absolute;
+		inset: -18px 0 0;
+		content: "";
+	}
+</style>

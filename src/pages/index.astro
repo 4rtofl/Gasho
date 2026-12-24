@@ -8,6 +8,7 @@ import Dial from "../components/home/Dial.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
 import MachinesFigure from "../components/home/MachinesFigure.astro";
+import Numbers from "../components/home/Numbers.astro";
 import PluginMap from "../components/home/PluginMap.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
@@ -64,22 +65,12 @@ const basics = [
 		<Stop after="plugins">
 			<h3><span class="phrase">ネイティブのまま、</span><span class="phrase">作り変えられる。</span></h3>
 			<p>エディターの Zed と同じ GPUI を使い、Rust で書いたアプリです。プラグインの画面も、同じ GPUI の部品で描きます。ブラウザーを中に持たないので、セッションが増えても一覧がすぐに動きます。</p>
-			<div class="numbers" slot="side">
-				<div>
-					<p class="number">3.8<span>ms</span></p>
-					<p>worktree が 500 個あるサイドバーを描き直す時間</p>
-					<p class="measured"><span class="phrase">Linux のリリースビルドで測った中央値。</span><span class="phrase">GPU が描く時間は含みません。</span></p>
-				</div>
-				<div>
-					<p class="number">31.6<span>MB</span></p>
-					<p>macOS 用のアプリの<span class="phrase">ダウンロードの大きさ</span></p>
-				</div>
-			</div>
+			<Numbers slot="side" />
 		</Stop>
 
 		<Stop topic="board">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">どのカードをどの列に置くかは、進め方によって違います。横の欄で頼むと、Claude が決め方を書き直し、ボードがその場で変わります。</p>
+			<p slot="side">どのカードをどの列に置くかは、進め方によって違います。横の欄で頼むと、Claude が決め方を書き直し、ボードがその場で変わります。下の 3 つを、押して試せます。待つ時間は省いています。</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
@@ -189,37 +180,6 @@ const basics = [
 		font-size: 16.5px;
 		line-height: 1.9;
 	}
-	.numbers {
-		display: grid;
-		grid-template-columns: minmax(0, 270px) minmax(0, 1fr);
-		gap: 0 40px;
-		padding-top: 4px;
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.8;
-	}
-	.numbers p + p {
-		margin-top: 12px;
-	}
-	.number {
-		margin-left: -0.05em;
-		color: var(--ink);
-		font-size: 84px;
-		font-weight: 660;
-		line-height: 0.95;
-		letter-spacing: -0.03em;
-	}
-	.number span {
-		margin-left: 10px;
-		font-size: 26px;
-		font-weight: 600;
-		letter-spacing: -0.02em;
-	}
-	.numbers p + .measured {
-		margin-top: 20px;
-		font-size: 13.5px;
-		line-height: 1.8;
-	}
 	dl {
 		align-self: start;
 		margin-top: 26px;
@@ -283,13 +243,8 @@ const basics = [
 		.claim p {
 			font-size: 15.5px;
 		}
-		.numbers,
 		ul {
 			grid-template-columns: minmax(0, 1fr);
-			row-gap: 36px;
-		}
-		ul {
-			row-gap: 0;
 		}
 	}
 </style>

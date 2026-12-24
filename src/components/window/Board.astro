@@ -174,7 +174,7 @@ const ideas = [
 					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
 						<div class="rule">
 							<small>my-board/index.ts</small>
-							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--row: ${i}`}>{line}</span>)}
+							{[...rule.before, ...rule.after].map((line, i) => <span class="line" style={`--row: ${i * 0.8}`}>{line}</span>)}
 						</div>
 					</Answer>
 				</div>

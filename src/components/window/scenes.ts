@@ -21,7 +21,7 @@ const send = {
 	fix: typed(1600, requests.fix),
 	arrange: typed(5900, requests.arrange),
 	teach: typed(2300, requests.teach),
-	add: typed(7000, requests.add),
+	add: typed(7400, requests.add),
 };
 
 /** The introduction. Each scene goes on from where the one before it ends. A `cue` is the topic whose line is bright. */
@@ -46,7 +46,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "画面を変える",
-			length: send.arrange + 10900,
+			length: send.arrange + 11100,
 			beats: [
 				{ at: 0, moment: "start" },
 				{ at: 600, moment: "plugins", press: "plugins" },
@@ -64,9 +64,9 @@ export const { scenes, still, during } = film(
 				{ at: send.arrange + 2300, moment: "arrangement" },
 				{ at: send.arrange + 2400, look: { at: "code", zoom: 2.7, phone: 1.9 } },
 				{ at: send.arrange + 4700, look: { at: "columns", zoom: 1.215, phone: 1.59 } },
-				{ at: send.arrange + 5400, moment: "moved" },
-				{ at: send.arrange + 8300, moment: "closed", press: "close" },
-				{ at: send.arrange + 9500, look: {} },
+				{ at: send.arrange + 5700, moment: "moved" },
+				{ at: send.arrange + 8500, moment: "closed", press: "close" },
+				{ at: send.arrange + 9700, look: {} },
 			],
 		},
 		{
@@ -102,10 +102,11 @@ export const { scenes, still, during } = film(
 				{ at: 4300, moment: "agents", press: "agent", cue: about("agents") },
 				{ at: 5300, moment: "agent", press: "codex" },
 				{ at: 6000, moment: "launching", press: "launch" },
-				{ at: 6450, moment: "launched", look: { at: "composer", zoom: 1, phone: 1.59, over: 600 } },
-				{ at: 7000, moment: "adding", press: "ask" },
+				{ at: 6200, look: { over: 600 } },
+				{ at: 6800, moment: "launched", look: { at: "composer", zoom: 1, phone: 1.59, over: 600 } },
+				{ at: 7400, moment: "adding", press: "ask" },
 				{ at: send.add, moment: "added", press: "send" },
-				{ at: send.add + 200, look: { at: "opening", zoom: 1.42, phone: 1.59 } },
+				{ at: send.add + 200, look: { at: "opening", zoom: 1, phone: 1.59, over: 800 } },
 				{ at: send.add + 1500, look: { over: 800 } },
 				{ at: send.add + 2400, moment: "overview", press: "home" },
 				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.217, phone: 1.6 } },

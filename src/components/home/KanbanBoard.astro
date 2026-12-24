@@ -221,8 +221,8 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.requests {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 10px;
-		margin-bottom: 14px;
+		gap: 24px;
+		margin-bottom: 20px;
 	}
 	button {
 		display: flex;
@@ -312,11 +312,20 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		overflow: hidden;
 		border-radius: calc(14 * var(--u));
 		background: #0a0a0a;
-		box-shadow: 0 0 0 1px var(--rule-strong);
 		color: #fafafa;
 		font-family: var(--app-font);
 		font-size: calc(13 * var(--u));
 		line-height: 1.5;
+	}
+	/* Over what is at the edge. */
+	.kanban::after {
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		border: 1px solid #ffffff42;
+		border-radius: inherit;
+		pointer-events: none;
+		content: "";
 	}
 	.board {
 		min-width: 0;

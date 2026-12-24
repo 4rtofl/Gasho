@@ -90,7 +90,8 @@ const choices = [
 		--goes: 1.5s;
 		--answers: 3.6s;
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		/* The second is under the text above (index.astro). */
+		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
 		gap: 24px;
 	}
 	.crop {

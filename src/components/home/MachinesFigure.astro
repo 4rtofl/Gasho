@@ -137,13 +137,13 @@ const wide = lay({
 	dotGap: 24,
 	dot: 262,
 	hub: 400,
-	end: 530,
+	end: 513,
 	knee: 322,
 	corner: 12,
 	middleKnee: 320,
 	middleCorner: 24,
 	rows,
-	lastKnee: 468,
+	lastKnee: 451,
 });
 const slim = lay({
 	middle: 165,
@@ -178,7 +178,7 @@ const nth = (place: number) => `--nth: ${place}`;
 			}
 			<rect class="hub" x={wide.hub - 8} y={wide.middle - 62} width="16" height="124" rx="8" />
 			<text class="server" x={wide.hub} y={wide.middle - 94} text-anchor="middle">Gasho サーバー</text>
-			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅の Mac か VPS</text>
+			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅か VPS</text>
 		</svg>
 		<svg class="slim" viewBox="0 0 330 200" aria-hidden="true">
 			{slim.machines.map(({ name, os, place }) => <><text class="machine" x={place} y="13" text-anchor="middle">{name}</text><text class="note" x={place} y="31" text-anchor="middle">{os}</text></>)}
@@ -196,8 +196,8 @@ const nth = (place: number) => `--nth: ${place}`;
 				<rect class="hub" x={slim.hub - 7} y={slim.middle - 56} width="14" height="112" rx="7" />
 			</g>
 			{slim.sessions.map(({ place, at }) => place === finished?.place && <g class="bell"><BellDot x={at - 7} y={slim.dot - 12} width="14" height="14" /></g>)}
-			<text class="server" x="11" y={slim.hub + 4.5}>Gasho サーバー</text>
-			<text class="note small" x="11" y={slim.hub + 21}>自宅か VPS</text>
+			<text class="server" x={slim.middle + 64} y={slim.hub + 4.5}>Gasho サーバー</text>
+			<text class="note small" x={slim.middle + 64} y={slim.hub + 21}>自宅か VPS</text>
 		</svg>
 
 		<div class="screen" aria-hidden="true">
@@ -241,7 +241,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				<span class="office"><Monitor /><span>会社の Windows<em>11:40 に開いた</em></span></span>
 			</div>
 		</div>
-		<p class="legend"><i></i><span>作業中</span><BellDot size={15} /><span>未読の回答</span></p>
+		<p class="legend"><i></i><span>作業中</span><i class="idle"></i><span>待機中</span><BellDot size={15} /><span>未読の回答</span></p>
 	</div>
 </Once>
 
@@ -340,7 +340,8 @@ const nth = (place: number) => `--nth: ${place}`;
 		position: absolute;
 		top: calc(20 * var(--u));
 		right: 0;
-		width: calc(471 * var(--u));
+		/* Under the text above (Stop.astro). */
+		width: calc(488 * var(--u));
 	}
 	.window {
 		--soft: #a3a3a3;
@@ -549,7 +550,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		left: calc(257.4 * var(--u));
 		display: flex;
 		align-items: center;
-		gap: 9px;
+		gap: calc(7 * var(--u));
 		margin-top: 14px;
 		color: var(--ink-soft);
 		font-size: min(13px, 13 * var(--u));
@@ -557,7 +558,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		white-space: nowrap;
 	}
 	.legend :global(svg) {
-		margin-left: 8px;
+		margin-left: calc(8 * var(--u));
 		color: var(--busy);
 	}
 	.legend i {
@@ -565,6 +566,10 @@ const nth = (place: number) => `--nth: ${place}`;
 		height: 9px;
 		border-radius: 50%;
 		background: var(--busy);
+	}
+	.legend .idle {
+		margin-left: calc(8 * var(--u));
+		background: var(--ink-soft);
 	}
 	.computers {
 		--icon: 17;

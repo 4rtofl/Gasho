@@ -54,20 +54,6 @@ import Page from "../layouts/Page.astro";
 			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a><a href="/terminal/">ターミナルから移る</a></p>
 		</div>
 
-		<Stop topic="board" size="wide">
-			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に頼んで変える。</span></h3>
-			<p slot="side">カードをどの列に置くかは、自分のコードで決められます。コードは Claude が書き、書き終わると、すぐに列が変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
-			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
-			<KanbanBoard slot="figure" />
-		</Stop>
-
-		<Stop topic="plugins">
-			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
-			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で自分で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
-			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
-			<PluginMap slot="figure" />
-		</Stop>
-
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
 			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。だれのコメントで動くかも、絞れます。確認を出すかは、ふだんの Claude Code の設定のとおりで、出たときは、答えるまで待ちます。</p>
@@ -80,6 +66,20 @@ import Page from "../layouts/Page.astro";
 			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。ターミナルで使っていた Claude Code の設定とスキルは、どのアカウントでもそのまま使えます。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
 			<AgentsFigure slot="figure" />
+		</Stop>
+
+		<Stop topic="plugins">
+			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
+			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で自分で書きます。入れると、起動し直さなくても画面が変わります。<span class="phrase">下の 6 つを</span><span class="phrase">押すと、</span><span class="phrase">試せます。</span></p>
+			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
+			<PluginMap slot="figure" />
+		</Stop>
+
+		<Stop topic="board">
+			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に頼んで変える。</span></h3>
+			<p slot="side">カードをどの列に置くかは、自分のコードで決められます。Claude が書き終わると、すぐに列が変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
+			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
+			<KanbanBoard slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">
@@ -153,7 +153,7 @@ import Page from "../layouts/Page.astro";
 
 <style>
 	h2 {
-		font-size: clamp(25px, max(3.3vw, min(6.9vw, 27px)), 42px);
+		font-size: clamp(25px, max(3.3vw, min(6.9vw, 27px)), 48px);
 		font-weight: 700;
 		font-feature-settings: "palt";
 		line-height: 1.4;
@@ -282,10 +282,16 @@ import Page from "../layouts/Page.astro";
 		container-type: inline-size;
 		margin-top: 48px;
 	}
+	/* The letters are set tight, and a comma still needs its room. */
+	h3 .phrase:not(:last-child),
+	.part > h2 .phrase:not(:last-child),
+	.about h2 .phrase:not(:last-child) {
+		margin-right: 0.14em;
+	}
 	.end > h2 {
 		max-width: none;
-		font-size: clamp(34px, 5vw, 64px);
-		line-height: 1.25;
+		font-size: clamp(34px, 4.7vw, 60px);
+		line-height: 1.22;
 		letter-spacing: -0.045em;
 	}
 	.end > p {

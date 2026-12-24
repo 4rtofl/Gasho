@@ -12,7 +12,7 @@ interface Props {
 const missing = plugins.find(({ id, inApp }) => id === Astro.props.plugin && !inApp);
 ---
 
-{missing && <>{missing.name}は、アプリにはまだ出ません。<a href="/faq/#browser">ブラウザーで開く画面</a>で使えます。</>}
+{missing && <>{missing.name}が出るのは、今は Gasho の<a href="/faq/#browser">ブラウザーで開く画面</a>だけです。</>}
 
 <style>
 	a {

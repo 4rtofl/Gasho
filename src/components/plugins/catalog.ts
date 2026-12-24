@@ -17,6 +17,8 @@ export interface Plugin {
 	place: string;
 	/** What has to be there before it goes in. */
 	needs?: string;
+	/** The plugins that one may mistake it for, each with when to take that one instead. */
+	instead?: Record<string, string>;
 	/** What it does besides what its film and the section below that show. */
 	also?: string[];
 	/** What the app asks before it goes in, each with what the plugin does with it. */
@@ -48,9 +50,14 @@ export const plugins: Plugin[] = [
 		trouble: "PR を見るたびにブラウザーへ移り、マージしたあとの worktree も手で消している。",
 		relief: "会話の隣のタブで指摘を読み、マージして、要らなくなった worktree まで片付けます。",
 		place: "worktree のタブに、Issue と PR が 1 件ずつ並びます。",
-		needs: "working server の GitHub CLI（gh）に、ログインしておきます。",
+		needs: "エージェントを動かすマシン（working server）で、GitHub CLI（gh）にログインしておきます。",
 		permissions: {
 			"worktree を削除する": "マージしたあとの「worktree とセッションを削除」と、時間を決めた片付けで使います。",
+		},
+		instead: {
+			"github-review": "ほかの人の PR のレビューを、エージェントに任せるとき",
+			github: "落ちた CI のログを読むとき",
+			git: "まだ worktree の無い Issue や PR を読むとき",
 		},
 		also: [
 			"コメントを書くことも、落ちたチェックを流し直すこともできます。",
@@ -68,7 +75,11 @@ export const plugins: Plugin[] = [
 		trouble: "頼む Issue に何が書いてあったかを、ブラウザーで探し直している。",
 		relief: "会話を開いたまま、右のパネルで Issue と PR を中身まで読めます。",
 		place: "セッションのヘッダーの「Issues」と「Pull requests」です。押すと、右のパネルで開きます。",
-		needs: "working server の GitHub CLI（gh）に、ログインしておきます。",
+		needs: "エージェントを動かすマシン（working server）で、GitHub CLI（gh）にログインしておきます。",
+		instead: {
+			github: "CI のログや、Projects を見るとき",
+			"github-implement": "コメントを書いたり、マージしたりするとき",
+		},
 		also: [
 			"PR のチェックは、1 件ずつの名前と結果まで見えます。",
 			"ホームには、リポジトリごとの Issue と PR の数が出ます。",
@@ -84,7 +95,11 @@ export const plugins: Plugin[] = [
 		trouble: "CI が落ちるたびに、ブラウザーで実行を開き、ログの末尾を探している。",
 		relief: "赤い実行を押すと、落ちたジョブのログの末尾が、会話の横に出ます。",
 		place: "セッションのヘッダーの「Actions」「Projects」「Packages」です。押すと、右のパネルで開きます。",
-		needs: "working server の GitHub CLI（gh）に、ログインしておきます。",
+		needs: "エージェントを動かすマシン（working server）で、GitHub CLI（gh）にログインしておきます。",
+		instead: {
+			git: "Issue と PR の本文やコメントを読むとき",
+			"github-implement": "落ちたチェックを流し直して、マージするとき",
+		},
 		also: ["Actions は、ワークフローとブランチで絞り込めます。", "やり直した実行は、前の回の結果とログも見られます。"],
 		runsOn: "machines",
 	},
@@ -98,7 +113,7 @@ export const plugins: Plugin[] = [
 		relief: "次に動く人ごとの列に分かれるので、左端の「自分の番」だけを見れば済みます。",
 		place: "サイドバーの「カンバン」から開くページです。",
 		needs:
-			"working server の GitHub CLI（gh）に、ログインしておきます。入れたあと、リポジトリごとに、列の決まりを選びます（見本は example）。",
+			"エージェントを動かすマシン（working server）で、GitHub CLI（gh）にログインしておきます。入れたら、カンバンの「表示するリポジトリ」でリポジトリを足し、横の「プラグインなし」を、見本の example に替えます。替えないと、カードはすべて「自分の番」に並びます。",
 		permissions: {
 			セッションに発言を送る: "カードのメニューで選んだ指示を、その worktree のセッションに送ります。",
 			セッションを起動する:
@@ -119,13 +134,16 @@ export const plugins: Plugin[] = [
 		trouble: "レビューを頼まれるたびに手を止めて、ブランチを取ってきて、フォルダーを用意している。",
 		relief: "PR を選ぶだけで、worktree とセッションができて、レビューが始まります。",
 		place: "サイドバーの「レビュー」から開くページです。",
-		needs: "working server の GitHub CLI（gh）に、ログインしておきます。",
+		needs: "エージェントを動かすマシン（working server）で、GitHub CLI（gh）にログインしておきます。",
 		permissions: {
 			セッションに発言を送る: "レビュー・マージ・差し戻しを頼む文を送ります。",
 			セッションを起動する: "PR ごとに、レビューするセッションを始めます。",
 			セッションを削除する: "結果を PR に書き終えた、レビューのセッションを片付けます。",
 			"worktree を削除する": "マージや差し戻しを頼むときに「終わったら worktree を片付ける」を選ぶと使います。",
 			セッションの通知を受け取る: "レビューが終わった通知に、マージできるかどうかの判定を添えます。",
+		},
+		instead: {
+			"github-implement": "自分の PR の指摘を読んで、マージまで進めるとき",
 		},
 		also: [
 			"自分の PR が「要修正」になったら、「修正してもらう」でそのまま直させられます。",
@@ -144,6 +162,9 @@ export const plugins: Plugin[] = [
 		place: "セッションのヘッダーの「覗く」です。押すと、右のパネルで開きます。",
 		needs:
 			"Claude Code・Codex・Antigravity のセッションで使えます。覗くたびに、会話の全体を 1 回読む分の使用量がかかります。",
+		instead: {
+			"just-chat": "作業中の会話と関係のないことを聞くとき",
+		},
 		also: [
 			"前に覗いた答えは時刻つきで残り、進み具合を見比べられます。",
 			"答えの長さの目安は、設定で変えられます。Claude Code のセッションなら、答えるモデルも選べます。",
@@ -175,7 +196,7 @@ export const plugins: Plugin[] = [
 		relief: "セッションのフォルダーのターミナルが、会話の横で開きます。",
 		place: "セッションのヘッダーの「シェル」です。押すと、右のパネルで開きます。",
 		permissions: {
-			ターミナルを開く: "セッションのフォルダーで、いつものログインシェルを動かします。",
+			ターミナルを開く: "そのセッションを動かしているマシンの、同じフォルダーで、いつものログインシェルを動かします。",
 		},
 		also: ["シェルはフォルダーごとに 1 つです。同じフォルダーの別のセッションからも、同じものが開きます。"],
 	},
@@ -204,7 +225,7 @@ export const plugins: Plugin[] = [
 		trouble: "回答に知らない言葉が出るたびに、検索して、会話に戻ってきている。",
 		relief: "選んだその場で、前後の文に合った意味が出ます。",
 		place: "回答で選んだ語の、すぐ下に出ます。",
-		needs: "working server の Claude Code に、ログインしておきます。",
+		needs: "エージェントを動かすマシン（working server）で、Claude Code にログインしておきます。",
 		permissions: {
 			コマンドを動かす: "意味を聞くために、claude を動かします。会話には何も増えません。",
 		},
@@ -222,11 +243,15 @@ export const plugins: Plugin[] = [
 		relief: "サイドバーから開いて、フォルダーを選ばずに聞けます。",
 		place: "サイドバーの「Chat」から開くページです。",
 		needs:
-			"Claude は Claude Code、GPT は Codex、Gemini は Antigravity で動きます。working server でログインしたものだけ、始められます。",
+			"Claude は Claude Code、GPT は Codex、Gemini は Antigravity で動きます。エージェントを動かすマシン（working server）でログインしたものだけ、始められます。",
 		permissions: {
 			セッションを起動する: "チャットを 1 つ始めるたびに、そのためのセッションを 1 つ動かします。",
 			セッションに発言を送る: "入力欄に書いたことを、そのセッションに送ります。",
 			セッションを削除する: "チャットを消したときに、そのチャットのセッションを終わらせます。",
+		},
+		instead: {
+			kaimami: "作業中の会話について聞くとき",
+			conversession: "違う意見を比べて決めたいとき",
 		},
 		also: ["前のチャットは一覧から開いて、続きを聞けます。", "チャットの名前は、あとから変えられます。"],
 		runsOn: "machines",
@@ -241,10 +266,14 @@ export const plugins: Plugin[] = [
 		trouble: "設計に迷って 1 つの AI に聞くと、最初に出た案のまま話が進んでしまう。",
 		relief: "2〜5 体の AI が違う意見から議論し、決まったことを議事録で受け取れます。",
 		place: "サイドバーの「Conversession」から開くページです。",
-		needs: "参加させる AI に合わせて、working server の Claude Code か Codex にログインしておきます。",
+		needs:
+			"エージェントを動かすマシン（working server）で、参加させる AI に合わせて、Claude Code か Codex にログインしておきます。",
 		permissions: {
 			コマンドを動かす:
 				"AI に発言させるために、claude・codex・agy（Antigravity）を動かします。参加する AI は、ファイルを読むことも、コマンドを動かすこともできません。",
+		},
+		instead: {
+			"just-chat": "1 つの AI に聞けば済むとき",
 		},
 		also: [
 			"ブラウザーを閉じても、会議は最後まで進みます。",

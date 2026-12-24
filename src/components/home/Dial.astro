@@ -86,10 +86,10 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 					<path class="ticks" d={drawing.ticks} />
 					{drawing.lines.map(({ topic, path, lead, dot, name, choice }, line) => (
 						<a href={`#${topic.id}`} data-line={line}>
-							<path class="line" d={path} />
+							<path class="line" d={path} pathLength="1" style={`--nth: ${line}`} />
 							<path class="lead" d={lead} />
 							<path class="pulse" d={path} style={delay(line)} />
-							<circle class="dot" cx={dot[0].toFixed(1)} cy={dot[1].toFixed(1)} r="5.2" />
+							<circle class="dot" cx={dot[0].toFixed(1)} cy={dot[1].toFixed(1)} r="5.2" style={`--nth: ${line}`} />
 							<text class="name" x={name[0].toFixed(1)} y={name[1].toFixed(1)} font-size={shape.nameSize}>
 								{topic.name}
 							</text>
@@ -204,6 +204,13 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		display: none;
 	}
 	@media (prefers-reduced-motion: no-preference) {
+		/* At first, each line goes from what is decided into the app. */
+		.line {
+			animation: dial-draw 0.9s calc(0.15s + var(--nth) * 0.07s) cubic-bezier(0.5, 0, 0.2, 1) backwards;
+		}
+		.dot {
+			animation: dial-dot 0.35s calc(0.05s + var(--nth, 0) * 0.07s) ease-out backwards;
+		}
 		:global(:root:has(.introduction .film[data-on])) .pulse {
 			display: inline;
 			stroke: var(--busy);
@@ -211,6 +218,22 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 			stroke-linecap: round;
 			stroke-dasharray: 22 1600;
 			animation: run 4.2s linear var(--delay) infinite;
+		}
+	}
+	@keyframes dial-draw {
+		from {
+			stroke-dasharray: 1;
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dasharray: 1;
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes dial-dot {
+		from {
+			opacity: 0;
+			r: 1px;
 		}
 	}
 	@keyframes run {

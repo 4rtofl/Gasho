@@ -12,7 +12,7 @@ import InBrowser from "../components/home/InBrowser.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
 import MachinesFigure from "../components/home/MachinesFigure.astro";
-import Numbers from "../components/home/Numbers.astro";
+import Palette from "../components/home/Palette.astro";
 import PluginMap from "../components/home/PluginMap.astro";
 import ServerFigure from "../components/home/ServerFigure.astro";
 import Stop from "../components/home/Stop.astro";
@@ -98,16 +98,16 @@ import Page from "../layouts/Page.astro";
 	</div>
 
 	<section class="part wrap">
-		<div class="about">
-			<h2><span class="phrase">worktree が 500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
-			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
-		</div>
-		<div class="figure"><Numbers /></div>
+		<h2><span class="phrase">作り変える前から、</span><span class="phrase">これが使える。</span></h2>
+		<div class="figure"><Basics /></div>
 	</section>
 
 	<section class="part wrap">
-		<h2><span class="phrase">作り変える前から、</span><span class="phrase">これが使える。</span></h2>
-		<div class="figure"><Basics /></div>
+		<div class="about">
+			<h2><span class="phrase">会話が 1,000 個でも、</span><span class="phrase">待たずに選べる。</span></h2>
+			<p>会話やマシンの名前の一部を打つと、1 字ごとに絞り込みます。ブラウザーを中に持たない、Rust で書いたネイティブのアプリで、エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
+		</div>
+		<div class="figure"><Palette /></div>
 	</section>
 
 	<section class="part wrap">

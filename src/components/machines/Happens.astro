@@ -105,7 +105,7 @@ const phases = ["前", "そのあいだ", "戻ったあと"];
 							<div class:list={["line", { work }]}>
 								<b>{of}</b>
 								{[on(), during, after].map((part, i) => (
-									<span class:list={["part", { off: !part.on }]}><span class="said">{phases[i]}：{!part.text && (part.on ? "動いている" : "止まっている")}</span>{part.text}</span>
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? "動いている" : "止まっている")}</span>{part.text}</div>
 								))}
 							</div>
 						))}
@@ -181,8 +181,6 @@ const phases = ["前", "そのあいだ", "戻ったあと"];
 		color: var(--ink-soft);
 		font-size: 14px;
 		line-height: 1.65;
-		text-wrap: pretty;
-		word-break: normal;
 	}
 	.work .part {
 		--color: var(--busy);

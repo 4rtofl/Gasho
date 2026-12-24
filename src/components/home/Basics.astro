@@ -1026,9 +1026,21 @@ const conversations = [
 		}
 	}
 	@media (max-width: 700px) {
+		/* One beside the other, to be swiped, with the edge of the next in view. */
 		dl {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 36px;
+			grid-auto-columns: min(84cqw, 340px);
+			grid-auto-flow: column;
+			grid-template-columns: none;
+			gap: 16px;
+			margin-right: -20px;
+			padding: 1px 20px 1px 1px;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scroll-padding-left: 1px;
+			scrollbar-width: none;
+		}
+		dl > div {
+			scroll-snap-align: start;
 		}
 		dt {
 			margin-top: 14px;

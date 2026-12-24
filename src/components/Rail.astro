@@ -107,7 +107,7 @@ const { past, arrives = false } = Astro.props;
 		transition-duration: 0.15s;
 	}
 	.arrival {
-		width: calc(var(--indent) - 27px - var(--first-line) - var(--line-number) * var(--line-gap));
+		width: calc(var(--indent) - var(--gap, 27px) - var(--first-line) - var(--line-number) * var(--line-gap));
 		height: var(--arrival);
 		border-bottom: 1.25px solid var(--line);
 		border-bottom-left-radius: var(--bend);
@@ -145,11 +145,22 @@ const { past, arrives = false } = Astro.props;
 	.dot {
 		position: absolute;
 		top: calc(var(--arrival) - 6px);
-		left: calc(var(--indent) - 27px);
+		left: calc(var(--indent) - var(--gap, 27px));
 		width: 11px;
 		height: 11px;
 		border-radius: 50%;
 		background: var(--ink);
 		box-shadow: 0 0 0 4px var(--paper);
+	}
+	/* On a phone, closer to the edge, so that the words have more room, and the figures of the app go over the lines. */
+	@media (max-width: 560px) {
+		:global(.rails.close) {
+			--first-line: 6px;
+			--line-gap: 2.5px;
+			--indent: 46px;
+			--bend: 8px;
+			--gap: 20px;
+			--over: var(--indent);
+		}
 	}
 </style>

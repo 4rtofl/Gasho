@@ -280,6 +280,8 @@ const drawn = [
 
 	.kanban {
 		--soft: #a3a3a3;
+		position: relative;
+		margin-left: calc(-1 * var(--over, 0px));
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 304px;
 		height: 500px;

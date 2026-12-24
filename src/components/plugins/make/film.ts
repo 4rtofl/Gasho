@@ -5,16 +5,15 @@
 import { film, typing } from "../../film/script.ts";
 
 /** What gets typed, and how long a letter takes, in ms. */
-export const button = `
-    {
+export const button = `{
       id: "changes",
       label: "変更",
       icon: FileDiff,
       panel: { id: "changes" },
     },`;
 export const count = `{\`未コミットの変更 \${data?.length ?? 0} 件\`}`;
-export const LETTER = 34;
-const typed = button.replace(/\s+/g, " ").length * LETTER;
+export const LETTER = 32;
+const typed = typing(button, LETTER);
 const counted = typing(count, LETTER);
 
 export const { scenes, still, during } = film(

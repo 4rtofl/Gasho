@@ -19,6 +19,7 @@ import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
 import X from "@lucide/astro/icons/x";
 import { phrases } from "../../phrases.ts";
 import Once from "./Once.astro";
+import Waiting from "./Waiting.astro";
 
 const worktrees = [
 	{ name: "login-error", state: "busy" },
@@ -49,6 +50,13 @@ const conversations = [
 ---
 
 <div class="basics">
+	<div class="first">
+		<div class="about">
+			<h4><span class="phrase">返事を待つものが、</span><span class="phrase">先頭に出る</span></h4>
+			<p set:html={phrases("質問や確認で止まったセッションは、ホームの先頭に移ります。1 つずつ開いて回らなくても、次にどれを見ればよいかが分かります。")} />
+		</div>
+		<div class="shown" aria-hidden="true"><Waiting /></div>
+	</div>
 	<dl>
 		<div>
 			<dd class="picture" aria-hidden="true">
@@ -190,6 +198,30 @@ const conversations = [
 </script>
 
 <style>
+	.first {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		align-items: center;
+		gap: 28px;
+		margin-bottom: 56px;
+	}
+	.shown {
+		container-type: inline-size;
+		grid-column: span 2;
+	}
+	h4 {
+		font-size: 22px;
+		font-weight: 660;
+		line-height: 1.55;
+		letter-spacing: -0.02em;
+		font-feature-settings: "palt";
+	}
+	.about p {
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.85;
+	}
 	dl {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1023,6 +1055,20 @@ const conversations = [
 	@media (max-width: 1140px) {
 		dl {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 860px) {
+		.first {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
+			margin-bottom: 44px;
+		}
+		.shown {
+			grid-column: auto;
+			margin-left: calc(-1 * var(--over, 0px));
+		}
+		h4 {
+			font-size: 19px;
 		}
 	}
 	@media (max-width: 700px) {

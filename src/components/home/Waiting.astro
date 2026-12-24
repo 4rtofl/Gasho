@@ -1,0 +1,218 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The sessions on the app's home: one of them stops with a question, and goes to the first place.
+import Once from "./Once.astro";
+
+/** In the order they are drawn in, with the place that each comes from. */
+const sessions = [
+	{
+		name: "登録の画面",
+		place: "feat/sign-up · build-server",
+		model: "claude-opus-5-6",
+		ago: "いま",
+		from: 4,
+		asks: "質問への回答を待っています",
+	},
+	{
+		name: "ログインのエラー",
+		place: "fix/login-error · mac-mini",
+		model: "claude-opus-5-6",
+		ago: "いま",
+		from: 0,
+		busy: true,
+	},
+	{ name: "README", place: "docs/readme · mac-mini", model: "claude-sonnet-5-6", ago: "4 分前", from: 1, busy: true },
+	{
+		name: "依存の更新",
+		place: "chore/update-deps · build-server",
+		model: "gpt-6.2",
+		ago: "9 分前",
+		from: 2,
+		busy: true,
+	},
+	{ name: "トップ", place: "feat/top-page · gpu-server", model: "gemini-4-neon", ago: "12 分前", from: 3, busy: true },
+	{ name: "レビューの返事", place: "fix/login-error · mac-mini", model: "claude-opus-5-6", ago: "26 分前", from: 5 },
+];
+/** From where a card comes, in cards, when so many of them are beside each other. */
+const way = (from: number, to: number, beside: number) => ({
+	x: (from % beside) - (to % beside),
+	y: Math.floor(from / beside) - Math.floor(to / beside),
+});
+---
+
+<Once silent>
+	<div class="sessions">
+		{
+			sessions.map(({ name, place, model, ago, from, busy, asks }, i) => {
+				const { x, y } = way(from, i, 2);
+				return (
+					<div class:list={["session", { asks }]} style={`--right: ${x}; --below: ${y}; --down: ${asks ? 3 : -1}`}>
+						<div class="state">
+							{asks ? <span class="badge"><i class="busy" />確認待ち</span> : <i class:list={{ busy }} />}
+							{asks && <i class="busy before" />}
+							<small class="ago">{ago}</small>
+							{asks && <small class="before ago">18 分前</small>}
+						</div>
+						<b>{name}</b>
+						<small>{place}</small>
+						{asks && <small class="why">{asks}</small>}
+						<span class="model">{model}</span>
+					</div>
+				);
+			})
+		}
+	</div>
+</Once>
+
+<style>
+	.sessions {
+		--gap: 12px;
+		--start: 0.9s;
+		display: grid;
+		grid-auto-rows: 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--gap);
+		padding: 18px;
+		border: 1px solid #ffffff24;
+		border-radius: 18px;
+		background: #0a0a0a;
+		color: #a3a3a3;
+		font: 13px / 1.55 var(--app-font);
+	}
+	.session {
+		--x: var(--right);
+		--y: var(--below);
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		padding: 11px 15px 13px;
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+		background: #131313;
+		white-space: nowrap;
+	}
+	.session b {
+		margin-top: 5px;
+		color: #fafafa;
+		font-size: 14.5px;
+		font-weight: 600;
+	}
+	small {
+		overflow: hidden;
+		font-size: 12px;
+		text-overflow: ellipsis;
+	}
+	.state {
+		display: flex;
+		position: relative;
+		align-items: center;
+		justify-content: space-between;
+		height: 22px;
+	}
+	i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.busy {
+		background: var(--busy);
+	}
+	.badge {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		margin-left: -4px;
+		padding: 0 10px 0 9px;
+		border-radius: 12px;
+		background: #fe9a001f;
+		color: #ffb900;
+		font-size: 12px;
+		line-height: 22px;
+	}
+	.badge i {
+		width: 6px;
+		height: 6px;
+	}
+	.before {
+		position: absolute;
+		left: 0;
+		opacity: 0;
+	}
+	.before.ago {
+		right: 0;
+		left: auto;
+	}
+	.model {
+		align-self: start;
+		margin-top: auto;
+		padding: 0 7px;
+		border-radius: 6px;
+		background: #ffffff0f;
+		font-size: 11.5px;
+		line-height: 19px;
+	}
+	.why + .model {
+		margin-top: 5px;
+	}
+	.asks {
+		z-index: 1;
+		border-color: #fe9a0080;
+		background: #1b140a;
+	}
+	.asks .why {
+		color: #ffb900;
+	}
+
+	:global([data-moves]) .session {
+		animation: waiting-goes 0.9s calc(var(--start) + 0.7s) cubic-bezier(0.5, 0, 0.1, 1) backwards;
+	}
+	:global([data-moves]) .asks {
+		animation:
+			waiting-goes 0.9s calc(var(--start) + 0.7s) cubic-bezier(0.5, 0, 0.1, 1) backwards,
+			waiting-asks 0.3s var(--start) ease-out backwards;
+	}
+	:global([data-moves]) .asks :is(.badge, .why, .ago:not(.before)) {
+		animation: waiting-says 0.3s var(--start) ease-out backwards;
+	}
+	:global([data-moves]) .before {
+		animation: waiting-says 0.2s var(--start) reverse backwards;
+	}
+	@keyframes waiting-goes {
+		from {
+			translate: calc(var(--x) * (100% + var(--gap))) calc(var(--y) * (100% + var(--gap)));
+		}
+	}
+	@keyframes waiting-asks {
+		from {
+			border-color: #ffffff1a;
+			background: #131313;
+		}
+	}
+	@keyframes waiting-says {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	/* One below the other, and fewer. */
+	@container (max-width: 560px) {
+		.sessions {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 12px;
+		}
+		.session {
+			--x: 0;
+			--y: var(--down);
+		}
+		.session:nth-child(4),
+		.session:nth-child(6) {
+			display: none;
+		}
+	}
+</style>

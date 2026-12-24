@@ -8,8 +8,10 @@ import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
+import Answers from "../../components/docs/Answers.astro";
 import PageList from "../../components/docs/PageList.astro";
 import { type Doc, docs } from "../../components/docs/pages.ts";
+import Screen from "../../components/docs/Screen.astro";
 import Search from "../../components/docs/Search.astro";
 import SearchButton from "../../components/docs/SearchButton.astro";
 import Page from "../../layouts/Page.astro";
@@ -25,6 +27,15 @@ interface Props {
 }
 const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
+/** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
+const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
+const pictures = rest.flatMap((name, i) => {
+	if (i % 2) return [];
+	const html = rest[i + 1] ?? "";
+	// The numbers on the screen are those of the list under it.
+	const list = name === "screen" ? html.indexOf("</ol>") + 5 : 0;
+	return [{ name, list: html.slice(0, list), after: html.slice(list) }];
+});
 const parts = headings.filter(({ depth }) => depth === 2);
 ---
 
@@ -38,7 +49,18 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		<div class="list"><SearchButton /><PageList /></div>
 
 		<div>
-			<article class="prose"><Content /></article>
+			<article class="prose">
+				{pictures.length === 0 && <Content />}
+				{pictures.length > 0 && <Fragment set:html={start} />}
+				{
+					pictures.map(({ name, list, after }) => (
+						<>
+							{name === "screen" ? <Screen><Fragment set:html={list} /></Screen> : <Answers />}
+							<Fragment set:html={after} />
+						</>
+					))
+				}
+			</article>
 			<footer>
 				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />前のページ</span>{previous.title}</a>}
 				{next && <a class="turn next" href={next.href}><span>次のページ<ArrowRight size={14} /></span>{next.title}</a>}
@@ -52,7 +74,7 @@ const parts = headings.filter(({ depth }) => depth === 2);
 			parts.length > 1 && (
 				<nav class="parts" aria-label="このページの内容">
 					<p>このページの内容</p>
-					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul>
+					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
 				</nav>
 			)
 		}
@@ -60,6 +82,12 @@ const parts = headings.filter(({ depth }) => depth === 2);
 	<Copy />
 	<Search />
 </Page>
+
+<script>
+	import { follow } from "../../components/docs/parts.ts";
+	const parts = document.querySelector<HTMLElement>(".parts");
+	if (parts) follow(parts);
+</script>
 
 <style>
 	.docs {
@@ -94,13 +122,35 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		color: var(--ink-soft);
 		font-size: 12.5px;
 	}
+	.parts ul {
+		position: relative;
+		border-left: 1px solid var(--rule);
+	}
 	.parts a {
 		display: block;
-		padding: 5px 0;
+		padding: 5px 0 5px 16px;
 		color: var(--ink-soft);
 	}
-	.parts a:hover {
+	.parts a:hover,
+	.parts [aria-current] {
 		color: var(--ink);
+	}
+	/* Beside the part that is read. */
+	.parts ul::before {
+		position: absolute;
+		top: 0;
+		left: -1px;
+		width: 1px;
+		height: 1px;
+		background: var(--ink);
+		transform: translateY(var(--from, 0)) scaleY(var(--long, 0));
+		transform-origin: top;
+		content: "";
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.parts ul::before {
+			transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
 	}
 
 	.prose {

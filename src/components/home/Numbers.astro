@@ -10,22 +10,45 @@ const drawn = 3.8;
 /** Between two pictures of a screen of 60 Hz, in ms. */
 const picture = 16.7;
 const slower = 200;
+
+/** A row of a sidebar, as small as this, is a dot and a name. These are 25 below each other, 4 times. */
+const row = { width: 26, height: 6 };
+const names = [15, 9, 12, 17, 11, 8, 14, 10, 16, 12, 7, 13, 18];
+const rows = Array.from({ length: 100 }, (_, i) => ({
+	x: Math.floor(i / 25) * row.width,
+	y: (i % 25) * row.height + 3,
+	name: names[(i * 5 + Math.floor(i / 25) * 3) % names.length] ?? 0,
+	busy: (i * 7) % 11 < 5,
+}));
+const dots = (busy: boolean) =>
+	rows
+		.filter((row) => row.busy === busy)
+		.map(({ x, y }) => `M${x + 1.5} ${y}h0`)
+		.join("");
 ---
 
 <Once>
 	<div class="numbers" style={`--drawn: ${drawn / picture}; --time: ${(picture * slower) / 1000}s`}>
 		<div>
 			<p class="number">{drawn}<span>ms</span></p>
-			<p>worktree が 500 個ある<span class="phrase">サイドバーを</span><span class="phrase">描き直す時間</span></p>
+			<p>worktree 500&nbsp;個の<span class="phrase">一覧を</span><span class="phrase">描き直す時間</span></p>
 		</div>
 		<div>
 			<p class="number">31.6<span>MB</span></p>
-			<p>macOS 用のアプリの<span class="phrase">ダウンロードの大きさ</span></p>
+			<p>macOS 用の<span class="phrase">ダウンロードの</span><span class="phrase">大きさ</span></p>
 		</div>
 		<div class="picture" aria-hidden="true">
-			<div class="rows"></div>
+			<svg class="rows" viewBox={`0 0 ${row.width * 20 - 6} ${row.height * 25}`}>
+				<pattern id="worktrees" width={row.width * 4} height={row.height * 25} patternUnits="userSpaceOnUse">
+					<path class="busy" d={dots(true)} />
+					<path class="idle" d={dots(false)} />
+					<path class="names" d={rows.map(({ x, y, name }) => `M${x + 5} ${y}h${name - 2}`).join("")} />
+				</pattern>
+				<rect width="100%" height="100%" fill="url(#worktrees)" />
+			</svg>
+			<svg class="rows narrow" viewBox={`0 0 ${row.width * 10 - 6} ${row.height * 50}`}><rect width="100%" height="100%" fill="url(#worktrees)" /></svg>
 			<div class="time"><i></i><b></b></div>
-			<p><span>{drawn} ms：500 個を描き終える（線 1 本が 1 個）</span><span>{picture} ms：60 Hz の画面の 1 コマ</span></p>
+			<p><span>{drawn} ms：500 個を描き終える（点と線の 1 組が 1 個）</span><span>{picture} ms：60 Hz の画面の 1 コマ</span></p>
 		</div>
 		<p class="measured"><span class="phrase">Linux のリリースビルドの中央値で、</span><span class="phrase">GPU が描く時間は除きます。</span><span class="phrase slow">上の動きは、{slower} 倍ゆっくりにしています。</span></p>
 	</div>
@@ -65,11 +88,26 @@ const slower = 200;
 	.picture {
 		margin-top: 34px;
 	}
-	/* 500 of them: 50 beside each other, and 10 below each other. */
 	.rows {
-		height: 110px;
-		background: linear-gradient(90deg, var(--ink) 60%, #0000 0) 0 0 / 2% 100% round;
-		mask: linear-gradient(#000 3px, #0000 0) 0 0 / 100% 11px;
+		display: block;
+		width: 100%;
+	}
+	.narrow {
+		display: none;
+	}
+	.rows path {
+		stroke-linecap: round;
+		stroke-width: 3;
+	}
+	.busy {
+		stroke: var(--busy);
+	}
+	.idle {
+		stroke: var(--idle);
+	}
+	.rows .names {
+		stroke: color-mix(in srgb, var(--ink-soft) 62%, transparent);
+		stroke-width: 1.8;
 	}
 	.time {
 		position: relative;
@@ -116,7 +154,7 @@ const slower = 200;
 		display: none;
 	}
 	:global([data-moves]) .rows {
-		animation: write calc(var(--time) * var(--drawn)) 0.4s steps(50) backwards;
+		animation: write calc(var(--time) * var(--drawn)) 0.4s steps(20) backwards;
 	}
 	:global([data-moves]) .time i {
 		animation: pass-time calc(var(--time) * var(--drawn)) 0.4s linear backwards;
@@ -150,6 +188,16 @@ const slower = 200;
 		}
 	}
 	@media (max-width: 440px) {
+		/* Larger, 10 beside each other. */
+		.rows {
+			position: absolute;
+			width: 0;
+		}
+		.narrow {
+			position: static;
+			display: block;
+			width: 100%;
+		}
 		.number {
 			font-size: min(54px, 13.8vw);
 		}

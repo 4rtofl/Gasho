@@ -27,6 +27,7 @@ const form = during(["launched", "overview"]);
 /** The worktrees that the introduction works in. */
 const worked: Record<string, object> = {
 	"login-error": { open: login, idle: during(["empty", "asked"]), busy: during(["asked"]) },
+	"sign-up": { asks: during(["pause"]) },
 	"contact-form": { open: form, idle: during(["empty", "added"]), busy: during(["added"]) },
 };
 ---

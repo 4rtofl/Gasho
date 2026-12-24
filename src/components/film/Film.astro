@@ -193,6 +193,14 @@ const [phoneWidth, phoneHeight] = phone;
 		color: #0e0f11;
 		font: 650 17px / 1 var(--font);
 	}
+	/* The lower part of the picture goes back behind the button. */
+	.start::before {
+		position: absolute;
+		inset: 52% 0 0;
+		z-index: -1;
+		background: linear-gradient(#0a0a0a00, #0a0a0ad9 72%);
+		content: "";
+	}
 	.start:hover span {
 		background: #fff;
 		scale: 1.03;

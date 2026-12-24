@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { motion } from "../film/motion.ts";
 import { clock, end, start } from "./day.ts";
 
 /** How long the day takes to play, and how long a session looks at work at least. */
@@ -58,7 +59,11 @@ export function day(root: HTMLElement) {
 		playing = requestAnimationFrame(tick);
 	}
 
-	button.addEventListener("click", () => (root.hasAttribute("data-playing") ? stop() : play()));
+	button.addEventListener("click", () => {
+		const plays = !root.hasAttribute("data-playing");
+		motion.ask(plays);
+		plays ? play() : stop();
+	});
 	range.addEventListener("input", () => {
 		stop();
 		at = Number(range.value);

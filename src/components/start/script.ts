@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { motion } from "../film/motion.ts";
 import { screens, steps } from "./steps.ts";
 
 export function run(root: HTMLElement) {
@@ -27,11 +28,13 @@ export function run(root: HTMLElement) {
 		const { title = "", press = "" } = steps[screen.step] ?? {};
 		if (says) says.textContent = "goesOn" in screen ? "作業中です" : `${title}。${press}`;
 		if ("goesOn" in screen) waiting = window.setTimeout(() => show(at + 1, focus), screen.goesOn);
+		const button = [...root.querySelectorAll<HTMLElement>("[data-next]")].find((button) => button.offsetParent);
 		// Who goes on with the keys finds the next one to press.
-		else if (focus)
-			[...root.querySelectorAll<HTMLElement>("[data-next]")]
-				.find((button) => button.offsetParent)
-				?.focus({ preventScroll: true });
+		if (focus) button?.focus({ preventScroll: true });
+		if ([button, items[screen.step]].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
+			root.scrollIntoView({
+				behavior: motion.welcome ? "smooth" : "auto",
+			});
 	}
 
 	root.addEventListener("click", ({ target, detail }) => {

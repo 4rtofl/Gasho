@@ -16,7 +16,7 @@ const { scenes } = Astro.props;
 
 <div class="controls" style={`--scenes: ${scenes.length}`}>
 	<button class="toggle" type="button" data-film-toggle>
-		<span class="play"><Play size={14} fill="currentColor" />再生</span><span class="stop"><Pause size={14} fill="currentColor" />停止</span>
+		<span class="play"><Play size={14} fill="currentColor" /><span>再生</span></span><span class="stop"><Pause size={14} fill="currentColor" /><span>停止</span></span>
 	</button>
 	{
 		scenes.length > 1 &&
@@ -29,7 +29,7 @@ const { scenes } = Astro.props;
 <style>
 	.controls {
 		display: grid;
-		grid-template-columns: auto repeat(var(--scenes), minmax(0, 1fr));
+		grid-template-columns: repeat(var(--scenes), minmax(0, 1fr)) auto;
 		gap: 0 24px;
 		align-items: start;
 		padding-top: 24px;
@@ -45,7 +45,6 @@ const { scenes } = Astro.props;
 	}
 	.toggle {
 		height: 38px;
-		margin-right: 8px;
 		padding: 0 16px 0 13px;
 		border-radius: 19px;
 		box-shadow: inset 0 0 0 1px var(--rule-strong);
@@ -55,6 +54,23 @@ const { scenes } = Astro.props;
 	}
 	.toggle:only-child {
 		justify-self: start;
+	}
+	/* After the scenes, with its name only for those who do not see it. */
+	.toggle:not(:only-child) {
+		order: 1;
+		width: 38px;
+		padding: 0;
+	}
+	.toggle:not(:only-child) > span {
+		justify-content: center;
+		gap: 0;
+	}
+	.toggle:not(:only-child) span span {
+		position: absolute;
+		width: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.toggle:hover {
 		background: var(--rule);
@@ -94,9 +110,20 @@ const { scenes } = Astro.props;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			row-gap: 20px;
 		}
-		.toggle {
+		.toggle:not(:only-child) {
+			order: -1;
 			grid-column: 1 / -1;
+			width: auto;
+			padding: 0 16px 0 13px;
 			justify-self: start;
+		}
+		.toggle:not(:only-child) > span {
+			gap: 8px;
+		}
+		.toggle:not(:only-child) span span {
+			position: static;
+			width: auto;
+			clip-path: none;
 		}
 	}
 	@media (max-width: 860px) {

@@ -108,10 +108,10 @@ export const { scenes, still, during } = film(
 				{ at: send.add + 200, look: { at: "opening", zoom: 1.42, phone: 1.59 } },
 				{ at: send.add + 1900, look: { over: 800 } },
 				{ at: send.add + 2800, moment: "overview", press: "home" },
-				{ at: send.add + 3100, look: { at: "sessions", zoom: 1.2, phone: 1.6 } },
+				{ at: send.add + 3100, look: { at: "sessions", zoom: 1, phone: 1.6 } },
 			],
 		},
 	],
-	{ look: { at: "answer", zoom: 1, phone: 1.6 } },
+	{ moment: "overview", look: { at: "sessions", zoom: 1, phone: 1.6 } },
 );
 export type Moment = Parameters<typeof during>[number][0];

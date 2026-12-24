@@ -64,19 +64,15 @@ const line = lineOf(topic);
 	.topic + :global(h3) {
 		margin-top: 10px;
 	}
-	.words :global(p:not(.topic)),
 	.side > :global(p) {
 		color: var(--ink-soft);
 		font-size: 16.5px;
 		line-height: 1.9;
 	}
-	.words :global(p:not(.topic)) {
-		margin-top: 16px;
-	}
 	.side > :global(p) {
 		padding-top: 44px;
 	}
-	.words + .side > :global(p + p) {
+	.side > :global(p + p) {
 		padding-top: 14px;
 	}
 	/* The figures change their shape by their own width. */
@@ -114,7 +110,6 @@ const line = lineOf(topic);
 		.wide .words :global(h3) {
 			font-size: 32px;
 		}
-		.words :global(p:not(.topic)),
 		.side > :global(p) {
 			font-size: 15.5px;
 		}

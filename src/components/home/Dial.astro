@@ -96,7 +96,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 	<p class="caption" aria-hidden="true">自分で決められること</p>
 	{
 		dials.map(({ fit, shape, drawing }) => (
-			<svg class={fit} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`}>
+			<svg class={fit} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`} role="none">
 				<linearGradient id={`ring-${fit}`} gradientUnits="userSpaceOnUse" x1={-shape.ring} x2="0">
 					<stop /><stop offset="1" />
 				</linearGradient>
@@ -104,7 +104,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 					<path class="ring" d={drawing.ring} stroke={`url(#ring-${fit})`} />
 					<path class="ticks" d={drawing.ticks} />
 					{drawing.lines.map(({ topic, path, lead, dot, name, choice }, line) => (
-						<a href={`#${topic.id}`} data-line={line}>
+						<a href={`#${topic.id}`} data-line={line} aria-label={`${topic.name}：${topic.choice}`}>
 							<path class="line" d={path} pathLength="1" style={`--nth: ${line}`} />
 							<path class="lead" d={lead} />
 							<path class="pulse" d={path} style={delay(line)} />

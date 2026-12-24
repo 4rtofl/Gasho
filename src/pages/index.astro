@@ -134,6 +134,20 @@ import Page from "../layouts/Page.astro";
 	}
 </style>
 
+<script>
+	// What goes on beside the screen of a phone is reached with the keyboard, too.
+	const rows = document.querySelectorAll<HTMLElement>(".plugins .frame, .day, .basics dl");
+	const reach = () => {
+		for (const row of rows) {
+			const goesOn = row.scrollWidth > row.clientWidth && getComputedStyle(row).overflowX === "auto";
+			row.toggleAttribute("tabindex", goesOn);
+			if (goesOn) row.tabIndex = 0;
+		}
+	};
+	reach();
+	addEventListener("resize", reach);
+</script>
+
 <style>
 	h2 {
 		font-size: clamp(27px, 3.3vw, 42px);

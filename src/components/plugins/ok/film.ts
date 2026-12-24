@@ -31,6 +31,7 @@ export const { scenes, still, during } = film(
 				{ at: 0, moment: "committed", look: { at: "offers", zoom: 1.7, phone: 1 } },
 				{ at: 700, moment: "offered" },
 				{ at: 1300, look: { at: "ring", zoom: 3.2, phone: 1.28 } },
+				{ at: 1900, moment: "reaching" },
 				{ at: 2600, moment: "holding" },
 				{ at: 2600 + HOLD, moment: "sent" },
 				{ at: 5300, look: { over: 1100 } },

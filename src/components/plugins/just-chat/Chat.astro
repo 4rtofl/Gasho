@@ -36,7 +36,7 @@ const title = "409 と 422 の使い分け";
 		<p class="empty" {...during(["choosing", "started"])}>チャットはまだありません。</p>
 		<div {...started}>
 			<small>今日</small>
-			<div class="row appears">
+			<div class="row appears" data-spot="chat">
 				<i class="open"></i>
 				<AgentMark agent="claude" />
 				<span {...untitled}>新しいチャット</span><span class="first" {...answering}>{question}</span><span class="appears" {...titled}>{title}</span>

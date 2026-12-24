@@ -34,7 +34,7 @@ export const { scenes, still, during } = film(
 			length: 9800,
 			beats: [
 				{ at: 0, moment: "reading" },
-				{ at: 700, look: { at: "worktree-sign-up", zoom: 1.6, phone: 1, over: 1200 } },
+				{ at: 700, look: { at: ["chat", "worktree-sign-up"], zoom: 1.6, phone: 1, over: 1200 } },
 				{ at: 2700, moment: "done" },
 				{ at: 4400, moment: "back", press: "worktree-sign-up" },
 				{ at: 4800, look: beside },

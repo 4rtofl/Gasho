@@ -366,8 +366,11 @@ const merged = during(["merged"]);
 		--icon: 14;
 		gap: calc(6 * var(--u));
 	}
-	.issue > :global(svg) {
+	.issue :global(svg) {
 		color: #00d492;
+	}
+	.closed :global(svg) {
+		color: #c4b4ff;
 	}
 	.none {
 		color: var(--soft);

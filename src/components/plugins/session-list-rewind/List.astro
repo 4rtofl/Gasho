@@ -263,7 +263,7 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 	:global([data-playing]) .after:has(> .opens:not([hidden])) .rows ~ * {
 		animation: list-fall 0.35s cubic-bezier(0.3, 0, 0.1, 1);
 	}
-	:global([data-playing]) .after:has(> .opens:not([hidden])) .rows:first-of-type .session:not(:first-child) {
+	:global([data-playing]) .after:has(> .opens:not([hidden])) .heading + .repository + .rows .session:not(:first-child) {
 		animation: list-show 0.3s 0.1s backwards;
 	}
 	@keyframes list-rise {

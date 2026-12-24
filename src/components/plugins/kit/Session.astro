@@ -1,0 +1,254 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The screen of a session: the tabs of its worktree, the header with what the plugins put there, the conversation (the
+// slot), where to write, and a plugin's panel on the right.
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import FolderOpen from "@lucide/astro/icons/folder-open";
+import List from "@lucide/astro/icons/list";
+import Paperclip from "@lucide/astro/icons/paperclip";
+import Plus from "@lucide/astro/icons/plus";
+import X from "@lucide/astro/icons/x";
+import type { When } from "../../film/script.ts";
+import Dot, { type Is } from "./Dot.astro";
+
+type Icon = typeof Plus;
+interface Link {
+	icon: Icon;
+	label: string;
+	spot?: string;
+	/** While its panel is open. */
+	open?: When;
+	/** Without it, it is always there. */
+	when?: When;
+}
+interface Props {
+	name: string;
+	worktree: string;
+	repository: string;
+	machine?: string;
+	states?: Is[];
+	/** What the plugins put into the header. */
+	links?: Link[];
+	/** The other sessions of the worktree. */
+	others?: string[];
+	/** When the panel is there. */
+	panel?: When | undefined;
+	/** The numbers that the last turn has had, with `{}` for one that stays, and what the field says. */
+	turns?: { number: number; when?: When }[];
+	placeholder?: string;
+	/** What gets typed into the field, and when it is there; `empty` is when it is not. `written`: it is there from the start. */
+	write?: { text: string; when?: When; empty?: When; written?: boolean };
+}
+const {
+	name,
+	worktree,
+	repository,
+	machine = "mac-mini",
+	states = [{ is: "idle" }],
+	links = [],
+	others = [],
+	panel,
+	turns = [{ number: 1, when: {} }],
+	placeholder = "続けて指示する",
+	write,
+} = Astro.props;
+---
+
+<slot name="tabs">
+	<div class="kit-tabs">
+		<span class="open"><Dot states={states} />{name}<X /></span>
+		{others.map((other) => <span><Dot states={[{ is: "idle" }]} />{other}<X /></span>)}
+		<Plus />
+	</div>
+</slot>
+<div class="body">
+	<div class="session">
+		<div class="header">
+			<div class="back"><ArrowLeft />ホーム</div>
+			<b>{name}</b>
+			<div>{machine} · /work/{worktree}</div>
+			<div class="links">
+				<span>{repository}</span>
+				<span><FolderOpen />ファイル</span>
+				{
+					links.map(({ icon: Icon, label, spot, open, when }) => (
+						<span class="link" data-spot={spot} {...when}>
+							{open && <i class="open" {...open} />}
+							<Icon />
+							{label}
+						</span>
+					))
+				}
+			</div>
+			<div class="now"><Dot states={states} /></div>
+		</div>
+		<div class="talk" data-spot="talk"><slot /></div>
+		<div class="composer" data-spot="composer">
+			<slot name="queue" />
+			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />一覧</span></div>
+			<div class="field" data-spot={write && "field"}>
+				{!write?.written && <span {...write?.empty}>{placeholder}</span>}
+				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
+			</div>
+			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
+		</div>
+	</div>
+	{panel && <div class="panel" data-spot="panel" {...panel}><slot name="panel" /></div>}
+</div>
+
+<style>
+	.body {
+		position: relative;
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+	.session {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.header {
+		position: relative;
+		padding: calc(12 * var(--u)) calc(24 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.header b {
+		display: block;
+		margin-top: calc(4 * var(--u));
+		color: var(--text);
+		font-size: calc(18 * var(--u));
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+	.back,
+	.links,
+	.links span {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+	}
+	.links {
+		gap: calc(16 * var(--u));
+		margin-top: calc(6 * var(--u));
+		white-space: nowrap;
+	}
+	.link {
+		position: relative;
+	}
+	.link[data-hover],
+	.link:has(> .open:not([hidden])) {
+		color: var(--text);
+	}
+	.open:is(i) {
+		position: absolute;
+	}
+	.now {
+		position: absolute;
+		top: calc(34 * var(--u));
+		right: calc(24 * var(--u));
+	}
+	.talk {
+		flex: 1;
+		width: 100%;
+		max-width: calc(768 * var(--u));
+		min-height: 0;
+		margin: 0 auto;
+		padding: calc(24 * var(--u)) calc(24 * var(--u)) 0;
+	}
+	.composer {
+		width: calc(100% - 48 * var(--u));
+		max-width: calc(720 * var(--u));
+		margin: 0 auto calc(24 * var(--u));
+		border: 1px solid #ffffff24;
+		border-radius: calc(24 * var(--u));
+		background: var(--surface);
+		color: var(--soft);
+	}
+	.pager,
+	.list,
+	.send,
+	.send span {
+		display: flex;
+		align-items: center;
+	}
+	.pager {
+		gap: calc(14 * var(--u));
+		height: calc(42 * var(--u));
+		padding: 0 calc(16 * var(--u));
+		border-bottom: 1px solid #ffffff0f;
+		font-size: calc(13 * var(--u));
+	}
+	.pager > :global(svg:first-child) {
+		margin-right: auto;
+	}
+	.list {
+		gap: calc(6 * var(--u));
+	}
+	.field {
+		padding: calc(12 * var(--u)) calc(20 * var(--u)) 0;
+		font-size: calc(14 * var(--u));
+	}
+	.send {
+		--icon: 17;
+		gap: calc(18 * var(--u));
+		padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(18 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	.send span {
+		--icon: 14;
+		gap: calc(6 * var(--u));
+	}
+	.typed {
+		color: var(--text);
+	}
+	.send i {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: calc(38 * var(--u));
+		height: calc(38 * var(--u));
+		margin-left: auto;
+		border-radius: 50%;
+		background: var(--raised);
+	}
+	.send b {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--primary);
+	}
+	.send b:not([hidden]) + :global(svg) {
+		position: relative;
+		color: var(--on-primary);
+	}
+	.panel {
+		position: relative;
+		flex: none;
+		width: calc(540 * var(--u));
+		overflow: hidden;
+		border-left: 1px solid var(--edge);
+		background: var(--paper);
+	}
+	/* On a phone, the panel is there instead of the conversation. */
+	@container (max-width: 560px) {
+		.panel {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			border: 0;
+		}
+	}
+</style>

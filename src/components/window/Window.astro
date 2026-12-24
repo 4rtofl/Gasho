@@ -28,19 +28,19 @@ const { menu, reactions = [], repositories } = Astro.props;
 <div class="window">
 	<div class="sidebar" data-spot="sidebar">
 		<div class="brand"><img src="/icon.svg" alt="" /><span>Gasho</span></div>
-		{
+		<div data-spot="menu">{
 			menu.map(({ icon: Icon, label, spot, open, when }) => (
 				<div class="menu appears" data-spot={spot} {...when}>
 					{open && <i class="chosen" {...(typeof open === "object" && open)} />}
 					<Icon /><span>{label}</span>
 				</div>
 			))
-		}
+		}</div>
 		{
 			reactions.length > 0 && (
 				<>
 					<div class="heading"><b>Reactions</b><ChevronDown /></div>
-					<div class="reactions" data-spot="reaction">{reactions.map((emoji) => <span>{emoji}</span>)}</div>
+					<div class="reactions">{reactions.map((emoji, i) => <span data-spot={i === 0 ? "reaction" : undefined}>{emoji}</span>)}</div>
 				</>
 			)
 		}
@@ -186,5 +186,12 @@ const { menu, reactions = [], repositories } = Astro.props;
 		flex: 1;
 		flex-direction: column;
 		min-width: 0;
+	}
+	/* The letters of a screen are larger on a phone, next to its frame. */
+	@container (max-width: 560px) {
+		.window > :global(.main) {
+			--u: calc(100cqw / var(--phone-wide) * 1.2);
+			font-size: calc(14 * var(--u));
+		}
 	}
 </style>

@@ -1,0 +1,332 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// 「表示」 of the app's settings, where a theme gets chosen. It takes the whole window, as the settings have a sidebar of
+// their own.
+import Bell from "@lucide/astro/icons/bell";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import CircleUser from "@lucide/astro/icons/circle-user";
+import Info from "@lucide/astro/icons/info";
+import Palette from "@lucide/astro/icons/palette";
+import PanelLeft from "@lucide/astro/icons/panel-left";
+import Search from "@lucide/astro/icons/search";
+import Settings from "@lucide/astro/icons/settings";
+import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import Type from "@lucide/astro/icons/type";
+import type { When } from "../../film/script.ts";
+import { asStyle, themes } from "./themes.ts";
+
+interface Props {
+	/** When each of the three is chosen. */
+	gasho: When;
+	ayu?: When;
+	vscode?: When;
+}
+const { gasho, ayu, vscode } = Astro.props;
+const cards = [
+	{ id: "gasho", name: "Gasho（標準）", colors: themes.gasho, chosen: gasho },
+	{ id: "ayu", name: "ayu Dark", colors: themes.ayu, chosen: ayu },
+	{ id: "vscode", name: "VS Code Dark 2026", colors: themes.vscode, chosen: vscode },
+];
+const pages = [
+	{ icon: Settings, color: "#525252", name: "一般", about: "Ctrl+Enter で送信 オフ" },
+	{ icon: Type, color: "#0084d1", name: "表示", about: "会話の文字 14px", open: true },
+	{ icon: Bell, color: "#ec003f", name: "通知", about: "オン" },
+];
+const defaults = [
+	{ icon: SquareTerminal, color: "#ca3500", name: "Claude Code", about: "Claude Code の既定" },
+	{ icon: PanelLeft, color: "#7f22fe", name: "サイドバー", about: "項目 5 個 • 隠した 0 個" },
+	{ icon: Info, color: "#525252", name: "バージョン", about: "Gasho" },
+];
+---
+
+<div class="settings">
+	<div class="side">
+		<p class="back"><ChevronLeft />戻る</p>
+		<b>設定</b>
+		<p class="search"><Search />設定を探す</p>
+		{pages.map(({ icon: Icon, color, name, about, open }) => <div class:list={["page", { open }]}><i style={`background: ${color}`}><Icon /></i><span>{name}<small>{about}</small></span></div>)}
+		<small class="group">新しいセッションの既定</small>
+		{defaults.map(({ icon: Icon, color, name, about }) => <div class="page"><i style={`background: ${color}`}><Icon /></i><span>{name}<small>{about}</small></span></div>)}
+		<p class="account"><CircleUser />アカウント</p>
+	</div>
+	<div class="content">
+		<p class="title"><b>表示</b><span>この端末だけ</span></p>
+		<div class="box" data-spot="themes">
+			<p class="name"><Palette />テーマ</p>
+			<small>画面全体の配色です。選ぶまでは、有効にしているテーマのプラグインの配色になります。</small>
+			<div class="cards">
+				{
+					cards.map(({ id, name, colors, chosen }) => (
+						<div class="card" data-spot={`theme-${id}`}>
+							{chosen && <i class="chosen" {...chosen} />}
+							<div class="sample" style={asStyle(colors)}><span><i /><i /><i /></span><div><i /><p><i /><i /></p><b /></div></div>
+							<p><i class="radio" />{name}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+		<div class="box">
+			<p class="name"><Type />会話の文字の大きさ<span>14px<small>（標準）</small></span></p>
+			<small>セッション画面の会話の文字です。入力欄の文字は変わりません。</small>
+			<div class="size"><b>A</b><i></i><b>A</b></div>
+			<div class="preview"><small>見本</small><p>ログインのボタンが押せないことがある。原因を調べて直して</p></div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.settings {
+		position: absolute;
+		inset: 0 0 0 calc(-248 * var(--u));
+		z-index: 2;
+		display: flex;
+		background: var(--paper);
+		font-size: calc(14 * var(--u));
+		line-height: 1.45;
+	}
+	.side {
+		position: relative;
+		flex: none;
+		width: calc(248 * var(--u));
+		padding: calc(10 * var(--u)) calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+	}
+	.side > b {
+		display: block;
+		padding: calc(14 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u));
+		font-size: calc(17 * var(--u));
+	}
+	small {
+		display: block;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.back,
+	.search,
+	.account,
+	.page {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(14 * var(--u));
+		padding: calc(8 * var(--u)) calc(10 * var(--u));
+	}
+	.search {
+		--icon: 15;
+		gap: calc(10 * var(--u));
+		margin-bottom: calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		color: var(--soft);
+	}
+	.page {
+		gap: calc(10 * var(--u));
+		padding: calc(5 * var(--u)) calc(6 * var(--u));
+		border-radius: calc(10 * var(--u));
+	}
+	.page.open {
+		background: var(--hover);
+	}
+	.page i {
+		--icon: 16;
+		display: grid;
+		place-items: center;
+		width: calc(30 * var(--u));
+		height: calc(30 * var(--u));
+		border-radius: calc(8 * var(--u));
+		color: #fff;
+	}
+	.group {
+		padding: calc(16 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
+	}
+	.account {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		height: calc(53 * var(--u));
+		padding: 0 calc(19 * var(--u));
+		border-top: 1px solid var(--edge);
+	}
+	.content {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: calc(20 * var(--u));
+		max-width: calc(752 * var(--u));
+		margin: 0 auto;
+		padding: calc(40 * var(--u)) calc(24 * var(--u));
+	}
+	.title {
+		display: flex;
+		align-items: center;
+		gap: calc(14 * var(--u));
+		font-size: calc(20 * var(--u));
+	}
+	.title span {
+		padding: calc(1 * var(--u)) calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.box {
+		padding: calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		background: var(--surface);
+	}
+	.name {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		font-weight: 600;
+	}
+	.name span {
+		display: flex;
+		align-items: center;
+		margin-left: auto;
+		font-weight: 500;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: calc(8 * var(--u));
+		margin-top: calc(14 * var(--u));
+	}
+	.card {
+		position: relative;
+		padding: calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(16 * var(--u));
+	}
+	.card > p {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		margin-top: calc(12 * var(--u));
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.chosen {
+		position: absolute;
+		inset: -1px;
+		border: calc(1.5 * var(--u)) solid color-mix(in srgb, var(--text) 70%, transparent);
+		border-radius: inherit;
+	}
+	.card:has(.chosen:not([hidden])),
+	.card[data-hover] {
+		background: var(--raised);
+	}
+	.radio {
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+		border: calc(1.5 * var(--u)) solid var(--soft);
+		border-radius: 50%;
+	}
+	.chosen:not([hidden]) ~ p .radio {
+		border: calc(5 * var(--u)) solid var(--text);
+	}
+	/* What the card shows of the theme: the window in its colors, with bars for the words. */
+	.sample {
+		display: flex;
+		height: calc(88 * var(--u));
+		overflow: hidden;
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: var(--paper);
+	}
+	.sample i {
+		display: block;
+		width: 70%;
+		height: calc(4 * var(--u));
+		border-radius: calc(2 * var(--u));
+		background: var(--soft);
+	}
+	.sample i:first-child {
+		background: var(--text);
+	}
+	.sample span,
+	.sample div,
+	.sample p {
+		display: flex;
+		flex-direction: column;
+		gap: calc(7 * var(--u));
+		padding: calc(8 * var(--u));
+	}
+	.sample span {
+		width: 30%;
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+	}
+	.sample span i:first-child {
+		width: 50%;
+	}
+	.sample div {
+		flex: 1;
+	}
+	.sample p {
+		flex: 1;
+		border: 1px solid var(--edge);
+		border-radius: calc(5 * var(--u));
+		background: var(--raised);
+	}
+	.sample b {
+		align-self: end;
+		width: calc(28 * var(--u));
+		height: calc(10 * var(--u));
+		flex: none;
+		border-radius: calc(3 * var(--u));
+		background: var(--primary);
+	}
+	.size {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+		margin: calc(16 * var(--u)) 0;
+	}
+	.size b {
+		display: grid;
+		place-items: center;
+		width: calc(36 * var(--u));
+		height: calc(36 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(9 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.size b:last-child {
+		font-size: calc(17 * var(--u));
+	}
+	.size i {
+		flex: 1;
+		height: calc(4 * var(--u));
+		border-radius: calc(2 * var(--u));
+		background: linear-gradient(90deg, var(--text) 26%, var(--hover) 26%);
+	}
+	.preview {
+		padding: calc(14 * var(--u)) calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+	}
+	.preview p {
+		width: fit-content;
+		margin: calc(6 * var(--u)) 0 0 auto;
+		padding: calc(10 * var(--u)) calc(14 * var(--u));
+		border-radius: calc(16 * var(--u)) calc(16 * var(--u)) calc(4 * var(--u));
+		background: color-mix(in srgb, var(--primary) 12%, transparent);
+	}
+	@container (max-width: 560px) {
+		.settings {
+			left: 0;
+		}
+		.side {
+			display: none;
+		}
+	}
+</style>

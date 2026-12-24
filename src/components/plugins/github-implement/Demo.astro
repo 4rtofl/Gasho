@@ -1,0 +1,83 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import Plus from "@lucide/astro/icons/plus";
+import X from "@lucide/astro/icons/x";
+import Film from "../../film/Film.astro";
+import Answer from "../kit/Answer.astro";
+import Dot from "../kit/Dot.astro";
+import Home from "../kit/Home.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Pull from "./Pull.astro";
+
+const talking = during(["talking", "checking"]);
+const pull = during(["checking", "removed"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="セッションの隣のタブ #42 で Pull request を開く。チェックが通ると「マージできます」に変わり、マージすると「worktree とセッションを削除」が出て、消すとサイドバーから login-error が無くなる"
+>
+	<Window worktree="login-error" states={{ "login-error": [{ is: "idle" }] }} until={during(["talking", "removed"])}>
+		<div class="kit-tabs" {...during(["talking", "removed"])}>
+			<i class="near" data-spot="tabs"></i>
+			<span><i class="open" {...talking}></i><Dot states={[{ is: "idle" }]} />ログインのエラー<X /></span>
+			<span data-spot="tab">
+				<i class="open" {...pull}></i>
+				<b class="green" {...during(["talking", "merged"])}><GitPullRequest /></b>
+				<b class="violet" {...during(["merged"])}><GitMerge /></b>
+				#42
+			</span>
+			<Plus />
+		</div>
+		<div class="screen" {...talking}>
+			<Session name="ログインのエラー" worktree="login-error" repository="sample-app">
+				<Fragment slot="tabs"></Fragment>
+				<Answer at="14:05" request="ログインの画面で、パスワードが違うときのエラーを出して" took="14:12 · 6 分">
+					<strong class="title">入力欄の下にエラーを出しました</strong>
+					<p>パスワードが違うと、入力欄の下に赤い字で出ます。テストも足しました。</p>
+					<p>PR #42 を作り、レビューを頼みました。</p>
+				</Answer>
+			</Session>
+		</div>
+		<div class="screen" {...pull}><Pull /></div>
+		<div class="screen" {...during(["removed"])}><Home /></div>
+	</Window>
+</Film>
+
+<style>
+	.screen {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+	/* Where the camera goes: the tabs, with some of what is under them. */
+	.near {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: calc(700 * var(--u));
+		height: calc(300 * var(--u));
+	}
+	b {
+		--icon: 14;
+		display: grid;
+	}
+	.green {
+		color: #00d492;
+	}
+	.violet {
+		color: #a684ff;
+	}
+</style>

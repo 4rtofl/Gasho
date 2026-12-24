@@ -1,0 +1,79 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Terminal from "./Terminal.astro";
+
+const open = during(["opening", "closed"], ["again"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="作業中のセッションで「シェル」を押すと、同じフォルダーのターミナルが会話の横で開き、コマンドを打てる。閉じても動き続け、開き直すと続きが出る"
+>
+	<Window worktree="update-deps">
+		<i class="near both" data-spot="both"></i>
+		<Session
+			name="依存を更新する"
+			worktree="update-deps"
+			repository="sample-app"
+			machine="build-server"
+			states={[{ is: "busy" }]}
+			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
+			panel={open}
+		>
+			<i class="near" data-spot="header"></i>
+			<div class="turn">1 件目 · あなた · 15:18</div>
+			<div class="request">依存を新しい版に上げて</div>
+			<Working
+				doing={[
+					{ text: "型のエラーを直しています", when: during(["working", "served"]) },
+					{ text: "上げたあとのテストを流しています", when: during(["served"]) },
+				]}
+				tools={[
+					{ name: "Edit", on: "package.json", done: {} },
+					{ name: "Bash", on: "npm install", done: {} },
+					{ name: "Edit", on: "src/form.ts", under: during(["working", "served"]), done: during(["served"]) },
+					{ name: "Bash", on: "npm test", when: during(["served"]), under: {} },
+				]}
+			/>
+			<Terminal slot="panel" />
+		</Session>
+	</Window>
+</Film>
+
+<style>
+	/* Where the camera goes: the header with the start of the conversation, and the conversation beside the panel. */
+	.near {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: calc(700 * var(--u));
+		height: calc(330 * var(--u));
+	}
+	.near.both {
+		right: 0;
+		left: auto;
+		width: calc(1156 * var(--u));
+		height: calc(590 * var(--u));
+	}
+	.turn {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		color: color-mix(in srgb, var(--text) 75%, transparent);
+		font-size: calc(15 * var(--u));
+	}
+</style>

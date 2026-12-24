@@ -1,0 +1,35 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import GitPullRequestArrow from "@lucide/astro/icons/git-pull-request-arrow";
+import Film from "../../film/Film.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Page from "./Page.astro";
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="レビューする Pull request を選ぶと、worktree とセッションができてレビューが始まる。終わると行に判定が出て、マージか差し戻しまで頼める"
+>
+	<Window
+		item={{ icon: GitPullRequestArrow, label: "レビュー" }}
+		added={{
+			"sample-app": [
+				{ name: "review-sample-app-45", busy: true, when: during(["reviewing", "merged"]) },
+				{ name: "review-sample-app-44", busy: true, when: during(["second"]) },
+			],
+			"sample-site": [
+				{ name: "review-sample-site-30", busy: true, when: during(["third"]) },
+				{ name: "review-sample-site-28", busy: true, when: during(["started"]) },
+			],
+		}}
+	>
+		<Page />
+	</Window>
+</Film>

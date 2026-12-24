@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Switches for the plugins, and a drawing of the session screen with the places plugins can put parts in.
-// Turning a plugin on fills its places. The app has 18 kinds of places: the 11 below, and 7 on other screens.
+// Turning a plugin on fills its places, each at the end of a line from the switch. The app has 18 kinds of places: the 11
+// below, and 7 on other screens.
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import Eye from "@lucide/astro/icons/eye";
@@ -14,11 +15,12 @@ import MessageCircle from "@lucide/astro/icons/message-circle";
 import MessagesSquare from "@lucide/astro/icons/messages-square";
 import Plus from "@lucide/astro/icons/plus";
 import Sparkles from "@lucide/astro/icons/sparkles";
+import Once from "./Once.astro";
 import { worktrees } from "./sample.ts";
 
 const plugins = [
 	{ id: "github-implement", name: "GitHub Implement", does: "worktree の Issue と PR を、タブで開く", on: true },
-	{ id: "kaimami", name: "KAIMAMI", does: "作業中の様子を、会話に残さずに覗く", on: true },
+	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに、いまの様子を聞く", on: true },
 	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", on: true },
 	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を、一言で出す" },
 	{ id: "session-list-rewind", name: "Session List Rewind", does: "worktree の一覧を、セッションの一覧に替える" },
@@ -27,6 +29,7 @@ const plugins = [
 	{ id: "conversession", name: "Conversession", does: "複数の AI に会議をさせ、議事録まで作る" },
 	{ id: "just-chat", name: "Just Chat", does: "フォルダーを選ばずに、AI とチャットする" },
 ];
+const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
 
@@ -42,6 +45,7 @@ const sessions = [
 const suggestions = ["CI の結果を教えて", "PR をマージして"];
 ---
 
+<Once>
 <div class="plugins">
 	<p class="hint">カタログにある 14 個のうちの 9 個です。入れたり外したりすると、下の図で、変わる場所が分かります。</p>
 	<div class="switches">
@@ -57,6 +61,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 	</div>
 
+	<p class="now" aria-hidden="true">{last && <><b>{last.name}</b><span>{last.does}</span></>}</p>
+	<div class="frame" data-watch>
 	<div
 		class="app"
 		role="img"
@@ -139,32 +145,186 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			</div>
 		</div>
 	</div>
+	</div>
 
 	<div class="key">
 		<span><i></i>プラグインの部品を置ける場所</span>
 		<span><i class="filled"></i>入れたプラグインの部品</span>
 		<span class="more">ほかに、新しいページ・ホームのタイル・設定・ファイルの表示など、7 か所に置けます。</span>
 	</div>
+	<svg class="wires" aria-hidden="true"></svg>
 </div>
+</Once>
 
 <script>
-	for (const input of document.querySelectorAll<HTMLInputElement>(".switches input")) {
+	/** The line from a switch into its place, in ms. */
+	const DRAW = 520;
+	const plugins = document.querySelector<HTMLElement>(".plugins");
+	const wires = plugins?.querySelector<SVGSVGElement>(".wires");
+	const app = plugins?.querySelector<HTMLElement>(".app");
+	const frame = plugins?.querySelector<HTMLElement>(".frame");
+	const now = plugins?.querySelector<HTMLElement>(".now");
+	const switches = [...document.querySelectorAll<HTMLInputElement>(".switches input")].map((input) => {
 		const parts = [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)];
-		const show = () => {
-			for (const part of parts) part.hidden = !input.checked;
-		};
+		return { input, parts, places: parts.flatMap((part) => part.closest<HTMLElement>(".place") ?? []) };
+	});
+	type Switch = (typeof switches)[number];
+
+	/** Straight lines through the points, with round corners. */
+	function round(points: [x: number, y: number][]) {
+		return points
+			.map(([x, y], i) => {
+				const before = points[i - 1];
+				const after = points[i + 1];
+				if (!before) return `M${x} ${y}`;
+				if (!after) return `L${x} ${y}`;
+				const near = ([toX, toY]: [number, number]) => {
+					const distance = Math.hypot(toX - x, toY - y) || 1;
+					const radius = Math.min(10, distance / 2);
+					return `${x + ((toX - x) / distance) * radius} ${y + ((toY - y) / distance) * radius}`;
+				};
+				return `L${near(before)}Q${x} ${y} ${near(after)}`;
+			})
+			.join("");
+	}
+	/** From the switch into the place, around the words of the switches and of the screen. */
+	function wire(from: Element, to: Element) {
+		if (!plugins || !wires || !app) return;
+		const origin = plugins.getBoundingClientRect();
+		const start = from.getBoundingClientRect();
+		const end = to.getBoundingClientRect();
+		const screen = app.getBoundingClientRect();
+		const pane = to.closest(".sidebar, .main")?.getBoundingClientRect() ?? end;
+		const side = start.right + 15;
+		const above = screen.top - 13;
+		const middle = end.top + end.height / 2;
+		const left = to.closest(".sidebar") !== null;
+		// A place at the top is entered from above. One further down is entered from the edge of its part of the screen.
+		const way: [number, number][] =
+			end.top - screen.top < 60
+				? [
+						[end.left + end.width / 2, above],
+						[end.left + end.width / 2, end.top],
+					]
+				: left
+					? [
+							[screen.left - 13, above],
+							[screen.left - 13, middle],
+							[end.left, middle],
+						]
+					: [
+							[pane.right, above],
+							[pane.right, middle],
+							[end.right, middle],
+						];
+		const points: [number, number][] = [
+			[start.right, start.top + start.height / 2],
+			[side, start.top + start.height / 2],
+			[side, above],
+			...way,
+		];
+		const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+		path.setAttribute("d", round(points.map(([x, y]) => [x - origin.left, y - origin.top])));
+		wires.append(path);
+		const length = path.getTotalLength();
+		path.style.strokeDasharray = `${length}`;
+		path.animate({ strokeDashoffset: [length, 0] }, { duration: DRAW, easing: "cubic-bezier(0.5, 0, 0.2, 1)" });
+		path
+			.animate({ opacity: [1, 0] }, { delay: DRAW + 450, duration: 400, fill: "both" })
+			.finished.then(() => path.remove());
+	}
+	function show({ input, parts }: Switch) {
+		for (const part of parts) part.hidden = !input.checked;
+	}
+	/** On a narrow screen, the drawing keeps its size and goes to the places instead. */
+	const wide = matchMedia("(min-width: 861px)");
+	function lookAt(places: HTMLElement[]) {
+		if (!frame) return;
+		const { left, width } = frame.getBoundingClientRect();
+		const centers = places.map((place) => {
+			const rect = place.getBoundingClientRect();
+			return rect.left + rect.width / 2;
+		});
+		const center = (Math.min(...centers) + Math.max(...centers)) / 2;
+		if (places.length) frame.scrollTo({ left: frame.scrollLeft + center - left - width / 2, behavior: "smooth" });
+	}
+	function turnOn(plugin: Switch) {
+		const { input, parts, places } = plugin;
+		input.checked = true;
+		const words = [".name", ".does"].map((part) => input.parentElement?.querySelector(part)?.textContent ?? "");
+		now?.querySelector("b")?.replaceChildren(words[0] ?? "");
+		now?.querySelector("span")?.replaceChildren(words[1] ?? "");
+		if (!wide.matches) lookAt(places);
+		const knob = input.parentElement?.querySelector(".switch");
+		// A theme has no place of its own: it is for all of the screen.
+		for (const place of places.length || !app ? places : [app]) if (knob && wide.matches) wire(knob, place);
+		setTimeout(
+			() => {
+				if (!input.checked) return;
+				show(plugin);
+				for (const part of parts) {
+					part.animate({ opacity: [0, 1], translate: ["0 5px", "none"] }, { duration: 320, easing: "ease-out" });
+				}
+				for (const place of places) {
+					place.animate({ boxShadow: ["0 0 0 5px var(--rule-strong)", "0 0 0 5px transparent"] }, 700);
+				}
+			},
+			DRAW - 60,
+		);
+	}
+
+	let timers: number[] = [];
+	for (const plugin of switches) {
+		const { input, places } = plugin;
 		const point = (on: boolean) => {
-			for (const part of parts) part.closest(".place")?.toggleAttribute("data-pointed", on);
+			for (const place of places) place.toggleAttribute("data-pointed", on);
 		};
-		input.addEventListener("change", show);
+		input.addEventListener("change", () => {
+			// From now on, the reader has it in their hands.
+			for (const timer of timers) clearTimeout(timer);
+			input.checked ? turnOn(plugin) : show(plugin);
+		});
 		input.addEventListener("pointerenter", () => point(true));
 		input.addEventListener("pointerleave", () => point(false));
 		// After a reload, some browsers put the switches back to where they were.
-		show();
+		show(plugin);
 	}
+
+	/** The ones that are on at first go on one after another. */
+	const first = switches.filter(({ input }) => input.defaultChecked);
+	const reset = () => {
+		for (const plugin of switches) {
+			plugin.input.checked = false;
+			show(plugin);
+		}
+	};
+	const once = plugins?.closest<HTMLElement>(".once");
+	once?.addEventListener("once", () => {
+		for (const timer of timers) clearTimeout(timer);
+		reset();
+		timers = first.map((plugin, i) => window.setTimeout(() => turnOn(plugin), 450 + i * 1150));
+	});
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) reset();
 </script>
 
 <style>
+	.plugins {
+		position: relative;
+	}
+	.wires {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+	}
+	.wires :global(path) {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 1.5;
+	}
 	.hint {
 		margin-bottom: 12px;
 		color: var(--ink-soft);
@@ -237,11 +397,16 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		transform: translateX(14px);
 	}
 
+	.now {
+		display: none;
+	}
+	.frame {
+		margin-top: 30px;
+	}
 	.app {
 		display: grid;
 		grid-template-columns: 212px minmax(0, 1fr) 244px;
 		height: 536px;
-		margin-top: 30px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: var(--paper);
@@ -581,29 +746,65 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			margin-left: 0;
 		}
 	}
+	/* Names to press, and the drawing at a size to read, wider than the screen. */
 	@media (max-width: 860px) {
-		.switches,
-		.app {
-			grid-template-columns: minmax(0, 1fr);
+		.switches {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			border: 0;
 		}
-		.sidebar {
-			border-right: 0;
-			border-bottom: 1px solid var(--rule);
+		label {
+			display: block;
+			padding: 8px 14px 9px;
+			border: 0;
+			border-radius: 20px;
+			box-shadow: inset 0 0 0 1px var(--rule-strong);
+			font-size: 14px;
 		}
-		.menu {
+		label:has(:checked) {
+			background: var(--ink);
+			color: var(--paper);
+		}
+		label .name {
+			font-size: 14px;
+		}
+		label .switch,
+		label .does {
 			display: none;
 		}
+		.now {
+			display: block;
+			min-height: 44px;
+			margin-top: 16px;
+			color: var(--ink-soft);
+			font-size: 13.5px;
+			line-height: 22px;
+		}
+		.now b {
+			display: block;
+			color: var(--ink);
+			font-weight: 640;
+		}
+		.frame {
+			margin-top: 12px;
+			overflow-x: auto;
+			border-radius: 14px;
+			box-shadow: 0 0 0 1px var(--rule-strong);
+			scrollbar-width: none;
+		}
+		.app {
+			grid-template-columns: 178px 424px 224px;
+			width: 826px;
+			border-radius: 0;
+			box-shadow: none;
+		}
 		.page {
-			padding: 14px 12px;
+			padding: 14px 16px;
 		}
 		.composer,
 		.under {
-			margin-inline: 12px;
-		}
-		.panel {
-			min-height: 180px;
-			border-top: 1px solid var(--rule);
-			border-left: 0;
+			margin-inline: 16px;
 		}
 	}
 </style>

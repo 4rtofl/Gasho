@@ -1,0 +1,103 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import FolderGit from "@lucide/astro/icons/folder-git";
+import Plus from "@lucide/astro/icons/plus";
+
+/** The first three were tabs of one worktree: how far each has to come. */
+const sessions = [
+	{ name: "ログインのエラー", branch: "fix/login-error", from: [0, -70] },
+	{ name: "テストを足す", branch: "fix/login-error", busy: true, from: [140, -120] },
+	{ name: "言い回しを直す", branch: "fix/login-error", from: [252, -170] },
+	{ name: "登録の画面", branch: "feat/sign-up", busy: true, asks: true },
+];
+---
+
+<div class="tabs out" style="--at: 0.7s"></div>
+<div class="heading in" style="--at: 1.2s"><span>セッション</span><FolderGit /><Plus /></div>
+<p class="repository in" style="--at: 1.2s"><ChevronDown />sample-app</p>
+{
+	sessions.map(({ name, branch, busy, from, asks }, i) => (
+		<div class:list={["row", from ? "comes" : "in", { open: i === 0 }]} style={from ? `--from: ${from[0]}px ${from[1]}px; --at: ${0.7 + i * 0.12}s` : "--at: 1.4s"}>
+			<i class:list={{ busy }}></i><div>{name}<small class="in" style="--at: 1.7s">{branch}</small></div>{asks && <em>確認</em>}
+		</div>
+	))
+}
+
+<style>
+	.tabs {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 47px;
+		border-bottom: 1px solid var(--edge);
+	}
+	.heading,
+	.repository {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		height: 46px;
+		padding: 0 24px;
+		color: var(--soft);
+		font-size: 13px;
+	}
+	.heading span {
+		flex: 1;
+	}
+	.repository {
+		gap: 8px;
+		height: 30px;
+		font-weight: 500;
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 13px;
+		height: 50px;
+		margin: 0 14px;
+		padding: 0 13px;
+		border-radius: 11px;
+		font-size: 15px;
+		line-height: 1.35;
+		white-space: nowrap;
+	}
+	.row div {
+		flex: 1;
+	}
+	.open {
+		background: #262626;
+	}
+	em {
+		padding: 1px 9px;
+		border-radius: 11px;
+		background: #fe9a001f;
+		color: #ffb900;
+		font-size: 12px;
+		font-style: normal;
+	}
+	.row i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.row .busy {
+		background: #fe9a00;
+	}
+	.row small {
+		display: block;
+	}
+	:global([data-playing]) .comes {
+		animation: rewind 1s var(--at) backwards cubic-bezier(0.6, 0, 0.1, 1);
+	}
+	@keyframes rewind {
+		from {
+			background: #0000;
+			translate: var(--from);
+		}
+	}
+</style>

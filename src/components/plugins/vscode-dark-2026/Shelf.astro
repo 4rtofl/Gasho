@@ -1,0 +1,231 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// 「プラグイン」 of the app: what can be put in, and what one of them asks for before it goes in.
+import Check from "@lucide/astro/icons/check";
+import Lock from "@lucide/astro/icons/lock";
+import Plus from "@lucide/astro/icons/plus";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import Search from "@lucide/astro/icons/search";
+import { plugins } from "../catalog.ts";
+import Detail from "../Detail.astro";
+import { during, search } from "./film.ts";
+
+const theme = plugins.find(({ id }) => id === "vscode-dark-2026");
+const others = plugins.filter(({ id }) =>
+	["just-chat", "word-meaning", "kanban", "kaimami", "ok", "github-review"].includes(id),
+);
+const letters: Record<string, string> = {
+	"just-chat": "JC",
+	"word-meaning": "WM",
+	kanban: "カ",
+	kaimami: "KA",
+	ok: "OK",
+	"github-review": "GR",
+};
+const out = during(["shelf", "worn"]);
+const worn = during(["worn"]);
+---
+
+<div class="shelf">
+	<i class="near" data-spot="shelf"></i>
+	<div class="top">
+		<b>プラグイン</b>
+		<span class="round"><RefreshCw />再読み込み</span>
+		<span class="round wide" data-spot="search"><Search /><span class="soft" {...during(["shelf", "search"])}>名前・できることで探す</span><span data-typed="90" {...during(["search", "found"])}>{search}</span><span {...during(["found"])}>{search}</span></span>
+	</div>
+	<div class="round tabs"><span>入れているもの<small><span {...out}>0</span><span {...worn}>1</span></small></span><span class="open">探す<small><span {...during(["shelf", "found"])}>{plugins.length}</span><span {...during(["found"])}>1</span></small></span><span>更新<small>0</small></span></div>
+	<div class="cards">
+		<div class="card" data-spot="card" {...during(["found"])}>
+			<p><i class="letters">VC</i><b>VS Code Dark 2026</b></p>
+			<p class="soft">{theme?.does}</p>
+			<p class="soft low">テーマは設定の「表示」で選べます。</p>
+			<p class="end"><small>v1.0.4</small><i class="add" {...during(["found", "worn"])}><Plus /></i><i class="add in" {...worn}><Check /></i></p>
+		</div>
+		{
+			others.map(({ id, name, does, permissions }) => (
+				<div class="card" {...during(["shelf", "found"])}>
+					<p><i class="letters">{letters[id]}</i><b>{name}</b></p>
+					<p class="soft">{does}</p>
+					<p class="end">{permissions && <span class="asks"><Lock />操作 {permissions.length}</span>}<i class="add"><Plus /></i></p>
+				</div>
+			))
+		}
+	</div>
+</div>
+<div class="shade" {...during(["detail", "closed"])}>
+	<div class="dialog appears" data-spot="detail">
+		{theme && <Detail plugin={theme} spot="install" whens={{ out: during(["detail", "going"]), going: during(["going", "worn"]), in: worn }} />}
+	</div>
+</div>
+
+<style>
+	.shelf {
+		position: relative;
+		padding: calc(28 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		inset: calc(10 * var(--u)) 0 auto;
+		height: calc(520 * var(--u));
+	}
+	b {
+		font-weight: 600;
+	}
+	small,
+	.soft {
+		color: var(--soft);
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+	}
+	.top > b {
+		margin-right: auto;
+		font-size: calc(21 * var(--u));
+	}
+	.round {
+		--icon: 15;
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(40 * var(--u));
+		padding: 0 calc(15 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		background: var(--surface);
+		font-weight: 500;
+	}
+	.wide {
+		width: calc(300 * var(--u));
+		font-weight: 400;
+	}
+	.tabs {
+		width: fit-content;
+		gap: 0;
+		margin: calc(20 * var(--u)) 0;
+		padding: 0 calc(3 * var(--u));
+		color: var(--soft);
+	}
+	.tabs > span {
+		padding: calc(6 * var(--u)) calc(14 * var(--u));
+		border-radius: calc(16 * var(--u));
+	}
+	.tabs > .open {
+		background: var(--raised);
+		color: var(--text);
+	}
+	.tabs small {
+		margin-left: calc(7 * var(--u));
+		font-size: calc(13 * var(--u));
+		font-weight: 400;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: calc(14 * var(--u));
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: calc(12 * var(--u));
+		height: calc(186 * var(--u));
+		padding: calc(17 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		background: var(--surface);
+		line-height: 1.6;
+	}
+	.card[data-hover] {
+		background: var(--raised);
+	}
+	.card p:first-child,
+	.end {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+	}
+	.card p:first-child b {
+		font-size: calc(16 * var(--u));
+		white-space: nowrap;
+	}
+	.letters {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(38 * var(--u));
+		height: calc(38 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(11 * var(--u));
+		background: var(--raised);
+		font-style: normal;
+		font-weight: 600;
+	}
+	.low {
+		margin-top: auto;
+		font-size: calc(12 * var(--u));
+	}
+	.end {
+		margin-top: auto;
+	}
+	.low + .end {
+		margin-top: 0;
+	}
+	.asks {
+		--icon: 12;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		padding: calc(2 * var(--u)) calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		color: var(--soft);
+		font-size: calc(11.5 * var(--u));
+	}
+	.add {
+		--icon: 15;
+		display: grid;
+		place-items: center;
+		width: calc(30 * var(--u));
+		height: calc(30 * var(--u));
+		margin-left: auto;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--text) 90%, transparent);
+		color: var(--paper);
+	}
+	.add.in {
+		border: 1px solid var(--edge);
+		background: none;
+		color: var(--soft);
+	}
+	.shade {
+		position: absolute;
+		inset: 0 0 0 calc(-248 * var(--u));
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		background: #0009;
+	}
+	.dialog {
+		width: calc(560 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) #000a;
+	}
+	@container (max-width: 560px) {
+		.shade {
+			left: 0;
+		}
+		.cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.top .round:not(.wide) {
+			display: none;
+		}
+	}
+</style>

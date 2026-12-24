@@ -50,7 +50,7 @@ const { doing, tools } = Astro.props;
 		margin-top: calc(2 * var(--u));
 		color: #51a2ff;
 	}
-	.spinner {
+	:global([data-playing]) .spinner {
 		animation: turn 0.9s linear infinite;
 	}
 	@keyframes turn {
@@ -78,6 +78,7 @@ const { doing, tools } = Astro.props;
 		background: var(--idle);
 	}
 	.tool {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: calc(10 * var(--u));
@@ -85,6 +86,16 @@ const { doing, tools } = Astro.props;
 		font-family: var(--mono);
 		font-size: calc(12.5 * var(--u));
 		white-space: nowrap;
+	}
+	/* The line down from the one before. */
+	.tool + .tool::before {
+		position: absolute;
+		top: calc(-5 * var(--u));
+		left: calc(9.5 * var(--u));
+		width: 1px;
+		height: calc(10 * var(--u));
+		background: var(--edge);
+		content: "";
 	}
 	.on {
 		overflow: hidden;

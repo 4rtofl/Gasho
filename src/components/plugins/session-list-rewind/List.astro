@@ -1,0 +1,227 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The list of the sidebar: the worktrees, and then the sessions of every repository.
+import BookOpen from "@lucide/astro/icons/book-open";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import FolderGit from "@lucide/astro/icons/folder-git";
+import ListFilter from "@lucide/astro/icons/list-filter";
+import Plus from "@lucide/astro/icons/plus";
+import type { When } from "../../film/script.ts";
+import { repositories } from "../../home/sample.ts";
+import Dot from "../kit/Dot.astro";
+import { during } from "./film.ts";
+
+interface Row {
+	name: string;
+	branch: string;
+	is: "busy" | "idle" | "waiting";
+	/** How far to the right its tab was, for a session of the worktree that was open. */
+	tab?: number;
+	spot?: string;
+	open?: When;
+}
+const sessions: { name: string; rows: Row[]; waiting?: number }[] = [
+	{
+		name: "sample-app",
+		waiting: 1,
+		rows: [
+			{
+				name: "ログインのエラー",
+				branch: "fix/login-error",
+				is: "idle",
+				tab: 264,
+				open: during(["sessions", "second"]),
+			},
+			{
+				name: "テストを足す",
+				branch: "fix/login-error",
+				is: "busy",
+				tab: 408,
+				spot: "tests",
+				open: during(["second", "third"]),
+			},
+			{ name: "言い回しを直す", branch: "fix/login-error", is: "idle", tab: 523 },
+			{ name: "README を書き直す", branch: "docs/readme", is: "busy" },
+			{ name: "登録の画面", branch: "feat/sign-up", is: "waiting" },
+		],
+	},
+	{
+		name: "sample-site",
+		rows: [
+			{ name: "トップページの文", branch: "feat/top-page", is: "busy", spot: "top-page", open: during(["third"]) },
+			{ name: "問い合わせのフォーム", branch: "feat/contact-form", is: "idle" },
+		],
+	},
+];
+const before = during(["worktrees", "sessions"]);
+const after = during(["sessions"]);
+const folded = during(["folded"]);
+const unfolded = during(["worktrees", "folded"]);
+---
+
+<div {...before}>
+	<div class="heading"><span>worktree</span><ListFilter /><BookOpen /></div>
+	{
+		repositories.map(({ name, worktrees }) => (
+			<>
+				<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
+				{worktrees.map(({ name, busy }) => (
+					<div class:list={["worktree", { chosen: name === "login-error" }]}><Dot states={[{ is: busy ? "busy" : "idle" }]} /><span>{name}</span></div>
+				))}
+			</>
+		))
+	}
+</div>
+<div class="after" {...after}>
+	<div class="heading"><span>セッション</span><FolderGit /><Plus /></div>
+	{
+		sessions.map(({ name, rows, waiting }, i) => (
+			<>
+				<div class="repository" data-spot={name}>
+					{waiting && <i class="is-folded" {...folded} />}
+					<ChevronDown /><span>{name}</span>
+					{waiting && <em {...folded}>確認 {waiting}</em>}
+					<Plus />
+				</div>
+				<div class="rows" {...(waiting ? unfolded : {})}>
+					{rows.map(({ name, branch, is, tab, spot, open }, j) => (
+						<div class:list={["session", { tab }]} style={`--i: ${j + i * 5}; --tab: ${tab}`} data-spot={spot}>
+							{open && <i class="open" {...open} />}
+							<Dot states={[{ is: is === "idle" ? "idle" : "busy" }]} />
+							<div>{name}<small>{branch}</small></div>
+							{is === "waiting" && <em>確認</em>}
+						</div>
+					))}
+				</div>
+			</>
+		))
+	}
+</div>
+
+<style>
+	.heading,
+	.repository,
+	.worktree,
+	.session {
+		display: flex;
+		align-items: center;
+	}
+	.heading {
+		--icon: 16;
+		gap: calc(12 * var(--u));
+		padding: calc(14 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) calc(10 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.heading > span,
+	.repository > span {
+		flex: 1;
+	}
+	.repository {
+		--icon: 14;
+		gap: calc(4 * var(--u));
+		height: calc(28 * var(--u));
+		margin-top: calc(7 * var(--u));
+		padding: 0 calc(6 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.is-folded {
+		position: absolute;
+	}
+	.repository > :global(svg:first-of-type) {
+		transition: rotate 0.2s;
+	}
+	.is-folded:not([hidden]) + :global(svg) {
+		rotate: -90deg;
+	}
+	.repository > :global(svg:last-child) {
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+	}
+	.worktree {
+		gap: calc(12 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border-radius: calc(10 * var(--u));
+		font-size: calc(13.5 * var(--u));
+	}
+	.chosen {
+		background: var(--hover);
+		color: var(--text);
+	}
+	.session {
+		position: relative;
+		gap: calc(10 * var(--u));
+		height: calc(43 * var(--u));
+		margin-bottom: calc(1 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border-radius: calc(10 * var(--u));
+		font-size: calc(13.5 * var(--u));
+		line-height: 1.4;
+		white-space: nowrap;
+	}
+	.session > div {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+	}
+	.session > :global(.state) {
+		position: relative;
+	}
+	.session:has(> .open:not([hidden])) {
+		color: var(--text);
+	}
+	.open {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--hover);
+	}
+	.session[data-hover] {
+		color: var(--text);
+	}
+	small {
+		display: block;
+		color: #737373;
+		font-size: calc(11 * var(--u));
+	}
+	em {
+		position: relative;
+		padding: 0 calc(6 * var(--u));
+		border-radius: calc(8 * var(--u));
+		background: var(--hover);
+		color: #d4d4d4;
+		font: 400 calc(11 * var(--u)) / calc(20 * var(--u)) var(--app-font);
+	}
+	/* They come out one after the other. */
+	:global([data-playing]) .session {
+		animation: come 0.45s calc(0.25s + var(--i) * 55ms) backwards cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes come {
+		from {
+			opacity: 0;
+			translate: calc(14 * var(--u)) 0;
+		}
+	}
+	/* The sessions that had a tab come from there. */
+	:global([data-playing]) .tab {
+		animation: from-tab 0.9s calc(var(--i) * 90ms) backwards cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	@keyframes from-tab {
+		from {
+			translate: calc(var(--tab) * var(--u)) calc((-276 - var(--i) * 44) * var(--u));
+		}
+	}
+	/* The next repository moves up when the one above it folds. */
+	:global([data-playing]) .rows[hidden] ~ * {
+		animation: rise 0.3s cubic-bezier(0.3, 0, 0.1, 1);
+	}
+	@keyframes rise {
+		from {
+			translate: 0 calc(220 * var(--u));
+		}
+	}
+</style>

@@ -27,16 +27,22 @@ const { busy = false, idle } = Astro.props;
 	.busy {
 		background: var(--busy);
 	}
-	:global([data-playing]) .busy {
+	:global([data-playing]) .busy::after {
+		display: block;
+		height: 100%;
+		border-radius: 50%;
+		background: var(--busy);
 		animation: ping 1.9s ease-out infinite;
+		content: "";
 	}
 	@keyframes ping {
 		from {
-			box-shadow: 0 0 0 0 #fe9a0099;
+			opacity: 0.6;
 		}
 		75%,
 		to {
-			box-shadow: 0 0 0 calc(7 * var(--u)) #fe9a0000;
+			opacity: 0;
+			scale: 2.4;
 		}
 	}
 </style>

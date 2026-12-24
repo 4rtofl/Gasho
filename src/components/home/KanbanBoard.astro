@@ -3,50 +3,281 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The Kanban plugin just after a request on the right: Claude has rewritten how the columns are chosen, and one card
-// has moved.
+// The Kanban plugin's board, and requests to press. Each makes Claude add a line to the rule of the board, and its card
+// moves. As drawn, the first one is pressed.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import Check from "@lucide/astro/icons/check";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Zap from "@lucide/astro/icons/zap";
 import { columns } from "./board.ts";
+import Once from "./Once.astro";
+import { requests, rule } from "./rules.ts";
+import { repositories } from "./sample.ts";
+
+const [pressed] = requests;
+const [first, ...others] = columns;
+const cards = columns.flatMap(({ cards, why, name }) => cards.map((card) => ({ ...card, why, home: name })));
+const drawn = [
+	{ ...first, cards: cards.filter((card) => card.is === pressed.id || card.home === first?.name).reverse() },
+	...others.map((column) => ({
+		...column,
+		cards: cards.filter((card) => card.home === column.name && card.is !== pressed.id),
+	})),
+];
 ---
 
-<div
-	class="kanban"
-	role="img"
-	aria-label="カンバンの画面。左に、自分の番・エージェント作業中・GitHub 待ちの列。右に、列の決め方を Claude に頼む欄"
->
-	<div class="board" aria-hidden="true">
-		{
-			columns.map(({ name, color, cards }) => (
-				<div class="column">
-					<div class="head"><i style={`background: ${color}`} /><b>{name}</b><span>{cards.length}</span></div>
-					{cards.map(({ pull, name, ago, title, why, movedFrom, chip, busy }) => (
-						<div class:list={["card", { moved: movedFrom }]}>
-							<div class="top"><pull.icon size={14} color={pull.color} /><b>{name}</b><span>{ago}</span></div>
-							<div class="title">{title}</div>
-							<div class="why">{why}{movedFrom && <span>{movedFrom}</span>}</div>
-							<div class="chips"><span>{chip}</span>{busy && <span><Zap size={12} color="#34d399" />作業中</span>}</div>
-						</div>
-					))}
+<Once>
+	<div class="trial">
+		<div class="requests" role="group" aria-label="Claude に頼むこと">
+			{
+				requests.map(({ id, text, card, now }) => (
+					<button type="button" data-request={id} aria-pressed={id === pressed.id ? "true" : "false"}>
+						<span>{text}<small class="now">{now}</small><small class="then">{card} が、自分の番に移った</small></span>
+						<i><ArrowUp size={16} /><LoaderCircle size={16} /><Check size={15} stroke-width={2.6} /></i>
+					</button>
+				))
+			}
+		</div>
+		<div class="kanban" data-watch>
+			<div class="board" aria-hidden="true">
+				<div class="top">
+					<b>カンバン</b><span>{repositories.length} 個の repo・{cards.length} 枚のカード</span>
 				</div>
-			))
+				<div class="columns">
+					{
+						drawn.map(({ name, color, cards }) => (
+							<div class="column" data-column={name}>
+								<div class="head"><i style={`background: ${color}`} /><b>{name}</b><span>{cards.length}</span></div>
+								{cards.map(({ pull, name, ago, title, why, home, is, chip, busy }) => (
+									<div class:list={["card", { moved: is === pressed.id }]} data-home={home} data-is={is}>
+										<div class="about"><pull.icon size={14} color={pull.color} /><b>{name}</b><span>{ago}</span></div>
+										<div class="title">{title}</div>
+										<div class="why"><span class="stays">{why}</span><span class="moves">{requests.find(({ id }) => id === is)?.why}</span> <em>{home}から</em></div>
+										<div class="chips"><span>{chip}</span>{busy && <span><Zap size={12} color="#34d399" />作業中</span>}</div>
+									</div>
+								))}
+							</div>
+						))
+					}
+				</div>
+			</div>
+			<div class="chat" aria-hidden="true">
+				<div class="bar"><b>プラグインを作る</b><span>my-board</span></div>
+				<div class="talk">
+					<div data-turn="" hidden><small>1 件目 · あなた</small>作業中・CI 待ち・レビュー待ち・完了に分けて</div>
+					{requests.map(({ id, text }) => <div data-turn={id} hidden={id !== pressed.id}><small>続き · あなた</small>{text}</div>)}
+					<div class="working" hidden><LoaderCircle size={15} /><span><small>いまの様子</small>列の決め方を書き直しています。</span></div>
+					<div class="answer">
+						<small>Claude</small>
+						<b data-turn="" hidden>カードを、進み具合に合う列に置くようにした</b>
+						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id}>{answer}</b>)}
+						<div class="rule">
+							<small>my-board/index.ts</small>
+							{rule.slice(0, 3).map((line) => <span>{line}</span>)}
+							{requests.map(({ id, line }) => <span class="added" data-line={id} hidden={id !== pressed.id}>{line}</span>)}
+							{rule.slice(3).map((line) => <span>{line}</span>)}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<p class="said" aria-live="polite"></p>
+	</div>
+</Once>
+
+<script>
+	import type { RequestId } from "./rules.ts";
+
+	/** How long Claude seems to work on a request, in ms. */
+	const WORK = 1100;
+	const trial = document.querySelector<HTMLElement>(".trial");
+	const all = <T extends HTMLElement = HTMLElement>(selector: string) => [
+		...(trial?.querySelectorAll<T>(selector) ?? []),
+	];
+	const cards = all(".card");
+	const columns = all(".column");
+	const buttons = all<HTMLButtonElement>("[data-request]");
+	const [working] = all(".working");
+	const [answer] = all(".answer");
+	const [said] = all(".said");
+	/** The order on the board without any request. */
+	const homes = columns.map((column) => cards.filter((card) => card.dataset.home === column.dataset.column));
+	/** The requests in the order in which they were pressed. */
+	let asked: RequestId[] = [];
+	let timer = 0;
+
+	/** Puts the cards where the rule says. The ones that change their column fly there. */
+	function sort(moves = true) {
+		const from = new Map(cards.map((card) => [card, card.getBoundingClientRect()]));
+		const before = new Map(cards.map((card) => [card, card.parentElement]));
+		const [mine] = columns;
+		homes.forEach((home, i) => {
+			const column = columns[i];
+			column?.append(...home);
+		});
+		for (const id of asked) mine?.children[0]?.after(...cards.filter((card) => card.dataset.is === id));
+		const moved = cards.filter((card) => card.parentElement !== before.get(card));
+		for (const card of cards) card.classList.toggle("moved", card.dataset.is !== undefined && card.dataset.is === asked.at(-1));
+		for (const column of columns) {
+			const count = column.querySelector(".head span");
+			if (count) count.textContent = `${column.childElementCount - 1}`;
 		}
-	</div>
-	<div class="chat" aria-hidden="true">
-		<div class="bar"><b>my-board</b><span>新しい会話</span></div>
-		<p class="you">CI が落ちている PR のカードを「自分の番」に置いて</p>
-		<p>CI が落ちた PR を「自分の番」に置くようにしました。カードには、理由の「CI が落ちた」も出ます。</p>
-		<p class="reloaded"><RotateCcw size={13} /><span><b>my-board</b> を読み込み直しました。<span class="phrase">1 枚の</span>カードの列が変わりました。</span></p>
-		<div class="field"><span>どのカードを、どの列に置くかを書く</span><i><ArrowUp size={15} /></i></div>
-	</div>
-</div>
+		if (!moves) return moved.length;
+		for (const card of cards) {
+			const start = from.get(card);
+			const end = card.getBoundingClientRect();
+			const x = (start?.left ?? 0) - end.left;
+			const y = (start?.top ?? 0) - end.top;
+			if (!x && !y) continue;
+			const flies = moved.includes(card);
+			card.animate(
+				[
+					{ translate: `${x}px ${y}px`, zIndex: flies ? 2 : 1 },
+					...(flies ? [{ offset: 0.4, rotate: "-1.4deg", boxShadow: "0 18px 34px #000c" }] : []),
+					{ translate: "none", zIndex: flies ? 2 : 1 },
+				],
+				{ duration: flies ? 800 : 400, easing: "cubic-bezier(0.4, 0, 0.15, 1)" },
+			);
+		}
+		return moved.length;
+	}
+	/** The conversation shows the last request that is still pressed. */
+	function talk(works: boolean) {
+		const last = asked.at(-1) ?? "";
+		for (const part of all("[data-turn]")) part.hidden = part.dataset.turn !== last;
+		for (const line of all("[data-line]")) {
+			line.hidden = !asked.some((id) => id === line.dataset.line);
+			line.classList.toggle("old", line.dataset.line !== last);
+		}
+		if (working) working.hidden = !works;
+		if (answer) answer.hidden = works;
+		for (const button of buttons) {
+			button.setAttribute("aria-pressed", `${asked.some((id) => id === button.dataset.request)}`);
+			button.toggleAttribute("data-works", works && button.dataset.request === last);
+		}
+	}
+	function settle() {
+		talk(false);
+		const moved = sort();
+		if (said) said.textContent = `${moved} 枚のカードの列が変わりました。`;
+	}
+	function ask(id: RequestId) {
+		asked = [...asked.filter((other) => other !== id), id];
+		talk(true);
+		clearTimeout(timer);
+		timer = window.setTimeout(settle, WORK);
+	}
+
+	for (const button of buttons) {
+		const id = button.dataset.request as RequestId;
+		button.addEventListener("click", () => {
+			if (!asked.includes(id)) return ask(id);
+			clearTimeout(timer);
+			asked = asked.filter((other) => other !== id);
+			settle();
+		});
+	}
+	const start = () => {
+		clearTimeout(timer);
+		asked = [];
+		talk(false);
+		sort(false);
+	};
+	trial?.closest(".once")?.addEventListener("once", () => {
+		start();
+		timer = window.setTimeout(() => ask("failed"), 700);
+	});
+	if (matchMedia("(prefers-reduced-motion: reduce)").matches) asked = ["failed"];
+	else start();
+</script>
 
 <style>
+	b,
+	em {
+		font-style: normal;
+		font-weight: 500;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	.requests {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 10px;
+		margin-bottom: 14px;
+	}
+	button {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 58px;
+		padding: 9px 11px 9px 17px;
+		text-wrap: balance;
+		border: 0;
+		border-radius: 14px;
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		color: var(--ink);
+		font: 560 14px / 1.5 var(--font);
+		text-align: left;
+		cursor: pointer;
+		transition: box-shadow 0.15s, background 0.15s;
+	}
+	button:hover {
+		background: var(--rule);
+	}
+	button[aria-pressed="true"] {
+		box-shadow: inset 0 0 0 1.5px var(--ink);
+	}
+	button small {
+		margin-top: 2px;
+		color: var(--ink-soft);
+		font-size: 12px;
+		font-weight: 400;
+	}
+	button:is([aria-pressed="false"], [data-works]) .then,
+	button[aria-pressed="true"]:not([data-works]) .now {
+		display: none;
+	}
+	button i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--ink);
+		color: var(--paper);
+	}
+	button[aria-pressed="true"] i {
+		background: none;
+		color: var(--ink);
+	}
+	button i > :global(svg) {
+		display: none;
+	}
+	button[aria-pressed="false"] i > :global(:first-child),
+	button[data-works] i > :global(:nth-child(2)),
+	button[aria-pressed="true"]:not([data-works]) i > :global(:last-child) {
+		display: block;
+	}
+	button[data-works] i > :global(:nth-child(2)) {
+		animation: turn 0.8s linear infinite;
+	}
+	.said {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
 	.kanban {
 		--soft: #a3a3a3;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 268px;
+		grid-template-columns: minmax(0, 1fr) 280px;
+		height: 548px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: #0a0a0a;
@@ -56,35 +287,55 @@ import { columns } from "./board.ts";
 		font-size: 13px;
 		line-height: 1.5;
 	}
-	b {
-		font-weight: 500;
-	}
 	.board {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		min-width: 0;
+		overflow: hidden;
+		mask: linear-gradient(90deg, #000 calc(100% - 26px), #0000);
+	}
+	.top {
+		display: flex;
+		align-items: baseline;
 		gap: 12px;
+		padding: 14px 18px 10px;
+		white-space: nowrap;
+	}
+	.top b {
+		font-size: 15px;
+		font-weight: 600;
+	}
+	.top span {
+		color: var(--soft);
+		font-size: 11.5px;
+	}
+	/* The last one goes on behind the conversation, as in the app. */
+	.columns {
+		display: grid;
+		grid-template-columns: repeat(5, 168px);
+		gap: 7px;
 		align-items: start;
-		padding: 16px;
+		padding: 0 10px;
 	}
 	.column {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 7px;
 		min-width: 0;
-		padding: 4px 8px 10px;
-		border-radius: 16px;
+		padding: 2px 5px 6px;
+		border-radius: 14px;
 		box-shadow: 0 0 0 1px #ffffff12;
 	}
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		height: 36px;
-		padding: 0 6px;
+		gap: 6px;
+		height: 34px;
+		padding: 0 1px 0 4px;
+		font-size: 12px;
+		letter-spacing: -0.03em;
 		white-space: nowrap;
 	}
 	.head b,
-	.top b {
+	.about b {
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -97,59 +348,73 @@ import { columns } from "./board.ts";
 	}
 	.head span {
 		margin-left: auto;
-		padding: 0 8px;
+		padding: 0 7px;
 		border-radius: 10px;
 		background: #ffffff0f;
 		color: var(--soft);
-		font-size: 11.5px;
+		font-size: 11px;
 		line-height: 20px;
 	}
 	.card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: 5px;
+		gap: 3px;
 		min-width: 0;
-		padding: 12px;
+		padding: 8px 9px 9px;
 		border: 1px solid #ffffff14;
-		border-radius: 12px;
-		background: #ffffff05;
+		border-radius: 11px;
+		background: #101010;
+		transition: border-color 0.3s;
 	}
 	.card.moved {
 		border-color: #60a5fa;
 		box-shadow: 0 0 0 3px #60a5fa21;
 	}
-	.top {
+	.about {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 6px;
+		font-size: 12.5px;
+		letter-spacing: -0.01em;
 		white-space: nowrap;
 	}
-	.top > :global(svg) {
+	.about > :global(svg) {
 		flex: none;
 	}
-	.top span {
+	.about span {
 		margin-left: auto;
-		color: #737373;
+		color: #8a8a8a;
 		font-size: 11px;
 	}
 	.title {
+		overflow: hidden;
 		color: var(--soft);
 		font-size: 12px;
-	}
-	.why {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 8px;
-		color: #8a8a8a;
-		font-size: 11px;
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.why span {
+	.why {
+		color: #8a8a8a;
+		font-size: 11px;
+	}
+	.why em {
+		display: block;
 		color: #60a5fa;
+	}
+	.moves,
+	.card:not(.moved) em {
+		display: none;
+	}
+	/* In the first column by a request, also when it is no longer the last one. */
+	.column:first-child .card[data-is] .moves {
+		display: inline;
+	}
+	.column:first-child .card[data-is] .stays {
+		display: none;
 	}
 	.chips {
 		display: flex;
-		flex-wrap: wrap;
 		gap: 5px;
 		margin-top: 3px;
 	}
@@ -157,120 +422,151 @@ import { columns } from "./board.ts";
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		height: 20px;
-		padding: 0 8px;
+		height: 19px;
+		padding: 0 7px;
 		border-radius: 10px;
 		background: #ffffff0f;
 		color: var(--soft);
 		font-size: 11px;
 		white-space: nowrap;
 	}
+
 	.chat {
 		position: relative;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		padding: 0 16px 72px;
+		z-index: 3;
 		border-left: 1px solid #ffffff1a;
-		color: #d4d4d4;
+		background: #0a0a0a;
+		color: #e5e5e5;
 	}
 	.bar {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 49px;
-		margin: 0 -16px;
+		height: 46px;
 		padding: 0 16px;
 		border-bottom: 1px solid #ffffff1a;
 	}
 	.bar b {
-		color: #fafafa;
 		font-weight: 600;
 	}
-	.bar span {
+	.bar span,
+	small {
 		color: var(--soft);
 		font-size: 11.5px;
 	}
-	.you {
-		align-self: flex-end;
-		max-width: 232px;
-		padding: 9px 13px;
-		border-radius: 14px;
-		background: #262626;
-		color: #fafafa;
+	.talk {
+		display: grid;
+		gap: 13px;
+		padding: 14px 13px;
 	}
-	.reloaded {
+	small {
+		display: block;
+	}
+	.working,
+	.answer {
+		padding: 11px 11px 12px;
+		border-radius: 12px;
+		background: #171717;
+	}
+	.working {
 		display: flex;
-		gap: 8px;
-		padding: 9px 11px;
-		border-radius: 10px;
-		box-shadow: 0 0 0 1px #60a5fa40;
-		color: var(--soft);
-		font-size: 11.5px;
+		gap: 10px;
 	}
-	.reloaded > :global(svg) {
+	.working > :global(svg) {
 		flex: none;
 		margin-top: 2px;
+		color: #51a2ff;
+		animation: turn 0.8s linear infinite;
 	}
-	.reloaded b {
-		color: #fafafa;
+	.answer {
+		border: 1px solid #ffffff1a;
 	}
-	.field {
-		position: absolute;
-		right: 14px;
-		bottom: 14px;
-		left: 14px;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		height: 44px;
-		padding: 0 6px 0 13px;
-		border: 1px solid #ffffff2b;
-		border-radius: 14px;
-		background: #121212;
-		color: #8a8a8a;
-		font-size: 11.5px;
+	.answer > b {
+		display: block;
+		margin-top: 2px;
+		font-size: 14px;
+		font-weight: 600;
 	}
-	.field span {
-		min-width: 0;
+	.rule {
+		margin-top: 11px;
+		padding: 9px 0 10px;
+		border: 1px solid #ffffff1a;
+		border-radius: 9px;
+		background: #0a0a0a;
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
-	.field i {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 28px;
-		height: 28px;
-		border-radius: 50%;
-		background: #fafafa;
-		color: #171717;
+	.rule > * {
+		display: block;
+		padding: 0 9px;
 	}
-	@container (max-width: 880px) {
-		.board {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+	.rule span {
+		color: #7ee2a8;
+		font-family: var(--mono);
+		font-size: 11px;
+		line-height: 21px;
+		white-space: pre;
+	}
+	.rule .added:not(.old) {
+		background: #34d39930;
+		color: #d3fbe4;
+	}
+
+	@container (max-width: 1000px) {
+		.kanban {
+			grid-template-columns: minmax(0, 1fr) 280px;
 		}
-		.column:last-child {
-			display: none;
+		.columns {
+			grid-template-columns: repeat(5, 160px);
 		}
 	}
-	@container (max-width: 660px) {
+	/* All of the columns below each other, with a line for each card. */
+	@container (max-width: 760px) {
+		.requests {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 8px;
+		}
+		button {
+			min-height: 50px;
+		}
 		.kanban {
 			grid-template-columns: minmax(0, 1fr);
+			height: auto;
+		}
+		.board {
+			mask: none;
+		}
+		.columns {
+			grid-template-columns: minmax(0, 1fr);
+			padding-bottom: 14px;
+		}
+		.column {
+			gap: 4px;
+		}
+		.head {
+			height: 29px;
+		}
+		.card {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			height: 34px;
+			padding: 0 10px;
+			border-radius: 9px;
+		}
+		.title,
+		.chips,
+		.about span,
+		.why em {
+			display: none;
+		}
+		.why {
+			letter-spacing: 0;
 		}
 		.chat {
+			height: 420px;
 			border-top: 1px solid #ffffff1a;
 			border-left: 0;
-		}
-	}
-	@container (max-width: 440px) {
-		.board {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.column + .column {
-			display: none;
 		}
 	}
 </style>

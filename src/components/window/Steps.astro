@@ -3,66 +3,68 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The steps of the agent's work, beside the conversation.
+// The steps of the agent's work beside its answer, while it waits to go on.
 import Check from "@lucide/astro/icons/check";
-import type { When } from "../film/script.ts";
 
 interface Props {
-	/** For each step, when it is still to come, when it is the one, and when it is done. With `{}`, always. */
-	steps: { name: string; later?: When; now?: When; done?: When; waits?: { on: string; then: string; when?: When } }[];
+	/** The last one is the step now. */
+	steps: string[];
+	waits: { on: string; then: string };
 }
-const { steps } = Astro.props;
+const { steps, waits } = Astro.props;
+const [now, ...before] = steps.toReversed();
 ---
 
-<div class="steps" data-spot="steps">
-	<div class="count">
-		<b>作業工程</b>
-		{steps.map(({ now }, i) => now && <span {...now}>{i + 1} / {steps.length}</span>)}
+<div class="steps appears">
+	<div class="count"><b>作業工程</b><span>{steps.length} / {steps.length}</span></div>
+	{before.toReversed().map((name) => <div class="step"><span class="mark"><Check stroke-width={3} /></span>{name}</div>)}
+	<div class="step now">
+		<span class="mark"></span>
+		<div>
+			<b>{now}</b>
+			<div class="waits">
+				<span>待っているもの</span>{waits.on}
+				<span>終わったら</span>{waits.then}
+			</div>
+		</div>
 	</div>
-	{
-		steps.map(({ name, later, now, done, waits }) => (
-			<>
-				<div class="step">
-					{done && <span class="mark" {...done}><Check stroke-width={3} /></span>}
-					{now && <span class="mark now" {...now} />}
-					{later && <span class="mark later" {...later} />}
-					<span>{name}</span>
-				</div>
-				{waits && (
-					<div class="waiting appears" {...waits.when}>
-						<span>待っているもの</span><span>{waits.on}</span>
-						<span>終わったら</span><span>{waits.then}</span>
-					</div>
-				)}
-			</>
-		))
-	}
 </div>
 
 <style>
 	.steps {
-		flex: 1;
-		padding-top: calc(66 * var(--u));
+		padding-top: calc(24 * var(--u));
 		font-size: calc(13 * var(--u));
+	}
+	b {
+		font-weight: 600;
 	}
 	.count {
 		display: flex;
-		gap: calc(9 * var(--u));
-		margin-bottom: calc(10 * var(--u));
+		align-items: baseline;
+		gap: calc(8 * var(--u));
+		margin-bottom: calc(12 * var(--u));
 	}
 	.count span {
 		color: var(--soft);
+		font-size: calc(12 * var(--u));
 	}
 	.step {
+		position: relative;
 		display: flex;
-		align-items: center;
-		gap: calc(11 * var(--u));
-		height: calc(33 * var(--u));
-		font-weight: 500;
-		white-space: nowrap;
+		gap: calc(10 * var(--u));
+		min-height: calc(40 * var(--u));
+		line-height: calc(20 * var(--u));
 	}
-	.step:has(.later:not([hidden])) {
-		color: var(--soft);
+	/* The line down to the next mark. */
+	.step:not(.now)::before {
+		position: absolute;
+		top: calc(23 * var(--u));
+		bottom: calc(3 * var(--u));
+		left: calc(9 * var(--u));
+		width: calc(2 * var(--u));
+		border-radius: calc(1 * var(--u));
+		background: #ffffff40;
+		content: "";
 	}
 	.mark {
 		--icon: 12;
@@ -72,27 +74,28 @@ const { steps } = Astro.props;
 		width: calc(20 * var(--u));
 		height: calc(20 * var(--u));
 		border-radius: 50%;
-		background: #333;
+		background: #ffffff26;
 	}
-	.now {
+	.now .mark {
 		border: calc(2 * var(--u)) solid #51a2ff;
 		background: radial-gradient(#51a2ff calc(4 * var(--u)), #0000 calc(4.6 * var(--u)));
 	}
-	.later {
-		border: 1px dashed var(--faint);
-		background: none;
+	:global([data-playing]) .now .mark::after {
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+		border-radius: 50%;
+		box-shadow: 0 0 0 calc(2 * var(--u)) #51a2ff;
+		animation: ping 1.6s ease-out infinite;
+		content: "";
 	}
-	.waiting {
+	.waits {
 		display: flex;
 		flex-direction: column;
-		gap: calc(2 * var(--u));
-		margin: 0 0 calc(6 * var(--u)) calc(9 * var(--u));
-		padding-left: calc(21 * var(--u));
-		border-left: 1px solid #3a3a3a;
-		font-size: calc(11.5 * var(--u));
-		line-height: 1.6;
+		margin-top: calc(4 * var(--u));
+		font-size: calc(12 * var(--u));
+		line-height: 1.625;
 	}
-	.waiting span:nth-child(odd) {
+	.waits span {
 		color: #8ec5ff;
 	}
 </style>

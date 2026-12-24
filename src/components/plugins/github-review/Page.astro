@@ -1,0 +1,583 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The page of the plugin: the pull requests that wait for a review, and what can be asked for each of them.
+import AppWindow from "@lucide/astro/icons/app-window";
+import Check from "@lucide/astro/icons/check";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Clock from "@lucide/astro/icons/clock";
+import FolderGit from "@lucide/astro/icons/folder-git";
+import FolderOpen from "@lucide/astro/icons/folder-open";
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import Search from "@lucide/astro/icons/search";
+import Settings from "@lucide/astro/icons/settings-2";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import Trash from "@lucide/astro/icons/trash";
+import Undo from "@lucide/astro/icons/undo-2";
+import X from "@lucide/astro/icons/x";
+import { during } from "./film.ts";
+
+const pulls = [
+	{
+		number: 45,
+		repository: "sample-app",
+		title: "検索の結果を 20 件ずつ出す",
+		by: "mio",
+		ago: "3 時間前",
+		branch: "feat/search-pages",
+		when: during(["list", "merged"]),
+		idle: during(["list", "reviewing"]),
+		dim: during(["making", "reviewing"]),
+		started: during(["reviewing"]),
+		reviewing: during(["reviewing", "good"]),
+		good: during(["good"]),
+		act: during(["good", "merging"]),
+		busy: during(["merging"]),
+	},
+	{
+		number: 44,
+		repository: "sample-app",
+		title: "招待のメールを送り直せるようにする",
+		by: "sora",
+		ago: "1 日前",
+		branch: "feat/resend-invite",
+		idle: during(["list", "second"]),
+		started: during(["second"]),
+		reviewing: during(["second", "bad"]),
+		bad: during(["bad"]),
+	},
+	{
+		number: 30,
+		repository: "sample-site",
+		title: "料金の表を、狭い画面で読めるようにする",
+		by: "ren",
+		ago: "1 日前",
+		branch: "fix/pricing-table",
+		idle: during(["list", "third"]),
+		started: during(["third"]),
+		reviewing: during(["third"]),
+	},
+	{
+		number: 28,
+		repository: "sample-site",
+		title: "使わなくなった画像を消す",
+		by: "mio",
+		ago: "2 日前",
+		branch: "chore/unused-images",
+		idle: during(["list", "started"]),
+		started: during(["started"]),
+		reviewing: during(["started"]),
+	},
+];
+/** Of the ones that are started together: how long each waits, is prepared, and is under way. */
+const batch = [
+	{ clock: during(["first", "first"]), busy: during(["first", "second"]), done: during(["second"]) },
+	{ clock: during(["first", "second"]), busy: during(["second", "third"]), done: during(["third"]) },
+	{ clock: during(["first", "third"]), busy: during(["third", "started"]), done: during(["started"]) },
+];
+const choosing = during(["choosing", "first"]);
+const going = during(["first", "started"]);
+const steps = [
+	"base とのコンフリクトがあれば取り込んで解決し、push します",
+	"チェックが通るのを待ちます",
+	"レビューの結果を元に approve します",
+	"merge（マージコミットを作る） でマージします",
+	"GitHub の head のブランチ（feat/search-pages）を消します",
+];
+const toasts = [
+	{ when: during(["making", "launching"]), text: "#45 のレビュー用の worktree を作っています…", busy: true },
+	{ when: during(["launching", "sending"]), text: "review-sample-app-45 でセッションを起動しています…", busy: true },
+	{ when: during(["sending", "reviewing"]), text: "「レビューする」を送っています…", busy: true },
+	{
+		when: during(["reviewing", "batch-menu"]),
+		text: "#45 のセッションを起動し、「レビューする」を送りました。",
+		link: "セッションを開く",
+	},
+	{
+		when: during(["merging", "merged"]),
+		text: "「マージしてもらう」をセッションに送りました。",
+		link: "セッションを開く",
+	},
+	{
+		when: during(["merged"]),
+		text: "#45 のマージが終わったので、review-sample-app-45 とローカルのブランチを片付けました。",
+	},
+];
+---
+
+<div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
+<div class="page">
+	<i class="near" data-spot="rows"></i>
+	<div class="top">
+		<div>
+			<b class="title">レビュー</b>
+			<p>レビューを頼まれた Pull request と自分の Pull request、対象リポジトリの Pull request。</p>
+		</div>
+		<span class="kit-button"><Settings />対象リポジトリ</span><span class="kit-button"><RefreshCw />更新</span>
+	</div>
+	<div class="search"><span><Search />is:open</span><span><Search /></span></div>
+	<div class="section">
+		<b>レビューを頼まれた Pull request と自分の Pull request</b><small {...during(["list", "merged"])}>4 件</small><small {...during(["merged"])}>3 件</small>
+		<span class="kit-button batch" data-spot="batch"><Sparkles />まとめてレビューさせる<ChevronDown /></span>
+		<div class="menu appears" {...during(["batch-menu", "choosing"])}>
+			<small>作ってセッションを起動し、送る指示</small><p class="none">何も送らない</p><p class="chosen" data-spot="batch-template">レビューする</p>
+		</div>
+	</div>
+	<div class="rows">
+		{
+			pulls.map(({ number, repository, title, by, ago, branch, when, idle, dim, started, reviewing, good, bad, act, busy }) => (
+				<div class="row" {...when}>
+					<GitPullRequest class="open" />
+					<div class="text">
+						<p>
+							<span class="soft">example/{repository}</span>
+							<b>{title}</b>
+							<Check class="open" />
+							<em class="verdict" {...reviewing}><i class="pulse" />レビュー中</em>
+							{good && <em class="verdict good" {...good}><i />マージ可能</em>}
+							{bad && <em class="verdict bad" {...bad}><i />要修正</em>}
+						</p>
+						<small>#{number} · {by} が {ago}に開いた · レビューが必要</small>
+						<small class="worktree appears" {...started}><FolderGit /><code>review-{repository}-{number}</code><code class="soft">{branch}</code></small>
+					</div>
+					<div class="actions" {...idle}>
+						{dim && <i class="dim" {...dim} />}
+						<span class="kit-button primary" data-spot={`make-${number}`}><FolderGit />worktree を作る<ChevronDown /></span>
+						{number === 45 && (
+							<div class="menu appears" {...during(["menu", "making"])}>
+								<small>作ってセッションを起動し、送る指示</small><p class="none">何も送らない</p><p class="chosen" data-spot="template">レビューする</p>
+							</div>
+						)}
+					</div>
+					<div class="actions" {...started}>
+						{act && <span class="kit-button primary appears" data-spot="merge" {...act}><GitMerge />マージしてもらう</span>}
+						{busy && <span class="asked" {...busy}><LoaderCircle class="kit-spin" />マージしてもらっています</span>}
+						{bad && <span class="kit-button primary appears" {...bad}><Undo />差し戻す</span>}
+						<span class="kit-button"><FolderOpen />開く</span><span class="kit-button"><Trash />片付ける</span>
+					</div>
+				</div>
+			))
+		}
+	</div>
+</div>
+{
+	toasts.map(({ when, text, busy, link }) => (
+		<div class="toast appears" {...when}>{busy && <LoaderCircle class="kit-spin" />}{text}{link && <u>{link}</u>}{!busy && <X />}</div>
+	))
+}
+<div class="shade" {...during(["choosing", "waiting"])}>
+	<div class="dialog appears" data-spot="dialog">
+		<b {...choosing}>まとめてレビューさせますか</b><b {...going}>まとめてレビューさせています</b><b {...during(["started", "waiting"])}>まとめてレビューさせました</b>
+		<p class="soft">選んだ Pull request ごとに、レビュー用の worktree を作ってセッションを起動し、「レビューする」を送ります。セッションは開かずに、1 件ずつ進めます。</p>
+		<div class="rows">
+			{
+				batch.map(({ clock, busy, done }, i) => {
+					const { number, repository, title } = pulls[i + 1] as (typeof pulls)[number];
+					return (
+						<div class="picked">
+							<span class="mark">
+								<i class="box" {...choosing}><Check stroke-width={3} /></i>
+								<i class="soft" {...clock}><Clock /></i>
+								<i class="soft" {...busy}><LoaderCircle class="kit-spin" /></i>
+								<i class="open pops" {...done}><Check /></i>
+							</span>
+							<span><span class="soft">{repository}#{number}</span> {title}</span>
+						</div>
+					);
+				})
+			}
+		</div>
+		<div class="end">
+			<span class="kit-button" {...choosing}>やめる</span><span class="kit-button primary" data-spot="start" {...choosing}>3 件のレビューを始める</span>
+			<span class="kit-button" {...during(["first", "waiting"])}>閉じる</span>
+		</div>
+	</div>
+</div>
+<div class="shade" {...during(["asking", "merging"])}>
+	<div class="dialog small appears" data-spot="confirm">
+		<b>Agent にマージを頼みますか</b>
+		<p class="soft">#45「検索の結果を 20 件ずつ出す」の worktree のセッションに指示を送ります。</p>
+		<ol>{steps.map((step) => <li>{step}</li>)}</ol>
+		<p class="after"><i class="box"><Check stroke-width={3} /></i>終わったら worktree を片付ける</p>
+		<div class="end"><span class="kit-button">やめる</span><span class="kit-button primary" data-spot="ask"><GitMerge />マージを頼む</span></div>
+	</div>
+</div>
+
+<style>
+	.bar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: flex-end;
+		height: calc(38 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.page {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: calc(18 * var(--u));
+		width: 100%;
+		max-width: calc(1072 * var(--u));
+		margin: 0 auto;
+		padding: calc(22 * var(--u)) calc(24 * var(--u));
+		font-size: calc(14 * var(--u));
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		top: calc(180 * var(--u));
+		left: calc(24 * var(--u));
+		width: calc(1024 * var(--u));
+		height: calc(500 * var(--u));
+	}
+	b {
+		font-weight: 600;
+	}
+	small,
+	.soft {
+		color: var(--soft);
+	}
+	small,
+	.dialog .soft {
+		font-size: calc(12 * var(--u));
+	}
+	code {
+		font-family: var(--mono);
+	}
+	.top,
+	.section,
+	.search,
+	.search span,
+	.row,
+	.row p,
+	.actions,
+	.worktree {
+		display: flex;
+		align-items: center;
+	}
+	.top {
+		gap: calc(8 * var(--u));
+	}
+	.top div {
+		flex: 1;
+	}
+	.title {
+		font-size: calc(20 * var(--u));
+	}
+	.top p {
+		color: var(--soft);
+	}
+	.search {
+		--icon: 16;
+		gap: calc(8 * var(--u));
+		color: var(--soft);
+	}
+	.search span {
+		gap: calc(8 * var(--u));
+		height: calc(36 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		font: calc(13 * var(--u)) var(--mono);
+	}
+	.search span:first-child {
+		flex: 1;
+	}
+	.section {
+		position: relative;
+		gap: calc(8 * var(--u));
+		margin-bottom: calc(-8 * var(--u));
+	}
+	.batch {
+		margin-left: auto;
+	}
+	.rows {
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: var(--surface);
+	}
+	.row {
+		--icon: 16;
+		gap: calc(12 * var(--u));
+		padding: calc(11 * var(--u)) calc(16 * var(--u));
+	}
+	.row:not([hidden]) ~ .row {
+		border-top: 1px solid var(--edge);
+	}
+	:global([data-playing]) .row[hidden] ~ .row {
+		animation: close-up 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+	}
+	@keyframes close-up {
+		from {
+			translate: 0 calc(78 * var(--u));
+		}
+	}
+	.row > :global(svg) {
+		align-self: flex-start;
+		margin-top: calc(3 * var(--u));
+	}
+	.page :global(.open),
+	.dialog .open {
+		color: #00d492;
+	}
+	.text {
+		flex: 1;
+		min-width: 0;
+	}
+	.row p {
+		gap: calc(8 * var(--u));
+		white-space: nowrap;
+	}
+	.worktree {
+		--icon: 14;
+		gap: calc(6 * var(--u));
+		margin-top: calc(2 * var(--u));
+	}
+	.worktree code:not(.soft) {
+		color: var(--text);
+	}
+	.verdict {
+		display: flex;
+		align-items: center;
+		gap: calc(5 * var(--u));
+		height: calc(20 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(10 * var(--u));
+		background: #262626;
+		color: #d4d4d4;
+		font: 500 calc(11 * var(--u)) var(--app-font);
+	}
+	.verdict i {
+		width: calc(6 * var(--u));
+		height: calc(6 * var(--u));
+		border-radius: 50%;
+		background: #a1a1a1;
+	}
+	:global([data-playing]) .pulse {
+		animation: review-pulse 1.4s infinite;
+	}
+	@keyframes review-pulse {
+		50% {
+			opacity: 0.25;
+		}
+	}
+	/* The words of a verdict roll in from below. */
+	:global([data-playing]) :is(.good, .bad) {
+		animation: roll 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+	}
+	@keyframes roll {
+		from {
+			opacity: 0;
+			translate: 0 calc(9 * var(--u));
+		}
+	}
+	.good {
+		background: #00bc7d1a;
+		color: #00d492;
+	}
+	.good i {
+		background: #00bc7d;
+	}
+	.bad {
+		background: #fb2c361a;
+		color: #ff6467;
+	}
+	.bad i {
+		background: #fb2c36;
+	}
+	.actions {
+		position: relative;
+		gap: calc(6 * var(--u));
+	}
+	.dim {
+		position: absolute;
+	}
+	.dim:not([hidden]) ~ .kit-button {
+		opacity: 0.4;
+	}
+	.asked {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		height: calc(32 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-radius: calc(8 * var(--u));
+		background: #262626;
+		color: #d4d4d4;
+		font-size: calc(12 * var(--u));
+	}
+	.menu {
+		position: absolute;
+		top: calc(100% + 4 * var(--u));
+		right: 0;
+		z-index: 2;
+		width: calc(240 * var(--u));
+		padding: calc(6 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: var(--surface);
+		box-shadow: 0 calc(16 * var(--u)) calc(36 * var(--u)) #000a;
+	}
+	.menu small {
+		display: block;
+		padding: calc(4 * var(--u)) calc(10 * var(--u));
+		font-size: calc(11 * var(--u));
+	}
+	.menu p {
+		display: block;
+		padding: calc(6 * var(--u)) calc(10 * var(--u));
+		border-radius: calc(10 * var(--u));
+	}
+	.menu .none {
+		color: var(--soft);
+	}
+	.menu .chosen[data-hover] {
+		background: #262626;
+	}
+	.toast {
+		--icon: 16;
+		position: absolute;
+		right: 0;
+		bottom: calc(18 * var(--u));
+		left: 0;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+		padding: calc(10 * var(--u)) calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: var(--surface);
+		box-shadow: 0 calc(16 * var(--u)) calc(36 * var(--u)) #000a;
+		font-size: calc(14 * var(--u));
+		width: max-content;
+		max-width: 92%;
+		margin: 0 auto;
+	}
+	.toast u {
+		color: #51a2ff;
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: grid;
+		place-items: center;
+		background: #0008;
+	}
+	.dialog {
+		display: flex;
+		flex-direction: column;
+		gap: calc(14 * var(--u));
+		width: calc(544 * var(--u));
+		padding: calc(20 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		background: var(--surface);
+		box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) #000c;
+		font-size: calc(14 * var(--u));
+	}
+	.dialog.small {
+		width: calc(460 * var(--u));
+	}
+	.dialog > b {
+		font-size: calc(16 * var(--u));
+	}
+	.dialog > b[hidden] {
+		display: none;
+	}
+	.dialog > p.soft {
+		margin-top: calc(-6 * var(--u));
+	}
+	.picked {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		padding: calc(10 * var(--u)) calc(12 * var(--u));
+	}
+	.picked + .picked {
+		border-top: 1px solid var(--edge);
+	}
+	.picked > span:last-child {
+		font-weight: 500;
+	}
+	.picked .soft {
+		font-weight: 400;
+	}
+	.mark,
+	.mark i {
+		--icon: 16;
+		display: grid;
+		place-items: center;
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+	}
+	.mark i[hidden] {
+		display: none;
+	}
+	.box {
+		--icon: 11;
+		display: grid;
+		place-items: center;
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	.mark .box {
+		--icon: 11;
+	}
+	:global([data-playing]) .pops {
+		animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+	}
+	@keyframes pop {
+		from {
+			scale: 0.3;
+		}
+	}
+	ol {
+		display: flex;
+		flex-direction: column;
+		gap: calc(4 * var(--u));
+		margin: 0;
+		padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(32 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: var(--paper);
+		font-size: calc(12 * var(--u));
+	}
+	.after {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.end {
+		display: flex;
+		justify-content: flex-end;
+		gap: calc(8 * var(--u));
+	}
+	@container (max-width: 560px) {
+		.top .kit-button,
+		.top p,
+		.text .soft:not(code),
+		.actions .kit-button:not(.primary) {
+			display: none;
+		}
+		.near {
+			left: 0;
+			width: 100%;
+		}
+	}
+</style>

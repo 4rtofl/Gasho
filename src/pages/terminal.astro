@@ -57,32 +57,20 @@ const same = [
 ];
 const before = [
 	{
-		name: "起動のときに付けるオプション",
-		cells: [
-			"<code>--add-dir</code> や <code>--mcp-config</code> などは、移した会話に引き継がれない",
-			"いつも使うものを、Claude Code の設定に書く",
-		],
+		does: "オプションと環境変数を、設定に書く",
+		why: "<code>--add-dir</code> などのオプションも、シェルで <code>export</code> した変数も、移した会話には引き継がれません。いつも使うものを、Claude Code の設定に書きます。",
+		file: "~/.claude/settings.json",
+		code: '{\n  "permissions": {\n    "additionalDirectories": [\n      "../docs"\n    ]\n  },\n  "env": {\n    "API_URL": "http://localhost:3000"\n  }\n}',
 	},
 	{
-		name: "シェルの環境変数",
-		cells: [
-			"<code>export</code> した変数は届かない",
-			"Claude Code の <code>settings.json</code> の <code>env</code> に書く",
-		],
+		does: "リポジトリの MCP サーバーに、「使う」と答えておく",
+		why: "<code>.mcp.json</code> のサーバーは、Claude Code に「使う」と答えてあるものだけが動きます。リポジトリで起動すると、聞かれます。先に Gasho で起動したときは、ターミナルで <code>/mcp</code> を開いて、有効にします。",
+		code: "claude",
 	},
 	{
-		name: "リポジトリの .mcp.json",
-		cells: [
-			"Claude Code に「使う」と答えてあるサーバーだけが動く",
-			"ターミナルで <code>claude</code> を起動して答える。先に Gasho で起動したときは、ターミナルの <code>claude</code> で <code>/mcp</code> を開き、有効にする",
-		],
-	},
-	{
-		name: "権限の確認",
-		cells: [
-			"Gasho の hooks を足すと、アプリから答えられる。いまある hooks は残る",
-			'<a href="/docs/daemon-setup/#通知を使う">hooks を足す</a>',
-		],
+		does: "確認に、アプリから答えられるようにする",
+		why: "Claude Code の設定に、Gasho の hooks を足します。いまある hooks は残ります。",
+		code: "gasho-daemon hooks install",
 	},
 ];
 const lacks = [
@@ -138,9 +126,16 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 			</div>
 		</section>
 
-		<section class="changes" id="before">
+		<section id="before">
 			<h2><span class="phrase">移る前に</span><span class="phrase">しておくこと</span></h2>
-			<Table heads={["いま使っているもの", "Gasho では", "しておくこと"]} rows={before} />
+			<ol>
+				{before.map(({ does, why, file, code }) => (
+					<li>
+						<div><h3>{does}</h3><p set:html={why} /></div>
+						<div class="put">{file && <p><code>{file}</code></p>}<pre>{code}</pre></div>
+					</li>
+				))}
+			</ol>
 		</section>
 
 		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/examples/">使い方の例</a><a href="/how-it-works/">仕組みとデータの行き先</a></div>
@@ -173,21 +168,13 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 	.same {
 		margin-top: 76px;
 	}
-	dd :global(a) {
-		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	dd :global(a:hover) {
-		text-decoration-color: currentColor;
-	}
 	h2 {
 		margin-bottom: 30px;
-		font-size: 34px;
+		font-size: 30px;
 		font-weight: 700;
 		font-feature-settings: "palt";
 		line-height: 1.4;
-		letter-spacing: -0.04em;
+		letter-spacing: -0.035em;
 	}
 	dl {
 		display: grid;
@@ -259,6 +246,56 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		margin: 0;
 		font-size: 15px;
 	}
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: put;
+	}
+	li {
+		display: grid;
+		grid-template-columns: 34px minmax(0, 1fr) minmax(0, 500px);
+		gap: 18px 0;
+		padding: 28px 0 30px;
+		border-top: 1px solid var(--rule);
+		counter-increment: put;
+	}
+	li:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	li::before {
+		color: var(--ink-soft);
+		font: 400 14px / 28px var(--mono);
+		content: counter(put);
+	}
+	li > div:first-of-type {
+		padding-right: 60px;
+	}
+	h3 {
+		font-size: 17.5px;
+		font-weight: 620;
+		line-height: 1.6;
+	}
+	li p {
+		margin-top: 8px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.85;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	li p code {
+		color: var(--ink);
+	}
+	.put p {
+		margin: 0 0 8px;
+		font-size: 13px;
+		line-height: 1.6;
+	}
+	.put :global(pre) {
+		margin: 0;
+		font-size: 14px;
+	}
 	.action {
 		display: flex;
 		flex-wrap: wrap;
@@ -287,10 +324,23 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		}
 		h2 {
 			margin-bottom: 22px;
-			font-size: 27px;
+			font-size: 26px;
 		}
 		dl {
 			gap: 24px;
+		}
+		li {
+			grid-template-columns: 26px minmax(0, 1fr);
+		}
+		li > div:first-of-type {
+			padding-right: 0;
+		}
+		.put {
+			grid-column: 1 / -1;
+			min-width: 0;
+		}
+		.put :global(pre) {
+			font-size: 12px;
 		}
 		.action {
 			margin-top: 72px;

@@ -19,7 +19,7 @@ export interface Beat {
 	at: number;
 	/** What is so from here on. The parts of the window refer to it (`during`). Without it, only the camera moves. */
 	moment?: string;
-	/** The part that the pointer presses at this time to bring it about (`data-spot`). It sets off by itself, `REACH` before. */
+	/** The part that the pointer presses at this time to bring it about (`data-spot`). It sets off by itself, early enough: up to 1.2 s before, for a long way. */
 	press?: string;
 	/** The camera sets off at this time. */
 	look?: Look;
@@ -46,8 +46,6 @@ export type When = Readonly<{ "data-during"?: string; hidden?: boolean }>;
 
 /** How long the camera takes, unless the look says otherwise. */
 export const TRAVEL = 1000;
-/** How long before it presses the pointer sets off. */
-export const REACH = 800;
 
 /** When each letter of a text has been typed, in ms: not evenly, and with a rest after a comma. */
 export function keystrokes(text: string, letter = 48): number[] {

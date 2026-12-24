@@ -50,7 +50,7 @@ Gasho から起動した Claude Code には、次のものが付きます。付�
 - **MCP のツール**：作業の工程を「作業工程」に出す、回答の中に図を出す、Senju のあるパソコンの画面を使う
 - **hook**：質問と計画の承認をアプリに出す。また、Claude が別の worktree で Subagent（Claude Code の中から動かす別の Claude）を動かそうとしたら止めて、代わりに Gasho のセッションを起動させる。どの作業も、アプリの一覧に並ぶようにするためです
 
-Codex・Antigravity・Qwen Code にも、同じツールと、worktree では Gasho のセッションを起動するという決まりを渡します。
+Codex・Antigravity・Qwen Code にも、同じツールを渡し、worktree で作業するときは Gasho のセッションを起動するよう伝えます。
 
 ## 休止
 

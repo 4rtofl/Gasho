@@ -6,6 +6,7 @@
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../components/Copy.astro";
 import Check from "../components/screen/Check.astro";
+import Left from "../components/screen/Left.astro";
 import Stop from "../components/screen/Stop.astro";
 import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
@@ -20,18 +21,11 @@ const ends = [
 		cells: ["操作されるパソコンで止めるか、設定を「使わせない」に変えると消えます。"],
 	},
 	{
-		name: "エージェントのマシンにあるセッションの許可",
+		name: "エージェントのマシンの、全部のセッションの許可",
 		cells: ["そのマシンとの接続が切れると消えます。つながったあとに使うと、また聞かれます。"],
 	},
 ];
 
-const records = [
-	{ name: "Gasho サーバーの操作の記録", cells: ["はじめの 80 文字まで", "7 日"] },
-	{
-		name: "操作されるパソコンの senju.jsonl",
-		cells: ["全文", "期限はありません。消すときは、Gasho Senju を終わらせてから、ファイルを消します"],
-	},
-];
 const files = [
 	{
 		name: "macOS",
@@ -61,7 +55,9 @@ const waits = [
 	{ name: "OS が許可を聞いている", cells: ["画面収録・アクセシビリティ・UAC などの確認は、人が答えます。"] },
 	{
 		name: "管理者の権限で動く窓がある（Windows）",
-		cells: ["その窓が前にあるときは、人が閉じるか済ませるのを待ちます。押す所にあるだけなら、その操作だけを断ります。"],
+		cells: [
+			"その窓が前にあるときは、人が閉じるか済ませるのを待ちます。前に無くても、押す所に重なっていれば、その操作だけを断ります。",
+		],
 	},
 ];
 ---
@@ -83,29 +79,25 @@ const waits = [
 		<section id="permissions">
 			<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
 			<div class="text">
-				<p>Gasho サーバーは、アプリで押された答えだけを許可として残します。エージェントのマシンが「許されている」と伝えてきても、記録が無ければ通しません。</p>
-				<p>聞かれて許したときは、1 台を同時に操作できるのは、1 つのセッションだけです。ほかのセッションが操作していると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
+				<p>Gasho サーバーは、アプリで押された答えを、許可として残します。許可が無い操作は、エージェントのマシンが「許されている」と伝えてきても、通しません。</p>
+				<p>聞かれて許すと、そのパソコンを操作できるのは、そのセッションだけになります。ほかのセッションが操作しようとすると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
 				<div class="table"><Table heads={["許可", "消えるとき"]} rows={ends} /></div>
 			</div>
 		</section>
 
-		<section id="shots">
-			<h2><span class="phrase">撮った画面の</span><span class="phrase">行き先</span></h2>
+		<section class="wide" id="shots">
+			<h2><span class="phrase">撮った画面と</span><span class="phrase">打った文字の</span><span class="phrase">行き先</span></h2>
 			<div class="text">
-				<p>撮るのは、画面の全体です。アプリや窓を選んで許すことはできません。撮った画面は、Gasho サーバーを通ってエージェントに渡り、そのエージェントの会社に届きます。見せたくないものは、閉じておいてください。</p>
-				<p><a href="/how-it-works/">ほかのデータが、どこを通るか</a></p>
+				<p>撮るのは、画面の全体です。アプリや窓を選んで許すことはできないので、見せたくないものは閉じておいてください。打った文字も記録に残るので、確かめるときのパスワードは、試すためのものを使ってください。</p>
 			</div>
-		</section>
-
-		<section id="record">
-			<h2><span class="phrase">打った文字の</span><span class="phrase">記録</span></h2>
-			<div class="text">
-				<p>Gasho サーバーと、操作されるパソコンの両方に、エージェントがした操作の記録が残ります。打った文字も残るので、確かめるときのパスワードは、試すためのものを使ってください。撮った画像は、どちらにも残りません。</p>
-				<div class="table"><Table heads={["記録", "残る文字", "残る期間"]} rows={records} /></div>
+			<div>
+				<Left />
 				<details>
 					<summary><Plus size={16} /><span><code>senju.jsonl</code> の置き場と、書かないようにする方法</span></summary>
 					<Table heads={["パソコン", "置き場", "書かないようにするには"]} rows={files} />
+					<p>消すときは、Gasho Senju を終わらせてから、ファイルを消します。</p>
 				</details>
+				<p class="more"><a href="/how-it-works/">ほかのデータが、どこを通るか</a></p>
 			</div>
 		</section>
 
@@ -128,7 +120,7 @@ const waits = [
 			</div>
 		</section>
 
-		<div class="action"><a class="button" href="/download/">Gasho をダウンロード</a><a href="/docs/usage/">使い方</a><a href="/automations/">自動処理</a></div>
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/docs/usage/">使い方</a><a href="/automations/">自動処理</a></div>
 	</div>
 	<Copy />
 </Page>
@@ -136,7 +128,7 @@ const waits = [
 <style>
 	.intro {
 		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 		gap: 20px 60px;
 		align-items: end;
 		padding: 40px 0 28px;
@@ -153,11 +145,11 @@ const waits = [
 	}
 	section {
 		display: grid;
-		grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
 		gap: 28px 72px;
 		margin-top: 120px;
 	}
-	.wide > :global(.stop) {
+	.wide > :global(div:not(.text)) {
 		grid-column: 1 / -1;
 	}
 	.text > p:first-child {
@@ -188,13 +180,9 @@ const waits = [
 	}
 	summary :global(svg) {
 		flex: none;
-		transition: rotate 0.2s;
 	}
 	[open] summary {
 		margin-bottom: 22px;
-	}
-	[open] summary :global(svg) {
-		rotate: 45deg;
 	}
 	.text :global(.code) {
 		margin-top: 24px;
@@ -211,12 +199,23 @@ const waits = [
 		font-size: 15.5px;
 		line-height: 1.9;
 	}
+	details p {
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.more {
+		margin-top: 14px;
+		font-size: 15px;
+	}
+	.more a,
 	.text > p a,
 	.action a:not(.button) {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
+	.more a:hover,
 	.text > p a:hover,
 	.action a:not(.button):hover {
 		text-decoration-color: currentColor;

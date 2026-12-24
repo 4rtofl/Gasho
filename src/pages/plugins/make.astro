@@ -38,7 +38,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			</div>
 			<div>
 				<p class="lead">よく送る指示のボタンを会話の下に出すプラグインを、例に作ります。書くファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
-				<p><a href="/docs/hub-setup/">Gasho サーバーを入れた</a>マシンで、上から順に進めます。Node.js 24 以上と、GitHub のアカウントを使います。{!typescriptInApp && "ボタンは、ブラウザーで開く Gasho に出ます。"}</p>
+				<p><a href="/docs/hub-setup/">Gasho サーバーを入れた</a>マシンで、上から順に進めます。つなぐときに、そのマシンのフォルダーを Gasho が読みます。Node.js 24 以上と、GitHub のアカウントを使います。</p>
 				<p class="ways"><a href="#write">自分で書く</a><a href="#ask">Claude に頼む</a></p>
 			</div>
 		</div>
@@ -46,7 +46,8 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		<div class="making" id="write" data-made="3">
 			<ol>
 				<li>
-					<h2>フォルダーと SDK を用意する</h2>
+					<h2>{typescriptInApp ? "SDK を入れる" : "Gasho を開き、SDK を入れる"}</h2>
+					{!typescriptInApp && <p>ボタンは、ブラウザーの Gasho に出ます。先に <code>http://&lt;Gasho サーバー&gt;:7740</code> を開いておきます。同じマシンなら <code>http://127.0.0.1:7740</code> です。登録コードを聞かれたら、<code>gasho-hub pair</code> で出したコードを入れます。</p>}
 					<p>SDK は GitHub Packages にあり、読むのに GitHub のトークンが要ります。<code>read:packages</code> だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作り、<code>&lt;トークン&gt;</code> と置き換えます。</p>
 					<Code code={token} lang="sh" theme="css-variables" />
 					<p>トークンは <code>~/.npmrc</code> に入ります。GitHub Packages のトークンをもう設定してあれば、置き換わります。</p>
@@ -57,25 +58,34 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 					</details>
 					<p>フォルダーを作って、SDK を入れます。</p>
 					<Code code={prepare} lang="sh" theme="css-variables" />
+					<p><code>E401</code> か <code>E403</code> で止まったら、トークンに <code>read:packages</code> が付いているかを見ます。</p>
+					<p>このフォルダーに、次の 2 つを書いていきます。</p>
+					<dl class="files">
+						<div><dt><code>gasho-plugin.json</code></dt><dd>名前と、使う権限</dd></div>
+						<div><dt><code>src/web/index.tsx</code></dt><dd>ボタンのコード</dd></div>
+						<div><dt><code>dist/</code></dt><dd>ビルドでできるフォルダー。Gasho が読むのは、ここです</dd></div>
+					</dl>
 				</li>
 				<li>
 					<h2>名前と、使う権限を書く</h2>
 					<p>押したときに指示を送るので、<code>session.input</code> を書きます。ほかの人が一覧から入れるときは、「入れる」を押す画面に、この権限が出ます。</p>
 					<p class="file"><code>gasho-plugin.json</code></p>
 					<Code code={manifest} lang="json" theme="css-variables" />
+					<p><code>genre</code> は<a href="/docs/plugins/#2-名前と入っているものを書く">一覧での分類</a>、<code>api</code> は使う場所と関数が要るプラグイン API の版、<code>web.js</code> はビルドで <code>dist/</code> にできるファイルです。</p>
 				</li>
 				<li>
 					<h2>出すものと、出す場所を書く</h2>
-					<p><code>conversationEnd</code> に渡した部品が、会話のいちばん下に出ます。<code>when</code> で、エージェントが作業しているあいだは隠します。</p>
+					<p><code>conversationEnd</code> に渡した部品が、会話のいちばん下に出ます。<code>when</code> で、エージェントの手が空いているときだけ出します。</p>
 					<p class="file"><code>src/web/index.tsx</code></p>
 					<Code code={source} lang="tsx" theme="css-variables" />
+					<p>ビルドには、これで足ります。エディターに型のエラーが出るときは、<code>npm install -D @types/react</code> と、<code>jsx</code> を <code>react-jsx</code> にした <code>tsconfig.json</code> を足します。</p>
 				</li>
 				<li>
 					<h2>ビルドして、Gasho につなぐ</h2>
 					<p>次の 2 行を実行します。<code>built</code> と <code>linked</code> が出れば、入っています。</p>
 					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
-					{!typescriptInApp && <p>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。Gasho サーバーと同じマシンなら <code>http://127.0.0.1:7740</code> です。アプリだけを使っていたときは、はじめに登録コードを聞かれます。<code>gasho-hub pair</code> で出したコードを入れます。</p>}
-					<p>セッションを開くと、会話の下にボタンが出ます。出ないときは、エージェントの作業が終わっているかを見ます。</p>
+					<p><code>gasho-hub</code> が見つからないと出たら、ターミナルを開き直します。</p>
+					<p>{!typescriptInApp && "ブラウザーの Gasho で"}セッションを開くと、会話の下にボタンが出ます。出ないときは、エージェントが作業中か、答えを待っていないかを見ます。</p>
 					<div class="here"><Result made={2} /></div>
 				</li>
 				<li>
@@ -100,7 +110,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		<section id="ask">
 			<div>
 				<h2>Claude に頼んで作る</h2>
-				<p>1 番めの手順でフォルダーを用意したら、そこで Claude Code のセッションを始めて、この文を送ります。変えるのは「作るもの」と「ボタンにする指示」です。</p>
+				<p>1 番めの手順で SDK を入れたら、そこで Claude Code のセッションを始めて、この文を送ります。変えるのは「作るもの」と「ボタンにする指示」です。</p>
 				<pre class="wish">{wish}</pre>
 			</div>
 			<div>
@@ -195,6 +205,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		scroll-margin-top: 90px;
 	}
 	ol {
+		margin: 0;
 		padding: 0;
 		counter-reset: step;
 		list-style: none;
@@ -225,6 +236,9 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 	li p a {
 		color: var(--ink);
 	}
+	li p code {
+		white-space: nowrap;
+	}
 	li h2 + p {
 		margin-top: 8px;
 	}
@@ -249,6 +263,18 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		margin: 0 0 8px;
 		color: var(--ink);
 		font-size: 13.5px;
+	}
+	.files {
+		margin: -4px 0 0;
+	}
+	.files > div {
+		display: grid;
+		grid-template-columns: 178px minmax(0, 1fr);
+		gap: 0 16px;
+		padding: 9px 0;
+	}
+	.files dd {
+		margin: 0;
 	}
 	.here {
 		display: none;

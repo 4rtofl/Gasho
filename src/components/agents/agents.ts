@@ -76,36 +76,66 @@ export const agents = [
 
 type Can = boolean | string;
 
+interface Difference {
+	what: string;
+	about?: string;
+	can: [Can, Can, Can, Can];
+}
+
 /** What the agents differ in, in their order. What is not in it, all of them do. */
-export const differences: { what: string; about?: string; can: [Can, Can, Can, Can] }[] = [
-	{ what: "「今後も許可」を選ぶ", can: [true, "出たときだけ", false, false] },
-	{ what: "計画を承認する", can: [true, false, false, false] },
-	{ what: "作業中に送った指示が届くとき", can: ["途中", "終わったあと", "途中", "未確認"] },
-	{ what: "シェルのコマンドを自分で流す", about: "<code>!</code> で始めて送る", can: [true, true, false, false] },
-	{ what: "会話をフォークする", about: "ここまでの会話を写して、別の会話を始める", can: [true, true, false, false] },
-	{ what: "裏で動いている作業を見る", can: [true, true, false, false] },
-	{ what: "Ultracode と Fast を切り替える", can: [true, false, false, false] },
-	{ what: "使用量と上限を見る", can: [true, true, true, false] },
-	{ what: "アカウントを足して使い分ける", can: [true, true, true, false] },
-	{ what: "動いている会話を、別のアカウントに移す", can: [true, false, false, false] },
+export const differences: { name: string; rows: Difference[] }[] = [
 	{
-		what: '<a href="/screen/">パソコンの画面を操作させる</a>',
-		about: "Beta",
-		can: [true, true, true, false],
+		name: "確認に答える",
+		rows: [
+			{ what: "「今後も許可」を選ぶ", can: [true, "出たときだけ", false, false] },
+			{ what: "計画を承認する", can: [true, false, false, false] },
+		],
 	},
 	{
-		what: '<a href="/automations/">自動処理で起動する</a>',
-		about: "レビューや、決めた時刻をきっかけに始める",
-		can: [true, false, false, false],
+		name: "会話を進める",
+		rows: [
+			{ what: "作業中に送った指示が届くとき", can: ["途中", "終わったあと", "途中", "未確認"] },
+			{
+				what: "シェルのコマンドを自分で流す",
+				about: "<code>!</code> で始めて送る",
+				can: [true, true, false, false],
+			},
+			{
+				what: "会話をフォークする",
+				about: "ここまでの会話を写して、別の会話を始める",
+				can: [true, true, false, false],
+			},
+			{ what: "裏で動いている作業を見る", can: [true, true, false, false] },
+			{ what: "Ultracode と Fast を切り替える", can: [true, false, false, false] },
+		],
 	},
 	{
-		what: '<a href="/docs/iphone/">スマートフォンから続ける</a>',
-		about: "Claude アプリを使う",
-		can: [true, false, false, false],
+		name: "アカウントと使用量",
+		rows: [
+			{ what: "使用量と上限を見る", can: [true, true, true, false] },
+			{ what: "アカウントを足して使い分ける", can: [true, true, true, false] },
+			{ what: "動いている会話を、別のアカウントに移す", can: [true, false, false, false] },
+		],
 	},
 	{
-		what: "gasho-daemon を更新しても、作業が続く",
-		about: "gasho-daemon は、セッションを動かすプログラム",
-		can: [true, "止まる|ことがある", "作業中なら|止まる", "作業中なら|止まる"],
+		name: "離れて進める",
+		rows: [
+			{ what: '<a href="/screen/">パソコンの画面を操作させる</a>', about: "Beta", can: [true, true, true, false] },
+			{
+				what: '<a href="/automations/">自動処理で起動する</a>',
+				about: "レビューや、決めた時刻をきっかけに始める",
+				can: [true, false, false, false],
+			},
+			{
+				what: '<a href="/docs/iphone/">スマートフォンから続ける</a>',
+				about: "Claude アプリを使う",
+				can: [true, false, false, false],
+			},
+			{
+				what: "gasho-daemon を更新しても、作業が続く",
+				about: "gasho-daemon は、セッションを動かすプログラム",
+				can: [true, "止まる|ことがある", "作業中なら|止まる", "作業中なら|止まる"],
+			},
+		],
 	},
 ];

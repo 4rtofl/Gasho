@@ -5,7 +5,6 @@
 
 // What the app shows of a pull request when the pointer rests on its number in an answer.
 import PullRequest from "@lucide/astro/icons/git-pull-request";
-import Draft from "@lucide/astro/icons/git-pull-request-draft";
 
 interface Props {
 	number: number;
@@ -14,20 +13,18 @@ interface Props {
 	added: number;
 	deleted: number;
 	files: number;
-	draft?: boolean;
 }
-const { number, title, branch, added, deleted, files, draft } = Astro.props;
-const Mark = draft ? Draft : PullRequest;
+const { number, title, branch, added, deleted, files } = Astro.props;
 /** Of the five squares, those that stand for added lines. */
 const green = Math.min(4, Math.round((added / (added + deleted)) * 5));
 ---
 
-<div class:list={["pull", { draft }]}>
-	<small><Mark size={14} />example/sample-app <u>#{number}</u></small>
+<div class="pull">
+	<small><PullRequest size={14} />example/sample-app <u>#{number}</u></small>
 	<b>{title}</b>
 	<span class="by"><i>Y</i><strong>you</strong>が開きました</span>
 	<div>
-		<span class="state"><Mark size={12} />{draft ? "Draft" : "Open"}</span>
+		<span class="state"><PullRequest size={12} />Open</span>
 		<span class="added">+{added}</span><span class="deleted">−{deleted}</span>
 		<span class="squares">{[0, 1, 2, 3, 4].map((i) => <i class:list={{ deleted: i >= green }} />)}</span>
 		<span>{files} ファイル</span>
@@ -37,16 +34,12 @@ const green = Math.min(4, Math.round((added / (added + deleted)) * 5));
 
 <style>
 	.pull {
-		--mark: #00bc7d;
 		padding: 12px 14px 13px;
 		border: 1px solid #ffffff26;
 		border-radius: 13px;
 		background: #1a1a1a;
 		color: #a3a3a3;
 		font: 400 12px / 1.5 var(--app-font);
-	}
-	.draft {
-		--mark: #8f8f8f;
 	}
 	small,
 	.by,
@@ -60,7 +53,7 @@ const green = Math.min(4, Math.round((added / (added + deleted)) * 5));
 		font-size: 12px;
 	}
 	small :global(svg) {
-		color: var(--mark);
+		color: #00bc7d;
 	}
 	u {
 		color: #8f8f8f;
@@ -104,10 +97,6 @@ const green = Math.min(4, Math.round((added / (added + deleted)) * 5));
 		background: #00bc7d24;
 		color: #5ee9b5;
 		font-size: 11px;
-	}
-	.draft .state {
-		background: #ffffff14;
-		color: #a3a3a3;
 	}
 	.added {
 		color: #00d492;

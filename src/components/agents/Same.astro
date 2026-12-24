@@ -65,7 +65,7 @@ const [repository] = repositories;
 			))
 		}
 	</div>
-	{agents.map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}
+	<div class="differs" aria-live="polite">{agents.map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}</div>
 </div>
 
 <style>
@@ -409,10 +409,13 @@ const [repository] = repositories;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 	}
+	/* Each is in the same place, so that the page under it does not move. */
+	.differs {
+		display: grid;
+	}
 	ul {
 		display: grid;
-		grid-row: 3;
-		grid-column: 1;
+		grid-area: 1 / 1;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 8px 40px;
 		margin-top: 22px;

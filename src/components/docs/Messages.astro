@@ -1,0 +1,160 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A field for the message that came, which finds the heading of the page that is about it (messages.ts), and the list of
+// all of them.
+import Plus from "@lucide/astro/icons/plus";
+
+interface Props {
+	headings: { depth: number; slug: string; text: string }[];
+}
+const { headings } = Astro.props;
+/** The messages and troubles under each part of the page. */
+const groups: { name: string; items: { slug: string; text: string }[] }[] = [];
+for (const { depth, slug, text } of headings) {
+	if (depth === 2) groups.push({ name: text, items: [] });
+	else if (depth === 3) groups.at(-1)?.items.push({ slug, text });
+}
+const listed = groups.filter(({ items }) => items.length > 0);
+const count = listed.reduce((sum, { items }) => sum + items.length, 0);
+---
+
+<search class="messages" data-state="">
+	<label for="message">出た文を貼る</label>
+	<input id="message" type="text" placeholder="例：この端末は登録されていません。" autocomplete="off" spellcheck="false" />
+	<div aria-live="polite">
+		<div class="found" data-found></div>
+		<p class="none">合う文が、このページにありません。下の「起きていること」から選ぶか、文を添えて <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> で知らせてください。</p>
+	</div>
+	<details>
+		<summary><Plus size={15} />出る文と、起きることの一覧（{count}）</summary>
+		{listed.map(({ name, items }) => <div class="group"><p>{name}</p><ul>{items.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul></div>)}
+	</details>
+</search>
+
+<script>
+	import { messages } from "./messages.ts";
+	for (const root of document.querySelectorAll<HTMLElement>(".messages")) messages(root);
+</script>
+
+<style>
+	.messages {
+		display: block;
+		margin: 26px 0 44px;
+	}
+	label {
+		display: block;
+		margin-bottom: 8px;
+		font-size: 15px;
+		font-weight: 620;
+	}
+	input {
+		width: 100%;
+		height: 48px;
+		padding: 0 16px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 10px;
+		background: var(--inset);
+		color: var(--ink);
+		font: inherit;
+		font-size: 16px;
+	}
+	input::placeholder {
+		color: var(--ink-soft);
+	}
+	input:hover {
+		border-color: var(--ink-soft);
+	}
+	input:focus {
+		border-color: var(--ink);
+		outline: 1px solid var(--ink);
+	}
+	.found {
+		display: grid;
+	}
+	.found :global(a) {
+		padding: 12px 2px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 15px;
+		line-height: 1.6;
+	}
+	.found :global(a:first-child) {
+		margin-top: 6px;
+		font-weight: 620;
+	}
+	.found :global(a::after) {
+		margin-left: 8px;
+		color: var(--ink-soft);
+		content: "↓";
+	}
+	.found :global(a:hover) {
+		border-color: var(--ink);
+	}
+	.none {
+		display: none;
+		margin: 14px 0 0;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	[data-state="none"] .none {
+		display: block;
+	}
+	details {
+		margin-top: 12px;
+	}
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 0;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	summary:hover,
+	[open] > summary {
+		color: var(--ink);
+	}
+	.group {
+		display: grid;
+		grid-template-columns: 178px minmax(0, 1fr);
+		gap: 0 20px;
+		padding: 14px 0;
+		border-top: 1px solid var(--rule);
+		font-size: 14px;
+		line-height: 1.6;
+	}
+	.group:first-of-type {
+		margin-top: 8px;
+	}
+	.group p {
+		margin: 0;
+		color: var(--ink-soft);
+	}
+	.group ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.group li + li {
+		margin-top: 7px;
+	}
+	@media (max-width: 640px) {
+		.group {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 7px;
+		}
+	}
+	@media (scripting: none) {
+		label,
+		input {
+			display: none;
+		}
+	}
+	@media print {
+		.messages {
+			display: none;
+		}
+	}
+</style>

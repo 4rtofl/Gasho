@@ -93,10 +93,7 @@ const counts = (id: string, count: number) => {
 		}
 	</div>
 
-	<i class="near tall" data-spot="hand" />
-	<i class="near pick" data-spot="pick" />
-	<i class="near both" data-spot="pass" />
-	<i class="near both ship" data-spot="ship" />
+	<i class="near" data-spot="near" />
 	<div class="menu appears" data-spot="menu" {...during(["menu", "chosen"])}>
 		<p><b>og-image</b><span>PR がまだない</span></p>
 		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
@@ -226,27 +223,13 @@ const counts = (id: string, count: number) => {
 		text-align: center;
 	}
 
-	/* Where the camera goes: the first cards, the one with its menu, and the first cards of two columns: twice. */
+	/* Where the camera goes: the three columns that a card moves through, down to the end of its menu. */
 	.near {
 		position: absolute;
-		top: calc(96 * var(--u));
-		left: calc(14 * var(--u));
-		width: calc(638 * var(--u));
-		height: calc(300 * var(--u));
-	}
-	.tall {
-		height: calc(320 * var(--u));
-	}
-	.pick {
-		top: calc(270 * var(--u));
-	}
-	.both {
-		width: calc(726 * var(--u));
-		height: calc(376 * var(--u));
-	}
-
-	.ship {
-		left: calc(347 * var(--u));
+		top: calc(88 * var(--u));
+		left: 0;
+		width: calc(990 * var(--u));
+		height: calc(500 * var(--u));
 	}
 
 	.along {
@@ -263,27 +246,15 @@ const counts = (id: string, count: number) => {
 		:global([data-playing]) .along:not([hidden]) + .columns {
 			animation: board-along 0.9s cubic-bezier(0.4, 0, 0.1, 1);
 		}
-		.near {
-			width: calc(270 * var(--u));
-		}
 		.top b + span {
 			white-space: nowrap;
 		}
 		.tools > .kit-badge {
 			display: none;
 		}
-		.pick {
-			top: calc(318 * var(--u));
-		}
 		.menu {
 			top: calc(466 * var(--u));
 			width: calc(270 * var(--u));
-		}
-		.both {
-			width: calc(500 * var(--u));
-		}
-		.ship {
-			left: calc(14 * var(--u));
 		}
 	}
 	@keyframes board-along {

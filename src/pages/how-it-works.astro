@@ -4,100 +4,134 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Figure from "../components/how/Figure.astro";
+import Sent from "../components/how/Sent.astro";
 import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
 
 const code = (repository: string, file: string) => `https://github.com/4rtofl/${repository}/blob/main/${file}`;
 
+const services = [
+	{
+		what: "指示・回答と、読んだファイル",
+		when: "作業しているとき",
+		to: "そのエージェントの会社",
+		can: false,
+		stop: "止められない",
+		more: ["エージェントが、その会社のサービスで動くためのものです。ターミナルで動かすときも、同じように届きます。"],
+	},
+	{
+		what: "会話の記録",
+		when: "Claude Code のセッションが開いているとき",
+		to: "Anthropic",
+		can: true,
+		stop: "Claude Code の設定で止める",
+		more: [
+			"Gasho は、公式の Remote Control（スマートフォンの Claude アプリから続ける機能）をオンにして、Claude Code を起動します。記録は、そのために Anthropic のサーバーに残ります。API キーで動かしているセッションでは、使われません。",
+			'<a href="https://code.claude.com/docs/en/data-usage">残る期間と消し方</a>は、Anthropic が決めています。止めるには、<a href="https://code.claude.com/docs/en/remote-control">Claude Code の公式の設定</a> <code>disableRemoteControl</code> を使います。オンにしたマシンで Gasho がどう動くかは、まだ確かめていません。',
+		],
+	},
+	{
+		what: "見出しを付けるための、指示と回答",
+		when: "やり取りが終わるたび",
+		to: "Anthropic",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: [
+			"やり取りの見出しは、Claude Code の Haiku で付けます。送るのは、その指示と、回答の 6,000 文字までです。Codex・Antigravity・Qwen Code のセッションでも送ります。Claude Code を使えないマシンでは、送りません。",
+			'回答を ✅・⏳・❓ で始めさせると、その行がそのまま見出しになり、見出しのためには送られません。<a href="/docs/usage/#会話を読む">書かせ方</a>',
+		],
+	},
+	{
+		what: "撮った画面の全体",
+		when: "画面の操作（Beta）を許したとき",
+		to: "そのエージェントの会社",
+		can: true,
+		stop: "聞かれたときに断る",
+		more: [
+			'そのパソコンの設定を「使わせない」にすると、聞かれもしません。<a href="/screen/#shots">撮った画面が、どこに残るか</a>',
+		],
+	},
+	{
+		what: "画像を読む要求と、IP アドレス",
+		when: "回答に Web の画像があるとき",
+		to: "その画像を置いているサイト",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: ["回答を開くと、アプリが画像を出すために、そのサイトから読みます。"],
+	},
+];
+
 const asked = [
 	{
-		name: "30 分おき",
-		cells: [
-			"新しい版の確認",
-			"<code>gasho.4rtofl.org</code>",
-			"いまの Gasho サーバーの版",
-			"<strong>Gasho サーバーの設定で止める</strong><code>~/.config/gasho/hub.env</code> に <code>GASHO_LATEST_CHECK=off</code> を書き、起動し直す",
+		what: "Gasho サーバーの版",
+		when: "30 分おきに、新しい版を調べるとき",
+		to: "<code>gasho.4rtofl.org</code>",
+		can: true,
+		stop: "Gasho サーバーの設定で止める",
+		more: [
+			"<code>~/.config/gasho/hub.env</code> に <code>GASHO_LATEST_CHECK=off</code> を書き、Gasho サーバーを起動し直します。",
 		],
 	},
 	{
-		name: "アプリを開いたときと、1 時間おき",
-		cells: [
-			"アプリの新しい版の確認",
-			"<code>gasho.4rtofl.org</code>",
-			"なし。最新の版の番号を読むだけ",
-			"<strong>止める設定は、まだ無い</strong>1.127 からのアプリが、確認する",
+		what: "アプリの新しい版の確認",
+		when: "アプリを開いたときと、1 時間おき",
+		to: "<code>gasho.4rtofl.org</code>",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: ["最新の版の番号を読むだけで、いまの版も、マシンの情報も送りません。1.127 からのアプリが確認します。"],
+	},
+	{
+		what: "gasho-web の版",
+		when: "ブラウザーで「端末」の画面を開いたとき",
+		to: "<code>gasho.4rtofl.org</code>",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: ["新しい版を調べるためのものです。続けて開いても、5 分に 1 回までです。"],
+	},
+	{
+		what: "いまの版と、マシンの種類",
+		when: "入れるとき・更新するとき",
+		to: "<code>gasho.4rtofl.org</code> と GitHub",
+		can: true,
+		stop: "押したときだけ始まる",
+		more: [
+			"プログラムをダウンロードするための要求です。ファイルは GitHub Releases にあります。更新するかは、アプリで選びます。",
 		],
 	},
 	{
-		name: "ブラウザーで「端末」の画面を開いたとき",
-		cells: [
-			"gasho-web の新しい版の確認",
-			"<code>gasho.4rtofl.org</code>",
-			"いまの gasho-web の版",
-			"<strong>止める設定は、まだ無い</strong>続けて開いても、5 分に 1 回まで",
-		],
-	},
-	{
-		name: "入れるとき・更新するとき",
-		cells: [
-			"プログラムのダウンロード",
-			"<code>gasho.4rtofl.org</code>。ファイルは GitHub Releases にある",
-			"いまの版と、マシンの種類",
-			"<strong>押したときだけ始まる</strong>更新は、アプリで選ぶ",
-		],
-	},
-	{
-		name: "6 時間おき",
-		cells: [
-			"プラグインの一覧",
-			"GitHub",
-			"<code>gh</code> でリリースを読むのと同じ要求。開発元のサーバーは通らない",
-			"<strong><code>gh</code> でログインしない</strong>ログインしていないと、読まれない",
+		what: "プラグインの一覧を読む要求",
+		when: "6 時間おき",
+		to: "GitHub",
+		can: true,
+		stop: "<code>gh</code> でログインしない",
+		more: [
+			"<code>gh</code> でリリースを読むのと同じ要求で、開発元のサーバーは通りません。<code>gh</code> でログインしていないマシンでは、読まれません。",
 		],
 	},
 ];
 
-const services = [
+const connections = [
 	{
-		name: "作業しているとき",
+		name: "接続を受けるマシン",
+		cells: ["<strong>Gasho サーバーの 1 台だけ</strong>ほかのマシンもアプリも、自分からつなぎにいきます。"],
+	},
+	{
+		name: "LAN の中から",
+		cells: ["<strong>はじめから、つながる</strong><code>http://</code> の通信は、暗号化されません。"],
+	},
+	{
+		name: "家や会社の外から",
 		cells: [
-			"指示・回答と、エージェントが読んだファイルなど",
-			"そのエージェントの会社",
-			"<strong>止められない</strong>エージェントを動かすのに要る",
+			'<strong>Tailscale か HTTPS でつなぐ</strong>はじめは、受けません。<a href="/docs/hub-setup/#外からもつなぐ">外からもつなぐ手順</a>',
 		],
 	},
 	{
-		name: "Claude Code のセッションが開いているとき",
-		cells: [
-			"会話の記録。Gasho は、公式の Remote Control（スマートフォンの Claude アプリから続ける機能）をオンにして、Claude Code を起動する",
-			'Anthropic のサーバー。<a href="https://code.claude.com/docs/en/data-usage">残る期間と消し方</a>は、Anthropic が決めている',
-			"<strong>Claude Code の設定で止める</strong><code>disableRemoteControl</code>。API キーで動かしているセッションでは、使われない",
-		],
+		name: "つなぐときに要るもの",
+		cells: ["<strong>登録コード</strong>Gasho サーバーで出します。10 分のあいだ、1 回だけ使えます。"],
 	},
 	{
-		name: "やり取りが終わるたび",
-		cells: [
-			"見出しを付けるための、その指示と、回答の 6,000 文字まで。Codex・Antigravity・Qwen Code のセッションでも送る。Claude Code を使えないマシンでは、送らない",
-			"Anthropic。Claude Code の Haiku で付ける",
-			'<strong>止める設定は、まだ無い</strong>回答が ✅・⏳・❓ で始まるときは、その行を見出しに使い、送らない。<a href="/docs/usage/#会話を読む">書かせ方</a>',
-		],
-	},
-	{
-		name: "画面の操作（Beta）を許したとき",
-		href: "/screen/",
-		cells: [
-			"撮った画面の全体",
-			"そのエージェントの会社",
-			"<strong>確認で断る</strong>そのパソコンの設定を「使わせない」にすると、聞かれもしない",
-		],
-	},
-	{
-		name: "回答に Web の画像があるとき",
-		cells: [
-			"画像を読む要求。IP アドレスが付く",
-			"その画像を置いているサイト",
-			"<strong>止める設定は、まだ無い</strong>",
-		],
+		name: "登録した端末でできること",
+		cells: ["<strong>すべてのセッションを見て、指示を送る</strong>登録は、あとから取り消せます。"],
 	},
 ];
 ---
@@ -113,12 +147,12 @@ const services = [
 		<section class="wide" id="services">
 			<h2><span class="phrase">AI のサービスに</span><span class="phrase">届くもの</span></h2>
 			<div class="text">
-				<p>どのエージェントも、その会社のサービスを使って動きます。このうち、Gasho が足しているのは、Remote Control で残る記録と、見出しを付けるために送る文です。</p>
+				<p>どのエージェントも、その会社のサービスを使って動きます。ターミナルで動かすときと比べて増えるのは、Remote Control で残る記録と、見出しを付けるために送る文と、工程や図をアプリに出すための説明です。</p>
 				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
 			</div>
 			<div>
-				<Table heads={["いつ", "何が", "どこへ", "止めるには"]} rows={services} />
-				<p class="note"><code>disableRemoteControl</code> は、<a href="https://code.claude.com/docs/en/remote-control">Claude Code の公式の設定</a>です。オンにしたマシンで Gasho がどう動くかは、まだ確かめていません。このほか、使用量は公式のコマンドが AI のサービスに、Issue と PR のカードは <code>gh</code> が GitHub に問い合わせて出します。</p>
+				<Sent rows={services} />
+				<p class="note">このほか、使用量は公式のコマンドが AI のサービスに、Issue と PR のカードは <code>gh</code> が GitHub に問い合わせて出します。</p>
 			</div>
 		</section>
 
@@ -129,7 +163,7 @@ const services = [
 				<p>コードで確かめられます：<a href={code("Gasho.Hub", "go/internal/latest/latest.go")}>版の問い合わせ</a>・<a href={code("Gasho.Hub", "go/internal/catalog/catalog.go")}>カタログ</a>・<a href={code("Gasho.Daemon", "daemon/src/release.rs")}>ダウンロード</a></p>
 			</div>
 			<div>
-				<Table heads={["いつ", "何のために", "どこへ", "入っているもの", "止めるには"]} rows={asked} />
+				<Sent rows={asked} />
 				<p class="note">入れたプラグインは、それぞれ外につなぐことがあります。ブラウザーで開く Gasho の通知をオンにすると、通知の文は暗号化されて、ブラウザーの会社の通知サービスを通ります。</p>
 			</div>
 		</section>
@@ -137,9 +171,7 @@ const services = [
 		<section id="connections">
 			<h2><span class="phrase">マシンどうしの</span><span class="phrase">つなぎ方</span></h2>
 			<div class="text">
-				<p>どのマシンも、自分から Gasho サーバーにつなぎます。接続を受けるのは、Gasho サーバーのマシンだけです。はじめは、LAN の中からの接続だけを受けます。</p>
-				<p>LAN の中の <code>http://</code> の通信は、暗号化されません。家や会社の外からは、Tailscale か HTTPS でつなぎます。<a href="/docs/hub-setup/#外からもつなぐ">外からもつなぐ手順</a></p>
-				<p>つなぐには、Gasho サーバーで出した登録コードが要ります。10 分のあいだ、1 回だけ使えます。登録した端末からは、すべてのセッションを見て、指示を送れます。登録は、あとから取り消せます。</p>
+				<Table heads={["こと", "答え"]} rows={connections} quiet />
 			</div>
 		</section>
 
@@ -150,7 +182,7 @@ const services = [
 <style>
 	.intro {
 		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 		gap: 20px 60px;
 		align-items: end;
 		padding: 48px 0 34px;
@@ -168,11 +200,10 @@ const services = [
 	}
 	section {
 		display: grid;
-		grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
 		gap: 28px 72px;
 		margin-top: 120px;
 	}
-	/* A table with five columns takes the whole width. */
 	.wide > :last-child {
 		grid-column: 1 / -1;
 	}

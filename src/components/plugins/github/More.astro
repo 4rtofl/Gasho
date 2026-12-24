@@ -19,7 +19,7 @@ const board = [
 		name: "Todo",
 		color: "#00d492",
 		cards: [
-			{ ...issue, title: "招待のメールを送れるようにする", number: 48, who: "" },
+			{ ...issue, title: "招待の一覧に、期限を出す", number: 48, who: "" },
 			{ ...issue, title: "一覧を CSV で書き出す", number: 46, who: "" },
 		],
 	},
@@ -27,8 +27,8 @@ const board = [
 		name: "In Progress",
 		color: "#fdc700",
 		cards: [
-			{ ...pull, title: "登録の画面を足す", number: 43, who: "mio" },
-			{ ...issue, title: "ログインのエラーを直す", number: 38, who: "you" },
+			{ ...pull, title: "登録の画面を足す", number: 43, who: "you" },
+			{ ...issue, title: "パスワードが違うときに何も出ない", number: 40, who: "you" },
 		],
 	},
 	{
@@ -66,7 +66,7 @@ const versions = [
 			<div class="panel package" role="img" aria-label="Packages のパッケージ。入れるコマンドと、版の一覧が出る">
 				<p class="name"><Box size={16} color="#00bcff" />@example/sample-kit</p>
 				<small>新しい版を入れる</small>
-				<p class="command">npm install @example/sample-kit@1.9.0 --registry=https://npm.pkg.github.com<Copy size={14} /></p>
+				<p class="command"><span>npm install @example/sample-kit@1.9.0 --registry=https://npm.pkg.github.com</span><Copy size={14} /></p>
 				<small>版</small>
 				{versions.map(([version, ago]) => <p class="version">{version}<span>{ago}</span></p>)}
 			</div>
@@ -83,7 +83,7 @@ const versions = [
 		gap: 48px 38px;
 	}
 	.panel {
-		height: 262px;
+		height: 280px;
 		overflow: hidden;
 		border: 1px solid #ffffff1a;
 		border-radius: 14px;
@@ -158,8 +158,7 @@ const versions = [
 	}
 	.command {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
+		align-items: flex-start;
 		gap: 10px;
 		margin: 5px 0 14px;
 		padding: 7px 11px;
@@ -167,7 +166,12 @@ const versions = [
 		border-radius: 10px;
 		background: #121212;
 		font: 400 12px / 1.6 var(--mono);
-		white-space: nowrap;
+		word-break: break-all;
+	}
+	.command :global(svg) {
+		flex: none;
+		margin-top: 3px;
+		color: #a1a1a1;
 	}
 	.version {
 		display: flex;
@@ -175,6 +179,9 @@ const versions = [
 		padding: 5px 0;
 		border-bottom: 1px solid #ffffff14;
 		font: 400 13px / 1.6 var(--mono);
+	}
+	.version:last-child {
+		border-bottom: 0;
 	}
 	.version span {
 		color: #a1a1a1;

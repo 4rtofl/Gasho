@@ -12,7 +12,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "Issue を読みながら、頼める",
-			about: "会話を開いたまま、右のパネルで本文とコメントまで読めます。",
+			about: "コメントまで読んで、左の入力欄にそのまま頼みを書けます。",
 			length: 10300 + typed,
 			beats: [
 				{ at: 0, moment: "talk", look: { at: "header", zoom: 1.7, phone: 1 } },

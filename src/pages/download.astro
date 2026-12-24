@@ -144,6 +144,17 @@ const steps = [
 				<div class="machine other"><b>別のマシン<span class="soft">（Mac か Linux）</span></b></div>
 				{programs.map(({ name, does, before }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}><b>{name}</b><span>{does}</span></div>)}
 			</div>
+			<div class="get" data-place="here">
+				{
+					systems.map(({ id, needs, app }) => (
+						<div data-system={id}>
+							<a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>
+							<p>{app.size}<br />{needs}</p>
+							<p>開くのは最後です。ダウンロードしているあいだに、<a href="#command">下のコマンドを 1 から順に</a>流します。</p>
+						</div>
+					))
+				}
+			</div>
 			<div class="get" data-place="there">
 				{
 					systems.map(({ id, needs, installer, run }) => (
@@ -214,7 +225,7 @@ const steps = [
 				<li>
 					<h3>アプリを開いて、つなぐ</h3>
 					<div>
-						{systems.map(({ id, needs, app, open, command }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
+						{systems.map(({ id, app, open, command }) => <div data-system={id}><p class="first">まだなら、<a href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
 						<dl>
 							<div><dt>登録コード</dt><dd>いま出したコード。2 のコードは、もう使えません</dd></div>
 							<div><dt>この端末の名前</dt><dd>パソコンの名前が入っています。そのままでかまいません</dd></div>
@@ -695,14 +706,6 @@ const steps = [
 	}
 	.commands dl div {
 		grid-template-columns: 136px minmax(0, 1fr);
-	}
-	.commands li .app {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 10px 22px;
-		margin-top: 0;
-		line-height: 1.7;
 	}
 	.paste {
 		display: flex;

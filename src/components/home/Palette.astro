@@ -51,8 +51,8 @@ const busy = (name: string) => worktrees.find((worktree) => worktree.name === na
 
 /** Medians of a release build on Linux, in ms (4rtofl/Gasho.GPUI#329). */
 const drawn = [
-	{ time: 1.26, there: "セッションが 1,000\u00a0個のとき、", what: "選ぶ行を 1\u00a0つ動かす時間" },
-	{ time: 3.8, there: "worktree が 500\u00a0個のとき、", what: "サイドバーを描き直す時間" },
+	{ time: 1.26, there: "1,000\u00a0個のセッションで、", what: "選ぶ行を 1\u00a0つ動かす時間" },
+	{ time: 3.8, there: "500\u00a0個の worktree で、", what: "サイドバーを描き直す時間" },
 ];
 /** Between two pictures of a screen of 60 Hz, in ms. */
 const picture = 16.7;
@@ -321,11 +321,24 @@ const picture = 16.7;
 		.palette {
 			font-size: 14px;
 		}
-		.number {
-			font-size: 52px;
+		.list {
+			--row: 44px;
 		}
-		.what {
-			font-size: 15px;
+		.times {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 18px;
+		}
+		.whole {
+			grid-column: 1 / -1;
+		}
+		.number {
+			font-size: 44px;
+		}
+		.times .what {
+			margin-top: 6px;
+			font-size: 13.5px;
+			line-height: 1.6;
 		}
 	}
 </style>

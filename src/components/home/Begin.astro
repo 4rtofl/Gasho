@@ -25,7 +25,7 @@ const commands = [
 			"--code <登録コード>",
 		],
 	},
-	{ does: "Claude Code に、確認と通知の hooks を足す", parts: ["gasho-daemon hooks install"] },
+	{ does: "Claude Code に、確認と通知の hooks を足す（今ある hooks は残る）", parts: ["gasho-daemon hooks install"] },
 ];
 const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---
@@ -312,6 +312,12 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	@container (max-width: 560px) {
 		ol {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+		}
+		/* Without the row of what is hidden. */
+		li {
+			display: block;
+			grid-row: auto;
 		}
 		:is(.pair, .work) {
 			display: none;

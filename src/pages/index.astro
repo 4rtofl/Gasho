@@ -70,7 +70,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="plugins">
 			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
-			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で書きます。下の 6 つは、押して試せます。<InBrowser /></p>
+			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で書きます。<InBrowser />下の 6 つは、押して試せます。</p>
 			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
@@ -91,7 +91,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="server">
 			<h3><span class="phrase">会話も、</span><span class="phrase">使い方の記録も、</span><span class="phrase">開発元に届かない。</span></h3>
-			<p slot="side">セッションをまとめる Gasho サーバーも、自分のマシンに置くからです。1 台で使うなら同じマシンに、何台も使うなら自宅の Mac か VPS に入れます。</p>
+			<p slot="side">アプリとエージェントをつなぐ Gasho サーバーを、自分のマシンに置くからです。1 台で使うなら同じマシンに、何台も使うなら自宅の Mac か VPS に入れます。</p>
 			<p slot="side" class="more"><a href="/how-it-works/">データの行き先を見る</a><a href="/docs/hub-setup/">外からもつなぐ</a></p>
 			<ServerFigure slot="figure" />
 		</Stop>

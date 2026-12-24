@@ -16,6 +16,7 @@ import Settings from "@lucide/astro/icons/settings";
 import type { When } from "../../film/script.ts";
 import { repositories } from "../../home/sample.ts";
 import Dot, { type Is } from "./Dot.astro";
+import { asStyle, type Colors } from "./themes.ts";
 
 type Icon = typeof House;
 interface Props {
@@ -29,10 +30,14 @@ interface Props {
 	added?: Record<string, { name: string; busy: boolean; when: When }[]>;
 	/** The sidebar stays on a phone, for a plugin that changes it. */
 	narrow?: boolean;
+	/** The colors of a theme, and when the window wears them. */
+	theme?: { colors: Colors; when?: When };
+	/** The items of the app's own menu that are open instead of the worktree, and when. */
+	at?: Record<string, When>;
 	/** When the open worktree is there, if it goes in the end. */
 	until?: object;
 }
-const { item, worktree, states = {}, until, narrow, added = {} } = Astro.props;
+const { item, worktree, states = {}, until, narrow, added = {}, theme, at = {} } = Astro.props;
 const menu: { icon: Icon; label: string }[] = [
 	{ icon: House, label: "ホーム" },
 	{ icon: KeyRound, label: "端末" },
@@ -42,12 +47,14 @@ const menu: { icon: Icon; label: string }[] = [
 ];
 ---
 
-<div class="app">
+<div class="app" style={theme && asStyle(theme.colors, "its-")}>
+	{theme && <i class="wears" {...theme.when} />}
 		<div class:list={["sidebar", { narrow }]} data-spot="sidebar">
 			<div class="brand"><img src="/icon.svg" alt="" /><span>Gasho</span></div>
 			{
 				menu.map(({ icon: Icon, label }) => (
 					<div class:list={["menu", { chosen: !worktree && label === item?.label }]}>
+						{at[label] && <i class="at" {...at[label]} />}
 						<Icon /><span>{label}</span>
 					</div>
 				))
@@ -77,19 +84,106 @@ const menu: { icon: Icon; label: string }[] = [
 </div>
 
 <style>
+	/* Registered, so that one color goes over into the other when a theme comes on. */
+	@property --w-paper {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #0a0a0a;
+	}
+	@property --w-side {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #0a0a0a;
+	}
+	@property --w-surface {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #121212;
+	}
+	@property --w-raised {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #1b1b1b;
+	}
+	@property --w-hover {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #262626;
+	}
+	@property --w-edge {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #ffffff1a;
+	}
+	@property --w-text {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #fafafa;
+	}
+	@property --w-soft {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #a1a1a1;
+	}
+	@property --w-primary {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #e5e5e5;
+	}
+	@property --w-on-primary {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #171717;
+	}
 	.app {
-		--paper: #0a0a0a;
-		--raised: #1b1b1b;
-		--hover: #262626;
-		--text: #fafafa;
-		--surface: #121212;
-		--primary: #e5e5e5;
-		--on-primary: #171717;
+		--w-paper: #0a0a0a;
+		--w-side: #0a0a0a;
+		--w-surface: #121212;
+		--w-raised: #1b1b1b;
+		--w-hover: #262626;
+		--w-edge: #ffffff1a;
+		--w-text: #fafafa;
+		--w-soft: #a1a1a1;
+		--w-primary: #e5e5e5;
+		--w-on-primary: #171717;
+		--paper: var(--w-paper);
+		--side: var(--w-side);
+		--surface: var(--w-surface);
+		--raised: var(--w-raised);
+		--hover: var(--w-hover);
+		--edge: var(--w-edge);
+		--text: var(--w-text);
+		--soft: var(--w-soft);
+		--primary: var(--w-primary);
+		--on-primary: var(--w-on-primary);
 		position: absolute;
 		inset: 0;
 		display: flex;
 		background: var(--paper);
 		color: var(--text);
+	}
+	.app:has(> .wears:not([hidden])) {
+		--w-paper: var(--its-paper);
+		--w-side: var(--its-side);
+		--w-surface: var(--its-surface);
+		--w-raised: var(--its-raised);
+		--w-hover: var(--its-hover);
+		--w-edge: var(--its-edge);
+		--w-text: var(--its-text);
+		--w-soft: var(--its-soft);
+		--w-primary: var(--its-primary);
+		--w-on-primary: var(--its-on-primary);
+	}
+	.app:has(.at:not([hidden])) .worktree.chosen {
+		background: none;
+		color: inherit;
+	}
+	.at,
+	.wears {
+		position: absolute;
+	}
+	:global([data-playing]) .app {
+		transition: --w-paper 0.6s, --w-side 0.6s, --w-surface 0.6s, --w-raised 0.6s, --w-hover 0.6s, --w-edge 0.6s, --w-text 0.6s, --w-soft 0.6s, --w-primary 0.6s, --w-on-primary 0.6s;
 	}
 	.sidebar {
 		position: relative;
@@ -98,6 +192,7 @@ const menu: { icon: Icon; label: string }[] = [
 		width: calc(248 * var(--u));
 		padding: 0 calc(8 * var(--u));
 		border-right: 1px solid var(--edge);
+		background: var(--side);
 		color: var(--soft);
 	}
 	.brand {
@@ -125,7 +220,8 @@ const menu: { icon: Icon; label: string }[] = [
 		height: calc(36 * var(--u));
 		padding: 0 calc(11 * var(--u));
 	}
-	.chosen {
+	.chosen,
+	.menu:has(> .at:not([hidden])) {
 		border-radius: calc(9 * var(--u));
 		background: var(--hover);
 		color: var(--text);

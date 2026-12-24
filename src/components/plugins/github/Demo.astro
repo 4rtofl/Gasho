@@ -19,10 +19,8 @@ const states: Is[] = [
 	{ is: "idle", when: during(["idle", "asked"], ["passed"]) },
 	{ is: "busy", when: during(["asked", "passed"]) },
 ];
-const pages = [
-	{ number: 1, when: during(["idle", "asked"]) },
-	{ number: 2, when: during(["asked"]) },
-];
+const first = during(["idle", "asked"]);
+const second = during(["asked"]);
 const opened = during(["runs"]);
 ---
 
@@ -47,17 +45,17 @@ const opened = during(["runs"]);
 				{ icon: Box, label: "Packages" },
 			]}
 			panel={opened}
-			turns={pages}
+			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
 			write={{ text: request, when: during(["writing", "asked"]), empty: during(["idle", "writing"], ["asked"]) }}
 		>
 			<i class="near" data-spot="header"></i>
-			<div {...pages[0].when}>
+			<div {...first}>
 				<Answer at="13:40" request="登録の画面で、生まれた日も確かめて" took="13:52 · 12 分">
 					<h4>生まれた日を確かめるようにしました</h4>
 					<p>先の日付を入れると、登録できません。PR #46 に足しました。</p>
 				</Answer>
 			</div>
-			<div {...pages[1].when}>
+			<div {...second}>
 				<Answer turn={2} at="13:58" request={request} took="14:03 · 5 分" when={during(["passed"])}>
 					<div slot="work" {...during(["asked", "passed"])}>
 						<Working

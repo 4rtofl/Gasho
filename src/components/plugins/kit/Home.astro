@@ -29,7 +29,7 @@ const sessions = [
 <div class="home">
 	<div class="top">
 		<div><b>ホーム</b><span>3 台の working server • 7 セッション</span></div>
-		<span class="kit-button primary"><Plus />新しいセッション</span>
+		<span class="kit-button primary" data-spot="new-session"><Plus />新しいセッション</span>
 	</div>
 	<div class="counts">
 		{
@@ -40,7 +40,7 @@ const sessions = [
 	</div>
 	<div class="tile">
 		<span>セッション</span>
-		{sessions.map(({ name, place, busy, ago }) => <div><Dot states={[{ is: busy ? "busy" : "idle" }]} /><small>{ago}</small><b>{name}</b><small>{place}</small></div>)}
+		{sessions.map(({ name, place, busy, ago }) => <div data-spot={`home-${name}`}><Dot states={[{ is: busy ? "busy" : "idle" }]} /><small>{ago}</small><b>{name}</b><small>{place}</small></div>)}
 	</div>
 </div>
 

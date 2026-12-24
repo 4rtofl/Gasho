@@ -39,10 +39,10 @@ interface Props {
 	/** When the panel is there. */
 	panel?: When | undefined;
 	/** The numbers that the last turn has had, with `{}` for one that stays, and what the field says. */
-	turns?: { number: number; when: When }[];
+	turns?: { number: number; when?: When }[];
 	placeholder?: string;
-	/** What gets typed into the field: how it reads until then, when it is there, and after it has been sent. */
-	write?: { text: string; when: When; empty: When };
+	/** What gets typed into the field, and when it is there; `empty` is when it is not. `written`: it is there from the start. */
+	write?: { text: string; when?: When; empty?: When; written?: boolean };
 }
 const {
 	name,
@@ -92,8 +92,8 @@ const {
 			<slot name="queue" />
 			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />一覧</span></div>
 			<div class="field" data-spot={write && "field"}>
-				<span {...write?.empty}>{placeholder}</span>
-				{write && <span class="typed" data-typed="60" {...write.when}>{write.text}</span>}
+				{!write?.written && <span {...write?.empty}>{placeholder}</span>}
+				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
 			</div>
 			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
 		</div>

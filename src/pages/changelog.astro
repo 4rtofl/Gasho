@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import ArrowDown from "@lucide/astro/icons/arrow-down";
 import Plus from "@lucide/astro/icons/plus";
 import Rss from "@lucide/astro/icons/rss";
 import Search from "@lucide/astro/icons/search";
@@ -45,7 +46,8 @@ const words = [
 			<div class="tools">
 				<button type="button" data-open>すべて開く</button>
 				<button type="button" data-major aria-pressed="false">大きな変化だけを見る</button>
-				<nav aria-label="バージョン">
+				<nav aria-label="古い版へ移る">
+					<span aria-hidden="true"><ArrowDown size={14} />古い版へ</span>
 					<a href="#v1.100">1.100</a>
 					<a href="#v1.50">1.50</a>
 					<a href="#v1.0">1.0</a>
@@ -263,10 +265,23 @@ const words = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
-	nav a {
+	nav a,
+	nav span {
 		padding: 8px 0;
 	}
-	nav a:hover,
+	nav span {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	nav a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	nav a:hover {
+		text-decoration-color: currentColor;
+	}
 	.words summary:hover {
 		color: var(--ink);
 	}

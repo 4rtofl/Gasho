@@ -68,6 +68,13 @@ const apart = [0, 0, 440, 520, 640, 840][heads.length] ?? 840;
 		text-wrap: wrap;
 		word-break: normal;
 	}
+	/* What a cell says in short, over the rest of it. */
+	td :global(strong) {
+		display: block;
+		color: var(--ink);
+		font-size: 15.5px;
+		font-weight: 560;
+	}
 	td :global(code) {
 		color: var(--ink);
 		white-space: nowrap;

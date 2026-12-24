@@ -48,7 +48,7 @@ export function sections(html: string) {
 			if (at >= 0) open.length = at;
 			const part = found.find(({ id }) => id === section);
 			if (!part || inside?.hidden || part.text === "") continue;
-			if (/^(?:kbd|b|small)$/.test(name)) part.text += " ";
+			if (/^(?:kbd|b|strong|small)$/.test(name)) part.text += " ";
 			else if (boxes.test(name) && !/[。／]$/.test(part.text)) part.text += "／";
 		} else if (!alone.test(name) && !closed) {
 			const id = name === "section" ? /\sid="([^"]+)"/.exec(values)?.[1] : undefined;

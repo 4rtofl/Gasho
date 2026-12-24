@@ -149,7 +149,7 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 					<>
 						<path class="line" d={path} pathLength="1" style={nth(session.place)} />
 						{session.busy && <path class="pulse" d={path} pathLength="1" style={nth(session.place)} />}
-						<circle class:list={["dot", { idle: !session.busy }]} cx={dot[0]} cy={dot[1]} r="4.6" />
+						<circle class:list={["state at", { busy: session.busy }]} style={nth(session.place)} cx={dot[0]} cy={dot[1]} r="4.6" />
 						<text class="session" x={dot[0] - 14} y={dot[1] + 4.6} text-anchor="end">{session.name}</text>
 					</>
 				))}
@@ -202,7 +202,7 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 					<>
 						<path class="line" d={path} pathLength="1" style={nth(session.place)} />
 						{session.busy && <path class="pulse" d={path} pathLength="1" style={nth(session.place)} />}
-						<circle class:list={["dot", { idle: !session.busy }]} cx={dot[0]} cy={dot[1]} r="3.6" />
+						<circle class:list={["state at", { busy: session.busy }]} style={nth(session.place)} cx={dot[0]} cy={dot[1]} r="3.6" />
 					</>
 				))}
 			</>
@@ -243,7 +243,7 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 </svg>
 
 <p class="key" aria-hidden="true">
-	<span><i class="dot"></i><i class="state busy"></i>作業中</span><span><i class="dot idle"></i><i class="state"></i>待機中</span>
+	<span><i class="state busy"></i>作業中</span><span><i class="state"></i>待機中</span>
 </p>
 </Once>
 
@@ -307,7 +307,7 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 		stroke-linecap: round;
 		stroke-width: 2.2;
 	}
-	/* The sessions come from their machines into the list of every computer. Then the work goes on where they are. */
+	/* The sessions come from their machines into the list of every computer. */
 	:global([data-moves]) .line {
 		stroke-dasharray: 1 1;
 		animation: draw 0.7s calc(0.15s + var(--nth) * 0.07s) cubic-bezier(0.5, 0, 0.5, 1) backwards;
@@ -319,10 +319,22 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 		animation: come 0.35s calc(1.35s + var(--nth) * 0.07s) ease-out backwards;
 	}
 	:global([data-moves]) .pulse {
-		animation: pass 0.9s calc(2.4s + var(--nth) * 0.11s) linear 2;
+		animation: pass 0.55s calc(2.3s + var(--nth) * 0.15s) linear;
 	}
 	:global([data-moves]) .pulse.on {
-		animation-delay: calc(2.95s + var(--nth) * 0.11s);
+		animation-delay: calc(2.8s + var(--nth) * 0.15s);
+	}
+	/* An agent sets to work, and every list says so. */
+	:global([data-moves]) .busy {
+		animation: set-to-work 0.25s calc(3.3s + var(--nth) * 0.15s) backwards;
+	}
+	:global([data-moves]) .busy.at {
+		animation-delay: calc(2.2s + var(--nth) * 0.15s);
+	}
+	@keyframes set-to-work {
+		from {
+			fill: var(--idle);
+		}
 	}
 	@keyframes draw {
 		from {
@@ -340,12 +352,8 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 			opacity: 1;
 			stroke-dashoffset: 0.12;
 		}
-		60% {
-			opacity: 1;
-		}
-		62%,
 		to {
-			opacity: 0;
+			opacity: 1;
 			stroke-dashoffset: -1;
 		}
 	}
@@ -371,11 +379,6 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 	.dot {
 		fill: var(--ink);
 	}
-	.dot.idle {
-		fill: var(--paper);
-		stroke: var(--ink);
-		stroke-width: 1.3;
-	}
 	.state {
 		fill: var(--idle);
 	}
@@ -400,9 +403,6 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 		border: 1.3px solid;
 		border-radius: 50%;
 		color: var(--ink);
-	}
-	i.dot:not(.idle) {
-		background: currentColor;
 	}
 	i.state {
 		margin-right: 3px;

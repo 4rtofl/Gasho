@@ -18,7 +18,7 @@ import Page from "../layouts/Page.astro";
 
 const basics = [
 	"worktree ごとの一覧",
-	"指示ごとに 1 ページの会話",
+	"指示と回答を、1 組ずつめくれる会話",
 	"作業の工程の表示",
 	"確認と質問への返事",
 	"回答の中の図と表",
@@ -28,12 +28,12 @@ const basics = [
 
 <Page
 	title="Gasho — 自分で作り変えられる、次世代の ADE"
-	description="Claude Code や Codex を並べて動かし、画面に足すものも、動き出すきっかけも、動かすマシンも選べる ADE です。macOS・Windows・Linux で使えます。"
+	description="Claude Code や Codex を並べて動かすアプリです。レビューが付いたら直させる、カンバンの列を会話で変える、重い作業を別のマシンに任せる。どれも自分の進め方に合わせて決められます。macOS・Windows・Linux で使えます。"
 >
 	<div class="hero wrap">
 		<div class="copy">
 			<h1>自分で作り変えられる、<br />次世代の ADE。</h1>
-			<p class="lead">Claude Code や Codex を<span class="phrase">並べて動かし、</span><span class="phrase">画面に足すものも、</span><span class="phrase">動き出すきっかけも、</span><span class="phrase">動かすマシンも選べます。</span></p>
+			<p class="lead"><span class="phrase">Claude Code や Codex を、</span><span class="phrase">並べて動かすアプリです。</span><br /><span class="phrase">レビューが付いたら直させる。</span><span class="phrase">カンバンの列を会話で変える。</span><span class="phrase">重い作業は別のマシンに任せる。</span><span class="phrase">どれも自分で決められます。</span></p>
 			<div class="action">
 				<a class="button" href="/download/">
 					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
@@ -63,14 +63,14 @@ const basics = [
 		</Stop>
 
 		<Stop after="plugins">
-			<h3><span class="phrase">ネイティブのまま、</span><span class="phrase">作り変えられる。</span></h3>
-			<p>エディターの Zed と同じ GPUI を使い、Rust で書いたアプリです。プラグインの画面も、同じ GPUI の部品で描きます。ブラウザーを中に持たないので、セッションが増えても一覧がすぐに動きます。</p>
+			<h3><span class="phrase">500 個並べても、</span><span class="phrase">軽いまま。</span></h3>
+			<p>エディターの Zed と同じ GPUI を使い、Rust で書いたネイティブのアプリです。ブラウザーを中に持たないので、worktree が増えても、一覧はすぐに動きます。あとから足したプラグインの画面も、同じ GPUI の部品で描きます。</p>
 			<Numbers slot="side" />
 		</Stop>
 
 		<Stop topic="board">
 			<h3>会話で、作り変える。</h3>
-			<p slot="side">どのカードをどの列に置くかは、進め方によって違います。横の欄で頼むと、Claude が決め方を書き直し、ボードがその場で変わります。下の 3 つを、押して試せます。待つ時間は省いています。</p>
+			<p slot="side">どのカードをどの列に置くかは、進め方によって違います。頼むと、Claude が決め方のコードを書き直し、カードがその場で移ります。下の 3 つを押すと、試せます。Claude を待つ時間は省いています。</p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
@@ -105,8 +105,8 @@ const basics = [
 
 		<Stop topic="server" size="last">
 			<h2 class="closing">画面からサーバーまで、<br />自分で作り変えられる。</h2>
-			<p>Gasho サーバーは、各マシンのセッションをまとめて、手元のアプリに渡すプログラムです。自宅の Mac や VPS など、置く場所は自分で決めます。会話や使い方の記録は、開発元に届きません。</p>
-			<p>コードは MPL-2.0 で公開しているので、プラグインで足りない所は、コードから直せます。無料で使えます。</p>
+			<p>コードは MPL-2.0 で公開しているので、プラグインで足りない所は、コードから直せます。</p>
+			<p>各マシンのセッションをまとめて手元のアプリに渡す Gasho サーバーも、自分のマシンに置きます。自宅の Mac でも VPS でも、1 台だけで使うときはその 1 台でも動きます。会話や使い方の記録は、開発元に届きません。無料で使えます。</p>
 			<div class="action">
 				<a class="button" href="/download/">ダウンロード</a><span>インストーラーが、要るものを順に入れていきます</span>
 			</div>
@@ -143,7 +143,7 @@ const basics = [
 		padding: 50px 0 40px;
 	}
 	.lead {
-		max-width: 500px;
+		max-width: 520px;
 		margin-top: 26px;
 		color: var(--ink-soft);
 		font-size: 17px;

@@ -20,7 +20,7 @@ import { worktrees } from "./sample.ts";
 
 const plugins = [
 	{ id: "github-implement", name: "GitHub Implement", does: "worktree の Issue と PR を、タブで開く", on: true },
-	{ id: "kaimami", name: "KAIMAMI", does: "作業中の様子を、会話に残さずに覗く", on: true },
+	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに、いまの様子を聞く", on: true },
 	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", on: true },
 	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を、一言で出す" },
 	{ id: "session-list-rewind", name: "Session List Rewind", does: "worktree の一覧を、セッションの一覧に替える" },
@@ -29,6 +29,7 @@ const plugins = [
 	{ id: "conversession", name: "Conversession", does: "複数の AI に会議をさせ、議事録まで作る" },
 	{ id: "just-chat", name: "Just Chat", does: "フォルダーを選ばずに、AI とチャットする" },
 ];
+const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
 
@@ -60,9 +61,10 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 	</div>
 
+	<p class="now" aria-hidden="true">{last && <><b>{last.name}</b><span>{last.does}</span></>}</p>
+	<div class="frame" data-watch>
 	<div
 		class="app"
-		data-watch
 		role="img"
 		aria-label="Gasho のセッションの画面の図。プラグインの部品を置ける 11 か所を点線で囲み、入れたプラグインの部品を実線で囲む"
 	>
@@ -143,6 +145,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			</div>
 		</div>
 	</div>
+	</div>
 
 	<div class="key">
 		<span><i></i>プラグインの部品を置ける場所</span>
@@ -159,6 +162,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	const plugins = document.querySelector<HTMLElement>(".plugins");
 	const wires = plugins?.querySelector<SVGSVGElement>(".wires");
 	const app = plugins?.querySelector<HTMLElement>(".app");
+	const frame = plugins?.querySelector<HTMLElement>(".frame");
+	const now = plugins?.querySelector<HTMLElement>(".now");
 	const switches = [...document.querySelectorAll<HTMLInputElement>(".switches input")].map((input) => {
 		const parts = [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)];
 		return { input, parts, places: parts.flatMap((part) => part.closest<HTMLElement>(".place") ?? []) };
@@ -231,11 +236,25 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	function show({ input, parts }: Switch) {
 		for (const part of parts) part.hidden = !input.checked;
 	}
-	/** The switches are in one column on a narrow screen, too far away from the places for a line. */
+	/** On a narrow screen, the drawing keeps its size and goes to the places instead. */
 	const wide = matchMedia("(min-width: 861px)");
+	function lookAt(places: HTMLElement[]) {
+		if (!frame) return;
+		const { left, width } = frame.getBoundingClientRect();
+		const centers = places.map((place) => {
+			const rect = place.getBoundingClientRect();
+			return rect.left + rect.width / 2;
+		});
+		const center = (Math.min(...centers) + Math.max(...centers)) / 2;
+		if (places.length) frame.scrollTo({ left: frame.scrollLeft + center - left - width / 2, behavior: "smooth" });
+	}
 	function turnOn(plugin: Switch) {
 		const { input, parts, places } = plugin;
 		input.checked = true;
+		const words = [".name", ".does"].map((part) => input.parentElement?.querySelector(part)?.textContent ?? "");
+		now?.querySelector("b")?.replaceChildren(words[0] ?? "");
+		now?.querySelector("span")?.replaceChildren(words[1] ?? "");
+		if (!wide.matches) lookAt(places);
 		const knob = input.parentElement?.querySelector(".switch");
 		// A theme has no place of its own: it is for all of the screen.
 		for (const place of places.length || !app ? places : [app]) if (knob && wide.matches) wire(knob, place);
@@ -250,7 +269,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 					place.animate({ boxShadow: ["0 0 0 5px var(--rule-strong)", "0 0 0 5px transparent"] }, 700);
 				}
 			},
-			wide.matches ? DRAW - 60 : 0,
+			DRAW - 60,
 		);
 	}
 
@@ -378,11 +397,16 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		transform: translateX(14px);
 	}
 
+	.now {
+		display: none;
+	}
+	.frame {
+		margin-top: 30px;
+	}
 	.app {
 		display: grid;
 		grid-template-columns: 212px minmax(0, 1fr) 244px;
 		height: 536px;
-		margin-top: 30px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: var(--paper);
@@ -722,29 +746,65 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			margin-left: 0;
 		}
 	}
+	/* Names to press, and the drawing at a size to read, wider than the screen. */
 	@media (max-width: 860px) {
-		.switches,
-		.app {
-			grid-template-columns: minmax(0, 1fr);
+		.switches {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			border: 0;
 		}
-		.sidebar {
-			border-right: 0;
-			border-bottom: 1px solid var(--rule);
+		label {
+			display: block;
+			padding: 8px 14px 9px;
+			border: 0;
+			border-radius: 20px;
+			box-shadow: inset 0 0 0 1px var(--rule-strong);
+			font-size: 14px;
 		}
-		.menu {
+		label:has(:checked) {
+			background: var(--ink);
+			color: var(--paper);
+		}
+		label .name {
+			font-size: 14px;
+		}
+		label .switch,
+		label .does {
 			display: none;
 		}
+		.now {
+			display: block;
+			min-height: 44px;
+			margin-top: 16px;
+			color: var(--ink-soft);
+			font-size: 13.5px;
+			line-height: 22px;
+		}
+		.now b {
+			display: block;
+			color: var(--ink);
+			font-weight: 640;
+		}
+		.frame {
+			margin-top: 12px;
+			overflow-x: auto;
+			border-radius: 14px;
+			box-shadow: 0 0 0 1px var(--rule-strong);
+			scrollbar-width: none;
+		}
+		.app {
+			grid-template-columns: 178px 424px 224px;
+			width: 826px;
+			border-radius: 0;
+			box-shadow: none;
+		}
 		.page {
-			padding: 14px 12px;
+			padding: 14px 16px;
 		}
 		.composer,
 		.under {
-			margin-inline: 12px;
-		}
-		.panel {
-			min-height: 180px;
-			border-top: 1px solid var(--rule);
-			border-left: 0;
+			margin-inline: 16px;
 		}
 	}
 </style>

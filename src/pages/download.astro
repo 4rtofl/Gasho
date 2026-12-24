@@ -58,7 +58,7 @@ const programs = [
 const steps = [
 	{
 		name: "エージェントを動かすマシン",
-		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。Mac と Linux のマシンを、何台でも選べます。",
+		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。Mac と Linux のマシンを、何台でも選べます。<br />登録で「registration failed (404)」と出たら、<a href='/docs/troubleshooting/#registration-failed-404-this-is-gasho-web'>コマンドを 1 つ流して登録します</a>。",
 		what: "gasho-daemon",
 		where: "SSH でつないだことのあるマシン",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
@@ -260,12 +260,12 @@ const steps = [
 		font-size: 16.5px;
 		line-height: 1.95;
 	}
-	a:not(.button) {
+	.download :global(a:not(.button)) {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	a:not(.button):hover {
+	.download :global(a:not(.button):hover) {
 		text-decoration-color: currentColor;
 	}
 

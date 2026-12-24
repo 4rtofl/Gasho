@@ -107,6 +107,20 @@ working server は、エージェントを動かすマシンのことです。�
 | `✗ Gasho サーバー`（許可されていません） | [`GASHO_ALLOW_NETS`](hub-setup.md#tailscale-でつなぐ) に、そのマシンのネットワークを足す |
 | `! daemon`（動いていません） | ふだん `claude` を使うターミナルで、`gasho-daemon service install` を流す。`claude` と `gh` を探す場所（PATH）は、流したターミナルのものになる |
 
+### 「registration failed (404): this is gasho-web」
+
+登録先のポートが違います。登録を受けるのは 7742（`gasho-hub`）で、7740 は、ブラウザーで開く画面のポートです。Gasho サーバーのマシンで `gasho-hub pair` を流してコードを出し、エージェントを動かすマシンで次を流します。
+
+```sh
+gasho-daemon register --server http://<Gasho サーバー>:7742 --code <登録コード>
+```
+
+インストーラー（1.128.0 まで）は 7740 に登録しようとするので、`gasho-daemon` の登録で、この文が出ます。上のコマンドで登録できます。不具合の記録は [4rtofl/Gasho.Epic#1496](https://github.com/4rtofl/Gasho.Epic/issues/1496) にあります。
+
+### 「could not register gasho-senju with …」
+
+文の中の URL が 7740 なら、上と同じ原因です。Gasho Senju は、インストーラーを使わずに、[7742 を付けたコマンド](usage.md#パソコンの画面を操作させるbeta)で入れます。
+
 ### ログアウトすると、オフラインになる（Linux）
 
 次を一度流すと、SSH を切ったあとも `gasho-daemon` が動き続けます。

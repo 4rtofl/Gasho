@@ -34,7 +34,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			{
 				requests.map(({ id, text, card, now }) => (
 					<button type="button" data-request={id} aria-pressed={id === pressed.id ? "true" : "false"}>
-						<span>{text}<small class="now">{now}</small><small class="then">{card} が、自分の番に移った</small></span>
+						<span>{text}<small class="now">{now}</small><small class="then">{card} が、自分の番へ移った</small></span>
 						<i><ArrowUp size={16} /><LoaderCircle size={16} /><Check size={15} stroke-width={2.6} /></i>
 					</button>
 				))

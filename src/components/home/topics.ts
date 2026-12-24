@@ -12,8 +12,8 @@ export const topics = [
 	{ id: "machines", name: "動かすマシン", choice: "Mac・Linux、何台でも" },
 	{ id: "agents", name: "使うエージェント", choice: "Claude Code・Codex ほか" },
 	{ id: "triggers", name: "動き出すきっかけ", choice: "レビュー・CI・時刻" },
-	{ id: "board", name: "カンバンの列", choice: "Claude と話して決める" },
 	{ id: "plugins", name: "画面に足すもの", choice: "カタログの 14 個か、自作" },
+	{ id: "board", name: "カンバンの列", choice: "Claude と話して決める" },
 ] as const;
 
 export type Topic = (typeof topics)[number];

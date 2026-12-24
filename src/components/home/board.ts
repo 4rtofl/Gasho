@@ -20,28 +20,30 @@ const { open, draft, none, merged } = pulls;
 export interface Card {
 	pull: { icon: typeof GitBranch; color: string };
 	name: string;
-	ago: string;
+	/** When its open pull request last changed. */
+	ago?: string;
 	title: string;
 	chip: string;
-	busy?: boolean;
+	/** The session at work on it. */
+	session?: string;
 	/** The request that moves this card. */
 	is?: RequestId;
 }
 /** The Kanban plugin's board, a while after the introduction: with the rule that Claude wrote there. */
-export const columns: { name: string; color: string; why: string; cards: Card[] }[] = [
+export const columns: { name: string; color: string; why?: string; cards: Card[] }[] = [
 	{
 		name: "自分の番",
 		color: "#fe9a00",
 		why: "PR がまだない",
-		cards: [{ pull: none, name: "og-image", ago: "1 時間前", title: "feat/og-image", chip: "Issue #31" }],
+		cards: [{ pull: none, name: "og-image", title: "feat/og-image", chip: "Issue #31" }],
 	},
 	{
 		name: "エージェント作業中",
 		color: "#00bc7d",
 		why: "Claude が作業している",
 		cards: [
-			{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", busy: true },
-			{ pull: none, name: "top-page", ago: "12 分前", title: "feat/top-page", chip: "Issue #35", busy: true },
+			{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
+			{ pull: none, name: "top-page", title: "feat/top-page", chip: "Issue #35", session: "トップ" },
 		],
 	},
 	{
@@ -61,10 +63,11 @@ export const columns: { name: string; color: string; why: string; cards: Card[] 
 			{ pull: open, name: "PR #45", ago: "1 時間前", title: "手順に図を足す", chip: "worktree なし" },
 		],
 	},
+	{ name: "Blocked", color: "#ff2056", cards: [] },
 	{
 		name: "完了",
 		color: "#737373",
 		why: "マージ済み",
-		cards: [{ pull: merged, name: "api-types", ago: "3 時間前", title: "API の型を足す", chip: "PR #38" }],
+		cards: [{ pull: merged, name: "api-types", title: "API の型を足す", chip: "PR #38" }],
 	},
 ];

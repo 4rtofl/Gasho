@@ -19,15 +19,26 @@ import Once from "./Once.astro";
 import { worktrees } from "./sample.ts";
 
 const plugins = [
-	{ id: "github-implement", name: "GitHub Implement", does: "worktree の Issue と PR を、タブで開く", on: true },
-	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに、いまの様子を聞く", on: true },
-	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", on: true },
-	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を、一言で出す" },
-	{ id: "session-list-rewind", name: "Session List Rewind", does: "worktree の一覧を、セッションの一覧に替える" },
-	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする" },
-	{ id: "github-review", name: "GitHub Review", does: "頼まれたレビューを、まとめて任せる" },
-	{ id: "conversession", name: "Conversession", does: "複数の AI に会議をさせ、議事録まで作る" },
-	{ id: "just-chat", name: "Just Chat", does: "フォルダーを選ばずに、AI とチャットする" },
+	{
+		id: "github-implement",
+		name: "GitHub Implement",
+		does: "Issue と PR を、タブで開く",
+		short: "Issue と PR のタブ",
+		on: true,
+	},
+	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに、いまの様子を聞く", short: "いまの様子を聞く", on: true },
+	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", short: "次の指示のボタン", on: true },
+	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を、一言で出す", short: "語の意味" },
+	{
+		id: "session-list-rewind",
+		name: "Session List Rewind",
+		does: "左の一覧に、セッションを並べる",
+		short: "セッションの一覧",
+	},
+	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする", short: "ayu の配色" },
+	{ id: "github-review", name: "GitHub Review", does: "頼まれたレビューを、まとめて任せる", short: "レビューを任せる" },
+	{ id: "conversession", name: "Conversession", does: "複数の AI に、会議をさせる", short: "AI の会議" },
+	{ id: "just-chat", name: "Just Chat", does: "フォルダーを選ばずにチャットする", short: "AI とチャット" },
 ];
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
@@ -50,18 +61,19 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	<p class="hint">カタログにある 14 個のうちの 9 個です。入れたり外したりすると、下の図で、変わる場所が分かります。</p>
 	<div class="switches">
 		{
-			plugins.map(({ id, name, does, on }) => (
+			plugins.map(({ id, name, does, short, on }) => (
 				<label>
 					<input type="checkbox" role="switch" name={id} checked={on} />
-					<span class="name">{name}</span>
-					<span class="switch" aria-hidden="true" />
 					<span class="does">{does}</span>
+					<span class="switch" aria-hidden="true" />
+					<span class="name">{name}</span>
+					<span class="short">{short}</span>
 				</label>
 			))
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.name}</b><span>{last.does}</span></>}</p>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}</span></>}</p>
 	<div class="frame" data-watch>
 	<div
 		class="app"
@@ -238,7 +250,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	}
 	/** On a narrow screen, the drawing keeps its size and goes to the places instead. */
 	const wide = matchMedia("(min-width: 861px)");
-	function lookAt(places: HTMLElement[]) {
+	function lookAt(places: HTMLElement[], behavior: ScrollBehavior = "smooth") {
 		if (!frame) return;
 		const { left, width } = frame.getBoundingClientRect();
 		const centers = places.map((place) => {
@@ -246,12 +258,12 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			return rect.left + rect.width / 2;
 		});
 		const center = (Math.min(...centers) + Math.max(...centers)) / 2;
-		if (places.length) frame.scrollTo({ left: frame.scrollLeft + center - left - width / 2, behavior: "smooth" });
+		if (places.length) frame.scrollTo({ left: frame.scrollLeft + center - left - width / 2, behavior });
 	}
 	function turnOn(plugin: Switch) {
 		const { input, parts, places } = plugin;
 		input.checked = true;
-		const words = [".name", ".does"].map((part) => input.parentElement?.querySelector(part)?.textContent ?? "");
+		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.textContent ?? "");
 		now?.querySelector("b")?.replaceChildren(words[0] ?? "");
 		now?.querySelector("span")?.replaceChildren(words[1] ?? "");
 		if (!wide.matches) lookAt(places);
@@ -292,19 +304,18 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	/** The ones that are on at first go on one after another. */
 	const first = switches.filter(({ input }) => input.defaultChecked);
-	const reset = () => {
+	const follow = (state?: string) => {
+		for (const timer of timers) clearTimeout(timer);
 		for (const plugin of switches) {
-			plugin.input.checked = false;
+			plugin.input.checked = !state && plugin.input.defaultChecked;
 			show(plugin);
 		}
+		if (!state && !wide.matches) lookAt(first.at(-1)?.places ?? [], "instant");
+		if (state === "on") timers = first.map((plugin, i) => window.setTimeout(() => turnOn(plugin), 450 + i * 1150));
 	};
 	const once = plugins?.closest<HTMLElement>(".once");
-	once?.addEventListener("once", () => {
-		for (const timer of timers) clearTimeout(timer);
-		reset();
-		timers = first.map((plugin, i) => window.setTimeout(() => turnOn(plugin), 450 + i * 1150));
-	});
-	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) reset();
+	once?.addEventListener("once", ({ detail }) => follow(detail));
+	follow(once?.dataset.moves);
 </script>
 
 <style>
@@ -360,17 +371,19 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		opacity: 0;
 		cursor: pointer;
 	}
-	.name {
-		font-size: 17px;
-		font-weight: 620;
-		line-height: 1.5;
-		letter-spacing: -0.025em;
-	}
 	.does {
+		font-size: 14.5px;
+		font-weight: 560;
+		line-height: 1.6;
+	}
+	.name {
 		grid-column: 1 / -1;
 		color: var(--ink-soft);
-		font-size: 13.5px;
+		font-size: 13px;
 		line-height: 1.6;
+	}
+	.short {
+		display: none;
 	}
 	.switch {
 		width: 34px;
@@ -766,12 +779,11 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			background: var(--ink);
 			color: var(--paper);
 		}
-		label .name {
-			font-size: 14px;
-		}
-		label .switch,
-		label .does {
+		label > span {
 			display: none;
+		}
+		label .short {
+			display: inline;
 		}
 		.now {
 			display: block;

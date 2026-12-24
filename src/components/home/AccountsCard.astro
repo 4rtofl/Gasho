@@ -1,0 +1,202 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A conversation goes on with another account: how much is used of the one, the app's dialog, and of the other.
+import Pointer from "@lucide/astro/icons/mouse-pointer-2";
+import Once from "./Once.astro";
+
+const before = { account: "仕事用", used: 72 };
+const after = { account: "個人用", used: 8 };
+---
+
+<Once>
+	<div
+		class="card"
+		role="img"
+		aria-label={`会話の途中で、アカウントを切り替える画面。5時間の上限を ${before.used}% 使った${before.account}から、${after.used}% の${after.account}に替えて、同じ会話を続けている`}
+	>
+		<div class="limit" aria-hidden="true">
+			<p><b>5時間の上限</b>{before.account}<span class="warns">{before.used}%</span></p>
+			<i class="warns" style={`--used: ${before.used}%`}></i>
+		</div>
+		<div class="dialog" aria-hidden="true">
+			<b>アカウントを切り替え</b>
+			<p>このセッションを休止し、選んだアカウントで同じ会話を再開します。</p>
+			<p>今のアカウント：{before.account}</p>
+			<div class="option"><i></i>{after.account}<span>Max</span></div>
+			<div class="buttons"><span>キャンセル</span><span class="press">切り替える<Pointer size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
+		</div>
+		<div class="limit then" aria-hidden="true">
+			<p><b>5時間の上限</b>{after.account}<span>{after.used}%</span></p>
+			<i style={`--used: ${after.used}%`}></i>
+		</div>
+	</div>
+</Once>
+
+<style>
+	.card {
+		padding: 20px 22px 24px;
+		border: 1px solid #ffffff24;
+		border-radius: 18px;
+		background: #0a0a0a;
+		color: #fafafa;
+		font-family: var(--app-font);
+		font-size: 14.5px;
+		line-height: 1.6;
+	}
+	p {
+		color: #a1a1a1;
+	}
+	b {
+		color: #fafafa;
+		font-weight: 600;
+	}
+	.limit p {
+		display: flex;
+		gap: 10px;
+	}
+	.limit span {
+		margin-left: auto;
+		color: #fafafa;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+	.limit span.warns {
+		color: #fbbf24;
+	}
+	.limit i {
+		display: block;
+		overflow: hidden;
+		height: 6px;
+		margin-top: 7px;
+		border-radius: 3px;
+		background: #ffffff1a;
+	}
+	.limit i::before {
+		display: block;
+		width: var(--used);
+		height: 100%;
+		border-radius: inherit;
+		background: #3987e5;
+		transform-origin: 0 0;
+		content: "";
+	}
+	.limit i.warns::before {
+		background: #f59e0b;
+	}
+	.dialog {
+		margin: 20px 0;
+		padding: 18px 20px;
+		border: 1px solid #ffffff29;
+		border-radius: 14px;
+		background: #171717;
+		font-size: 13.5px;
+	}
+	.dialog b {
+		font-size: 16px;
+	}
+	.dialog p {
+		margin-top: 5px;
+	}
+	.option {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-top: 14px;
+		padding: 9px 13px;
+		border: 1px solid #fafafab3;
+		border-radius: 10px;
+		background: #fafafa0f;
+	}
+	.option i {
+		width: 14px;
+		height: 14px;
+		border: 4px solid #fafafa;
+		border-radius: 50%;
+		background: #171717;
+	}
+	.option span {
+		margin-left: auto;
+		color: #a1a1a1;
+		font-size: 12px;
+	}
+	.buttons {
+		display: flex;
+		justify-content: flex-end;
+		gap: 8px;
+		margin-top: 16px;
+	}
+	.buttons > span {
+		padding: 6px 15px;
+		border: 1px solid #ffffff29;
+		border-radius: 9px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.buttons .press {
+		position: relative;
+		border-color: #fafafa;
+		background: #fafafa;
+		color: #171717;
+	}
+	.press :global(svg) {
+		position: absolute;
+		top: 60%;
+		left: 72%;
+	}
+
+	/* One after another: it is used up to there, another account is chosen, and there is room again. */
+	:global([data-moves]) .limit:first-child i::before {
+		animation: fill 0.9s 0.2s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+	}
+	:global([data-moves]) .dialog {
+		animation: come 0.35s 1.2s ease-out backwards;
+	}
+	:global([data-moves]) .press :global(svg) {
+		animation: reach 0.8s 1.7s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .press {
+		animation: press 0.24s 2.5s;
+	}
+	:global([data-moves]) .then {
+		animation: come 0.35s 2.95s ease-out backwards;
+	}
+	:global([data-moves]) .then i::before {
+		animation: fill 0.5s 3.2s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+	}
+	@media (max-width: 440px) {
+		.card {
+			padding-inline: 16px;
+		}
+		.dialog {
+			padding-inline: 15px;
+		}
+	}
+	@keyframes come {
+		from {
+			opacity: 0;
+			translate: 0 10px;
+		}
+	}
+	@keyframes fill {
+		from {
+			scale: 0 1;
+		}
+	}
+	@keyframes reach {
+		from {
+			opacity: 0;
+			translate: -150px 60px;
+		}
+		25% {
+			opacity: 1;
+		}
+	}
+	@keyframes press {
+		50% {
+			scale: 0.95;
+		}
+	}
+</style>

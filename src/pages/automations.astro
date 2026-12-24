@@ -13,7 +13,7 @@ const limits = [
 	{
 		name: "push や返信の前",
 		cells: [
-			'確認を出すかは、Claude Code の権限の設定のとおりです。Gasho は設定を変えずに起動します。確認が出たセッションは、アプリで答えるまで待ちます。<a href="#ask">必ず聞かせる設定</a>',
+			'確認を出すかは、Claude Code の権限の設定のとおりです。Gasho は設定を変えずに起動します。確認が出たセッションは、アプリで答えるまで待ちます。<a href="#ask">push の前に確認を出す設定</a>',
 		],
 	},
 	{
@@ -25,7 +25,7 @@ const limits = [
 	{
 		name: "今すぐ止めたい",
 		cells: [
-			"自動処理ごとにスイッチがあります。止めているあいだに起きた出来事は、スイッチを入れ直しても、あとから処理しません。",
+			"自動処理ごとのスイッチで、次からの起動が止まります。もう動いているセッションは、開いて「停止」を押します。スイッチを切っているあいだの出来事は、入れ直しても、あとから処理しません。",
 		],
 	},
 	{
@@ -67,13 +67,13 @@ const asks = JSON.stringify({ permissions: { ask: ["Bash(git push *)", "Bash(gh 
 
 		<section class="beside" id="ask">
 			<div class="text">
-				<h2><span class="phrase">push の前に、</span><span class="phrase">必ず聞かせる</span></h2>
+				<h2><span class="phrase">push の前に、</span><span class="phrase">確認を出す</span></h2>
 				<p>Claude Code の auto モードでは、作業しているリポジトリへの push と、頼まれた PR の作成に、確認が出ません。エージェントを動かすマシンの設定に次の行を足すと、その前で止まり、アプリに「許可」「拒否」が出ます。</p>
 			</div>
 			<div>
 				<p class="file"><code>~/.claude/settings.json</code></p>
 				<pre tabindex="0"><code>{asks}</code></pre>
-				<p class="note">止まるのは、この形で始まるコマンドです。<code>git -C . push</code> のように書かれると、止まりません。<a href="https://code.claude.com/docs/en/auto-mode-config#add-a-human-checkpoint">公式の説明</a></p>
+				<p class="note">止まるのは、この形で始まるコマンドです。<code>git -C . push</code> のように書かれると、止まりません。どの書き方でも止めるなら、auto モードを使わずに動かします。<a href="https://code.claude.com/docs/en/auto-mode-config#add-a-human-checkpoint">公式の説明</a></p>
 			</div>
 		</section>
 

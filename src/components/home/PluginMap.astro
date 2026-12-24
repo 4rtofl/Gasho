@@ -87,7 +87,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>プラグイン：{last.name}</span></>}</p>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>プラグイン「{last.name}」</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label="Gasho のセッションの画面の図。入れたプラグインの部品を、枠で囲む">
@@ -262,7 +262,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		input.checked = true;
 		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.cloneNode(true).childNodes ?? []);
 		now?.querySelector("b")?.replaceChildren(...(words[0] ?? []));
-		now?.querySelector("span")?.replaceChildren("プラグイン：", ...(words[1] ?? []));
+		now?.querySelector("span")?.replaceChildren("プラグイン「", ...(words[1] ?? []), "」");
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
 		if (knob && wide.matches) {

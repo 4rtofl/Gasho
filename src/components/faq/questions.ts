@@ -45,6 +45,11 @@ export const groups = [
 				],
 			},
 			{
+				id: "language",
+				q: "英語で使えますか",
+				a: ["アプリの表示は、日本語だけです。エージェントへの指示は、どの言葉でも書けます。"],
+			},
+			{
 				id: "canary",
 				q: "Gasho Canary とは何ですか",
 				a: [

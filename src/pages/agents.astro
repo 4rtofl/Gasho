@@ -54,7 +54,7 @@ const ready = [
 		</div>
 		<Same />
 
-		<section class="wide">
+		<section class="wide" id="differences">
 			<div class="text">
 				<h2><span class="phrase">エージェントごとの</span><span class="phrase">違い</span></h2>
 			</div>
@@ -67,7 +67,7 @@ const ready = [
 			</div>
 		</section>
 
-		<section>
+		<section id="prepare">
 			<div class="text">
 				<h2><span class="phrase">先に用意するもの</span></h2>
 				<p>エージェントを動かすマシンに、Claude Code と、使うエージェントを入れておきます。Claude Code は、ほかのエージェントだけを使うときも要ります。会話の見出しを付けるのに使い、無いと、入れたあとの確認で直すよう求められます。</p>
@@ -75,7 +75,7 @@ const ready = [
 			<Table heads={["入れるもの", "使えるようにするには"]} rows={ready} />
 		</section>
 
-		<section>
+		<section id="accounts">
 			<div class="text">
 				<h2><span class="phrase">仕事用と個人用を、</span><span class="phrase">分けて使う</span></h2>
 				<p>Claude Code・Codex・Antigravity は、アカウントを足せます。もとのログインを含めて、エージェントごとに 20 個までです。セッションごとに選べ、違うアカウントのセッションを並べて動かせます。</p>
@@ -85,7 +85,7 @@ const ready = [
 			<dl class="picks">{picks.map(({ name, how }) => <div><dt>{name}</dt><dd>{how}</dd></div>)}</dl>
 		</section>
 
-		<section>
+		<section id="limits">
 			<div class="text">
 				<h2><span class="phrase">使いすぎていないかを</span><span class="phrase">見る</span></h2>
 				<p>会話の下に、5 時間と週の使用量がいつも出ます。押すと、くわしい欄が開きます。白い線は、週のうち、いまどこにいるかです。</p>

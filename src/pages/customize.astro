@@ -127,12 +127,12 @@ const table = [
 		</div>
 	</div>
 
-	<div class="back wrap">
+	<section class="back wrap" id="back">
 		{depths.map((_, i) => <span class="end" style={`--number: ${i}`} aria-hidden="true" />)}<span class="ends" aria-hidden="true"></span>
 		<h2><span class="phrase">どの段階からでも、</span><span class="phrase">元に戻せる</span></h2>
 		<div class="table"><Table heads={["段階", ...heads]} rows={depths.map(({ id, name }, i) => ({ name, href: `#${id}`, cells: table[i] ?? [] }))} /></div>
 		<div class="action"><a class="button" href="/download/">ダウンロード</a><a class="quiet" href="/plugins/">カタログを見る</a><a class="quiet" href="/docs/plugins/">プラグインを作る</a></div>
-	</div>
+	</section>
 	<Copy />
 </Page>
 

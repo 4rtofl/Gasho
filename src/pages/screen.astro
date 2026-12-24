@@ -118,7 +118,7 @@ const waits = [
 		</div>
 		<Check />
 
-		<section>
+		<section id="shots">
 			<div class="text">
 				<h2><span class="phrase">撮った画面の</span><span class="phrase">行き先</span></h2>
 			</div>
@@ -141,7 +141,7 @@ const waits = [
 			</div>
 		</section>
 
-		<section>
+		<section id="permissions">
 			<div class="text">
 				<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
 				<p>Gasho サーバーは、アプリで押された答えだけを許可として残します。エージェントのマシンが「許されている」と伝えてきても、記録が無ければ通しません。</p>
@@ -150,13 +150,13 @@ const waits = [
 			<Table heads={["許したあとに起きること", "許可"]} rows={ends} />
 		</section>
 
-		<section class="wide">
+		<section class="wide" id="stop">
 			<h2><span class="phrase">操作を</span><span class="phrase">止めるには</span></h2>
 			<div class="text"><p>操作されるパソコンの前で、止めるキーを押します。止まっているあいだは、どの命令も断られます。もう一度押すと、また動きます。マウスやキーボードに触れただけで止まるかは、OS で違います。</p><p>GNOME と KDE Plasma は、止めるキーを使ってよいかを、初めに聞きます。共有の印から止めたときは、Gasho Senju を起動し直すまで動きません。</p></div>
 			<div><Table heads={["パソコン", "使える版", "止めるキー", "人が触れると", "動いている印"]} rows={systems} /></div>
 		</section>
 
-		<section>
+		<section id="people">
 			<div class="text">
 				<h2><span class="phrase">人にしか</span><span class="phrase">できないこと</span></h2>
 				<p>次のところでは、エージェントの命令を断って、アプリの「端末」の画面に「人の操作が要ります」と出します。済ませると、また動きます。</p>

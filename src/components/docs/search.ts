@@ -37,14 +37,34 @@ const also: Record<string, string[]> = {
 	ログ: ["journalctl"],
 	トラブル: ["動かないとき"],
 	困: ["動かないとき"],
+	電源: ["スリープ", "マシンを起動し直"],
+	シャットダウン: ["起動し直"],
+	見た目: ["配色"],
+	デザイン: ["配色"],
+	テーマ: ["配色"],
+	ダークモード: ["配色"],
+	"2台目": ["マシンを足す", "何台も"],
+	乗り換え: ["移る"],
+	移行: ["移る"],
+	セキュリティ: ["どこを通るか", "暗号化"],
+	プライバシー: ["開発元"],
+	体験: ["試す"],
+	お試し: ["試す"],
+	変更履歴: ["change log"],
+	リリースノート: ["change log"],
+	新機能: ["change log"],
 	ショートカット: ["キー"],
 	server: ["サーバー"],
 	hub: ["gasho-hub"],
 	daemon: ["gasho-daemon"],
 };
 
+/** Between what is written in Latin letters and in Japanese, the Docs have a space, and what is typed often has none: "1台". */
+const joints = /(?<=[a-z0-9])(?=[ぁ-んァ-ヶ一-龠])|(?<=[ぁ-んァ-ヶー一-龠])(?=[a-z0-9])/gi;
 const literal = (text: string) =>
-	text === "ログ" ? "(?<![ァ-ヶー])ログ(?!イン|アウト)" : text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	text === "ログ"
+		? "(?<![ァ-ヶー])ログ(?!イン|アウト)"
+		: text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(joints, "\\s?");
 /** What finds a word, or one that means the same. */
 export const finder = (word: string) =>
 	RegExp([word, ...(also[word.toLowerCase()] ?? [])].map(literal).join("|"), "gi");
@@ -55,7 +75,9 @@ function cut(typed: string) {
 	const segments = new Intl.Segmenter("ja", { granularity: "word" }).segment(typed);
 	const words = [...segments].filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment);
 	return [
-		...new Set(words.map((word) => word.replace(/(?<=[一-龠])[ぁ-ん]+$/, "")).filter((word) => /[^ぁ-ん]/.test(word))),
+		...new Set(
+			words.map((word) => word.replace(/(?<=[一-龠])[ぁ-ん]+$/, "")).filter((word) => /[^ぁ-ん\d]/.test(word)),
+		),
 	];
 }
 
@@ -95,7 +117,7 @@ function rank(parts: Part[], words: string[], typed: string, least = words.lengt
 	const finders = words.map(finder);
 	return parts
 		.map((part) => {
-			let score = (part.heading ?? "").toLowerCase().includes(typed) ? 24 : 0;
+			let score = (part.heading ?? part.page).toLowerCase().includes(typed) ? 24 : 0;
 			let has = 0;
 			for (const finder of finders) {
 				const inHeading = (part.heading ?? part.page).search(finder) >= 0;
@@ -113,15 +135,21 @@ function rank(parts: Part[], words: string[], typed: string, least = words.lengt
 }
 
 export function search(parts: Part[], typed: string, most = 8): Found[] {
-	const all = typed.normalize("NFKC").trim().toLowerCase();
+	const all = typed
+		.normalize("NFKC")
+		.trim()
+		.toLowerCase()
+		.replace(/(?<=\d)\s+(?=[ぁ-んァ-ヶ一-龠])/g, "");
 	const words = all.split(/\s+/).filter(Boolean);
 	if (words.length === 0) return [];
 	const ranked = rank(parts, words, all);
 	const cuts = words.flatMap(cut);
 	if (ranked.length < 5 && cuts.length > 0) {
 		const near = rank(parts, cuts, all, Math.ceil(cuts.length * 0.6));
+		// At least one of the words: one letter alone, as of 切る, is in too much.
+		const long = cuts.filter((word) => word.length > 1);
+		if (ranked.length + near.length === 0) near.push(...rank(parts, long, all, 1));
 		ranked.push(...near.filter(({ part }) => ranked.every((found) => found.part !== part)));
-		ranked.sort((a, b) => b.score - a.score);
 	}
 	return ranked.slice(0, most).map(({ part, words }) => ({
 		part,

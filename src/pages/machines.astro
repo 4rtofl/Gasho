@@ -92,7 +92,7 @@ const shared = [
 		</div>
 		<Stops />
 
-		<section class="wide">
+		<section class="wide" id="choose">
 			<h2><span class="phrase">マシンの</span><span class="phrase">選び方</span></h2>
 			<div class="text"><p>1 台で始めて、あとから足せます。どの形でも、アプリの使い方は同じです。</p></div>
 			<ol>
@@ -106,7 +106,7 @@ const shared = [
 			<div class="table"><Table heads={["起きること", "作業", "アプリ", "戻ったあと"]} rows={stops} /></div>
 		</section>
 
-		<section>
+		<section id="shared">
 			<div class="text">
 				<h2><span class="phrase">どこで開いても、</span><span class="phrase">同じ一覧</span></h2>
 				<p>新しいセッションを始めるときに、動かすマシンを選びます。同じリポジトリが 2 台にあれば、一覧には、マシンごとに分かれて並びます。</p>
@@ -114,7 +114,7 @@ const shared = [
 			<Table heads={["どこまで同じか", "もの"]} rows={shared} />
 		</section>
 
-		<section>
+		<section id="before">
 			<div class="text"><h2><span class="phrase">先に知って</span><span class="phrase">おくこと</span></h2></div>
 			<dl>
 				<div><dt>動いている会話は、別のマシンに移せません</dt><dd>別のマシンで続けるときは、そのマシンに GitHub からリポジトリを clone して、新しく始めます。アプリからできます。</dd></div>

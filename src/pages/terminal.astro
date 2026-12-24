@@ -90,22 +90,22 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 		</div>
 		<Move />
 
-		<section class="changes">
+		<section class="changes" id="changes">
 			<h2>変わること</h2>
 			<Table heads={["すること", "ターミナル", "Gasho"]} rows={changes} />
 		</section>
 
-		<section class="same">
+		<section class="same" id="same">
 			<h2><span class="phrase">変わらない</span><span class="phrase">こと</span></h2>
 			<dl class="three">{same.map(({ name, text }) => <div><dt>{name}</dt><dd set:html={text} /></div>)}</dl>
 		</section>
 
-		<section>
+		<section id="keys">
 			<h2><span class="phrase">いつもの操作は、</span><span class="phrase">ここにあります</span></h2>
 			<Keys />
 		</section>
 
-		<section class="attach">
+		<section class="attach" id="attach">
 			<div>
 				<h2><span class="phrase">ターミナルで</span><span class="phrase">続けること</span></h2>
 				<p>権限のモードの切り替えと、Claude Code が自分の画面を開くコマンドは、アプリでは使えません。</p>
@@ -119,7 +119,7 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 			</div>
 		</section>
 
-		<section>
+		<section id="before">
 			<h2><span class="phrase">移る前に</span><span class="phrase">知っておくこと</span></h2>
 			<dl class="two">{before.map(({ name, text }) => <div><dt>{name}</dt><dd set:html={text} /></div>)}</dl>
 		</section>

@@ -81,7 +81,7 @@ const more = [
 				<section id={id}>
 					<h2>{title.map((phrase) => <span class="phrase">{phrase}</span>)}</h2>
 					<dl><div><dt>すること</dt><dd>{does}</dd></div><div><dt>残るもの</dt><dd>{left}</dd></div></dl>
-					<div class="figure"><Figure /></div>
+					<div class="figure" data-example><Figure /></div>
 					<div class="notes">{notes.map((note) => <p set:html={note} />)}</div>
 				</section>
 			))

@@ -71,7 +71,7 @@ npm run check    # 書式（Biome）と型の検査
 
 1. `src/data/changelog.yaml` に、変わったことを足す
 2. `src/pages/download.astro` のファイルの大きさを直す。図の中の版は、Change log のいちばん新しい版から入る
-3. 画面の文や動きが変わっていたら、下の「手で書いている数」の表と、Docs の「使い方」「困ったとき」を見直す
+3. 画面の文や動きが変わっていたら、下の「手で書いている数」の表と、Docs の「使い方」「うまく動かないとき」を見直す
 
 ## Docs を直す
 
@@ -81,7 +81,7 @@ npm run check    # 書式（Biome）と型の検査
 - ほかのページへは `[使い方](usage.md#見出し)` のように書きます。行き先が無いと、ビルドが止まります
 - ページを足したら、`src/components/docs/pages.ts` の並びに入れます
 - `<!-- picture: screen -->` のように書いた所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro` など）が入ります。GitHub では何も出ないので、図が無くても読める文にします
-- コードは 1 行 70 字までにします。長いと、横に送らないと読めません
+- コードは 1 行 70 字までにします。長いと、横に送らないと読めません。コマンドの説明は、右でなく上の行に `#` で書きます。スマートフォンの幅では、右に書いた説明が次の行に落ちます
 
 ## Change log にバージョンを足す
 
@@ -141,11 +141,14 @@ v1.122:
 | 自動処理は 1 分おきに見て、1 日 20 セッションまで             | `automations.astro`・`examples.astro`・`automations/Day.astro`・`docs/automations.md` | Gasho.Daemon の `AUTOMATIONS_EVERY`・`DAILY_LIMIT`                                                                                                                                           |
 | アカウントは、エージェントごとに 20 個まで                    | `agents.astro`                                                                        | Gasho.Daemon の `MAX_ACCOUNTS`                                                                                                                                                               |
 | 添付は 1 回に 5 個、合わせて 10 MB まで                       | `docs/usage.md`                                                                       | Gasho.GPUI の `MAX_FILES`・`MAX_TOTAL_BYTES`                                                                                                                                                 |
-| 操作の記録は 7 日、通知は 30 日残る                           | `how/things.ts`・`how-it-works.astro`・`screen.astro`                                 | Gasho.Hub の `eventTTLMs`・`notificationTTLMs`                                                                                                                                               |
+| 操作の記録は 7 日、通知は 30 日残る                           | `how/things.ts`・`how-it-works.astro`・`screen.astro`・`docs/spec.md`                 | Gasho.Hub の `eventTTLMs`・`notificationTTLMs`                                                                                                                                               |
+| 開くポートと、外の通信の相手                                  | `docs/spec.md`・`how-it-works.astro`                                                  | Gasho.Hub・Gasho.Web・Gasho.Daemon の待ち受けるポートと、Gasho.GPUI・Gasho.Hub・Gasho.Daemon がつなぐ URL                                                                                    |
+| Claude Code の会話の記録が残る 30 日                          | `docs/spec.md`                                                                        | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`                                                                                                         |
+| LAN の外にあるマシンに入れるときの手順                        | `download.astro`・`docs/troubleshooting.md`                                           | Gasho.Hub の `GASHO_ALLOW_NETS` のはじめの値と、Gasho.Installer がアプリを登録するアドレス                                                                                                   |
 | サーバーに残る文の長さ（指示の 300 文字など）                 | `how/things.ts`・`screen.astro`                                                       | Gasho.Daemon が Gasho サーバーに送る前に切る長さ                                                                                                                                             |
 | 新しい版を調べる間隔（30 分・1 時間・6 時間）                 | `how/things.ts`・`how-it-works.astro`                                                 | Gasho.Hub・Gasho.GPUI。6 時間は Gasho.Hub の `ReadEvery`                                                                                                                                     |
 | エージェントごとの違いの表（1.128）                           | `agents/agents.ts`                                                                    | Gasho.Daemon と Gasho.GPUI のコード                                                                                                                                                          |
-| 困ったときに出る文と直し方（1.127）                           | `docs/troubleshooting.md`・`docs/Trouble.astro`                                       | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文を変えたら、見出しも直す                                                                                                               |
+| 出る文と直し方（1.128）                                       | `docs/troubleshooting.md`・`docs/Trouble.astro`                                       | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文を変えたら、見出しも直す                                                                                                               |
 | カタログのプラグイン 14 個                                    | `home/topics.ts`・`plugins.astro`・`customize.astro`・`plugins/catalog.ts`            | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                                                                          |
 | いまアプリで動くプラグイン 4 つ                               | `plugins/catalog.ts` の `inApp`・`docs/plugins.md`                                    | [4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) が終わると、ほかのプラグインの画面もアプリに出る                                                                  |
 | 部品を置ける場所 18 か所                                      | `customize.astro`・`docs/plugins.md` の表                                             | プラグインの SDK の `PluginDefinition`                                                                                                                                                       |

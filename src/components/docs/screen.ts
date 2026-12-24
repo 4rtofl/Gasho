@@ -41,7 +41,7 @@ export function screen(root: HTMLElement) {
 	});
 	root.addEventListener("pointerleave", () => show(-1));
 
-	/** Where the window stays above the list (a phone), it is the item that has come to be under it. */
+	/** Where the window stays above the list, it is the item that has come to be under it. */
 	function follow() {
 		if (!window || getComputedStyle(window).position !== "sticky") return;
 		const { bottom, left } = window.getBoundingClientRect();

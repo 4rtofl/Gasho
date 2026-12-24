@@ -202,6 +202,10 @@ code {
 }
 /* A block of code scrolls beside its button (components/Copy.astro). Without scripts, it is a `pre` alone. */
 pre,
+/* Where a link to a part of a page arrives: not at the very edge of the window. */
+:where(section, h2, h3):where([id]) {
+	scroll-margin-top: 40px;
+}
 .code {
 	margin: 0;
 	border: 1px solid var(--rule);

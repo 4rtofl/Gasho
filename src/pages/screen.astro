@@ -11,6 +11,25 @@ import Stop from "../components/screen/Stop.astro";
 import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
 
+/** What is different from the one line. */
+const systems = [
+	{
+		name: "macOS",
+		cells: [
+			"入れたあとに、画面収録とアクセシビリティを許します。メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。",
+		],
+	},
+	{
+		name: "Linux",
+		cells: ["先に、PipeWire のライブラリーを入れておきます。GNOME や KDE Plasma には、たいてい入っています。"],
+	},
+	{
+		name: "Windows",
+		cells: [
+			'上の行の代わりに、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に Gasho サーバーの URL と登録コードを入れます。',
+		],
+	},
+];
 const ends = [
 	{
 		name: "そのセッションの許可",
@@ -112,11 +131,10 @@ const waits = [
 		<section id="install">
 			<h2>入れる</h2>
 			<div class="text">
-				<p>操作されるパソコンで、1 行流します。登録コードは、アプリの「端末」の「＋」で出します。入れたあとに起動した、Claude Code・Codex・Antigravity のセッションから使えます。Qwen Code では使えません。</p>
+				<p>登録コードを、アプリの「端末」の「＋」で出します。操作されるパソコンが macOS か Linux なら、次を流します。</p>
 				<pre><code>{"curl -fsSL https://gasho.4rtofl.org/senju/install.sh |\n  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>"}</code></pre>
-				<p>macOS では、このあと、画面収録とアクセシビリティを許し、メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。Linux では、先に PipeWire のライブラリーを入れておきます。GNOME や KDE Plasma には、たいてい入っています。</p>
-				<p>Windows では、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に URL と登録コードを入れます。</p>
-				<p><a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとの入れ方と、要るもの</a></p>
+				<div class="table"><Table heads={["OS", "すること"]} rows={systems} quiet /></div>
+				<p>使えるのは、入れたあとに起動した、Claude Code・Codex・Antigravity のセッションです。Qwen Code では使えません。<a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとの入れ方と、要るもの</a></p>
 			</div>
 		</section>
 

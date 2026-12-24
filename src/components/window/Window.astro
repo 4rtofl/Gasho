@@ -19,7 +19,14 @@ interface Props {
 	reactions?: string[];
 	repositories: {
 		name: string;
-		worktrees: { name: string; busy?: boolean | When; idle?: When; open?: boolean | When }[];
+		worktrees: {
+			name: string;
+			busy?: boolean | When;
+			idle?: When;
+			open?: boolean | When;
+			/** When it waits for an answer. */
+			asks?: When;
+		}[];
 	}[];
 }
 const { menu, reactions = [], repositories } = Astro.props;
@@ -49,11 +56,12 @@ const { menu, reactions = [], repositories } = Astro.props;
 			repositories.map(({ name, worktrees }) => (
 				<>
 					<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
-					{worktrees.map(({ name, busy, idle, open }) => (
+					{worktrees.map(({ name, busy, idle, open, asks }) => (
 						<div class="worktree" data-spot={`worktree-${name}`}>
 							{open && <i class="chosen" {...(typeof open === "object" && open)} />}
 							<State busy={busy} idle={idle} />
 							<span>{name}</span>
+							{asks && <span class="asks" {...asks}>確認</span>}
 						</div>
 					))}
 				</>
@@ -186,6 +194,11 @@ const { menu, reactions = [], repositories } = Astro.props;
 		flex: 1;
 		flex-direction: column;
 		min-width: 0;
+	}
+	.asks {
+		margin-left: auto;
+		color: #c4c4c4;
+		font-size: calc(12 * var(--u));
 	}
 	/* The letters of a screen are larger on a phone, next to its frame. */
 	@container (max-width: 560px) {

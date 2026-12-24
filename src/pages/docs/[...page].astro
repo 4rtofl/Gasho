@@ -10,6 +10,8 @@ import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
 import PageList from "../../components/docs/PageList.astro";
 import { type Doc, docs } from "../../components/docs/pages.ts";
+import Search from "../../components/docs/Search.astro";
+import SearchButton from "../../components/docs/SearchButton.astro";
 import Page from "../../layouts/Page.astro";
 
 export async function getStaticPaths() {
@@ -28,11 +30,12 @@ const parts = headings.filter(({ depth }) => depth === 2);
 
 <Page title={`${doc.title} — Gasho Docs`} description={doc.about}>
 	<div class="docs wrap">
+		<div class="narrow"><SearchButton /></div>
 		<details class="menu">
 			<summary><Plus size={16} />{doc.title}</summary>
 			<PageList />
 		</details>
-		<div class="list"><PageList /></div>
+		<div class="list"><SearchButton /><PageList /></div>
 
 		<div>
 			<article class="prose"><Content /></article>
@@ -55,6 +58,7 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		}
 	</div>
 	<Copy />
+	<Search />
 </Page>
 
 <style>
@@ -73,7 +77,11 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		overflow: hidden auto;
 		scrollbar-width: none;
 	}
-	.menu {
+	.list {
+		padding-top: 24px;
+	}
+	.menu,
+	.narrow {
 		display: none;
 	}
 	.parts {
@@ -159,9 +167,13 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		.list {
 			display: none;
 		}
+		.narrow {
+			display: block;
+			margin-top: 18px;
+		}
 		.menu {
 			display: block;
-			margin-top: 20px;
+			margin-top: 14px;
 			border-block: 1px solid var(--rule);
 		}
 		.menu summary {

@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import type { Part } from "./index.ts";
+
+/** Words that people look for, and those that the Docs have. */
+const also: Record<string, string[]> = {
+	アンインストール: ["外す"],
+	再起動: ["起動し直"],
+	消: ["片付け", "外す"],
+	削除: ["消す", "消し", "片付け", "外す"],
+	インストール: ["入れる"],
+	アップデート: ["更新"],
+	アップグレード: ["更新"],
+	承認: ["許可"],
+	許可: ["確認"],
+	設定ファイル: [".env"],
+	スマホ: ["スマートフォン"],
+	携帯: ["スマートフォン"],
+	iphone: ["スマートフォン"],
+	android: ["スマートフォン"],
+	リモート: ["外から"],
+	自動化: ["自動処理"],
+	reactions: ["自動処理"],
+	reaction: ["自動処理"],
+	拡張: ["プラグイン"],
+	価格: ["料金", "無料"],
+	値段: ["料金", "無料"],
+	サーバ: ["サーバー"],
+	エラー: ["動かないとき", "✗"],
+	トラブル: ["動かないとき"],
+	ショートカット: ["キー"],
+	server: ["サーバー"],
+	hub: ["gasho-hub"],
+	daemon: ["gasho-daemon"],
+};
+
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** What finds a word, or one that means the same. */
+const finder = (word: string) => RegExp([word, ...(also[word] ?? [])].map(literal).join("|"), "gi");
+
+/** The words of what is typed, cut where the browser says that one ends, without the kana that a verb changes. */
+function cut(typed: string) {
+	if (!("Segmenter" in Intl)) return [];
+	const segments = new Intl.Segmenter("ja", { granularity: "word" }).segment(typed);
+	const words = [...segments].filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment);
+	return [
+		...new Set(words.map((word) => word.replace(/(?<=[一-龠])[ぁ-ん]+$/, "")).filter((word) => /[^ぁ-ん]/.test(word))),
+	];
+}
+
+export interface Found {
+	part: Part;
+	/** The text around the first word that is found, and which letters of it are found. */
+	excerpt: { text: string; found: boolean }[];
+	heading: { text: string; found: boolean }[];
+}
+
+/** The text in pieces, found and not. */
+export function mark(text: string, words: string[]) {
+	const all = RegExp(
+		`(${words
+			.flatMap((word) => [word, ...(also[word] ?? [])])
+			.map(literal)
+			.join("|")})`,
+		"gi",
+	);
+	return text
+		.split(all)
+		.map((text, i) => ({ text, found: i % 2 === 1 }))
+		.filter(({ text }) => text !== "");
+}
+
+function around(text: string, words: string[]) {
+	const first = Math.min(...words.map((word) => text.search(finder(word))).filter((at) => at >= 0));
+	if (!Number.isFinite(first)) return text.slice(0, 90);
+	// From the start of the sentence, when that is near.
+	const sentence = text.lastIndexOf("。", first) + 1;
+	const from = first - sentence < 40 ? sentence : first - 24;
+	return `${from > 0 && from !== sentence ? "…" : ""}${text.slice(from, from + 90).trim()}${from + 90 < text.length ? "…" : ""}`;
+}
+
+/** Every part that has the words, or at least so many of them, the best first. */
+function rank(parts: Part[], words: string[], least = words.length) {
+	const finders = words.map(finder);
+	return parts
+		.map((part) => {
+			let score = 0;
+			let has = 0;
+			for (const finder of finders) {
+				const inHeading = (part.heading ?? part.page).search(finder) >= 0;
+				const inPage = part.page.search(finder) >= 0;
+				const times = part.text.match(finder)?.length ?? 0;
+				if (!inHeading && !inPage && times === 0) continue;
+				has += 1;
+				score += 4 + (inHeading ? 8 : 0) + (inPage ? 2 : 0) + Math.min(times, 3);
+			}
+			// The beginning of a page is about all of it.
+			return { part, words, score: has < least ? 0 : score + (part.heading ? 0 : 1) };
+		})
+		.filter(({ score }) => score > 0)
+		.sort((a, b) => b.score - a.score);
+}
+
+export function search(parts: Part[], typed: string, most = 8): Found[] {
+	const words = typed.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+	if (words.length === 0) return [];
+	const ranked = rank(parts, words);
+	const cuts = words.flatMap(cut);
+	if (ranked.length < 5 && cuts.length > 0) {
+		const near = rank(parts, cuts, Math.ceil(cuts.length * 0.6));
+		ranked.push(...near.filter(({ part }) => ranked.every((found) => found.part !== part)));
+		ranked.sort((a, b) => b.score - a.score);
+	}
+	return ranked.slice(0, most).map(({ part, words }) => ({
+		part,
+		heading: mark(part.heading ?? part.page, words),
+		excerpt: mark(around(part.text, words), words),
+	}));
+}

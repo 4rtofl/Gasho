@@ -44,6 +44,7 @@ npm run check    # 書式（Biome）と型の検査
 - `src/phrases.ts`：ビルドのときに、見出しを語のまとまりで折る印を入れる。Safari と Firefox のため
 - `src/links.ts`：ビルドのときに、行き先の無いリンクを見つけて止める
 - `docs/`：Docs の本文。下の「Docs を直す」を見る
+- `src/components/docs/index.ts`・`search.ts`：Docs の検索。ビルドのときに、Docs とよくある質問の本文を `/docs/search.json` に書き出し、開いた人のブラウザーの中で探す。言い換えの言葉は `search.ts` の `also` に足す
 - `src/data/changelog.yaml`：Change log のページに出す変更。ページは `src/pages/changelog.astro`、部品は `src/components/changelog/`
 - `src/pages/gasho.astro`・`src/gasho/`：🙏 Gasho のページ。前の置き場所から書式を変えずに移したので、Biome の対象から外している
 - `public/og.jpg`：リンクを共有したときに出る画像。トップページの上を 1200×630 で撮ったもの。見出しを変えたら撮り直す

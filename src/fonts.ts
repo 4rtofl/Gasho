@@ -81,13 +81,18 @@ export const fonts = (): AstroIntegration => ({
 					const others = [...html.matchAll(/(?:src|href)="(\/_astro\/[^"]+\.(?:js|css))"/g)].map(([, path]) =>
 						readFileSync(new URL(`.${path}`, dir), "utf8"),
 					);
-					return { file, html, has: new Set([written(html), ...others].join("")) };
+					// What the page reads and shows only later.
+					const later = [...html.matchAll(/data-parts="(\/[^"]+)"/g)].map(([, path]) =>
+						readFileSync(new URL(`.${path}`, dir), "utf8"),
+					);
+					return { file, html, has: new Set([written(html), ...others].join("")), later: new Set(later.join("")) };
 				})
 				// 🙏 Gasho has fonts of its own.
 				.filter(({ html }) => html.includes("<header"));
 
 			const count = new Map<string, number>();
 			for (const { has } of built) for (const letter of has) count.set(letter, (count.get(letter) ?? 0) + 1);
+			for (const letter of built.flatMap(({ later }) => [...later])) if (!count.has(letter)) count.set(letter, 1);
 			const all = [...count].filter(([letter]) => letter >= " ");
 
 			const write = async (name: string, font: Buffer, has: string[]) => {
@@ -115,15 +120,21 @@ export const fonts = (): AstroIntegration => ({
 			const font = await notoSansJp();
 			const first = await write("noto-sans-jp", font, shared);
 			const sizes = [];
-			for (const { file, html, has } of built) {
-				const rest = [...has].filter((letter) => letter >= "\u2000" && !shared.includes(letter));
+			for (const { file, html, has, later } of built) {
+				const own = (letters: Set<string>) =>
+					[...letters].filter((letter) => letter >= "\u2000" && !shared.includes(letter));
+				const rest = own(has);
 				const second = rest.length > 0 ? await write("noto-sans-jp", font, rest) : undefined;
+				// The browser reads this one when a letter of it shows up.
+				const more = own(later).filter((letter) => !has.has(letter));
+				const third = more.length > 0 ? await write("noto-sans-jp", font, more) : undefined;
 				sizes.push(second?.size ?? 0);
 				const noto = "Noto Sans JP Variable";
 				const faces = [
 					...latinFiles.map(({ family, path }) => face(family, path)),
 					face(noto, first.path),
 					second && face(noto, second.path, rest),
+					third && face(noto, third.path, more),
 				];
 				// The browser asks for these before it has the style sheets.
 				const soon = [latinFiles[0], first, second].map((font) => font && preload(font.path));

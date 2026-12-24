@@ -65,7 +65,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 										</>
 									))}
 								</div>
-								{cards.length === 0 && <div class="none">なし</div>}
 							</div>
 						))
 					}
@@ -364,10 +363,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.cards {
 		gap: calc(7 * var(--u));
 	}
-	/* In the app, these are behind the conversation: a line of the first one's edge would show. */
-	.column:nth-child(n + 5) {
-		display: none;
-	}
 	.column {
 		padding: 2px calc(5 * var(--u)) calc(6 * var(--u));
 		border-radius: calc(14 * var(--u));
@@ -411,14 +406,6 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	.column:nth-child(2) .head span {
 		background: #00bc7d1a;
 		color: #00d492;
-	}
-	.none {
-		padding: calc(18 * var(--u)) 0;
-		border: 1px dashed #ffffff14;
-		border-radius: calc(11 * var(--u));
-		color: #737373;
-		font-size: calc(12 * var(--u));
-		text-align: center;
 	}
 	.card {
 		position: relative;

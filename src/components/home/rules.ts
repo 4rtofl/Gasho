@@ -29,7 +29,7 @@ export const requests = [
 		now: "contact-form が、昨日から止まっている",
 		answer: "1 日止まった PR も、自分の番に置くようにした",
 		lines: ["  if (days(card.updatedAt) >= 1)", '    return { column: "mine" };'],
-		why: "昨日のまま",
+		why: "昨日から",
 	},
 ] as const;
 export type RequestId = (typeof requests)[number]["id"];

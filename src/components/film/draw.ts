@@ -27,6 +27,8 @@ interface Press {
 	/** When the pointer sets off for it. */
 	from: number;
 	spot: HTMLElement;
+	/** It stays pressed until the next one. */
+	drags: boolean;
 }
 interface Point {
 	x: number;
@@ -174,7 +176,7 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			const view: Stop[] = [{ at: 0, over: 0, transform: place }];
 			const path: Stop[] = [{ at: 0, over: 0, transform: put(rest) }];
 			let change = 0;
-			for (const { at, moment, press, look } of beats as readonly Beat[]) {
+			for (const { at, moment, press, drag = false, look } of beats as readonly Beat[]) {
 				const spot = press && find(press);
 				if (press && spot) {
 					const { left, top, right, bottom } = box(spot);
@@ -193,7 +195,7 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 					const from = Math.max(at - PRESS - time(rest), before + PRESS, 0);
 					path.push({ at: from, over: 0, transform: put(rest) });
 					path.push({ at: from, over: at - PRESS - from, transform: put(to) });
-					presses.push({ at, from, spot });
+					presses.push({ at, from, spot, drags: drag });
 					rest = to;
 				}
 				if (moment) show(changes[i]?.[change++]?.moment ?? 0);
@@ -270,7 +272,8 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 			pointer.hidden = track.presses.length === 0;
 			// As on a Mac, it is not in the way of what is typed.
 			pointer.toggleAttribute("data-away", !coming && (types || !last || time >= last.at + REST));
-			pointer.toggleAttribute("data-pressing", last !== undefined && time < last.at + PRESS);
+			// What it has pressed may be gone at once: from then on, nothing else is to look pressed.
+			pointer.toggleAttribute("data-pressing", last !== undefined && (last.drags || time < last.at));
 			if (spot !== under) {
 				under?.removeAttribute("data-hover");
 				spot?.setAttribute("data-hover", "");

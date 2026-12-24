@@ -24,7 +24,7 @@ const { turn = 1, at, request, took, when } = Astro.props;
 <div class="turn">{turn} 件目 · あなた · {at}</div>
 <div class="request">{request}</div>
 <slot name="work" />
-<div class="answer" data-spot="answer" {...when}>
+<div class="answer" {...when}>
 	<div class="from"><b>Claude</b><span>完了</span><span>{took}</span></div>
 	<slot />
 	<div class="actions"><Copy /><RotateCcw /></div>

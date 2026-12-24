@@ -14,6 +14,7 @@ import {
 	path,
 	type Setup,
 	type Shape,
+	unreached,
 } from "./figure.ts";
 import { type Thing, things } from "./things.ts";
 
@@ -63,7 +64,10 @@ export function how(root: HTMLElement) {
 	/** Lights the way up to a step: 1.5 is the whole first step and half of the second. */
 	function light(step: number) {
 		const steps = ways();
+		const away = unreached(steps.flat());
 		for (const { svg } of drawings) {
+			for (const part of svg.querySelectorAll<SVGGElement>(".outside"))
+				part.classList.toggle("away", away.includes(part.dataset.box as Part));
 			for (const group of svg.querySelectorAll<SVGGElement>("[data-line-of]")) {
 				const line = group.dataset.lineOf as Line;
 				const number = steps.findIndex((way) => way.some((name) => name.replace("<", "") === line));

@@ -12,6 +12,7 @@ import {
 	lines,
 	type Machine,
 	machines,
+	outside,
 	owner,
 	type Part,
 	parts,
@@ -20,6 +21,7 @@ import {
 	type Shape,
 	short,
 	size,
+	unreached,
 } from "./figure.ts";
 import { things } from "./things.ts";
 
@@ -32,6 +34,7 @@ const setup = "two";
 const shapes: Shape[] = ["wide", "slim"];
 const [first] = things;
 const lit = first?.ways.few.flat() ?? [];
+const away = unreached(lit);
 const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
 ---
 
@@ -82,7 +85,7 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 							const d = path(corners(shape, line, boxes), shape === "wide" ? 16 : 11);
 							const [from, to] = line.split("-") as [Part, Part];
 							return (
-								<g data-line-of={line} class:list={{ lit: lit.includes(line) }} opacity={Math.min(boxes[from][4], boxes[to][4])}>
+								<g data-line-of={line} class:list={{ lit: lit.includes(line), out: outside(to) }} opacity={Math.min(boxes[from][4], boxes[to][4])}>
 									<path class="line" d={d} />
 									<path class="flow" d={d} pathLength="1" />
 									<path class="head" d="M-9 -4.6L0 0L-9 4.6Z" />
@@ -99,10 +102,9 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 						})}
 						{(Object.keys(parts) as Part[]).map((id) => {
 							const [x, y, w, h, shown] = boxes[id];
-							const outside = id === "ai" || id === "github" || id === "releases";
 							const [name, does] = parts[id];
 							return (
-								<g data-box={id} class:list={["part", { outside }]} transform={at(x, y)} opacity={shown}>
+								<g data-box={id} class:list={["part", { outside: outside(id), away: away.includes(id) }]} transform={at(x, y)} opacity={shown}>
 									<rect class="body" x={-w / 2} y={-h / 2} width={w} height={h} rx="10" />
 									<text class="name" y="-4" text-anchor="middle">{name}</text>
 									<text class="does" y="15" text-anchor="middle">{(shape === "slim" && short[id]) || does}</text>
@@ -110,6 +112,12 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 										<rect y={h / 2 - (shape === "wide" ? 11 : 6)} height={shape === "wide" ? 22 : 19} rx="6" />
 										<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle"></text>
 									</g>
+									{id === "releases" && (
+										<g class="never">
+											<rect x="-35" y={h / 2 - (shape === "wide" ? 11 : 6)} width="70" height={shape === "wide" ? 22 : 19} rx="6" />
+											<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle">届かない</text>
+										</g>
+									)}
 								</g>
 							);
 						})}
@@ -287,6 +295,31 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		font-size: 12px;
 		font-weight: 560;
 	}
+	/* What is chosen does not go there: neither the service nor a line to it stands out. */
+	.out:not(.lit) .line {
+		opacity: 0;
+	}
+	.away .body {
+		stroke: var(--rule-strong);
+	}
+	.away .name {
+		fill: var(--ink-soft);
+	}
+	.never {
+		visibility: hidden;
+	}
+	.away .never {
+		visibility: visible;
+	}
+	.never rect {
+		fill: var(--inset);
+		stroke: var(--ink-soft);
+	}
+	.never text {
+		fill: var(--ink);
+		font-size: 12px;
+		font-weight: 560;
+	}
 
 	/* What is said of each is in one place, so that the height stays as the choice changes. */
 	.rows {
@@ -378,7 +411,8 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		.outside .name {
 			font-size: 12.5px;
 		}
-		.stay text {
+		.stay text,
+		.never text {
 			font-size: 11px;
 		}
 		.outside .does {

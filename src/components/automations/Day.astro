@@ -37,11 +37,11 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		}
 		<ol class="track">
 			{hours.map((hour) => <li class="hour" style={`--at: ${share(hour * 60)}%`} aria-hidden="true"><span>{hour}:00</span></li>)}
-			<li class="now" style="--at: 100%" aria-hidden="true"></li>
+			<li class="now over" style="--at: 100%" aria-hidden="true"></li>
 			{
 				happenings.map(({ at, what, starts, minutes: long, result }, i) => (
 					<li
-						class:list={["happening", { matches: starts, late: share(minutes(at)) > 80 }]}
+						class:list={["happening", { matches: starts }]}
 						style={`--at: ${share(minutes(at))}%; --row: ${row(starts) + 1}; --level: ${i % 2}`}
 						data-at={minutes(at)}
 						data-long={long}
@@ -229,8 +229,11 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		translate: -50%;
 	}
 	.now {
-		z-index: 3;
 		border-color: var(--ink);
+	}
+	/* The whole day is there: a line at its end would be one more thing that happened. */
+	.over {
+		visibility: hidden;
 	}
 	/* What happens is a point on the first line; its words are above it on two heights, so that near ones fit. */
 	.happening {
@@ -282,10 +285,6 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		border-color: var(--ink);
 		background: var(--ink);
 	}
-	.late .what {
-		right: 1px;
-		left: auto;
-	}
 	.drop {
 		position: absolute;
 		top: calc(var(--first) - 4px);
@@ -313,12 +312,6 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		height: 11px;
 		border-radius: 50%;
 		background: var(--idle);
-	}
-	.late .run {
-		right: -6px;
-		left: auto;
-		flex-direction: row-reverse;
-		padding: 0 0 0 8px;
 	}
 	.run.skipped {
 		color: var(--ink-soft);

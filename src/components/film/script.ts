@@ -21,6 +21,8 @@ export interface Beat {
 	moment?: string;
 	/** The part that the pointer presses at this time to bring it about (`data-spot`). It sets off by itself, early enough: up to 1.2 s before, for a long way. */
 	press?: string;
+	/** It stays pressed until the next press, as when a text is selected. */
+	drag?: boolean;
 	/** The camera sets off at this time. */
 	look?: Look;
 	/** For the page around the film: it hears of it in the event `film-cue`. */

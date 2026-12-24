@@ -6,12 +6,14 @@
 // What goes to someone else's service, a thing a line: what, to whom, and whether it can be stopped. The rest opens
 // under its line. Two of these on a page have the same columns.
 import Check from "@lucide/astro/icons/check";
+import Minus from "@lucide/astro/icons/minus";
 import Plus from "@lucide/astro/icons/plus";
 import X from "@lucide/astro/icons/x";
 
 interface Props {
-	/** `can` is whether the reader can stop it, and `stop` how, in a few words. `more` is HTML. */
-	rows: { what: string; when: string; to: string; can: boolean; stop: string; more: string[] }[];
+	/** `can` is whether the reader can stop it (left out for what the agent cannot do without), and `stop` how, in a few
+	 * words. `more` is HTML. */
+	rows: { what: string; when: string; to: string; can?: boolean; stop: string; more: string[] }[];
 }
 const { rows } = Astro.props;
 ---
@@ -24,7 +26,7 @@ const { rows } = Astro.props;
 				<summary>
 					<span class="what"><b>{what}</b><small>{when}</small></span>
 					<span class="to"><span class="says">どこへ：</span><span set:html={to} /></span>
-					<span class:list={["stop", { can }]}>{can ? <Check size={16} /> : <X size={16} />}<span set:html={stop} /></span>
+					<span class:list={["stop", { can }]}>{can ? <Check size={16} /> : can === false ? <X size={16} /> : <Minus size={16} />}<span set:html={stop} /></span>
 					<Plus class="opens" size={18} />
 				</summary>
 				<div class="more">{more.map((text) => <p set:html={text} />)}</div>

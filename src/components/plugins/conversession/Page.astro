@@ -100,14 +100,14 @@ const turns = [
 		waits: during(["last", "last-one"]),
 		said: during(["last-one"]),
 		right: true,
-		text: "ブラウザーだけなら、Cookie で異論はありません。",
+		text: "Cookie で、異論はありません。",
 	},
 	{
 		who: 2,
 		last: true,
 		waits: during(["last-one", "last-two"]),
 		said: during(["last-two"]),
-		text: "CSRF の対策が、SameSite だけで足りるかは確かめたいです。",
+		text: "CSRF の対策だけ、確かめたいです。",
 	},
 	{
 		who: 0,
@@ -115,7 +115,7 @@ const turns = [
 		waits: during(["last-two", "last-three"]),
 		said: during(["last-three"]),
 		right: true,
-		text: "Cookie に HttpOnly を付けて、期限は 14 日。これでまとめます。",
+		text: "期限は 14 日。これでまとめます。",
 	},
 ];
 const minutes = [

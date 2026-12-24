@@ -55,6 +55,8 @@ const uses = Object.entries(permissions);
 const Demo = demos.get(id);
 const More = mores.get(id);
 const where = inApp ? "アプリとブラウザーで使えます。" : "いまは、ブラウザーの Gasho だけで使えます。";
+/** What runs on the machines is a part for Node.js. */
+const node = runsOn === "machines";
 const about = `${browserOnly.length > 0 ? where : ""}${setup}`;
 const [wide, phone] = buttons[id] ?? [44, 44];
 ---
@@ -82,10 +84,11 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 				<h2>入れ方</h2>
 				<div>
 					<details>
-						<summary><span>はじめて使うときの準備<small>Gasho、GitHub CLI{!inApp && "、ブラウザー"}</small></span><Plus size={16} /></summary>
+						<summary><span>はじめて使うときの準備<small>Gasho、GitHub CLI{node && "、Node.js"}{!inApp && "、ブラウザー"}</small></span><Plus size={16} /></summary>
 						<ul>
 							<li><b>Gasho を入れる</b><a href="/download/">ダウンロード</a>から進めます。Gasho サーバー（各マシンのセッションをまとめるプログラム）を入れるマシンと、エージェントを動かすマシンは、同じ 1&nbsp;台でかまいません。</li>
 							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーを入れたマシンで、<code>gh auth login</code> を実行します。プラグインの一覧を読むのに使います。{gh && "このプラグインは、エージェントを動かすマシンの GitHub CLI も使います。マシンが別なら、そちらでもログインします。"}</li>
+							{node && <li><b><a href="https://nodejs.org/ja/download">Node.js</a> 24 以上を入れる</b>エージェントを動かすマシンの、それぞれに入れます。このプラグインの、マシンで動く部分が使います。</li>}
 							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;マシン&gt;:7740</code> です。<code>&lt;マシン&gt;</code> は、Gasho サーバーを入れたマシンの名前か IP アドレスです。そのマシンで開くなら <code>http://127.0.0.1:7740</code> です。初めて開くと登録コードを聞かれるので、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出たコードを入力します。</li>}
 						</ul>
 					</details>

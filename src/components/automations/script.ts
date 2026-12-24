@@ -39,6 +39,7 @@ export function day(root: HTMLElement) {
 		range.value = String(at);
 		range?.setAttribute("aria-valuetext", words);
 		now?.style.setProperty("--at", `${((at - start) / (end - start)) * 100}%`);
+		now?.classList.toggle("over", at >= end);
 	}
 
 	function stop() {

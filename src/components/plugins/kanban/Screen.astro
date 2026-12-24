@@ -57,7 +57,7 @@ const counts = (id: string, count: number) => {
 	<div class="columns">
 		{
 			columns.map(({ id, name, color, width, brief, cards }) => (
-				<div class="column" style={`--width: ${width}; --column: ${color}`} data-spot={`column-${id}`}>
+				<div class:list={["column", { mine: id === "mine" }]} style={`--width: ${width}; --column: ${color}`}>
 					<div class="head">
 						<i class:list={["kit-dot", { pulse: id === "agent" }]} style={`--dot: 8; --color: ${color}`} />
 						<b>{name}</b>
@@ -93,8 +93,9 @@ const counts = (id: string, count: number) => {
 		}
 	</div>
 
-	<i class="near" data-spot="near" />
-	<div class="menu appears" data-spot="menu" {...during(["menu", "chosen"])}>
+	<i class="near" data-spot="columns"></i>
+	<i class="near lower" data-spot="cards"></i>
+	<div class="menu appears" {...during(["menu", "chosen"])}>
 		<p><b>og-image</b><span>PR がまだない</span></p>
 		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
 		<hr />
@@ -223,13 +224,16 @@ const counts = (id: string, count: number) => {
 		text-align: center;
 	}
 
-	/* Where the camera goes: the three columns that a card moves through, down to the end of its menu. */
+	/* Where the camera goes: the three columns that a card moves through. Lower, there is room for a card's menu. */
 	.near {
 		position: absolute;
-		top: calc(88 * var(--u));
-		left: 0;
-		width: calc(990 * var(--u));
-		height: calc(500 * var(--u));
+		top: calc(97 * var(--u));
+		left: calc(15 * var(--u));
+		width: calc(782 * var(--u));
+		height: calc(405 * var(--u));
+	}
+	.near.lower {
+		top: calc(162 * var(--u));
 	}
 
 	.along {
@@ -237,7 +241,7 @@ const counts = (id: string, count: number) => {
 	}
 	/* Two columns fit on a phone. The next ones are scrolled to. */
 	@container (max-width: 560px) {
-		.column[data-spot="column-mine"] {
+		.column.mine {
 			width: calc(250 * var(--u));
 		}
 		.along:not([hidden]) + .columns {

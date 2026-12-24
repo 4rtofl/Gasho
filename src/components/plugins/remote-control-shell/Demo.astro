@@ -8,6 +8,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
@@ -24,7 +25,7 @@ const states: Is[] = [
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={WINDOW}
 	phone={[520, 720]}
 	label="作業中の会話の横のシェルで開発サーバーを動かすと、エージェントがファイルを直すたびに、ログが 1 行増える。パネルを閉じても動き続け、開き直すと、閉じていたあいだの行も出ている"
 >
@@ -37,9 +38,9 @@ const states: Is[] = [
 			states={states}
 			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
 			panel={open}
-			aside={during(["watched", "edited"])}
+			wide
+			aside={during(["watched", "updated"])}
 		>
-			<i class="near header" data-spot="header"></i>
 			<Answer at="15:18" request="登録の画面に、パスワードの強さを出して" took="15:24 · 6 分" when={finished}>
 				<div slot="work" {...during(["working", "finished"])}>
 					<Working
@@ -66,20 +67,3 @@ const states: Is[] = [
 		</Session>
 	</Window>
 </Film>
-
-<style>
-	/* Where the camera goes: the header with the start of the conversation. */
-	.near {
-		position: absolute;
-		top: 0;
-		right: 0;
-		width: calc(1156 * var(--u));
-		height: calc(590 * var(--u));
-	}
-	.header {
-		right: auto;
-		left: 0;
-		width: calc(700 * var(--u));
-		height: calc(330 * var(--u));
-	}
-</style>

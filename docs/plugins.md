@@ -120,7 +120,7 @@ export default defineDaemonPlugin({
 
 ### 4. 画面の部分を書く
 
-`src/web/index.tsx` に、ヘッダーのボタンと、押したときに開くパネルを書きます。
+`src/web/index.tsx` に、2 つに分けて書きます。はじめは、パネルの中身です。`useRequest` が、手順 3 の `list` を呼び、返った行を並べます。
 
 ```tsx
 import {
@@ -149,7 +149,11 @@ function Changes({ machine, session }: PanelProps) {
     </Panel>
   );
 }
+```
 
+同じファイルの続きに、ヘッダーのボタンを書きます。`panel` の `id` と、`sessionPanels` の名前をそろえると、押したときにそのパネルが開きます。
+
+```tsx
 export default definePlugin({
   sessionHeader: [
     {

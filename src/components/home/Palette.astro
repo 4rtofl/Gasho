@@ -321,6 +321,18 @@ const picture = 16.7;
 		.both {
 			grid-template-columns: minmax(0, 1fr);
 		}
+		.times {
+			grid-template-rows: none;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 18px 24px;
+		}
+		.times > * + * {
+			padding-top: 0;
+			border-top: 0;
+		}
+		.whole {
+			grid-column: 1 / -1;
+		}
 	}
 	@container (max-width: 560px) {
 		.palette {
@@ -330,16 +342,7 @@ const picture = 16.7;
 			--row: 44px;
 		}
 		.times {
-			grid-template-rows: none;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 18px;
-		}
-		.times > * + * {
-			padding-top: 0;
-			border-top: 0;
-		}
-		.whole {
-			grid-column: 1 / -1;
+			column-gap: 18px;
 		}
 		.number {
 			font-size: 44px;

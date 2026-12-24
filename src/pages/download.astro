@@ -140,7 +140,7 @@ const steps = [
 			<p>パソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。</p>
 		</div>
 
-		<div class="panel">
+		<div class="panel" id="installer">
 			<div class="choices">
 				<div role="radiogroup" aria-label="使うパソコン">
 					<span>使うパソコン</span>
@@ -192,7 +192,7 @@ const steps = [
 					if (input("here").disabled) input("there").checked = true;
 				};
 				// A link to a part that only one of the places has.
-				if (location.hash === "#after") input("there").checked = true;
+				if (["#after", "#installer"].includes(location.hash)) input("there").checked = true;
 				if (location.hash === "#command") input("here").checked = true;
 				place();
 				document.querySelector(".choices").addEventListener("change", place);
@@ -398,6 +398,8 @@ const steps = [
 	}
 
 	.panel {
+		/* A link to it shows the heading of the page, too. */
+		scroll-margin-top: 260px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 14px;
 		background: var(--inset);

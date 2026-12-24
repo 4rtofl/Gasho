@@ -1,0 +1,110 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The buttons of a film: one that stops it and starts it again, and one for each scene, if there are several.
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import type { Scene } from "./script.ts";
+
+interface Props {
+	scenes: readonly Scene[];
+}
+const { scenes } = Astro.props;
+---
+
+<div class="controls" style={`--scenes: ${scenes.length}`}>
+	<button class="toggle" type="button" data-film-toggle>
+		<span class="play"><Play size={14} fill="currentColor" />再生</span><span class="stop"><Pause size={14} fill="currentColor" />停止</span>
+	</button>
+	{
+		scenes.length > 1 &&
+			scenes.map(({ name, about }, i) => (
+				<button class="scene" type="button" data-film-scene={i} aria-current={i === 0 ? "true" : undefined}><b>{name}</b>{about && <span>{about}</span>}</button>
+			))
+	}
+</div>
+
+<style>
+	.controls {
+		display: grid;
+		grid-template-columns: auto repeat(var(--scenes), minmax(0, 1fr));
+		gap: 0 24px;
+		align-items: start;
+		padding-top: 24px;
+	}
+	button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink-soft);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.toggle {
+		height: 38px;
+		margin-right: 8px;
+		padding: 0 16px 0 13px;
+		border-radius: 19px;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		color: var(--ink);
+		font-size: 13.5px;
+		font-weight: 560;
+	}
+	.toggle:only-child {
+		justify-self: start;
+	}
+	.toggle:hover {
+		background: var(--rule);
+	}
+	.toggle span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	:global(.film:not([data-on])) .stop,
+	:global(.film[data-on]) .play {
+		display: none;
+	}
+	.scene {
+		padding-top: 12px;
+		background:
+			linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--progress, 0) * 100%) 2px no-repeat,
+			linear-gradient(var(--rule-strong) 0 0) 0 0 / 100% 1px no-repeat;
+		font-size: 13.5px;
+		line-height: 1.7;
+	}
+	b {
+		display: block;
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	.scene:hover b,
+	[aria-current="true"] b {
+		color: var(--ink);
+	}
+	@media (max-width: 1140px) {
+		.controls {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: 20px;
+		}
+		.toggle {
+			grid-column: 1 / -1;
+			justify-self: start;
+		}
+	}
+	@media (max-width: 860px) {
+		.controls {
+			gap: 16px;
+			padding-top: 18px;
+		}
+		.scene {
+			font-size: 12.5px;
+		}
+		b {
+			font-size: 14.5px;
+		}
+	}
+</style>

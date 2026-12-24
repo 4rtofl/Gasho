@@ -9,8 +9,8 @@ import FolderOpen from "@lucide/astro/icons/folder-open";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
+import type { When } from "../film/script.ts";
 import State from "./State.astro";
-import type { Moment } from "./scenes.ts";
 
 interface Props {
 	/** The session on the screen, and the others of the worktree. */
@@ -18,15 +18,16 @@ interface Props {
 	others?: string[];
 	machine: string;
 	repository: string;
-	/** When its agent starts to work. */
-	since: Moment;
+	/** As in State.astro. */
+	busy?: boolean | When;
+	idle?: When;
 }
-const { name, others = [], machine, repository, since } = Astro.props;
+const { name, others = [], machine, repository, busy, idle } = Astro.props;
 ---
 
 <div class="tabs">
 	<div class="tab"><History /></div>
-	<div class="tab open"><State since={since} /><span>{name}</span><X /></div>
+	<div class="tab open"><State busy={busy} idle={idle} /><span>{name}</span><X /></div>
 	{others.map((other) => <div class="tab"><State /><span>{other}</span><X /></div>)}
 	<div class="tab"><Plus /></div>
 </div>
@@ -35,7 +36,7 @@ const { name, others = [], machine, repository, since } = Astro.props;
 	<div class="title">{name}</div>
 	<div>{machine} · /work/{repository}</div>
 	<div class="links"><span>{repository}</span><span class="link"><FolderOpen /><span>ファイル</span></span></div>
-	<div class="state"><State since={since} /></div>
+	<div class="state"><State busy={busy} idle={idle} /></div>
 </div>
 <div class="session">
 	<div class="page"><slot /></div>
@@ -132,7 +133,7 @@ const { name, others = [], machine, repository, since } = Astro.props;
 		color: var(--soft);
 		font-size: calc(11 * var(--u));
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 560px) {
 		.session {
 			padding: calc(24 * var(--u)) calc(20 * var(--u)) 0;
 		}

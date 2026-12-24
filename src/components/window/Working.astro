@@ -6,12 +6,12 @@
 // A turn while the agent works on it: what it is doing now, and the tools it has used so far.
 import Check from "@lucide/astro/icons/check";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
-import { during, type Moment } from "./scenes.ts";
+import type { When } from "../film/script.ts";
 
 interface Props {
-	/** Each until the next. */
-	doing: { text: string; from: Moment }[];
-	tools: { name: string; on: string; from: Moment; done?: Moment }[];
+	doing: { text: string; when?: When }[];
+	/** When it is there at all, when it runs, and when it is done. */
+	tools: { name: string; on: string; when?: When; under?: When; done?: When }[];
 }
 const { doing, tools } = Astro.props;
 ---
@@ -20,15 +20,15 @@ const { doing, tools } = Astro.props;
 	<span class="spinner"><LoaderCircle /></span>
 	<div>
 		<small>いまの様子</small>
-		{doing.map(({ text, from }, i) => <b {...during([from, doing[i + 1]?.from])}>{text}</b>)}
+		{doing.map(({ text, when }) => <b {...when}>{text}</b>)}
 	</div>
 </div>
 <div class="activity appears"><b>Activity</b><i></i><span>実行中</span></div>
 {
-	tools.map(({ name, on, from, done }) => (
-		<div class="tool appears" {...during([from])}>
-			{done && <span class="mark" {...during([done])}><Check stroke-width={3} /></span>}
-			<span class="mark spinner" {...during([from, done])}><LoaderCircle /></span>
+	tools.map(({ name, on, when, under, done }) => (
+		<div class="tool appears" {...when}>
+			{done && <span class="mark" {...done}><Check stroke-width={3} /></span>}
+			{under && <span class="mark spinner" {...under}><LoaderCircle /></span>}
 			<span>{name}</span>
 			<span class="on">{on}</span>
 		</div>

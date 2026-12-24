@@ -204,7 +204,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		display: none;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		:global(:root:not([data-still])) .pulse {
+		:global(:root:has(.introduction .film[data-on])) .pulse {
 			display: inline;
 			stroke: var(--busy);
 			stroke-width: 2.2;

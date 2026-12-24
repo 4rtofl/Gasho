@@ -121,7 +121,7 @@ gasho-daemon register --server http://<Gasho サーバー>:7742 --code <登録�
 
 ### 「could not register gasho-senju with …」
 
-文の中の URL が 7740 なら、上と同じ原因です。Gasho Senju は、インストーラーを使わずに、[7742 を付けたコマンド](usage.md#パソコンの画面を操作させるbeta)で入れます。
+文の中の URL が 7740 なら、上と同じ原因です。Gasho Senju は、インストーラーを使わずに、[7742 を付けたコマンド](https://gasho.app/screen/#install)で入れます。
 
 ### ログアウトすると、オフラインになる（Linux）
 

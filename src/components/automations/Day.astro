@@ -42,7 +42,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 				happenings.map(({ at, what, starts, minutes: long, result }, i) => (
 					<li
 						class:list={["happening", { matches: starts, late: share(minutes(at)) > 80 }]}
-						style={`--at: ${share(minutes(at))}%; --row: ${row(starts) + 1}; --level: ${i % 3}`}
+						style={`--at: ${share(minutes(at))}%; --row: ${row(starts) + 1}; --level: ${i % 2}`}
 						data-at={minutes(at)}
 						data-long={long}
 						data-starts={starts}
@@ -71,7 +71,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 <style>
 	.day {
 		--side: 316px;
-		--first: 116px;
+		--first: 96px;
 		--high: 78px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 16px;
@@ -241,7 +241,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 	}
 	.what {
 		position: absolute;
-		top: calc(14px + var(--level) * 25px);
+		top: calc(16px + var(--level) * 27px);
 		left: 1px;
 		z-index: 1;
 		padding: 0 6px 0 7px;
@@ -254,9 +254,9 @@ const started = happenings.filter((happening) => happening.minutes).length;
 	/* The line from the words to the point goes behind the words of the others. */
 	.happening::before {
 		position: absolute;
-		top: calc(18px + var(--level) * 25px);
+		top: calc(20px + var(--level) * 27px);
 		left: 0;
-		height: calc(var(--first) - 22px - var(--level) * 25px);
+		height: calc(var(--first) - 24px - var(--level) * 27px);
 		border-left: 1px solid var(--ink-faint);
 		content: "";
 	}
@@ -392,8 +392,8 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		background: var(--idle);
 	}
 
-	/* On a phone, the day goes down the page, and each result is under what started it. */
-	@media (max-width: 1000px) {
+	/* Where the words of the day do not fit beside each other, it goes down the page, and each result is under what started it. */
+	@media (max-width: 1180px) {
 		.controls {
 			flex-wrap: wrap;
 			gap: 10px 14px;
@@ -476,6 +476,26 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		}
 		.off .run {
 			display: none;
+		}
+	}
+	/* The Reactions beside the day. */
+	@media (min-width: 700px) and (max-width: 1180px) {
+		.chart {
+			display: grid;
+			grid-template-rows: repeat(var(--rows), 1fr);
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+		}
+		.lane {
+			grid-column: 1;
+			border-right: 1px solid var(--rule);
+		}
+		.lane:nth-last-child(2) {
+			border-bottom: 0;
+		}
+		.track {
+			grid-row: 1 / -1;
+			grid-column: 2;
+			padding: 14px 24px 18px;
 		}
 	}
 </style>

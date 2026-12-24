@@ -61,30 +61,29 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="plugins" size="full">
 			<h3><span class="phrase">サイドバーから</span><span class="phrase">回答の中まで、</span><span class="phrase">プラグインで変えられる。</span></h3>
-			<p>Issue と PR を開くタブ、次の指示を送るボタン、作業中の様子を聞く欄。足りないものは、カタログから選んで入れるか、TypeScript か Rust で自分で書きます。起動し直さなくても、画面が変わります。</p>
+			<p>カタログから選んで入れるか、TypeScript か Rust で自分で書きます。<span class="phrase">起動し直さなくても、</span><span class="phrase">画面が変わります。</span></p>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">一度頼んでおくと、そのときが来たら作業が始まります。きっかけは、レビュー・CI の終了・コメント・時刻から選べます。アプリの「Reactions」で、会話して作ります。</p>
-			<p slot="side">始まるのは Claude Code のセッションで、いつもの設定のまま動きます。push の前に確認を出す設定なら、答えるまで待ちます。起動するのは、1 日 20 回までです。</p>
+			<p slot="side">一度頼んでおくと、レビュー・CI の終了・コメント・時刻をきっかけに、Claude Code が作業を始めます。いつもの設定のまま動くので、push の前に確認を出す設定なら、答えるまで待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">Claude Code・Codex・Antigravity・<span class="phrase">Qwen Code を、</span>セッションごとに選べます。どれも、同じ一覧に並びます。</p>
-			<p slot="side">Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。会話の途中で、仕事用と個人用のアカウントを切り替えることもできます。</p>
-			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
+			<p slot="side">エージェントは、セッションごとに選べます。アカウントは、会話の途中でも切り替えられます。Claude Code の設定・スキル・MCP サーバーは、ターミナルで使っていたものがそのまま使えます。</p>
+			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a><a href="/terminal/">ターミナルから移る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">1 台の Mac か Linux だけでも使えます。マシンを足すときは、<span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。</p>
+			<p slot="side">1 台の Mac か Linux だけでも使えます。マシンを足すときは、<span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動きます。手元のパソコンを閉じても、作業は続きます。</p>
 			<p slot="side">Windows では、アプリを使って、Mac か Linux のエージェントに頼みます。スマートフォンでは、Claude Code のセッションを、Anthropic の Claude アプリで続けられます。</p>
+			<p slot="side" class="more"><a href="/machines/">マシンの選び方を見る</a></p>
 			<MachinesFigure slot="figure" />
 		</Stop>
 

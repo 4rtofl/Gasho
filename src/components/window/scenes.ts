@@ -11,7 +11,7 @@ const about = (topic: TopicId) => topic;
 export const requests = {
 	fix: "落ちるのを直して、PR を出して",
 	arrange: "カードを、進み具合に合う列に分けて",
-	teach: "PR にレビューが付いたら、直して返事をして",
+	teach: "レビューが付いたら、直して返事をして",
 	add: "送る前に、確認の画面を出して",
 } as const;
 /** When a request that is typed from a time on can be sent. */

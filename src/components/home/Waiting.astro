@@ -172,9 +172,6 @@ const choices = [
 	.state > .idle {
 		background: var(--idle);
 	}
-	.state .badge {
-		margin-left: -4px;
-	}
 	.before {
 		position: absolute;
 		left: 0;
@@ -469,11 +466,12 @@ const choices = [
 		.home {
 			padding: 12px;
 		}
-		.why {
-			margin-bottom: 0;
+		/* What it says is in the window below. */
+		.session .why {
+			display: none;
 		}
 		.model {
-			display: none;
+			margin-top: 8px;
 		}
 		.turn {
 			display: none;

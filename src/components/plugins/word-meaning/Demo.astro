@@ -15,12 +15,12 @@ import Word from "./Word.astro";
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[668, 720]}
+	phone={[520, 720]}
 	label="回答の中の「冪等」を選んで「意味を調べる」を押すと、そのすぐ下に、その文での意味が一言で出る"
 >
 	<Window worktree="contact-form">
 		<Session name="問い合わせのフォーム" worktree="contact-form" repository="sample-site">
-			<i class="near" data-spot="text"></i>
+			<i class="near" data-spot="text"></i><i class="near standing" data-spot="standing"></i>
 			<Answer at="11:02" request="送信に失敗したら、やり直すようにして" took="11:09 · 7 分">
 				<strong class="title">失敗したら、2 回までやり直します</strong>
 				<p>
@@ -28,6 +28,7 @@ import Word from "./Word.astro";
 						spot="first"
 						word="冪等"
 						meaning="ここでは、同じ問い合わせが何度届いても、受け付けるのは一度だけになること。"
+						back={216}
 						selected={during(["selecting", "closed"])}
 						offer={during(["selected", "asking"])}
 						asking={during(["asking", "told"])}
@@ -39,6 +40,7 @@ import Word from "./Word.astro";
 						spot="second"
 						word="衝突"
 						meaning="ここでは、main とこの worktree が同じ行を別々に変えていて、どちらを残すかを決める必要があること。"
+						back={122}
 						selected={during(["choosing", "back"])}
 						offer={during(["chosen", "wondering"])}
 						asking={during(["wondering", "answered"])}
@@ -59,6 +61,10 @@ import Word from "./Word.astro";
 		left: calc(50% - 372 * var(--u));
 		width: calc(744 * var(--u));
 		height: calc(300 * var(--u));
+	}
+	/* While nothing plays: between two lines on both sides, so that none is cut in half. */
+	.near.standing {
+		top: calc(200 * var(--u));
 	}
 	@container (max-width: 560px) {
 		.near {

@@ -28,11 +28,10 @@ const opened = {};
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[668, 720]}
+	phone={[520, 720]}
 	label="会話の横に GitHub Actions の実行を出し、落ちたジョブのログの末尾で理由を読む。その場で直すように頼むと、次の実行が成功に変わる"
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
-		<i class="near both" data-spot="both"></i>
 		<Session
 			name="登録の画面"
 			worktree="sign-up"
@@ -88,11 +87,5 @@ const opened = {};
 		left: 0;
 		width: calc(700 * var(--u));
 		height: calc(330 * var(--u));
-	}
-	.near.both {
-		right: 0;
-		left: auto;
-		width: calc(1156 * var(--u));
-		height: calc(590 * var(--u));
 	}
 </style>

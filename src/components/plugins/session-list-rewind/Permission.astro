@@ -25,6 +25,16 @@ const { tool, on } = Astro.props;
 </div>
 
 <style>
+	@container (max-width: 560px) {
+		.permission p span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.permission .input {
+			display: none;
+		}
+	}
 	.permission {
 		--icon: 16;
 		display: flex;

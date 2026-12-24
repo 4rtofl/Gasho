@@ -9,7 +9,6 @@ import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
-import Clock from "@lucide/astro/icons/clock";
 import ArrowUpRight from "@lucide/astro/icons/external-link";
 import FileDiff from "@lucide/astro/icons/file-diff";
 import FolderX from "@lucide/astro/icons/folder-x";
@@ -27,16 +26,10 @@ import Trash from "@lucide/astro/icons/trash";
 import { during } from "./film.ts";
 import Review from "./Review.astro";
 
-const checks = [
-	{ name: "lint", done: true },
-	{ name: "typecheck", done: true },
-	{ name: "build", done: true },
-	{ name: "test", done: false },
-];
-const asked = during(["talking", "checking"]);
-const approved = during(["checking"]);
+const asked = during(["talking", "approved"]);
+const approved = during(["approved"]);
 const tabs = [
-	{ icon: MessagesSquare, label: "会話", open: asked },
+	{ icon: MessagesSquare, label: "会話", open: {} },
 	{
 		icon: GitCommit,
 		label: "コミット",
@@ -45,11 +38,9 @@ const tabs = [
 			{ count: 4, when: approved },
 		],
 	},
-	{ icon: ListChecks, label: "チェック", counts: [{ count: checks.length, when: {} }], open: approved },
+	{ icon: ListChecks, label: "チェック", counts: [{ count: 4, when: {} }] },
 	{ icon: FileDiff, label: "ファイル", counts: [{ count: 5, when: {} }] },
 ];
-const pending = during(["checking", "passed"]);
-const passed = during(["passed"]);
 const open = during(["talking", "merged"]);
 const merged = during(["merged"]);
 ---
@@ -57,14 +48,13 @@ const merged = during(["merged"]);
 <div class="pull">
 	<div class="main">
 		<i class="read" {...during(["reading", "back"])}></i>
-		<i class="near" data-spot="checks"></i>
 		<i class="near head" data-spot="head"></i>
 		<div class="where"><span>Pull request #42 · example/sample-app</span><span class="kit-button small ghost">GitHub<ArrowUpRight /></span><RefreshCw /></div>
 		<div class="title"><b>ログインのエラーを直す</b><Pencil /></div>
 		<div class="state">
 			<span class="kit-badge success" {...open}><GitPullRequest />Open</span>
 			<span class="kit-badge merged appears" {...merged}><GitMerge />Merged</span>
-			<span {...asked}>you が 20 分前に作成</span><span {...approved}>you が 40 分前に作成</span><span {...asked}>更新 3 分前</span><span {...during(["checking", "merged"])}>更新 2 分前</span><span {...merged}>更新 1 分前</span>
+			<span {...asked}>you が 20 分前に作成</span><span {...approved}>you が 40 分前に作成</span><span {...asked}>更新 3 分前</span><span {...during(["approved", "merged"])}>更新 2 分前</span><span {...merged}>更新 1 分前</span>
 			<span class="actions" {...open}><span class="kit-button small">Draft に戻す</span><span class="kit-button small">Pull request を閉じる</span></span>
 		</div>
 		<div class="row"><span>ブランチ</span><code>fix/login-error <s>→</s> main</code><span class="lines"><b {...asked}>+41</b><b {...approved}>+48</b> <i>−12</i></span><span class="kit-badge warning" {...asked}><u></u>修正の依頼あり</span><span class="kit-badge success" {...approved}><u></u>承認済み</span></div>
@@ -74,15 +64,10 @@ const merged = during(["merged"]);
 			<div><b>マージできません</b><small>修正の依頼が出ています</small></div>
 			<span class="kit-button">自動マージを入れる</span>
 		</div>
-		<div class="merge" {...pending}>
-			<span class="mark"><Clock /></span>
-			<div><b>チェックを待っています</b><small>test が終わると、マージできます</small></div>
-			<span class="kit-button">自動マージを入れる</span>
-		</div>
-		<div class="merge can" {...during(["passed", "confirming"], ["merging", "merged"])}>
+		<div class="merge can" {...during(["approved", "confirming"], ["merging", "merged"])}>
 			<span class="mark"><CircleCheck /></span>
 			<div><b>マージできます</b><small>Squash・ブランチは残す</small></div>
-			<span class="split" data-spot="merge" {...during(["passed", "confirming"])}><span class="kit-button primary"><GitMerge />マージする…</span><span class="kit-button primary"><ChevronDown /></span></span>
+			<span class="split" data-spot="merge" {...during(["approved", "confirming"])}><span class="kit-button primary"><GitMerge />マージする…</span><span class="kit-button primary"><ChevronDown /></span></span>
 			<span class="kit-button primary doing" {...during(["merging", "merged"])}><LoaderCircle class="kit-spin" />マージしています…</span>
 		</div>
 		<div class="merge can" {...during(["confirming", "merging"])}>
@@ -103,29 +88,7 @@ const merged = during(["merged"]);
 				))
 			}
 		</div>
-		<div class="talk" {...asked}><Review /></div>
-		<div class="counts" {...approved}>
-			<span class="kit-badge warning" {...pending}><u></u>実行中 1</span>
-			<span class="kit-badge success" {...pending}><u></u>成功 3</span>
-			<span class="kit-badge success" {...passed}><u></u>成功 4</span>
-		</div>
-		<div class="checks" {...approved}>
-			{
-				checks.map(({ name, done }) => (
-					<div>
-						{done ? (
-							<CircleCheck class="ok" />
-						) : (
-							<>
-								<span class="running" {...pending}><LoaderCircle class="kit-spin" /></span>
-								<span class="ok pops" {...passed}><CircleCheck /></span>
-							</>
-						)}
-						{name}
-					</div>
-				))
-			}
-		</div>
+		<div class="talk"><Review /></div>
 	</div>
 	<div class="side">
 		<div><b>レビュアー</b><span class="kit-badge outline warning" {...asked}><CircleAlert />mio<small>修正を依頼</small></span><span class="kit-badge outline success" {...approved}><CircleCheck />mio<small>承認</small></span></div>
@@ -203,7 +166,6 @@ const merged = during(["merged"]);
 	.state,
 	.row,
 	.actions,
-	.counts,
 	.issue,
 	.none {
 		display: flex;
@@ -374,41 +336,6 @@ const merged = during(["merged"]);
 		color: var(--soft);
 		font: 400 calc(10 * var(--u)) / calc(16 * var(--u)) var(--mono);
 	}
-	.counts {
-		gap: calc(6 * var(--u));
-	}
-	.checks {
-		border: 1px solid var(--edge);
-		border-radius: calc(12 * var(--u));
-	}
-	.checks div {
-		display: flex;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		height: calc(40 * var(--u));
-		padding: 0 calc(12 * var(--u));
-	}
-	.checks div + div {
-		border-top: 1px solid var(--edge);
-	}
-	.checks span {
-		display: grid;
-	}
-	.checks .ok,
-	.checks :global(.ok) {
-		color: #00d492;
-	}
-	.running {
-		color: #ffb900;
-	}
-	:global([data-playing]) .pops {
-		animation: pull-pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
-	}
-	@keyframes pull-pop {
-		from {
-			scale: 0.3;
-		}
-	}
 
 	.side {
 		display: flex;
@@ -455,11 +382,13 @@ const merged = during(["merged"]);
 		inset: 0;
 		z-index: 3;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		place-items: center;
 		background: #0006;
 	}
 	.dialog {
 		width: calc(512 * var(--u));
+		max-width: calc(100% - 24 * var(--u));
 		padding: calc(16 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(12 * var(--u));

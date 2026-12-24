@@ -6,9 +6,13 @@
 // The conversation of the pull request: its body, the box for a comment, and a review with what it says on a line of
 // the code.
 import ChevronUp from "@lucide/astro/icons/chevron-up";
+import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import ArrowUpRight from "@lucide/astro/icons/external-link";
+import { during } from "./film.ts";
 
+const asked = during(["talking", "approved"]);
+const approved = during(["approved"]);
 const lines: { old?: number; now?: number; text: string }[] = [
 	{ old: 37, now: 37, text: "  const res = await login(email, password);" },
 	{ old: 38, now: 38, text: "  if (!res.ok) {" },
@@ -18,17 +22,24 @@ const lines: { old?: number; now?: number; text: string }[] = [
 ---
 
 <div class="card">
-	<p class="head"><b>you</b> が作成 <span>20 分前</span><ChevronUp /></p>
+	<p class="head"><b>you</b> が作成 <span {...asked}>20 分前</span><span {...approved}>40 分前</span><ChevronUp /></p>
 	<p class="text">パスワードが違うとき、入力欄の下にエラーを出す。</p>
 </div>
 <div class="comment">
 	<p>コメントを書く（Markdown。⌘ + Enter で送る）</p>
 	<span class="kit-button primary">コメントする</span>
 </div>
+<div class="entry appears" data-spot="approval" {...approved}>
+	<span class="node good"><CircleCheck /></span>
+	<div class="card">
+		<p class="head"><b>mio</b> がレビュー <span class="kit-badge success">承認</span><span>1 分前</span><ChevronUp /></p>
+		<p class="text">分かれていて、読みやすくなりました。</p>
+	</div>
+</div>
 <div class="entry">
 	<span class="node"><CircleAlert /></span>
 	<div class="card">
-		<p class="head"><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><span>3 分前</span><ChevronUp /></p>
+		<p class="head"><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><span {...asked}>3 分前</span><span {...approved}>23 分前</span><ChevronUp /></p>
 		<div class="text">
 			<p>1 か所だけお願いします。</p>
 			<p class="soft">コードの行に 1 件 <span>GitHub で読む <ArrowUpRight /></span></p>
@@ -37,7 +48,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 				<div class="diff">
 					{lines.map(({ old, now, text }) => <p class:list={{ add: !old, del: !now }}><i>{old}</i><i>{now}</i><i>{!old ? "+" : !now ? "−" : ""}</i>{text}</p>)}
 				</div>
-				<div class="said"><p><b>mio</b> 3 分前</p>通信が切れたときにも、この文が出ます。分けられますか？</div>
+				<div class="said"><p><b>mio</b> <span {...asked}>3 分前</span><span {...approved}>23 分前</span></p>通信が切れたときにも、この文が出ます。分けられますか？</div>
 			</div>
 		</div>
 	</div>
@@ -128,6 +139,11 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		border-radius: 50%;
 		background: #fe9a001a;
 		color: #ffb900;
+	}
+	.good {
+		border-color: #00bc7d80;
+		background: #00bc7d1a;
+		color: #00d492;
 	}
 	.thread {
 		margin-top: calc(10 * var(--u));

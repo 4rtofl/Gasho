@@ -12,7 +12,6 @@ import { buttons, demos } from "../../components/plugins/demos.ts";
 import { byOrder, groups } from "../../components/plugins/groups.ts";
 import { mores } from "../../components/plugins/mores.ts";
 import Page from "../../layouts/Page.astro";
-import { phrases } from "../../phrases.ts";
 
 export function getStaticPaths() {
 	const shown = plugins.filter(({ id }) => demos.has(id)).sort(byOrder);
@@ -61,16 +60,16 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 ---
 
 <Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${relief}`}>
-	<div class="wrap">
+	<article class="wrap" data-phrases>
 		<div class="intro">
 			<div>
 				<p class="group"><a href="/plugins/">プラグイン</a>{group && <a href={`/plugins/#${group.id}`}>{group.name}</a>}</p>
 				<h1 class={name.length > 16 ? "long" : undefined}>{name}</h1>
 			</div>
 			<div>
-				<p class="trouble" set:html={phrases(trouble)} />
-				<p class="lead" set:html={phrases(relief)} />
-				<p class="install"><a href="#install">入れ方<ArrowDown size={15} /></a><span set:html={phrases(about)} /></p>
+				<p class="trouble">{trouble}</p>
+				<p class="lead">{relief}</p>
+				<p class="install"><a href="#install">入れ方<ArrowDown size={15} /></a><span>{about}</span></p>
 			</div>
 		</div>
 
@@ -83,7 +82,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 				<h2>入れ方</h2>
 				<div>
 					<ol>
-						{[`サイドバーの「プラグイン」の「探す」で「${name}」を選び、「入れる」を押します。${seen}`, ...begin].map((step) => <li set:html={phrases(step)} />)}
+						{[`サイドバーの「プラグイン」の「探す」で「${name}」を選び、「入れる」を押します。${seen}`, ...begin].map((step) => <li>{step}</li>)}
 					</ol>
 					<p class="out">外すときも、同じ画面の「外す」です。</p>
 					<details>
@@ -101,7 +100,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 				{usage && <div><dt>プランの使用量</dt><dd>{usage}</dd></div>}
 				<div><dt>このプラグインに許す操作</dt><dd>{uses.length > 0 ? <ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul> : "ありません。セッションや worktree を操作しません。"}</dd></div>
 				{runsOn && <div><dt>動く場所</dt><dd>{runsOn === "machines" ? "画面と、エージェントを動かすすべてのマシン（working server）" : "画面と、Gasho サーバー（並べ方を決める部分）"}</dd></div>}
-				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li set:html={phrases(able)} />)}</ul></dd></div>}
+				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
 				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
 				<div>
 					<dt>コード</dt>
@@ -114,7 +113,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.use}</span></a>
 			<a href={`/plugins/${next.id}/`}><span><b>{next.name}</b>{next.use}</span><ArrowRight size={18} /></a>
 		</nav>
-	</div>
+	</article>
 </Page>
 
 <style>
@@ -150,15 +149,6 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		font-weight: 560;
 		line-height: 1.75;
 		text-wrap: balance;
-	}
-	/* As the headings (global.css): what one reads first does not break in the middle of a word either. */
-	@supports not (word-break: auto-phrase) {
-		.trouble,
-		.lead,
-		.install span {
-			overflow-wrap: anywhere;
-			word-break: keep-all;
-		}
 	}
 	.trouble {
 		margin-bottom: 4px;

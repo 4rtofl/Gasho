@@ -54,6 +54,14 @@ const keep = (text: string) => {
 	const whole = `<span class="whole">${text.slice(at)}</span>`;
 	return last === "" ? text : at === 0 ? whole : `<span>${text.slice(0, at)}${whole}</span>`;
 };
+/** What has `data-phrases`. No element of the same name is in it. */
+const marked = /(<(\w+)\b[^>]* data-phrases\b[^>]*>)(.*?)(<\/\2>)/gs;
+/** Firefox takes a <wbr> for an item of its own where the texts are laid out side by side: in a box, a text is one item. */
+const boxed = (html: string) =>
+	html.replace(marked, (_, open, _name, inside: string, close) => {
+		const texts = inside.replace(/(?<=>)(?:[^<>]|<wbr>)*<wbr>(?:[^<>]|<wbr>)*(?=<)/g, "<span>$&</span>");
+		return open + texts + close;
+	});
 
 /**
  * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
@@ -76,10 +84,7 @@ export const breaks = (): AstroIntegration => ({
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
 						close,
 				);
-				writeFileSync(
-					file,
-					html.replace(lasts, (_, text: string, close) => keep(text) + close),
-				);
+				writeFileSync(file, boxed(html.replace(lasts, (_, text: string, close) => keep(text) + close)));
 			}
 		},
 	},

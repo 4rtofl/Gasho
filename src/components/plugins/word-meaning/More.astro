@@ -7,7 +7,6 @@
 import Copy from "@lucide/astro/icons/copy";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import X from "@lucide/astro/icons/x";
-import { phrases } from "../../../phrases.ts";
 import More from "../kit/More.astro";
 
 const word = "トークン";
@@ -40,7 +39,7 @@ const answers = [
 						<div class="popup" style={`--at: ${at}px`}>
 							<small>意味を調べる<X size={13} /></small>
 							<small>{word}</small>
-							<p set:html={phrases(meaning)} />
+							<p>{meaning}</p>
 							<div class="acts"><span>もう一度調べる<RefreshCw size={13} /></span><span>コピー<Copy size={13} /></span></div>
 						</div>
 					</div>

@@ -117,8 +117,9 @@ const findings = [
 	<div class="rows">
 		{
 			pulls.map(({ number, repository, title, by, ago, branch, idle, started, reviewing, good, bad, act, busy }) => (
-				<div class="row" data-spot={`row-${number}`} {...(busy && during(["list", "cleared"]))}>
+				<div class="row" {...(busy && during(["list", "cleared"]))}>
 					{bad && <i class="shown" {...reading} />}
+					{busy && <i class="leaves" {...during(["leaving"])} />}
 					<GitPullRequest class="open" />
 					<div class="text">
 						<p>
@@ -162,13 +163,13 @@ const findings = [
 	</div>
 </div>
 </div>
-<div class="toast appears" {...during(["asked"])}>「差し戻す」をセッションに送りました。<u>セッションを開く</u><X /></div>
-<div class="shade" {...during(["choosing", "waiting"])}>
+<div class="toast appears" {...during(["asked", "leaving"])}>「差し戻す」をセッションに送りました。<u>セッションを開く</u><X /></div>
+<div class="shade" {...during(["choosing", "begun"])}>
 	<div class="dialog appears" data-spot="dialog">
-		<b {...choosing}>まとめてレビューさせますか</b><b {...going}>まとめてレビューさせています</b><b {...during(["started", "waiting"])}>まとめてレビューさせました</b>
+		<b {...choosing}>まとめてレビューさせますか</b><b {...going}>まとめてレビューさせています</b><b {...during(["started", "begun"])}>まとめてレビューさせました</b>
 		<p class="soft" {...choosing}>選んだ Pull request ごとに、レビュー用の worktree を作ってセッションを起動し、「レビューする」を送ります。セッションは開かずに、1 件ずつ進めます。</p>
 		<p class="soft" {...going}>1 件ずつ、worktree を作ってセッションを起動し、指示を送っています。閉じても、ほかの画面に移っても続けます。フォルダーを信頼するかは、このページで聞きます。ほかの画面にいるあいだは、このページに戻るまで待ちます。</p>
-		<p class="soft" {...during(["started", "waiting"])}>終わりました。始めたセッションは、ここかサイドバーから開けます。</p>
+		<p class="soft" {...during(["started", "begun"])}>終わりました。始めたセッションは、ここかサイドバーから開けます。</p>
 		<div class="rows">
 			{
 				batch.map(({ clock, busy, done }, i) => {
@@ -189,7 +190,7 @@ const findings = [
 		</div>
 		<div class="end">
 			<span class="kit-button" {...choosing}>やめる</span><span class="kit-button primary" data-spot="start" {...choosing}>4 件のレビューを始める</span>
-			<span class="kit-button" {...during(["first", "waiting"])}>閉じる</span>
+			<span class="kit-button" data-spot="shut" {...during(["first", "begun"])}>閉じる</span>
 		</div>
 	</div>
 </div>
@@ -207,7 +208,13 @@ const findings = [
 </div>
 
 <style>
-	/* The ones below move up when it goes. */
+	/* It fades, and the ones below move up. */
+	.row:has(> .leaves:not([hidden])) {
+		opacity: 0;
+	}
+	:global([data-playing]) .row:has(> .leaves) {
+		transition: opacity 0.35s;
+	}
 	:global([data-playing]) .rows > .row[hidden] ~ .row {
 		animation: review-rise 0.4s cubic-bezier(0.3, 0, 0.1, 1);
 	}

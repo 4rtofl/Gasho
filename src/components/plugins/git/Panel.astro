@@ -49,7 +49,6 @@ const pulls = [
 ];
 ---
 
-<i class="near" data-spot="panel-top"></i>
 <div {...during(["pulls", "pull"])}>
 	<PanelHead about="example/sample-site">Pull requests</PanelHead>
 	<div class="content">
@@ -92,18 +91,18 @@ const pulls = [
 	<PanelHead about="example/sample-site">Issue #31</PanelHead>
 	<div class="content item">
 		<p class="soft back"><ArrowLeft />Issues の一覧</p>
-		<div>
+		<div data-spot="issue-title">
 			<strong class="title">送信したあとに、何も出ない</strong>
 			<p class="soft state"><span class="kit-badge success"><CircleDot />Open</span>mio が 一昨日作成<span>更新 2 時間前</span></p>
 			<p class="state"><span class="label soft"><i style={`background: ${bug.color}`}></i>{bug.name}</span></p>
 		</div>
 		<div class="card">
 			<p><b>mio</b>一昨日</p>
-			<p>送信を押しても画面が変わらず、届いたのかが分からない。送れたら、その場に「受け付けました」と出したい。</p>
+			<p>送信を押しても画面が変わらず、届いたか分からない。「受け付けました」と出したい。</p>
 		</div>
 		<div class="card" data-spot="comment">
 			<p><b>sora</b>2 時間前</p>
-			<p>二度押しも起きています。送っているあいだは、ボタンを押せなくするとよさそう。</p>
+			<p>二度押しも起きています。送っているあいだは、押せなくしませんか。</p>
 		</div>
 	</div>
 </div>
@@ -133,14 +132,6 @@ const pulls = [
 </div>
 
 <style>
-	/* Where the camera goes. */
-	.near {
-		position: absolute;
-		top: 0;
-		right: 0;
-		width: calc(640 * var(--u));
-		height: calc(478 * var(--u));
-	}
 	.content {
 		padding: calc(16 * var(--u));
 		font-size: calc(14 * var(--u));

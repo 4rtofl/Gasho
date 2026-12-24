@@ -22,8 +22,8 @@ const lines: { when: When; html: string }[] = [
 	{ when: during(["served"]), html: "&nbsp;" },
 	{ when: during(["served"]), html: '  <b class="green">➜</b>  Local:   <b class="cyan">http://localhost:5173/</b>' },
 	{ when: during(["served"]), html: '  <b class="green">➜</b>  <b class="dim">Network: use --host to expose</b>' },
-	{ when: during(["edited"]), html: update("15:20:41", "sign-up.tsx") },
-	{ when: during(["styled"]), html: update("15:21:07", "sign-up.css") },
+	{ when: during(["updated"]), html: update("15:20:41", "sign-up.tsx") },
+	{ when: during(["restyled"]), html: update("15:21:07", "sign-up.css") },
 	{ when: during(["repaired"]), html: update("15:23:19", "strength.ts") },
 ];
 ---

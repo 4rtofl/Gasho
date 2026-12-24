@@ -93,8 +93,8 @@ const [first, second, third] = pages.map(({ when }) => when);
 			</div>
 		</Session>
 	</Window>
-	{/* The key that is held, as the pointer shows what is pressed. */}
-	<div slot="titles" class="key" {...during(["reaching", "opening"])}><i {...during(["holding", "sent"])}></i><b>1</b></div>
+	{/* The key that is held, right under what it sends. */}
+	<div slot="titles" class="key" {...during(["reaching", "released"])}><i {...during(["holding", "sent"])}></i><b>1</b></div>
 </Film>
 
 <style>
@@ -108,8 +108,8 @@ const [first, second, third] = pages.map(({ when }) => when);
 	}
 	.key {
 		position: absolute;
-		top: 9%;
-		right: 7%;
+		top: 79%;
+		left: 20%;
 		width: clamp(52px, 8cqw, 100px);
 		aspect-ratio: 1;
 		border-radius: 20%;

@@ -34,10 +34,8 @@ const states: Is[] = [
 	phone={[520, 720]}
 	label="セッションの隣のタブ #42 で Pull request を開くと、mio がコードの行に付けたコメントが、差分と一緒に出る。会話に戻って直させると、mio の承認が届いてタブに 1 と出る。マージすると「worktree とセッションを削除」が出て、消すとサイドバーから login-error が無くなる"
 >
-	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "removed"])}>
+	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "gone"])}>
 		<div class="kit-tabs" {...during(["talking", "removed"])}>
-			<i class="near" data-spot="tabs"></i>
-			<i class="near review" data-spot="review"></i>
 			<span data-spot="session"><i class="open" {...talking}></i><Dot states={states} />ログインのエラー<X /></span>
 			<span data-spot="tab">
 				<i class="open" {...pull}></i>
@@ -86,21 +84,6 @@ const states: Is[] = [
 		flex-direction: column;
 		min-height: 0;
 	}
-	/* Where the camera goes: the tabs, with some of what is under them. */
-	.near {
-		position: absolute;
-		top: 0;
-		left: calc(17 * var(--u));
-		width: calc(840 * var(--u));
-		height: calc(300 * var(--u));
-	}
-	/* All of the pull request, down to the newest review. */
-	.near.review {
-		top: calc(126 * var(--u));
-		left: calc(40 * var(--u));
-		width: calc(100% - 80 * var(--u));
-		height: calc(512 * var(--u));
-	}
 	b {
 		--icon: 14;
 		display: grid;
@@ -120,11 +103,14 @@ const states: Is[] = [
 		font: 400 calc(10 * var(--u)) / calc(15 * var(--u)) var(--app-font);
 	}
 	:global([data-playing]) em {
-		animation: pull-pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+		animation: pull-pop 0.9s ease-in-out;
 	}
 	@keyframes pull-pop {
 		from {
 			scale: 0.3;
+		}
+		40% {
+			scale: 1.9;
 		}
 	}
 </style>

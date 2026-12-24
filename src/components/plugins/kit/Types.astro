@@ -15,7 +15,7 @@ interface Props {
 <Answer at="10:12" request="注文の API の型を、1 か所にまとめて" took="10:20 · 8 分">
 	<strong class="title">型を api/order.ts にまとめました</strong>
 	<p>3 つのファイルにあった同じ型を消し、<code>npm run typecheck</code> を通しました。{Astro.props.open ? "コミットは、まだしていません。" : <>PR <u>#38</u> です。</>}</p>
-	<div class="source" data-spot="code">
+	<div class="source">
 		<p>ts<span>コピー</span></p>
 		<pre>export type Order = &#123;
   id: string;

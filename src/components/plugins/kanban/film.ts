@@ -9,10 +9,10 @@ export const { scenes, still, during } = film(
 		{
 			name: "次の 1 枚を見つける",
 			about: "自分が動くカードは、左の「自分の番」に集まります。",
-			length: 3800,
+			length: 5600,
 			beats: [
 				{ at: 0, moment: "board" },
-				{ at: 1200, look: { at: "near", zoom: 1.4, phone: 1, over: 1300 } },
+				{ at: 900, look: { at: "near", zoom: 1.4, phone: 1, over: 1300 } },
 			],
 		},
 		{

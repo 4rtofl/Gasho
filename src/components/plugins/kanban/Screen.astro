@@ -57,7 +57,7 @@ const counts = (id: string, count: number) => {
 	<div class="columns">
 		{
 			columns.map(({ id, name, color, width, brief, cards }) => (
-				<div class="column" style={`--width: ${width}; --column: ${color}`} data-spot={`column-${id}`}>
+				<div class:list={["column", { mine: id === "mine" }]} style={`--width: ${width}; --column: ${color}`}>
 					<div class="head">
 						<i class:list={["kit-dot", { pulse: id === "agent" }]} style={`--dot: 8; --color: ${color}`} />
 						<b>{name}</b>
@@ -94,7 +94,7 @@ const counts = (id: string, count: number) => {
 	</div>
 
 	<i class="near" data-spot="near" />
-	<div class="menu appears" data-spot="menu" {...during(["menu", "chosen"])}>
+	<div class="menu appears" {...during(["menu", "chosen"])}>
 		<p><b>og-image</b><span>PR がまだない</span></p>
 		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
 		<hr />
@@ -237,7 +237,7 @@ const counts = (id: string, count: number) => {
 	}
 	/* Two columns fit on a phone. The next ones are scrolled to. */
 	@container (max-width: 560px) {
-		.column[data-spot="column-mine"] {
+		.column.mine {
 			width: calc(250 * var(--u));
 		}
 		.along:not([hidden]) + .columns {

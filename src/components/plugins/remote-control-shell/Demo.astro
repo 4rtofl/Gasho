@@ -37,9 +37,8 @@ const states: Is[] = [
 			states={states}
 			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
 			panel={open}
-			aside={during(["watched", "edited"])}
+			aside={during(["watched", "updated"])}
 		>
-			<i class="near header" data-spot="header"></i>
 			<Answer at="15:18" request="登録の画面に、パスワードの強さを出して" took="15:24 · 6 分" when={finished}>
 				<div slot="work" {...during(["working", "finished"])}>
 					<Working
@@ -66,20 +65,3 @@ const states: Is[] = [
 		</Session>
 	</Window>
 </Film>
-
-<style>
-	/* Where the camera goes: the header with the start of the conversation. */
-	.near {
-		position: absolute;
-		top: 0;
-		right: 0;
-		width: calc(1156 * var(--u));
-		height: calc(590 * var(--u));
-	}
-	.header {
-		right: auto;
-		left: 0;
-		width: calc(700 * var(--u));
-		height: calc(330 * var(--u));
-	}
-</style>

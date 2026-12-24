@@ -13,14 +13,14 @@ export const { scenes, still, during } = film(
 		{
 			name: "次の指示が、先に並ぶ",
 			about: "返答が終わると候補が出て、押すとそのまま送ります。",
-			length: 8600,
+			length: 9800,
 			beats: [
 				{ at: 0, moment: "working", look: beside },
 				{ at: 600, look: { at: "page", zoom: 1.6, phone: 1 } },
 				{ at: 2000, moment: "answered" },
-				{ at: 3400, moment: "suggested" },
-				{ at: 5400, moment: "sending", press: "yes" },
-				{ at: 6200, moment: "committing" },
+				{ at: 3700, moment: "suggested" },
+				{ at: 6600, moment: "sending", press: "yes" },
+				{ at: 7500, moment: "committing" },
 			],
 		},
 		{
@@ -34,6 +34,7 @@ export const { scenes, still, during } = film(
 				{ at: 3100, moment: "reaching" },
 				{ at: 3800, moment: "holding" },
 				{ at: 3800 + HOLD, moment: "sent" },
+				{ at: 4300 + HOLD, moment: "released" },
 				{ at: 4400 + HOLD, look: { at: "page", zoom: 1.6, phone: 1, over: 1300 } },
 				{ at: 5900 + HOLD, moment: "opening" },
 				{ at: 7100 + HOLD, moment: "opened" },

@@ -13,15 +13,15 @@ export const { scenes, still, during } = film(
 		{
 			name: "Issue を読みながら、頼める",
 			about: "コメントまで読んで、左の入力欄にそのまま頼みを書けます。",
-			length: 12500 + typed,
+			length: 14300 + typed,
 			beats: [
 				{ at: 0, moment: "talk", look: beside },
-				{ at: 1300, moment: "list", press: "issues" },
-				{ at: 3000, moment: "issue", press: "issue-31" },
-				{ at: 4200, look: { at: "comment", zoom: 1.9, phone: 1 } },
-				{ at: 7800, moment: "ready", look: { at: ["composer", "comment"], zoom: beside.zoom, phone: 1 } },
-				{ at: 9400, moment: "writing", press: "field" },
-				{ at: 10400 + typed, moment: "asked", press: "send" },
+				{ at: 1500, moment: "list", press: "issues" },
+				{ at: 3300, moment: "issue", press: "issue-31" },
+				{ at: 4300, look: { at: ["issue-title", "comment"], zoom: 1.5, phone: 1 } },
+				{ at: 9400, moment: "ready", look: { at: ["composer", "comment"], zoom: beside.zoom, phone: 1 } },
+				{ at: 11100, moment: "writing", press: "field" },
+				{ at: 12100 + typed, moment: "asked", press: "send" },
 			],
 		},
 		{

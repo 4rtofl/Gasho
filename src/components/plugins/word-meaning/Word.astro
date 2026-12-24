@@ -11,7 +11,7 @@ import X from "@lucide/astro/icons/x";
 import type { When } from "../../film/script.ts";
 
 interface Props {
-	/** Its spots are `-start`, `-end` and `-ask` of this. */
+	/** Its spots are `-start`, `-end`, `-ask` and `-close` of this. */
 	spot: string;
 	word: string;
 	meaning: string;
@@ -31,7 +31,7 @@ const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props
 	><span class="popup" {...offer}><small>意味を調べる<X /></small><span class="act" data-spot={`${spot}-ask`}>意味を調べる<BookOpen /></span></span
 	><span class="popup" {...asking}><small>意味を調べる<X /></small><small>意味を調べています…</small><i class="bar"></i></span
 	><span class="popup" {...told}
-		><small>意味を調べる<X /></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
+		><small>意味を調べる<i class="shut" data-spot={`${spot}-close`}><X /></i></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
 			><span class="act">もう一度調べる<RefreshCw /></span><span class="act">コピー<Copy /></span></span
 		></span
 	></span
@@ -71,6 +71,9 @@ const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props
 		right: 0;
 		left: auto;
 	}
+	.shut {
+		display: grid;
+	}
 	.popup {
 		--icon: 13;
 		position: absolute;
@@ -91,7 +94,10 @@ const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props
 		line-height: 1.6;
 	}
 	@container (max-width: 560px) {
-		.popup {
+		.shut {
+		display: grid;
+	}
+	.popup {
 			left: calc(var(--back) * -1 * var(--u));
 		}
 	}

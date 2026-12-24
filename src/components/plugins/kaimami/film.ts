@@ -26,7 +26,7 @@ export const { scenes, still, during } = film(
 		{
 			name: "落ちた理由も、作業中に聞ける",
 			about: "質問を書いて「覗く」を押すと、答えが上に足されます。",
-			length: 15300 + typed,
+			length: 16500 + typed,
 			beats: [
 				{ at: 0, moment: "checking", look: beside },
 				{ at: 1000, moment: "failed" },
@@ -35,10 +35,10 @@ export const { scenes, still, during } = film(
 				{ at: 5000, moment: "typing", press: "field" },
 				{ at: 6000 + typed, moment: "asking", press: "ask" },
 				{ at: 7300 + typed, moment: "told" },
-				{ at: 10700 + typed, look: { ...beside, over: 1100 } },
-				{ at: 12000 + typed, moment: "fixing" },
-				{ at: 12900 + typed, moment: "again" },
-				{ at: 13900 + typed, moment: "passed" },
+				{ at: 11900 + typed, look: { ...beside, over: 1100 } },
+				{ at: 13200 + typed, moment: "fixing" },
+				{ at: 14100 + typed, moment: "again" },
+				{ at: 15100 + typed, moment: "passed" },
 			],
 		},
 	],

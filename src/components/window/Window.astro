@@ -35,7 +35,7 @@ const { menu, reactions = [], repositories } = Astro.props;
 <div class="window">
 	<div class="sidebar" data-spot="sidebar">
 		<div class="brand"><img src="/icon.svg" alt="" /><span>Gasho</span></div>
-		<div data-spot="menu">{
+		<div class="entries"><i data-spot="menu"></i>{
 			menu.map(({ icon: Icon, label, spot, open, when }) => (
 				<div class="menu appears" data-spot={spot} {...when}>
 					{open && <i class="chosen" {...(typeof open === "object" && open)} />}
@@ -99,6 +99,15 @@ const { menu, reactions = [], repositories } = Astro.props;
 	.brand img {
 		width: calc(23 * var(--u));
 		height: calc(23 * var(--u));
+	}
+	.entries {
+		position: relative;
+	}
+	/* All of the entries, for the camera. On a phone, it goes to one of them. */
+	.entries > i {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
 	}
 	.menu,
 	.account {
@@ -202,6 +211,9 @@ const { menu, reactions = [], repositories } = Astro.props;
 	}
 	/* The letters of a screen are larger on a phone, next to its frame. */
 	@container (max-width: 560px) {
+		.entries > i {
+			display: none;
+		}
 		.window > :global(.main) {
 			--u: calc(100cqw / var(--phone-wide) * 1.2);
 			font-size: calc(14 * var(--u));

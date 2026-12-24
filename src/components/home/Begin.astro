@@ -33,7 +33,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <ol>
 	<li>
 		<b>マシンに入れる</b>
-		<p>Claude Code にログインした Mac か Linux に、セッションを動かす <span class="phrase">gasho-daemon と、</span>それをアプリにつなぐ <span class="phrase">gasho-hub を</span>入れます。</p>
+		<p>Claude Code か Codex にログインした Mac か Linux に、セッションを動かす <span class="phrase">gasho-daemon と、</span>それをアプリにつなぐ <span class="phrase">gasho-hub を</span>入れます。</p>
 		<div class="seen commands">
 			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={`コピー：${parts.join(" ")}`} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
 		</div>
@@ -50,7 +50,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	</li>
 	<li>
 		<b>repo を選んで、頼む</b>
-		<p>Claude Code で一度開いて信頼した repo が、一覧に出ます。選んで、ふだんの言葉で頼みます。worktree を分けて進めることも、頼めます。</p>
+		<p>Claude Code が信頼した repo から選ぶか、フォルダーのパスを入れます。あとは、ふだんの言葉で頼みます。worktree を分けて進めることも、頼めます。</p>
 		<div class="seen work" aria-hidden="true">
 			<span class="repository"><ChevronDown size={14} />sample-app</span>
 			{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}

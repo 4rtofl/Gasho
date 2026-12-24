@@ -22,7 +22,7 @@ const { made } = Astro.props;
 		<p>先の日付を入れると、登録できません。</p>
 	</div>
 	<div class="place">
-		<code>conversationEnd</code>
+		{!made && <code>conversationEnd</code>}
 		{[...requests, another].map((text) => <span>{text}</span>)}
 	</div>
 	<div class="field"><span>続けて指示する</span><i><ArrowUp size={15} /></i></div>

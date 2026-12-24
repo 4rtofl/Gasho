@@ -661,13 +661,14 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			grid-template-columns: minmax(0, 1fr);
 			align-content: start;
 			/* With the place that a card has left, so that nothing below moves. */
-			min-height: 433px;
+			min-height: 396px;
 			padding-bottom: 14px;
 		}
 		.cards {
 			gap: 4px;
 		}
-		.column:has(.none) {
+		.column:has(.none),
+		.column:last-child {
 			display: none;
 		}
 		/* Only the two between which the cards move are open. */

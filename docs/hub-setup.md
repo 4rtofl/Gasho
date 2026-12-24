@@ -132,9 +132,9 @@ gasho-daemon register --server <新しい URL> --code <登録コード>
 
 ## 動かないとき
 
-- **ログを見る**：Linux は `journalctl --user -u gasho-hub -n 100`、macOS は `~/Library/Logs/gasho-hub.log`
-- **入れたのに始まらない**：7742 をほかのプログラムが使っていると、常駐を始めずに終わります。そのプログラムを止めて、画面に出たコマンドで始めます
-- **アプリがつながらない**：同じマシンのブラウザーで `http://127.0.0.1:7740` が開くかを見ます。同じマシンで開いて、ほかのマシンからつながらないときは、ファイアウォールと `GASHO_ALLOW_NETS` を確かめます
+ログを見ます。Linux では `journalctl --user -u gasho-hub -n 100`、macOS では `~/Library/Logs/gasho-hub.log` です。
+
+アプリがつながらないときと、入れたのに始まらないときの直し方は、「[うまく動かないとき](troubleshooting.md#アプリがつながらない)」にあります。
 
 ## ファイルの場所
 

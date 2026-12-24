@@ -98,6 +98,8 @@ gasho-daemon hooks install
 
 ## 次に読むもの
 
+途中で止まったときは、「[うまく動かないとき](troubleshooting.md)」で、出た文から直し方を探します。
+
 - [使い方](usage.md)：worktree に分けて並行に進める、質問に答える、過去の会話を開く
 - [Gasho サーバー](hub-setup.md)：ほかのマシンやノート PC を、外からもつなぐ
 - [gasho-daemon](daemon-setup.md)：エージェントを動かすマシンを足す

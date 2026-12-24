@@ -14,6 +14,7 @@ import { type Doc, docs } from "../../components/docs/pages.ts";
 import Screen from "../../components/docs/Screen.astro";
 import Search from "../../components/docs/Search.astro";
 import SearchButton from "../../components/docs/SearchButton.astro";
+import Trouble from "../../components/docs/Trouble.astro";
 import Page from "../../layouts/Page.astro";
 
 export async function getStaticPaths() {
@@ -29,12 +30,13 @@ const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
 /** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
 const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
+const drawn = { answers: Answers, trouble: Trouble };
 const pictures = rest.flatMap((name, i) => {
 	if (i % 2) return [];
 	const html = rest[i + 1] ?? "";
 	// The numbers on the screen are those of the list under it.
 	const list = name === "screen" ? html.indexOf("</ol>") + 5 : 0;
-	return [{ name, list: html.slice(0, list), after: html.slice(list) }];
+	return [{ Picture: drawn[name as keyof typeof drawn], list: html.slice(0, list), after: html.slice(list) }];
 });
 const parts = headings.filter(({ depth }) => depth === 2);
 ---
@@ -53,9 +55,9 @@ const parts = headings.filter(({ depth }) => depth === 2);
 				{pictures.length === 0 && <Content />}
 				{pictures.length > 0 && <Fragment set:html={start} />}
 				{
-					pictures.map(({ name, list, after }) => (
+					pictures.map(({ Picture, list, after }) => (
 						<>
-							{name === "screen" ? <Screen><Fragment set:html={list} /></Screen> : <Answers />}
+							{Picture ? <Picture /> : <Screen><Fragment set:html={list} /></Screen>}
 							<Fragment set:html={after} />
 						</>
 					))

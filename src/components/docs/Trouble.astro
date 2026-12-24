@@ -1,0 +1,339 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+/** What Gasho goes through, and between which two of them each trouble is. */
+const stops = [
+	{ name: "アプリ", where: "手元のパソコン" },
+	{ name: "Gasho サーバー", where: "いつも動くマシン" },
+	{ name: "gasho-daemon", where: "エージェントのマシン" },
+	{ name: "Claude Code", where: "エージェントのマシン" },
+];
+const troubles: {
+	id: string;
+	name: string;
+	/** After which stop it is cut, or which stops have it themselves. */
+	cut?: number;
+	stops?: number[];
+	first: string;
+	run: string;
+	look: { bad: string; so: string }[];
+	href: string;
+}[] = [
+	{
+		id: "app",
+		name: "アプリがつながらない",
+		cut: 0,
+		first: "アプリを入れたパソコンの、ブラウザーで開く",
+		run: "http://<Gasho サーバー>:7742/api/health",
+		look: [
+			{ bad: '{"ok":true,…}', so: "つながる。アプリで「再接続」を押す" },
+			{ bad: "forbidden", so: "このパソコンのネットワークを許可する" },
+			{ bad: "つながらない", so: "アドレスと、サーバーが動いているかを見る" },
+		],
+		href: "#アプリがつながらない",
+	},
+	{
+		id: "machine",
+		name: "マシンがオフラインのまま",
+		cut: 1,
+		first: "エージェントのマシンで流す",
+		run: "gasho-daemon doctor",
+		look: [
+			{ bad: "✗ 登録", so: "登録コードで登録し直す" },
+			{ bad: "✗ Gasho サーバー", so: "アドレスと、許可したネットワークを見る" },
+			{ bad: "! daemon", so: "止まっているので、動かす" },
+		],
+		href: "#マシンがオフラインのまま",
+	},
+	{
+		id: "session",
+		name: "セッションが起動しない",
+		cut: 2,
+		first: "エージェントのマシンで流す",
+		run: "gasho-daemon doctor",
+		look: [
+			{ bad: "✗ Claude Code", so: "入れて、ログインする" },
+			{ bad: "! 端末", so: "その下の → に出る直し方を見る" },
+			{ bad: "どちらも ✓", so: "アプリに出た文を、下で探す" },
+		],
+		href: "#セッションが起動しない",
+	},
+	{
+		id: "notice",
+		name: "確認や通知が来ない",
+		cut: 2,
+		first: "エージェントのマシンで流す",
+		run: "gasho-daemon doctor",
+		look: [
+			{ bad: "! hooks", so: "gasho-daemon hooks install を流す" },
+			{ bad: "✗ hooks", so: "同じコマンドで、入れ直す" },
+			{ bad: "✓ hooks", so: "アプリの設定の「通知」を見る" },
+		],
+		href: "#確認や通知が来ない",
+	},
+	{
+		id: "update",
+		name: "更新できない",
+		stops: [1, 2],
+		first: "アプリの「端末」の画面で、理由を読む",
+		run: "1.126.0 への更新に失敗しました。何も変えていません。",
+		look: [
+			{ bad: "残っている", so: "指示が送られてから、もう一度" },
+			{ bad: "読めない", so: "マシンのネットワークを見る" },
+			{ bad: "自動で戻した", so: "前の版で動いている。ログを見る" },
+		],
+		href: "#更新できない",
+	},
+];
+---
+
+<figure class="trouble">
+	<div class="choices" role="radiogroup" aria-label="起きていること">
+		{troubles.map(({ id, name }, i) => <label><input type="radio" name="trouble" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
+	</div>
+	<div class="panels">
+		{
+			troubles.map(({ id, cut, stops: own = [], first, run, look, href }) => (
+				<div class="panel" data-trouble={id}>
+					<ol>
+						{stops.map(({ name, where }, i) => (
+							<li class:list={{ own: own.includes(i), cut: cut === i, beyond: cut !== undefined && i > cut }}>
+								<b>{name}</b><span>{where}</span>
+								{own.includes(i) && <span class="hidden">（ここで止まっている）</span>}
+								{cut === i && <span class="hidden">（この先が切れている）</span>}
+							</li>
+						))}
+					</ol>
+					<div class="first">
+						<p>{first}</p>
+						<code class="run">{run}</code>
+						<dl>{look.map(({ bad, so }) => <div><dt>{bad}</dt><dd>{so}</dd></div>)}</dl>
+						<a href={href}>くわしい直し方</a>
+					</div>
+				</div>
+			))
+		}
+	</div>
+</figure>
+
+<style>
+	.trouble {
+		margin: 22px 0 0;
+	}
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	label {
+		padding: 7px 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 99px;
+		font-size: 13.5px;
+		line-height: 1.5;
+		cursor: pointer;
+	}
+	label:hover {
+		border-color: var(--ink);
+	}
+	label:has(:checked) {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	label:has(:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
+	}
+	input,
+	.hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		opacity: 0;
+	}
+	/* Each is in the same place, so that the page under it does not move. */
+	.panels {
+		display: grid;
+		margin-top: 18px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+	}
+	.panel {
+		grid-area: 1 / 1;
+		min-width: 0;
+		visibility: hidden;
+	}
+	.trouble:has([value="app"]:checked) [data-trouble="app"],
+	.trouble:has([value="machine"]:checked) [data-trouble="machine"],
+	.trouble:has([value="session"]:checked) [data-trouble="session"],
+	.trouble:has([value="notice"]:checked) [data-trouble="notice"],
+	.trouble:has([value="update"]:checked) [data-trouble="update"] {
+		visibility: visible;
+	}
+	ol {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 40px;
+		margin: 0;
+		padding: 24px 22px 26px;
+		border-bottom: 1px solid var(--rule);
+		list-style: none;
+	}
+	li + li {
+		margin: 0;
+	}
+	li {
+		position: relative;
+		padding: 11px 6px 10px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		text-align: center;
+		line-height: 1.5;
+	}
+	li b,
+	li > span:not(.hidden) {
+		display: block;
+	}
+	li b {
+		font-size: 13.5px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+	li > span:not(.hidden) {
+		color: var(--ink-soft);
+		font-size: 10.5px;
+	}
+	/* The line to the next one. */
+	li:not(:last-child)::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: calc(100% + 1px);
+		width: 40px;
+		border-top: 1.5px solid var(--line);
+	}
+	.cut::after {
+		border-top: 1.5px dashed var(--busy) !important;
+	}
+	/* A cross on it. */
+	.cut::before {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: calc(100% + 21px);
+		z-index: 1;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background:
+			linear-gradient(45deg, #0000 46%, #121317 46% 54%, #0000 54%) center / 11px 11px no-repeat,
+			linear-gradient(-45deg, #0000 46%, #121317 46% 54%, #0000 54%) center / 11px 11px no-repeat,
+			var(--busy);
+		transform: translate(-50%, -50%);
+	}
+	.beyond {
+		border-color: var(--rule-strong);
+		border-style: dashed;
+		color: var(--ink-soft);
+	}
+	.own {
+		border-color: var(--busy);
+		box-shadow: 0 0 0 1px var(--busy);
+	}
+	.first {
+		padding: 20px 22px 22px;
+	}
+	.first p {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+	}
+	.run {
+		display: block;
+		margin-top: 8px;
+		padding: 9px 13px;
+		border-radius: 8px;
+		border: 1px solid var(--rule);
+		background: var(--inset);
+		font: 13.5px / 1.6 var(--mono);
+		overflow-wrap: anywhere;
+	}
+	dl {
+		margin: 14px 0 0;
+	}
+	dl > div {
+		display: grid;
+		grid-template-columns: 178px 1fr;
+		gap: 14px;
+		padding: 8px 0;
+		border-top: 1px solid var(--rule);
+		font-size: 13.5px;
+		line-height: 1.65;
+	}
+	dl > div:first-child {
+		border-top: 0;
+	}
+	dt {
+		font-family: var(--mono);
+		font-size: 13px;
+	}
+	dd {
+		margin: 0;
+		color: var(--ink-soft);
+	}
+	a {
+		display: inline-block;
+		margin-top: 12px;
+		font-size: 13.5px;
+		text-decoration: underline;
+		text-decoration-color: var(--rule-strong);
+		text-underline-offset: 4px;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+	@media (max-width: 640px) {
+		ol {
+			grid-template-columns: 1fr;
+			gap: 20px;
+			padding: 18px 16px 20px;
+		}
+		li {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			padding: 7px 13px;
+			text-align: left;
+		}
+		li:not(:last-child)::after {
+			top: calc(100% + 1px);
+			left: 50%;
+			width: 0;
+			height: 20px;
+			border-top: 0 !important;
+			border-left: 1.5px solid var(--line);
+		}
+		.cut::after {
+			border-left: 1.5px dashed var(--busy) !important;
+		}
+		.cut::before {
+			top: calc(100% + 11px);
+			left: 50%;
+		}
+		.first {
+			padding: 16px;
+		}
+		dl > div {
+			grid-template-columns: 128px 1fr;
+			gap: 10px;
+			font-size: 13px;
+		}
+		dt {
+			font-size: 12px;
+		}
+	}
+</style>

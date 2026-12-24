@@ -97,10 +97,9 @@ gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
 
 ## 動かないとき
 
-- **まず `gasho-daemon doctor` を流す**：登録・Gasho サーバーとの接続・Claude Code・hooks を順に見て、直し方を出します
-- **ログを見る**：Linux は `journalctl --user -u gasho-daemon -n 100`、macOS は `~/Library/Logs/gasho-daemon.log`
-- **権限の確認がアプリに出ない**：`gasho-daemon hooks install` を流し、セッションを起動し直します
-- **「まだ Claude Code に信頼されていません」と出る**：そのフォルダーの中身を確かめて、「信頼して起動する」を押します
+`gasho-daemon doctor` を流します。`✗` の行が原因で、直し方はその下に出ます。ログは、Linux では `journalctl --user -u gasho-daemon -n 100`、macOS では `~/Library/Logs/gasho-daemon.log` です。
+
+出た文ごとの直し方は、「[うまく動かないとき](troubleshooting.md)」にあります。
 
 ## ファイルの場所
 

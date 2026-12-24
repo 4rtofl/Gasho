@@ -10,7 +10,6 @@ import Detail from "../../components/plugins/Detail.astro";
 import { buttons, demos } from "../../components/plugins/demos.ts";
 import { byOrder } from "../../components/plugins/groups.ts";
 import { mores } from "../../components/plugins/mores.ts";
-import Picture from "../../components/plugins/Picture.astro";
 import Page from "../../layouts/Page.astro";
 
 export function getStaticPaths() {
@@ -30,8 +29,9 @@ interface Props {
 	next: Plugin;
 }
 const { plugin, previous, next } = Astro.props;
-const { id, name, genre, does, trouble, relief, place, also, runs, runsOn, inApp, shows } = plugin;
+const { id, name, genre, does, trouble, relief, place, needs, permissions = {}, also = [], inApp } = plugin;
 
+const uses = Object.entries(permissions);
 const Demo = demos.get(id);
 const More = mores.get(id);
 const [wide, phone] = buttons[id] ?? [44, 44];
@@ -56,35 +56,25 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 
 		{More && <More />}
 
-		<div class="facts">
-			<section>
-				<h2>画面のどこに出るか</h2>
-				<div class="place"><Picture shows={shows} /></div>
-				<p>{place}</p>
-				{!inApp && <p>いまは、ブラウザーで開く Gasho だけに出ます。アプリに出す作業は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a>で進めています。</p>}
-			</section>
-			{
-				also && (
-					<section>
-						<h2>ほかにできること</h2>
-						<ul>{also.map((able) => <li>{able}</li>)}</ul>
-					</section>
-				)
-			}
-			<section id="install">
-				<h2>入れ方と、使う権限</h2>
+		<section id="install">
+			<h2>入れる前に</h2>
+			<div class="facts">
 				<Detail plugin={plugin} />
-				<p>
-					「プラグイン」の「探す」で「{name}」を選び、できる操作を確かめてから入れます。{runsOn === "machines" && "working server は、エージェントを動かすマシンのことです。"}{
-						runs && `動かすコマンドは、${runs.join("・")} です。`
-					}
-				</p>
-			</section>
-		</div>
-		<p class="more">
-			<a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a>
-			<a href="/plugins/#make">自分で作る</a>
-		</p>
+				<dl>
+					<div>
+						<dt>出る場所</dt>
+						<dd>{place}{!inApp && <>いまは、ブラウザーで開く Gasho だけに出ます。アプリに出す作業は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</>}</dd>
+					</div>
+					{needs && <div><dt>要るもの</dt><dd>{needs}{needs.includes("working server") && "working server は、エージェントを動かすマシンのことです。"}</dd></div>}
+					{uses.length > 0 && <div><dt>権限の使い道</dt><dd><ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul></dd></div>}
+					{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
+					<div>
+						<dt>コード</dt>
+						<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a><a href="/plugins/#make">自分で作る</a></dd>
+					</div>
+				</dl>
+			</div>
+		</section>
 
 		<nav aria-label="前後のプラグイン">
 			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.does}</span></a>
@@ -151,74 +141,65 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		--above: var(--wide);
 	}
 
-	.facts {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		gap: 64px 38px;
-		margin-top: 96px;
-	}
 	section {
-		grid-column: span 4;
+		margin-top: 112px;
 		scroll-margin-top: 90px;
 	}
 	h2 {
-		margin-bottom: 18px;
-		padding-top: 18px;
-		border-top: 1px solid var(--rule-strong);
-		font-size: 16px;
-		font-weight: 640;
-		letter-spacing: -0.01em;
+		margin-bottom: 28px;
+		font-size: 24px;
+		font-weight: 660;
+		letter-spacing: -0.03em;
 	}
-	section p + p {
-		margin-top: 8px;
+	.facts {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 40px;
+		align-items: start;
 	}
-	section p a,
+	dl > div {
+		display: grid;
+		grid-template-columns: 104px minmax(0, 1fr);
+		gap: 6px 20px;
+		padding: 17px 0;
+		border-top: 1px solid var(--rule);
+		font-size: 15px;
+		line-height: 1.85;
+	}
+	dl > div:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	dt {
+		color: var(--ink-soft);
+	}
+	dd {
+		margin: 0;
+	}
+	li + li {
+		margin-top: 9px;
+	}
+	li:has(b) {
+		color: var(--ink-soft);
+	}
+	li b {
+		display: block;
+		color: var(--ink);
+		font-weight: 620;
+	}
+	dd a,
 	.install a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	section p a:hover,
+	dd a:hover,
 	.install a:hover {
 		text-decoration-color: currentColor;
 	}
-	section p,
-	li {
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
-	}
-	li {
-		padding: 14px 0;
-		color: var(--ink);
-		line-height: 1.8;
-	}
-	li:first-child {
-		padding-top: 0;
-	}
-	li + li {
-		border-top: 1px solid var(--rule);
-	}
-	.place {
-		max-width: 400px;
-		margin-bottom: 16px;
-	}
-	section > :global(.detail) {
-		margin-bottom: 16px;
-	}
-	.more {
+	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px 32px;
-		margin-top: 48px;
-		font-size: 15px;
-	}
-	.more a {
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.more a:hover {
-		text-decoration-color: currentColor;
+		gap: 4px 28px;
 	}
 
 	nav {
@@ -260,15 +241,12 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		.lead {
 			font-size: 17px;
 		}
+		section {
+			margin-top: 72px;
+		}
 		.facts {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 48px;
-			margin-top: 64px;
-		}
-		section,
-		section:last-child {
-			grid-row: auto;
-			grid-column: auto;
+			gap: 28px;
 		}
 		nav {
 			grid-template-columns: minmax(0, 1fr);
@@ -278,6 +256,9 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	}
 	/* From here on, the film has the shape for a phone. */
 	@media (max-width: 600px) {
+		dl > div {
+			grid-template-columns: minmax(0, 1fr);
+		}
 		.demo {
 			--above: var(--phone);
 		}

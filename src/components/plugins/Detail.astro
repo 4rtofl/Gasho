@@ -16,8 +16,9 @@ interface Props {
 	/** In a film: while it can go in, while it goes in, and once it is in. */
 	whens?: { out: When; going: When; in: When };
 }
-const { name, genre, does, permissions = [], runsOn } = Astro.props.plugin;
+const { name, genre, does, permissions = {}, runsOn } = Astro.props.plugin;
 const { spot, whens } = Astro.props;
+const asked = Object.keys(permissions);
 const [first = "", second = ""] = name.split(" ");
 const capitals = first.match(/[A-Z]/g) ?? [];
 /** The letters that the app makes from the name (`monogram` of Gasho.GPUI). */
@@ -43,8 +44,8 @@ const places = { machines: "画面と、すべての working server", hub: "画�
 	<div class="box">
 		<div>
 			<small>Gasho に頼む操作</small>
-			{permissions.map((permission) => <p>{permission}</p>)}
-			{permissions.length === 0 && <p class="soft">セッションや worktree を操作しません</p>}
+			{asked.map((permission) => <p>{permission}</p>)}
+			{asked.length === 0 && <p class="soft">セッションや worktree を操作しません</p>}
 		</div>
 		<div>
 			<small>動く場所</small>

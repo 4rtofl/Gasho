@@ -17,7 +17,8 @@ import { topics } from "./topics.ts";
 	<Film
 		scenes={scenes}
 		still={still}
-		label="Gasho の Reactions の画面。「レビューが付いたら、直して返事をして」と頼むと、レビューが付いたときに、その PR のブランチの worktree でセッションを起動すると決まった"
+		size={[1400, 780]}
+		label="Gasho の Reactions の画面。sample-app の PR にレビューが付いたときに「指摘を直して、返事をして」と送ると決めてあり、14 時 5 分に付いたレビューの指摘 2 件を直して、返事をした"
 	>
 		<AppWindow />
 		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b>PR #42 に、レビューが付いた</p>
@@ -42,7 +43,7 @@ import { topics } from "./topics.ts";
 
 <style>
 	.introduction {
-		--above: 82%;
+		--above: 87%;
 	}
 	.below {
 		position: relative;

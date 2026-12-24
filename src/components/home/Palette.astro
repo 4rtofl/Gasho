@@ -255,7 +255,7 @@ const picture = 16.7;
 
 	.times {
 		display: grid;
-		grid-template-rows: 1fr 1fr auto;
+		align-content: space-between;
 		color: var(--ink-soft);
 	}
 	.times > * + * {
@@ -322,7 +322,6 @@ const picture = 16.7;
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.times {
-			grid-template-rows: none;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 18px 24px;
 		}

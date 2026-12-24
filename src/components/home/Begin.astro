@@ -14,7 +14,10 @@ import { requests } from "../window/scenes.ts";
 const code = [..."ABCD-2345"];
 /** All that is pasted for a single machine, as in docs/getting-started.md. In the parts between which a line may end. */
 const commands = [
-	{ does: "Gasho サーバーを入れる", parts: ["curl -fsSL", "https://gasho.4rtofl.org/hub/install.sh | sh"] },
+	{
+		does: "Gasho サーバー（gasho-hub）を入れる",
+		parts: ["curl -fsSL", "https://gasho.4rtofl.org/hub/install.sh | sh"],
+	},
 	{ does: "登録コードを出す", parts: ["gasho-hub pair"] },
 	{
 		does: "gasho-daemon を入れて、サーバーにつなぐ",
@@ -33,14 +36,14 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 <ol>
 	<li>
 		<b>マシンに入れる</b>
-		<p>Claude Code か Codex にログインした Mac か Linux に、セッションを動かす <span class="phrase">gasho-daemon と、</span>それをアプリにつなぐ <span class="phrase">gasho-hub を</span>入れます。</p>
+		<p>1&nbsp;台で使うなら、どれもその 1&nbsp;台に入れます。Claude Code か Codex にログインした <span class="phrase">Mac か Linux で、</span>次の {commands.length}&nbsp;つのコマンドを実行します。</p>
 		<div class="seen commands">
 			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={`コピー：${parts.join(" ")}`} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
 		</div>
 	</li>
 	<li>
 		<b>アプリをつなぐ</b>
-		<p>アプリをダウンロードして開き、登録コードを入れます。手順 1 の分は gasho-daemon に使ったので、<span class="phrase">gasho-hub pair で</span>もう 1&nbsp;つ出します。</p>
+		<p>アプリをダウンロードして開き、登録コードを入れます。コードは 1&nbsp;回だけ使えるので、<span class="phrase">gasho-hub pair で</span>新しく出します。</p>
 		<div class="seen pair" aria-hidden="true">
 			<span class="title"><KeyRound size={15} /><span>この端末を登録する</span></span>
 			<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>

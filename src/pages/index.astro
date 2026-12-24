@@ -50,20 +50,20 @@ import Page from "../layouts/Page.astro";
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>選ぶ、プラグインを足す、Claude に頼む。<span class="then">この 3 とおりで、次の 6 つを自分の仕事に合わせます。</span></p>
+			<p>次の 6&nbsp;つは、<span class="phrase">自分で選ぶか、</span><span class="phrase">プラグインを足すか、</span><span class="then">Claude に頼んで変えられます。</span></p>
 			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
 
 		<Stop topic="triggers">
 			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。push も返信も、許可してあれば進み、許可していなければ、その前で止まって待ちます。</p>
+			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。push の前に確認を出すかは、<a href="/automations/#ask">Claude&nbsp;Code の権限の設定</a>で決まります。確認が出たら、答えるまで待ちます。</p>
 			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
 			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">エージェントはセッションごとに、アカウントは会話の途中でも選べます。いまの Claude&nbsp;Code の設定とスキルは、どのアカウントでも使えます。</p>
+			<p slot="side">エージェントは、セッションごとに選べます。Claude&nbsp;Code では、会話の途中でもアカウントを変えられます。いまの設定とスキルは、どのアカウントでも使えます。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>
@@ -336,7 +336,7 @@ import Page from "../layouts/Page.astro";
 			padding-top: 36px;
 		}
 		.claim {
-			padding: 48px 0 48px var(--indent);
+			padding: 40px 0 40px var(--indent);
 		}
 		.then {
 			display: inline;

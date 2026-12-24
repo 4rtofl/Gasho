@@ -90,7 +90,7 @@ const marked = /(<(\w+)\b[^>]* data-phrases\b[^>]*>)(.*?)(<\/\2>)/gs;
 /** Firefox takes a <wbr> for an item of its own where the texts are laid out side by side: in a box, a text is one item. */
 const boxed = (html: string) =>
 	html.replace(marked, (_, open, _name, inside: string, close) => {
-		const texts = inside.replace(/(?<=>)(?:[^<>]|<wbr>)*<wbr>(?:[^<>]|<wbr>)*(?=<)/g, "<span>$&</span>");
+		const texts = inside.replace(/(?<=>)(?:[^<>]|<wbr>)*<wbr>(?:[^<>]|<wbr>)*(?=<(?!wbr)|$)/g, "<span>$&</span>");
 		return open + texts + close;
 	});
 

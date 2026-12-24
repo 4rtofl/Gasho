@@ -258,12 +258,12 @@ const steps = [
 			<p>エージェントを動かすマシンに、先に次のものを用意しておきます。</p>
 			<dl class="first-in">{[...before, ssh, away].map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 			<details class="key">
-				<summary><Plus size={16} />まだ、パスワードを打ってつないでいるとき</summary>
+				<summary><Plus size={16} /><span data-phrases>まだ、パスワードを打ってつないでいるとき</span></summary>
 				<p>このパソコンのターミナル（Windows では PowerShell）で流します。1 行めは鍵を作るもので、もう鍵があれば飛ばします。</p>
 				{systems.map(({ id, key }) => <div data-system={id}><pre tabindex="0"><code>{key}</code></pre></div>)}
 			</details>
 			<details class="key">
-				<summary><Plus size={16} />VPS など、LAN の外にあるマシンに入れるとき</summary>
+				<summary><Plus size={16} /><span data-phrases>VPS など、LAN の外にあるマシンに入れるとき</span></summary>
 				<ol>
 					<li>そのマシンとこのパソコンに <a href="https://tailscale.com/download">Tailscale</a> を入れて、同じアカウントでログインします。</li>
 					<li>そのマシンで、次を流します。Tailscale からの接続も受けるようにして、最後にアドレスを出します。<pre tabindex="0"><code>{awayCode}</code></pre></li>

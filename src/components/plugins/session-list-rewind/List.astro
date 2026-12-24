@@ -18,8 +18,8 @@ interface Row {
 	name: string;
 	branch: string;
 	is: "busy" | "idle" | "waiting";
-	/** How far to the right its tab was, for a session of the worktree that was open. */
-	tab?: number;
+	/** How far to the right its tab was and how wide, for a session of the worktree that was open. */
+	tab?: [left: number, width: number];
 	spot?: string;
 	open?: When;
 }
@@ -32,18 +32,18 @@ const sessions: { name: string; rows: Row[]; waiting?: number }[] = [
 				name: "ログインのエラー",
 				branch: "fix/login-error",
 				is: "idle",
-				tab: 264,
+				tab: [264, 142],
 				open: during(["sessions", "second"]),
 			},
 			{
 				name: "テストを足す",
 				branch: "fix/login-error",
 				is: "busy",
-				tab: 408,
+				tab: [408, 113],
 				spot: "tests",
 				open: during(["second", "third"]),
 			},
-			{ name: "言い回しを直す", branch: "fix/login-error", is: "idle", tab: 523 },
+			{ name: "言い回しを直す", branch: "fix/login-error", is: "idle", tab: [523, 132] },
 			{ name: "README を書き直す", branch: "docs/readme", is: "busy" },
 			{ name: "登録の画面", branch: "feat/sign-up", is: "waiting" },
 		],
@@ -88,7 +88,7 @@ const unfolded = during(["worktrees", "folded"]);
 				</div>
 				<div class="rows" {...(waiting ? unfolded : {})}>
 					{rows.map(({ name, branch, is, tab, spot, open }, j) => (
-						<div class:list={["session", { tab }]} style={`--i: ${j + i * 5}; --tab: ${tab}`} data-spot={spot}>
+						<div class:list={["session", { tab }]} style={`--i: ${j + i * 5}; --tab: ${tab?.[0]}; --wide: ${tab?.[1]}`} data-spot={spot}>
 							{open && <i class="open" {...open} />}
 							<Dot states={[{ is: is === "idle" ? "idle" : "busy" }]} />
 							<div>{name}<small>{branch}</small></div>
@@ -208,11 +208,45 @@ const unfolded = during(["worktrees", "folded"]);
 	}
 	/* The sessions that had a tab come from there. */
 	:global([data-playing]) .tab {
-		animation: from-tab 0.9s calc(var(--i) * 90ms) backwards cubic-bezier(0.5, 0, 0.1, 1);
+		animation:
+			down 0.75s calc(var(--i) * 110ms) backwards cubic-bezier(0.4, 0, 0.1, 1),
+			left 0.75s calc(0.35s + var(--i) * 110ms) backwards cubic-bezier(0.5, 0, 0.1, 1);
 	}
-	@keyframes from-tab {
+	/* On the way, each is a tab still. */
+	.tab::before {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(var(--wide) * var(--u));
+		border-radius: inherit;
+		background: var(--hover);
+		content: "";
+		opacity: 0;
+	}
+	:global([data-playing]) .tab::before {
+		animation: land 0.4s calc(0.85s + var(--i) * 110ms) backwards;
+	}
+	:global([data-playing]) .tab:first-child > .open {
+		animation: settle 0.4s 0.85s backwards;
+	}
+	@keyframes land {
 		from {
-			translate: calc(var(--tab) * var(--u)) calc((-276 - var(--i) * 44) * var(--u));
+			opacity: 1;
+		}
+	}
+	@keyframes settle {
+		from {
+			opacity: 0;
+		}
+	}
+	/* Down first, then to the left: the names never cross. */
+	@keyframes down {
+		from {
+			transform: translateY(calc((-276 - var(--i) * 44) * var(--u)));
+		}
+	}
+	@keyframes left {
+		from {
+			translate: calc(var(--tab) * var(--u)) 0;
 		}
 	}
 	/* The next repository moves up when the one above it folds. */

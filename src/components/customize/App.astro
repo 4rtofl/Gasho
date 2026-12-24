@@ -408,6 +408,10 @@ const changed = [
 		font-size: calc(15 * var(--u));
 		line-height: 1.5;
 	}
+	/* As wide as beside a panel: the lines break at the same places, with and without one. */
+	.answer p {
+		max-width: calc(388 * var(--u));
+	}
 	ul {
 		margin-top: calc(4 * var(--u));
 	}

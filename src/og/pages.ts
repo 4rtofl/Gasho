@@ -338,7 +338,7 @@ const make = () =>
 
 export const pages = (questions: string[], versions: string[], plugins: string[]): Record<string, Card> => ({
 	index: { title: ["自分で", "作り変えられる、", "次世代の ADE。"], picture: window() },
-	customize: { title: ["どこまで、", "作り変えられるか。"], picture: customize() },
+	customize: { title: ["色から本体まで、", "作り変えられる。"], picture: customize() },
 	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
 	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
 	terminal: { title: ["ターミナルの", "会話を、", "続きから。"], picture: terminal() },

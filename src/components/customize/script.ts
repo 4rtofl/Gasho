@@ -5,6 +5,22 @@
 import { motion } from "../film/motion.ts";
 import { colorNames, label, requests, themes, working } from "./values.ts";
 
+/** The app with other colors, plugins and a button of one's own: a picture, which nothing changes. */
+function changed(app: HTMLElement) {
+	const after = document.createElement("div");
+	after.className = "after";
+	const copy = app.cloneNode(true) as HTMLElement;
+	copy.querySelector(".board")?.remove();
+	for (const part of copy.querySelectorAll<HTMLElement>("[data-part]"))
+		part.hidden = part.dataset.part === "changes" && part.classList.contains("panel");
+	for (const part of copy.querySelectorAll<HTMLElement>("*"))
+		for (const name of Object.keys(part.dataset)) if (!name.startsWith("astroCid")) delete part.dataset[name];
+	for (const [name, color] of Object.entries(themes[1]?.colors ?? {})) copy.style.setProperty(`--${name}`, color);
+	copy.style.setProperty("--working", working);
+	after.append(copy);
+	return after;
+}
+
 /**
  * The window beside the text changes as deep as the text that is read: the colors from depth 1 on, a plugin's parts at
  * 2, the board at 3, the visitor's own part from 4 on, and the app's code at 5. What the visitor chooses at one depth
@@ -13,7 +29,11 @@ import { colorNames, label, requests, themes, working } from "./values.ts";
 export function customize(walk: HTMLElement) {
 	const app = walk.querySelector<HTMLElement>(".app");
 	const stage = walk.querySelector<HTMLElement>(".stage");
-	if (!app || !stage) return;
+	const window = walk.querySelector<HTMLElement>(".window");
+	const line = window?.querySelector<HTMLInputElement>(".split input");
+	if (!app || !stage || !window || !line) return;
+	const after = changed(app);
+	app.after(after);
 	const all = <T extends HTMLElement = HTMLElement>(selector: string) => [...walk.querySelectorAll<T>(selector)];
 
 	let depth = 0;
@@ -23,7 +43,7 @@ export function customize(walk: HTMLElement) {
 	let own = label;
 	let amber = working;
 	/** Where a phone's window looks, in --u from the left (App.astro): at each depth, and at the part of a plugin. */
-	const looks = [0, 0, 440, 184, 440, 0];
+	const looks = [184, 0, 440, 184, 440, 0];
 	const places: Record<string, number> = { kanban: 0, ok: 184, "github-implement": 184 };
 	let look: number | undefined;
 
@@ -31,7 +51,7 @@ export function customize(walk: HTMLElement) {
 		if (!app || !stage) return;
 		const shown = depth > 0 ? colors : (themes[0]?.colors ?? {});
 		for (const name of colorNames) app.style.setProperty(`--${name}`, shown[name] ?? "");
-		app.style.setProperty("--look", String(look ?? looks[depth]));
+		for (const each of [app, after]) each.style.setProperty("--look", String(look ?? looks[depth]));
 		app.style.setProperty("--working", depth === 5 ? amber : "#fe9a00");
 		for (const input of all<HTMLInputElement>("[data-color]")) input.value = colors[input.dataset.color ?? ""] ?? "";
 		for (const text of all("[data-shows]")) text.textContent = colors[text.dataset.shows ?? ""] ?? "";
@@ -84,6 +104,20 @@ export function customize(walk: HTMLElement) {
 		for (const rule of all("[data-rule]")) rule.classList.toggle("on", asked.has(rule.dataset.rule ?? ""));
 		for (const button of all("[data-request]")) button.ariaPressed = String(asked.has(button.dataset.request ?? ""));
 	}
+
+	const split = () => {
+		window.style.setProperty("--split", line.value);
+		line.ariaValueText = `もとの画面が ${line.value}%`;
+	};
+	line.addEventListener("input", () => {
+		window.dataset.held = "";
+		split();
+	});
+	// The line comes in from the right, over the app as it is.
+	if (motion.welcome) {
+		window.style.setProperty("--split", "100");
+		setTimeout(split, 700);
+	} else split();
 
 	let first: ReturnType<typeof setTimeout> | undefined;
 	function enter(next: number) {
@@ -151,12 +185,12 @@ export function customize(walk: HTMLElement) {
 		if (event.key !== "Tab" || !at) return;
 		const chapters = all(".text [data-depth]").map((chapter) => {
 			const number = chapter.dataset.depth;
-			return [chapter, stage.querySelector(`[data-of="${number}"]`)] as const;
+			return [chapter, ...(number === "0" ? [line.parentElement] : []), stage.querySelector(`[data-of="${number}"]`)];
 		});
 		const i = chapters.findIndex((parts) => parts.some((part) => part?.contains(at)));
 		if (i < 0) return;
-		const [chapter, written] = chapters[i] ?? [];
-		const [read, change] = [within(chapter), within(written)];
+		const [chapter, ...beneath] = chapters[i] ?? [];
+		const [read, change] = [within(chapter), beneath.flatMap(within)];
 		const here = [...read, ...change];
 		const step = here.indexOf(at as HTMLElement) + (event.shiftKey ? -1 : 1);
 		const beside = within(chapters[i + (event.shiftKey ? -1 : 1)]?.[0]);

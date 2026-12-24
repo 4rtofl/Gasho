@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import MoveHorizontal from "@lucide/astro/icons/move-horizontal";
 import Copy from "../components/Copy.astro";
 import App from "../components/customize/App.astro";
 import Lines from "../components/customize/Lines.astro";
@@ -54,14 +55,14 @@ const table = [
 ---
 
 <Page
-	title="どこまで作り変えられるか — Gasho"
+	title="色から本体まで作り変えられる — Gasho"
 	description="Gasho は、色を変えることから、アプリの本体を書き換えることまでできます。何を書くと、どこが変わるかを、5 つの段階で、動く画面とコードで見せます。"
 >
 	<div class="walk wrap">
 		<div class="text">
 			<section class="opening" data-depth="0">
-				<h1>どこまで、<br />作り変えられるか。</h1>
-				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。色だけ変えることも、本体を書き換えることもできます。手間の少ないものから 5 段階で、書くものと、変わる所を見せます。</p>
+				<h1>色から本体まで、<br />作り変えられる。</h1>
+				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。手間の少ないものから 5 段階で、書くものと、変わる所を見せます。</p>
 				<ul class="phone">{depths.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
 			</section>
 
@@ -125,7 +126,13 @@ const table = [
 		</div>
 
 		<div class="stage">
-			<div class="window" role="img" aria-label="Gasho の画面。左の説明の段階に合わせて、色・プラグイン・カンバンの並び・ボタンの名前・作業中の色が変わる"><div aria-hidden="true"><App /></div></div>
+			<div class="window">
+				<div class="seen" role="img" aria-label="Gasho の画面。はじめは、もとの画面と、色を変えてタブ・ボタン・パネルを足した画面を、左右に半分ずつ見せる。そのあとは、左の説明の段階に合わせて、色・プラグイン・カンバンの並び・ボタンの名前・作業中の色が変わる"><div aria-hidden="true"><App /></div></div>
+				<div class="split">
+					<div class="line" aria-hidden="true"><span>もとの画面</span><i><MoveHorizontal size={16} /></i><span>作り変えた画面</span></div>
+					<input type="range" min="0" max="100" value="47" step="1" aria-label="もとの画面と、作り変えた画面の境" />
+				</div>
+			</div>
 			<div class="under">
 				<ol data-of="0">
 					<li class="names" aria-hidden="true"><span>段階</span><span>書くもの</span><span>いま動くところ</span></li>
@@ -152,6 +159,13 @@ const table = [
 	if (walk) customize(walk);
 </script>
 
+<style is:global>
+	@property --split {
+		inherits: true;
+		initial-value: 47;
+		syntax: "<number>";
+	}
+</style>
 <style>
 	.walk {
 		/* Where the text of a depth starts, and with it the depth's line (Lines.astro). */
@@ -277,8 +291,104 @@ const table = [
 		background: #0a0a0a;
 		box-shadow: 0 0 0 1px var(--rule-strong);
 	}
-	.window > div {
+	.seen,
+	.seen > div {
 		height: 100%;
+	}
+	/* Before the first depth: the app as it is, and from the line on, all that can be changed. The script puts it in. */
+	.window {
+		--split: 47;
+		position: relative;
+	}
+	.seen :global(.after) {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		clip-path: inset(0 0 0 calc(var(--split) * 1%));
+	}
+	.split {
+		position: absolute;
+		inset: 0;
+	}
+	.stage :global(.after),
+	.split {
+		visibility: hidden;
+		opacity: 0;
+		transition:
+			opacity 0.4s,
+			visibility 0.4s;
+	}
+	.stage[data-depth="0"] :global(.after),
+	.stage[data-depth="0"] .split {
+		visibility: visible;
+		opacity: 1;
+	}
+	.line {
+		position: absolute;
+		inset: 0 auto 0 calc(var(--split) * 1%);
+		width: 0;
+		border-left: 1.5px solid #fafafa;
+		color: #fafafa;
+		font-size: 12.5px;
+		font-weight: 550;
+		line-height: 28px;
+		white-space: nowrap;
+	}
+	.line > * {
+		position: absolute;
+		bottom: 84px;
+	}
+	.line i {
+		left: -16px;
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background: #fafafa;
+		color: #0a0a0a;
+	}
+	.line span {
+		left: 26px;
+		padding: 0 11px;
+		border: 1px solid #fafafa40;
+		border-radius: 15px;
+		background: #0a0a0a;
+	}
+	.line span:first-child {
+		right: 26px;
+		left: auto;
+	}
+	/* The middle of its thumb is where the line is. */
+	.split input {
+		position: absolute;
+		inset: 0 auto 0 -15px;
+		width: calc(100% + 30px);
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: ew-resize;
+		touch-action: pan-y;
+	}
+	.split input::-webkit-slider-thumb {
+		width: 30px;
+		height: 30px;
+	}
+	.split input::-moz-range-thumb {
+		width: 30px;
+		height: 30px;
+	}
+	.split:has(input:focus-visible) i {
+		outline: 2px solid #fafafa;
+		outline-offset: 3px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.window {
+			transition: --split 1.1s cubic-bezier(0.3, 0, 0.1, 1);
+		}
+	}
+	.window[data-held] {
+		transition: none;
 	}
 	.under {
 		flex: none;
@@ -407,6 +517,9 @@ const table = [
 		}
 		.under {
 			display: none;
+		}
+		.line > * {
+			bottom: 14px;
 		}
 		.phone {
 			display: flex;

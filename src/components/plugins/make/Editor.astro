@@ -24,7 +24,7 @@ const filled = during(["saved"]);
 	<p><b>$</b> <span data-typed={COMMAND} {...during(["building", "built"])}>{build}</span><span {...during(["built"])}>{build}</span></p>
 	<p class="appears done" {...during(["built"])}>gasho-plugin: built requests 0.1.0 in dist</p>
 	<p {...during(["linking"])}><b>$</b> <span data-typed={COMMAND} {...during(["linking", "linked"])}>{link}</span><span {...during(["linked"])}>{link}</span></p>
-	<p class="appears done" {...during(["linked"])}>linked いつもの指示 0.1.0 (requests)</p>
+	<p class="appears done" {...during(["linked"])}>linked いつもの指示 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
 	<p {...during(["ready"])}><b>$</b> {build} --watch</p>
 	<p class="appears done" {...during(["rebuilt"])}>gasho-plugin: 14:07:12 built requests</p>
 </div>

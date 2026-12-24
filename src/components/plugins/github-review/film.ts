@@ -32,7 +32,7 @@ export const { scenes, still, during } = film(
 				{ at: 100, look: { at: "rows", zoom: 1.35, phone: 1.05 } },
 				{ at: 1500, moment: "good" },
 				{ at: 2700, moment: "bad" },
-				{ at: 4600, moment: "reading", press: "pull-44" },
+				{ at: 4600, moment: "reading", press: "pull-47" },
 				{ at: 4900, look: { at: "result", zoom: 1.9, phone: 1.05 } },
 			],
 		},
@@ -49,5 +49,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "reading", look: { at: ["result", "row-44"], zoom: 1.2, phone: 1 } },
+	{ moment: "reading", look: { at: ["result", "row-47"], zoom: 1.2, phone: 1 } },
 );

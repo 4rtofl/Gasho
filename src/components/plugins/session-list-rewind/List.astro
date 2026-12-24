@@ -83,7 +83,6 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 					{folds && <i class="is-folded" {...folded} />}
 					<ChevronDown /><span>{name}</span>
 					{folds && <em {...folded}>確認 1</em>}
-					<Plus />
 				</div>
 				<div class="rows">
 					{rows.map(({ name, branch, busy, waiting, tab, spot, open }, j) => (

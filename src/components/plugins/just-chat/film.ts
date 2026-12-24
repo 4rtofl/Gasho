@@ -11,7 +11,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "作業の途中で、別のことを聞く",
-			about: "フォルダーも worktree も選びません。押せば始まります。",
+			about: "フォルダーも worktree も選びません。AI を選べば始まります。",
 			length: 9600 + typed,
 			beats: [
 				{ at: 0, moment: "working" },

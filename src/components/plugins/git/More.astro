@@ -17,12 +17,11 @@ const rows: [string, string[]][] = [
 	["リポジトリの Issue と PR を、一覧から選んで読む", ["git"]],
 	["CI の実行・Projects・Packages を見る", ["github"]],
 	["いまの worktree の PR に、コメントしてマージする", ["github-implement"]],
-	["ほかの人の PR を取ってきて、レビューさせる", ["github-review"]],
-	["GitHub に書き込む", ["github-implement", "github-review"]],
+	["ほかの人の PR を取ってきて、エージェントにレビューさせる", ["github-review"]],
 ];
 ---
 
-<More title="GitHub のプラグインは、4 つあります" text="することが違うので、要るものだけ入れます。Git と GitHub は読むだけです。4 つを一緒に入れても、出る場所は重なりません。">
+<More title="GitHub のプラグインは、4 つあります" text="することが違うので、要るものだけ入れます。Git と GitHub は読むだけです。4 つを一緒に入れても使えます。">
 	<table>
 		<thead><tr><td></td>{names.map(({ id, name }) => <th scope="col" class:list={{ here: id === "git" }}>{id === "git" ? name : <a href={`/plugins/${id}/`}>{name}</a>}</th>)}</tr></thead>
 		<tbody>

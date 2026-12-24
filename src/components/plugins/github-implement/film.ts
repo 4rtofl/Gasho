@@ -28,7 +28,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "通ったら、その場でマージする",
-			about: "マージの方法を確かめて、1 回押すだけです。",
+			about: "押すと方法を確かめ、もう一度押すとマージします。",
 			length: 9200,
 			beats: [
 				{ at: 0, moment: "checking", look: { at: "checks", zoom: 1.7, phone: 1.15 } },

@@ -21,19 +21,9 @@ const agents = [
 	{ agent: "codex", name: "GPT" },
 	{ agent: "antigravity", name: "Gemini" },
 ] as const;
-const before = [
-	{
-		day: "今日",
-		chats: [
-			{ agent: "codex", name: "ボタンの英語の言い方" },
-			{ agent: "claude", name: "正規表現の読み方" },
-		],
-	},
-	{ day: "昨日", chats: [{ agent: "claude", name: "cron の書き方" }] },
-] as const;
 const starting = during(["starting", "started"]);
 const started = during(["started"]);
-const untitled = during(["started", "answered"]);
+const untitled = during(["started", "sent"]);
 const titled = during(["answered"]);
 const answering = during(["sent", "answered"]);
 const title = "409 と 422 の使い分け";
@@ -43,21 +33,15 @@ const title = "409 と 422 の使い分け";
 <div class="page">
 	<div class="list" data-spot="list">
 		<div class="new"><SquarePen />新しいチャット</div>
-		{
-			before.map(({ day, chats }, i) => (
-				<>
-					<small>{day}</small>
-					{i === 0 && (
-						<div class="row appears" {...started}>
-							<i class="open"></i>
-							<AgentMark agent="claude" />
-							<span {...untitled}>新しいチャット</span><span class="appears" {...titled}>{title}</span>
-						</div>
-					)}
-					{chats.map(({ agent, name }) => <div class="row"><AgentMark agent={agent} />{name}</div>)}
-				</>
-			))
-		}
+		<p class="empty" {...during(["choosing", "started"])}>チャットはまだありません。</p>
+		<div {...started}>
+			<small>今日</small>
+			<div class="row appears">
+				<i class="open"></i>
+				<AgentMark agent="claude" />
+				<span {...untitled}>新しいチャット</span><span class="first" {...answering}>{question}</span><span class="appears" {...titled}>{title}</span>
+			</div>
+		</div>
 	</div>
 
 	<div class="start" {...during(["choosing", "started"])}>
@@ -82,7 +66,7 @@ const title = "409 と 422 の使い分け";
 	<div class="chat" {...started}>
 		<div class="heading">
 			<div>
-				<b {...untitled}>新しいチャット</b><b class="appears" {...titled}>{title}</b>
+				<b {...untitled}>新しいチャット</b><b {...answering}>{question}</b><b class="appears" {...titled}>{title}</b>
 				<small><AgentMark agent="claude" />mac-mini · Claude Code</small>
 			</div>
 			<Pencil /><Trash />
@@ -131,6 +115,16 @@ const title = "409 と 422 の使い分け";
 		font-size: calc(14 * var(--u));
 	}
 	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.first {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.empty {
+		padding: calc(12 * var(--u)) calc(8 * var(--u));
 		color: var(--soft);
 		font-size: calc(12 * var(--u));
 	}
@@ -412,7 +406,17 @@ const title = "409 と 422 の使い分け";
 	}
 	/* On a phone, there is room for the chats or for one of them. */
 	@container (max-width: 560px) {
-		.list {
+		.first {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.empty {
+		padding: calc(12 * var(--u)) calc(8 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.list {
 			width: calc(210 * var(--u));
 		}
 		.row {

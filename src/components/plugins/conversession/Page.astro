@@ -17,7 +17,7 @@ import Plus from "@lucide/astro/icons/plus";
 import Send from "@lucide/astro/icons/send";
 import Trash from "@lucide/astro/icons/trash";
 import X from "@lucide/astro/icons/x";
-import { typing } from "../../film/script.ts";
+import { typing, type When } from "../../film/script.ts";
 import { during, topic, word } from "./film.ts";
 
 const members = [
@@ -26,8 +26,8 @@ const members = [
 	{ mark: "▲", name: "Sonnet", tool: "Claude Code", effort: "medium", color: "#00d492", tint: "0, 188, 125" },
 ];
 const tint = (who: number) => `--mark: ${members[who]?.color}; --tint: ${members[who]?.tint}`;
-/** What the head of the meeting reads: how far it is, and how often each has spoken. */
-const states = [
+/** What the head of the meeting reads: how far it is, and how often each has spoken. The last round is not counted. */
+const states: { when: When; phase: string; spoken: number[]; counted?: number }[] = [
 	{ when: during(["open", "one"]), phase: "最初の一巡", spoken: [0, 0, 0] },
 	{ when: during(["one", "two"]), phase: "最初の一巡", spoken: [0, 1, 0] },
 	{ when: during(["two", "three"]), phase: "最初の一巡", spoken: [1, 1, 0] },
@@ -41,12 +41,12 @@ const states = [
 	{ when: during(["six", "turn-two"]), phase: "序盤・残り 14:15", spoken: [2, 2, 2] },
 	{ when: during(["turn-two", "seven"]), phase: "序盤・残り 14:11", spoken: [2, 2, 2] },
 	{ when: during(["seven", "last"]), phase: "序盤・残り 13:58", spoken: [3, 2, 2] },
-	{ when: during(["last", "last-one"]), phase: "ラスト1周", spoken: [3, 2, 2] },
-	{ when: during(["last-one", "last-two"]), phase: "ラスト1周", spoken: [3, 3, 2] },
-	{ when: during(["last-two", "last-three"]), phase: "ラスト1周", spoken: [3, 3, 3] },
-	{ when: during(["last-three", "writing"]), phase: "ラスト1周", spoken: [4, 3, 3] },
-	{ when: during(["writing", "minutes"]), phase: "議事録を作成中…", spoken: [4, 3, 3] },
-	{ when: during(["minutes"]), phase: "終了", spoken: [4, 3, 3] },
+	{ when: during(["last", "last-one"]), phase: "ラスト1周", spoken: [3, 2, 2], counted: 7 },
+	{ when: during(["last-one", "last-two"]), phase: "ラスト1周", spoken: [3, 3, 2], counted: 7 },
+	{ when: during(["last-two", "last-three"]), phase: "ラスト1周", spoken: [3, 3, 3], counted: 7 },
+	{ when: during(["last-three", "writing"]), phase: "ラスト1周", spoken: [4, 3, 3], counted: 7 },
+	{ when: during(["writing", "minutes"]), phase: "議事録を作成中…", spoken: [4, 3, 3], counted: 7 },
+	{ when: during(["minutes"]), phase: "終了", spoken: [4, 3, 3], counted: 7 },
 ];
 const turns = [
 	{
@@ -164,6 +164,10 @@ const raised = during(["raised", "spoke"]);
 					))
 				}
 			</div>
+			<div class="lead" data-spot="lead">
+				<small>進行役（ルーター・議事録担当）</small>
+				{[["ルーター", "Haiku", "low"], ["議事録担当", "Opus", "high"]].map(([role, name, effort]) => <div><b>{role}</b><p class="field">{name}<ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p></div>)}
+			</div>
 			<div class="end"><i {...during(["blank", "topic"])}></i><span class="kit-button primary" data-spot="start">会議を始める</span></div>
 		</div>
 	</div>
@@ -175,13 +179,13 @@ const raised = during(["raised", "spoke"]);
 		<div class="head">
 			<div class="about">
 				<b>{topic}</b>
-				{states.map(({ when, phase, spoken }) => <small {...when}><span>{phase}</span><span>発言 {spoken.reduce((sum, n) => sum + n)} / 80</span><span>mac-mini</span></small>)}
+				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>発言 {counted ?? spoken.reduce((sum, n) => sum + n)} / 80</span><span>mac-mini</span></small>)}
 			</div>
-			<span class="kit-button small" {...during(["open", "raised"], ["spoke", "sure"], ["last", "writing"])}><Pause />一時停止</span>
-			<span class="kit-button small" {...raised}><Play />再開</span>
+			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause />一時停止</span>
+			<span class="kit-button small" {...during(["held", "spoke"])}><Play />再開</span>
 			<span class="kit-button small" data-spot="wrap" {...during(["open", "sure"])}><Flag />まとめに入る</span>
 			<span class="sure" {...during(["sure", "last"])}>議論を終えてまとめに進みますか？<span class="kit-button small primary" data-spot="go">まとめに進む</span><span class="kit-button small">やめる</span></span>
-			<span class="soft trash"><Trash /></span>
+			<span class="soft trash" {...during(["open", "sure"], ["last"])}><Trash /></span>
 		</div>
 		{
 			states.map(({ when, spoken }) => (
@@ -476,6 +480,33 @@ const raised = during(["raised", "spoke"]);
 	.names i,
 	.who i {
 		color: var(--mark);
+	}
+	.lead {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		padding: calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: #12121299;
+	}
+	.lead div {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.lead b {
+		width: calc(96 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.lead .field {
+		flex: 1;
+	}
+	.lead .short {
+		flex: none;
+		width: calc(112 * var(--u));
 	}
 	.end {
 		display: flex;

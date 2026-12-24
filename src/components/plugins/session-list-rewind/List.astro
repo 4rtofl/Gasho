@@ -31,8 +31,15 @@ const sessions: { name: string; rows: Row[]; folds?: boolean }[] = [
 		name: "sample-app",
 		folds: true,
 		rows: [
-			{ name: "ログインのエラー", branch: "fix/login-error", tab: [264, 142], open: during(["sessions", "asked"]) },
-			{ name: "テストを足す", branch: "fix/login-error", busy: true, tab: [408, 113] },
+			{
+				name: "テストを足す",
+				branch: "fix/login-error",
+				busy: true,
+				tab: [264, 113],
+				spot: "test",
+				open: during(["one", "asked"]),
+			},
+			{ name: "ログインのエラー", branch: "fix/login-error", tab: [380, 142], open: during(["sessions", "one"]) },
 			{ name: "言い回しを直す", branch: "fix/login-error", tab: [523, 132] },
 			{ name: "登録の画面", branch: "feat/sign-up", busy: true, waiting, spot: "sign-up", open: during(["asked"]) },
 			{ name: "README を書き直す", branch: "docs/readme", busy: true },
@@ -51,9 +58,8 @@ const sessions: { name: string; rows: Row[]; folds?: boolean }[] = [
 	},
 ];
 const chosen: Record<string, When> = {
-	"api-types": during(["api", "readme"]),
-	readme: during(["readme", "login"]),
-	"login-error": during(["login", "sessions"]),
+	"api-types": during(["api", "other"]),
+	"login-error": during(["other", "sessions"]),
 };
 const folded = during(["folded", "unfolded"]);
 /** Folded, only the row of the open session stays. */
@@ -227,8 +233,8 @@ const unfolded = during(["sessions", "folded"], ["unfolded"]);
 	:global([data-playing]) .after:has(> .arrives:not([hidden])) .tab::before {
 		animation: land 0.4s calc(0.85s + var(--i) * 110ms) backwards;
 	}
-	:global([data-playing]) .after:has(> .arrives:not([hidden])) .tab:first-child > .open {
-		animation: list-settle 0.4s 0.85s backwards;
+	:global([data-playing]) .after:has(> .arrives:not([hidden])) .tab > .open {
+		animation: list-settle 0.4s 0.95s backwards;
 	}
 	@keyframes land {
 		from {

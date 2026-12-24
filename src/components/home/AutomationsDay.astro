@@ -14,7 +14,7 @@ const runs = [
 	{
 		at: "9:00",
 		reaction: morning,
-		asked: "毎朝 9 時に、開いている PR をまとめて",
+		asked: ["毎朝 9 時に、", "開いている PR をまとめて"],
 		event: "時刻 09:00",
 		done: "完了 9:02 · 2 分",
 		result: "開いている PR 4\u00a0件を、まとめた",
@@ -23,7 +23,7 @@ const runs = [
 	{
 		at: "11:52",
 		reaction: ci,
-		asked: "CI が落ちたら、原因を調べて直して",
+		asked: ["CI が落ちたら、", "原因を調べて直して"],
 		event: "CI の終了 #44（失敗）",
 		done: "完了 11:59 · 7 分",
 		result: "落ちたテストの原因を直して、push した",
@@ -32,7 +32,7 @@ const runs = [
 	{
 		at: "16:20",
 		reaction: { emoji: "📖", name: "レビューの下読み" },
-		asked: "レビューを頼まれたら、差分を読んで要点をまとめて",
+		asked: ["レビューを頼まれたら、", "差分を読んで要点をまとめて"],
 		event: "レビューの依頼 #39",
 		done: "完了 16:24 · 4 分",
 		result: "設定の保存を 1\u00a0か所にまとめた PR。気になる所は 1\u00a0つ",
@@ -46,7 +46,7 @@ const runs = [
 		{
 			runs.map(({ at, reaction, asked, event, done, result, about }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
-					<p class="asked">「{asked}」</p>
+					<p class="asked"><span>「{asked[0]}</span><span>{asked[1]}」</span></p>
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
 						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span class="cause"><Zap size={12} /><span>{event}</span></span></span></p>
@@ -92,6 +92,13 @@ const runs = [
 		font-feature-settings: "palt";
 	}
 
+	.asked span {
+		display: block;
+	}
+	/* Under the first letter, not under the bracket. */
+	.asked span + span {
+		text-indent: 0;
+	}
 	.when {
 		display: flex;
 		align-items: center;
@@ -137,8 +144,8 @@ const runs = [
 		flex-direction: column;
 		gap: 14px;
 		padding: 18px 20px 20px;
-		border: 1px solid #ffffff24;
-		border-radius: 18px;
+		border: 1px solid #ffffff42;
+		border-radius: 16px;
 		background: #0a0a0a;
 		color: #a1a1a1;
 		font: 13px / 1.6 var(--app-font);

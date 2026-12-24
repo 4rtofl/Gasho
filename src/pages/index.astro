@@ -56,6 +56,7 @@ import Page from "../layouts/Page.astro";
 		<Stop topic="board" size="wide">
 			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に</span><span class="phrase">頼んで変える。</span></h3>
 			<p slot="side">カードをどの列に置くかは、自分のコードで決められます。コードは Claude が書き、書き終わると、すぐに列が変わります。<span class="phrase">下の 3 つを</span><span class="phrase">押すと、</span><span class="phrase">この Beta 機能を</span><span class="phrase">試せます。</span><InBrowser plugin="kanban" /></p>
+			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
@@ -265,8 +266,10 @@ import Page from "../layouts/Page.astro";
 		align-items: first baseline;
 		gap: 20px 24px;
 	}
+	.part > h2,
 	.about h2 {
 		max-width: 600px;
+		font-size: clamp(26px, 3vw, 38px);
 	}
 	.part p {
 		color: var(--ink-soft);
@@ -277,7 +280,8 @@ import Page from "../layouts/Page.astro";
 		container-type: inline-size;
 		margin-top: 48px;
 	}
-	.end h2 {
+	.end > h2 {
+		max-width: none;
 		font-size: clamp(34px, 5vw, 64px);
 		line-height: 1.25;
 		letter-spacing: -0.045em;

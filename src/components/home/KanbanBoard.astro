@@ -429,6 +429,13 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		color: #60a5fa;
 		font-size: calc(11 * var(--u));
 	}
+	/* The others go back, so that the one stands out. */
+	.columns:has(.moved) .card:not(.moved) > * {
+		opacity: 0.6;
+	}
+	.card > * {
+		transition: opacity 0.3s;
+	}
 	.card.moved {
 		border-color: #60a5fa;
 		box-shadow: 0 0 0 calc(3 * var(--u)) #60a5fa21;

@@ -62,14 +62,16 @@ const picture = 16.7;
 	.time {
 		position: relative;
 		grid-column: 1 / -1;
-		height: 26px;
-		margin-top: 30px;
-		box-shadow: inset 0 0 0 1px var(--line);
+		height: 8px;
+		margin-top: 32px;
+		border-radius: 4px;
+		background: var(--rule);
 	}
 	.time i {
 		position: absolute;
 		inset: 0 auto 0 0;
 		width: calc(var(--drawn) * 100%);
+		border-radius: inherit;
 		background: var(--ink);
 	}
 	:global([data-moves]) .time i {

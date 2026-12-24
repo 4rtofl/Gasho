@@ -45,9 +45,12 @@ import { topics } from "./topics.ts";
 	/* Below what Claude wrote, where nothing else is. */
 	.introduction {
 		--above: 65%;
-		--aside: 32%;
+		/* In the middle of the composer below it. */
+		--aside: 36%;
 	}
-	.introduction :global(.start span) {
+	.introduction :global(.film .start span) {
+		height: 54px;
+		background: #ecebe6;
 		box-shadow: none;
 	}
 	@media (max-width: 900px) {

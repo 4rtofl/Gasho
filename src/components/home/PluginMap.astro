@@ -944,8 +944,13 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			font-size: 13.5px;
 			line-height: 22px;
 		}
+		/* On one line, or the picture under it would move. */
+		.now span {
+			font-size: min(13px, 3.3vw);
+			white-space: nowrap;
+		}
 		.now span::before {
-			content: "プラグイン名";
+			content: "名前";
 		}
 		.now b {
 			display: block;

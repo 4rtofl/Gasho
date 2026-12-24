@@ -41,6 +41,8 @@ interface Props {
 	/** The numbers that the last turn has had, with `{}` for one that stays, and what the field says. */
 	turns?: { number: number; when: When }[];
 	placeholder?: string;
+	/** What gets typed into the field: how it reads until then, when it is there, and after it has been sent. */
+	write?: { text: string; when: When; empty: When };
 }
 const {
 	name,
@@ -53,6 +55,7 @@ const {
 	panel,
 	turns = [{ number: 1, when: {} }],
 	placeholder = "続けて指示する",
+	write,
 } = Astro.props;
 ---
 
@@ -88,8 +91,11 @@ const {
 		<div class="composer" data-spot="composer">
 			<slot name="queue" />
 			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />一覧</span></div>
-			<div class="field">{placeholder}</div>
-			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i><ArrowUp /></i></div>
+			<div class="field" data-spot={write && "field"}>
+				<span {...write?.empty}>{placeholder}</span>
+				{write && <span class="typed" data-typed="60" {...write.when}>{write.text}</span>}
+			</div>
+			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
 		</div>
 	</div>
 	{panel && <div class="panel" data-spot="panel" {...panel}><slot name="panel" /></div>}
@@ -203,7 +209,11 @@ const {
 		--icon: 14;
 		gap: calc(6 * var(--u));
 	}
+	.typed {
+		color: var(--text);
+	}
 	.send i {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: calc(38 * var(--u));
@@ -211,6 +221,16 @@ const {
 		margin-left: auto;
 		border-radius: 50%;
 		background: var(--raised);
+	}
+	.send b {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--primary);
+	}
+	.send b:not([hidden]) + :global(svg) {
+		position: relative;
+		color: var(--on-primary);
 	}
 	.panel {
 		position: relative;

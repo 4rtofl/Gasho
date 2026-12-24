@@ -1,0 +1,94 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import CircleDot from "@lucide/astro/icons/circle-dot";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, request, scenes, still } from "./film.ts";
+import Panel from "./Panel.astro";
+
+const states: Is[] = [
+	{ is: "idle", when: during(["idle", "asked"], ["finished"]) },
+	{ is: "busy", when: during(["asked", "finished"]) },
+];
+const pages = [
+	{ number: 1, when: during(["idle", "asked"]) },
+	{ number: 2, when: during(["asked"]) },
+];
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[668, 720]}
+	label="会話の横に Issue の一覧を出し、#31 の本文を読んで「#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
+>
+	<Window worktree="contact-form" states={{ "contact-form": states }}>
+		<i class="near both" data-spot="both"></i>
+		<Session
+			name="問い合わせのフォーム"
+			worktree="contact-form"
+			repository="sample-site"
+			states={states}
+			links={[
+				{ icon: CircleDot, label: "Issues", spot: "issues", open: during(["issues", "pulls"]) },
+				{ icon: GitPullRequest, label: "Pull requests", spot: "pulls", open: during(["pulls"]) },
+			]}
+			panel={during(["issues"])}
+			turns={pages}
+			write={{ text: request, when: during(["writing", "asked"]), empty: during(["idle", "writing"], ["asked"]) }}
+		>
+			<i class="near" data-spot="header"></i>
+			<div {...pages[0].when}>
+				<Answer at="11:02" request="送信に失敗したら、やり直すようにして" took="11:09 · 7 分">
+					<h4>失敗したら、2 回までやり直します</h4>
+					<p>同じ番号を付けて送るので、二度届いても 1 件だけ受け付けます。</p>
+				</Answer>
+			</div>
+			<div {...pages[1].when}>
+				<Answer turn={2} at="14:06" request={request} took="14:21 · 15 分" when={during(["finished"])}>
+					<div slot="work" {...during(["asked", "finished"])}>
+						<Working
+							doing={[{ text: "送ったあとの画面を調べています" }]}
+							tools={[
+								{ name: "Bash", on: "gh issue view 31", done: {} },
+								{ name: "Read", on: "src/form.ts", under: {} },
+							]}
+						/>
+					</div>
+					<h4>送れたことが、その場で分かるようにしました</h4>
+					<p>送っているあいだは、ボタンを押せません。</p>
+					<p>PR #33 を作りました。</p>
+				</Answer>
+			</div>
+			<Panel slot="panel" />
+		</Session>
+	</Window>
+</Film>
+
+<style>
+	/* Where the camera goes: the header with the start of the conversation, and the conversation beside the panel. */
+	.near {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: calc(700 * var(--u));
+		height: calc(330 * var(--u));
+	}
+	.near.both {
+		top: auto;
+		right: 0;
+		bottom: 0;
+		left: auto;
+		width: calc(1156 * var(--u));
+		height: calc(590 * var(--u));
+	}
+</style>

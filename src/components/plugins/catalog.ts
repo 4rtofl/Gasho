@@ -68,9 +68,14 @@ export const plugins: Plugin[] = [
 		name: "Git",
 		genre: "連携",
 		does: "リポジトリの開いている Issue と PR を、セッションの横に出す",
-		trouble: "いま話している PR に何が書いてあったかを、GitHub で探し直している。",
-		relief: "会話を開いたまま、右のパネルで本文・レビュー・チェックまで読めます。",
+		trouble: "頼む Issue に何が書いてあったかを、ブラウザーで探し直している。",
+		relief: "会話を開いたまま、右のパネルで Issue と PR を中身まで読めます。",
 		place: "セッションのヘッダーに「Issues」と「Pull requests」が出て、押すと右のパネルで開きます。",
+		also: [
+			"PR のチェックは、開くと 1 件ずつの名前と結果まで見えます。",
+			"ホームには、リポジトリごとの Issue と PR の数が出ます。",
+			"読むだけのプラグインで、GitHub には何も書き込みません。",
+		],
 		runsOn: "machines",
 		shows: {
 			header: [
@@ -85,9 +90,14 @@ export const plugins: Plugin[] = [
 		name: "GitHub",
 		genre: "連携",
 		does: "リポジトリの Actions・Projects・Packages を読む",
-		trouble: "push するたびに、CI が通ったかをブラウザーへ見に行っている。",
-		relief: "Actions の実行を、会話の横で確かめられます。",
+		trouble: "CI が落ちるたびに、ブラウザーで実行を開き、ログの末尾を探している。",
+		relief: "赤い実行を押すと、落ちたジョブのログの末尾が、会話の横に出ます。",
 		place: "セッションのヘッダーに「Actions」「Projects」「Packages」が出て、押すと右のパネルで開きます。",
+		also: [
+			"Projects は、列の並んだボードのまま見られます。",
+			"Packages は、版の一覧と、入れるコマンドが出ます。",
+			"読むだけのプラグインで、GitHub には何も書き込みません。",
+		],
 		runsOn: "machines",
 		shows: {
 			header: [

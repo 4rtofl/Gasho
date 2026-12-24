@@ -13,16 +13,16 @@ const [mine, agent, github] = columns;
 <div class="board">
 	<div>
 		<p><i style="background: #fe9a00"></i>自分の番<span class="swap"><small class="out" style="--at: 1s">1</small><small class="in" style="--at: 1s">2</small></span></p>
-		<div class="swap lands"><div class="in" style="--at: 1.2s"><Card card={asking} /></div><div class="out" style="--at: 1.2s"><Card card={working} /></div></div>
-		{mine?.cards.map((card) => <div class="sinks"><Card card={card} /></div>)}
+		<div class="swap lands"><div class="in" style="--at: 1.2s"><Card card={asking} wraps /></div><div class="out" style="--at: 1.2s"><Card card={working} wraps /></div></div>
+		{mine?.cards.map((card) => <div class="sinks"><Card card={card} wraps /></div>)}
 	</div>
 	<div>
 		<p><i style="background: #00bc7d"></i>エージェント作業中<span class="swap"><small class="out" style="--at: 1s">2</small><small class="in" style="--at: 1s">1</small></span></p>
-		{agent?.cards.map((card) => <div class="rises"><Card card={card} /></div>)}
+		{agent?.cards.map((card) => <div class="rises"><Card card={card} wraps /></div>)}
 	</div>
 	<div>
 		<p><i style="background: #00a6f4"></i>GitHub 待ち<small>2</small></p>
-		{github?.cards.map((card) => <Card card={card} />)}
+		{github?.cards.map((card) => <Card card={card} wraps />)}
 	</div>
 </div>
 
@@ -37,7 +37,7 @@ const [mine, agent, github] = columns;
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		height: 330px;
+		height: 360px;
 		padding: 12px;
 		border-radius: 16px;
 		background: #ffffff08;
@@ -58,8 +58,6 @@ const [mine, agent, github] = columns;
 	.lands {
 		position: relative;
 		z-index: 1;
-		border-radius: 12px;
-		box-shadow: 0 0 0 1.5px #51a2ff;
 	}
 	.lands > div {
 		min-width: 0;
@@ -69,7 +67,6 @@ const [mine, agent, github] = columns;
 	}
 	@keyframes lands {
 		from {
-			box-shadow: 0 0 0 1px #0000;
 			translate: 264px 0;
 		}
 		50% {
@@ -81,7 +78,7 @@ const [mine, agent, github] = columns;
 	}
 	@keyframes sinks {
 		from {
-			translate: 0 -126px;
+			translate: 0 -150px;
 		}
 	}
 	:global([data-playing]) .rises {
@@ -89,7 +86,7 @@ const [mine, agent, github] = columns;
 	}
 	@keyframes rises {
 		from {
-			translate: 0 126px;
+			translate: 0 150px;
 		}
 	}
 </style>

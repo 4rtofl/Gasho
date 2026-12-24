@@ -3,32 +3,36 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import FolderGit from "@lucide/astro/icons/folder-git-2";
 import { type Card, session } from "./cards.ts";
 
 interface Props {
 	card: Card;
 	/** One line only. */
 	brief?: true | undefined;
+	/** In a narrow column, where what it has below takes two lines. */
+	wraps?: boolean;
 	/** How it comes in. */
 	move?: string;
 	spot?: string;
 	[attribute: string]: unknown;
 }
-const { card, brief, move, spot, ...when } = Astro.props;
-const { pull, name, ago, title, why, from, chips, session: state } = card;
+const { card, brief, wraps, move, spot, ...when } = Astro.props;
+const { pull, name, repository, ago, title, why, chips, session: state } = card;
 ---
 
 {
 	brief ? (
 		<div class="card brief" {...when}>
-			<pull.icon color={pull.color} /><b>{name}</b><small>{ago}</small>
+			<pull.icon color={pull.color} /><b>{name}</b>{ago && <small>{ago}</small>}
 		</div>
 	) : (
-		<div class:list={["card", move]} data-spot={spot} {...when}>
-			<div class="line"><pull.icon color={pull.color} /><b>{name}</b><small>{ago}</small></div>
+		<div class:list={["card", move, { wraps }]} data-spot={spot} {...when}>
+			<div class="line"><pull.icon color={pull.color} /><b>{name}</b>{ago && <small>{ago}</small>}</div>
 			<p class:list={["title", { branch: title.includes("/") }]}>{title}</p>
-			<p class="why"><span>{why}</span>{from && <i>{from}から</i>}</p>
+			<p class="why">{why}</p>
 			<div class="chips">
+				<span><FolderGit />{repository}</span>
 				{chips.map((chip) => <span>{chip}</span>)}
 				{state && <span><i class:list={["kit-dot", { pulse: state === "working" }]} style={`--dot: 6; --color: ${session[state]}`} />{name}</span>}
 			</div>
@@ -89,23 +93,20 @@ const { pull, name, ago, title, why, from, chips, session: state } = card;
 		font-family: var(--mono);
 		font-size: calc(11 * var(--u));
 	}
+	.wraps {
+		--height: 142;
+	}
 	.why {
-		display: flex;
-		gap: calc(8 * var(--u));
+		overflow: hidden;
 		color: #a1a1a1;
 		font-size: calc(11 * var(--u));
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.why span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.why i {
-		color: #51a2ff;
-		font-style: normal;
-	}
 	.chips {
+		--icon: 12;
 		display: flex;
+		flex-wrap: wrap;
 		gap: calc(4 * var(--u));
 		margin-top: auto;
 	}
@@ -130,14 +131,13 @@ const { pull, name, ago, title, why, from, chips, session: state } = card;
 	/* From one column to the next. The others make room. */
 	.arrives {
 		z-index: 1;
-		border-color: #51a2ff;
-		box-shadow: 0 0 0 calc(3 * var(--u)) #51a2ff26;
 	}
+	/* From the second card of the wide column, which is a line lower here. */
 	.from-left {
-		--way: calc(-312 * var(--u)) 0;
+		--way: calc(-312 * var(--u)) calc(-24 * var(--u));
 	}
 	.from-right {
-		--way: calc(312 * var(--u)) calc((var(--height) + 8) * var(--u));
+		--way: calc(312 * var(--u)) 0;
 	}
 	:global([data-playing]) .arrives {
 		animation: arrive 0.95s cubic-bezier(0.5, 0, 0.1, 1);
@@ -147,6 +147,7 @@ const { pull, name, ago, title, why, from, chips, session: state } = card;
 			translate: var(--way);
 		}
 		45% {
+			border-color: #ffffff59;
 			box-shadow: 0 calc(18 * var(--u)) calc(36 * var(--u)) #000c;
 		}
 	}

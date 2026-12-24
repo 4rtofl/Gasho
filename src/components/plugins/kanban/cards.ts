@@ -18,11 +18,12 @@ export const session = { working: "#00bc7d", waiting: "#fe9a00", idle: "#737373"
 export interface Card {
 	pull: typeof open;
 	name: string;
-	ago: string;
+	repository: "sample-app" | "sample-site";
+	/** Since the pull request changed. */
+	ago?: string;
 	title: string;
 	/** Why the card is in this column. */
 	why: string;
-	from?: string;
 	chips: string[];
 	session?: keyof typeof session;
 }
@@ -41,8 +42,8 @@ export const handed: [before: Card, after: Card] = [
 	{
 		pull: none,
 		name: "og-image",
-		ago: "1 時間前",
-		title: "feat/og-image",
+		repository: "sample-site",
+		title: "feat/29-og-image",
 		why: "PR がまだない",
 		chips: ["Issue #29"],
 		session: "idle",
@@ -50,10 +51,9 @@ export const handed: [before: Card, after: Card] = [
 	{
 		pull: none,
 		name: "og-image",
-		ago: "たった今",
-		title: "feat/og-image",
+		repository: "sample-site",
+		title: "feat/29-og-image",
 		why: "Claude が作業している",
-		from: "自分の番",
 		chips: ["Issue #29"],
 		session: "working",
 	},
@@ -63,6 +63,7 @@ export const returned: [before: Card, after: Card] = [
 	{
 		pull: draft,
 		name: "readme",
+		repository: "sample-app",
 		ago: "4 分前",
 		title: "README を書き直す",
 		why: "Claude が作業している",
@@ -72,10 +73,10 @@ export const returned: [before: Card, after: Card] = [
 	{
 		pull: draft,
 		name: "readme",
-		ago: "たった今",
+		repository: "sample-app",
+		ago: "4 分前",
 		title: "README を書き直す",
 		why: "Claude が答えを待っている",
-		from: "エージェント作業中",
 		chips: ["PR #41"],
 		session: "waiting",
 	},
@@ -91,6 +92,7 @@ export const columns: Column[] = [
 			{
 				pull: open,
 				name: "update-deps",
+				repository: "sample-app",
 				ago: "2 分前",
 				title: "依存を更新する",
 				why: "CI が落ちた",
@@ -108,8 +110,8 @@ export const columns: Column[] = [
 			{
 				pull: none,
 				name: "top-page",
-				ago: "12 分前",
-				title: "feat/top-page",
+				repository: "sample-site",
+				title: "feat/26-top-page",
 				why: "Claude が作業している",
 				chips: ["Issue #26"],
 				session: "working",
@@ -125,7 +127,8 @@ export const columns: Column[] = [
 			{
 				pull: open,
 				name: "login-error",
-				ago: "6 分前",
+				repository: "sample-app",
+				ago: "9 分前",
 				title: "ログインのエラーを直す",
 				why: "CI が動いている",
 				chips: ["PR #42"],
@@ -134,7 +137,8 @@ export const columns: Column[] = [
 			{
 				pull: open,
 				name: "sign-up",
-				ago: "9 分前",
+				repository: "sample-app",
+				ago: "6 分前",
 				title: "登録の画面を足す",
 				why: "CI が動いている",
 				chips: ["PR #43"],
@@ -152,6 +156,7 @@ export const columns: Column[] = [
 			{
 				pull: open,
 				name: "api-types",
+				repository: "sample-app",
 				ago: "3 時間前",
 				title: "API の型を足す",
 				why: "PR がレビュー待ち",
@@ -171,6 +176,7 @@ export const columns: Column[] = [
 			{
 				pull: merged,
 				name: "contact-form",
+				repository: "sample-site",
 				ago: "昨日",
 				title: "お問い合わせの欄を足す",
 				why: "マージ済み",

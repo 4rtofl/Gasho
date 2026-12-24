@@ -241,7 +241,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				<span class="office"><Monitor /><span>会社の Windows<em>8:40 に開いた</em></span></span>
 			</div>
 		</div>
-		<p class="legend"><i></i><span>作業中</span><i class="idle"></i><span>待機中</span><BellDot size={15} /><span>未読の回答</span></p>
+		<p class="legend"><i></i><span>作業中</span><i class="idle"></i><span>待機中</span><BellDot size={15} /><span>未読</span></p>
 	</div>
 </Once>
 
@@ -788,7 +788,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		}
 	}
 	/* No room beside the button. */
-	@media (max-width: 386px) {
+	@media (max-width: 350px) {
 		.legend :is(.idle, .idle + span) {
 			display: none;
 		}

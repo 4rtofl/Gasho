@@ -14,31 +14,44 @@ const latest = (repository: string, file: string) =>
 const systems = [
 	{
 		id: "macos",
-		name: "macOS",
-		needs: "Apple シリコンの Mac",
-		file: "gasho-installer-darwin-arm64.zip",
-		size: "zip・7 MB",
-		open: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
-		app: "gasho-gpui-darwin-arm64.zip",
+		name: "Mac",
+		needs: "Apple シリコンの Mac で動きます。",
+		here: "この Mac",
+		installer: { file: "gasho-installer-darwin-arm64.zip", size: "zip・7 MB" },
+		app: { file: "gasho-gpui-darwin-arm64.zip", size: "zip・32 MB" },
+		run: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
+		open: "展開して、<code>Gasho Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
 	},
 	{
 		id: "windows",
 		name: "Windows",
-		needs: "x64",
-		file: "gasho-installer-windows-x64.zip",
-		size: "zip・9 MB",
-		open: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。",
-		app: "gasho-gpui-windows-x64.zip",
+		needs: "x64 の Windows で動きます。エージェントは、Mac か Linux のマシンで動かします。",
+		here: "この Windows パソコン",
+		installer: { file: "gasho-installer-windows-x64.zip", size: "zip・9 MB" },
+		app: { file: "gasho-gpui-windows-x64.zip", size: "zip・36 MB" },
+		run: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。",
+		open: "展開して、<code>gasho-gpui.exe</code> を開きます。",
 	},
 	{
 		id: "linux",
 		name: "Linux",
-		needs: "x86_64・glibc 2.35 以降",
-		file: "gasho-installer-linux-x64.tar.gz",
-		size: "tar.gz・15 MB",
-		open: "展開して、gasho-installer を開きます。Ubuntu\u00a022.04・Debian\u00a012 以降の、X11 か Wayland で動きます。",
-		app: "gasho-gpui-linux-x64.tar.gz",
+		needs: "x86_64 で、glibc 2.35 以降（Ubuntu\u00a022.04・Debian\u00a012 から）の、X11 か Wayland で動きます。",
+		here: "この Linux マシン",
+		installer: { file: "gasho-installer-linux-x64.tar.gz", size: "tar.gz・15 MB" },
+		app: { file: "gasho-gpui-linux-x64.tar.gz", size: "tar.gz・42 MB" },
+		run: "展開して、gasho-installer を開きます。",
+		open: "展開して、<code>gasho-gpui</code> を開きます。",
 	},
+];
+const places = [
+	{ id: "here", name: "このパソコン" },
+	{ id: "there", name: "SSH でつながる別のマシン" },
+];
+const programs = [
+	{ name: "アプリ", does: "様子を見て、指示を送る" },
+	{ name: "Gasho サーバー", does: "各マシンをまとめて、アプリに渡す" },
+	{ name: "gasho-daemon", does: "セッションを動かす" },
+	{ name: "Claude Code など", does: "先に入れて、ログインしておく", before: true },
 ];
 
 /** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
@@ -79,27 +92,106 @@ const steps = [
 	title="ダウンロード — Gasho"
 	description="Gasho のインストーラーを、macOS・Windows・Linux 用に配っています。エージェントを動かすマシンと手元のパソコンに、要るものを順に入れます。"
 >
-	<div class="rails wrap">
+	<div class="rails wrap download">
 		<div class="intro">
 			<h1>ダウンロード</h1>
-			<p class="lead">インストーラーを開くと、<span class="phrase">エージェントを動かすマシンと</span><span class="phrase">手元のパソコンに、</span><span class="phrase">要るものを順に入れていきます。</span></p>
-			<div class="systems">
+			<p>パソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。</p>
+		</div>
+
+		<div class="panel">
+			<div class="choices">
+				<div role="radiogroup" aria-label="使うパソコン">
+					<span>使うパソコン</span>
+					{systems.map(({ id, name }) => <label><input type="radio" name="system" value={id} checked={id === "macos"} autocomplete="off" />{name}</label>)}
+				</div>
+				<div role="radiogroup" aria-label="エージェントを動かす場所">
+					<span>エージェントを動かす場所</span>
+					{places.map(({ id, name }) => <label><input type="radio" name="place" value={id} checked={id === "here"} autocomplete="off" />{name}</label>)}
+				</div>
+			</div>
+			<div class="machines">
+				<div class="machine all"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
+				<div class="machine mine"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
+				<div class="machine other"><b>別のマシン<span class="soft">（Mac か Linux）</span></b></div>
+				{programs.map(({ name, does, before }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}><b>{name}</b><span>{does}</span></div>)}
+			</div>
+			<div class="get" data-place="there">
 				{
-					systems.map(({ id, name, needs, file, size, open }) => (
-						<section data-system={id}>
-							<h2>{name}</h2>
-							<p class="needs">{needs}</p>
-							<p class="get"><a class="button" href={latest("Gasho.Installer", file)}>ダウンロード</a><span>{size}</span></p>
-							<p>{open}</p>
-						</section>
+					systems.map(({ id, needs, installer, run }) => (
+						<div data-system={id}>
+							<a class="button" href={latest("Gasho.Installer", installer.file)}>インストーラーをダウンロード</a>
+							<p>{installer.size}<br />{needs}</p>
+							<p>{run}</p>
+						</div>
 					))
 				}
 			</div>
-			<p class="alone">Mac や Linux の 1 台だけで使うときは、インストーラーを使わず、<a href="/docs/">コマンドで入れる手順</a>に沿って進めます。</p>
-			<p class="alone">入れる前に、<a href="/start/">最初の作業をブラウザーで試せます</a>。</p>
-			<p class="phone">スマートフォンやタブレットには入れられません。パソコンで、このページを開いてください。</p>
 		</div>
+		<p class="phone">スマートフォンやタブレットには入れられません。パソコンで、このページを開いてください。</p>
+		<script is:inline>
+			// The visitor's own system, before the first paint. There is no gasho-daemon for Windows.
+			{
+				const input = (value) => document.querySelector(`.choices [value="${value}"]`);
+				const { os } = document.documentElement.dataset;
+				if (os) input(os).checked = true;
+				const place = () => {
+					input("here").disabled = input("windows").checked;
+					if (input("here").disabled) input("there").checked = true;
+				};
+				place();
+				document.querySelector(".choices").addEventListener("change", place);
+			}
+		</script>
 
+		<section class="commands" id="command" data-place="here">
+			<div class="about">
+				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
+				<p>上から 5 つ進めると、アプリが開きます。先に <code>claude</code> を開いて、Claude Code にログインしておきます。Codex などだけを使うときも、いまは Claude Code が要ります。</p>
+			</div>
+			<ol>
+				<li>
+					<h3>Gasho サーバーを入れる</h3>
+					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>入れ終わると、裏で動き始めます。ブラウザーで開く画面（gasho-web）も、いっしょに入ります。</p></div>
+				</li>
+				<li>
+					<h3>登録コードを出す</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-hub pair</code></pre>
+						<p>マシンやアプリを Gasho サーバーにつなぐためのコードです。10 分のあいだ、1 回だけ使えます。</p>
+						<label class="paste"><span>出たコードをここに貼ると、次のコマンドに入ります</span><input type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+					</div>
+				</li>
+				<li>
+					<h3>gasho-daemon を入れる</h3>
+					<div>
+						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre>
+						<p>最後に、足りないものの一覧が出ます。<code>✗</code> の行は、書いてあるとおりに直します。</p>
+						<p data-system="linux">ログインしていないあいだも動かすには、<code>loginctl enable-linger</code> も流します。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリから許可できるようにする</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
+						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときに、アプリで答えられるようになります。Claude Code の設定に行を足し、前の設定は写しを残します。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリを開いて、つなぐ</h3>
+					<div>
+						{systems.map(({ id, needs, app, open }) => <div data-system={id}><p class="app"><a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a><span>{app.size}<br />{needs}</span></p><p>いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} />次の 3 つを入れると、つながります。</p></div>)}
+						<dl>
+							<div><dt>登録コード</dt><dd>もう一度 <code>gasho-hub pair</code> を流して出した、新しいコード（前のコードは使い終わっています）</dd></div>
+							<div><dt>この端末の名前</dt><dd>見分けられる名前（「自宅の Mac」など）</dd></div>
+							<div><dt>サーバー URL</dt><dd><code>http://127.0.0.1:7742</code></dd></div>
+						</dl>
+					</div>
+				</li>
+			</ol>
+			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。その先の画面は、<a href="/start/">ブラウザーで先に試せます</a>。</p>
+		</section>
+
+		<div data-place="there">
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
@@ -128,116 +220,216 @@ const steps = [
 			<div class="figure"><Dashboard /></div>
 		</section>
 
-		<section class="part commands" id="command">
-			<h2>コマンドで入れる</h2>
-			<p class="lead">1 台の Mac や Linux で全部を動かすときや、SSH を使わないときは、それぞれのマシンのターミナルで入れます。</p>
-			<ol>
-				<li>
-					<h3>Gasho サーバーを入れる</h3>
-					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre></div>
-				</li>
-				<li>
-					<h3>登録コードを出す</h3>
-					<div>
-						<pre tabindex="0"><code>gasho-hub pair</code></pre>
-						<p>コードは 10 分間、1 回だけ使えます。マシンやパソコンを足すたびに出します。</p>
-					</div>
-				</li>
-				<li>
-					<h3><span class="phrase">エージェントを動かすマシンに、</span><span class="phrase">gasho-daemon を入れる</span></h3>
-					<div>
-						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code &lt;登録コード&gt;</code></pre>
-						<p>Gasho サーバーと別のマシンに入れるときは、127.0.0.1 を、サーバーのアドレスに替えます。</p>
-					</div>
-				</li>
-				<li>
-					<h3>アプリを開いて、つなぐ</h3>
-					<div>
-						<p class="apps">{systems.map(({ name, app }) => <a href={latest("Gasho.GPUI", app)}>{name} 用のアプリ</a>)}</p>
-						<p>Gasho サーバーの URL（同じマシンなら http://127.0.0.1:7742）と、新しく出した登録コードを入れます。</p>
-					</div>
-				</li>
-			</ol>
-			<p class="more"><a href="/docs/">入れてから、最初のセッションを始めるまで</a></p>
+			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。入れたあとの画面は、<a href="/start/">ブラウザーで先に試せます</a>。</p>
+		</div>
+
+		<section class="files">
+			<h2>すべてのファイル</h2>
+			<table>
+				<thead><tr><th scope="col">OS</th><th scope="col">アプリ</th><th scope="col">インストーラー<span class="phrase">（別のマシンに入れる）</span></th></tr></thead>
+				<tbody>{systems.map(({ name, app, installer }) => <tr><th scope="row">{name}</th><td><a href={latest("Gasho.GPUI", app.file)}>ダウンロード</a><span>{app.size}</span></td><td><a href={latest("Gasho.Installer", installer.file)}>ダウンロード</a><span>{installer.size}</span></td></tr>)}</tbody>
+			</table>
+			<p>前の版は、GitHub の Releases にあります：<a href="https://github.com/4rtofl/Gasho.GPUI/releases">アプリ</a>・<a href="https://github.com/4rtofl/Gasho.Installer/releases">インストーラー</a></p>
 		</section>
 	</div>
 	<Copy />
 </Page>
 
+<script>
+	const field = document.querySelector<HTMLInputElement>(".paste input");
+	const pasted = document.querySelector<HTMLElement>(".pasted");
+	const empty = pasted?.textContent ?? "";
+	field?.addEventListener("input", () => {
+		const code = field.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+		if (!pasted) return;
+		pasted.textContent = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : empty;
+		pasted.classList.toggle("filled", code.length === 8);
+	});
+</script>
+
 <style>
 	.intro {
-		position: relative;
-		padding: 60px 0 76px var(--indent);
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		align-items: end;
+		gap: 20px 60px;
+		padding: 56px 0 34px;
 	}
-	.lead {
-		max-width: 700px;
-		margin-top: 16px;
+	.intro p {
 		color: var(--ink-soft);
 		font-size: 16.5px;
-		line-height: 1.9;
+		line-height: 1.95;
 	}
-	.systems {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 36px;
-		margin-top: 44px;
-		color: var(--ink-soft);
-		font-size: 14.5px;
-		line-height: 1.85;
-	}
-	.systems section {
-		padding-top: 22px;
-		border-top: 1px solid var(--rule-strong);
-	}
-	.systems h2 {
+	a:not(.button) {
 		color: var(--ink);
-		font-size: 27px;
-		font-weight: 680;
-		line-height: 1.4;
-		letter-spacing: -0.035em;
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
 	}
-	.get {
+	a:not(.button):hover {
+		text-decoration-color: currentColor;
+	}
+
+	/* What is not for the choice. */
+	.download:has([value="macos"]:checked) [data-system]:not([data-system="macos"]),
+	.download:has([value="windows"]:checked) [data-system]:not([data-system="windows"]),
+	.download:has([value="linux"]:checked) [data-system]:not([data-system="linux"]),
+	.download:has([value="here"]:checked) [data-place]:not([data-place="here"]),
+	.download:has([value="there"]:checked) [data-place]:not([data-place="there"]) {
+		display: none;
+	}
+
+	.panel {
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+		background: var(--inset);
+	}
+	.choices {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 14px 40px;
+		padding: 18px 24px;
+		border-bottom: 1px solid var(--rule);
+	}
+	.choices > div {
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 14px;
-		margin: 20px 0 18px;
+		gap: 6px;
+	}
+	.choices span {
+		margin-right: 8px;
+		color: var(--ink-soft);
 		font-size: 13.5px;
 	}
-	/* One button is filled, that of the visitor's system. Without scripts and on phones, none is. */
-	.systems .button {
-		height: 44px;
+	.choices label {
+		padding: 6px 14px;
 		border: 1px solid var(--rule-strong);
-		background: none;
-		color: var(--ink);
+		border-radius: 8px;
+		font-size: 14px;
+		cursor: pointer;
 	}
-	.systems .button:hover {
+	.choices label:hover {
 		border-color: var(--ink-soft);
 	}
-	:global([data-os="macos"]) [data-system="macos"],
-	:global([data-os="windows"]) [data-system="windows"],
-	:global([data-os="linux"]) [data-system="linux"] {
-		border-color: var(--ink);
-	}
-	:global([data-os="macos"]) [data-system="macos"] .button,
-	:global([data-os="windows"]) [data-system="windows"] .button,
-	:global([data-os="linux"]) [data-system="linux"] .button {
+	.choices label:has(:checked) {
 		border-color: var(--ink);
 		background: var(--ink);
 		color: var(--paper);
+		font-weight: 600;
 	}
-	.alone {
-		margin-top: 34px;
+	.choices label:has(:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
+	.choices label:has(:disabled) {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+	.choices input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.machines {
+		--gap: 64px;
+		--around: 18px;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0 var(--gap);
+		padding: 34px calc(24px + var(--around)) 30px;
+	}
+	.machine {
+		grid-row: 1;
+		grid-column: 2 / -1;
+		margin: 0 calc(var(--around) * -1);
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+		background: var(--paper);
+	}
+	.all {
+		grid-column: 1 / -1;
+	}
+	.mine {
+		grid-column: 1;
+	}
+	.machine > b {
+		display: block;
+		padding: 12px var(--around) 0;
 		color: var(--ink-soft);
-		font-size: 15px;
+		font-size: 13.5px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.download:has([value="here"]:checked) :is(.mine, .other),
+	.download:has([value="there"]:checked) .all {
+		opacity: 0;
+		visibility: hidden;
+	}
+	.program {
+		position: relative;
+		z-index: 1;
+		grid-row: 1;
+		grid-column: var(--at);
+		margin: 50px 0 20px;
+		padding: 14px 16px 15px;
+		border: 1px solid var(--ink-soft);
+		border-radius: 10px;
+		background: var(--inset);
+		font-size: 13px;
+		line-height: 1.65;
+	}
+	.program b {
+		display: block;
+		font-size: 15.5px;
+		font-weight: 650;
+	}
+	.program span {
+		color: var(--ink-soft);
+	}
+	.before {
+		border-style: dashed;
+		border-color: var(--rule-strong);
+	}
+	.program + .program::before {
+		position: absolute;
+		top: 50%;
+		right: calc(100% + 1px);
+		width: var(--gap);
+		border-top: 1.25px solid var(--ink-soft);
+		content: "";
+	}
+	.get {
+		padding: 22px 24px 24px;
+		border-top: 1px solid var(--rule);
+	}
+	.get > div {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.1fr);
+		align-items: center;
+		gap: 14px 32px;
+	}
+	.get p {
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.8;
 	}
 	.phone {
 		display: none;
-		margin-top: 16px;
+		margin-top: 20px;
 		font-size: 15px;
 	}
 	@media (hover: none) and (max-width: 860px) {
 		:global(:root:not([data-os])) .phone {
 			display: block;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.machine {
+			transition:
+				opacity 0.3s,
+				visibility 0.3s;
 		}
 	}
 
@@ -251,15 +443,6 @@ const steps = [
 	.heading {
 		position: relative;
 		padding: 44px 0 64px var(--indent);
-	}
-	/* The installer, where the lines start. */
-	.heading::before {
-		position: absolute;
-		top: 0;
-		right: 0;
-		left: 0;
-		border-top: 1.25px solid var(--line);
-		content: "";
 	}
 	.heading p {
 		max-width: 700px;
@@ -320,6 +503,13 @@ const steps = [
 		color: var(--ink-soft);
 	}
 
+	.lead {
+		max-width: 700px;
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
 	.part {
 		padding: 72px 0 48px var(--indent);
 	}
@@ -328,7 +518,19 @@ const steps = [
 		margin-top: 40px;
 	}
 	.commands {
-		padding-bottom: 140px;
+		padding-top: 92px;
+		scroll-margin-top: 0;
+	}
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		align-items: end;
+		gap: 16px 60px;
+	}
+	.about p {
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
 	}
 	ol {
 		margin: 40px 0 0;
@@ -361,34 +563,104 @@ const steps = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
-	.commands li .apps {
+	.commands dl {
+		margin-top: 16px;
+	}
+	.commands dl div {
+		grid-template-columns: 136px minmax(0, 1fr);
+	}
+	.commands li .app {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 24px;
+		align-items: center;
+		gap: 10px 22px;
 		margin-top: 0;
+		line-height: 1.7;
 	}
-	.alone a,
-	.apps a,
-	.more a {
+	.paste {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 14px;
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.paste input {
+		width: 13ch;
+		padding: 7px 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		background: var(--paper);
 		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
+		font: 500 15px / 1.5 var(--mono);
+		text-transform: uppercase;
 	}
-	.alone a:hover,
-	.apps a:hover,
-	.more a:hover {
-		text-decoration-color: currentColor;
+	.paste input::placeholder {
+		color: var(--ink-soft);
+		opacity: 0.55;
 	}
-	.more {
-		margin-top: 32px;
+	.pasted {
+		color: var(--ink-soft);
+	}
+	.filled {
+		color: var(--ink);
+		font-weight: 650;
+	}
+	.next {
+		margin-top: 30px;
+		color: var(--ink-soft);
 		font-size: 15.5px;
+		line-height: 1.9;
+	}
+
+	.aside {
+		padding-left: var(--indent);
+	}
+	.files {
+		margin: 110px 0 140px;
+		padding-top: 40px;
+		border-top: 1px solid var(--rule);
+	}
+	.files h2 {
+		font-size: 24px;
+	}
+	table {
+		width: 100%;
+		margin-top: 20px;
+		border-collapse: collapse;
+		font-size: 14.5px;
+		text-align: left;
+	}
+	.files :is(th, td) {
+		padding: 13px 24px 13px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	thead th {
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	tbody th {
+		font-weight: 620;
+	}
+	td span {
+		margin-left: 14px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	.files p {
+		margin-top: 18px;
+		color: var(--ink-soft);
+		font-size: 14px;
 	}
 
 	@media (max-width: 1140px) {
-		.get {
-			flex-direction: column;
-			align-items: start;
-			gap: 8px;
+		.get > div {
+			grid-template-columns: max-content minmax(0, 1fr);
+		}
+		.get p:last-child {
+			grid-column: 1 / -1;
 		}
 		.step {
 			grid-template-columns: minmax(0, 1fr);
@@ -398,21 +670,79 @@ const steps = [
 		}
 	}
 	@media (max-width: 860px) {
-		.intro {
-			padding: 36px 0 56px;
-		}
-		.systems {
+		.intro,
+		.about {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 30px;
-			margin-top: 32px;
+		}
+		.intro {
+			padding: 36px 0 28px;
+		}
+		.choices {
+			flex-direction: column;
+			padding: 16px;
+		}
+		.choices span {
+			width: 100%;
+		}
+		.machines {
+			--gap: 26px;
+			--around: 14px;
+			grid-template-rows: repeat(4, auto);
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--gap) 0;
+			padding: 16px 30px 28px;
+		}
+		.machine {
+			grid-row: 2 / -1;
+			grid-column: 1;
+			margin: 0 calc(var(--around) * -1) calc(var(--around) * -1);
+		}
+		.all {
+			grid-row: 1 / -1;
+		}
+		.mine {
+			grid-row: 1;
+		}
+		.program {
+			grid-row: var(--at);
+			grid-column: 1;
+			margin: 0;
+			padding: 10px 14px;
+		}
+		.program:nth-of-type(4) {
+			margin-top: 42px;
+		}
+		.download:has([value="there"]:checked) .program:nth-of-type(5) {
+			margin-top: 56px;
+		}
+		.other {
+			margin-top: 14px;
+		}
+		.program + .program::before {
+			top: auto;
+			right: auto;
+			bottom: calc(100% + 1px);
+			left: 84%;
+			width: 0;
+			height: var(--gap);
+			border-top: 0;
+			border-left: 1.25px solid var(--ink-soft);
+		}
+		.download:has([value="there"]:checked) .program:nth-of-type(5)::before {
+			height: calc(var(--gap) + 56px);
 		}
 		.get {
-			flex-direction: row;
-			align-items: center;
-			gap: 14px;
+			padding: 18px 16px 20px;
 		}
-		.lead {
-			font-size: 15.5px;
+		.get > div {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
+		}
+		.get .button {
+			width: 100%;
+		}
+		.aside {
+			padding-left: 0;
 		}
 		.heading {
 			padding: 32px 0 44px var(--indent);
@@ -428,7 +758,23 @@ const steps = [
 			padding-left: 0;
 		}
 		.commands {
-			padding-bottom: 96px;
+			padding-top: 60px;
+		}
+		.files {
+			margin: 72px 0 96px;
+		}
+		.commands dl div {
+			grid-template-columns: 98px minmax(0, 1fr);
+		}
+		.files :is(th, td) {
+			padding-right: 14px;
+		}
+		.files :is(th, td):last-child {
+			padding-right: 0;
+		}
+		td span {
+			display: block;
+			margin: 2px 0 0;
 		}
 	}
 </style>

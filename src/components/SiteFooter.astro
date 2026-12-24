@@ -6,20 +6,53 @@
 import { authors } from "../authors.ts";
 import Author from "./Author.astro";
 
-const links = [
-	{ label: "ダウンロード", href: "/download/" },
-	{ label: "Docs", href: "/docs/" },
-	{ label: "プラグイン", href: "/plugins/" },
-	{ label: "Change log", href: "/changelog/" },
-	{ label: "料金", href: "/pricing/" },
-	{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
-	{ label: "🙏 Gasho", href: "/gasho/" },
+const groups = [
+	{
+		name: "Gasho でできること",
+		links: [
+			{ label: "どこまで作り変えられるか", href: "/customize/" },
+			{ label: "プラグイン", href: "/plugins/" },
+			{ label: "自動処理", href: "/automations/" },
+		],
+	},
+	{
+		name: "使い始める",
+		links: [
+			{ label: "ダウンロード", href: "/download/" },
+			{ label: "Docs", href: "/docs/" },
+			{ label: "料金", href: "/pricing/" },
+		],
+	},
+	{
+		name: "確かめる",
+		links: [
+			{ label: "よくある質問", href: "/faq/" },
+			{ label: "仕組みとデータの行き先", href: "/how-it-works/" },
+			{ label: "Change log", href: "/changelog/" },
+		],
+	},
+	{
+		name: "ほかの場所",
+		links: [
+			{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
+			{ label: "🙏 Gasho", href: "/gasho/" },
+		],
+	},
 ];
 ---
 
 <footer class="wrap">
 	<div class="wordmark" aria-hidden="true">Gasho</div>
-	<nav aria-label="すべてのページ">{links.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+	<nav aria-label="すべてのページ">
+		{
+			groups.map(({ name, links }) => (
+				<div>
+					<p>{name}</p>
+					<ul>{links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+				</div>
+			))
+		}
+	</nav>
 	<div class="line">
 		{authors.map((name) => <Author name={name} />)}
 		<span class="rights">© 2026 4rtofl</span>
@@ -43,25 +76,43 @@ const links = [
 		letter-spacing: -0.03em;
 		white-space: nowrap;
 	}
-	nav,
+	nav {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 32px 24px;
+		margin-top: 60px;
+		padding-bottom: 44px;
+		font-size: 14.5px;
+	}
+	nav p {
+		margin-bottom: 8px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	nav a {
+		display: inline-block;
+		padding: 4px 0;
+	}
+	nav a:hover {
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
 	.line {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		color: var(--ink-soft);
 		font-size: 14px;
-	}
-	nav {
-		gap: 10px 30px;
-		margin-top: 52px;
-		padding-bottom: 22px;
-	}
-	.line {
 		gap: 10px 24px;
 		padding-top: 22px;
 		border-top: 1px solid var(--rule);
 	}
-	a:hover {
+	.line a:hover {
 		color: var(--ink);
 	}
 	.rights {
@@ -70,6 +121,10 @@ const links = [
 	@media (max-width: 860px) {
 		.wordmark {
 			font-size: calc((100vw - 40px) * 0.3455);
+		}
+		nav {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			margin-top: 44px;
 		}
 		.rights {
 			margin-left: 0;

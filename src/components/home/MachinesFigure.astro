@@ -5,6 +5,7 @@
 
 // The sessions of three machines go through one Gasho server and arrive at the same list on two computers.
 // Narrow screens get a second drawing with one computer, whose letters are large enough to read there.
+import Once from "./Once.astro";
 import { worktrees } from "./sample.ts";
 
 type Point = [x: number, y: number];
@@ -132,9 +133,12 @@ const slim = lay({
 	windowHeight: 192,
 	rows: spread(sessions.length, 16, 176),
 });
+/** In the order in which they come in, with their orange stretch if an agent is at work. */
+const nth = (place: number) => `--nth: ${place}`;
 const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 ---
 
+<Once>
 <svg class="wide" viewBox="0 0 1001 386" role="img" aria-label={label}>
 	{
 		wide.machines.map(({ name, os, y, lines }) => (
@@ -143,15 +147,26 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 				<text class="note" y={y + 22}>{os}</text>
 				{lines.map(({ session, dot, path }) => (
 					<>
-						<path class="line" d={path} />
-						<circle class:list={["dot", { idle: !session.busy }]} cx={dot[0]} cy={dot[1]} r="4.6" />
+						<path class="line" d={path} pathLength="1" style={nth(session.place)} />
+						{session.busy && <path class="pulse" d={path} pathLength="1" style={nth(session.place)} />}
+						<circle class:list={["state at", { busy: session.busy }]} style={nth(session.place)} cx={dot[0]} cy={dot[1]} r="4.6" />
 						<text class="session" x={dot[0] - 14} y={dot[1] + 4.6} text-anchor="end">{session.name}</text>
 					</>
 				))}
 			</>
 		))
 	}
-	{wide.throughHub.map((y, i) => <path class="line" d={step([wide.hub, y], [818, wide.rows[i] ?? y], 540, 30)} />)}
+	{
+		wide.throughHub.map((y, i) => {
+			const path = step([wide.hub, y], [818, wide.rows[i] ?? y], 540, 30);
+			return (
+				<>
+					<path class="line on" d={path} pathLength="1" style={nth(i)} />
+					{sessions[i]?.busy && <path class="pulse on" d={path} pathLength="1" style={nth(i)} />}
+				</>
+			);
+		})
+	}
 	<rect class="hub" x={wide.hub - 8} y={hubTop(wide) - 20} width="16" height="124" rx="8"></rect>
 	<text class="note" x={wide.hub} y={hubTop(wide) - 50} text-anchor="middle">Gasho サーバー</text>
 	<text class="note small" x={wide.hub} y={hubTop(wide) - 33} text-anchor="middle">自宅の Mac か VPS</text>
@@ -166,10 +181,10 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 				<rect class="card" x={x + 111} y={wide.bottom - 58} width={wide.windowWidth - 122} height="42" rx="8" />
 				<circle class="dot" cx={x + wide.windowWidth - 24} cy={wide.bottom - 30} r="6.5" />
 				{sessions.map(({ name, busy, place }) => (
-					<>
+					<g class="listed" style={nth(place)}>
 						<circle class:list={["state", { busy }]} cx={x + 17} cy={wide.rows[place]} r="3.4" />
 						<text class="row" x={x + 27} y={wide.rows[place]} dy="3.7">{name}</text>
-					</>
+					</g>
 				))}
 				<text class="note" x={x + wide.windowWidth / 2} y={wide.bottom + 27} text-anchor="middle">{computers[computer]}</text>
 			</>
@@ -185,14 +200,25 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 				<text class="note" y={y + 17}>{os}</text>
 				{lines.map(({ session, dot, path }) => (
 					<>
-						<path class="line" d={path} />
-						<circle class:list={["dot", { idle: !session.busy }]} cx={dot[0]} cy={dot[1]} r="3.6" />
+						<path class="line" d={path} pathLength="1" style={nth(session.place)} />
+						{session.busy && <path class="pulse" d={path} pathLength="1" style={nth(session.place)} />}
+						<circle class:list={["state at", { busy: session.busy }]} style={nth(session.place)} cx={dot[0]} cy={dot[1]} r="3.6" />
 					</>
 				))}
 			</>
 		))
 	}
-	{slim.throughHub.map((y, i) => <path class="line" d={step([slim.hub, y], [240, slim.rows[i] ?? y], 208, 17)} />)}
+	{
+		slim.throughHub.map((y, i) => {
+			const path = step([slim.hub, y], [240, slim.rows[i] ?? y], 208, 17);
+			return (
+				<>
+					<path class="line on" d={path} pathLength="1" style={nth(i)} />
+					{sessions[i]?.busy && <path class="pulse on" d={path} pathLength="1" style={nth(i)} />}
+				</>
+			);
+		})
+	}
 	<rect class="hub" x={slim.hub - 7} y={hubTop(slim) - 15} width="14" height="86" rx="7"></rect>
 	<text class="note" x={slim.hub} y={hubTop(slim) - 43} text-anchor="middle">Gasho</text>
 	<text class="note" x={slim.hub} y={hubTop(slim) - 28} text-anchor="middle">サーバー</text>
@@ -203,10 +229,10 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 				<path class="rule" d={`M${x} ${slim.top + 31}h${slim.windowWidth}`} />
 				<text class="brand" x={x + 12} y={slim.top + 20}>Gasho</text>
 				{sessions.map(({ name, busy, place }) => (
-					<>
+					<g class="listed" style={nth(place)}>
 						<circle class:list={["state", { busy }]} cx={x + 15} cy={slim.rows[place]} r="3.2" />
 						<text class="row" x={x + 25} y={slim.rows[place]} dy="3.7">{name}</text>
-					</>
+					</g>
 				))}
 				{computers.map((computer, i) => (
 					<text class="note small" x={x + slim.windowWidth / 2} y={slim.bottom + 20 + 16 * i} text-anchor="middle">{computer} でも</text>
@@ -217,8 +243,9 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 </svg>
 
 <p class="key" aria-hidden="true">
-	<span><i class="dot"></i><i class="state busy"></i>作業中</span><span><i class="dot idle"></i><i class="state"></i>待機中</span>
+	<span><i class="state busy"></i>作業中</span><span><i class="state"></i>待機中</span>
 </p>
+</Once>
 
 <style>
 	svg {
@@ -272,6 +299,64 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 		stroke: var(--line);
 		stroke-width: 1.15;
 	}
+	.pulse {
+		fill: none;
+		opacity: 0;
+		stroke: var(--busy);
+		stroke-dasharray: 0.12 2;
+		stroke-linecap: round;
+		stroke-width: 2.2;
+	}
+	/* The sessions come from their machines into the list of every computer. */
+	:global([data-moves]) .line {
+		stroke-dasharray: 1 1;
+		animation: draw 0.7s calc(0.15s + var(--nth) * 0.07s) cubic-bezier(0.5, 0, 0.5, 1) backwards;
+	}
+	:global([data-moves]) .line.on {
+		animation-delay: calc(0.85s + var(--nth) * 0.07s);
+	}
+	:global([data-moves]) .listed {
+		animation: come 0.35s calc(1.35s + var(--nth) * 0.07s) ease-out backwards;
+	}
+	:global([data-moves]) .pulse {
+		animation: pass 0.55s calc(2.3s + var(--nth) * 0.15s) linear;
+	}
+	:global([data-moves]) .pulse.on {
+		animation-delay: calc(2.8s + var(--nth) * 0.15s);
+	}
+	/* An agent sets to work, and every list says so. */
+	:global([data-moves]) .busy {
+		animation: set-to-work 0.25s calc(3.3s + var(--nth) * 0.15s) backwards;
+	}
+	:global([data-moves]) .busy.at {
+		animation-delay: calc(2.2s + var(--nth) * 0.15s);
+	}
+	@keyframes set-to-work {
+		from {
+			fill: var(--idle);
+		}
+	}
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+		}
+	}
+	@keyframes come {
+		from {
+			opacity: 0;
+			translate: 0 10px;
+		}
+	}
+	@keyframes pass {
+		from {
+			opacity: 1;
+			stroke-dashoffset: 0.12;
+		}
+		to {
+			opacity: 1;
+			stroke-dashoffset: -1;
+		}
+	}
 	.rule {
 		stroke: var(--rule);
 	}
@@ -293,11 +378,6 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 	}
 	.dot {
 		fill: var(--ink);
-	}
-	.dot.idle {
-		fill: var(--paper);
-		stroke: var(--ink);
-		stroke-width: 1.3;
 	}
 	.state {
 		fill: var(--idle);
@@ -323,9 +403,6 @@ const hubTop = ({ throughHub }: typeof wide) => Math.min(...throughHub);
 		border: 1.3px solid;
 		border-radius: 50%;
 		color: var(--ink);
-	}
-	i.dot:not(.idle) {
-		background: currentColor;
 	}
 	i.state {
 		margin-right: 3px;

@@ -13,34 +13,38 @@ import type { When } from "../film/script.ts";
 import State from "./State.astro";
 
 interface Props {
-	/** The session on the screen, and the others of the worktree. */
+	/** The session on the screen, and the others of the worktree. Its folder is its name, until it has got a title. */
 	name: string;
+	/** When it is without a title, and when it has it. */
+	untitled?: When;
+	titled?: When;
 	others?: string[];
 	machine: string;
 	repository: string;
+	folder: string;
 	/** As in State.astro. */
 	busy?: boolean | When;
 	idle?: When;
 }
-const { name, others = [], machine, repository, busy, idle } = Astro.props;
+const { name, untitled, titled, others = [], machine, repository, folder, busy, idle } = Astro.props;
 ---
 
 <div class="tabs">
 	<div class="tab"><History /></div>
-	<div class="tab open"><State busy={busy} idle={idle} /><span>{name}</span><X /></div>
+	<div class="tab open"><State busy={busy} idle={idle} />{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span><X /></div>
 	{others.map((other) => <div class="tab"><State /><span>{other}</span><X /></div>)}
 	<div class="tab"><Plus /></div>
 </div>
+<i class="opening" data-spot="opening"></i>
 <div class="header">
 	<div class="back"><ArrowLeft /><span>ホーム</span></div>
-	<div class="title">{name}</div>
-	<div>{machine} · /work/{repository}</div>
+	<div class="title">{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span></div>
+	<div>{machine} · /work/{folder}</div>
 	<div class="links"><span>{repository}</span><span class="link"><FolderOpen /><span>ファイル</span></span></div>
 	<div class="state"><State busy={busy} idle={idle} /></div>
 </div>
-<div class="session">
+<div class="session" data-spot="session">
 	<div class="page"><slot /></div>
-	<slot name="beside" />
 </div>
 <slot name="composer" />
 <div class="footer"><State /><span>接続中</span><span>{machine}</span></div>
@@ -73,6 +77,14 @@ const { name, others = [], machine, repository, busy, idle } = Astro.props;
 		box-shadow: inset 0 calc(-2 * var(--u)) 0 #fafafa;
 		color: #fafafa;
 		font-weight: 600;
+	}
+	/* What the camera looks at: the beginning of a conversation, without what is on the left of the screen. */
+	.opening {
+		position: absolute;
+		top: 0;
+		left: calc(21 * var(--u));
+		width: calc(945 * var(--u));
+		height: calc(420 * var(--u));
 	}
 	.header {
 		position: relative;
@@ -113,13 +125,9 @@ const { name, others = [], machine, repository, busy, idle } = Astro.props;
 		gap: calc(6 * var(--u));
 	}
 	.session {
-		display: flex;
-		gap: calc(24 * var(--u));
-		padding: calc(28 * var(--u)) 0 0 calc(192 * var(--u));
+		padding: calc(28 * var(--u)) calc(192 * var(--u)) 0;
 	}
 	.page {
-		flex: none;
-		width: calc(620 * var(--u));
 		font-size: calc(13.5 * var(--u));
 	}
 	.footer {
@@ -134,13 +142,11 @@ const { name, others = [], machine, repository, busy, idle } = Astro.props;
 		font-size: calc(11 * var(--u));
 	}
 	@container (max-width: 560px) {
-		.session {
-			padding: calc(24 * var(--u)) calc(20 * var(--u)) 0;
+		.opening {
+			width: calc(100% - 42 * var(--u));
 		}
-		.page {
-			flex: 1;
-			width: auto;
-			min-width: 0;
+		.session {
+			padding: calc(20 * var(--u)) calc(16 * var(--u)) 0;
 		}
 	}
 </style>

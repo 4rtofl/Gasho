@@ -1,0 +1,88 @@
+<!--
+SPDX-FileCopyrightText: 2026 4rtofl
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+# Gasho を外す
+
+入れたプログラムを止めて、ファイルを消すまでの手順です。リポジトリ・worktree・エージェントとの会話は、消えずに残ります。
+
+会話の記録は、Claude Code や Codex が自分のフォルダー（`~/.claude/` など）に書いたものです。Gasho を外したあとも、ターミナルで `claude --resume` を流すと、続きから始められます。
+
+## 1. セッションを終える
+
+アプリの「ホーム」で、動いているセッションが無いかを見て、あれば終えます。動いたまま次に進むと、作業が途中で止まることがあります。
+
+## 2. エージェントを動かすマシンから外す
+
+`gasho-daemon` を入れたマシンごとに流します。
+
+まず、Claude Code の設定から、Gasho の hooks を消します。`~/.claude/settings.json` を開き、`hooks` の中の、`command` に `gasho-daemon` がある項目を消します。`gasho-daemon hooks install` が残した前の写しは、同じフォルダーの `settings.json.gasho-backup-…` にあります。
+
+Antigravity を使っていたときは、その hooks も外します。
+
+```sh
+gasho-daemon antigravity-hooks uninstall
+```
+
+続けて、裏で動いているものを止めます。Mac では、次の 2 行です。
+
+```sh
+launchctl bootout gui/$(id -u)/local.gasho.daemon
+rm ~/Library/LaunchAgents/local.gasho.daemon.plist
+```
+
+Linux では、次の 2 行です。
+
+```sh
+systemctl --user disable --now gasho-daemon
+rm ~/.config/systemd/user/gasho-daemon.service
+```
+
+## 3. Gasho サーバーを外す
+
+Gasho サーバーを入れた 1 台で、`gasho-hub` と `gasho-web` を止めます。Mac では、次のとおりです。
+
+```sh
+launchctl bootout gui/$(id -u)/local.gasho.hub
+launchctl bootout gui/$(id -u)/local.gasho.web
+rm ~/Library/LaunchAgents/local.gasho.hub.plist
+rm ~/Library/LaunchAgents/local.gasho.web.plist
+```
+
+Linux では、次のとおりです。
+
+```sh
+systemctl --user disable --now gasho-hub gasho-web
+rm ~/.config/systemd/user/gasho-hub.service
+rm ~/.config/systemd/user/gasho-web.service
+```
+
+`gasho-web` を入れていないマシンでは、その行が「見つからない」と返します。そのまま進めます。
+
+## 4. ファイルを消す
+
+次のものを消すと、元に戻せません。自分で作ったプラグインと、プラグインのデータを残すときは、先に `~/.local/share/gasho/plugins/` と `plugin-data/`・`hub-plugin-data/` を別の場所に写します。
+
+| もの | 場所 |
+| --- | --- |
+| プログラム・データベース・プラグイン | `~/.local/share/gasho/` |
+| コマンド | `~/.local/bin/` の `gasho-daemon`・`gasho-hub`・`gasho-web` |
+| 登録・設定・アプリで足したアカウントのログイン・自動処理 | `~/.config/gasho/` |
+| 一時的なファイル | `~/.cache/gasho/` |
+| ログ（Mac） | `~/Library/Logs/` の `gasho-` で始まるファイル |
+
+アプリで足したアカウントのフォルダーには、会話の記録へのリンクが入っています。フォルダーごと消しても、記録そのものは残ります。
+
+## 5. アプリを消す
+
+- Mac：「アプリケーション」の `Gasho Canary.app` と、`~/Library/Application Support/gasho/`
+- Windows：展開したフォルダーと、`%APPDATA%\gasho\`
+- Linux：展開したフォルダーと、`~/.config/gasho/`
+
+アプリだけを外して、ほかのパソコンからは使い続けるときは、Gasho サーバーでそのパソコンの登録も消します。登録の一覧は `gasho-hub devices` で見られます。
+
+```sh
+gasho-hub revoke <ID>
+```

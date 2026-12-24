@@ -21,13 +21,13 @@ const login = during(["empty", "plugins"]);
 const plugins = during(["plugins", "board"]);
 const board = during(["board", "reaction"]);
 const reaction = during(["reaction", "home"]);
-const home = during(["home", "launched"]);
-const form = during(["launched"]);
+const home = during(["home", "launched"], ["overview"]);
+const form = during(["launched", "overview"]);
 
 /** The worktrees that the introduction works in. */
 const worked: Record<string, object> = {
 	"login-error": { open: login, idle: during(["empty", "asked"]), busy: during(["asked"]) },
-	"contact-form": { open: form, idle: during(["empty", "continued"]), busy: during(["continued"]) },
+	"contact-form": { open: form, idle: during(["empty", "added"]), busy: during(["added"]) },
 };
 ---
 

@@ -6,8 +6,9 @@
 import ThemeButton from "./ThemeButton.astro";
 
 const links = [
-	{ label: "Docs", href: "/docs/" },
+	{ label: "作り変える", href: "/customize/" },
 	{ label: "プラグイン", href: "/plugins/" },
+	{ label: "Docs", href: "/docs/" },
 	{ label: "Change log", href: "/changelog/" },
 	{ label: "料金", href: "/pricing/" },
 	{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
@@ -74,6 +75,16 @@ const links = [
 			gap: 0 min(20px, 4vw);
 			width: 100%;
 			margin: 0;
+		}
+		/* It is in the footer too. Without it, the others fit in one row. */
+		nav a:last-child {
+			display: none;
+		}
+	}
+	@media (max-width: 400px) {
+		nav {
+			gap: 0 2.8vw;
+			font-size: 13.5px;
 		}
 	}
 </style>

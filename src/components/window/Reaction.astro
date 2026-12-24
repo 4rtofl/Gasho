@@ -14,11 +14,14 @@ import Zap from "@lucide/astro/icons/zap";
 import { reactions } from "../home/sample.ts";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
-import { during } from "./scenes.ts";
+import State from "./State.astro";
+import { during, requests } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
 
-const request = "PR にレビューが付いたら、指摘を直して、返事をして";
+const request = requests.teach;
+/** While what it started works. */
+const works = during(["reviewed", "replied"]);
 const [open, ...others] = reactions;
 ---
 
@@ -31,10 +34,11 @@ const [open, ...others] = reactions;
 			<div class="row open"><span>{open.emoji}</span><b>{open.name}</b></div>
 		</div>
 		<small>有効</small>
-		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b></div>
+		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><State busy /></span></div>
 		{others.map(({ emoji, name }) => <div class="row"><span>{emoji}</span><span>{name}</span></div>)}
 	</div>
 	<div class="chat">
+		<i class="upper" data-spot="rule"></i>
 		<div class="header">
 			<div><b>{open.emoji} {open.name}</b><span>mac-mini · Claude</span></div>
 			<div class="actions">
@@ -43,45 +47,51 @@ const [open, ...others] = reactions;
 				<Play /><Pencil /><Trash />
 			</div>
 		</div>
-		<div class="facts appears" {...during(["registered"])}>
-			<span>sample-app の PR にレビューが付いたとき</span><span>フォルダー：PR のブランチの worktree</span>
+		<div class="facts" {...during(["empty", "registered"])}>いつ何をするかは、まだ決まっていません。下の会話で決めます。</div>
+		<div class="facts" {...during(["registered"])}>
+			<span>sample-app の PR にレビューが付いたとき</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘を直して、返事をして</span>
 		</div>
-		<div class="intro" {...during(["empty", "taught"])}>
+		<div class="intro" data-spot="teacher" {...during(["empty", "taught"])}>
 			<span class="emoji">{open.emoji}</span>
 			<b>{open.name}</b>
-			<p>この会話で、いつ何をするかを決めます。</p>
+			<p>この会話で、いつ何をするかを決めます。たとえば「CI が落ちたら、原因を調べて直して」と書いてください。</p>
 		</div>
 		<div class="page" {...during(["taught", "reviewed"])}>
-			<Turn heading="1 件目 · あなた · 11:26">{request}</Turn>
+			<Turn heading="1 件目 · あなた · 11:36">{request}</Turn>
 			<div {...during(["taught", "registered"])}>
-				<Working doing={[{ text: "きっかけと、することを登録しています。" }]} tools={[]} />
+				<Working
+					doing={[{ text: "いつ動かすかと、送る文を決めています。" }]}
+					tools={[{ name: "Bash", on: "gasho-daemon automation edit レビューの返事 --on review", under: {} }]}
+				/>
 			</div>
 			<div {...during(["registered"])}>
-				<Answer state="完了 11:26 · 1 分" conclusion="レビューが付いたら、直して返事をするようにした">
-					<p>sample-app の PR にレビューが付くと、そのブランチの worktree でセッションを起動します。結果は、ここに出します。</p>
+				<Answer state="完了 11:37 · 1 分" conclusion="レビューが付いたら、直して返事をします">
+					<p>sample-app の PR にレビューが付くと、そのブランチの worktree でセッションを起動します。</p>
+					<p>直したことと返事は、ここに出します。</p>
 				</Answer>
 			</div>
 		</div>
 		<div class="page" {...during(["reviewed"])}>
-			<Turn heading={`2 件目 · ${open.name} が動いた · 11:40`}><Zap /><span>出来事：<u>レビュー #42 ログインのエラーを直す</u></span></Turn>
-			<div {...during(["reviewed", "replied"])}>
+			<Turn heading={`2 件目 · ${open.name} が動いた · 14:05`}><span class="event"><Zap /><span>出来事：<u>レビュー #42 ログインのエラーを直す（変更の要求）</u></span></span></Turn>
+			<div {...during(["reading", "replied"])}>
 				<Working
 					doing={[
-						{ text: "レビューの指摘を読んでいます。", when: during(["reviewed", "replying"]) },
+						{ text: "レビューの指摘を読んでいます。", when: during(["reading", "replying"]) },
 						{ text: "指摘の 2 件を直しています。", when: during(["replying"]) },
 					]}
 					tools={[
-						{ name: "Bash", on: "gh pr view 42 --comments", under: during(["reviewed", "replying"]), done: during(["replying"]) },
+						{ name: "Bash", on: "gh pr view 42 --comments", under: during(["reading", "replying"]), done: during(["replying"]) },
 						{ name: "Edit", on: "src/LoginForm.tsx", when: during(["replying"]), under: during(["replying"]) },
 					]}
 				/>
 			</div>
 			<div {...during(["replied"])}>
-				<Answer state="完了 11:44 · 4 分" conclusion="指摘の 2 件を直して、返事をした">
+				<Answer state="完了 14:09 · 4 分" conclusion="指摘の 2 件を直して、返事をした">
 					<ul>
 						<li>エラーの文を、画面のほかの文にそろえた</li>
 						<li>送っているあいだは、ボタンを押せないようにした</li>
 					</ul>
+					<p>どちらの指摘にも、直した内容を返信しました。</p>
 					<span slot="action" class="jump">セッションを開く<ArrowUpRight /></span>
 				</Answer>
 			</div>
@@ -97,7 +107,7 @@ const [open, ...others] = reactions;
 			paged={during(["taught"])}
 			turns={[
 				{ last: during(["taught", "reviewed"]), under: during(["taught", "registered"]), done: during(["registered"]) },
-				{ last: during(["reviewed"]), under: during(["reviewed", "replied"]), done: during(["replied"]) },
+				{ last: during(["reviewed"]), under: works, post: during(["replied"]) },
 			]}
 		/>
 	</div>
@@ -139,6 +149,31 @@ const [open, ...others] = reactions;
 		padding: 0 calc(10 * var(--u));
 		border-radius: calc(9 * var(--u));
 	}
+	.dot {
+		--dot: 8;
+		margin-left: auto;
+	}
+	.event {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	/* It comes by itself. */
+	:global([data-playing]) .event {
+		animation: event 1.8s ease-out;
+	}
+	@keyframes event {
+		from {
+			opacity: 0;
+			translate: 0 calc(10 * var(--u));
+		}
+		20%,
+		65% {
+			color: #79c0ff;
+			opacity: 1;
+			translate: none;
+		}
+	}
 	.row.open {
 		background: #262626;
 		color: #fafafa;
@@ -153,6 +188,11 @@ const [open, ...others] = reactions;
 		position: relative;
 		flex: 1;
 		min-width: 0;
+	}
+	/* What the camera looks at: without the field at the bottom. */
+	.upper {
+		position: absolute;
+		inset: 0 calc(18 * var(--u)) calc(420 * var(--u));
 	}
 	.header {
 		display: flex;
@@ -185,7 +225,7 @@ const [open, ...others] = reactions;
 	}
 	.facts {
 		display: flex;
-		gap: calc(20 * var(--u));
+		gap: calc(16 * var(--u));
 		padding: calc(6 * var(--u)) calc(16 * var(--u));
 		border-bottom: 1px solid var(--edge);
 		color: var(--soft);
@@ -197,8 +237,11 @@ const [open, ...others] = reactions;
 		flex-direction: column;
 		align-items: center;
 		gap: calc(14 * var(--u));
-		padding: calc(108 * var(--u)) calc(20 * var(--u)) 0;
+		max-width: calc(480 * var(--u));
+		margin: calc(330 * var(--u)) auto 0;
 		color: var(--soft);
+		line-height: 1.75;
+		text-align: center;
 	}
 	.intro b {
 		color: #fafafa;
@@ -245,9 +288,13 @@ const [open, ...others] = reactions;
 		.facts span + span {
 			display: none;
 		}
+		.intro {
+			margin-top: calc(230 * var(--u));
+			padding: 0 calc(16 * var(--u));
+		}
 		.chat > :global(.composer) {
-			right: calc(20 * var(--u));
-			left: calc(20 * var(--u));
+			right: calc(16 * var(--u));
+			left: calc(16 * var(--u));
 		}
 	}
 </style>

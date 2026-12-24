@@ -6,28 +6,47 @@
 // The session that the last scene starts: another agent on another machine, on the same screen.
 import Composer from "./Composer.astro";
 import Session from "./Session.astro";
-import { during } from "./scenes.ts";
+import { during, requests } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
-
-const request = "お問い合わせのフォームに、送る前の確認の画面を足して";
 ---
 
-<Session name="お問い合わせのフォーム" machine="gpu-server" repository="sample-site" idle={during(["empty", "continued"])} busy={during(["continued"])}>
-	<div {...during(["continued"])}>
-		<Turn heading="1 件目 · あなた · 11:52">{request}</Turn>
+<Session
+	name="お問い合わせのフォーム"
+	untitled={during(["empty", "added"])}
+	titled={during(["added"])}
+	machine="gpu-server"
+	repository="sample-site"
+	folder="contact-form"
+	idle={during(["empty", "added"])}
+	busy={during(["added"])}
+>
+	<p class="none" {...during(["empty", "added"])}>まだ会話がありません</p>
+	<div {...during(["added"])}>
+		<Turn heading="1 件目 · あなた · 14:20">{requests.add}</Turn>
 		<Working
-			doing={[{ text: "いまのフォームのコードを読んでいます。" }]}
-			tools={[{ name: "Read", on: "src/pages/contact.tsx", under: {} }]}
+			doing={[{ text: "フォームのコードを読んでいます。" }]}
+			tools={[{ name: "Bash", on: "sed -n 1,200p src/pages/contact.tsx", under: {} }]}
 		/>
 	</div>
 	<Composer
 		slot="composer"
-		text={request}
-		empty={during(["empty", "continuing"])}
-		typing={during(["continuing", "continued"])}
-		working={during(["continued"])}
-		paged={during(["continued"])}
-		turns={[{ under: during(["continued"]) }]}
+		placeholder="Agent への指示を入力…"
+		model="既定"
+		text={requests.add}
+		empty={during(["empty", "adding"])}
+		typing={during(["adding", "added"])}
+		working={during(["added"])}
+		paged={during(["added"])}
+		turns={[{ under: during(["added"]) }]}
 	/>
 </Session>
+
+<style>
+	.none {
+		margin-top: calc(200 * var(--u));
+		color: var(--soft);
+		font-size: calc(14 * var(--u));
+		text-align: center;
+	}
+</style>

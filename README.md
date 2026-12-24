@@ -22,7 +22,7 @@ npm run build    # dist/ に書き出す
 npm run check    # 書式（Biome）と型の検査
 ```
 
-ビルドは、下の帯に出す作者のアイコンを GitHub から読みます。
+ビルドは、下の帯に出す作者のアイコンと、日本語の字体（Noto Sans JP）を GitHub から読みます。字体は `node_modules/.cache/` に残し、次のビルドで使います。
 
 ## 中身
 
@@ -31,6 +31,7 @@ npm run check    # 書式（Biome）と型の検査
 - `src/pages/`：ページ。`index.astro` がトップページ
 - `src/layouts/Page.astro`：どのページにも要る head と、上下の帯
 - `src/styles/global.css`：色（Dark と Light）・字体・ボタン
+- `src/fonts.ts`：ビルドのときに、サイトで使う字だけの字体を作り、ページごとに入れる。太さは 400 から 700 まで使える。`npm run dev` では、npm の字体をそのまま使う
 - `src/components/home/`：トップページの部品
   - `topics.ts`：「自分で決められること」の 6 つ。円の図の名前も、窓の上と下でつながる線の順番も、ここから作る。並べ替えるときは、`index.astro` の節の順もそろえる
   - `sample.ts`・`board.ts`：図に出す架空の worktree と、カンバンのカード。どの図も同じものを使う

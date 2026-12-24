@@ -21,7 +21,7 @@ const send = {
 	fix: typed(1900, requests.fix),
 	arrange: typed(8700, requests.arrange),
 	teach: typed(2600, requests.teach),
-	add: typed(8300, requests.add),
+	add: typed(8400, requests.add),
 };
 
 /** The introduction. Each scene goes on from where the one before it ends. A `cue` is the topic whose line is bright. */
@@ -107,10 +107,10 @@ export const { scenes, still, during } = film(
 				{ at: 6200, moment: "agent", press: "codex" },
 				{ at: 6900, moment: "launching", press: "launch" },
 				{ at: 7100, look: { over: 600 } },
-				{ at: 7700, moment: "launched", look: { at: "composer", zoom: 1.45, phone: 1.59, over: 600 } },
-				{ at: 8300, moment: "adding", press: "ask" },
+				{ at: 7700, moment: "launched", look: { at: "composer", zoom: 1.6, phone: 1.59, over: 700 } },
+				{ at: 8400, moment: "adding", press: "ask" },
 				{ at: send.add, moment: "added", press: "send" },
-				{ at: send.add + 200, look: { at: "opening", zoom: 1.45, phone: 1.59, over: 800 } },
+				{ at: send.add + 200, look: { at: "opening", zoom: 1.6, phone: 1.59, over: 800 } },
 				{ at: send.add + 1200, look: { over: 700 } },
 				{ at: send.add + 2400, moment: "overview", press: "home" },
 				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.217, phone: 1.6 } },

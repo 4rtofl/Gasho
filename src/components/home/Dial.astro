@@ -237,7 +237,15 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 			stroke-width: 2.2;
 			stroke-linecap: round;
 			stroke-dasharray: 22 1600;
-			animation: run 4.2s linear var(--delay) infinite;
+			/* Not before there is a line for it to run along. */
+			animation:
+				run 4.2s linear var(--delay) infinite,
+				dial-light 0.4s 1.4s backwards;
+		}
+	}
+	@keyframes dial-light {
+		from {
+			opacity: 0;
 		}
 	}
 	@keyframes dial-draw {

@@ -100,7 +100,7 @@ export const differences: { what: string; about?: string; can: [Can, Can, Can, C
 	},
 	{
 		what: '<a href="/docs/iphone/">スマートフォンから続ける</a>',
-		about: "Claude のアプリを使う",
+		about: "Claude アプリを使う",
 		can: [true, false, false, false],
 	},
 	{

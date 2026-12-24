@@ -141,7 +141,7 @@ Claude Code が、答えを待つ画面を出したまま止まっているこ�
 
 ### 「会話の再開の確認で止まっています。」
 
-長く使っていなかった会話を開くと、Claude Code が、続きから始めるかを端末で聞くことがあります。出ている `gasho-daemon attach …` を、そのマシンで流します。Resume を選んで Enter を押し、Ctrl+] で抜けます。待っていた指示は、そのあと送られます。
+長く使っていなかった会話を開くと、Claude Code が、続きから始めるかをターミナルで聞くことがあります。出ている `gasho-daemon attach …` を、そのマシンで流します。Resume を選んで Enter を押し、Ctrl+] で抜けます。待っていた指示は、そのあと送られます。
 
 ### 「.mcp.json にある MCP サーバーは、使わない設定にして起動しました」
 
@@ -181,7 +181,7 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 質問が出ているあいだに `gasho-daemon` が起動し直したか、時間が切れました。そのマシンのターミナルで、Claude Code の画面を開いて答えます。
 
-1. `gasho-daemon attach` を流す。動いている端末の名前（`gasho-` で始まる）と、フォルダーが並ぶ
+1. `gasho-daemon attach` を流す。動いているターミナルの名前（`gasho-` で始まる）と、フォルダーが並ぶ
 2. そのセッションのフォルダーの行の名前を付けて、`gasho-daemon attach <名前>` を流す
 3. 答えたら、Ctrl+] で抜ける。セッションは動き続ける
 
@@ -229,4 +229,4 @@ Claude Code の設定 `~/.claude/settings.json` に、Gasho の hooks を書き�
 
 ## それでも直らないとき
 
-[Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「不具合」で知らせてください。`gasho-daemon doctor` の一覧と、出た文、ログの終わりがあると、早く分かります。どちらにも、マシンの名前やフォルダーの場所が入っています。貼る前に、見せたくないものを消してください。
+[Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「不具合」で知らせてください。`gasho-daemon doctor` の一覧と、出た文、ログの末尾があると、早く分かります。どちらにも、マシンの名前やフォルダーの場所が入っています。貼る前に、見せたくないものを消してください。

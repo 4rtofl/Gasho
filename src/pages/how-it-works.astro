@@ -83,28 +83,6 @@ const services = [
 		cells: ["画像を読む要求。IP アドレスが付く", "その画像を置いているサイト", "止める設定は、まだ無い"],
 	},
 ];
-
-const ways = [
-	{
-		name: "同じマシンの中",
-		cells: ["<code>http://127.0.0.1:7742</code>", "マシンの外に出ません。"],
-	},
-	{
-		name: "家や会社の LAN の中",
-		cells: ["<code>http://mac-mini:7742</code>", "暗号化されません。信頼できるネットワークの中だけで使います。"],
-	},
-	{
-		name: "外から、Tailscale\u00a0で",
-		cells: [
-			"<code>http://100.64.0.10:7742</code>",
-			"Tailscale が暗号化します。先に、Gasho サーバーの設定で Tailscale からの接続を許します。",
-		],
-	},
-	{
-		name: "外から、HTTPS\u00a0で",
-		cells: ["<code>https://gasho.example.com</code>", "HTTPS の中継を、Gasho サーバーの前に置きます。"],
-	},
-];
 ---
 
 <Page title="仕組みとデータの行き先 — Gasho" description="指示・回答・コードは、自分のマシンのあいだを通ります。何がどこを通り、どこに残り、開発元に何が届くかを図で見せます。">
@@ -118,7 +96,7 @@ const ways = [
 		<section class="wide">
 			<h2><span class="phrase">AI のサービスに</span><span class="phrase">届くもの</span></h2>
 			<div class="text">
-				<p>どのエージェントも、作った会社のサービスを使って動きます。このうち、Gasho が足しているのは、Remote Control で残る記録と、見出しを付けるために送る文です。</p>
+				<p>どのエージェントも、その会社のサービスを使って動きます。このうち、Gasho が足しているのは、Remote Control で残る記録と、見出しを付けるために送る文です。</p>
 				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
 			</div>
 			<div>
@@ -140,13 +118,12 @@ const ways = [
 		</section>
 
 		<section>
+			<h2><span class="phrase">マシンどうしの</span><span class="phrase">つなぎ方</span></h2>
 			<div class="text">
-				<h2><span class="phrase">マシンどうしの</span><span class="phrase">つなぎ方</span></h2>
 				<p>どのマシンも、自分から Gasho サーバーにつなぎます。接続を受けるのは、Gasho サーバーのマシンだけです。はじめは、LAN の中からの接続だけを受けます。</p>
+				<p>LAN の中の <code>http://</code> の通信は、暗号化されません。家や会社の外からは、Tailscale か HTTPS でつなぎます。<a href="/docs/hub-setup/#外からもつなぐ">外からもつなぐ手順</a></p>
 				<p>つなぐには、Gasho サーバーで出した登録コードが要ります。10 分のあいだ、1 回だけ使えます。登録した端末からは、すべてのセッションを見て、指示を送れます。登録は、あとから取り消せます。</p>
-				<p><a href="/docs/hub-setup/#外からもつなぐ">外からもつなぐ手順</a></p>
 			</div>
-			<Table heads={["つなぐ場所", "URL の例", "通信"]} rows={ways} />
 		</section>
 
 		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/#stops">止まったときに起きること</a><a href="/docs/spec/">仕組みをくわしく読む</a></div>
@@ -182,9 +159,6 @@ const ways = [
 	.wide > :last-child {
 		grid-column: 1 / -1;
 	}
-	.wide .text p:first-child {
-		margin-top: 5px;
-	}
 	h2 {
 		font-size: 30px;
 		font-weight: 700;
@@ -196,6 +170,9 @@ const ways = [
 		margin-top: 16px;
 		font-size: 15.5px;
 		line-height: 1.9;
+	}
+	.text p:first-child {
+		margin-top: 5px;
 	}
 	.note {
 		margin-top: 18px;

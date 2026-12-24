@@ -9,12 +9,14 @@ import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
 import Answers from "../../components/docs/Answers.astro";
+import Messages from "../../components/docs/Messages.astro";
 import PageList from "../../components/docs/PageList.astro";
 import { type Doc, docs } from "../../components/docs/pages.ts";
 import Screen from "../../components/docs/Screen.astro";
 import Search from "../../components/docs/Search.astro";
 import SearchButton from "../../components/docs/SearchButton.astro";
 import Trouble from "../../components/docs/Trouble.astro";
+import Ways from "../../components/docs/Ways.astro";
 import Page from "../../layouts/Page.astro";
 
 export async function getStaticPaths() {
@@ -30,13 +32,15 @@ const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
 /** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
 const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
-const drawn = { answers: Answers, trouble: Trouble };
+const drawn = { answers: Answers, messages: Messages, trouble: Trouble };
+/** These are of the list under them: the numbers on the screen are its numbers. */
+const listed: Record<string, typeof Screen> = { screen: Screen, ways: Ways };
 const pictures = rest.flatMap((name, i) => {
 	if (i % 2) return [];
 	const html = rest[i + 1] ?? "";
-	// The numbers on the screen are those of the list under it.
-	const list = name === "screen" ? html.indexOf("</ol>") + 5 : 0;
-	return [{ Picture: drawn[name as keyof typeof drawn], list: html.slice(0, list), after: html.slice(list) }];
+	const Listed = listed[name];
+	const list = Listed ? html.search(/<\/[ou]l>/) + 5 : 0;
+	return [{ Listed, Picture: drawn[name as keyof typeof drawn], list: html.slice(0, list), after: html.slice(list) }];
 });
 const parts = headings.filter(({ depth }) => depth === 2);
 const trail = {
@@ -62,9 +66,9 @@ const trail = {
 				{pictures.length === 0 && <Content />}
 				{pictures.length > 0 && <Fragment set:html={start} />}
 				{
-					pictures.map(({ Picture, list, after }) => (
+					pictures.map(({ Listed, Picture, list, after }) => (
 						<>
-							{Picture ? <Picture /> : <Screen><Fragment set:html={list} /></Screen>}
+							{Listed ? <Listed><Fragment set:html={list} /></Listed> : <Picture headings={headings} />}
 							<Fragment set:html={after} />
 						</>
 					))
@@ -103,7 +107,7 @@ const trail = {
 		display: grid;
 		grid-template-columns: 224px minmax(0, 1fr) 208px;
 		align-items: start;
-		gap: 0 64px;
+		gap: 0 56px;
 		padding-bottom: 130px;
 	}
 	.list,
@@ -326,6 +330,11 @@ const trail = {
 		}
 		.code pre {
 			margin: 0;
+		}
+		/* A command is seen to its end: copied, it is one line all the same. */
+		pre:is([data-language="sh"], [data-language="text"], [data-language="plaintext"], [data-language="powershell"]) {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
 		}
 		li > p:first-child {
 			margin-top: 0;

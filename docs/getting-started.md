@@ -8,9 +8,19 @@ SPDX-License-Identifier: MPL-2.0
 
 1 台の Mac か Linux に Gasho を入れて、アプリから最初の指示を送るまでの手順です。
 
-入れたあとの画面は、[ブラウザーで先に試せます](https://gasho.app/start/)。
+<!-- picture: ways -->
 
-エージェントを、SSH でつながる別のマシンで動かすときは、手元のパソコンで[インストーラー](https://gasho.app/download/)を開くと、1 から 3 までを画面の案内に沿って進められます。終わったら、「[4. リポジトリを登録する](#4-リポジトリを登録する)」に進みます。
+- [このパソコンに全部入れる](#用意するもの)
+
+  このページの 1 から 5 までを、順に進めます。Mac か Linux で使えます
+
+- [別のマシンで動かす](https://gasho.app/download/)
+
+  インストーラーが、SSH で 1 から 3 までを進めます。終わったら 4 に戻ります
+
+- [入れる前に、触ってみる](https://gasho.app/start/)
+
+  指示を送る・許可する・2 つを並べて進めるまでを、ブラウザーで試せます
 
 ## 用意するもの
 
@@ -64,7 +74,7 @@ gasho-daemon hooks install
 
 ## 3. アプリを開いて、つなぐ
 
-[ダウンロードのページ](https://gasho.app/download/#command)の「アプリを開いて、つなぐ」から、OS に合うアプリを取り、展開します。
+[ダウンロードのページ](https://gasho.app/download/#command)の「アプリを開いて、つなぐ」から、OS に合うアプリを取り、展開します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。
 
 - Mac：`Gasho Canary.app` を「アプリケーション」フォルダーに移して、開きます
 - Linux：`gasho-gpui` を開きます。Ubuntu 22.04 と、それより新しいもので動きます

@@ -82,28 +82,23 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="machines">
 			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">Mac や Linux のマシンに gasho-daemon を入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。アプリでは、このマシンを working server と呼びます。</p>
+			<p slot="side">1 台の Mac か Linux だけでも使えます。マシンを足すときは、<span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動きます。手元に出すのは画面だけで、アプリを閉じても作業は続きます。</p>
+			<p slot="side">Windows では、アプリを使って、Mac か Linux のエージェントに頼みます。スマートフォンでは、Claude Code のセッションを、Anthropic の Claude アプリで続けられます。</p>
 			<MachinesFigure slot="figure" />
-			<dl slot="figure">
-				<div><dt>1 台で使うなら</dt><dd>アプリ・gasho-daemon・Gasho サーバーの 3 つを、同じ Mac か Linux に入れます。</dd></div>
-				<div><dt>Windows では</dt><dd>アプリを入れて、エージェントは Mac か Linux のマシンで動かします。</dd></div>
-				<div><dt>別のパソコンから</dt><dd>アプリを入れてつなぐと、同じ一覧が開きます。</dd></div>
-				<div><dt>スマートフォンから</dt><dd>Claude Code のセッションは、Anthropic の Claude アプリでも続けられます。</dd></div>
-			</dl>
 		</Stop>
 
 		<Stop topic="server">
 			<h3><span class="phrase">まとめるサーバーも、</span><span class="phrase">自分のマシンに置く。</span></h3>
-			<p slot="side">Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。自宅の Mac でも VPS でも動きます。会話や使い方の記録は、Gasho の開発元に届きません。</p>
-			<p slot="side">つながるのは、登録コードで登録した、自分のパソコンとマシンだけです。外からは <a href="/docs/hub-setup/">Tailscale か HTTPS</a> でつなぎます。</p>
-			<p slot="side" class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a></p>
+			<p slot="side" class="private">会話も、使い方の記録も、Gasho の開発元には届きません。</p>
+			<p slot="side">Gasho サーバーは、各マシンのセッションをまとめて、アプリに渡すプログラムです。1 台で使うなら同じマシンに、何台も使うなら自宅の Mac か VPS に入れます。つながるのは、登録した自分のパソコンとマシンだけです。</p>
+			<p slot="side" class="more"><a href="/how-it-works/">指示や回答が、どこを通るかを見る</a><a href="/docs/hub-setup/">外からもつなぐ</a></p>
 		</Stop>
 	</div>
 
 	<section class="part wrap">
 		<div class="about">
 			<h2><span class="phrase">worktree が</span> <span class="phrase">500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
-			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。</p>
+			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。macOS 用のダウンロードは、31.6&nbsp;MB です。</p>
 		</div>
 		<div class="figure"><Numbers /></div>
 	</section>
@@ -115,7 +110,7 @@ import Page from "../layouts/Page.astro";
 
 	<section class="part end wrap">
 		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
-		<p>入れるのは、4 つのコマンドとアプリです。どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br />やめても、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</p>
+		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。<br /><a href="/docs/uninstall/">やめる</a>ときも、repo と会話はそのまま残ります。会話は、ターミナルの <code>claude --resume</code> で続けられます。</p>
 		<div class="action">
 			<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで見本を試す</a>
 		</div>
@@ -245,29 +240,15 @@ import Page from "../layouts/Page.astro";
 	p a:hover {
 		text-decoration-color: currentColor;
 	}
-	dl {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0 28px;
-		margin-top: 72px;
-		font-size: 14.5px;
-	}
-	dl div {
-		padding: 13px 0 14px;
-		border-top: 1px solid var(--rule);
-	}
-	dt {
-		font-size: 15px;
-		font-weight: 620;
-	}
-	dd {
-		margin-top: 2px;
-		color: var(--ink-soft);
+	/* Said first, and before all else in its section. */
+	.rails .private {
+		color: var(--ink);
+		font-weight: 560;
 	}
 
 	/* After the last of the lines, across the page. */
 	.part {
-		padding-block: 104px;
+		padding-block: 92px;
 	}
 	.about {
 		display: grid;
@@ -306,9 +287,6 @@ import Page from "../layouts/Page.astro";
 		.dial {
 			grid-row: 2;
 		}
-		dl {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
 		.about {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -335,11 +313,6 @@ import Page from "../layouts/Page.astro";
 		}
 		.end .figure {
 			margin-top: 64px;
-		}
-	}
-	@media (max-width: 560px) {
-		dl {
-			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

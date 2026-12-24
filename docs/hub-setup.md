@@ -58,17 +58,19 @@ gasho-hub revoke <ID>    # 取り消す
 | 外から、Tailscale で | `http://<Tailscale のアドレス>:7742` | [Tailscale でつなぐ](#tailscale-でつなぐ) |
 | 外から、HTTPS で | `https://<自分の名前>:8443` | [HTTPS でつなぐ](#https-でつなぐ) |
 
-`http://` の通信は暗号化されません（Tailscale の中では、Tailscale が暗号化します）。ノート PC のように持ち出すパソコンは、LAN の中で使うときも、Tailscale か HTTPS の URL で登録します。
+`http://` の通信は暗号化されません（Tailscale の中では、Tailscale が暗号化します）。ノート PC のように持ち出すパソコンは、Tailscale か HTTPS の URL に変えておきます。家の中でも外でも、同じ URL でつながります。
 
 ### Tailscale でつなぐ
 
 はじめは、LAN からの接続だけを受けます。Tailscale からの接続も受けるようにします。
 
 1. Gasho サーバーのマシンと、外で使うパソコンの両方に [Tailscale](https://tailscale.com/download) を入れて、同じアカウントでログインする
-2. Gasho サーバーのマシンの `~/.config/gasho/hub.env` と `~/.config/gasho/web.env` の両方に、次の行を書く。ファイルが無ければ作る
+2. Gasho サーバーのマシンで次を流して、`hub.env` と `web.env` の両方に `GASHO_ALLOW_NETS` の行を足す。もうその行があれば、ファイルを開いて直す
 
-   ```ini
-   GASHO_ALLOW_NETS=lan,tailscale
+   ```sh
+   mkdir -p ~/.config/gasho
+   echo 'GASHO_ALLOW_NETS=lan,tailscale' |
+     tee -a ~/.config/gasho/hub.env ~/.config/gasho/web.env
    ```
 
 3. 同じマシンで、Gasho サーバーを起動し直し、Tailscale のアドレスを出す
@@ -79,9 +81,10 @@ gasho-hub revoke <ID>    # 取り消す
    tailscale ip -4
    ```
 
-4. アプリの URL を、`http://<出たアドレス>:7742` にする
+4. 外で使うパソコンを、スマートフォンのテザリングなど、別の回線につなぐ。アプリが Gasho サーバーを見失うと、「サーバー URL」の欄が出る
+5. `http://<出たアドレス>:7742` に書き換えて、「再接続」を押す
 
-もう登録してあるアプリは、つながらなくなったときに「サーバー URL」の欄が出ます。そこを書き換えて「再接続」を押すと、登録はそのまま残ります。家にいるうちに試すには、パソコンをスマートフォンのテザリングなど、別の回線につなぎます。LAN の中にある `gasho-daemon` は、変えなくてかまいません。
+登録はそのまま残ります。これから登録するアプリでは、登録の画面の「接続先サーバー」の「変更」で、同じ URL を入れます。LAN の中にある `gasho-daemon` は、変えなくてかまいません。
 
 ### HTTPS でつなぐ
 

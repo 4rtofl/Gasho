@@ -16,7 +16,7 @@ SPDX-License-Identifier: MPL-2.0
 
 - [別のマシンで動かす](https://gasho.app/download/)
 
-  手元のパソコンのインストーラーが、SSH で入れます。登録したら、このページの 4 に進みます
+  手元のパソコンのインストーラーが、SSH で入れます。アプリがつながったら、このページの 4 に進みます
 
 - [入れる前に、触ってみる](https://gasho.app/start/)
 

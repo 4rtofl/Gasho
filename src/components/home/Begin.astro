@@ -256,8 +256,11 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	}
 	@container (max-width: 960px) {
 		ol {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 30px;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 30px 26px;
+		}
+		li:first-child {
+			grid-column: 1 / -1;
 		}
 		code {
 			padding-left: 2ch;
@@ -267,6 +270,9 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 	}
 	/* A phone shows what is to be typed, which is all that the pictures of the app would repeat. */
 	@container (max-width: 560px) {
+		ol {
+			grid-template-columns: minmax(0, 1fr);
+		}
 		:is(.pair, .work) {
 			display: none;
 		}

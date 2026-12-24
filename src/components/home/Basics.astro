@@ -538,11 +538,6 @@ const conversations = [
 	}
 
 	@media (max-width: 1140px) {
-		dl {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	@media (max-width: 860px) {
 		.first {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 20px;
@@ -556,7 +551,7 @@ const conversations = [
 			font-size: 19px;
 		}
 	}
-	@media (max-width: 700px) {
+	@media (max-width: 1140px) {
 		/* One beside the other, to be swiped, with the edge of the next in view. */
 		dl {
 			grid-auto-columns: min(84cqw, 340px);

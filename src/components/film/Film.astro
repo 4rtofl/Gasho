@@ -86,8 +86,9 @@ const [phoneWidth, phoneHeight] = phone;
 			aspect-ratio: var(--phone-wide) / var(--phone-high);
 		}
 	}
+	/* Whatever the part sets for itself: which rule comes later differs between the build and the dev server. */
 	.stage :global([hidden]) {
-		display: none;
+		display: none !important;
 	}
 	.stage :global(svg) {
 		flex: none;

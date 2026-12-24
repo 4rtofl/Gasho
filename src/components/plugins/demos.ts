@@ -24,5 +24,5 @@ export const buttons: Record<string, [wide: number, phone: number]> = {
 	"just-chat": [64, 64],
 	conversession: [84, 77],
 	"ayu-dark": [87, 84],
-	"vscode-dark-2026": [89.5, 60],
+	"vscode-dark-2026": [83.5, 84],
 };

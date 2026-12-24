@@ -56,7 +56,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 
 最後に、足りないものの一覧が出ます。`✗` の付いた行は、そこに書いてあるとおりに直します。`!` の行は、書いてある機能を使わなければ、そのままでかまいません。
 
-続けて、Claude Code の hooks を入れます。権限の確認にアプリから答えたり、応答が終わったことを通知で受け取ったりするのに使います。
+続けて、Claude Code の hooks を入れます。権限の確認にアプリから答えたり、回答が終わったことを通知で受け取ったりするのに使います。
 
 ```sh
 gasho-daemon hooks install

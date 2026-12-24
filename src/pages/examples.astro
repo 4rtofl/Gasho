@@ -15,8 +15,9 @@ const scenes = [
 		title: ["2 つの Issue を、", "同時に進める"],
 		do: "指示を 1\u00a0回送り、途中の質問に 1\u00a0回答える",
 		left: "Issue ごとに、PR・worktree・会話が 1\u00a0つずつ",
-		first:
-			"できた PR は、ふだんどおりレビューしてからマージします。PR を作らせるマシンでは、先に <code>gh auth login</code> を済ませておきます。",
+		notes: [
+			"編集や push の前に確認を出す設定なら、そのたびに答えます。できた PR は、ふだんどおりレビューしてからマージします。PR を作らせるマシンでは、先に <code>gh auth login</code> を済ませておきます。",
+		],
 		Figure: Parallel,
 	},
 	{
@@ -24,7 +25,7 @@ const scenes = [
 		title: ["レビューの指摘を、", "まとめて直す"],
 		do: "指示を 1 回送り、直した差分を読む",
 		left: "直した commit と、指摘ごとの返事",
-		first: "返事は、エージェントを動かすマシンの GitHub CLI にログインしている人の名前で付きます。",
+		notes: ["返事は、エージェントを動かすマシンの GitHub CLI にログインしている人の名前で付きます。"],
 		Figure: Review,
 	},
 	{
@@ -32,8 +33,10 @@ const scenes = [
 		title: ["夜に落ちた CI を、", "寝ているあいだに直す"],
 		do: "1 度だけ頼む。次からは、落ちるたびに動く",
 		left: "直した commit と、原因を書いた回答",
-		first:
-			'<a href="/automations/">Reactions</a> は、PR や CI の出来事か、決めた時刻に、セッションを起動して文を送る機能です。この例では、PR のブランチの worktree が要ります。無いときは動かず、理由がその Reaction の「記録」に残ります。マシンは、<a href="/machines/">スリープしないように</a>しておきます。',
+		notes: [
+			'<a href="/automations/">Reactions</a> は、PR や CI の出来事か、決めた時刻に、セッションを起動して文を送る機能です。push の前に確認を出す設定なら、答えるまで待ちます。マシンは、<a href="/machines/">スリープしないように</a>しておきます。',
+			"起動するのは、リポジトリを Gasho に登録していて、PR のブランチの worktree があり、そのフォルダーを Claude Code で信頼しているときです。fork からの PR では起動しません。起動は、全部の Reaction を合わせて 1 日 20 回までです。起動しなかった理由は、その Reaction の「記録」に残ります。",
+		],
 		Figure: Night,
 	},
 ];
@@ -61,7 +64,7 @@ const more = [
 		title: "長い作業の途中で、別のことを聞く",
 		text: "ここまでの変更で、ほかの画面に影響するところはある？ ファイルは変えないで",
 		how: "タブを右クリックして「フォーク…」を選ぶと、ここまでの会話を写した別のセッションで聞けます。元の作業は続きます。",
-		link: ["使い方", "/docs/usage/"],
+		link: ["セッションの操作", "/docs/usage/"],
 	},
 ];
 ---
@@ -74,12 +77,12 @@ const more = [
 		</div>
 
 		{
-			scenes.map(({ id, title, do: does, left, first, Figure }) => (
+			scenes.map(({ id, title, do: does, left, notes, Figure }) => (
 				<section id={id}>
 					<h2>{title.map((phrase) => <span class="phrase">{phrase}</span>)}</h2>
 					<dl><div><dt>すること</dt><dd>{does}</dd></div><div><dt>残るもの</dt><dd>{left}</dd></div></dl>
 					<div class="figure"><Figure /></div>
-					<p class="first"><Fragment set:html={first} /></p>
+					<div class="notes">{notes.map((note) => <p set:html={note} />)}</div>
 				</section>
 			))
 		}
@@ -154,7 +157,7 @@ const more = [
 		min-width: 0;
 		margin-top: 26px;
 	}
-	.first {
+	.notes {
 		grid-column: 1 / -1;
 		margin-top: 6px;
 		color: var(--ink-soft);
@@ -163,14 +166,17 @@ const more = [
 		text-wrap: wrap;
 	}
 	/* Under the button of the figure. */
-	#night .first {
+	#night .notes {
 		margin-top: 44px;
 	}
-	.first :global(code) {
+	.notes p + p {
+		margin-top: 8px;
+	}
+	.notes :global(code) {
 		color: var(--ink);
 		font: 400 13.5px / 1 var(--mono);
 	}
-	.first :global(a),
+	.notes :global(a),
 	li a {
 		border-bottom: 1px solid var(--rule-strong);
 		color: var(--ink);

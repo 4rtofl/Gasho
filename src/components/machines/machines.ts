@@ -46,7 +46,7 @@ export function tell(asleep: string[], closed: string[]) {
 				: `${names(asleep)} の作業は止まり、${names(awake.map(({ name }) => name))} の作業は続いています。`;
 	const open = viewers.filter(({ id }) => !closed.includes(id));
 	const seen = asleep.includes(server)
-		? `Gasho\u00a0サーバーが ${names([server])} にあるので、どのパソコンからも、いまの様子は見られません。`
+		? `Gasho\u00a0サーバーが ${names([server])} にあるので、Gasho では、いまの様子を見られません。`
 		: open.length === 0
 			? "見ている人がいなくても進みます。次に開くと、そのあいだの回答と確認が出ます。"
 			: closed.length > 0

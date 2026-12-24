@@ -47,7 +47,7 @@ const runs = [
 		{
 			runs.map(({ at, reaction, asked, event, done, result, about }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
-					<p class="asked"><small>先に頼んでおく</small>「{asked}」</p>
+					<p class="asked">{i === 0 && <small>先に頼んでおく</small>}「{asked}」</p>
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
 						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span><Zap size={12} />{event}</span></span></p>
@@ -83,7 +83,7 @@ const runs = [
 		margin: 0;
 	}
 	.asked {
-		padding-right: 8px;
+		align-self: end;
 		color: var(--ink);
 		font-size: 16.5px;
 		font-weight: 560;

@@ -51,7 +51,7 @@ const keep = (text: string) => {
 	const said = text.slice(Math.max(text.lastIndexOf(";"), text.lastIndexOf(">")) + 1).trimEnd();
 	const last = end(said);
 	const at = text.lastIndexOf(last);
-	const whole = `<span class="whole">${text.slice(at)}</span>`;
+	const whole = `<span class="last-word">${text.slice(at)}</span>`;
 	return last === "" ? text : at === 0 ? whole : `<span>${text.slice(0, at)}${whole}</span>`;
 };
 

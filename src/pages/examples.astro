@@ -34,8 +34,8 @@ const scenes = [
 		do: "1 回だけ頼む。次からは、落ちるたびに動く",
 		left: "直した commit と、原因を書いた回答",
 		notes: [
-			'「Reactions」は、GitHub の出来事や決めた時刻に、セッションを起動して文を送る<a href="/automations/">自動処理</a>です。push の前に確認を出す設定なら、答えるまで待ちます。マシンは、<a href="/machines/">スリープしないように</a>しておきます。',
-			"起動するのは、リポジトリを Gasho に登録していて、PR のブランチの worktree があり、そのフォルダーを Claude Code で信頼しているときです。fork からの PR では起動しません。全部の自動処理を合わせて、1 日 20 セッションまでです。起動しなかった理由は、「記録」に残ります。",
+			'「Reactions」は、GitHub の出来事や決めた時刻に、セッションを起動して文を送る<a href="/automations/">自動処理</a>です。先に、PR のブランチの worktree を作り、マシンを<a href="/machines/">スリープしないように</a>しておきます。',
+			'起動しなかったときは、理由が「記録」に残ります（<a href="/docs/automations/#セッションを起動するフォルダー">起動する条件</a>）。push の前に確認を出す設定なら、答えるまで待ちます。',
 		],
 		Figure: Night,
 	},

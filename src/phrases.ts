@@ -27,6 +27,25 @@ export const phrases = (text: string) => {
 		.join("");
 };
 
+/** What a line does not start with: a space, a particle, or the end of a word whose beginning is a Chinese character. */
+const follows = (word: string, before: string) =>
+	/^(?:\s|(?:を|は|が|に|で|と|も|の|へ|や|か|て|から|まで|より|ので)$)/.test(word) ||
+	(/^[ぁ-ん]/.test(word) && /[\p{sc=Han}\s]$/u.test(before));
+/** The end of a text, that goes to the next line together: so that no line is only "す。". */
+export const end = (text: string) => {
+	const all = [...words.segment(text)].map(({ segment }) => segment);
+	const taken: string[] = [];
+	const letters = () => taken.join("").match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+	while (all.length > 0 && (letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
+		const word = all.pop() ?? "";
+		if (letters() > 2 && letters() + word.length > 12) break;
+		taken.unshift(word);
+	}
+	return taken.join("").trimStart();
+};
+/** The last text in what holds a sentence, also when it is of a link. */
+const lasts = /(?<=[>;])([^<>&]{2,})((?:<\/a>)?(?:<\/(?:p|dd|dt|li|td|th|h[1-4]|small|figcaption)>|<\/div><\/td>))/g;
+
 /**
  * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
  * (global.css). Chrome finds the phrases by itself. On the top page the other texts, which are short, too (index.astro).
@@ -48,7 +67,12 @@ export const breaks = (): AstroIntegration => ({
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
 						close,
 				);
-				writeFileSync(file, html);
+				const kept = html.replace(lasts, (_, text: string, close) => {
+					const last = end(text.trimEnd());
+					const at = text.lastIndexOf(last);
+					return `${text.slice(0, at)}<span class="whole">${text.slice(at)}</span>${close}`;
+				});
+				writeFileSync(file, kept);
 			}
 		},
 	},

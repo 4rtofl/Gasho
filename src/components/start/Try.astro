@@ -910,8 +910,17 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		}
 		.about,
 		[aria-current] .about {
-			min-height: 138px;
+			min-height: 84px;
 			padding: 0;
+		}
+		.window {
+			max-height: none;
+		}
+	}
+	@media (max-width: 700px) {
+		.about,
+		[aria-current] .about {
+			min-height: 138px;
 		}
 		.window {
 			aspect-ratio: 350 / 520;
@@ -986,9 +995,10 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 			padding: 0 calc(9 * var(--u));
 		}
 	}
-	@media (min-width: 640px) and (max-width: 1000px) {
+	@media (min-width: 600px) and (max-width: 700px) {
 		.window {
 			max-width: 560px;
+			margin: 0 auto;
 		}
 	}
 </style>

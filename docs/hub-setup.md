@@ -55,7 +55,7 @@ gasho-hub revoke <ID>    # 取り消す
 - [Tailscale](https://tailscale.com/) のアドレス。通信は Tailscale が暗号化します
 - 自宅の LAN のような、信頼できるネットワークの中
 
-ノート PC のように持ち出す機械は、LAN の中で使うときも、Tailscale か HTTPS の URL で登録します。
+ノート PC のように持ち出すパソコンは、LAN の中で使うときも、Tailscale か HTTPS の URL で登録します。
 
 ### Tailscale でつなぐ
 
@@ -92,14 +92,14 @@ GASHO_HUB_URL=https://gasho.example.ts.net:8443
 
 書いたら、Tailscale のときと同じ 2 つのコマンドで起動し直します。アプリと `gasho-daemon` には、`https://gasho.example.ts.net:8443` を入れます。
 
-- `http://` では、ほかのマシンからつながらなくなります。`http://` で登録していた機械は、新しい URL で登録し直します
+- `http://` では、ほかのマシンからつながらなくなります。`http://` で登録していたマシンとアプリは、新しい URL で登録し直します
 - プロキシを通る接続は、`GASHO_ALLOW_NETS` では絞れません。つないでよい相手は、プロキシの側で絞ります
 
 ### URL を変えたとき
 
-同じホストのままでポートを変えたときと、`http://` を `https://` に変えたときは、登録した機械が新しい URL を自分で見つけます。
+同じホストのままでポートを変えたときと、`http://` を `https://` に変えたときは、登録したマシンとアプリが新しい URL を自分で見つけます。
 
-ホストの名前やアドレスを変えたときは、それぞれの機械で登録し直します。`gasho-daemon` は、Gasho サーバーで `gasho-hub pair` を流してコードを出し、登録し直すマシンで次を流します。
+ホストの名前やアドレスを変えたときは、それぞれのマシンとアプリで登録し直します。`gasho-daemon` は、Gasho サーバーで `gasho-hub pair` を流してコードを出し、登録し直すマシンで次を流します。
 
 ```sh
 gasho-daemon register --server <新しい URL> --code <登録コード>

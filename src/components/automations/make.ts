@@ -42,9 +42,10 @@ export const kinds: Kind[] = [
 				flags: `--on review --state approved --repo ${repository}`,
 			},
 			{
-				name: "どれでも",
-				when: `${repository} の PR にレビューが付いたら`,
-				flags: `--on review --repo ${repository}`,
+				// By anyone, it would start again on its own replies: GitHub counts them as reviews.
+				name: "mio のレビュー",
+				when: `${repository} の PR に mio のレビューが付いたら`,
+				flags: `--on review --author mio --repo ${repository}`,
 			},
 		],
 		title: "レビューの返事",
@@ -131,8 +132,8 @@ export const kinds: Kind[] = [
 		choices: [
 			{
 				name: "質問で止まった",
-				when: "~/my-app のセッションが質問で止まったら",
-				flags: "--on session --state question --in ~/my-app",
+				when: "~/my-app-worktrees のセッションが質問で止まったら",
+				flags: "--on session --state question --in ~/my-app-worktrees",
 			},
 		],
 		title: "質問に答える",

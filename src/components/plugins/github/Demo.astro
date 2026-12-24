@@ -16,12 +16,12 @@ import { during, request, scenes, still } from "./film.ts";
 import Panel from "./Panel.astro";
 
 const states: Is[] = [
-	{ is: "idle", when: during(["idle", "asked"], ["passed"]) },
+	{ is: "idle", when: during(["runs", "asked"], ["passed"]) },
 	{ is: "busy", when: during(["asked", "passed"]) },
 ];
-const first = during(["idle", "asked"]);
+const first = during(["runs", "asked"]);
 const second = during(["asked"]);
-const opened = during(["runs"]);
+const opened = {};
 ---
 
 <Film
@@ -45,8 +45,9 @@ const opened = during(["runs"]);
 				{ icon: Box, label: "Packages" },
 			]}
 			panel={opened}
+			aside={during(["ready", "list"])}
 			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-			write={{ text: request, when: during(["writing", "asked"]), empty: during(["idle", "writing"], ["asked"]) }}
+			write={{ text: request, when: during(["writing", "asked"]), empty: during(["runs", "writing"], ["asked"]) }}
 		>
 			<i class="near" data-spot="header"></i>
 			<div {...first}>

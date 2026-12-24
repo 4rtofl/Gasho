@@ -41,7 +41,6 @@ const lines: { when: When; html: string }[] = [
 <div class="content">
 	<i class="near" data-spot="terminal"></i>
 	<div class="terminal">
-		<small {...during(["opening", "opened"])}>開いています…</small>
 		<div {...during(["opened"])}>
 			<p>
 				<b class="green">you@build-server</b>:<b class="blue">/work/update-deps</b>$ <i class="cursor" {...during(["opened", "looking"])}></i><span data-typed={LETTER} {...during(["looking", "listed"])}>{look}</span><span {...during(["listed"])}>{look}</span>
@@ -112,7 +111,7 @@ const lines: { when: When; html: string }[] = [
 		top: 0;
 		right: 0;
 		width: calc(640 * var(--u));
-		height: calc(340 * var(--u));
+		height: calc(410 * var(--u));
 	}
 	p {
 		min-height: 1.55em;

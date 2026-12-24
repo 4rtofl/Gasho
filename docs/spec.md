@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Gasho は、アプリ・Gasho サーバー・`gasho-daemon` に分かれています。セッションはエージェントを動かすマシンで動き、アプリはその様子を見て、指示を送ります。
 
-指示・回答・コード・ログインが、それぞれどこを通ってどこに残るかは、[図で見られます](https://gasho.app/how-it-works/)。
+指示・回答・コード・ログインが、それぞれどこを通ってどこに残るかは、[図で見られます](https://gasho.app/how-it-works/)。指示も回答も、自分で入れた Gasho サーバーを通り、Gasho の開発元には届きません。
 
 ## それぞれがすること
 
@@ -37,7 +37,7 @@ Claude Code も Codex も、公式のコマンドをそのまま動かします�
 
 | もの | 残るところ |
 | --- | --- |
-| コードと worktree、会話の記録 | エージェントを動かすマシン。Claude Code の会話は `~/.claude/projects/` |
+| コードと worktree、会話の記録 | エージェントを動かすマシン。Claude Code の会話は `~/.claude/projects/`。スマートフォンから続けられるあいだは、[Anthropic のサーバーにも残る](iphone.md#会話の記録が残る場所) |
 | エージェントのログイン | エージェントを動かすマシン。それぞれの公式のコマンドが保存する |
 | 登録、通知、操作の記録、worktree に付けた名前 | Gasho サーバーの `~/.local/share/gasho/hub.db` |
 | 文字の大きさや、送信のキーなどの設定 | アプリを使うパソコン |
@@ -46,6 +46,7 @@ Claude Code も Codex も、公式のコマンドをそのまま動かします�
 
 Gasho から起動した Claude Code には、次のものが付きます。付くのはそのセッションだけで、`~/.claude/settings.json` は変えません。
 
+- **Remote Control**：[スマートフォンの Claude アプリから続ける](iphone.md)ための、Claude Code の公式の機能
 - **スキル**：worktree を作ってセッションを起動する、自動処理を作る、worktree を片付ける、Chrome で動きを確かめる、の 4 つ
 - **MCP のツール**：作業の工程を「作業工程」に出す、回答の中に図を出す、Senju のあるパソコンの画面を使う
 - **hook**：質問と計画の承認をアプリに出す。また、Claude が別の worktree で Subagent（Claude Code の中から動かす別の Claude）を動かそうとしたら止めて、代わりに Gasho のセッションを起動させる。どの作業も、アプリの一覧に並ぶようにするためです

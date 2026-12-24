@@ -24,12 +24,22 @@ Claude Code の公式の機能（[Remote Control](https://code.claude.com/docs/j
 
 Claude アプリで送った指示も、返ってきた回答も、Gasho の同じセッションに出ます。パソコンに戻ったら、そのまま Gasho で続けられます。
 
-- セッションはエージェントを動かすマシンで動いているので、そのマシンの電源は入れたままにします
+- セッションはエージェントを動かすマシンで動いているので、そのマシンの電源は入れたままにし、スリープもさせません
 - 90 分使わずに休止しているセッションは、Gasho で指示を送って起こすと、また出ます
+
+## 確認を通知で受け取る
+
+Claude Code に、確認で止まったことを Claude アプリへ知らせる設定があります。
+
+1. スマートフォンで、Claude アプリの通知を許可する
+2. エージェントを動かすマシンのターミナルで `claude` を起動し、`/config` を打つ
+3. 「Push when actions required」をオンにする。作業が終わったときなどにも知らせてほしければ、「Push when Claude decides」もオンにする
+
+Gasho から起動したセッションで、どのときに届くかは、まだ確かめていません。届かなくても、「Code」のタブを開けば、確認に答えられます。くわしくは、[公式の説明](https://code.claude.com/docs/ja/remote-control)の「モバイルプッシュ通知」にあります。
 
 ## 会話の記録が残る場所
 
-Remote Control でつながっているあいだ、指示・回答・ツールの実行の記録は、エージェントを動かすマシンのほかに、Anthropic のサーバーにも保存されます。残る期間と消し方は、[Claude Code の公式の説明](https://code.claude.com/docs/en/data-usage)にあります。
+Remote Control でつながっているあいだ、指示・回答・ツールの実行の記録は、エージェントを動かすマシンのほかに、Anthropic のサーバーにも保存されます。残る期間と消し方は、[Claude Code の公式の説明](https://code.claude.com/docs/ja/data-usage#data-retention)にあります。
 
 Remote Control を止めるのは、Claude Code の設定 `disableRemoteControl` です。止めると、スマートフォンからは続けられません。
 

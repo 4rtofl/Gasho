@@ -34,19 +34,22 @@ export const phrases = (text: string) => {
 /** What belongs to the word before it: "作業中", "落ちるたび". */
 const joined =
 	/^(?:中|後|前|用|側|先|たび|とき|こと|もの|ところ|ため|まま|だけ|ほど|など|ごと|ずつ|でも|しか|あいだ|よう|なら)$/;
-/** What a line does not start with: a space, a particle, or the end of a word whose beginning is a Chinese character. */
+/** What a line does not start with: a space, a particle, "ています", or the end of a word whose beginning is a Chinese character. */
 const follows = (word: string, before: string) =>
 	(joined.test(word) && /[\p{L}]$/u.test(before)) ||
-	/^(?:\s|(?:を|は|が|に|で|と|も|の|へ|や|か|て|から|まで|より|ので)$)/.test(word) ||
+	/^(?:\s|(?:を|は|が|に|で|と|も|の|へ|や|か|て|から|まで|より|ので)$|て)/.test(word) ||
 	(/^[ぁ-ん]/.test(word) && /[\p{sc=Han}\s]$/u.test(before));
 /** The end of a text, that goes to the next line together: so that no line is only "す。". */
 export const end = (text: string) => {
 	const all = [...words.segment(text)].map(({ segment }) => segment);
 	const taken: string[] = [];
 	const letters = () => taken.join("").match(/[\p{L}\p{N}]/gu)?.length ?? 0;
-	while (all.length > 0 && (letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
+	/** In the middle of a name, "gasho-daemon", which stays whole. */
+	const named = () => taken[0] === "-" || (all.at(-1) === "-" && /^[a-z]/i.test(taken[0] ?? ""));
+	while (all.length > 0 && (named() || letters() < 4 || follows(taken[0] ?? "", all.at(-1) ?? ""))) {
+		const inside = named();
 		const word = all.pop() ?? "";
-		if (letters() > 2 && letters() + word.length > 12) break;
+		if (!inside && letters() > 2 && letters() + word.length > 12) break;
 		taken.unshift(word);
 	}
 	return taken.join("").trimStart();

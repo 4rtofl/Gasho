@@ -33,12 +33,12 @@ const data = {
 				groups.map(({ id, name, questions }) => (
 					<section id={id}>
 						<h2>{name}</h2>
-						{questions.map(({ id, q, a: [answer, link] }) => (
+						{questions.map(({ id, q, a: [answer, ...more] }) => (
 							<div class="question" id={id}>
 								<h3>{q}</h3>
 								<div>
 									<p set:html={answer?.replace(/^.+?。/, "<strong>$&</strong>")} />
-									{link && <p class="more" set:html={link} />}
+									{more.map((text) => <p class="more" set:html={text} />)}
 								</div>
 							</div>
 						))}

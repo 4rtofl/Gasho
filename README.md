@@ -37,6 +37,7 @@ npm run check    # 書式（Biome）と型の検査
 | 図に出てくる架空の worktree・PR・マシン      | `src/components/home/sample.ts`・`board.ts`。どの図も同じものを使う                                                                                            |
 | よくある質問                                 | `src/components/faq/questions.ts`                                                                                                                              |
 | Docs                                         | `docs/`。書き方は下の「Docs を直す」                                                                                                                           |
+| エージェントが読む一覧                       | `src/pages/llms.txt.ts`。Docs の分は `docs/` から作り、Markdown も `/docs/<名前>.md` に出る                                                                    |
 | 検索で出ない言葉                             | `src/components/docs/search.ts` の `also` に、言い換えを足す                                                                                                   |
 | Change log                                   | `src/data/changelog.yaml`。書き方は下の「Change log にバージョンを足す」                                                                                       |
 | プラグインの一覧と、1 つずつのページ         | `src/components/plugins/catalog.ts` と、同じフォルダーの、プラグインの名前のフォルダー                                                                         |
@@ -69,7 +70,7 @@ npm run check    # 書式（Biome）と型の検査
 ## Gasho の新しい版が出たら
 
 1. `src/data/changelog.yaml` に、変わったことを足す
-2. `src/components/download/Dashboard.astro` の `latest` と、`src/pages/download.astro` のファイルの大きさを直す
+2. `src/pages/download.astro` のファイルの大きさを直す。図の中の版は、Change log のいちばん新しい版から入る
 3. 画面の文や動きが変わっていたら、下の「手で書いている数」の表と、Docs の「使い方」「困ったとき」を見直す
 
 ## Docs を直す
@@ -131,7 +132,6 @@ v1.122:
 | サイドバーを描き直す時間 3.8 ms・選ぶ行を動かす時間 1.26 ms   | `home/Palette.astro`                                                                  | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測                                                                                                                |
 | アプリの大きさ（macOS 用は約 32 MB）                          | `index.astro`・`download.astro`                                                       | [Gasho.GPUI の Releases](https://github.com/4rtofl/Gasho.GPUI/releases) の表示。1024 で割った値で、Finder では少し大きく出る                                                                 |
 | インストーラーの大きさ                                        | `download.astro`                                                                      | [Gasho.Installer の Releases](https://github.com/4rtofl/Gasho.Installer/releases)                                                                                                            |
-| 図の中の、プログラムごとの最新の版                            | `download/Dashboard.astro`                                                            | 各リポジトリの Releases（2026-12-25 の値）                                                                                                                                                   |
 | 動く OS の条件（glibc 2.35 以降など）                         | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro`                      | Gasho.GPUI の README の「リリース」、Gasho.Senju の README                                                                                                                                   |
 | macOS 用のアプリのファイル（`Gasho Canary.app` の入った zip） | `download.astro`・`docs/getting-started.md`                                           | 正規版の Gasho を配り始めたら、`Gasho.app` のほうに直す（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                                                        |
 | 1 台だけで使うときの入れ方（コマンドで入れる）                | `download.astro`・`docs/getting-started.md`                                           | [4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190) で、開いたパソコンにも gasho-daemon と Gasho サーバーを入れられるようになったら、インストーラーで入れる手順に直す |
@@ -144,7 +144,7 @@ v1.122:
 | 操作の記録は 7 日、通知は 30 日残る                           | `how/things.ts`・`how-it-works.astro`・`screen.astro`                                 | Gasho.Hub の `eventTTLMs`・`notificationTTLMs`                                                                                                                                               |
 | サーバーに残る文の長さ（指示の 300 文字など）                 | `how/things.ts`・`screen.astro`                                                       | Gasho.Daemon が Gasho サーバーに送る前に切る長さ                                                                                                                                             |
 | 新しい版を調べる間隔（30 分・1 時間・6 時間）                 | `how/things.ts`・`how-it-works.astro`                                                 | Gasho.Hub・Gasho.GPUI。6 時間は Gasho.Hub の `ReadEvery`                                                                                                                                     |
-| エージェントごとの違いの表（1.127）                           | `agents/agents.ts`                                                                    | Gasho.Daemon と Gasho.GPUI のコード                                                                                                                                                          |
+| エージェントごとの違いの表（1.128）                           | `agents/agents.ts`                                                                    | Gasho.Daemon と Gasho.GPUI のコード                                                                                                                                                          |
 | 困ったときに出る文と直し方（1.127）                           | `docs/troubleshooting.md`・`docs/Trouble.astro`                                       | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文を変えたら、見出しも直す                                                                                                               |
 | カタログのプラグイン 14 個                                    | `home/topics.ts`・`plugins.astro`・`customize.astro`・`plugins/catalog.ts`            | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                                                                          |
 | いまアプリで動くプラグイン 4 つ                               | `plugins/catalog.ts` の `inApp`・`docs/plugins.md`                                    | [4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) が終わると、ほかのプラグインの画面もアプリに出る                                                                  |

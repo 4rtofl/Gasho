@@ -28,7 +28,7 @@ export interface Plugin {
 	does: string;
 	/** What the app asks before it goes in. */
 	permissions?: string[];
-	/** Works in the app already. The others' screens show in the browser until 4rtofl/Gasho.Epic#1177. */
+	/** Works in the app already. The others' screens show in the browser until 4rtofl/Gasho.Epic#1678. */
 	inApp?: true;
 	shows: Shows;
 }
@@ -121,6 +121,7 @@ export const plugins: Plugin[] = [
 		genre: "その他",
 		does: "回答で選んだ語の意味を、前後の文に合わせて一言で出す",
 		permissions: ["コマンドを動かす（claude）"],
+		inApp: true,
 		shows: { answer: "meaning" },
 	},
 	{

@@ -106,7 +106,7 @@ v1.122:
 | 1 台だけで使うときの入れ方（コマンドで入れる）   | `download.astro`・`Dashboard.astro`・`docs/getting-started.md` | [4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190) で、開いたパソコンにも gasho-daemon と Gasho サーバーを入れられるようになったら、インストーラーで入れる手順に直す |
 | 休止までの 90 分                                 | `index.astro`・`docs/`                                         | Gasho.Daemon の `DEFAULT_HIBERNATE_MINUTES`                                                                                                                                                  |
 | カタログのプラグイン 14 個                       | `topics.ts`・`PluginMap.astro`・`catalog.ts`                   | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) のカタログ                                                                                                                          |
-| いまアプリで動くプラグイン 3 つ                  | `catalog.ts` の `inApp`・`plugins.astro`・`docs/plugins.md`    | [4rtofl/Gasho.Epic#1177](https://github.com/4rtofl/Gasho.Epic/issues/1177) が終わると、ほかのプラグインの画面もアプリに出る                                                                  |
+| いまアプリで動くプラグイン 4 つ                  | `catalog.ts` の `inApp`・`plugins.astro`・`docs/plugins.md`    | [4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) が終わると、ほかのプラグインの画面もアプリに出る                                                                  |
 | 部品を置ける場所 18 か所（図の 11 と、ほかの 7） | `index.astro`・`PluginMap.astro`                               | プラグインの SDK の `PluginDefinition`                                                                                                                                                       |
 
 ## ライセンス

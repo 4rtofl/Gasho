@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// How fast the app draws, as a part of the time that there is for one picture. A mark for each ms.
+// How fast the app draws, as a part of the time that there is for one picture.
 import Once from "./Once.astro";
 
 const drawn = 3.8;
@@ -12,10 +12,10 @@ const picture = 16.7;
 ---
 
 <Once silent>
-	<div class="numbers" style={`--drawn: ${drawn / picture}; --ms: calc(100% / ${picture})`}>
+	<div class="numbers" style={`--drawn: ${drawn / picture}`}>
 		<p class="number">{drawn}<span>ms</span></p>
 		<p class="what">worktree 500&nbsp;個の<span class="phrase">一覧を</span><span class="phrase">描き直す時間</span></p>
-		<p class="whole"><b>{picture}&nbsp;ms</b><span class="phrase">60 Hz の画面が</span><span class="phrase">次の絵に替わるまで</span></p>
+		<p class="whole"><b>{picture}&nbsp;ms</b><span class="phrase">60 Hz の画面の 1 コマ</span></p>
 		<div class="time" aria-hidden="true"><i></i></div>
 		<p class="measured"><span class="phrase">Linux のリリースビルドの</span><span class="phrase">中央値で、</span><span class="phrase">GPU が描く時間は</span><span class="phrase">除きます。</span></p>
 	</div>
@@ -50,7 +50,6 @@ const picture = 16.7;
 		letter-spacing: -0.02em;
 	}
 	.what {
-		padding-left: 24px;
 		color: var(--ink);
 		font-size: 16.5px;
 		font-weight: 560;
@@ -65,9 +64,7 @@ const picture = 16.7;
 		grid-column: 1 / -1;
 		height: 26px;
 		margin-top: 30px;
-		border: 1px solid var(--line);
-		border-width: 1px 1px 0;
-		background: repeating-linear-gradient(90deg, var(--line) 0 1px, #0000 0 var(--ms)) bottom / 100% 9px no-repeat;
+		box-shadow: inset 0 0 0 1px var(--line);
 	}
 	.time i {
 		position: absolute;
@@ -95,6 +92,9 @@ const picture = 16.7;
 		}
 		.number {
 			font-size: 72px;
+		}
+		.what {
+			padding-left: 24px;
 		}
 		.whole {
 			grid-row: 3;

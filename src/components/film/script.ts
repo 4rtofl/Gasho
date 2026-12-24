@@ -8,8 +8,9 @@ export interface Look {
 	at?: string | readonly string[];
 	/** How many times larger than in the whole window. Less, if the part does not fit into the picture. */
 	zoom?: number;
-	/** The same on a phone, where it has to be another. */
+	/** The same on a phone, and on a tablet, where it has to be another. */
 	phone?: number;
+	tablet?: number;
 	/** How long the camera takes to get there, in ms. */
 	over?: number;
 }

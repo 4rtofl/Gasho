@@ -329,13 +329,13 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.sign-up:has([name="answered"]:checked) .after {
-			animation: come 0.45s 0.15s backwards;
+			animation: parallel-come 0.45s 0.15s backwards;
 		}
 		.sign-up:has([name="answered"]:checked) .end .after {
 			animation-delay: 0.6s;
 		}
 	}
-	@keyframes come {
+	@keyframes parallel-come {
 		from {
 			opacity: 0;
 			transform: translateX(-10px);

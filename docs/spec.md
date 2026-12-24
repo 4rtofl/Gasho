@@ -47,10 +47,10 @@ Claude Code も Codex も、公式のコマンドをそのまま動かします�
 Gasho から起動した Claude Code には、次のものが付きます。付くのはそのセッションだけで、`~/.claude/settings.json` は変えません。
 
 - **スキル**：worktree を作ってセッションを起動する、自動処理を作る、worktree を片付ける、Chrome で動きを確かめる、の 4 つ
-- **道具（MCP）**：作業の段取りを「作業工程」に出す、回答の中に図を出す、Senju のあるパソコンの画面を使う
+- **MCP のツール**：作業の工程を「作業工程」に出す、回答の中に図を出す、Senju のあるパソコンの画面を使う
 - **hook**：質問と計画の承認をアプリに出す。また、Claude が別の worktree で Subagent（Claude Code の中から動かす別の Claude）を動かそうとしたら止めて、代わりに Gasho のセッションを起動させる。どの作業も、アプリの一覧に並ぶようにするためです
 
-Codex・Antigravity・Qwen Code にも、同じ道具と、worktree では Gasho のセッションを起動するという決まりを渡します。
+Codex・Antigravity・Qwen Code にも、同じツールと、worktree では Gasho のセッションを起動するという決まりを渡します。
 
 ## 休止
 

@@ -172,7 +172,7 @@ summary::-webkit-details-marker,
 	display: inline-block;
 }
 /* The last word of a text (phrases.ts). */
-.whole {
+.last-word {
 	white-space: nowrap;
 }
 

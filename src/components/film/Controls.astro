@@ -88,8 +88,12 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 	:global(.film[data-on]) .play {
 		display: none;
 	}
-	/* The large button in the window is there instead. */
-	:global(.film[data-ready]:not([data-on], [data-playing])) .toggle {
+	/* Without scripts there is nothing to start. */
+	:global(.film:not([data-ready])) .toggle {
+		visibility: hidden;
+	}
+	/* The large button in the window is there instead. At the end of a row, it stays where the row ends. */
+	:global(.film[data-ready]:not([data-on], [data-playing])) .controls:not(.short) .toggle {
 		visibility: hidden;
 	}
 	.scene {
@@ -108,6 +112,10 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 	.scene:hover b,
 	[aria-current="true"] b {
 		color: var(--ink);
+	}
+	/* What the still is of. */
+	[aria-current="true"] {
+		--progress: 1;
 	}
 	@media (max-width: 1140px) {
 		.controls:not(.short) {
@@ -150,6 +158,9 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 		.short b {
 			font-size: 12.5px;
 			white-space: nowrap;
+		}
+		:global(.film[data-ready]:not([data-on], [data-playing])) .toggle {
+			visibility: hidden;
 		}
 		.short .toggle {
 			grid-column: 1 / -1;

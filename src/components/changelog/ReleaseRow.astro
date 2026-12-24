@@ -138,8 +138,9 @@ const changes = added.length + fixed.length;
 			grid-row: 2;
 			grid-column: 2;
 		}
-		.by {
-			white-space: normal;
+		.by,
+		.more {
+			font-size: 13px;
 		}
 		.more {
 			grid-column: 3;
@@ -150,6 +151,11 @@ const changes = added.length + fixed.length;
 		}
 		.changes {
 			padding: 6px 0 24px;
+		}
+	}
+	@media (max-width: 380px) {
+		.by {
+			white-space: normal;
 		}
 	}
 </style>

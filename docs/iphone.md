@@ -29,7 +29,7 @@ Claude アプリで送った指示も、返ってきた回答も、Gasho の同�
 
 ## 会話の記録が残る場所
 
-Remote Control でつながっているあいだ、指示・回答・道具の実行の記録は、エージェントを動かすマシンのほかに、Anthropic のサーバーにも保存されます。残る期間と消し方は、[Claude Code の公式の説明](https://code.claude.com/docs/en/data-usage)にあります。
+Remote Control でつながっているあいだ、指示・回答・ツールの実行の記録は、エージェントを動かすマシンのほかに、Anthropic のサーバーにも保存されます。残る期間と消し方は、[Claude Code の公式の説明](https://code.claude.com/docs/en/data-usage)にあります。
 
 Remote Control を止めるのは、Claude Code の設定 `disableRemoteControl` です。止めると、スマートフォンからは続けられません。
 

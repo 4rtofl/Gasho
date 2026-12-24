@@ -2,6 +2,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { browserOnly } from "../plugins/catalog.ts";
+
+const plugins =
+	browserOnly.length > 0
+		? "カタログのプラグインの多くは、いまはブラウザーで開く Gasho に出るので、使うときにブラウザーでも開きます。"
+		: "";
+
 /** The answers are HTML; the first sentence of each is the answer. */
 export const groups = [
 	{
@@ -32,7 +39,7 @@ export const groups = [
 				id: "agents",
 				q: "どのエージェントを動かせますか",
 				a: [
-					"Claude Code・Codex・Antigravity・Qwen Code です。それぞれの公式のコマンドを起動します。Claude Code は、ほかのエージェントを使うときも入れておきます。自動処理と、スマートフォンから続ける機能は、Claude Code だけで使えます。",
+					"Claude Code・Codex・Antigravity・Qwen Code です。それぞれの公式のコマンドを起動します。Claude Code は、ほかのエージェントだけを使うときも入れておきます。会話の見出しを付けるのに使い、ログインしていないと、見出しが付きません。自動処理と、スマートフォンから続ける機能は、Claude Code だけで使えます。",
 					'<a href="/agents/">エージェントごとの違い</a>',
 				],
 			},
@@ -41,8 +48,13 @@ export const groups = [
 				q: "ブラウザーでも使えますか",
 				a: [
 					"使えます。Gasho サーバーを入れると、ブラウザーで開く画面もいっしょに入り、<code>http://&lt;Gasho サーバー&gt;:7740</code> で開けます。はじめに、登録コードを入れます。",
-					"新しい機能は、アプリにだけ足しています。カタログのプラグインの多くは、いまはブラウザーのほうに出ます。",
+					`ふだんは、アプリを使います。新しい機能は、アプリにだけ足しています。${plugins}どちらにも、同じセッションが並びます。`,
 				],
+			},
+			{
+				id: "language",
+				q: "英語で使えますか",
+				a: ["アプリの表示は、日本語だけです。エージェントへの指示は、どの言葉でも書けます。"],
 			},
 			{
 				id: "canary",
@@ -69,7 +81,8 @@ export const groups = [
 				id: "tokens",
 				q: "Gasho を通すと、エージェントの使用量は増えますか",
 				a: [
-					"少し増えます。工程や図をアプリに出すための指示を、セッションに足します。また、やり取りが終わると、その指示と回答を Claude Code の Haiku に読ませて、見出しを付けます。Codex などのセッションでも、同じマシンで Claude Code を使えれば、Claude Code のアカウントで付けます。",
+					"増えます。工程や図をアプリに出すための指示を、セッションに足します。また、やり取りが終わるたびに、その指示と、回答の 6,000 文字までを Claude Code の Haiku に読ませて、20 文字ほどの見出しを付けます。Codex などのセッションでも、同じマシンで Claude Code を使えれば、Claude Code のアカウントで付けます。",
+					'<a href="/docs/usage/#会話を読む">見出しに Haiku を使わない方法</a>',
 				],
 			},
 			{
@@ -96,7 +109,7 @@ export const groups = [
 				id: "privacy",
 				q: "コードや会話が、Gasho の開発元に送られますか",
 				a: [
-					"送られません。開発元のサーバーに届くのは、新しい版があるかの問い合わせと、ファイルのダウンロードです。AI のサービスには届きます。会話は、エージェントを作った会社に送られ、見出しを付けるために Anthropic にも送られます。Claude Code の会話の記録は、Anthropic のサーバーにも残ります。",
+					"送られません。開発元のサーバーに届くのは、新しい版があるかの問い合わせと、ファイルのダウンロードです。AI のサービスには届きます。会話は、エージェントの会社に送られ、見出しを付けるために Anthropic にも送られます。Claude Code の会話の記録は、Anthropic のサーバーにも残ります。",
 					'<a href="/how-it-works/">何がどこに届き、どう止めるか</a>',
 				],
 			},
@@ -139,7 +152,7 @@ export const groups = [
 				id: "phone",
 				q: "スマートフォンから使えますか",
 				a: [
-					"Claude Code のセッションは、公式の Claude アプリから続けられます。Claude の有料のプランが要ります。スマートフォン用の Gasho のアプリは、iOS 向けを試作しています。",
+					"Claude Code のセッションは、スマートフォンの Claude アプリで続けられます。Claude の有料のプランが要ります。スマートフォン用の Gasho のアプリは、iOS 向けを試作しています。",
 					'<a href="/docs/iphone/">スマートフォンから続ける</a>',
 				],
 			},
@@ -147,7 +160,8 @@ export const groups = [
 				id: "updates",
 				q: "自動で更新されますか",
 				a: [
-					"自動では更新しません。新しい版が出るとアプリに出るので、好きなときに「すべて更新」を押します。新しくなるのは、Gasho サーバーと gasho-daemon です。アプリは、ダウンロードし直すか、インストーラーで更新します。更新のあいだも、Claude Code の作業は続きます。",
+					"自動では更新しません。新しい版が出るとアプリに出るので、好きなときに押します。アプリは、上の帯の「更新して開き直す」、Gasho サーバーと gasho-daemon は、「端末」の「すべて更新」です。更新のあいだも、Claude Code の作業は続きます。",
+					'帯が出るのは、1.127 からのアプリです。それより前のアプリは、<a href="/download/">ダウンロードのページ</a>から一度入れ直します。',
 					'<a href="/machines/#stops">ほかのエージェントの作業がどうなるか</a>',
 					'<a href="/changelog/">Change log</a>',
 				],

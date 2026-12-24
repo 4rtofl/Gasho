@@ -58,6 +58,9 @@ gasho-daemon hooks install
 - 足す中身は、`gasho-daemon hooks print` で先に見られます
 - 動いているセッションにも、数秒で反映されます
 - 質問への回答は、hooks が無くてもアプリからできます
+- Codex・Antigravity・Qwen Code の通知と確認は、hooks を足さなくてもアプリに届きます
+- ターミナルで起動した `claude` の会話は、通知されません。確認は、いままでどおりターミナルに出ます
+- `gasho-daemon` が止まっているあいだも、Claude Code はふだんどおり動きます
 
 ## アカウントを足す
 

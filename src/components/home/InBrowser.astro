@@ -1,0 +1,26 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Says that the app does not show this plugin yet, or nothing once it does: catalog.ts decides.
+import { plugins } from "../plugins/catalog.ts";
+
+interface Props {
+	plugin: string;
+}
+const missing = plugins.find(({ id, inApp }) => id === Astro.props.plugin && !inApp);
+---
+
+{missing && <>{missing.name}は、いまは<a href="/faq/#browser">ブラウザーで開く Gasho</a> に出ます。</>}
+
+<style>
+	a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+</style>

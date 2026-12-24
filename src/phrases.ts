@@ -27,8 +27,12 @@ export const phrases = (text: string) => {
 		.join("");
 };
 
+/** What belongs to the word before it: "作業中", "落ちるたび". */
+const joined =
+	/^(?:中|後|前|用|側|先|たび|とき|こと|もの|ところ|ため|まま|だけ|ほど|など|ごと|ずつ|でも|しか|あいだ|よう|なら)$/;
 /** What a line does not start with: a space, a particle, or the end of a word whose beginning is a Chinese character. */
 const follows = (word: string, before: string) =>
+	(joined.test(word) && /[\p{L}]$/u.test(before)) ||
 	/^(?:\s|(?:を|は|が|に|で|と|も|の|へ|や|か|て|から|まで|より|ので)$)/.test(word) ||
 	(/^[ぁ-ん]/.test(word) && /[\p{sc=Han}\s]$/u.test(before));
 /** The end of a text, that goes to the next line together: so that no line is only "す。". */
@@ -51,9 +55,10 @@ const keep = (text: string) => {
 	const said = text.slice(Math.max(text.lastIndexOf(";"), text.lastIndexOf(">")) + 1).trimEnd();
 	const last = end(said);
 	const at = text.lastIndexOf(last);
-	const whole = `<span class="whole">${text.slice(at)}</span>`;
+	const whole = `<span class="last-word">${text.slice(at)}</span>`;
 	return last === "" ? text : at === 0 ? whole : `<span>${text.slice(0, at)}${whole}</span>`;
 };
+
 /** What has `data-phrases`. No element of the same name is in it. */
 const marked = /(<(\w+)\b[^>]* data-phrases\b[^>]*>)(.*?)(<\/\2>)/gs;
 /** Firefox takes a <wbr> for an item of its own where the texts are laid out side by side: in a box, a text is one item. */
@@ -62,6 +67,14 @@ const boxed = (html: string) =>
 		const texts = inside.replace(/(?<=>)(?:[^<>]|<wbr>)*<wbr>(?:[^<>]|<wbr>)*(?=<)/g, "<span>$&</span>");
 		return open + texts + close;
 	});
+
+/** What is not a sentence, a tag, or a text. */
+const pieces = /<(pre|code|script|style|svg|title)\b.*?<\/\1>|<[^>]*>|[^<]+/gs;
+/** A number stays in the line of what it is of: "6 時間おき", "32 MB". */
+const units =
+	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)/g;
+const counted = (html: string) =>
+	html.replace(pieces, (piece) => (piece.startsWith("<") ? piece : piece.replace(units, "\u00a0")));
 
 /**
  * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
@@ -84,7 +97,7 @@ export const breaks = (): AstroIntegration => ({
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
 						close,
 				);
-				writeFileSync(file, boxed(html.replace(lasts, (_, text: string, close) => keep(text) + close)));
+				writeFileSync(file, counted(boxed(html.replace(lasts, (_, text: string, close) => keep(text) + close))));
 			}
 		},
 	},

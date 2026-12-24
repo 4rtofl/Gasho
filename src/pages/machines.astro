@@ -35,12 +35,16 @@ const ways = [
 const stops = [
 	{
 		name: "見ているパソコンを閉じる",
-		cells: ["続きます。", "ほかのパソコンで、同じ一覧と会話を見られます。", "開くと、そのあいだの回答と確認が出ます。"],
+		cells: [
+			"<strong>続きます</strong>",
+			"ほかのパソコンで、同じ一覧と会話を見られます。",
+			"開くと、そのあいだの回答と確認が出ます。",
+		],
 	},
 	{
 		name: "エージェントのマシンがスリープする",
 		cells: [
-			"そのマシンの作業は止まります。ほかのマシンの作業は続きます。",
+			"<strong>そのマシンの作業は止まります</strong>ほかのマシンの作業は続きます。",
 			"「オフライン」と出ます。指示は送れません。",
 			"自分でつながり直します。",
 		],
@@ -48,7 +52,7 @@ const stops = [
 	{
 		name: "エージェントのマシンを起動し直す",
 		cells: [
-			"動いていた作業は途中で終わり、送るのを待っていた指示は消えます。書きかけのファイルと、会話の記録は残ります。",
+			"<strong>途中で終わります</strong>送るのを待っていた指示は消えます。書きかけのファイルと、会話の記録は残ります。",
 			"動いていた Claude Code のセッションは、一覧から消えます。",
 			"「過去の会話を開き直す」から選ぶと、同じ会話の続きから進められます。止まっていたあいだに時刻を過ぎた予約は、送られません。",
 		],
@@ -56,7 +60,7 @@ const stops = [
 	{
 		name: "gasho-daemon を更新する",
 		cells: [
-			"Claude Code は続きます。Antigravity と Qwen Code は、作業中なら止まります。Codex も、止まることがあります。",
+			"<strong>Claude Code は続きます</strong>Antigravity と Qwen Code は、作業中なら止まります。Codex も、止まることがあります。",
 			"つながり直すまで、「オフライン」と出ます。",
 			"止まったものは、次の指示で続きから始まります。",
 		],
@@ -64,7 +68,7 @@ const stops = [
 	{
 		name: "Gasho サーバーが止まる",
 		cells: [
-			"続きます。",
+			"<strong>続きます</strong>",
 			"「再接続中…」と出ます。Gasho からは、指示を送れません。",
 			"自分でつながり直します。待っている確認にも答えられます。",
 		],
@@ -92,7 +96,7 @@ const shared = [
 		</div>
 		<Stops />
 
-		<section class="wide">
+		<section class="wide" id="choose">
 			<h2><span class="phrase">マシンの</span><span class="phrase">選び方</span></h2>
 			<div class="text"><p>1 台で始めて、あとから足せます。どの形でも、アプリの使い方は同じです。</p></div>
 			<ol>
@@ -106,7 +110,7 @@ const shared = [
 			<div class="table"><Table heads={["起きること", "作業", "アプリ", "戻ったあと"]} rows={stops} /></div>
 		</section>
 
-		<section>
+		<section id="shared">
 			<div class="text">
 				<h2><span class="phrase">どこで開いても、</span><span class="phrase">同じ一覧</span></h2>
 				<p>新しいセッションを始めるときに、動かすマシンを選びます。同じリポジトリが 2 台にあれば、一覧には、マシンごとに分かれて並びます。</p>
@@ -114,13 +118,13 @@ const shared = [
 			<Table heads={["どこまで同じか", "もの"]} rows={shared} />
 		</section>
 
-		<section>
+		<section id="before">
 			<div class="text"><h2><span class="phrase">先に知って</span><span class="phrase">おくこと</span></h2></div>
 			<dl>
 				<div><dt>動いている会話は、別のマシンに移せません</dt><dd>別のマシンで続けるときは、そのマシンに GitHub からリポジトリを clone して、新しく始めます。アプリからできます。</dd></div>
 				<div><dt>エージェントを動かすのは、Mac か Linux です</dt><dd>Mac は Apple シリコン、Linux は x86_64 です。Windows で動くのは、アプリです。</dd></div>
 				<div><dt>接続を受けるのは、Gasho サーバーのマシンだけです</dt><dd>ほかのマシンは、自分から Gasho サーバーにつなぎます。外からの接続を受けるポートは要りません。<a href="/how-it-works/">何がどこを通るか</a></dd></div>
-				<div><dt>更新は、アプリからまとめてできます</dt><dd>「端末」の「すべて更新」を押すと、1 台ずつ新しくなります。SSH は使いません。</dd></div>
+				<div><dt>更新は、アプリからまとめてできます</dt><dd>「端末」の「すべて更新」を押すと、1 台ずつ新しくなります。SSH は使いません。アプリは、上の帯の「更新して開き直す」で新しくなります。</dd></div>
 			</dl>
 		</section>
 

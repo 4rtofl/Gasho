@@ -43,7 +43,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		<div class="kanban" data-watch>
 			<div class="board" aria-hidden="true">
 				<div class="top">
-					<b>カンバン</b><span>{repositories.length} 個の repo・{cards.length} 枚のカード</span>
+					<b>カンバン</b><span>{repositories.length} 個の repo</span>
 				</div>
 				<div class="columns">
 					{
@@ -593,7 +593,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	}
 	/* The rest goes back behind the lines that have come. */
 	.rule:has(.added:not([hidden], .old)) span:not(.added:not(.old)) {
-		color: #7ee2a87a;
+		color: #7ee2a8a3;
 	}
 	.rule .added:not(.old) {
 		background: #34d39930;
@@ -611,7 +611,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			gap: 8px;
 		}
 		.note {
-			top: calc(100% + 28px);
+			top: calc(100% + 38px);
 			right: auto;
 			left: 0;
 		}

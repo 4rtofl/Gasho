@@ -21,7 +21,7 @@ export const { scenes, still, during } = film(
 		{
 			name: "畳んでも、返事待ちに気付ける",
 			about: "会話を 1 回押すと開き、その場で答えられます。",
-			length: 11600,
+			length: 12800,
 			beats: [
 				{ at: 0, moment: "listed", look: { at: "left", zoom: 1.6, phone: 1 } },
 				{ at: 1300, moment: "folded", press: "sample-app" },
@@ -29,6 +29,7 @@ export const { scenes, still, during } = film(
 				{ at: 5000, moment: "asked", press: "sign-up" },
 				{ at: 5400, look: { at: ["sign-up", "permission"], zoom: 1.5, phone: 1, over: 1200 } },
 				{ at: 8800, moment: "allowed", press: "allow" },
+				{ at: 10400, moment: "resumed" },
 			],
 		},
 	],

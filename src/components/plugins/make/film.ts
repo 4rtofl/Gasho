@@ -34,13 +34,14 @@ export const { scenes, still, during } = film(
 		{
 			name: "もう 1 行で、Gasho につなぐ",
 			about: "会話の下に、そのまま出ます。押すと送ります。",
-			length: 7600 + linked,
+			length: 9400 + linked,
 			beats: [
 				{ at: 0, moment: "linking" },
 				{ at: 300 + linked, moment: "linked" },
 				{ at: 900 + linked, look: { at: "result", zoom: 1.5, phone: 1.05 } },
 				{ at: 1900 + linked, moment: "shown" },
 				{ at: 4300 + linked, moment: "sent", press: "test" },
+				{ at: 6600 + linked, moment: "tested" },
 			],
 		},
 		{

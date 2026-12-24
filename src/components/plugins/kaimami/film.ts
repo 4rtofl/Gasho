@@ -27,7 +27,7 @@ export const { scenes, still, during } = film(
 		{
 			name: "落ちた理由も、作業中に聞ける",
 			about: "質問も答えも、会話には残りません。",
-			length: 11200 + typed,
+			length: 12600 + typed,
 			beats: [
 				{ at: 0, moment: "checking", look: { at: "activity", zoom: 1.9, phone: 1.2 } },
 				{ at: 1100, moment: "failed" },
@@ -39,6 +39,7 @@ export const { scenes, still, during } = film(
 				{ at: 8600 + typed, look: { at: "both", zoom: 1.2, phone: 1, over: 1200 } },
 				{ at: 8900 + typed, moment: "fixing" },
 				{ at: 9900 + typed, moment: "again" },
+				{ at: 11100 + typed, moment: "passed" },
 			],
 		},
 	],

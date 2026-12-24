@@ -13,8 +13,8 @@ import { during, scenes, still } from "./film.ts";
 import Suggestions from "./Suggestions.astro";
 
 const states: Is[] = [
-	{ is: "busy", when: during(["working", "answered"], ["committing", "committed"], ["opening"]) },
-	{ is: "idle", when: during(["answered", "committing"], ["committed", "opening"]) },
+	{ is: "busy", when: during(["working", "answered"], ["committing", "committed"], ["opening", "opened"]) },
+	{ is: "idle", when: during(["answered", "committing"], ["committed", "opening"], ["opened"]) },
 ];
 const pages = [
 	{ number: 1, when: during(["working", "committing"]) },
@@ -29,7 +29,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="返答が終わると、次に送りそうな指示が 3 つ並ぶ。1 つ押すとそのまま送られ、次の作業が始まる。数字のキーを押し続けても送れる"
+	label="返答が終わると、次に送りそうな指示が 3 つ並ぶ。1 つ押すとそのまま送られ、次の作業が始まる。数字のキーを押し続けても送れる。PR ができると、次の候補がまた 3 つ並ぶ"
 >
 	<Window worktree="update-deps" states={{ "update-deps": states }}>
 		<Session name="依存を更新する" worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>
@@ -78,10 +78,13 @@ const [first, second, third] = pages.map(({ when }) => when);
 				</Answer>
 			</div>
 			<div {...third}>
-				<Answer turn={3} at="15:33" request="PR を作って" took="" when={during(["working", "working"])}>
-					<div slot="work">
+				<Answer turn={3} at="15:33" request="PR を作って" took="15:34 · 31 秒" when={during(["opened"])}>
+					<div slot="work" {...during(["opening", "opened"])}>
 						<Working doing={[{ text: "PR の本文を書いています" }]} tools={[{ name: "Bash", on: "gh pr create", under: {} }]} />
 					</div>
+					<strong class="title">PR を作りました</strong>
+					<p>#44「依存を更新する」です。CI が動いています。</p>
+					<Suggestions slot="end" predicting={during(["opened", "renewed"])} offered={during(["renewed"])} texts={["CI が通ったら教えて", "mio にレビューを頼んで", "上げた依存を一覧にして"]} />
 				</Answer>
 			</div>
 			<div class="queue" slot="queue" {...during(["sending", "committing"], ["sent", "opening"])}>

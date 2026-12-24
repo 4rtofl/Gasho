@@ -44,7 +44,7 @@ const opened = during(["opened"]);
 					{ name: "Bash", on: "npm test", when: during(["checking"]), under: during(["checking", "failed"]), failed: during(["failed"]) },
 					{ name: "Read", on: "cli/help.txt", when: during(["looking"]), under: during(["looking", "fixing"]), done: during(["fixing"]) },
 					{ name: "Edit", on: "README.md", when: during(["fixing"]), under: during(["fixing", "again"]), done: during(["again"]) },
-					{ name: "Bash", on: "npm test", when: during(["again"]), under: {} },
+					{ name: "Bash", on: "npm test", when: during(["again"]), under: during(["again", "passed"]), done: during(["passed"]) },
 				]}
 			/>
 			<Panel slot="panel" />

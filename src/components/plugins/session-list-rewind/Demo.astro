@@ -33,7 +33,8 @@ const tabs = [
 	},
 ];
 const asked = during(["asked", "allowed"]);
-const allowed = during(["allowed"]);
+const allowed = during(["allowed", "resumed"]);
+const resumed = during(["resumed"]);
 ---
 
 <Film
@@ -91,10 +92,11 @@ const allowed = during(["allowed"]);
 				<p class="turn">1 件目 · あなた · 15:18</p>
 				<p class="request">登録の画面に、パスワードの強さを出して</p>
 				<Working
-					doing={[{ text: "強さを測る部品を入れようとしています", when: asked }, { text: "強さを測る部品を入れています", when: allowed }]}
+					doing={[{ text: "強さを測る部品を入れようとしています", when: asked }, { text: "強さを測る部品を入れています", when: allowed }, { text: "入力欄の下に、強さを出しています", when: resumed }]}
 					tools={[
 						{ name: "Read", on: "src/sign-up.tsx", done: {} },
-						{ name: "Bash", on: "npm install zxcvbn", under: {} },
+						{ name: "Bash", on: "npm install zxcvbn", under: during(["asked", "resumed"]), done: resumed },
+						{ name: "Edit", on: "src/sign-up.tsx", when: resumed, under: {} },
 					]}
 				/>
 				<div slot="queue" data-spot="permission" {...asked}><Permission tool="Bash" on="npm install zxcvbn" /></div>

@@ -101,13 +101,19 @@ export const things: Thing[] = [
 	{
 		id: "versions",
 		name: "更新の確認",
-		ways: { few: [["server-releases", "server-github"]], many: [["server-releases", "server-github"]] },
+		ways: {
+			few: [["app-releases", "server-releases", "server-github"]],
+			many: [["app-releases", "app2-releases", "server-releases", "server-github"]],
+		},
 		stays: { few: {}, many: {} },
-		goes: ["Gasho サーバーから、外のサービスへ", "30 分おきに新しい版を、6 時間おきにプラグインの一覧を読む。"],
+		goes: [
+			"アプリと Gasho サーバーから、外のサービスへ",
+			"新しい版を、アプリは 1 時間おき、Gasho サーバーは 30 分おきに調べる。プラグインの一覧は 6 時間おき。",
+		],
 		kept: ["残らない"],
 		outside: [
 			"Gasho の配布サーバーと、GitHub",
-			"配布サーバーには、いまの版の番号。GitHub には、プラグインの一覧を読む要求。",
+			"配布サーバーに届くのは、いまの Gasho サーバーの版の番号。GitHub には、プラグインの一覧を読む要求。",
 		],
 	},
 ];

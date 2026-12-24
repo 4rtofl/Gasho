@@ -53,6 +53,8 @@ export const lines = [
 	"agent2-github",
 	"server-github",
 	"server-releases",
+	"app-releases",
+	"app2-releases",
 ] as const;
 export type Line = (typeof lines)[number];
 
@@ -125,6 +127,14 @@ export function corners(shape: Shape, line: Line, at: Record<Part, Box>): Point[
 	const second = from === "agent2" || to === "agent2" || from === "app2" || to === "daemon2";
 	if (shape === "wide") {
 		const left = b[0] - b[2] / 2;
+		// Out of its machine, and under them all.
+		if (to === "releases" && from !== "server")
+			return [
+				[a[0] - a[2] / 2, a[1]],
+				[10, a[1]],
+				[10, b[1] + 13],
+				[left, b[1] + 13],
+			];
 		if (from === "server" && (to === "releases" || to === "github")) {
 			const [x, y] = to === "releases" ? [a[0] - 24, b[1]] : [a[0] - 14, at.releases[1] - 12];
 			const start: Point = [x, a[1] + a[3] / 2];
@@ -151,6 +161,21 @@ export function corners(shape: Shape, line: Line, at: Record<Part, Box>): Point[
 		];
 	}
 	const top = b[1] - b[3] / 2;
+	if (from === "app2" && to === "releases")
+		return [
+			[a[0] + a[2] / 2, a[1]],
+			[331, a[1]],
+			[331, top],
+		];
+	if (from === "app" && to === "releases") {
+		const start = a[0] + a[2] / 2 - 16;
+		return [
+			[start, a[1] + a[3] / 2],
+			[start, 118],
+			[331, 118],
+			[331, top],
+		];
+	}
 	if (from === "server" && to !== "daemon") {
 		const start = a[0] + a[2] / 2;
 		if (to === "daemon2")
@@ -162,13 +187,13 @@ export function corners(shape: Shape, line: Line, at: Record<Part, Box>): Point[
 		if (to === "releases")
 			return [
 				[start, a[1] + 6],
-				[328, a[1] + 6],
-				[328, top],
+				[323, a[1] + 6],
+				[323, top],
 			];
 		return [
 			[start, a[1] + 16],
-			[320, a[1] + 16],
-			[320, 498],
+			[315, a[1] + 16],
+			[315, 498],
 			[b[0] + 18, 498],
 			[b[0] + 18, top],
 		];

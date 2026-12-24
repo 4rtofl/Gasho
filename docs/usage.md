@@ -160,6 +160,16 @@ curl -fsSL https://gasho.4rtofl.org/senju/install.sh |
 
 どこで聞かれ、どう止めるか、何が記録に残るか、OS ごとに何が違うかは、[画面の操作](https://gasho.app/screen/)にあります。Windows での入れ方は、[Gasho.Senju の README](https://github.com/4rtofl/Gasho.Senju#readme) にあります。
 
+## アプリを更新する
+
+新しい版が出ると、画面の上の帯に「Gasho Canary のバージョン … が出ています。」と出ます。「更新して開き直す」を押すと、ダウンロードして置き換え、アプリを開き直します。セッションは止まりません。
+
+- 書きかけの文や、保存していないファイルの変更があるときは、開き直す前に知らせて待ちます
+- 新しい版が起動しなければ、前の版に戻って開き直します
+- 1.126 までのアプリには、この帯が出ません。[ダウンロードのページ](https://gasho.app/download/)から取り直して、入っているアプリと置き換えます
+
+Gasho サーバーと `gasho-daemon` は、「端末」の画面の「[すべて更新](hub-setup.md#更新する)」で更新します。
+
 ## よく使うキー
 
 Mac の ⌘ は、Windows と Linux では Ctrl です。

@@ -23,8 +23,14 @@ const night = [
 
 <div class="night">
 	<div class="ask">
-		<small>寝る前に、Reactions の会話に送る文</small>
-		<pre data-phrases>sample-app の PR の CI が落ちたら、その PR の worktree で原因を調べて、直して push して</pre>
+		<div>
+			<small>1. サイドバーの「Reactions」で「新しい Reaction」を押し、名前を付ける</small>
+			<p class="named"><i>{reaction.emoji}</i>{reaction.name}</p>
+		</div>
+		<div>
+			<small>2. 開いた会話に送る文</small>
+			<pre data-phrases>sample-app の PR の CI が落ちたら、その PR の worktree で原因を調べて、直して push して</pre>
+		</div>
 	</div>
 	<Once>
 		<div class="hours">
@@ -51,10 +57,37 @@ const night = [
 
 <style>
 	.ask {
-		max-width: 620px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+		gap: 26px;
 		margin-bottom: 26px;
 	}
-	.ask > small {
+	.ask > div {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+	.named {
+		display: flex;
+		gap: 14px;
+		align-items: center;
+		padding: 0 18px;
+		border: 1px solid var(--rule);
+		border-radius: 10px;
+		background: var(--inset);
+		font-size: 15.5px;
+		font-weight: 500;
+	}
+	.named i {
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 9px;
+		font-size: 19px;
+		font-style: normal;
+	}
+	.ask small {
 		display: block;
 		margin-bottom: 9px;
 		color: var(--ink-soft);
@@ -219,8 +252,15 @@ const night = [
 	}
 
 	@media (max-width: 900px) {
-		.hours {
+		.hours,
+		.ask {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.ask {
+			gap: 20px;
+		}
+		.named {
+			padding-block: 10px;
 		}
 		ol {
 			padding: 26px 18px 24px 12px;

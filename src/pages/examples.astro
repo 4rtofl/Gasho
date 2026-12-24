@@ -16,7 +16,7 @@ const scenes = [
 		do: "指示を 1\u00a0回送り、途中の質問に 1\u00a0回答える",
 		left: "Issue ごとに、PR・worktree・会話が 1\u00a0つずつ",
 		first:
-			"PR を作らせるときは、エージェントのマシンで、先に <code>gh auth login</code> を済ませておきます。できた PR の題と行数は、アプリの回答に出た番号にポインターを重ねると見られます。",
+			"できた PR は、ふだんどおりレビューしてからマージします。PR を作らせるマシンでは、先に <code>gh auth login</code> を済ませておきます。",
 		Figure: Parallel,
 	},
 	{
@@ -24,7 +24,7 @@ const scenes = [
 		title: ["レビューの指摘を、", "まとめて直す"],
 		do: "指示を 1 回送り、直した差分を読む",
 		left: "直した commit と、指摘ごとの返事",
-		first: "返事は、そのマシンの GitHub CLI にログインしている人の名前で付きます。",
+		first: "返事は、エージェントを動かすマシンの GitHub CLI にログインしている人の名前で付きます。",
 		Figure: Review,
 	},
 	{
@@ -33,7 +33,7 @@ const scenes = [
 		do: "1 度だけ頼む。次からは、落ちるたびに動く",
 		left: "直した commit と、原因を書いた回答",
 		first:
-			'その PR のブランチの worktree が要ります。無いときは動かず、理由を記録に残します。マシンは、<a href="/machines/">スリープしないように</a>しておきます。',
+			'<a href="/automations/">Reactions</a> は、PR や CI の出来事か、決めた時刻に、セッションを起動して文を送る機能です。この例では、PR のブランチの worktree が要ります。無いときは動かず、理由がその Reaction の「記録」に残ります。マシンは、<a href="/machines/">スリープしないように</a>しておきます。',
 		Figure: Night,
 	},
 ];
@@ -48,7 +48,7 @@ const more = [
 	{
 		title: "作った画面を、実際に動かして確かめさせる",
 		text: "アプリを起動して、登録の画面を空のまま送ったときに、何が出るかを確かめて",
-		how: "画面のあるパソコンに Gasho Senju を入れておきます。操作する前に、許すかを聞かれます。",
+		how: "画面のあるパソコンに、画面を操作するための Gasho Senju を入れておきます。操作する前に、許すかを聞かれます。",
 		link: ["画面の操作", "/screen/"],
 	},
 	{
@@ -70,7 +70,7 @@ const more = [
 	<div class="wrap">
 		<div class="intro">
 			<h1><span class="phrase">たとえば、</span><span class="phrase">こう任せる。</span></h1>
-			<p>1 日の中の 3 つの場面を、送る文と、終わったときに手元に残るもので見せます。どれも、いまの版でできることです。リポジトリの名前と番号は、架空のものです。</p>
+			<p>Gasho は、Claude Code などのセッションをいくつも並べて動かし、1 つの画面で見て、答えるアプリです。3 つの場面を、送る文と、終わったときに手元に残るもので見せます。名前と番号は、架空のものです。</p>
 		</div>
 
 		{
@@ -202,9 +202,9 @@ const more = [
 		word-break: normal;
 	}
 	li a {
-		display: inline-block;
-		margin-left: 10px;
-		line-height: 1.5;
+		display: table;
+		margin-top: 8px;
+		line-height: 1.6;
 	}
 	.action {
 		display: flex;

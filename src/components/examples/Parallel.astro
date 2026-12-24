@@ -14,11 +14,11 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 
 <div class="parallel">
 	<div class="ask">
-		<small>sample-app のセッションに送る文</small>
+		<small>sample-app で開いたセッションに送る文</small>
 		<pre data-phrases>Issue #40 と #38 を、それぞれ worktree を切って別のセッションで進めて。できたら PR を作って</pre>
 	</div>
 	<div class="lane">
-		<b class="name"><i></i>login-error<small>#40 パスワードが違うときに何も出ない</small></b>
+		<b class="name"><i></i>login-error<small>#40 パスワードが違うときに何も出ない</small><em>PR ができた</em></b>
 		<div class="line">
 			<span class="commit">落ちる所を直す</span>
 			<span class="commit">エラーの文を欄の下に出す</span>
@@ -27,7 +27,7 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 		</div>
 	</div>
 	<div class="lane sign-up">
-		<b class="name"><i></i>sign-up<small>#38 会員登録の画面が無い</small></b>
+		<b class="name"><i></i>sign-up<small>#38 会員登録の画面が無い</small><em class="before">答えを待っている</em><em class="after">PR ができた</em></b>
 		<div class="line">
 			<span class="commit">登録の画面を足す</span>
 			<div class="question">
@@ -39,7 +39,7 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 			<span class="commit after"><span class="eight">8</span><span class="twelve">12</span> 文字より短いと登録できないようにする</span>
 			<div class="end">
 				<div class="after"><PullCard number={46} title="登録の画面を作る" branch="feat/sign-up" added={186} deleted={4} files={5} /></div>
-				<p class="before">答えると、続きを進めて、PR を作ります。</p>
+				<p class="before">質問に答えてみてください。続きを進めて、PR を作ります。</p>
 			</div>
 		</div>
 	</div>
@@ -115,6 +115,15 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 		font-size: 13px;
 		font-weight: 400;
 	}
+	.name em {
+		padding: 2px 9px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 20px;
+		color: var(--ink-soft);
+		font-size: 12px;
+		font-style: normal;
+		font-weight: 500;
+	}
 	.name i {
 		width: 9px;
 		height: 9px;
@@ -177,7 +186,7 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 		flex: none;
 		width: 284px;
 	}
-	.before {
+	p.before {
 		padding: 16px 18px;
 		border: 1.5px dashed var(--rule-strong);
 		border-radius: 13px;
@@ -302,7 +311,8 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 		.commit.after {
 			visibility: visible;
 		}
-		.end .after {
+		.end .after,
+		em.after {
 			display: block;
 		}
 		.before,

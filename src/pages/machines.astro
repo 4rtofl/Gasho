@@ -20,7 +20,7 @@ const ways = [
 		name: "いつも動くマシンに任せる",
 		on: "Mac mini・自宅の Linux・VPS に、Gasho サーバーと gasho-daemon を入れる",
 		good: "手元は、アプリだけです。閉じても進み、Windows からも使えます。",
-		but: "外から見るときは、Tailscale か HTTPS でつなぎます。",
+		but: "スリープすると作業も止まるので、自動でスリープしない設定にしておきます。外から見るときは、Tailscale か HTTPS でつなぎます。",
 		link: ["インストーラーで入れる", "/download/"],
 	},
 	{
@@ -48,9 +48,9 @@ const stops = [
 	{
 		name: "エージェントのマシンを起動し直す",
 		cells: [
-			"動いていた作業は終わります。会話の記録は残ります。",
+			"動いていた作業は、途中で終わります。書きかけのファイルと、会話の記録は残ります。",
 			"動いていた Claude Code のセッションは、一覧から消えます。",
-			"「過去の会話」から、続きを始めます。",
+			"「過去の会話を開き直す」から選ぶと、同じ会話の続きから進められます。",
 		],
 	},
 	{
@@ -94,7 +94,7 @@ const shared = [
 
 		<section class="wide">
 			<h2><span class="phrase">止まったときに</span><span class="phrase">起きること</span></h2>
-			<div class="text"><p>マシンを起動し直したあと、Gasho は、ログインすると自動で動き始めます。Linux でログインの前から動かすには、そのマシンで <code>loginctl enable-linger</code> を流しておきます。</p></div>
+			<div class="text"><p>マシンを起動し直したあと、Gasho は、そのマシンにログインすると自動で動き始めます。Linux では、先に <code>loginctl enable-linger</code> を流しておくと、ログインしなくても動きます。</p></div>
 			<div class="table"><Table heads={["起きること", "作業", "アプリ", "戻ったあと"]} rows={stops} /></div>
 		</section>
 

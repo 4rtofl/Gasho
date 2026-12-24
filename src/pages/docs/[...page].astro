@@ -52,7 +52,7 @@ const parts = headings.filter(({ depth }) => depth === 2);
 			parts.length > 1 && (
 				<nav class="parts" aria-label="このページの内容">
 					<p>このページの内容</p>
-					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul>
+					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
 				</nav>
 			)
 		}
@@ -60,6 +60,12 @@ const parts = headings.filter(({ depth }) => depth === 2);
 	<Copy />
 	<Search />
 </Page>
+
+<script>
+	import { follow } from "../../components/docs/parts.ts";
+	const parts = document.querySelector<HTMLElement>(".parts");
+	if (parts) follow(parts);
+</script>
 
 <style>
 	.docs {
@@ -94,13 +100,35 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		color: var(--ink-soft);
 		font-size: 12.5px;
 	}
+	.parts ul {
+		position: relative;
+		border-left: 1px solid var(--rule);
+	}
 	.parts a {
 		display: block;
-		padding: 5px 0;
+		padding: 5px 0 5px 16px;
 		color: var(--ink-soft);
 	}
-	.parts a:hover {
+	.parts a:hover,
+	.parts [aria-current] {
 		color: var(--ink);
+	}
+	/* Beside the part that is read. */
+	.parts ul::before {
+		position: absolute;
+		top: 0;
+		left: -1px;
+		width: 1px;
+		height: 1px;
+		background: var(--ink);
+		transform: translateY(var(--from, 0)) scaleY(var(--long, 0));
+		transform-origin: top;
+		content: "";
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.parts ul::before {
+			transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
 	}
 
 	.prose {

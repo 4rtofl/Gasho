@@ -167,6 +167,10 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		--above: 87%;
 		margin-top: 44px;
 	}
+	/* Only what is under that button goes back, not what the plugin adds. */
+	.making :global(.start::before) {
+		inset-block-start: 76%;
+	}
 	.points {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -211,6 +215,9 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 	@media (max-width: 600px) {
 		.making {
 			--above: 51%;
+		}
+		.making :global(.start::before) {
+			display: none;
 		}
 	}
 	@media (max-width: 700px) {

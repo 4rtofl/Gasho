@@ -62,12 +62,11 @@ gasho-daemon hooks install
 
 ## 3. アプリを開いて、つなぐ
 
-[ダウンロードのページ](https://gasho.app/download/#command)の「アプリを開いて、つなぐ」から、OS に合うアプリを取り、展開して中の `gasho-gpui` を開きます。Mac では、次のコマンドでも同じことができます。
+[ダウンロードのページ](https://gasho.app/download/#command)の「アプリを開いて、つなぐ」から、OS に合うアプリを取り、展開します。
 
-```sh
-curl -fsSL https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-darwin-arm64.tar.gz | tar xz
-./gasho-gpui
-```
+- Mac：`Gasho Canary.app` を「アプリケーション」フォルダーに移して、開きます
+- Linux：`gasho-gpui` を開きます。Ubuntu 22.04 と、それより新しいもので動きます
+- Windows：`gasho-gpui.exe` を開きます
 
 アプリを開くと、「この端末を登録する」が出ます。次の 3 つを入れます。
 

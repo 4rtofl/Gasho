@@ -39,9 +39,9 @@ const basics = [
 				<a class="button" href="/download/">
 					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
 				</a>
-				<span data-for="default">macOS・Windows・Linux で使えます</span><span data-for="macos">Windows と Linux でも使えます</span><span data-for="windows">macOS と Linux でも使えます</span><span data-for="linux">macOS と Windows でも使えます</span>
+				<a class="button try" href="/start/">ブラウザーで試す</a>
 			</div>
-			<p class="free"><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
+			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux</span><span data-for="macos">Windows と Linux でも</span><span data-for="windows">macOS と Linux でも</span><span data-for="linux">macOS と Windows でも</span><span data-for="default"> で</span>使えます。</span><span class="phrase">どの機能も無料です。</span><span class="phrase">会話や使い方の記録は、開発元に届きません。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -111,12 +111,12 @@ const basics = [
 		<Stop topic="server" size="last">
 			<h2 class="closing">画面からサーバーまで、<br />自分で作り変えられる。</h2>
 			<p>各マシンのセッションをまとめる Gasho サーバーも、自分のマシンに置きます。自宅の Mac でも VPS でも動きます。</p>
-			<p>Mac か Linux なら、1 台だけでも使えます。そのときは、<a href="/docs/">コマンドで入れます</a>。</p>
+			<p>Mac か Linux なら、アプリもサーバーも 1 台に入れて使えます。</p>
 			<div class="action">
-				<a class="button" href="/download/">ダウンロード</a><span>インストーラーが、要るものを順に入れていきます</span>
+				<a class="button" href="/download/">ダウンロード</a><a class="button try" href="/start/">ブラウザーで試す</a>
 			</div>
 			<dl slot="side">
-				<div><dt>料金</dt><dd>どの機能も無料です。登録も要りません。</dd></div>
+				<div><dt>料金</dt><dd>どの機能も無料です。アカウントも作りません。</dd></div>
 				<div><dt>会話や使い方の記録</dt><dd>開発元には届きません。<a href="/how-it-works/">データの行き先</a></dd></div>
 				<div><dt>コード</dt><dd>MPL-2.0 で公開しています。プラグインで足りない所は、コードから直せます。</dd></div>
 			</dl>
@@ -136,10 +136,32 @@ const basics = [
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 12px 20px;
+		gap: 12px;
 		margin-top: 30px;
 		color: var(--ink-soft);
 		font-size: 14.5px;
+	}
+
+	.try {
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		color: var(--ink);
+	}
+	.try:hover {
+		background: color-mix(in srgb, var(--ink) 8%, transparent);
+	}
+	/* The app cannot be installed on a phone, so what works there comes first. */
+	@media (hover: none) and (max-width: 860px) {
+		.hero .try {
+			order: -1;
+			background: var(--ink);
+			color: var(--paper);
+		}
+		.hero .button:not(.try) {
+			background: none;
+			box-shadow: inset 0 0 0 1px var(--rule-strong);
+			color: var(--ink);
+		}
 	}
 
 	.hero {

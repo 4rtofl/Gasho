@@ -41,12 +41,61 @@ const systems = [
 		cells: ["x86_64・glibc 2.35 以降", "<code>Ctrl+Alt+Shift+S</code>", "止まります", "画面の右上の印"],
 	},
 	{
-		name: "Linux（Wayland）",
+		name: "Linux の GNOME（Wayland）",
 		cells: [
-			"GNOME 45 以降・KDE Plasma 6.1 以降・Hyprland",
-			"デスクトップが対応していれば、同じキー",
+			"GNOME 45 以降",
+			"GNOME 48 以降は <code>Ctrl+Alt+Shift+S</code>。47 までは、上のバーの共有の印から止めます",
 			"<strong>止まりません</strong>",
-			"GNOME と KDE が、共有中と出します",
+			"上のバーの共有の印",
+		],
+	},
+	{
+		name: "Linux の KDE Plasma（Wayland）",
+		cells: [
+			"KDE Plasma 6.1 以降",
+			"<code>Ctrl+Alt+Shift+S</code>",
+			"<strong>止まりません</strong>",
+			"共有中と、通知に出ます",
+		],
+	},
+	{
+		name: "Linux の Hyprland",
+		cells: [
+			"x86_64・glibc 2.35 以降",
+			"Hyprland の設定で割り当てると、<code>Ctrl+Alt+Shift+S</code>。無いときは、アプリか <code>gasho-senju</code> を終わらせて止めます",
+			"<strong>止まりません</strong>",
+			"出ません",
+		],
+	},
+];
+
+const records = [
+	{ name: "Gasho サーバーの操作の記録", cells: ["はじめの 80 文字まで", "7 日"] },
+	{
+		name: "操作されるパソコンの senju.jsonl",
+		cells: ["全文", "期限はありません。消すときは、Gasho Senju を終わらせてから、ファイルを消します"],
+	},
+];
+const files = [
+	{
+		name: "macOS",
+		cells: [
+			"<code>~/.local/state/gasho/</code>",
+			'メニューバーの印から終わらせて、<code>open -a "Gasho Senju" --args run --no-log</code> で開きます。ログインのときに自動で開いたものは、記録を書きます。',
+		],
+	},
+	{
+		name: "Windows",
+		cells: [
+			"<code>%LOCALAPPDATA%\\gasho\\</code>",
+			"通知領域のアイコンのメニューで、「ログを書く」をオフにします。次に起動したときも、書きません。",
+		],
+	},
+	{
+		name: "Linux",
+		cells: [
+			"<code>~/.local/state/gasho/</code>",
+			"<code>gasho-senju run --no-log</code> で起動します。ログインのときにも書かないようにするには、<code>~/.config/<wbr>autostart/<wbr>local.gasho.senju.desktop</code> の <code>Exec</code> の行にも <code>--no-log</code> を足します。",
 		],
 	},
 ];
@@ -56,7 +105,7 @@ const waits = [
 	{ name: "OS が許可を聞いている", cells: ["画面収録・アクセシビリティ・UAC などの確認は、人が答えます。"] },
 	{
 		name: "管理者の権限で動く窓がある（Windows）",
-		cells: ["その窓が前にあるか、押す所にあるときは、操作しません。"],
+		cells: ["その窓が前にあるときは、人が閉じるか済ませるのを待ちます。押す所にあるだけなら、その操作だけを断ります。"],
 	},
 ];
 ---
@@ -75,8 +124,20 @@ const waits = [
 			</div>
 			<div class="text">
 				<p>撮るのは、画面の全体です。アプリや窓を選んで許すことはできません。撮った画面は、Gasho サーバーを通ってエージェントに渡り、そのエージェントの会社に届きます。見せたくないものは、閉じておいてください。</p>
-				<p>Gasho サーバーと Gasho Senju の記録には、画像を残しません。打った文字は、はじめの 80 文字までが、Gasho サーバーの操作の記録に 7 日残ります。確かめるときのパスワードは、試すためのものを使ってください。</p>
 				<p><a href="/how-it-works/">ほかのデータが、どこを通るか</a></p>
+			</div>
+		</section>
+
+		<section id="record">
+			<div class="text">
+				<h2><span class="phrase">打った文字の</span><span class="phrase">記録</span></h2>
+				<p>Gasho サーバーと、操作されるパソコンの両方に、エージェントがした操作の記録が残ります。どちらにも、撮った画像は残りません。打った文字は、次のように残ります。</p>
+				<p>確かめるときのパスワードは、試すためのものを使ってください。パソコンの側の記録は、書かないようにもできます。</p>
+			</div>
+			<div>
+				<Table heads={["記録", "残る文字", "残る期間"]} rows={records} />
+				<h3><code>senju.jsonl</code> の置き場と、書かないようにする方法</h3>
+				<Table heads={["パソコン", "置き場", "書かないようにするには"]} rows={files} />
 			</div>
 		</section>
 
@@ -84,14 +145,14 @@ const waits = [
 			<div class="text">
 				<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
 				<p>Gasho サーバーは、アプリで押された答えだけを許可として残します。エージェントのマシンが「許されている」と伝えてきても、記録が無ければ通しません。</p>
-				<p>1 台のパソコンを同時に操作できるのは、1 つのセッションだけです。ほかのセッションが操作しているときは、「このセッションに移す」か「断る」を選びます。</p>
+				<p>聞かれて許したときは、1 台を同時に操作できるのは、1 つのセッションだけです。ほかのセッションが操作していると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
 			</div>
 			<Table heads={["許したあとに起きること", "許可"]} rows={ends} />
 		</section>
 
 		<section class="wide">
 			<h2><span class="phrase">操作を</span><span class="phrase">止めるには</span></h2>
-			<div class="text"><p>操作されるパソコンの前で、止めるキーを押します。止まっているあいだは、どの命令も断られます。もう一度押すと、また動きます。マウスやキーボードに触れただけで止まるかは、OS で違います。</p></div>
+			<div class="text"><p>操作されるパソコンの前で、止めるキーを押します。止まっているあいだは、どの命令も断られます。もう一度押すと、また動きます。マウスやキーボードに触れただけで止まるかは、OS で違います。</p><p>GNOME と KDE Plasma は、止めるキーを使ってよいかを、初めに聞きます。共有の印から止めたときは、Gasho Senju を起動し直すまで動きません。</p></div>
 			<div><Table heads={["パソコン", "使える版", "止めるキー", "人が触れると", "動いている印"]} rows={systems} /></div>
 		</section>
 
@@ -110,7 +171,8 @@ const waits = [
 			</div>
 			<div class="text">
 				<pre><code>{"curl -fsSL https://gasho.4rtofl.org/senju/install.sh |\n  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>"}</code></pre>
-				<p>macOS では、このあと、画面収録とアクセシビリティを許します。Windows では、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に URL と登録コードを入れます。</p>
+				<p>macOS では、このあと、画面収録とアクセシビリティを許し、メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。Linux では、先に PipeWire のライブラリを入れておきます。GNOME や KDE Plasma には、たいてい入っています。</p>
+				<p>Windows では、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に URL と登録コードを入れます。</p>
 				<p><a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとの入れ方と、要るもの</a></p>
 			</div>
 		</section>
@@ -163,6 +225,14 @@ const waits = [
 		margin-top: 16px;
 		font-size: 15.5px;
 		line-height: 1.9;
+	}
+	h3 {
+		margin: 40px 0 6px;
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	h3 code {
+		font: 500 14.5px / 1 var(--mono);
 	}
 	.note {
 		margin-top: 18px;

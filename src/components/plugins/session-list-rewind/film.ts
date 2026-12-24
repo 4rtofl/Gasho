@@ -7,8 +7,8 @@ import { film } from "../../film/script.ts";
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "2 回選んでいた会話を、1 回で開く",
-			about: "タブの中にあった会話まで、左の一覧に並びます。",
+			name: "タブの中の会話まで、左に並ぶ",
+			about: "worktree とタブを順に選んでいたのが、1 回で済みます。上のタブは消えます。",
 			length: 9800,
 			beats: [
 				{ at: 0, moment: "api", look: { at: "left", zoom: 1.6, phone: 1 } },
@@ -19,9 +19,9 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "畳んでも、返事待ちに気付ける",
-			about: "会話を 1 回押すと開き、その場で答えられます。",
-			length: 11600,
+			name: "リポジトリを畳んでも、返事待ちが分かる",
+			about: "見出しに「確認」の数が出ます。会話を開くと、その場で答えられます。",
+			length: 12800,
 			beats: [
 				{ at: 0, moment: "listed", look: { at: "left", zoom: 1.6, phone: 1 } },
 				{ at: 1300, moment: "folded", press: "sample-app" },
@@ -29,8 +29,9 @@ export const { scenes, still, during } = film(
 				{ at: 5000, moment: "asked", press: "sign-up" },
 				{ at: 5400, look: { at: ["sign-up", "permission"], zoom: 1.5, phone: 1, over: 1200 } },
 				{ at: 8800, moment: "allowed", press: "allow" },
+				{ at: 10400, moment: "resumed" },
 			],
 		},
 	],
-	{ moment: "sessions", look: { at: "left", zoom: 1.3, phone: 1 } },
+	{ moment: "sessions" },
 );

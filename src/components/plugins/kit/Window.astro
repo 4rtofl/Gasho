@@ -80,7 +80,7 @@ const menu: { icon: Icon; label: string }[] = [
 			</slot>
 			<div class="account"><CircleUser /><span>アカウント</span></div>
 		</div>
-		<div class="main"><slot /></div>
+		<div class="main"><i class="beside" data-spot="beside"></i><slot /></div>
 </div>
 
 <style>
@@ -296,9 +296,20 @@ const menu: { icon: Icon; label: string }[] = [
 		flex-direction: column;
 		min-width: 0;
 	}
+	/* Where the camera goes, for look.ts: any part in this corner does. */
+	.beside {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 50%;
+		height: 50%;
+	}
 	@container (max-width: 560px) {
 		.sidebar:not(.narrow) {
 			display: none;
+		}
+		.narrow {
+			width: calc(204 * var(--u));
 		}
 	}
 </style>

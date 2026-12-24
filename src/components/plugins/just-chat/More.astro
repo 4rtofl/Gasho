@@ -7,7 +7,7 @@
 import More from "../kit/More.astro";
 
 const asked = [
-	{ text: "この正規表現は、何に当たる？", files: false },
+	{ text: "この正規表現は、何に一致する？", files: false },
 	{ text: "ログインのエラーを直して", files: true },
 	{ text: "Cookie とトークンは、どう違う？", files: false },
 	{ text: "テストが落ちる理由を調べて", files: true },
@@ -16,7 +16,7 @@ const asked = [
 ];
 ---
 
-<More title="手元のファイルが要るかどうかで、選びます" text="Just Chat の AI が使えるのは、Web の検索と取得だけです。フォルダーを読んだり、コマンドを動かしたりはできないので、聞くだけの話に向いています。">
+<More title="ファイルを見せなくても済む質問に" text="Just Chat の AI が使えるのは、Web の検索と取得だけです。フォルダーを読んだり、コマンドを動かしたりはできません。コードを読ませたいときは、いつものセッションに聞きます。">
 	<table>
 		<thead><tr><th scope="col">聞きたいこと</th><th scope="col">Just Chat</th><th scope="col">セッション</th></tr></thead>
 		<tbody>

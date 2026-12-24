@@ -38,10 +38,14 @@ const {
 	trouble,
 	relief,
 	place,
+	gh,
 	needs,
+	begin,
+	setup,
 	permissions = {},
 	instead = {},
 	also = [],
+	runsOn,
 	inApp,
 } = plugin;
 const others = plugins.filter((other) => other.id in instead);
@@ -58,12 +62,12 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			<div>
 				<p class="genre"><a href="/plugins/">プラグイン</a><span>{genre}</span></p>
 				<h1 class={name.length > 17 ? "long" : undefined}>{name}</h1>
-				<p class="where">{inApp ? "アプリとブラウザーで使えます" : "ブラウザーで開く Gasho で使えます"}</p>
+				<p class="where">{inApp ? "アプリとブラウザーで使えます" : "いまは、ブラウザーで開く Gasho だけで使えます"}</p>
 			</div>
 			<div>
 				<p class="trouble" set:html={phrases(trouble)} />
 				<p class="lead" set:html={phrases(relief)} />
-				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す</p>
+				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す{setup && `。そのあと、${setup}`}</p>
 			</div>
 		</div>
 
@@ -72,34 +76,38 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		{More && <More />}
 
 		<section id="install">
-			<h2>入れる前に</h2>
-			<div class="facts">
+			<h2>入れ方</h2>
+			<div class="steps">
 				<div>
 					<Detail plugin={plugin} />
-					<h3>入れ方</h3>
-					<ol>
-						<li>Gasho がまだなら、<a href="/download/">先に入れます</a>。</li>
-						{!inApp && <li>ブラウザーで Gasho を開きます。Gasho サーバーと同じマシンなら <code>http://127.0.0.1:7740</code> です。</li>}
-						<li>サイドバーの「プラグイン」を開き、「探す」で「{name}」を選びます。</li>
-						<li>上の画面が出たら、「入れる」を押します。</li>
-					</ol>
-					<p class="out">外すときも、同じ画面の「外す」です。5 秒のあいだは、元に戻せます。</p>
+					<p class="under">「Gasho に頼む操作」には、このプラグインに許す操作が出ます。{runsOn === "machines" && "working server は、エージェントを動かすマシンです。"}{runsOn === "hub" && "画面のほかに、並べ方を決める部分が Gasho サーバーで動きます。"}</p>
 				</div>
-				<dl>
-					<div>
-						<dt>出る場所</dt>
-						<dd>{place}{!inApp && <>いまは、ブラウザーで開く Gasho だけに出ます。アプリに出す作業は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</>}</dd>
-					</div>
-					{needs && <div><dt>要るもの</dt><dd>{needs}</dd></div>}
-					{uses.length > 0 && <div><dt>権限の使い道</dt><dd><ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul></dd></div>}
-					{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
-					{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
-					<div>
-						<dt>コード</dt>
-						<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a><a href="/plugins/make/">自分で作る</a></dd>
-					</div>
-				</dl>
+				<div>
+					<ol>
+						<li>Gasho がまだなら、<a href="/download/">先に入れます</a>。この下の「Gasho サーバーを入れたマシン」と「エージェントを動かすマシン」は、同じ 1&nbsp;台でかまいません。</li>
+						<li>Gasho サーバーを入れたマシンで、<a href="https://cli.github.com/">GitHub CLI</a> にログインします（<code>gh auth login</code>）。プラグインの一覧を読むのに使います。{gh && "エージェントを動かすマシンが別なら、そちらでもログインします。"}</li>
+						{!inApp && <li>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。同じマシンなら <code>http://127.0.0.1:7740</code> です。初めて開くブラウザーでは、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出た登録コードを入れます。</li>}
+						<li>サイドバーの「プラグイン」を開き、「探す」で「{name}」を選びます。</li>
+						<li>「{name}」の画面が出たら、「入れる」を押します。</li>
+						{begin.map((step) => <li set:html={phrases(step)} />)}
+					</ol>
+					<p class="out">外すときも、同じ画面の「外す」です。</p>
+				</div>
 			</div>
+			<dl>
+				{needs && <div><dt>要るもの</dt><dd>{needs}</dd></div>}
+				<div>
+					<dt>出る場所</dt>
+					<dd>{place}{!inApp && <>アプリでも使えるようにする開発は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</>}</dd>
+				</div>
+				{uses.length > 0 && <div><dt>権限の使い道</dt><dd><ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul></dd></div>}
+				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li set:html={phrases(able)} />)}</ul></dd></div>}
+				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
+				<div>
+					<dt>コード</dt>
+					<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a><a href="/plugins/make/">自分で作る</a></dd>
+				</div>
+			</dl>
 		</section>
 
 		<nav aria-label="前後のプラグイン">
@@ -195,16 +203,19 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		font-weight: 660;
 		letter-spacing: -0.03em;
 	}
-	.facts {
+	.steps {
 		display: grid;
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		gap: 40px;
 		align-items: start;
 	}
+	dl {
+		margin: 64px 0 0;
+	}
 	dl > div {
 		display: grid;
-		grid-template-columns: 104px minmax(0, 1fr);
-		gap: 6px 20px;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 6px 40px;
 		padding: 17px 0;
 		border-top: 1px solid var(--rule);
 		font-size: 15px;
@@ -224,11 +235,6 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	}
 	li:has(b) {
 		color: var(--ink-soft);
-	}
-	h3 {
-		margin: 36px 0 10px;
-		font-size: 16px;
-		font-weight: 640;
 	}
 	ol {
 		display: grid;
@@ -253,7 +259,8 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		content: counter(step);
 		font-variant-numeric: tabular-nums;
 	}
-	.out {
+	.out,
+	.under {
 		margin-top: 14px;
 		color: var(--ink-soft);
 		font-size: 14px;
@@ -324,9 +331,12 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		section {
 			margin-top: 72px;
 		}
-		.facts {
+		.steps {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 28px;
+		}
+		dl {
+			margin-top: 40px;
 		}
 		nav {
 			grid-template-columns: minmax(0, 1fr);

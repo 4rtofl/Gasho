@@ -94,10 +94,12 @@ const { made } = Astro.props;
 		opacity: 1;
 	}
 	:global([data-made="0"]) .place span,
-	:global([data-made="2"]) .place span:last-child,
-	.result[data-made="2"] .place span:last-child {
+	:global([data-made="2"]) .place span:last-child {
 		opacity: 0;
 		translate: 0 8px;
+	}
+	.result[data-made="2"] .place span:last-child {
+		display: none;
 	}
 	.field {
 		display: flex;

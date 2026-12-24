@@ -36,6 +36,7 @@ const ways = [
 			<div class="ways">
 				{ways.map(({ title, text, link, href }) => <div><h3>{title}</h3><p>{text}</p><a class="button" href={href}>{link}</a></div>)}
 			</div>
+			<p>動かしたあとの頼み方は、<a href="/examples/">使い方の例</a>にあります。レビューの指摘を直させる、夜に落ちた CI を直させる、などです。</p>
 		</section>
 	</div>
 </Page>
@@ -51,6 +52,10 @@ const ways = [
 	h1 {
 		font-size: 46px;
 		line-height: 1.25;
+	}
+	section > p a {
+		border-bottom: 1px solid var(--rule-strong);
+		color: var(--ink);
 	}
 	.intro p,
 	section p {

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { film } from "../../film/script.ts";
+import { beside } from "../kit/look.ts";
 
 export const { scenes, still, during } = film(
 	[
@@ -12,10 +13,10 @@ export const { scenes, still, during } = film(
 			length: 8600,
 			beats: [
 				{ at: 0, moment: "list" },
-				{ at: 300, look: { at: "rows", zoom: 1.35, phone: 1.05 } },
+				{ at: 300, look: { at: "rows", zoom: 1.35, phone: 1 } },
 				{ at: 1800, moment: "menu", press: "batch" },
 				{ at: 2900, moment: "choosing", press: "template" },
-				{ at: 3000, look: { at: "dialog", zoom: 1.9, phone: 1.05 } },
+				{ at: 3000, look: { at: "dialog", zoom: 1.9, phone: 1 } },
 				{ at: 4900, moment: "first", press: "start" },
 				{ at: 5500, moment: "second" },
 				{ at: 6000, moment: "third" },
@@ -29,11 +30,11 @@ export const { scenes, still, during } = film(
 			length: 10200,
 			beats: [
 				{ at: 0, moment: "waiting" },
-				{ at: 100, look: { at: "rows", zoom: 1.35, phone: 1.05 } },
+				{ at: 100, look: { at: "rows", zoom: 1.35, phone: 1 } },
 				{ at: 1500, moment: "good" },
 				{ at: 2700, moment: "bad" },
 				{ at: 4600, moment: "reading", press: "pull-47" },
-				{ at: 4900, look: { at: "result", zoom: 1.9, phone: 1.05 } },
+				{ at: 4900, look: { at: "result", zoom: 1.9, phone: 1 } },
 			],
 		},
 		{
@@ -43,13 +44,14 @@ export const { scenes, still, during } = film(
 			beats: [
 				{ at: 0, moment: "read" },
 				{ at: 1300, moment: "asking", press: "send-back" },
-				{ at: 1400, look: { at: "confirm", zoom: 1.8, phone: 1.05 } },
+				{ at: 1400, look: { at: "confirm", zoom: 1.8, phone: 1 } },
 				{ at: 3700, moment: "asked", press: "ask" },
 				{ at: 3900, look: { over: 1200 } },
 				{ at: 5700, moment: "shut", press: "close" },
-				{ at: 7600, moment: "cleared" },
+				{ at: 6100, look: { at: "rows", zoom: 1.35, phone: 1 } },
+				{ at: 7900, moment: "cleared" },
 			],
 		},
 	],
-	{ moment: "reading", look: { at: ["result", "row-47"], zoom: 1.2, phone: 1 } },
+	{ moment: "reading", look: beside },
 );

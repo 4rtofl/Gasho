@@ -9,14 +9,19 @@ const words = new Intl.Segmenter("ja", { granularity: "word" });
 /** What ends a phrase, unless what follows belongs to it too. */
 const ends = /^(?:を|は|が|に|で|と|も|の|へ|や|から|まで|より|ので|これまで|それぞれ|[、。・」）：])$/;
 const goesOn = /^[ぁ-ん、。・」）：！？\s]/;
+/** What a number is of: "1 台". */
+const counters = /^(?:つ|人|個|件|台|枚|行|回|度|本|体|字|秒|分|時間|日|章|種類)/;
 
 export const phrases = (text: string) => {
 	const all = [...words.segment(text)].map(({ segment }) => segment);
 	return all
 		.map((word, i) => {
 			const next = all[i + 1];
-			// "Claude Code の": a line does not start with a particle.
-			if (word === " ") return next && /^[ぁ-ん]/.test(next) ? "&nbsp;" : word;
+			// "Claude Code の": a line does not start with a particle, nor with what the number before it is of.
+			if (word === " ") {
+				const counted = /^\d+$/.test(all[i - 1] ?? "") && counters.test(next ?? "");
+				return next && (counted || /^[ぁ-ん]/.test(next)) ? "&nbsp;" : word;
+			}
 			return next && (next === "（" || (ends.test(word) && !goesOn.test(next))) ? `${word}<wbr>` : word;
 		})
 		.join("");

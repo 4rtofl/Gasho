@@ -38,7 +38,7 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 						<label>
 							<span>"{name}": </span>
 							<span class="value">
-								<input type="color" value={colors?.[name]} data-color={name} aria-label={`${name} の色`} />
+								<input type="color" value={colors?.[name]} name={name} data-color={name} aria-label={`${name} の色`} />
 								"<span data-shows={name}>{colors?.[name]}</span>"
 							</span>
 							{i < colorNames.length - 1 && ","}
@@ -57,7 +57,7 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 					<label>
 						<span class="plugin">{name}</span>
 						<span class="does">{does}</span>
-						<input type="checkbox" role="switch" checked data-switch={id} aria-label={name} />
+						<input type="checkbox" role="switch" name={id} checked data-switch={id} aria-label={name} />
 						<span class="switch" aria-hidden="true" />
 					</label>
 				))}
@@ -86,7 +86,7 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 				<div>{"  sessionHeader: [{"}</div>
 				<div>{'    id: "changes",'}</div>
 				<div>
-					{'    label: "'}<input class="text" value={label} maxlength="8" size="8" data-label aria-label="ボタンの名前" spellcheck="false" autocomplete="off" />{'",'}
+					{'    label: "'}<input class="text" name="label" value={label} maxlength="8" size="8" data-label aria-label="ボタンの名前" spellcheck="false" autocomplete="off" />{'",'}
 				</div>
 				<div>{"    icon: FileDiff,"}</div>
 				<div>{'    panel: { id: "changes" },'}</div>
@@ -102,7 +102,7 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 				<div class="faint">/// amber-500: working, waiting for an answer.</div>
 				<div class="removed">pub const AMBER: u32 = 0xfe9a00;</div>
 				<div class="added">
-					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" value={working} data-working aria-label="作業中の色" /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
+					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" name="working" value={working} data-working aria-label="作業中の色" /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
 				</div>
 				<div class="faint">/// emerald-500: idle, online.</div>
 				<div>pub const EMERALD: u32 = 0x00bc7d;</div>

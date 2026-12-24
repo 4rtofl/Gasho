@@ -1,0 +1,252 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Copy from "../components/Copy.astro";
+import Night from "../components/examples/Night.astro";
+import Parallel from "../components/examples/Parallel.astro";
+import Review from "../components/examples/Review.astro";
+import Page from "../layouts/Page.astro";
+
+const scenes = [
+	{
+		id: "parallel",
+		title: ["2 つの Issue を、", "同時に進める"],
+		do: "指示を 1\u00a0回送り、途中の質問に 1\u00a0回答える",
+		left: "Issue ごとに、PR・worktree・会話が 1\u00a0つずつ",
+		first:
+			"できた PR は、ふだんどおりレビューしてからマージします。PR を作らせるマシンでは、先に <code>gh auth login</code> を済ませておきます。",
+		Figure: Parallel,
+	},
+	{
+		id: "review",
+		title: ["レビューの指摘を、", "まとめて直す"],
+		do: "指示を 1 回送り、直した差分を読む",
+		left: "直した commit と、指摘ごとの返事",
+		first: "返事は、エージェントを動かすマシンの GitHub CLI にログインしている人の名前で付きます。",
+		Figure: Review,
+	},
+	{
+		id: "night",
+		title: ["夜に落ちた CI を、", "寝ているあいだに直す"],
+		do: "1 度だけ頼む。次からは、落ちるたびに動く",
+		left: "直した commit と、原因を書いた回答",
+		first:
+			'<a href="/automations/">Reactions</a> は、PR や CI の出来事か、決めた時刻に、セッションを起動して文を送る機能です。この例では、PR のブランチの worktree が要ります。無いときは動かず、理由がその Reaction の「記録」に残ります。マシンは、<a href="/machines/">スリープしないように</a>しておきます。',
+		Figure: Night,
+	},
+];
+
+const more = [
+	{
+		title: "朝いちばんに、返事が要る PR だけを知る",
+		text: "平日の朝 9 時に、開いている PR のうち、わたしの返事を待っているものをまとめて",
+		how: "サイドバーの「Reactions」で「新しい Reaction」を作り、その会話に送ります。",
+		link: ["自動処理", "/automations/"],
+	},
+	{
+		title: "作った画面を、実際に動かして確かめさせる",
+		text: "アプリを起動して、登録の画面を空のまま送ったときに、何が出るかを確かめて",
+		how: "画面のあるパソコンに、画面を操作するための Gasho Senju を入れておきます。操作する前に、許すかを聞かれます。",
+		link: ["画面の操作", "/screen/"],
+	},
+	{
+		title: "書いたのとは別のエージェントに、見直させる",
+		text: "main との差分を読んで、直すところを重い順に挙げて。ファイルは変えないで",
+		how: "同じ worktree で、タブの右の「＋」を右クリックして、Codex などを選びます。",
+		link: ["エージェントごとの違い", "/agents/"],
+	},
+	{
+		title: "長い作業の途中で、別のことを聞く",
+		text: "ここまでの変更で、ほかの画面に影響するところはある？ ファイルは変えないで",
+		how: "タブを右クリックして「フォーク…」を選ぶと、ここまでの会話を写した別のセッションで聞けます。元の作業は続きます。",
+		link: ["使い方", "/docs/usage/"],
+	},
+];
+---
+
+<Page title="使い方の例 — Gasho" description="2 つの Issue を同時に進める。レビューの指摘をまとめて直す。夜に落ちた CI を寝ているあいだに直す。送る文と、終わったときに手元に残るものを見せます。">
+	<div class="wrap">
+		<div class="intro">
+			<h1><span class="phrase">たとえば、</span><span class="phrase">こう任せる。</span></h1>
+			<p>Gasho は、Claude Code などのセッションをいくつも並べて動かし、1 つの画面で見て、答えるアプリです。3 つの場面を、送る文と、終わったときに手元に残るもので見せます。名前と番号は、架空のものです。</p>
+		</div>
+
+		{
+			scenes.map(({ id, title, do: does, left, first, Figure }) => (
+				<section id={id}>
+					<h2>{title.map((phrase) => <span class="phrase">{phrase}</span>)}</h2>
+					<dl><div><dt>すること</dt><dd>{does}</dd></div><div><dt>残るもの</dt><dd>{left}</dd></div></dl>
+					<div class="figure"><Figure /></div>
+					<p class="first"><Fragment set:html={first} /></p>
+				</section>
+			))
+		}
+
+		<section class="more">
+			<h2><span class="phrase">ほかの</span><span class="phrase">頼み方</span></h2>
+			<ul>
+				{more.map(({ title, text, how, link }) => <li><h3>{title}</h3><pre data-phrases>{text}</pre><p>{how}<a href={link[1]}>{link[0]}</a></p></li>)}
+			</ul>
+		</section>
+
+		<div class="action"><a class="button" href="/start/">最初の作業を試す</a><a href="/download/">ダウンロード</a><a href="/docs/usage/">操作のしかた</a></div>
+	</div>
+	<Copy />
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 20px 60px;
+		align-items: end;
+		padding: 56px 0 0;
+	}
+	.intro p {
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.95;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 20px 60px;
+		align-items: end;
+		margin-top: 124px;
+		scroll-margin-top: 40px;
+	}
+	.intro + section {
+		margin-top: 92px;
+	}
+	h2 {
+		font-size: 34px;
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.04em;
+	}
+	dl {
+		font-size: 15px;
+		line-height: 1.75;
+	}
+	dl div {
+		display: grid;
+		grid-template-columns: 76px minmax(0, 1fr);
+		padding: 9px 0;
+		border-top: 1px solid var(--rule);
+	}
+	dl div:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	dt {
+		color: var(--ink-soft);
+	}
+	dd {
+		font-weight: 560;
+		text-wrap: wrap;
+	}
+	.figure {
+		grid-column: 1 / -1;
+		min-width: 0;
+		margin-top: 26px;
+	}
+	.first {
+		grid-column: 1 / -1;
+		margin-top: 6px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.85;
+		text-wrap: wrap;
+	}
+	/* Under the button of the figure. */
+	#night .first {
+		margin-top: 44px;
+	}
+	.first :global(code) {
+		color: var(--ink);
+		font: 400 13.5px / 1 var(--mono);
+	}
+	.first :global(a),
+	li a {
+		border-bottom: 1px solid var(--rule-strong);
+		color: var(--ink);
+	}
+
+	ul {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 52px 60px;
+		margin-top: 20px;
+	}
+	h3 {
+		margin-bottom: 14px;
+		font-size: 17px;
+		font-weight: 640;
+	}
+	li :global(pre) {
+		margin: 0;
+		font: 500 15px / 1.8 var(--font);
+		white-space: pre-wrap;
+	}
+	li p {
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.85;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	li a {
+		display: table;
+		margin-top: 8px;
+		line-height: 1.6;
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px 28px;
+		align-items: center;
+		margin-top: 100px;
+		padding-bottom: 130px;
+		font-size: 15px;
+	}
+	.action a:not(.button) {
+		border-bottom: 1px solid var(--rule-strong);
+	}
+	.action a:not(.button):hover,
+	li a:hover {
+		border-color: currentColor;
+	}
+	@media (max-width: 860px) {
+		.intro,
+		section,
+		ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.intro {
+			padding-top: 32px;
+		}
+		section,
+		.intro + section {
+			margin-top: 84px;
+		}
+		h2 {
+			font-size: 27px;
+		}
+		.figure {
+			margin-top: 8px;
+		}
+		ul {
+			gap: 40px;
+		}
+		.action {
+			margin-top: 72px;
+			padding-bottom: 96px;
+		}
+	}
+</style>

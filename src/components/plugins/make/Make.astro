@@ -19,8 +19,8 @@ import { requests } from "./sample.ts";
 const first = during(["empty", "sent"]);
 const second = during(["sent"]);
 const states: Is[] = [
-	{ is: "idle", when: during(["empty", "sent"], ["ready"]) },
-	{ is: "busy", when: during(["sent", "ready"]) },
+	{ is: "idle", when: during(["empty", "sent"], ["tested"]) },
+	{ is: "busy", when: during(["sent", "tested"]) },
 ];
 ---
 
@@ -45,14 +45,14 @@ const states: Is[] = [
 						<div class="below arrives" {...during(["shown", "sent"])}><Buttons more={during(["grown"])} /></div>
 					</div>
 					<div {...second}>
-						<Answer turn={2} at="14:05" request={requests[0] ?? ""} took="14:06 · 24 秒" when={during(["ready"])}>
-							<div slot="work" {...during(["sent", "ready"])}>
+						<Answer turn={2} at="14:05" request={requests[0] ?? ""} took="14:06 · 24 秒" when={during(["tested"])}>
+							<div slot="work" {...during(["sent", "tested"])}>
 								<Working doing={[{ text: "テストを流しています" }]} tools={[{ name: "Bash", on: "npm test", under: {} }]} />
 							</div>
 							<strong class="title">148 件、すべて通りました</strong>
 							<p>足したのは、先の日付を断る場合の 1 件です。</p>
 						</Answer>
-						<div class="below" {...during(["ready"])}><Buttons more={during(["grown"])} /></div>
+						<div class="below" {...during(["tested"])}><Buttons more={during(["grown"])} /></div>
 					</div>
 				</Session>
 			</Window>

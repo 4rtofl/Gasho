@@ -39,7 +39,8 @@ npm run check    # 書式（Biome）と型の検査
 - `src/components/window/`：トップページの映像に出すアプリの窓と、その 4 場面。Gasho の画面が変わったら、合わせて直す
   - `scenes.ts`：窓の中で、何がいつ起きるか。部品は `during` で、いつからいつまで出ているかを書く
 - `src/components/plugins/catalog.ts`：プラグインのページと、窓の中のカタログに出す一覧
-- `src/components/customize/`・`how/`・`automations/`・`start/`・`download/`：同じ名前のページの図。アプリの絵があるものは、Gasho の画面が変わったら合わせて直す
+- `src/components/customize/`・`how/`・`automations/`・`start/`・`download/`・`screen/`・`agents/`・`machines/`・`examples/`・`terminal/`：同じ名前のページの図。アプリの絵があるものは、Gasho の画面が変わったら合わせて直す
+- `src/components/site.ts`：上と下のメニューの両方に出すページの名前。ページを足したら、ここと、`SiteMenu.astro`・`SiteFooter.astro` に足す
 - `src/components/header.ts`：上のメニューを、上に戻したときだけ画面に出す。画面に貼り付く部品（`position: sticky`）は、`top` に `var(--over, 0px)` を足すと、メニューの下に並ぶ
 - `src/components/Table.astro`：狭い画面では 1 行ずつに分かれる表
 - `src/phrases.ts`：ビルドのときに、見出しと `data-phrases` を付けた要素に、語のまとまりで折る印を入れる。Safari と Firefox のため

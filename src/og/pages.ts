@@ -155,7 +155,7 @@ const start = () =>
 	text("ログインのエラーを直して", 4, 40, { size: 34, weight: 600 }) +
 	row(
 		84,
-		...["原因を調べる", "コードを直す", "試験を流す"].map(
+		...["原因を調べる", "コードを直す", "テストを流す"].map(
 			(name, i) =>
 				(i < 2 ? icon("check", 20, i * 58 + 16, 34, good) : dot(20, i * 58 + 16, 9, busy)) +
 				text(name, 56, i * 58 + 27, { size: 31, weight: 500, fill: i < 2 ? dim : letters }),
@@ -220,6 +220,74 @@ const agents = () =>
 		),
 	);
 
+/** One request on its way to two pull requests. */
+const examples = () =>
+	[
+		box(0, 0, 500, 104, { r: 18, stroke: edge }),
+		text("#40 と #38 を進めて", 30, 63, { size: 33, weight: 600, fill: ink }),
+		line("M120 104V300M120 104V180Q120 210 150 210H350Q380 210 380 240V300", ink, 3),
+		...[
+			[0, "#42"],
+			[260, "#46"],
+		].map(([x, number]) =>
+			at(
+				Number(x),
+				300,
+				box(0, 0, 240, 190, { r: 18, fill: raised, stroke: edge }),
+				icon("git-pull-request", 46, 58, 38, idle),
+				text(`PR ${number}`, 26, 122, { size: 38, weight: 650, fill: ink }),
+				text("Open", 26, 160, { size: 25, weight: 500, fill: idle }),
+			),
+		),
+	].join("");
+
+/** A conversation of a terminal, and the same one in a tab of the app. */
+const terminal = () =>
+	[
+		box(0, 0, 500, 196, { r: 18, fill: "#17181b", stroke: edge }),
+		...[0, 1, 2].map((i) => dot(34 + i * 26, 32, 8, "#ffffff3d")),
+		line("M0 62H500", edge),
+		text("login-error %", 28, 111, { size: 27, weight: 450, fill: soft, mono: true }),
+		text("claude", 252, 111, { size: 27, weight: 450, fill: ink, mono: true }),
+		text("ログインのエラーを直して", 28, 161, { size: 27, weight: 500, fill: ink }),
+		line("M250 214V274M241 263L250 274L259 263", ink, 3),
+		at(
+			0,
+			292,
+			box(0, 0, 500, 208, { r: 18, fill: raised, stroke: edge }),
+			dot(38, 40, 9, idle),
+			text("ログインのエラーを直す", 60, 50, { size: 27, weight: 600, fill: ink }),
+			line("M24 76H362", ink, 3),
+			line("M0 77H500", edge),
+			box(24, 108, 452, 72, { r: 20, stroke: edge }),
+			text("続けて指示する", 50, 154, { size: 27, weight: 450, fill: soft }),
+			icon("arrow-up", 442, 144, 30, ink),
+		),
+	].join("");
+
+const machines = () =>
+	[
+		["mac-mini", "2 つのセッション", busy],
+		["build-server", "4 つのセッション", busy],
+		["gpu-server", "2 つのセッション", busy],
+	]
+		.map(([name = "", count = "", color = ""], i) =>
+			row(
+				i * 112,
+				box(0, 0, 500, 92, { r: 16, fill: raised, stroke: edge }),
+				dot(34, 46, 9, color),
+				text(name, 62, 57, { size: 32, weight: 650, fill: ink }),
+				text(count, 474, 56, { size: 24, weight: 400, fill: soft, from: "end" }),
+			),
+		)
+		.join("")
+		.concat(
+			line("M250 312V372M241 361L250 372L259 361", ink, 3),
+			box(0, 380, 500, 120, { r: 16, stroke: edge }),
+			icon("laptop", 52, 440, 40, soft),
+			text("閉じている", 92, 451, { size: 30, weight: 500, fill: soft }),
+		);
+
 const pricing = () =>
 	["Free", "Pro", "Enterprise"]
 		.map((name, i) =>
@@ -273,6 +341,9 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	customize: { title: ["どこまで、", "作り変え", "られるか。"], picture: customize() },
 	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
 	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
+	terminal: { title: ["ターミナルの", "会話を、", "続きから。"], picture: terminal() },
+	examples: { title: ["たとえば、", "こう任せる。"], picture: examples() },
+	machines: { title: ["手元を", "閉じても、", "作業は続く。"], picture: machines() },
 	automations: { title: ["レビューが", "付いたら、", "直し始める。"], picture: automations() },
 	start: { title: ["最初の作業を、", "ここで試す。"], picture: start() },
 	screen: { title: ["作ったアプリを、", "動かして", "確かめさせる。"], picture: screen() },

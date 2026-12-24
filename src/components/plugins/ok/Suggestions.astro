@@ -12,7 +12,7 @@ import { HOLD } from "./film.ts";
 interface Props {
 	predicting: When;
 	offered: When;
-	sending: When;
+	sending?: When;
 	/** While the key of the first one is held. */
 	held?: When;
 	texts: string[];
@@ -24,7 +24,7 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 <div class="suggestions">
 	<span class="predicting" {...predicting}><Sparkles />次の指示を予測しています…</span>
 	<div class="offers" {...offered}>
-		<i class="sending" {...sending}></i>
+		{sending && <i class="sending" {...sending}></i>}
 		<Sparkles />
 		{
 			texts.map((text, i) => (

@@ -78,8 +78,9 @@ const { state, conclusion } = Astro.props;
 		color: #8a8a8a;
 	}
 
+	/* Not `--line`, which is a color of the page. */
 	:global([data-playing]) .said :global(:is(.conclusion, p, li, tr, .line)) {
-		animation: say 0.3s calc(0.15s + (var(--after, 0) + var(--line, 0)) * 0.17s) ease-out backwards;
+		animation: say 0.3s calc(0.15s + (var(--after, 0) + var(--row, 0)) * 0.17s) ease-out backwards;
 	}
 	.said > :global(:nth-child(2)) {
 		--after: 1;
@@ -91,13 +92,13 @@ const { state, conclusion } = Astro.props;
 		--after: 5;
 	}
 	.said :global(:is(li, tr):nth-child(2)) {
-		--line: 1;
+		--row: 1;
 	}
 	.said :global(:is(li, tr):nth-child(3)) {
-		--line: 2;
+		--row: 2;
 	}
 	.said :global(:is(li, tr):nth-child(4)) {
-		--line: 3;
+		--row: 3;
 	}
 	@keyframes say {
 		from {

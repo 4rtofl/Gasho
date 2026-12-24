@@ -39,6 +39,7 @@ const [open, ...others] = reactions;
 	</div>
 	<div class="chat">
 		<i class="upper" data-spot="rule"></i>
+		<i class="upper event-view" data-spot="event"></i>
 		<div class="header">
 			<div><b>{open.emoji} {open.name}</b><span>mac-mini · Claude</span></div>
 			<div class="actions">
@@ -194,6 +195,11 @@ const [open, ...others] = reactions;
 		position: absolute;
 		inset: 0 calc(18 * var(--u)) calc(420 * var(--u));
 	}
+	/* The same, below the rule: what happens because of it. */
+	.event-view {
+		inset: calc(100 * var(--u)) calc(50% - 350 * var(--u)) auto;
+		height: calc(425 * var(--u));
+	}
 	.header {
 		display: flex;
 		align-items: center;
@@ -287,6 +293,9 @@ const [open, ...others] = reactions;
 		}
 		.facts span + span {
 			display: none;
+		}
+		.event-view {
+			inset-inline: calc(16 * var(--u));
 		}
 		.intro {
 			margin-top: calc(230 * var(--u));

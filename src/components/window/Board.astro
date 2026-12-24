@@ -88,6 +88,7 @@ const ideas = [
 
 <div class="kanban">
 	<i class="upper" data-spot="columns"></i>
+	<i class="upper wide" data-spot="request"></i>
 	<div class="board">
 		<div class="top">
 			<div><b>カンバン</b><span>{repositories.length} 個の repo・{pile.length} 枚のカード</span></div>
@@ -144,7 +145,7 @@ const ideas = [
 			</div>
 			<small>はじめに頼むこと</small>
 			{ideas.map((idea) => <span class="idea">{idea}</span>)}
-			<div class="ask" data-spot="composer">
+			<div class="ask" data-spot="request">
 				<div class="field">
 					<span class="placeholder" data-spot="arrange" {...during(["making", "arranging"])}>どのカードを、どの列に置くかを書く</span>
 					<span data-typed {...during(["arranging", "arranged"])}>{requests.arrange}</span>
@@ -172,7 +173,7 @@ const ideas = [
 					/>
 				</div>
 				<div {...during(["arrangement"])}>
-					<Answer state="完了 11:32 · 1 分" conclusion="進み具合で、5 つの列に分けるようにした">
+					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
 						<div class="rule">
 							<small>my-board/index.ts</small>
 							{rule.map((line, i) => <span class="line" style={`--line: ${i}`}>{line}</span>)}
@@ -212,6 +213,11 @@ const ideas = [
 		position: absolute;
 		inset: calc(20 * var(--u)) calc(23 * var(--u)) auto;
 		height: calc(560 * var(--u));
+	}
+	/* The same, down to the field where the request is written. */
+	.wide {
+		top: auto;
+		bottom: calc(20 * var(--u));
 	}
 	.top {
 		display: flex;
@@ -514,6 +520,7 @@ const ideas = [
 		background: var(--raised);
 	}
 	.ask .field {
+		font-size: calc(15.5 * var(--u));
 		height: calc(48 * var(--u));
 	}
 	.placeholder {
@@ -578,6 +585,12 @@ const ideas = [
 		}
 		.upper {
 			height: calc(400 * var(--u));
+		}
+		.wide {
+			display: none;
+		}
+		.ask .field {
+			font-size: calc(14 * var(--u));
 		}
 		/* In one line, as the app has them when there are many. */
 		.card {

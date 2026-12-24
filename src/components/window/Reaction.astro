@@ -29,12 +29,12 @@ const [open, ...others] = reactions;
 	<div class="list">
 		<div class="new"><SquarePen /><span>新しい Reaction</span></div>
 		<div class="row"><History /><span>記録</span></div>
-		<div {...during(["empty", "enabled"])}>
+		<div {...during(["empty", "registered"])}>
 			<small>作りかけ</small>
 			<div class="row open"><span>{open.emoji}</span><b>{open.name}</b></div>
 		</div>
 		<small>有効</small>
-		<div class="row open appears" {...during(["enabled"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><State busy /></span></div>
+		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><State busy /></span></div>
 		{others.map(({ emoji, name }) => <div class="row"><span>{emoji}</span><span>{name}</span></div>)}
 	</div>
 	<div class="chat">
@@ -42,13 +42,13 @@ const [open, ...others] = reactions;
 		<div class="header">
 			<div><b>{open.emoji} {open.name}</b><span>mac-mini · Claude</span></div>
 			<div class="actions">
-				<i class="switch" data-spot="enable" {...during(["empty", "enabled"])}></i>
-				<i class="switch on" {...during(["enabled"])}></i>
+				<i class="switch" {...during(["empty", "registered"])}></i>
+				<i class="switch on" {...during(["registered"])}></i>
 				<Play /><Pencil /><Trash />
 			</div>
 		</div>
-		<div class="facts" {...during(["empty", "enabled"])}>いつ何をするかは、まだ決まっていません。下の会話で決めます。</div>
-		<div class="facts" {...during(["enabled"])}>
+		<div class="facts" {...during(["empty", "registered"])}>いつ何をするかは、まだ決まっていません。下の会話で決めます。</div>
+		<div class="facts" {...during(["registered"])}>
 			<span>sample-app の PR にレビューが付いたとき</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘を直して、返事をして</span>
 		</div>
 		<div class="intro" data-spot="teacher" {...during(["empty", "taught"])}>
@@ -91,6 +91,7 @@ const [open, ...others] = reactions;
 						<li>エラーの文を、画面のほかの文にそろえた</li>
 						<li>送っているあいだは、ボタンを押せないようにした</li>
 					</ul>
+					<p>どちらの指摘にも、直した内容を返信しました。</p>
 					<span slot="action" class="jump">セッションを開く<ArrowUpRight /></span>
 				</Answer>
 			</div>

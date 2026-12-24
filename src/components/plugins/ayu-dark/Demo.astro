@@ -45,7 +45,7 @@ const fields = [
 	still={still}
 	size={[1400, 720]}
 	phone={[668, 720]}
-	label="会話の画面から「プラグイン」を開き、ayu Dark を有効にすると、紺の背景に替わる。同じ会話に戻って書くと、送信のボタンが黄になる"
+	label="会話の画面から「プラグイン」を開き、ayu Dark を有効にすると、紺の背景に替わる。同じ会話に戻ると、書きかけの指示が残り、白かった送信のボタンが黄になっている"
 >
 	<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={{ colors: themes.ayu, when: during(["worn"]) }}>
 		<div class="fill" {...shelf}><Shelf {...plugins} /></div>
@@ -56,7 +56,7 @@ const fields = [
 				repository="sample-site"
 				states={states}
 				turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-				write={{ text: request, when: during(["writing", "asked"]), empty: during(["plain", "writing"], ["asked"]) }}
+				write={{ text: request, when: during(["plain", "asked"]), empty: during(["asked"]), written: true }}
 			>
 				<div {...first}>
 					<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">

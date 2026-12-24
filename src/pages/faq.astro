@@ -8,8 +8,7 @@
 import { groups, plain } from "../components/faq/questions.ts";
 import Page from "../layouts/Page.astro";
 
-const data = JSON.stringify({
-	"@context": "https://schema.org",
+const data = {
 	"@type": "FAQPage",
 	mainEntity: groups.flatMap(({ questions }) =>
 		questions.map(({ q, a: [answer = ""] }) => ({
@@ -18,10 +17,10 @@ const data = JSON.stringify({
 			acceptedAnswer: { "@type": "Answer", text: plain(answer) },
 		})),
 	),
-});
+};
 ---
 
-<Page title="よくある質問 — Gasho" description="1 台だけで使えるか、Windows で動くか、料金、会話の行き先、やめ方。使い始める前に気になることに答えます。">
+<Page title="よくある質問 — Gasho" description="1 台だけで使えるか、Windows で動くか、料金、会話の行き先、やめ方。使い始める前に気になることに答えます。" data={data}>
 	<div class="faq wrap">
 		<div class="side">
 			<h1>よくある質問</h1>
@@ -49,7 +48,6 @@ const data = JSON.stringify({
 			<p class="else">入れたのに動かないときは、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。ここに無いことは、<a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">GitHub の Issue</a> で聞いてください。</p>
 		</div>
 	</div>
-	<script is:inline type="application/ld+json" set:html={data} />
 </Page>
 
 <style>

@@ -19,7 +19,7 @@ const typed = (at: number, request: string) => at + typing(request) + 450;
 
 const send = {
 	fix: typed(1900, requests.fix),
-	arrange: typed(8700, requests.arrange),
+	arrange: typed(9000, requests.arrange),
 	teach: typed(2600, requests.teach),
 	add: typed(8400, requests.add),
 };
@@ -52,17 +52,17 @@ export const { scenes, still, during } = film(
 			beats: [
 				{ at: 0, moment: "start" },
 				{ at: 900, moment: "plugins", press: "plugins" },
-				{ at: 1000, look: { at: ["menu", "kanban"], zoom: 2, phone: 1.6, over: 1300 } },
+				{ at: 1000, look: { at: "kanban", zoom: 1.9, phone: 1.6, over: 1300 } },
 				{ at: 3000, moment: "installing", press: "install", cue: about("plugins") },
 				{ at: 3500, moment: "installed" },
-				// On a phone, from the plugin to what it has added to the menu.
-				{ at: 3600, look: { at: ["menu", "board"], zoom: 2, phone: 1.6, over: 700 } },
-				{ at: 4700, moment: "board", press: "board", cue: about("board") },
-				{ at: 4800, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1200 } },
-				{ at: 6600, moment: "making", press: "make" },
+				// From the plugin to what it has added to the menu.
+				{ at: 3600, look: { at: ["menu", "board"], zoom: 1, phone: 1.6, over: 800 } },
+				{ at: 5000, moment: "board", press: "board", cue: about("board") },
+				{ at: 5100, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1200 } },
+				{ at: 6900, moment: "making", press: "make" },
 				// Only the panel, until its rule moves the cards.
-				{ at: 6700, look: { at: "request", zoom: 2.6, phone: 1.59, over: 1500 } },
-				{ at: 8700, moment: "arranging", press: "arrange" },
+				{ at: 7000, look: { at: "request", zoom: 2.6, phone: 1.59, over: 1500 } },
+				{ at: 9000, moment: "arranging", press: "arrange" },
 				{ at: send.arrange, moment: "arranged", press: "send" },
 				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.7, phone: 1.59 } },
 				{ at: send.arrange + 1400, moment: "rewriting" },

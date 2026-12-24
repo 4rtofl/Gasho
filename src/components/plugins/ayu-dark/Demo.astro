@@ -18,10 +18,10 @@ import { during, request, scenes, still } from "./film.ts";
 const shelf = during(["shelf", "back"]);
 const first = during(["plain", "shelf"], ["back", "asked"]);
 const second = during(["asked"]);
-const wanted = during(["wanted"]);
+const wanted = during(["wanted", "allowed"]);
 const states: Is[] = [
 	{ is: "idle", when: during(["plain", "asked"]) },
-	{ is: "busy", when: during(["asked", "wanted"]) },
+	{ is: "busy", when: during(["asked", "wanted"], ["allowed"]) },
 	{ is: "waiting", when: wanted },
 ];
 const fields = [
@@ -66,11 +66,13 @@ const fields = [
 							<Working
 								doing={[
 									{ text: "種類の欄を、必須に直しています", when: during(["asked", "wanted"]) },
-									{ text: "直した所を、テストで確かめます", when: during(["wanted"]) },
+									{ text: "直した所を、テストで確かめます", when: during(["wanted", "allowed"]) },
+									{ text: "テストを流しています", when: during(["allowed", "passed"]) },
+									{ text: "変えた所をまとめています", when: during(["passed"]) },
 								]}
 								tools={[
 									{ name: "Edit", on: "src/form.ts", under: during(["asked", "wanted"]), done: during(["wanted"]) },
-									{ name: "Bash", on: "npm test", when: during(["wanted"]), under: during(["wanted"]) },
+									{ name: "Bash", on: "npm test", when: during(["wanted"]), under: during(["wanted", "passed"]), done: during(["passed"]) },
 								]}
 							/>
 						</div>

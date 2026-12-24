@@ -35,7 +35,7 @@ const resumed = during(["resumed"]);
 	still={still}
 	size={[1400, 720]}
 	phone={[520, 720]}
-	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。畳んでも返事を待つ数が残り、その会話を 1 回で開いて答えられる"
+	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。返事を待つ会話には「確認」が出て、開いて許可すると消える"
 >
 	<Window narrow>
 		<Fragment slot="list"><List /></Fragment>
@@ -86,7 +86,7 @@ const resumed = during(["resumed"]);
 						{ name: "Edit", on: "src/sign-up.tsx", when: resumed, under: {} },
 					]}
 				/>
-				<div slot="queue" data-spot="permission" {...asked}><Permission tool="Bash" on="npm install zxcvbn" /></div>
+				<div slot="queue" {...asked}><Permission tool="Bash" on="npm install zxcvbn" /></div>
 			</Session>
 		</div>
 	</Window>

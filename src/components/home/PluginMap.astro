@@ -21,7 +21,9 @@ import { menu } from "../window/menu.ts";
 import Once from "./Once.astro";
 import { repositories } from "./sample.ts";
 
+/** In columns of two, those that the app shows first. */
 const plugins = [
+	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を一言で出す", short: "語の意味", on: true },
 	{
 		id: "github-implement",
 		name: "GitHub Implement",
@@ -30,19 +32,17 @@ const plugins = [
 		on: true,
 	},
 	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに様子を聞く", short: "様子を聞く", on: true },
+	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を ayu の配色にする", short: "ayu の配色" },
 	{ id: "ok", name: "OK", does: "次に送りそうな指示をボタンで出す", short: "次の指示", on: true },
-	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を一言で出す", short: "語の意味" },
 	{
 		id: "session-list-rewind",
 		name: "Session List Rewind",
 		does: "左の一覧にセッションを並べる",
 		short: "セッション一覧",
 	},
-	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を ayu の配色にする", short: "ayu の配色" },
 ];
 /** The app does not show these yet (catalog.ts). */
-const inBrowser = (id: string) => catalog.some((plugin) => plugin.id === id && !plugin.inApp);
-const inApp = plugins.filter(({ id }) => !inBrowser(id)).map(({ name }) => name);
+const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "（ブラウザーのみ）" : "");
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
@@ -79,7 +79,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 					<input type="checkbox" role="switch" name={id} checked={on} />
 					<span class="does">{does}</span>
 					<span class="switch" aria-hidden="true" />
-					<span class="name">{name}</span>
+					<span class="name">{name}{where(id)}</span>
 					<span class="short">{short}</span>
 					<span class="check"><Check size={14} /></span>
 				</label>
@@ -87,7 +87,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>プラグイン「{last.name}」</span></>}</p>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{last.name}{where(last.id)}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label="Gasho のセッションの画面の図。入れたプラグインの部品を、枠で囲む">
@@ -165,7 +165,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		{inApp.length < plugins.length && <span>この中でアプリに出るのは {inApp.join(" と ")}</span>}
 	</div>
 </div>
 </Once>
@@ -262,7 +261,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		input.checked = true;
 		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.cloneNode(true).childNodes ?? []);
 		now?.querySelector("b")?.replaceChildren(...(words[0] ?? []));
-		now?.querySelector("span")?.replaceChildren("プラグイン「", ...(words[1] ?? []), "」");
+		now?.querySelector("span")?.replaceChildren(...(words[1] ?? []));
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
 		if (knob && wide.matches) {
@@ -425,9 +424,18 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		overflow: hidden;
 		border-radius: 14px;
 		background: var(--paper);
-		box-shadow: 0 0 0 1px var(--rule-strong);
 		color: var(--text);
 		font: 13px / 1.55 var(--app-font);
+	}
+	/* Over what is at the edge. */
+	.app::after {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		border: 1px solid #ffffff42;
+		border-radius: inherit;
+		pointer-events: none;
+		content: "";
 	}
 	.app,
 	.app * {
@@ -681,7 +689,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		padding: 7px 14px 9px;
 		transform: translateX(-50%);
 		background: var(--raised);
-		box-shadow: 0 14px 34px #000c;
+		box-shadow: 0 6px 16px #0009;
 		line-height: 1.65;
 	}
 	.suggestions {
@@ -858,7 +866,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		.page {
 			padding-inline: 18px;
 		}
-		/* Under the line of the word, from the beginning of the text. */
+		/* Under the text, from its beginning, and in place of the list: there is no room for both. */
 		.answer p {
 			position: relative;
 		}
@@ -866,10 +874,12 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			position: static;
 		}
 		.meaning {
-			top: auto;
+			top: calc(100% + 7px);
 			left: 0;
-			margin-top: 7px;
 			transform: none;
+		}
+		.answer:has(.meaning:not([hidden])) ul {
+			visibility: hidden;
 		}
 		.composer {
 			width: calc(100% - 36px);
@@ -945,15 +955,18 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			overflow-x: auto;
 			container-type: inline-size;
 			border-radius: 14px;
-			box-shadow: 0 0 0 1px var(--rule-strong);
+			border: 1px solid #ffffff42;
 			scrollbar-width: none;
 		}
 		.app {
 			width: max-content;
 			height: auto;
 			border-radius: 0;
-			box-shadow: none;
 		}
+		.app::after {
+			display: none;
+		}
+
 		.sidebar {
 			width: 216px;
 		}

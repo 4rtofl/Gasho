@@ -50,7 +50,7 @@ import Page from "../layouts/Page.astro";
 			<h2>
 				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
 			</h2>
-			<p>いつ動かすか、だれに頼むか、画面に何を出すか、どこで動かすか。<span class="then">次の 6 つを、自分の仕事に合わせて変えられます。</span></p>
+			<p>選ぶ、プラグインを足す、Claude に頼む。<span class="then">この 3 とおりで、次の 6 つを自分の仕事に合わせます。</span></p>
 			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
 		</div>
 
@@ -77,7 +77,7 @@ import Page from "../layouts/Page.astro";
 
 		<Stop topic="board">
 			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に頼んで変える。</span></h3>
-			<p slot="side">カードを置く列は、自分のコードで決まります。Claude が書き終わると、すぐに変わります。この Beta 機能は、下の 3 つを押して試せます。<InBrowser plugin="kanban" /></p>
+			<p slot="side">どのカードをどの列に置くかを頼むと、Claude が決まりのコードを書き、列がすぐに変わります。下の 3 つは、押して試せます（Beta 機能）。<InBrowser plugin="kanban" /></p>
 			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
 			<KanbanBoard slot="figure" />
 		</Stop>
@@ -100,7 +100,8 @@ import Page from "../layouts/Page.astro";
 	<section class="part wrap">
 		<div class="about">
 			<h2><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る。</span></h2>
-			<p>質問や確認で止まったセッションが、ホームの先頭に移ります。ほかの作業は、そのまま続きます。設定でオンにすると、パソコンの通知でも知らせます。<a href="/docs/usage/#確認と質問に答える">答え方を見る</a></p>
+			<p>質問や確認で止まったセッションが、ホームの先頭に移ります。ほかの作業は、そのまま続きます。設定でオンにすると、パソコンの通知でも知らせます。</p>
+			<p class="more"><a href="/docs/usage/#確認と質問に答える">確認と質問への答え方を見る</a></p>
 		</div>
 		<div class="figure"><Waiting /></div>
 	</section>
@@ -116,7 +117,8 @@ import Page from "../layouts/Page.astro";
 	<section class="part wrap">
 		<div class="about">
 			<h2><span class="phrase">入れて、</span><span class="phrase">つないで、</span><span class="phrase">頼む。</span></h2>
-			<p>1&nbsp;台で始めるときの手順です。別のマシンには、<a href="/download/">インストーラー</a>が SSH で入れます。ターミナルで開いている会話も<a href="/terminal/">続きから移せて</a>、<code>claude --resume</code> で戻れます。<a href="/docs/">手順をすべて読む</a></p>
+			<p>1&nbsp;台で始めるときの手順です。別のマシンには、<a href="/download/">インストーラー</a>が SSH で入れます。ターミナルで開いている会話も<a href="/terminal/">続きから移せて</a>、<code>claude --resume</code> で戻れます。</p>
+			<p class="more"><a href="/docs/">手順をすべて読む</a></p>
 		</div>
 		<div class="figure"><Begin /></div>
 	</section>
@@ -254,6 +256,10 @@ import Page from "../layouts/Page.astro";
 	p :is(a, code) {
 		white-space: nowrap;
 	}
+	/* They break also what stays on one line (phrases.ts). */
+	p a :global(wbr) {
+		display: none;
+	}
 	p a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
@@ -271,7 +277,10 @@ import Page from "../layouts/Page.astro";
 		/* The text is where the ones above are (Stop.astro). */
 		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
 		align-items: first baseline;
-		gap: 20px 24px;
+		gap: 14px 24px;
+	}
+	.about .more {
+		grid-column: -2;
 	}
 	.about h2 {
 		max-width: 600px;
@@ -314,6 +323,9 @@ import Page from "../layouts/Page.astro";
 		}
 		.about {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.about h2 {
+			margin-bottom: 6px;
 		}
 	}
 	@media (max-width: 860px) {

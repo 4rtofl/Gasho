@@ -25,10 +25,6 @@ const sent = ["コミットして、PR は Draft で作って", "失敗する場
 			<div class="card"><p>直しました。テストも通っています。</p><ul>{sent.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
 		</div>
 	</div>
-	<dl>
-		<div><dt>使用量</dt><dd>返答のたびに Claude Code を 1 回動かすので、プランの使用量を使います。モデルは軽い Haiku で、設定で Sonnet に替えられます。</dd></div>
-		<div><dt>記録を残したくないとき</dt><dd>設定の「送った指示を手本にする」を切ると、記録も手本も使いません。それまでの記録も、設定で消せます。</dd></div>
-	</dl>
 </More>
 
 <style>
@@ -47,7 +43,7 @@ const sent = ["コミットして、PR は Draft で作って", "失敗する場
 	.card {
 		padding: 16px 18px 18px;
 		border: 1px solid #ffffff1a;
-		border-radius: 16px;
+		border-radius: 14px;
 		background: #121212;
 		color: #d4d4d4;
 		font-size: 14px;
@@ -92,26 +88,9 @@ const sent = ["コミットして、PR は Draft で作って", "失敗する場
 		font-size: 15px;
 		line-height: 1.7;
 	}
-	dl {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 20px 38px;
-		margin-top: 44px;
-		font-size: 15px;
-		line-height: 1.9;
-	}
-	dt {
-		font-weight: 620;
-	}
-	dd {
-		color: var(--ink-soft);
-	}
 	@media (max-width: 860px) {
-		.learning,
-		dl {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		.learning {
+			grid-template-columns: minmax(0, 1fr);
 			gap: 28px;
 		}
 	}

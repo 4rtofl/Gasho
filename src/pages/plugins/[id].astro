@@ -37,9 +37,9 @@ const {
 	does,
 	trouble,
 	relief,
-	place,
 	gh,
 	needs,
+	usage,
 	begin,
 	setup,
 	permissions = {},
@@ -61,13 +61,13 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		<div class="intro">
 			<div>
 				<p class="genre"><a href="/plugins/">プラグイン</a><span>{genre}</span></p>
-				<h1 class={name.length > 17 ? "long" : undefined}>{name}</h1>
+				<h1 class={name.length > 16 ? "long" : undefined}>{name}</h1>
 				{browserOnly.length > 0 && <p class="where">{inApp ? "アプリとブラウザーで使えます" : "いまは、ブラウザーで開く Gasho だけで使えます"}</p>}
 			</div>
 			<div>
 				<p class="trouble" set:html={phrases(trouble)} />
 				<p class="lead" set:html={phrases(relief)} />
-				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す{setup && `。そのあと、${setup}`}</p>
+				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」から入れる{setup && `。そのあと、${setup}`}</p>
 			</div>
 		</div>
 
@@ -91,15 +91,12 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 						<li>「{name}」の画面が出たら、「入れる」を押します。</li>
 						{begin.map((step) => <li set:html={phrases(step)} />)}
 					</ol>
-					<p class="out">外すときも、同じ画面の「外す」です。</p>
+					<p class="out">外すときも、同じ画面の「外す」です。{!inApp && <>アプリでも使えるようにする開発は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</>}</p>
 				</div>
 			</div>
 			<dl>
 				{needs && <div><dt>要るもの</dt><dd>{needs}</dd></div>}
-				<div>
-					<dt>出る場所</dt>
-					<dd>{place}{!inApp && <>アプリでも使えるようにする開発は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</>}</dd>
-				</div>
+				{usage && <div><dt>プランの使用量</dt><dd>{usage}</dd></div>}
 				{uses.length > 0 && <div><dt>権限の使い道</dt><dd><ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul></dd></div>}
 				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li set:html={phrases(able)} />)}</ul></dd></div>}
 				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
@@ -128,6 +125,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	/* On one line, too, beside the words. */
 	.long {
 		font-size: clamp(31px, 3.9vw, 50px);
+		line-height: 1.464;
 	}
 	.genre {
 		display: flex;
@@ -273,6 +271,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	}
 	dd a,
 	ol a,
+	.out a,
 	.install a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
@@ -280,6 +279,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	}
 	dd a:hover,
 	ol a:hover,
+	.out a:hover,
 	.install a:hover {
 		text-decoration-color: currentColor;
 	}

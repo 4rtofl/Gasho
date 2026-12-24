@@ -38,11 +38,6 @@ const ends = [
 		</ol>
 		<ol class="ends">{ends.map(({ name, does }) => <li><b>{name}</b><small>時間のあと</small><p>{does}</p></li>)}</ol>
 	</div>
-	<div class="aside">
-		<p><b>口をはさむ</b>入力欄に打ち始めると、いまの発言のあとで、会議と時計が止まります。送ると再開します。</p>
-		<p><b>早く終える</b>「まとめに入る」を押すと、時間の前でも、最後のまとめと議事録に進みます。</p>
-		<p><b>使用量</b>発言のたびに AI を 1 回動かし、次に話す AI を決めるのにも 1 回（はじめは Haiku）動かします。発言の上限は、はじめは 80 です。</p>
-	</div>
 </More>
 
 <style>
@@ -92,29 +87,10 @@ const ends = [
 		font-size: 14px;
 		line-height: 1.8;
 	}
-	.aside {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 20px 38px;
-		margin-top: 34px;
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
-	}
-	.aside p {
-		padding-top: 14px;
-		border-top: 1px solid var(--rule);
-	}
-	.aside b {
-		display: block;
-		color: var(--ink);
-		font-weight: 620;
-	}
 	@media (max-width: 860px) {
 		.meeting,
 		.phases,
-		.ends,
-		.aside {
+		.ends {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		li {

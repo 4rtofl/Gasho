@@ -100,9 +100,9 @@ const pulls = [
 			<p><b>mio</b>一昨日</p>
 			<p>送信を押しても画面が変わらず、届いたか分からない。「受け付けました」と出したい。</p>
 		</div>
-		<div class="card" data-spot="comment">
+		<div class="card">
 			<p><b>sora</b>2 時間前</p>
-			<p>二度押しも起きています。送っているあいだは、押せなくしませんか。</p>
+			<p data-spot="comment">二度押しも起きています。送っているあいだは、押せなくしませんか。</p>
 		</div>
 	</div>
 </div>
@@ -110,11 +110,11 @@ const pulls = [
 	<PanelHead about="example/sample-site">Pull request #33</PanelHead>
 	<div class="content item">
 		<p class="soft back"><ArrowLeft />Pull requests の一覧</p>
-		<div data-spot="pull-title">
+		<div>
 			<strong class="title">送れたことを、その場に出す</strong>
 			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 6 分前に作成<span>更新 3 分前</span></p>
 		</div>
-		<div class="summary soft">
+		<div class="summary soft" data-spot="summary">
 			<code>fix/31-sent → main</code>
 			<p><span><b class="good">+62</b> <b class="bad">−8</b></span><span>4 ファイル</span><span>2 コミット</span><span class="good">承認済み</span></p>
 			<p class="checks" data-spot="checks"><i {...during(["checks"])}></i><ChevronRight /><span>チェック： <b class="good">成功 3</b></span></p>
@@ -124,23 +124,14 @@ const pulls = [
 			<p><b>you</b>6 分前</p>
 			<p>送れたら、ボタンの下に「受け付けました」と受付番号を出す。送っているあいだは、ボタンを押せなくする。</p>
 		</div>
-		<div class="card approval">
+		<div class="card" data-spot="pull-end">
 			<p><b>mio</b>3 分前<span class="kit-badge success">承認</span></p>
 			<p>手元でも、二度押しできないことを確かめました。</p>
-			<i data-spot="pull-end"></i>
 		</div>
 	</div>
 </div>
 
 <style>
-	/* As far down as this card gets when the checks above it are open. */
-	.approval {
-		position: relative;
-	}
-	.approval > i {
-		position: absolute;
-		inset: 0 0 calc(-72 * var(--u));
-	}
 	.content {
 		padding: calc(16 * var(--u));
 		font-size: calc(14 * var(--u));

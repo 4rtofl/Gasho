@@ -82,7 +82,7 @@ const batch = [
 ];
 const choosing = during(["choosing", "first"]);
 const going = during(["first", "started"]);
-const reading = during(["reading", "shut"]);
+const reading = during(["reading", "read"]);
 /** The comment that the Agent has left on the pull request. */
 const findings = [
 	{
@@ -137,7 +137,7 @@ const findings = [
 					<div class="actions" {...idle}><span class="kit-button primary"><FolderGit />worktree を作る<ChevronDown /></span></div>
 					<div class="actions" {...started}>
 						{good && <span class="kit-button primary appears" {...good}><GitMerge />マージしてもらう</span>}
-						{act && <span class="kit-button primary appears" {...act}><Undo />差し戻す</span>}
+						{act && <span class="kit-button primary appears" data-spot="send-back" {...act}><Undo />差し戻す</span>}
 						{busy && <span class="asked" {...busy}><LoaderCircle class="kit-spin" />差し戻してもらっています</span>}
 						<span class="kit-button"><FolderOpen />開く</span><span class="kit-button"><Trash />片付ける</span>
 					</div>
@@ -147,13 +147,12 @@ const findings = [
 	</div>
 </div>
 <div class="panel" {...reading}>
-	<PanelHead about="example/sample-app #47" close="close">招待のメールを送り直せるようにする</PanelHead>
+	<PanelHead about="example/sample-app #47">招待のメールを送り直せるようにする</PanelHead>
 	<div class="content" data-spot="result">
 		<div class="card">
 			<small>Open · sora が 3 時間前に開いた · <code>feat/resend-invite</code></small>
 			<p><em class="verdict bad"><i></i>要修正</em><small>今の head をレビューして、マージの前に直すところがあると判定しました</small></p>
-			<span class="kit-button primary" data-spot="send-back" {...during(["reading", "asked"])}><Undo />差し戻す</span>
-			<span class="asked" {...during(["asked"])}><LoaderCircle class="kit-spin" />差し戻してもらっています</span>
+			<span class="kit-button primary"><Undo />差し戻す</span>
 		</div>
 		<b>レビューの結果</b>
 		<div class="card comment">
@@ -164,7 +163,7 @@ const findings = [
 	</div>
 </div>
 </div>
-<div class="toast appears" {...during(["asked", "leaving"])}>「差し戻す」をセッションに送りました。<u>セッションを開く</u><X /></div>
+<div class="toast appears" {...during(["asked", "sent"])}>「差し戻す」をセッションに送りました。<u>セッションを開く</u><X /></div>
 <div class="shade" {...during(["choosing", "begun"])}>
 	<div class="dialog appears" data-spot="dialog">
 		<b {...choosing}>まとめてレビューさせますか</b><b {...going}>まとめてレビューさせています</b><b {...during(["started", "begun"])}>まとめてレビューさせました</b>
@@ -513,6 +512,7 @@ const findings = [
 	.menu .chosen[data-hover] {
 		background: #262626;
 	}
+	/* It comes at the end of the window: only a phone shows all of that. */
 	.toast {
 		--icon: 16;
 		position: absolute;
@@ -520,7 +520,7 @@ const findings = [
 		bottom: calc(18 * var(--u));
 		left: 0;
 		z-index: 2;
-		display: flex;
+		display: none;
 		align-items: center;
 		gap: calc(12 * var(--u));
 		padding: calc(10 * var(--u)) calc(16 * var(--u));
@@ -642,6 +642,9 @@ const findings = [
 		gap: calc(8 * var(--u));
 	}
 	@container (max-width: 560px) {
+		.toast {
+			display: flex;
+		}
 		.top .kit-button,
 		.top p,
 		.text .soft:not(code),

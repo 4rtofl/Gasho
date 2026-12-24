@@ -7,7 +7,6 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 // The first work with the app, done by pressing its buttons. What a screen shows is in elements that name the screens
 // they are on (`on`), and the script hides the others. Without scripts, the first screen is there with all the steps.
 import Bell from "@lucide/astro/icons/bell";
-import Bot from "@lucide/astro/icons/bot";
 import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Download from "@lucide/astro/icons/download";
@@ -67,8 +66,9 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 				<div class="menu home"><House />ホーム</div>
 				<div class="menu"><KeyRound />端末</div>
 				<div class="menu"><Puzzle />プラグイン</div>
-				<div class="menu"><Bot />自動処理</div>
 				<div class="menu"><Settings />設定</div>
+				<div class="heading"><span>Reactions</span><ChevronDown /></div>
+				<p class="no-reaction soft">Reaction はまだありません</p>
 				<div class="heading"><span>worktree</span><ListFilter /><FolderPlus /></div>
 				<div class="none" {...on("empty", "list")}>
 					<span class="soft">リポジトリはまだありません。</span>
@@ -118,6 +118,8 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 						<Plus />
 					</div>
 					<div class="talk">
+						<p class="turn soft" {...on("working", "ask", "testing", "answer")}>1 件目 · あなた · 11:09</p>
+						<p class="turn soft" {...on("started", "parallel")}>2 件目 · あなた · 11:14</p>
 						<p class="request" {...on("working", "ask", "testing", "answer")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
 						<div class="now" {...on("working", "ask", "testing")}>
 							<LoaderCircle class="spinner" />
@@ -512,6 +514,10 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 	.heading span {
 		margin-right: auto;
 	}
+	.no-reaction {
+		margin: 0 calc(10 * var(--u));
+		font-size: calc(11.5 * var(--u));
+	}
 	.none {
 		display: flex;
 		flex-direction: column;
@@ -717,12 +723,10 @@ const folders = ["docs-site", "sample-app", "sample-site"];
 		padding: calc(20 * var(--u)) calc(56 * var(--u)) 0;
 	}
 	.request {
-		width: fit-content;
-		max-width: 88%;
-		margin: 0 0 0 auto;
-		padding: calc(9 * var(--u)) calc(14 * var(--u));
-		border-radius: calc(14 * var(--u));
-		background: #262626;
+		margin-top: calc(4 * var(--u));
+	}
+	.turn {
+		font-size: calc(12 * var(--u));
 	}
 	.now {
 		display: flex;

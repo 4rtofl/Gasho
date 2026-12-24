@@ -49,14 +49,14 @@ const ways = [
 		cells: ["<code>http://mac-mini:7742</code>", "暗号化されません。信頼できるネットワークの中だけで使います。"],
 	},
 	{
-		name: "外から、Tailscale で",
+		name: "外から、Tailscale\u00a0で",
 		cells: [
 			"<code>http://100.64.0.10:7742</code>",
 			"Tailscale が暗号化します。先に、Gasho サーバーの設定で Tailscale からの接続を許します。",
 		],
 	},
 	{
-		name: "外から、HTTPS で",
+		name: "外から、HTTPS\u00a0で",
 		cells: ["<code>https://gasho.example.com</code>", "HTTPS の中継を、Gasho サーバーの前に置きます。"],
 	},
 ];
@@ -89,9 +89,9 @@ const stops = [
 		</div>
 		<Figure />
 
-		<section>
+		<section class="wide">
+			<h2><span class="phrase">開発元に</span><span class="phrase">届くもの</span></h2>
 			<div class="text">
-				<h2><span class="phrase">開発元に</span><span class="phrase">届くもの</span></h2>
 				<p>Gasho が自分から開発元に送るのは、版の問い合わせと、ダウンロードの要求だけです。要求には、ほかのサイトを開くときと同じく、IP アドレスが付きます。</p>
 				<p>コードで確かめられます：<a href={code("Gasho.Hub", "go/internal/latest/latest.go")}>版の問い合わせ</a>・<a href={code("Gasho.Hub", "go/internal/catalog/catalog.go")}>カタログ</a>・<a href={code("Gasho.Daemon", "daemon/src/release.rs")}>ダウンロード</a></p>
 			</div>
@@ -148,6 +148,13 @@ const stops = [
 		gap: 28px 72px;
 		margin-top: 120px;
 	}
+	/* A table with five columns takes the whole width. */
+	.wide > :last-child {
+		grid-column: 1 / -1;
+	}
+	.wide .text p:first-child {
+		margin-top: 5px;
+	}
 	h2 {
 		font-size: 30px;
 		font-weight: 700;
@@ -190,6 +197,7 @@ const stops = [
 		}
 		section {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 18px;
 			margin-top: 84px;
 		}
 		.action {

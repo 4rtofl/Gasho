@@ -30,7 +30,7 @@ gasho-daemon doctor
 <!-- picture: doctor -->
 
 ```text
-gasho-daemon 1.127.1 のセットアップの確認
+gasho-daemon 1.128.0 のセットアップの確認
 
 ✓ Node.js           24.22.2
 ✓ 登録              「gpu-server」として http://100.64.0.10:7742 に登録済み

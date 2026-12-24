@@ -58,7 +58,7 @@ export const end = (text: string) => {
 };
 /** The last text in what holds a sentence, also when it is of a link. */
 const lasts =
-	/(?<=>)((?:[^<>]|<wbr>){2,})((?:<\/a>)?(?:<\/(?:p|dd|dt|li|td|th|h[1-4]|small|figcaption)>|<\/div><\/td>))/g;
+	/(?<=>)((?:[^<>]|<wbr>){2,})((?:<\/a>。?)?(?:<\/(?:p|dd|dt|li|td|th|h[1-4]|small|figcaption)>|<\/div><\/td>))/g;
 /** Keeps the end of a text in one line. The text stays one box, for what lays its texts out side by side (a flex or a grid). */
 const keep = (text: string) => {
 	const said = text.slice(Math.max(text.lastIndexOf(";"), text.lastIndexOf(">")) + 1).trimEnd();

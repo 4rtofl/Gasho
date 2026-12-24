@@ -4,118 +4,23 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Which of the four plugins about GitHub does what.
-import Check from "@lucide/astro/icons/check";
 import More from "../kit/More.astro";
+import Which from "../kit/Which.astro";
 
-const names = [
-	{ id: "git", name: "Git" },
-	{ id: "github", name: "GitHub" },
-	{ id: "github-implement", name: "GitHub Implement" },
-	{ id: "github-review", name: "GitHub Review" },
+const columns = [
+	{ name: "Git" },
+	{ name: "GitHub", href: "/plugins/github/" },
+	{ name: "GitHub Implement", href: "/plugins/github-implement/" },
+	{ name: "GitHub Review", href: "/plugins/github-review/" },
 ];
-const rows: [string, string[]][] = [
-	["リポジトリの Issue と PR を、一覧から選んで読む", ["git"]],
-	["CI の実行・Projects・Packages を見る", ["github"]],
-	["いまの worktree の PR に、コメントしてマージする", ["github-implement"]],
-	["ほかの人の PR を取ってきて、エージェントにレビューさせる", ["github-review"]],
-];
+const rows = [
+	["リポジトリの Issue と PR を、一覧から選んで読む", 0],
+	["CI の実行・Projects・Packages を見る", 1],
+	["いまの worktree の PR に、コメントしてマージする", 2],
+	["ほかの人の PR を取ってきて、エージェントにレビューさせる", 3],
+] as const;
 ---
 
-<More title="名前の似た 4 つの使い分け" text="Git という名前ですが、読むのは GitHub の Issue と PR です。Git と GitHub は読むだけで、残りの 2 つはコメントやマージもします。4 つを一緒に入れても使えます。">
-	<table>
-		<thead><tr><td></td>{names.map(({ id, name }) => <th scope="col" class:list={{ here: id === "git" }}>{id === "git" ? name : <a href={`/plugins/${id}/`}>{name}</a>}</th>)}</tr></thead>
-		<tbody>
-			{
-				rows.map(([task, does]) => (
-					<tr>
-						<th scope="row">{task}</th>
-						{names.map(({ id, name }) => <td class:list={{ here: id === "git" }}>{does.includes(id) && <><Check size={18} aria-hidden="true" /><span>{name}</span></>}</td>)}
-					</tr>
-				))
-			}
-		</tbody>
-	</table>
+<More title="名前の似た 4 つは、こう使い分けます" text="Git という名前ですが、読むのは GitHub の Issue と PR です。Git と GitHub は読むだけで、残りの 2 つはコメントやマージもします。4 つを一緒に入れても使えます。">
+	<Which lines="すること" columns={columns} rows={rows} />
 </More>
-
-<style>
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 15px;
-		line-height: 1.7;
-	}
-	th,
-	td {
-		padding: 15px 12px;
-		border-bottom: 1px solid var(--rule);
-		font-weight: 400;
-		text-align: center;
-	}
-	thead :is(th, td) {
-		border-bottom-color: var(--rule-strong);
-	}
-	thead th {
-		width: 15%;
-		font-weight: 600;
-	}
-	thead a {
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	tbody th {
-		padding-left: 0;
-		text-align: left;
-	}
-	.here {
-		background: color-mix(in srgb, var(--rule) 45%, transparent);
-	}
-	td :global(svg) {
-		display: block;
-		margin: 0 auto;
-	}
-	td span {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-	}
-	@media (max-width: 860px) {
-		thead {
-			display: none;
-		}
-		tbody,
-		tr,
-		tbody th {
-			display: block;
-		}
-		tr {
-			padding: 14px 0;
-			border-bottom: 1px solid var(--rule);
-		}
-		th,
-		td {
-			padding: 0;
-			border: 0;
-		}
-		td {
-			display: inline-flex;
-			gap: 6px;
-			margin-right: 16px;
-			color: var(--ink-soft);
-			font-size: 14px;
-		}
-		.here {
-			background: none;
-		}
-		td:empty {
-			display: none;
-		}
-		td span {
-			position: static;
-			width: auto;
-			height: auto;
-			clip-path: none;
-		}
-	}
-</style>

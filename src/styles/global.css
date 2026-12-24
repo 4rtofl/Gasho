@@ -79,6 +79,12 @@ body {
 		word-break: keep-all;
 	}
 }
+/* Chrome finds the phrases by itself, and breaks at these also what stays on one line. */
+@supports (word-break: auto-phrase) {
+	[data-phrases] wbr {
+		display: none;
+	}
+}
 h1,
 h2,
 h3,

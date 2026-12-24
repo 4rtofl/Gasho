@@ -59,6 +59,15 @@ const keep = (text: string) => {
 	return last === "" ? text : at === 0 ? whole : `<span>${text.slice(0, at)}${whole}</span>`;
 };
 
+/** What has `data-phrases`. No element of the same name is in it. */
+const marked = /(<(\w+)\b[^>]* data-phrases\b[^>]*>)(.*?)(<\/\2>)/gs;
+/** Firefox takes a <wbr> for an item of its own where the texts are laid out side by side: in a box, a text is one item. */
+const boxed = (html: string) =>
+	html.replace(marked, (_, open, _name, inside: string, close) => {
+		const texts = inside.replace(/(?<=>)(?:[^<>]|<wbr>)*<wbr>(?:[^<>]|<wbr>)*(?=<)/g, "<span>$&</span>");
+		return open + texts + close;
+	});
+
 /** What is not a sentence, a tag, or a text. */
 const pieces = /<(pre|code|script|style|svg|title)\b.*?<\/\1>|<[^>]*>|[^<]+/gs;
 /** A number stays in the line of what it is of: "6 時間おき", "32 MB". */
@@ -88,7 +97,7 @@ export const breaks = (): AstroIntegration => ({
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
 						close,
 				);
-				writeFileSync(file, counted(html.replace(lasts, (_, text: string, close) => keep(text) + close)));
+				writeFileSync(file, counted(boxed(html.replace(lasts, (_, text: string, close) => keep(text) + close))));
 			}
 		},
 	},

@@ -3,15 +3,15 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
-import { type Plugin, plugins } from "../../components/plugins/catalog.ts";
-import Detail from "../../components/plugins/Detail.astro";
+import Plus from "@lucide/astro/icons/plus";
+import { browserOnly, type Plugin, plugins } from "../../components/plugins/catalog.ts";
 import { buttons, demos } from "../../components/plugins/demos.ts";
-import { byOrder } from "../../components/plugins/groups.ts";
+import { byOrder, groups } from "../../components/plugins/groups.ts";
 import { mores } from "../../components/plugins/mores.ts";
 import Page from "../../layouts/Page.astro";
-import { phrases } from "../../phrases.ts";
 
 export function getStaticPaths() {
 	const shown = plugins.filter(({ id }) => demos.has(id)).sort(byOrder);
@@ -33,41 +33,43 @@ const { plugin, previous, next } = Astro.props;
 const {
 	id,
 	name,
-	genre,
 	does,
 	trouble,
 	relief,
-	place,
 	gh,
 	needs,
-	begin,
-	setup,
+	usage,
+	begin = [],
+	seen = "",
+	setup = "",
 	permissions = {},
 	instead = {},
 	also = [],
 	runsOn,
 	inApp,
 } = plugin;
+const group = groups.find(({ rows }) => id in rows);
 const others = plugins.filter((other) => other.id in instead);
 
 const uses = Object.entries(permissions);
 const Demo = demos.get(id);
 const More = mores.get(id);
+const where = inApp ? "アプリとブラウザーで使えます。" : "いまは、ブラウザーの Gasho だけで使えます。";
+const about = `${browserOnly.length > 0 ? where : ""}${setup}`;
 const [wide, phone] = buttons[id] ?? [44, 44];
 ---
 
-<Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${trouble}${relief}`}>
-	<div class="wrap">
+<Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${relief}`}>
+	<article class="wrap" data-phrases>
 		<div class="intro">
 			<div>
-				<p class="genre"><a href="/plugins/">プラグイン</a><span>{genre}</span></p>
-				<h1 class={name.length > 17 ? "long" : undefined}>{name}</h1>
-				<p class="where">{inApp ? "アプリとブラウザーで使えます" : "いまは、ブラウザーで開く Gasho だけで使えます"}</p>
+				<p class="group"><a href="/plugins/">プラグイン</a>{group && <a href={`/plugins/#${group.id}`}>{group.name}</a>}</p>
+				<h1 class={name.length > 16 ? "long" : undefined}>{name}</h1>
 			</div>
 			<div>
-				<p class="trouble" set:html={phrases(trouble)} />
-				<p class="lead" set:html={phrases(relief)} />
-				<p class="install"><a href="#install">入れ方</a>「プラグイン」の「探す」で選び、「入れる」を押す{setup && `。そのあと、${setup}`}</p>
+				<p class="trouble">{trouble}</p>
+				<p class="lead">{relief}</p>
+				<p class="install"><a href="#install">入れ方<ArrowDown size={15} /></a><span>{about}</span></p>
 			</div>
 		</div>
 
@@ -76,36 +78,33 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		{More && <More />}
 
 		<section id="install">
-			<h2>入れ方</h2>
 			<div class="steps">
-				<div>
-					<Detail plugin={plugin} />
-					<p class="under">「Gasho に頼む操作」には、このプラグインに許す操作が出ます。{runsOn === "machines" && "working server は、エージェントを動かすマシンです。"}{runsOn === "hub" && "画面のほかに、並べ方を決める部分が Gasho サーバーで動きます。"}</p>
-				</div>
+				<h2>入れ方</h2>
 				<div>
 					<ol>
-						<li>Gasho がまだなら、<a href="/download/">先に入れます</a>。この下の「Gasho サーバーを入れたマシン」と「エージェントを動かすマシン」は、同じ 1&nbsp;台でかまいません。</li>
-						<li>Gasho サーバーを入れたマシンで、<a href="https://cli.github.com/">GitHub CLI</a> にログインします（<code>gh auth login</code>）。プラグインの一覧を読むのに使います。{gh && "エージェントを動かすマシンが別なら、そちらでもログインします。"}</li>
-						{!inApp && <li>ブラウザーで <code>http://&lt;Gasho サーバー&gt;:7740</code> を開きます。同じマシンなら <code>http://127.0.0.1:7740</code> です。初めて開くブラウザーでは、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出た登録コードを入れます。</li>}
-						<li>サイドバーの「プラグイン」を開き、「探す」で「{name}」を選びます。</li>
-						<li>「{name}」の画面が出たら、「入れる」を押します。</li>
-						{begin.map((step) => <li set:html={phrases(step)} />)}
+						{[`サイドバーの「プラグイン」の「探す」で「${name}」を選び、「入れる」を押します。${seen}`, ...begin].map((step) => <li>{step}</li>)}
 					</ol>
 					<p class="out">外すときも、同じ画面の「外す」です。</p>
+					<details>
+						<summary><span>はじめて使うときの準備<small>Gasho、GitHub CLI{!inApp && "、ブラウザー"}</small></span><Plus size={16} /></summary>
+						<ul>
+							<li><b>Gasho を入れる</b><a href="/download/">ダウンロード</a>から進めます。この下の「Gasho サーバーを入れたマシン」と「エージェントを動かすマシン」は、同じ 1&nbsp;台でかまいません。</li>
+							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーを入れたマシンで、<code>gh auth login</code> を実行します。プラグインの一覧を読むのに使います。{gh && "エージェントを動かすマシンが別なら、そちらでもログインします。"}</li>
+							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;Gasho サーバー&gt;:7740</code> です。同じマシンなら <code>http://127.0.0.1:7740</code> です。初めて開くと登録コードを聞かれるので、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出たコードを入力します。</li>}
+						</ul>
+					</details>
 				</div>
 			</div>
 			<dl>
 				{needs && <div><dt>要るもの</dt><dd>{needs}</dd></div>}
-				<div>
-					<dt>出る場所</dt>
-					<dd>{place}{!inApp && <>アプリでも使えるようにする開発は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</>}</dd>
-				</div>
-				{uses.length > 0 && <div><dt>権限の使い道</dt><dd><ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul></dd></div>}
-				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li set:html={phrases(able)} />)}</ul></dd></div>}
+				{usage && <div><dt>プランの使用量</dt><dd>{usage}</dd></div>}
+				<div><dt>このプラグインに許す操作</dt><dd>{uses.length > 0 ? <ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul> : "ありません。セッションや worktree を操作しません。"}</dd></div>
+				{runsOn && <div><dt>動く場所</dt><dd>{runsOn === "machines" ? "画面と、エージェントを動かすすべてのマシン（working server）" : "画面と、Gasho サーバー（並べ方を決める部分）"}</dd></div>}
+				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
 				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
 				<div>
 					<dt>コード</dt>
-					<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a><a href="/plugins/make/">自分で作る</a></dd>
+					<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a><a href="/plugins/make/">自分で作る</a>{!inApp && <a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリでも使えるようにする開発</a>}</dd>
 				</div>
 			</dl>
 		</section>
@@ -114,7 +113,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.use}</span></a>
 			<a href={`/plugins/${next.id}/`}><span><b>{next.name}</b>{next.use}</span><ArrowRight size={18} /></a>
 		</nav>
-	</div>
+	</article>
 </Page>
 
 <style>
@@ -123,22 +122,25 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		gap: 16px 40px;
 		align-items: end;
-		padding: 34px 0 34px;
+		/* With two lines of .lead: the film begins at one place on every page. */
+		min-height: 203px;
+		padding: 20px 0 32px;
 	}
 	/* On one line, too, beside the words. */
 	.long {
 		font-size: clamp(31px, 3.9vw, 50px);
+		line-height: 1.464;
 	}
-	.genre {
+	.group {
 		display: flex;
 		gap: 10px;
 		color: var(--ink-soft);
 		font-size: 14px;
 	}
-	.genre a:hover {
+	.group a:hover {
 		color: var(--ink);
 	}
-	.genre span::before {
+	.group a + a::before {
 		margin-right: 10px;
 		content: "/";
 	}
@@ -148,14 +150,6 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		line-height: 1.75;
 		text-wrap: balance;
 	}
-	/* As the headings (global.css): what one reads first does not break in the middle of a word either. */
-	@supports not (word-break: auto-phrase) {
-		.trouble,
-		.lead {
-			overflow-wrap: anywhere;
-			word-break: keep-all;
-		}
-	}
 	.trouble {
 		margin-bottom: 4px;
 		color: var(--ink-soft);
@@ -163,42 +157,39 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		line-height: 1.8;
 	}
 
-	.where {
-		width: fit-content;
-		margin-top: 10px;
-		padding: 0 10px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 5px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		line-height: 25px;
-	}
 	.install {
-		margin-top: 8px;
+		display: flex;
+		align-items: center;
+		gap: 10px 16px;
+		margin-top: 16px;
 		color: var(--ink-soft);
 		font-size: 14px;
-		line-height: 1.8;
+		line-height: 1.7;
 	}
 	.install a {
-		margin-right: 14px;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 7px;
+		padding: 0 15px 0 17px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		color: var(--ink);
+		font-weight: 600;
+		line-height: 36px;
+	}
+	.install a:hover {
+		border-color: currentColor;
 	}
 
 	.demo {
 		--above: var(--wide);
 	}
-	/* Dark only around that button: the first picture is what one sees who has asked for less motion. */
-	.demo :global(.start::before) {
-		inset: calc(var(--above) - 9%) 30% auto;
-		height: 38%;
-		background: radial-gradient(closest-side, #0a0a0ae6 25%, #0a0a0a00);
-	}
-
 	section {
 		margin-top: 112px;
 		scroll-margin-top: 90px;
 	}
 	h2 {
-		margin-bottom: 28px;
 		font-size: 24px;
 		font-weight: 660;
 		letter-spacing: -0.03em;
@@ -206,11 +197,11 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	.steps {
 		display: grid;
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: 40px;
+		gap: 20px 40px;
 		align-items: start;
 	}
 	dl {
-		margin: 64px 0 0;
+		margin: 56px 0 0;
 	}
 	dl > div {
 		display: grid;
@@ -248,6 +239,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	}
 	ol li {
 		position: relative;
+		text-wrap: pretty;
 		margin: 0;
 		padding-left: 28px;
 		counter-increment: step;
@@ -259,12 +251,44 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		content: counter(step);
 		font-variant-numeric: tabular-nums;
 	}
-	.out,
-	.under {
-		margin-top: 14px;
+	/* A single step needs no number. */
+	ol li:only-child {
+		padding: 0;
+	}
+	ol li:only-child::before {
+		content: none;
+	}
+	.out {
+		margin-top: 12px;
 		color: var(--ink-soft);
 		font-size: 14px;
 		line-height: 1.8;
+	}
+	details {
+		margin-top: 20px;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		font-size: 14px;
+		line-height: 1.8;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 9px 14px 9px 16px;
+		font-weight: 600;
+	}
+	summary small {
+		margin-left: 14px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	details code {
+		white-space: nowrap;
+	}
+	details ul {
+		padding: 4px 16px 16px;
 	}
 	li b {
 		display: block;
@@ -272,15 +296,13 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		font-weight: 620;
 	}
 	dd a,
-	ol a,
-	.install a {
+	details a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
 	dd a:hover,
-	ol a:hover,
-	.install a:hover {
+	details a:hover {
 		text-decoration-color: currentColor;
 	}
 	.links {
@@ -323,6 +345,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	@media (max-width: 860px) {
 		.intro {
 			grid-template-columns: minmax(0, 1fr);
+			min-height: 0;
 			padding: 20px 0 24px;
 		}
 		.lead {
@@ -333,7 +356,6 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		}
 		.steps {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 28px;
 		}
 		dl {
 			margin-top: 40px;
@@ -348,6 +370,10 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 	@media (max-width: 600px) {
 		dl > div {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		summary small {
+			display: block;
+			margin: 0;
 		}
 		.demo {
 			--above: var(--phone);

@@ -143,8 +143,10 @@ const raised = during(["raised", "spoke"]);
 	</div>
 
 	<div class="main" {...form}>
+		<i class="near upper" data-spot="form-upper"></i>
+		<i class="near lower" data-spot="form-lower"></i>
 		<div class="head"><MessagesSquare /><b>新しい会議</b><small>mac-mini で動きます　<u>設定で変える</u></small></div>
-		<div class="form" data-spot="form">
+		<div class="form">
 			<p class="label">議題<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic.length}; --typing: ${typing(topic, 60)}ms; --steps: steps(${topic.length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic.length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
 			<div class="field topic" data-spot="topic">
 				<span class="soft" {...during(["blank", "topic"])}>議論したいテーマや迷っている判断を書いてください…</span><span data-typed="60" {...during(["topic", "open"])}>{topic}</span>
@@ -161,7 +163,7 @@ const raised = during(["raised", "spoke"]);
 					))
 				}
 			</div>
-			<div class="lead" data-spot="lead">
+			<div class="lead">
 				<small>進行役（ルーター・議事録担当）</small>
 				{[["ルーター", "Haiku", "low"], ["議事録担当", "Opus", "high"]].map(([role, name, effort]) => <div><b>{role}</b><p class="field">{name}<ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p></div>)}
 			</div>
@@ -170,9 +172,8 @@ const raised = during(["raised", "spoke"]);
 	</div>
 
 	<div class="main" {...meeting}>
-		<i class="near head-near" data-spot="head"></i>
-		<i class="near log-near" data-spot="log"></i>
-		<i class="near talk-near" data-spot="talk"></i>
+		<i class="near upper" data-spot="talk-upper"></i>
+		<i class="near lower" data-spot="talk-lower"></i>
 		<div class="head">
 			<div class="about">
 				<b>{topic}</b>
@@ -317,23 +318,18 @@ const raised = during(["raised", "spoke"]);
 		flex-direction: column;
 		min-width: 0;
 	}
-	/* Where the camera goes. */
+	/* Where the camera goes: as near as shows all of this side, and nothing of the list beside it. */
 	.near {
 		position: absolute;
-		left: 0;
-		width: 100%;
+		left: calc(20 * var(--u));
+		width: calc(100% - 40 * var(--u));
+		height: calc(430 * var(--u));
 	}
-	.head-near {
-		top: 0;
-		height: calc(300 * var(--u));
+	.upper {
+		top: calc(14 * var(--u));
 	}
-	.log-near {
-		top: 0;
-		height: calc(505 * var(--u));
-	}
-	.talk-near {
-		bottom: 0;
-		height: calc(490 * var(--u));
+	.lower {
+		bottom: calc(14 * var(--u));
 	}
 	.head {
 		--icon: 14;

@@ -30,10 +30,6 @@ const going = [
 			</div>
 		</div>
 	</div>
-	<div class="which">
-		<p><b>覗くとよいとき</b>どこまで進んだか、なぜ止まっているかを知りたいとき。</p>
-		<p><b>会話に送るとき</b>やり方を変えてほしいとき。フォークに頼んでも、元の作業は変わりません。</p>
-	</div>
 </More>
 
 <style>
@@ -78,6 +74,9 @@ const going = [
 		background: var(--ink);
 		content: "";
 	}
+	.copy {
+		height: 52px;
+	}
 	.copy .line {
 		border-top-color: transparent;
 	}
@@ -117,27 +116,7 @@ const going = [
 		font-style: normal;
 		line-height: 1.6;
 	}
-	.which {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 20px 38px;
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
-	}
-	.which p {
-		padding-top: 14px;
-		border-top: 1px solid var(--rule);
-	}
-	.which b {
-		display: block;
-		color: var(--ink);
-		font-weight: 620;
-	}
 	@media (max-width: 860px) {
-		.which {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		.tracks {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 14px;

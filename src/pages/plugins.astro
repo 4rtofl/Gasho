@@ -7,6 +7,7 @@ import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
 import Copy from "../components/Copy.astro";
 import Card from "../components/plugins/Card.astro";
+import { browserOnly } from "../components/plugins/catalog.ts";
 import { groups } from "../components/plugins/groups.ts";
 import Make from "../components/plugins/make/Make.astro";
 import Page from "../layouts/Page.astro";
@@ -18,20 +19,20 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 	title="プラグイン — Gasho"
 	description="Gasho の画面に部品を足したり、一覧や配色を置き換えたりするプラグインの一覧です。無いものは、TypeScript か Rust で自分で作れます。"
 >
-	<div class="wrap">
+	<article class="wrap" data-phrases>
 		<div class="intro">
 			<h1>プラグイン</h1>
 			<div>
 				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。プラグインを入れると、その画面に部品が増えたり、一覧や配色が替わったりします。</p>
-				<p class="only"><span class="badge">ブラウザーだけ</span>のプラグインは、アプリと同じセッションを、ブラウザーの Gasho で開いて使います。アプリでも使えるようにする開発は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">GitHub の Issue</a> で進めています。</p>
+				{browserOnly.length > 0 && <p class="only"><span class="badge">ブラウザーだけ</span>の付いたものは、ブラウザーで開く Gasho で使います。セッションは、アプリと同じものが出ます。<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリでも使えるようにする開発</a>を進めています。</p>}
 				<!-- Where the system asks for less motion, the pictures wait for this. -->
 				<button class="moves" type="button" hidden><span><Play aria-hidden="true" />絵の動きを再生する</span><span hidden><Pause aria-hidden="true" />絵を止める</span></button>
 			</div>
 		</div>
 
 		{
-			groups.map(({ name, note, rows }) => (
-				<section class="group">
+			groups.map(({ id: group, name, note, rows }) => (
+				<section class="group" id={group}>
 					<h2>{name}</h2>
 					{note && <p class="note">{note}</p>}
 					<div class="cards">{Object.entries(rows).map(([id, width]) => <Card id={id} width={width} />)}</div>
@@ -54,12 +55,12 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 				</li>
 				<li>
 					<h3>自分だけでも、チームでも</h3>
-					<p>ビルドしたフォルダーは、そのまま自分の Gasho に入れられます。「探す」に並べる一覧を、この 14 個から、チームのリポジトリのものに切り替えることもできます。</p>
+					<p>ビルドしたフォルダーは、そのまま自分の Gasho に入れられます。「探す」に、この 14 個の代わりに、チームのリポジトリのプラグインを並べることもできます。</p>
 				</li>
 			</ul>
 			<p class="more"><a href="/plugins/make/">このプラグインを、手順どおりに作る</a><a href="/plugins/make/#ask">Claude に頼んで作る</a><a href={repository}>公開しているプラグインのコード</a></p>
 		</section>
-	</div>
+	</article>
 	<Copy />
 </Page>
 
@@ -180,10 +181,6 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		--above: 87%;
 		margin-top: 44px;
 	}
-	/* Only what is under that button goes back, not what the plugin adds. */
-	.making :global(.start::before) {
-		inset-block-start: 76%;
-	}
 	.points {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -228,9 +225,6 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 	@media (max-width: 600px) {
 		.making {
 			--above: 51%;
-		}
-		.making :global(.start::before) {
-			display: none;
 		}
 	}
 	@media (max-width: 700px) {

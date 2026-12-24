@@ -30,7 +30,7 @@ export const { scenes, still, during } = film(
 			about: "質問を書いて「覗く」を押すと、答えが上に足されます。",
 			length: 12600 + typed,
 			beats: [
-				{ at: 0, moment: "checking", look: { at: "activity", zoom: 1.9, phone: 1 } },
+				{ at: 0, moment: "checking", look: { at: "activity", zoom: 1400 / 612, phone: 1 } },
 				{ at: 1100, moment: "failed" },
 				{ at: 2000, moment: "looking" },
 				{ at: 2600, moment: "wondering", look: { at: "answers", zoom: 1.9, phone: 1 } },

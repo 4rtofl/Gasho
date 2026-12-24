@@ -7,8 +7,8 @@
 import More from "../kit/More.astro";
 ---
 
-<More title="入力欄の「!」との使い分け" text="Gasho では、入力欄に「!」から始まる文を送っても、コマンドを動かせます。Claude に結果を見せたいかどうかで選びます。">
-	<div class="ways">
+<More title="入力欄の「!」とは、こう使い分けます" text="Gasho では、入力欄に「!」から始まる文を送っても、コマンドを動かせます。Claude に結果を見せたいかどうかで選びます。">
+	<div class="sides">
 		<div>
 			<div class="talk"><div class="card"><p><s>!</s> npm test</p><p class="out">148 passed</p></div></div>
 			<h3>Claude に読ませたい</h3>
@@ -28,15 +28,9 @@ import More from "../kit/More.astro";
 			</ul>
 		</div>
 	</div>
-	<p class="note">シェルが終わるのは、<code>exit</code> と打つか、パネルの「終了」を押したときです。</p>
 </More>
 
 <style>
-	.ways {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 48px 38px;
-	}
 	.talk,
 	.shell {
 		display: flex;
@@ -93,11 +87,8 @@ import More from "../kit/More.astro";
 		background: #f5f5f5;
 		vertical-align: -0.25em;
 	}
-	h3 {
-		margin: 22px 0 8px;
-		font-size: 17px;
-		font-weight: 640;
-		letter-spacing: -0.01em;
+	ul {
+		margin-top: 8px;
 	}
 	li {
 		padding: 9px 0;
@@ -105,20 +96,5 @@ import More from "../kit/More.astro";
 		color: var(--ink-soft);
 		font-size: 15px;
 		line-height: 1.8;
-	}
-	.note {
-		margin-top: 30px;
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
-	}
-	code {
-		color: var(--ink);
-		font: 400 0.92em / 1.6 var(--mono);
-	}
-	@media (max-width: 860px) {
-		.ways {
-			grid-template-columns: minmax(0, 1fr);
-		}
 	}
 </style>

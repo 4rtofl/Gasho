@@ -30,9 +30,9 @@ const texts = ["CI の結果を教えて", "マージして", "ほかの画面�
 	.answer {
 		position: absolute;
 		top: 34px;
-		right: -40px;
+		right: 28px;
 		left: 28px;
-		padding: 24px 60px 30px 26px;
+		padding: 24px 26px 30px;
 		border: 1px solid var(--edge);
 		border-radius: 20px;
 		background: var(--surface);
@@ -105,11 +105,12 @@ const texts = ["CI の結果を教えて", "マージして", "ほかの画面�
 			stroke-dashoffset: 1;
 		}
 	}
-	@media (max-width: 480px) {
+	@container (max-width: 420px) {
 		.answer {
 			top: 18px;
+			right: 18px;
 			left: 18px;
-			padding: 16px 56px 20px 20px;
+			padding: 16px 20px 20px;
 		}
 		.next {
 			margin-top: 12px;

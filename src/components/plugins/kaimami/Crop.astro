@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Eye from "@lucide/astro/icons/eye";
+import Beside from "../kit/Beside.astro";
 
 const answers = [
 	{ name: "いま", text: "「使い方」の例を書き直している" },
@@ -12,13 +13,7 @@ const answers = [
 ];
 ---
 
-<div class="talk">
-	<small>1 件目・あなた・10:18</small>
-	<p>README を、はじめての人向けに書き直して</p>
-	<div class="now"><i class="ring"></i><div><small>いまの様子</small><b>「使い方」を書き直しています</b></div></div>
-	<p class="mono"><i class="ring"></i>Edit README.md</p>
-</div>
-<div class="panel">
+<Beside talk={306} at="10:18" request="README を、はじめての人向けに書き直して" doing="「使い方」を書き直しています" tool="Edit README.md">
 	<div class="head"><b>覗く</b><small>mac-mini · README を書き直す</small></div>
 	<div class="field">あとどのくらい？</div>
 	<div class="ask"><small>会話には何も残さず、セッションも止めない</small><span class="kit-button press"><Eye />覗く</span></div>
@@ -26,58 +21,9 @@ const answers = [
 		<p class="soft out" style="--at: 2s"><Eye />覗いています…</p>
 		<ul>{answers.map(({ name, text }, i) => <li class="in" style={`--at: ${2.1 + i * 0.25}s`}><b>{name}</b>：{text}</li>)}</ul>
 	</div>
-</div>
+</Beside>
 
 <style>
-	.talk {
-		position: absolute;
-		top: 26px;
-		left: 26px;
-		width: 256px;
-	}
-	.talk p {
-		margin-top: 4px;
-	}
-	.now {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		margin: 18px 0 16px;
-		padding: 13px 16px;
-		border-radius: 14px;
-		background: var(--surface);
-	}
-	.now small {
-		display: block;
-	}
-	.mono {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		color: var(--soft);
-		font-size: 12.5px;
-	}
-	.ring {
-		flex: none;
-		width: 13px;
-		height: 13px;
-		border: 2px solid #51a2ff;
-		border-right-color: #0000;
-		border-radius: 50%;
-	}
-	:global([data-playing]) .ring {
-		animation: kit-spin 1s linear infinite;
-	}
-	.panel {
-		position: absolute;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		left: 306px;
-		min-width: 340px;
-		border-left: 1px solid var(--edge);
-		background: var(--paper);
-	}
 	.head {
 		padding: 14px 20px 12px;
 		border-bottom: 1px solid var(--edge);
@@ -134,14 +80,5 @@ const answers = [
 	}
 	li + li {
 		margin-top: 5px;
-	}
-	@media (max-width: 700px) {
-		.talk {
-			display: none;
-		}
-		.panel {
-			left: 0;
-			border: 0;
-		}
 	}
 </style>

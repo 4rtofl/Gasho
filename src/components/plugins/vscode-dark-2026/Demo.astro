@@ -65,7 +65,7 @@ const states: Is[] = [
 				<div class:list={[{ half: theme }]}>
 					{theme && <i class="flows" {...during(["worn", "closed"])} />}
 					{theme && <i class="worn" {...during(["worn"])} />}
-					<div class="whole">
+					<div class="full">
 						<Window worktree="api-types" states={{ "api-types": states }} at={{ プラグイン: shelf }} theme={theme}>
 							<div class="fill" {...shelf}><Shelf {...plugins} /></div>
 							<div class="fill" {...talk}>
@@ -129,7 +129,7 @@ const states: Is[] = [
 	/* The colors flow in from VS Code: the same window in the theme comes in from the left, and what is in it goes the
 	   other way, so that it stays where it is. */
 	.half,
-	.whole {
+	.full {
 		position: absolute;
 		inset: 0;
 	}
@@ -138,11 +138,11 @@ const states: Is[] = [
 		overflow: hidden;
 		transform: translateX(-100%);
 	}
-	.half .whole {
+	.half .full {
 		transform: translateX(100%);
 	}
 	.half:has(> .worn:not([hidden])),
-	.half:has(> .worn:not([hidden])) .whole {
+	.half:has(> .worn:not([hidden])) .full {
 		transform: none;
 	}
 	.half b {
@@ -157,7 +157,7 @@ const states: Is[] = [
 	:global([data-playing]) .half:has(> .flows:not([hidden])) {
 		animation: theme-flow 1.4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
-	:global([data-playing]) .half:has(> .flows:not([hidden])) .whole {
+	:global([data-playing]) .half:has(> .flows:not([hidden])) .full {
 		animation: theme-stay 1.4s cubic-bezier(0.5, 0, 0.1, 1);
 	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) b {

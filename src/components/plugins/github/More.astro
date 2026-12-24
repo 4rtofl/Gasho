@@ -45,7 +45,7 @@ const versions = [
 ---
 
 <More title="Projects と Packages も、同じ所で開きます" text="どちらもセッションのヘッダーにあり、押すと右のパネルに出ます。読むには gh のログインに権限を足すことがあり、そのときは、打つコマンドがパネルに出ます。">
-	<div class="panels">
+	<div class="sides">
 		<div>
 			<div class="panel board" role="img" aria-label="Projects のボード。Todo・In Progress・Done の列に、Issue と PR のカードが並ぶ">
 				{
@@ -77,11 +77,6 @@ const versions = [
 </More>
 
 <style>
-	.panels {
-		display: grid;
-		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-		gap: 48px 38px;
-	}
 	.panel {
 		height: 280px;
 		overflow: hidden;
@@ -187,21 +182,7 @@ const versions = [
 		color: #a1a1a1;
 		font-family: var(--font);
 	}
-	h3 {
-		margin: 20px 0 4px;
-		font-size: 17px;
-		font-weight: 640;
-		letter-spacing: -0.01em;
-	}
-	.about {
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
-	}
 	@media (max-width: 860px) {
-		.panels {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		.board {
 			grid-template-columns: repeat(3, 210px);
 		}

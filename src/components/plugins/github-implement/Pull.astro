@@ -132,7 +132,7 @@ const merged = during(["merged"]);
 		<div><b>担当</b><span class="kit-badge outline">you</span></div>
 		<div><b>ラベル</b><span class="kit-badge outline"><u class="bug"></u>bug</span></div>
 		<div><b>マイルストーン</b><span class="none">なし<Plus /></span></div>
-		<div><b>閉じる Issue</b><span class="issue"><CircleDot />#40 パスワードが違うときに何も出ない</span></div>
+		<div><b>閉じる Issue</b><span class="issue"><span {...open}><CircleDot /></span><span class="closed" {...merged}><CircleCheck /></span>#40 パスワードが違うときに何も出ない</span></div>
 	</div>
 </div>
 
@@ -163,6 +163,7 @@ const merged = during(["merged"]);
 		gap: calc(32 * var(--u));
 		align-items: start;
 		min-height: 0;
+		overflow: clip;
 		padding: calc(20 * var(--u)) calc(24 * var(--u));
 		font-size: calc(12 * var(--u));
 	}

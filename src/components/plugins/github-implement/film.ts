@@ -29,14 +29,16 @@ export const { scenes, still, during } = film(
 		{
 			name: "通ったら、その場でマージする",
 			about: "押すと方法を確かめ、もう一度押すとマージします。",
-			length: 9200,
+			length: 11400,
 			beats: [
-				{ at: 0, moment: "checking", look: { at: "checks", zoom: 1.7, phone: 1.15 } },
-				{ at: 1700, moment: "passed" },
-				{ at: 3400, moment: "confirming", press: "merge" },
-				{ at: 4900, moment: "merging", press: "confirm" },
-				{ at: 5200, look: { at: "head", zoom: 1.7, phone: 1.15, over: 900 } },
-				{ at: 6300, moment: "merged" },
+				{ at: 0, moment: "fixed", look: { at: "tabs", zoom: 1.4, phone: 1.1 } },
+				{ at: 2200, moment: "checking", press: "tab" },
+				{ at: 2300, look: { at: "checks", zoom: 1.7, phone: 1.15 } },
+				{ at: 4100, moment: "passed" },
+				{ at: 5600, moment: "confirming", press: "merge" },
+				{ at: 7100, moment: "merging", press: "confirm" },
+				{ at: 7400, look: { at: "head", zoom: 1.7, phone: 1.15, over: 900 } },
+				{ at: 8500, moment: "merged" },
 			],
 		},
 		{

@@ -14,7 +14,7 @@ import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Settings2 from "@lucide/astro/icons/settings-2";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
-import { type Card, pulls } from "../home/board.ts";
+import { type Card, oldest, pulls } from "../home/board.ts";
 import { rule } from "../home/rules.ts";
 import { repositories } from "../home/sample.ts";
 import Answer from "./Answer.astro";
@@ -25,17 +25,18 @@ import Working from "./Working.astro";
 
 const { open, draft, none, merged } = pulls;
 /** One for each worktree, and a pull request without one, in the order in which they are piled up. */
-const pile: Card[] = [
+const cards: Card[] = [
 	{ pull: open, name: "login-error", ago: "26 分前", title: "ログインのエラーを直す", chip: "PR #42" },
 	{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
-	{ pull: none, name: "og-image", title: "feat/og-image", chip: "Issue #31" },
+	{ pull: none, name: "og-image", title: "feat/og-image" },
 	{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文を直す", chip: "PR #37" },
-	{ pull: none, name: "top-page", title: "feat/top-page", chip: "Issue #35", session: "トップ" },
+	{ pull: none, name: "top-page", title: "feat/top-page", session: "トップ" },
 	{ pull: open, name: "update-deps", ago: "2 分前", title: "依存を更新する", chip: "PR #44" },
 	{ pull: merged, name: "api-types", title: "API の型を足す", chip: "PR #38" },
-	{ pull: none, name: "sign-up", title: "feat/sign-up", chip: "Issue #29", session: "登録" },
+	{ pull: none, name: "sign-up", title: "feat/sign-up", session: "登録" },
 	{ pull: open, name: "PR #45", ago: "昨日", title: "手順に図を足す", chip: "worktree なし" },
 ];
+const pile = cards.sort(oldest);
 const columns = [
 	{ name: "自分の番", color: "#fe9a00", why: "PR がまだない", cards: ["og-image"] },
 	{
@@ -109,7 +110,7 @@ const ideas = [
 							<div class="card" {...before}>
 								<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
 								<div class:list={["title", { branch: title.includes("/") }]}>{title}</div>
-								<div class="chips"><span>{chip}</span>{session && <span><i />{session}</span>}</div>
+								<div class="chips">{chip && <span>{chip}</span>}{session && <span><i />{session}</span>}</div>
 							</div>
 						))}
 						{cards.map(({ pull, name, ago, title, chip, session, why, way, from }) => (
@@ -117,7 +118,7 @@ const ideas = [
 								<div class="about"><pull.icon color={pull.color} /><b>{name}</b><span>{ago}</span></div>
 								<div class:list={["title", { branch: title.includes("/") }]}>{title}</div>
 								<div class="why"><b>{why}</b>{from && <span>{from}</span>}</div>
-								<div class="chips"><span>{chip}</span>{session && <span><i />{session}</span>}</div>
+								<div class="chips">{chip && <span>{chip}</span>}{session && <span><i />{session}</span>}</div>
 							</div>
 						))}
 					</div>

@@ -24,10 +24,19 @@ export type Row =
 	| { kind: "day"; date: Date; versions: number; major: boolean }
 	| { kind: "release"; id: string; version: string; release: Release; by: Author[] };
 
+const newestFirst = new Intl.Collator("en", { numeric: true });
+const sorted = async () => (await getCollection("changelog")).sort((a, b) => newestFirst.compare(b.id, a.id));
+
+/** The first version of each of the newest two series, for the pictures that show one: "1.128.0", "1.127.0". */
+export async function newestVersions(): Promise<[string, string]> {
+	const [newest, before] = (await sorted()).filter(({ id }) => id.startsWith("v")).map(({ id }) => `${id.slice(1)}.0`);
+	if (!newest || !before) throw new Error("src/data/changelog.yaml: two versions like v1.122 are needed");
+	return [newest, before];
+}
+
 /** What the page lists, from the top: the newest version first, under the day it came out. */
 export async function changelog(): Promise<Row[]> {
-	const newestFirst = new Intl.Collator("en", { numeric: true });
-	const entries = (await getCollection("changelog")).sort((a, b) => newestFirst.compare(b.id, a.id));
+	const entries = await sorted();
 	const unknown = entries.find(({ id }) => !/^(hub-|daemon-)?v\d+\.\d+$/.test(id));
 	if (unknown) throw new Error(`src/data/changelog.yaml: ${unknown.id} is not a version like v1.122`);
 	const rows: Row[] = [];

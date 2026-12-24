@@ -8,11 +8,11 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "分からない語を選ぶ",
-			about: "選んだ所のすぐ下に、その文での意味が出ます。",
+			about: "「意味を調べる」を押すと、すぐ下に答えが出ます。",
 			length: 7800,
 			beats: [
 				{ at: 0, moment: "reading" },
-				{ at: 300, look: { at: "text", zoom: 2.1, phone: 1.08 } },
+				{ at: 300, look: { at: "text", zoom: 2.1, phone: 1 } },
 				{ at: 1700, moment: "selecting", press: "first-start" },
 				{ at: 2500, moment: "selected", press: "first-end" },
 				{ at: 3500, moment: "asking", press: "first-ask" },
@@ -20,8 +20,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "文に合った意味が返る",
-			about: "辞書の説明ではなく、読んでいる文の中での意味です。",
+			name: "知っている語も、この文での意味で",
+			about: "「衝突」なら、同じ行を別々に変えたことだと出ます。",
 			length: 8600,
 			beats: [
 				{ at: 0, moment: "closed" },
@@ -34,5 +34,5 @@ export const { scenes, still, during } = film(
 			],
 		},
 	],
-	{ moment: "told", look: { at: "text", zoom: 1.66, phone: 1.08 } },
+	{ moment: "told", look: { at: "standing", zoom: 1.69, phone: 1 } },
 );

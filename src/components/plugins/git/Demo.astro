@@ -26,11 +26,10 @@ const second = during(["asked"]);
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[668, 720]}
+	phone={[520, 720]}
 	label="会話の横に Issue の一覧を開き、#31 の本文とコメントを読み、「sora の案も入れて、#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
 >
 	<Window worktree="contact-form" states={{ "contact-form": states }}>
-		<i class="near both" data-spot="both"></i>
 		<Session
 			name="問い合わせのフォーム"
 			worktree="contact-form"
@@ -84,13 +83,5 @@ const second = during(["asked"]);
 		left: 0;
 		width: calc(700 * var(--u));
 		height: calc(330 * var(--u));
-	}
-	.near.both {
-		top: auto;
-		right: 0;
-		bottom: 0;
-		left: auto;
-		width: calc(1156 * var(--u));
-		height: calc(590 * var(--u));
 	}
 </style>

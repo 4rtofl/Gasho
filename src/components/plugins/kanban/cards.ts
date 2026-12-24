@@ -37,8 +37,8 @@ export interface Column {
 	cards: Card[];
 }
 
-/** The card that is handed to its agent, before and after. */
-export const handed: [before: Card, after: Card] = [
+/** The card that is handed to its agent: before, while the agent works, and with its pull request. */
+export const handed: [before: Card, during: Card, after: Card] = [
 	{
 		pull: none,
 		name: "og-image",
@@ -56,6 +56,16 @@ export const handed: [before: Card, after: Card] = [
 		why: "Claude が作業している",
 		chips: ["Issue #29"],
 		session: "working",
+	},
+	{
+		pull: open,
+		name: "og-image",
+		repository: "sample-site",
+		ago: "たった今",
+		title: "共有したときの画像を作る",
+		why: "CI が動いている",
+		chips: ["PR #34"],
+		session: "idle",
 	},
 ];
 /** The card whose agent comes back with a question, before and after. */
@@ -134,16 +144,6 @@ export const columns: Column[] = [
 				chips: ["PR #42"],
 				session: "idle",
 			},
-			{
-				pull: open,
-				name: "sign-up",
-				repository: "sample-app",
-				ago: "6 分前",
-				title: "登録の画面を足す",
-				why: "CI が動いている",
-				chips: ["PR #43"],
-				session: "idle",
-			},
 		],
 	},
 	{
@@ -161,6 +161,16 @@ export const columns: Column[] = [
 				title: "API の型を足す",
 				why: "PR がレビュー待ち",
 				chips: ["PR #38"],
+				session: "idle",
+			},
+			{
+				pull: open,
+				name: "sign-up",
+				repository: "sample-app",
+				ago: "6 分前",
+				title: "登録の画面を足す",
+				why: "PR がレビュー待ち",
+				chips: ["PR #43"],
 				session: "idle",
 			},
 		],

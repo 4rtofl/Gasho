@@ -17,10 +17,10 @@ import Window from "../kit/Window.astro";
 import { during, request, scenes, still } from "./film.ts";
 import Pull from "./Pull.astro";
 
-const talking = during(["talking", "reviewed"], ["back", "checking"]);
-const pull = during(["reviewed", "back"], ["checking", "removed"]);
+const talking = during(["talking", "reviewed"], ["back", "approved"]);
+const pull = during(["reviewed", "back"], ["approved", "removed"]);
 const before = during(["talking", "sent"]);
-const sent = during(["sent", "checking"]);
+const sent = during(["sent", "approved"]);
 const states: Is[] = [
 	{ is: "idle", when: during(["talking", "sent"], ["fixed"]) },
 	{ is: "busy", when: during(["sent", "fixed"]) },
@@ -31,8 +31,8 @@ const states: Is[] = [
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[668, 720]}
-	label="セッションの隣のタブ #42 で Pull request を開くと、mio がコードの行に付けたコメントが、差分と一緒に出る。会話に戻って直させ、チェックが通ると「マージできます」に変わる。マージすると「worktree とセッションを削除」が出て、消すとサイドバーから login-error が無くなる"
+	phone={[520, 720]}
+	label="セッションの隣のタブ #42 で Pull request を開くと、mio がコードの行に付けたコメントが、差分と一緒に出る。会話に戻って直させると、mio の承認が届いてタブに 1 と出る。マージすると「worktree とセッションを削除」が出て、消すとサイドバーから login-error が無くなる"
 >
 	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "removed"])}>
 		<div class="kit-tabs" {...during(["talking", "removed"])}>
@@ -43,6 +43,7 @@ const states: Is[] = [
 				<b class="green" {...during(["talking", "merged"])}><GitPullRequest /></b>
 				<b class="violet" {...during(["merged"])}><GitMerge /></b>
 				#42
+				<em {...during(["arrived", "approved"])}>1</em>
 			</span>
 			<Plus />
 		</div>
@@ -62,7 +63,7 @@ const states: Is[] = [
 					<p>PR #42 を作り、レビューを頼みました。</p>
 				</Answer></div>
 				<div {...sent}>
-					<Answer turn={2} at="14:35" request={request} took="14:41 · 6 分" when={during(["fixed", "checking"])}>
+					<Answer turn={2} at="14:35" request={request} took="14:41 · 6 分" when={during(["fixed", "approved"])}>
 						<div slot="work" {...during(["sent", "fixed"])}><Working doing={[]} tools={[{ name: "Read", on: "src/login.tsx", under: {} }]} /></div>
 						<strong class="title">通信が切れたときの文を、分けました</strong>
 						<p>つながらないときは「通信できませんでした」と出します。</p>
@@ -101,5 +102,21 @@ const states: Is[] = [
 	}
 	.violet {
 		color: #a684ff;
+	}
+	/* How much is new in a tab that is not open. */
+	em {
+		padding: 0 calc(4 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: var(--raised);
+		color: var(--text);
+		font: 400 calc(10 * var(--u)) / calc(15 * var(--u)) var(--app-font);
+	}
+	:global([data-playing]) em {
+		animation: pull-pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+	}
+	@keyframes pull-pop {
+		from {
+			scale: 0.3;
+		}
 	}
 </style>

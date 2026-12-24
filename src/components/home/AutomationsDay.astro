@@ -27,8 +27,8 @@ const runs = [
 		asked: "CI が落ちたら、原因を調べて直して",
 		event: "CI の終了 #44（失敗）",
 		done: "完了 11:59 · 7 分",
-		result: "落ちた試験の原因を直して、push した",
-		about: ["更新したライブラリで、日付の形が変わっていた", "手元の試験は、すべて通った"],
+		result: "落ちたテストの原因を直して、push した",
+		about: ["更新したライブラリで、日付の形が変わっていた", "手元のテストは、すべて通った"],
 	},
 	{
 		at: "14:05",
@@ -47,7 +47,7 @@ const runs = [
 		{
 			runs.map(({ at, reaction, asked, event, done, result, about }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
-					<p class="asked"><small>一度だけ頼む</small>「{asked}」</p>
+					<p class="asked"><small>先に頼んでおく</small>「{asked}」</p>
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
 						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span><Zap size={12} />{event}</span></span></p>

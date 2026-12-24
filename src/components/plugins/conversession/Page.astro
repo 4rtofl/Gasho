@@ -741,5 +741,15 @@ const raised = during(["raised", "spoke"]);
 		.meetings {
 			display: none;
 		}
+		.about:has(~ .sure:not([hidden])) {
+			display: none;
+		}
+		.sure {
+			flex: 1;
+			margin-right: 0;
+		}
+		.sure > :first-child {
+			margin-left: auto;
+		}
 	}
 </style>

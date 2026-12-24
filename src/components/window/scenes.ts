@@ -21,7 +21,7 @@ const send = {
 	fix: typed(1600, requests.fix),
 	arrange: typed(5900, requests.arrange),
 	teach: typed(2300, requests.teach),
-	add: typed(8100, requests.add),
+	add: typed(7000, requests.add),
 };
 
 /** The introduction. Each scene goes on from where the one before it ends. A `cue` is the topic whose line is bright. */
@@ -29,8 +29,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "指示する",
-			about: "頼んだ作業が、どこまで進んだかが見えます。",
-			length: send.fix + 10700,
+			length: send.fix + 11600,
 			beats: [
 				{ at: 0, moment: "empty" },
 				{ at: 400, look: { at: "composer", zoom: 1.75, phone: 1.6 } },
@@ -40,13 +39,13 @@ export const { scenes, still, during } = film(
 				{ at: send.fix + 2100, moment: "found" },
 				{ at: send.fix + 3200, moment: "fixed" },
 				{ at: send.fix + 4500, moment: "tested" },
-				{ at: send.fix + 5800, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
-				{ at: send.fix + 9100, look: {} },
+				{ at: send.fix + 5800, moment: "created" },
+				{ at: send.fix + 6900, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
+				{ at: send.fix + 10000, look: {} },
 			],
 		},
 		{
 			name: "画面を変える",
-			about: "カードをどの列に置くかも、会話で決めます。",
 			length: send.arrange + 10900,
 			beats: [
 				{ at: 0, moment: "start" },
@@ -64,15 +63,14 @@ export const { scenes, still, during } = film(
 				{ at: send.arrange + 1300, moment: "rewriting" },
 				{ at: send.arrange + 2300, moment: "arrangement" },
 				{ at: send.arrange + 2400, look: { at: "code", zoom: 2.7, phone: 1.9 } },
-				{ at: send.arrange + 5400, look: { at: "columns", zoom: 1.215, phone: 1.59 } },
-				{ at: send.arrange + 6000, moment: "closed", press: "close" },
-				{ at: send.arrange + 6700, moment: "moved" },
-				{ at: send.arrange + 9800, look: {} },
+				{ at: send.arrange + 4700, look: { at: "columns", zoom: 1.215, phone: 1.59 } },
+				{ at: send.arrange + 5400, moment: "moved" },
+				{ at: send.arrange + 8300, moment: "closed", press: "close" },
+				{ at: send.arrange + 9500, look: {} },
 			],
 		},
 		{
 			name: "動きを決める",
-			about: "レビューが付いたら、直して返事をさせます。",
 			length: send.teach + 12100,
 			beats: [
 				{ at: 0, moment: "calm" },
@@ -92,29 +90,30 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "場所を選ぶ",
-			about: "動かすマシンとエージェントを選んで、起動します。",
-			length: send.add + 5400,
+			name: "並べて動かす",
+			length: send.add + 8900,
 			beats: [
 				{ at: 0, moment: "pause" },
 				{ at: 700, moment: "home", press: "home" },
 				{ at: 1700, moment: "launcher", press: "new" },
 				{ at: 1800, look: { at: "dialog", zoom: 1.8, phone: 1.5 } },
-				{ at: 2900, moment: "machines", press: "machine", cue: about("machines") },
-				{ at: 4000, moment: "machine", press: "gpu-server" },
-				{ at: 4950, moment: "agents", press: "agent", cue: about("agents") },
-				{ at: 6150, moment: "agent", press: "codex" },
-				{ at: 7000, moment: "launching", press: "launch" },
-				{ at: 7500, moment: "launched", look: { at: "composer", zoom: 1, phone: 1.59, over: 600 } },
-				{ at: 8100, moment: "adding", press: "ask" },
+				{ at: 2700, moment: "machines", press: "machine", cue: about("machines") },
+				{ at: 3700, moment: "machine", press: "gpu-server" },
+				{ at: 4300, moment: "agents", press: "agent", cue: about("agents") },
+				{ at: 5300, moment: "agent", press: "codex" },
+				{ at: 6000, moment: "launching", press: "launch" },
+				{ at: 6450, moment: "launched", look: { at: "composer", zoom: 1, phone: 1.59, over: 600 } },
+				{ at: 7000, moment: "adding", press: "ask" },
 				{ at: send.add, moment: "added", press: "send" },
 				{ at: send.add + 200, look: { at: "opening", zoom: 1.42, phone: 1.59 } },
-				{ at: send.add + 1900, look: { over: 800 } },
-				{ at: send.add + 2800, moment: "overview", press: "home" },
-				{ at: send.add + 3100, look: { at: "sessions", zoom: 1, phone: 1.6 } },
+				{ at: send.add + 1500, look: { over: 800 } },
+				{ at: send.add + 2400, moment: "overview", press: "home" },
+				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.2, phone: 1.6 } },
+				{ at: send.add + 4700, moment: "waiting" },
 			],
 		},
 	],
-	{ moment: "overview", look: { at: "sessions", zoom: 1, phone: 1.6 } },
+	// What has been asked for next to what has come of it.
+	{ moment: "moved", look: { at: "columns", zoom: 1.215, phone: 1.59 } },
 );
 export type Moment = Parameters<typeof during>[number][0];

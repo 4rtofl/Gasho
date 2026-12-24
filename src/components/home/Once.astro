@@ -52,6 +52,15 @@ const { silent } = Astro.props;
 			move("waits");
 			watch.observe(once.querySelector("[data-watch]") ?? once);
 		};
+		/** The reader has used what is in the figure: from then on, it moves only when asked to. */
+		let taken = false;
+		once.addEventListener("click", ({ target }) => {
+			const control = target instanceof Element && target.closest("button, label");
+			if (!control || control === button) return;
+			taken = true;
+			watch.disconnect();
+			if (once.dataset.moves === "waits") once.removeAttribute("data-moves");
+		});
 		if (button) button.hidden = false;
 		button?.addEventListener("click", () => {
 			run();
@@ -63,7 +72,7 @@ const { silent } = Astro.props;
 			const { top, bottom } = once.getBoundingClientRect();
 			// What is being looked at stays as it is.
 			const away = bottom < 0 || top > innerHeight * 0.6;
-			if (welcome && !once.dataset.moves && away) wait();
+			if (welcome && !once.dataset.moves && away && !taken) wait();
 			if (welcome || once.dataset.moves !== "waits") return;
 			watch.disconnect();
 			move();
@@ -77,6 +86,14 @@ const { silent } = Astro.props;
 	}
 	[data-moves="waits"] :global(*) {
 		animation-play-state: paused !important;
+	}
+	/* A pointer is there only for what it does. */
+	.once:not([data-moves="on"]) :global(.pointer) {
+		visibility: hidden;
+	}
+	[data-moves="on"] :global(.pointer) {
+		opacity: 0;
+		transition: opacity 0.4s 5s;
 	}
 	/* Below the figure, in the space before the next section. */
 	button {

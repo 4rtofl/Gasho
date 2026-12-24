@@ -62,11 +62,13 @@ export default definePlugin({
   ],
 });`;
 
-export const prepare = `gh auth refresh -s read:packages
+/** Lets npm read GitHub Packages: with a token for this only, or with the one of the GitHub CLI. */
+export const token = `npm config set @4rtofl:registry https://npm.pkg.github.com
+npm config set //npm.pkg.github.com/:_authToken <トークン>`;
+export const borrowed = `gh auth refresh -s read:packages
 npm config set @4rtofl:registry https://npm.pkg.github.com
-npm config set //npm.pkg.github.com/:_authToken "$(gh auth token)"
-
-mkdir -p requests/src/web && cd requests
+npm config set //npm.pkg.github.com/:_authToken "$(gh auth token)"`;
+export const prepare = `mkdir -p requests/src/web && cd requests
 npm init -y
 npm install -D @gasho/plugin-sdk@npm:@4rtofl/gasho-plugin-sdk@^1`;
 export const build = "npx gasho-plugin build";

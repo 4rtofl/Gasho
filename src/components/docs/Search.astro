@@ -95,10 +95,7 @@ const all = (await docs()).flatMap((group) => group.docs);
 			choose(0);
 		};
 
-		for (const button of document.querySelectorAll<HTMLElement>("[data-search-open]")) {
-			button.hidden = false;
-			button.addEventListener("click", open);
-		}
+		for (const button of document.querySelectorAll("[data-search-open]")) button.addEventListener("click", open);
 		dialog.querySelector(".close")?.addEventListener("click", () => dialog.close());
 		dialog.addEventListener("click", (event) => {
 			const { target } = event;

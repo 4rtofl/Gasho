@@ -199,7 +199,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		</svg>
 
 		<div class="screen" aria-hidden="true">
-			<p class="meanwhile">閉じているあいだも、作業は続く</p>
+			<p class="meanwhile"><span>閉じているあいだも、作業は続く</span></p>
 			<div class="window">
 				<div class="sidebar">
 					<div class="brand"><span class="mac"><i /><i /><i /></span><img src="/icon.svg" alt="" />Gasho</div>
@@ -224,7 +224,7 @@ const nth = (place: number) => `--nth: ${place}`;
 						<p>登録の画面を作って、PR&nbsp;を出して</p>
 						<div class="card before">
 							<div><b>作業の工程</b><small>3 件中 1 件完了</small></div>
-							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span>{name}</p>)}
+							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span><span>{name}</span></p>)}
 						</div>
 						<div class="card after">
 							<div><b>Claude</b><small>完了 11:22 · 13 分</small></div>
@@ -489,7 +489,7 @@ const nth = (place: number) => `--nth: ${place}`;
 	.before .later {
 		color: var(--soft);
 	}
-	.before p span {
+	.before p > :first-child {
 		--icon: 11;
 		display: grid;
 		place-items: center;

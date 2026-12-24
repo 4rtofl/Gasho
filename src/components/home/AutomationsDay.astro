@@ -49,7 +49,7 @@ const runs = [
 					<p class="asked">「{asked}」</p>
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
-						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span><Zap size={12} />{event}</span></span></p>
+						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span class="cause"><Zap size={12} /><span>{event}</span></span></span></p>
 						<div class="answer">
 							<p class="state"><b>Claude</b><span class="works"><LoaderCircle size={13} />作業中</span><span class="done">{done}</span></p>
 							<div class="done">
@@ -152,7 +152,7 @@ const runs = [
 		align-items: center;
 		gap: 12px;
 	}
-	.event span span {
+	.cause {
 		display: flex;
 		align-items: center;
 		gap: 5px;

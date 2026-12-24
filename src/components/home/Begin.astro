@@ -41,9 +41,9 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 		</li>
 		<li>
 			<b>アプリをつなぐ</b>
-			<p>アプリをダウンロードして開きます。<span class="phrase">gasho-hub pair</span> をもう一度流し、新しく出た登録コードを入れます。</p>
+			<p>アプリをダウンロードして開きます。<span class="phrase">gasho-hub pair を</span>もう一度流し、新しく出た登録コードを入れます。</p>
 			<div class="seen pair" aria-hidden="true">
-				<span class="title"><KeyRound size={15} />この端末を登録する</span>
+				<span class="title"><KeyRound size={15} /><span>この端末を登録する</span></span>
 				<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>
 				<span class="field"><small>サーバー URL</small>http://127.0.0.1:7742</span>
 				<span class="register">登録する</span>
@@ -55,7 +55,7 @@ const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { na
 			<div class="seen work" aria-hidden="true">
 				<span class="repository"><ChevronDown size={14} />sample-app</span>
 				{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}
-				<span class="request">{requests.fix}<i><ArrowUp size={16} /></i></span>
+				<span class="request"><span>{requests.fix}</span><i><ArrowUp size={16} /></i></span>
 			</div>
 		</li>
 	</ol>

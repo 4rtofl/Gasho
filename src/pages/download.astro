@@ -58,9 +58,9 @@ const places = [
 	{ id: "there", name: "SSH でつながる別のマシン" },
 ];
 const programs = [
-	{ name: "アプリ", does: "様子を見て、指示を送る", here: 5, there: 3 },
-	{ name: "Gasho サーバー", does: "各マシンをまとめて、アプリに渡す", here: 1, there: 2 },
-	{ name: "gasho-daemon", does: "セッションを動かす", here: 3, there: 1 },
+	{ name: "アプリ", does: "様子を見て、指示を送る", step: 5 },
+	{ name: "Gasho サーバー", does: "各マシンをまとめて、アプリに渡す", step: 1 },
+	{ name: "gasho-daemon", does: "セッションを動かす", step: 3 },
 	{ name: "Claude Code など", does: "先に入れて、ログインしておく", before: true },
 ];
 
@@ -72,7 +72,7 @@ const before = [
 	],
 	[
 		"Claude Code",
-		'<code>claude</code> で起動して、ログインしておきます。VS Code の拡張とは別に入れます。<a href="/faq/#without-claude">Codex だけでも使えます</a>。',
+		'<code>claude</code> で起動して、ログインしておきます。VS Code の拡張とは別に入れます。Codex だけで使うときは、代わりに <code>codex login</code> でログインしておきます。<a href="/faq/#without-claude">そのとき使えないもの</a>',
 	],
 	["GitHub CLI", "PR も作らせるときに入れて、<code>gh auth login</code> でログインします。"],
 ] as const;
@@ -81,6 +81,16 @@ const ssh = [
 	"SSH の鍵",
 	"インストーラーはパスワードを聞かないので、このパソコンから鍵でつながるようにして、一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。",
 ] as const;
+
+/** The Gasho server takes only what is of its LAN at first, and the installer registers the app at the address ssh goes to. */
+const away = [
+	"VPS のとき",
+	"はじめは、同じ LAN からの接続だけを受けます。VPS など、LAN の外にあるマシンに入れるときは、インストーラーを開く前に、下の手順で Tailscale を入れます。",
+] as const;
+const awayCode = `mkdir -p ~/.config/gasho
+echo 'GASHO_ALLOW_NETS=lan,tailscale' |
+  tee -a ~/.config/gasho/hub.env ~/.config/gasho/web.env
+tailscale ip -4`;
 
 /** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
 const steps = [
@@ -145,7 +155,7 @@ const steps = [
 				<div class="machine all"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
 				<div class="machine mine"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
 				<div class="machine other"><b>別のマシン<span class="soft">（Mac か Linux）</span></b></div>
-				{programs.map(({ name, does, before, here, there }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}>{here && <small><i data-place="here">手順 {here}</i><i data-place="there">手順 {there}</i></small>}<b>{name}</b><span>{does}</span></div>)}
+				{programs.map(({ name, does, before, step }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}>{step && <small data-place="here">手順 {step}</small>}<b>{name}</b><span>{does}</span></div>)}
 			</div>
 			<div class="get" data-place="here">
 				{
@@ -246,11 +256,20 @@ const steps = [
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
 			<p>エージェントを動かすマシンに、先に次のものを用意しておきます。</p>
-			<dl class="first-in">{[...before, ssh].map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
+			<dl class="first-in">{[...before, ssh, away].map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 			<details class="key">
 				<summary><Plus size={16} />まだ、パスワードを打ってつないでいるとき</summary>
 				<p>このパソコンのターミナル（Windows では PowerShell）で流します。1 行めは鍵を作るもので、もう鍵があれば飛ばします。</p>
 				{systems.map(({ id, key }) => <div data-system={id}><pre tabindex="0"><code>{key}</code></pre></div>)}
+			</details>
+			<details class="key">
+				<summary><Plus size={16} />VPS など、LAN の外にあるマシンに入れるとき</summary>
+				<ol>
+					<li>そのマシンとこのパソコンに <a href="https://tailscale.com/download">Tailscale</a> を入れて、同じアカウントでログインします。</li>
+					<li>そのマシンで、次を流します。Tailscale からの接続も受けるようにして、最後にアドレスを出します。<pre tabindex="0"><code>{awayCode}</code></pre></li>
+					<li>このパソコンから、出たアドレスに <code>ssh ユーザー名@アドレス</code> で一度つなぎます。インストーラーでは、「＋」で同じ <code>ユーザー名@アドレス</code> を足して選びます。</li>
+				</ol>
+				<p>アプリは、このアドレスで登録されます。会社や外出先からも、そのままつながります。</p>
 			</details>
 		</div>
 		{
@@ -305,11 +324,11 @@ const steps = [
 				<li>
 					<h3>外からもつなぐ</h3>
 					<div>
-						<p class="first">はじめは、同じ LAN の中からだけつながります。会社や外出先からも使うときは、<a href="/docs/hub-setup/#tailscale-でつなぐ">Tailscale を入れて、アプリの URL を変えます</a>。マシンは、自動でスリープしない設定にしておきます。</p>
+						<p class="first">先に Tailscale を入れたときは、もう済んでいます。はじめは、同じ LAN の中からだけつながります。会社や外出先からも使うときは、<a href="/docs/hub-setup/#tailscale-でつなぐ">Tailscale を入れて、アプリの URL を変えます</a>。マシンは、自動でスリープしない設定にしておきます。</p>
 					</div>
 				</li>
 			</ol>
-			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。ターミナルで開いている Claude Code の会話は、<a href="/terminal/">続きから移せます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
 		</section>
 
 		<section class="part" id="updates">
@@ -496,9 +515,6 @@ const steps = [
 		font-size: 12px;
 		line-height: 1.6;
 	}
-	.program i {
-		font-style: normal;
-	}
 	.before {
 		border-style: dashed;
 		border-color: var(--rule-strong);
@@ -577,6 +593,20 @@ const steps = [
 		padding: 6px 0;
 		font-weight: 560;
 		cursor: pointer;
+	}
+	.key ol {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 14px;
+		max-width: 700px;
+		margin: 8px 0 16px;
+		padding-left: 22px;
+		color: var(--ink-soft);
+		line-height: 1.85;
+		list-style: decimal;
+	}
+	.key li :global(.code) {
+		margin-top: 10px;
 	}
 	.key p {
 		max-width: 700px;

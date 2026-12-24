@@ -47,7 +47,7 @@ export const groups = [
 				id: "without-claude",
 				q: "Claude Code を入れずに、Codex だけで使えますか",
 				a: [
-					"使えます。Codex のセッションを起動して、指示を送れます。ただし、会話の見出しが付きません。見出しは、Claude Code に付けさせているためです。足りないものを調べる <code>gasho-daemon doctor</code> にも、Claude Code の行に <code>✗</code> が出続けます。",
+					"使えます。Codex のセッションを起動して、指示を送れます。ただし、会話の見出しが付きません。見出しは、Claude Code に付けさせているためです。自動処理・計画の承認・スマートフォンから続ける機能も、Claude Code だけのものです。足りないものを調べる <code>gasho-daemon doctor</code> にも、Claude Code の行に <code>✗</code> が出続けます。",
 				],
 			},
 			{

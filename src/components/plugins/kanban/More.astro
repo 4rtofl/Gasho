@@ -38,6 +38,13 @@ const rules = [
 		reason: "PR がレビュー待ち",
 	},
 	{
+		when: "if (card.pr?.draft)",
+		put: `return { column: "mine", reason: "PR が Draft" };`,
+		to: "自分の番",
+		card: "error-page",
+		reason: "PR が Draft",
+	},
+	{
 		put: `return { column: "mine", reason: "PR がまだない" };`,
 		to: "自分の番",
 		card: "receipt",

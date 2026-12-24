@@ -81,25 +81,25 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 			<div class="steps">
 				<h2>入れ方</h2>
 				<div>
-					<ol>
-						{[`サイドバーの「プラグイン」の「探す」で「${name}」を選び、「入れる」を押します。${seen}`, ...begin].map((step) => <li>{step}</li>)}
-					</ol>
-					<p class="out">外すときも、同じ画面の「外す」です。</p>
 					<details>
 						<summary><span>はじめて使うときの準備<small>Gasho、GitHub CLI{!inApp && "、ブラウザー"}</small></span><Plus size={16} /></summary>
 						<ul>
-							<li><b>Gasho を入れる</b><a href="/download/">ダウンロード</a>から進めます。この下の「Gasho サーバーを入れたマシン」と「エージェントを動かすマシン」は、同じ 1&nbsp;台でかまいません。</li>
-							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーを入れたマシンで、<code>gh auth login</code> を実行します。プラグインの一覧を読むのに使います。{gh && "エージェントを動かすマシンが別なら、そちらでもログインします。"}</li>
-							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;Gasho サーバー&gt;:7740</code> です。同じマシンなら <code>http://127.0.0.1:7740</code> です。初めて開くと登録コードを聞かれるので、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出たコードを入力します。</li>}
+							<li><b>Gasho を入れる</b><a href="/download/">ダウンロード</a>から進めます。Gasho サーバー（各マシンのセッションをまとめるプログラム）を入れるマシンと、エージェントを動かすマシンは、同じ 1&nbsp;台でかまいません。</li>
+							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーを入れたマシンで、<code>gh auth login</code> を実行します。プラグインの一覧を読むのに使います。{gh && "このプラグインは、エージェントを動かすマシンの GitHub CLI も使います。マシンが別なら、そちらでもログインします。"}</li>
+							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;マシン&gt;:7740</code> です。<code>&lt;マシン&gt;</code> は、Gasho サーバーを入れたマシンの名前か IP アドレスです。そのマシンで開くなら <code>http://127.0.0.1:7740</code> です。初めて開くと登録コードを聞かれるので、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出たコードを入力します。</li>}
 						</ul>
 					</details>
+					<ol>
+						{[`${inApp ? "" : "ブラウザーで Gasho を開きます。"}サイドバーの「プラグイン」の「探す」で「${name}」を選び、「入れる」を押します。${seen}`, ...begin].map((step) => <li>{step}</li>)}
+					</ol>
+					<p class="out">外すときも、同じ画面の「外す」です。</p>
 				</div>
 			</div>
 			<dl>
 				{needs && <div><dt>要るもの</dt><dd>{needs}</dd></div>}
 				{usage && <div><dt>プランの使用量</dt><dd>{usage}</dd></div>}
 				<div><dt>このプラグインに許す操作</dt><dd>{uses.length > 0 ? <ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul> : "ありません。セッションや worktree を操作しません。"}</dd></div>
-				{runsOn && <div><dt>動く場所</dt><dd>{runsOn === "machines" ? "画面と、エージェントを動かすすべてのマシン（working server）" : "画面と、Gasho サーバー（並べ方を決める部分）"}</dd></div>}
+				{runsOn && <div><dt>動く場所</dt><dd>{runsOn === "machines" ? "画面と、エージェントを動かすすべてのマシン（working server）。入れるのは 1 回で、各マシンへは Gasho が配ります。" : "画面と、Gasho サーバー（並べ方を決める部分）"}</dd></div>}
 				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
 				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
 				<div>
@@ -265,7 +265,7 @@ const [wide, phone] = buttons[id] ?? [44, 44];
 		line-height: 1.8;
 	}
 	details {
-		margin-top: 20px;
+		margin-bottom: 24px;
 		border: 1px solid var(--rule);
 		border-radius: 8px;
 		font-size: 14px;

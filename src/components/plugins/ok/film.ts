@@ -25,7 +25,7 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: "数字のキーを押し続けて送る",
-			about: "入力欄の外を押してから使います。途中で離せば、送りません。",
+			about: "入力欄にカーソルが無いときに使えます。途中で離せば、送りません。",
 			length: 11200,
 			beats: [
 				{ at: 0, moment: "committed", look: { at: "offers", zoom: 1.7, phone: 1 } },

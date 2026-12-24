@@ -10,7 +10,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "同じ画面が、紺に替わる",
-			about: "「プラグイン」で有効にします。無効にすれば、標準に戻ります。",
+			about: "入れるとすぐ替わります。無効にすれば、標準に戻ります。",
 			length: 9200,
 			beats: [
 				{ at: 0, moment: "plain" },

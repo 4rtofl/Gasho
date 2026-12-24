@@ -388,7 +388,7 @@ const fields: Field[] = [
 		color: #ffb900;
 	}
 	:global([data-playing]) .started {
-		animation: appear 0.4s ease-out;
+		animation: started 1.8s cubic-bezier(0.2, 0, 0, 1);
 	}
 	.place {
 		max-width: 100%;
@@ -523,6 +523,19 @@ const fields: Field[] = [
 		}
 		.sessions {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	/* The new one among the others. */
+	@keyframes started {
+		0% {
+			opacity: 0;
+			scale: 0.94;
+		}
+		25%,
+		60% {
+			opacity: 1;
+			scale: 1;
+			box-shadow: 0 0 0 calc(2 * var(--u)) #fafafa;
 		}
 	}
 </style>

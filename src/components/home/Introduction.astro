@@ -8,7 +8,7 @@ import Controls from "../film/Controls.astro";
 import Film from "../film/Film.astro";
 import Rail from "../Rail.astro";
 import AppWindow from "../window/AppWindow.astro";
-import { scenes, still } from "../window/scenes.ts";
+import { during, scenes, still } from "../window/scenes.ts";
 import { topics } from "./topics.ts";
 ---
 
@@ -19,6 +19,7 @@ import { topics } from "./topics.ts";
 		label="Gasho のホーム。左にメニューと worktree の一覧、中央に、3 台のマシンで動いている 10 個のセッションが並ぶ。質問への回答を待っているものが、先頭に出る"
 	>
 		<AppWindow />
+		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b>PR #42 に、レビューが付いた</p>
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} />
@@ -44,6 +45,38 @@ import { topics } from "./topics.ts";
 	.below {
 		position: relative;
 		padding-left: var(--indent);
+	}
+	.later {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5em;
+		background: #0a0a0af5;
+		color: #a1a1a1;
+		font-size: clamp(16px, 2cqw, 28px);
+	}
+	.later b {
+		color: #fafafa;
+		font-size: 3.4em;
+		font-weight: 660;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+	:global([data-playing]) .later {
+		animation: later 1.4s both;
+	}
+	@keyframes later {
+		0%,
+		100% {
+			opacity: 0;
+		}
+		18%,
+		84% {
+			opacity: 1;
+		}
 	}
 	/* On a wide screen, the window goes beyond the text on both sides, as long as all of it fits on the screen. */
 	@media (min-width: 1440px) {

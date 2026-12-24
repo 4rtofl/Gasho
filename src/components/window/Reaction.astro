@@ -40,6 +40,7 @@ const [open, ...others] = reactions;
 	<div class="chat">
 		<i class="upper" data-spot="rule"></i>
 		<i class="upper event-view" data-spot="event"></i>
+		<i class="lower" data-spot="teaching"></i>
 		<div class="header">
 			<div><b>{open.emoji} {open.name}</b><span>mac-mini · Claude</span></div>
 			<div class="actions">
@@ -52,7 +53,7 @@ const [open, ...others] = reactions;
 		<div class="facts" {...during(["registered"])}>
 			<span>sample-app の PR にレビューが付いたとき</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘を直して、返事をして</span>
 		</div>
-		<div class="intro" data-spot="teacher" {...during(["empty", "taught"])}>
+		<div class="intro" {...during(["empty", "taught"])}>
 			<span class="emoji">{open.emoji}</span>
 			<b>{open.name}</b>
 			<p>この会話で、いつ何をするかを決めます。たとえば「CI が落ちたら、原因を調べて直して」と書いてください。</p>
@@ -195,6 +196,11 @@ const [open, ...others] = reactions;
 		position: absolute;
 		inset: 0 calc(18 * var(--u)) calc(420 * var(--u));
 	}
+	/* From the first line of the conversation to the field. */
+	.lower {
+		position: absolute;
+		inset: calc(140 * var(--u)) 0 calc(20 * var(--u));
+	}
 	/* The same, below the rule: what happens because of it. */
 	.event-view {
 		inset: calc(100 * var(--u)) calc(50% - 350 * var(--u)) auto;
@@ -296,6 +302,9 @@ const [open, ...others] = reactions;
 		}
 		.event-view {
 			inset-inline: calc(16 * var(--u));
+		}
+		.lower {
+			top: calc(360 * var(--u));
 		}
 		.intro {
 			margin-top: calc(230 * var(--u));

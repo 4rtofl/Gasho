@@ -199,7 +199,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		</svg>
 
 		<div class="screen" aria-hidden="true">
-			<p class="meanwhile">閉じているあいだも、作業は続く</p>
+			<p class="meanwhile"><span>閉じているあいだも、作業は続く</span></p>
 			<div class="window">
 				<div class="sidebar">
 					<div class="brand"><span class="mac"><i /><i /><i /></span><img src="/icon.svg" alt="" />Gasho</div>
@@ -224,7 +224,7 @@ const nth = (place: number) => `--nth: ${place}`;
 						<p>登録の画面を作って、PR&nbsp;を出して</p>
 						<div class="card before">
 							<div><b>作業の工程</b><small>3 件中 1 件完了</small></div>
-							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span>{name}</p>)}
+							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span><span>{name}</span></p>)}
 						</div>
 						<div class="card after">
 							<div><b>Claude</b><small>完了 11:22 · 13 分</small></div>
@@ -239,6 +239,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				<span class="office"><Monitor />会社の Windows</span>
 			</div>
 		</div>
+		<p class="legend"><i></i><span>作業中のセッション</span></p>
 	</div>
 </Once>
 
@@ -246,7 +247,8 @@ const nth = (place: number) => `--nth: ${place}`;
 	.figure {
 		--u: calc(100cqw / 1001);
 		position: relative;
-		height: calc(420 * var(--u));
+		/* Without the names of the computers, which are in the row of the button (Once.astro). */
+		height: calc(388 * var(--u));
 	}
 	svg.wide {
 		width: calc(540 * var(--u));
@@ -303,8 +305,9 @@ const nth = (place: number) => `--nth: ${place}`;
 		stroke: var(--ink);
 		stroke-width: 1.25;
 	}
+	/* On the page, only what works has a color. */
 	.state {
-		fill: var(--idle);
+		fill: var(--ink-soft);
 	}
 	.state.busy:not(.finished) {
 		fill: var(--busy);
@@ -323,7 +326,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		position: relative;
 		display: grid;
 		grid-template-columns: calc(168 * var(--u)) minmax(0, 1fr);
-		height: calc(340 * var(--u));
+		height: calc(368 * var(--u));
 		overflow: hidden;
 		border-radius: calc(12 * var(--u));
 		background: #0a0a0a;
@@ -488,7 +491,7 @@ const nth = (place: number) => `--nth: ${place}`;
 	.before .later {
 		color: var(--soft);
 	}
-	.before p span {
+	.before p > :first-child {
 		--icon: 11;
 		display: grid;
 		place-items: center;
@@ -516,12 +519,32 @@ const nth = (place: number) => `--nth: ${place}`;
 		font-weight: 620;
 		opacity: 0;
 	}
+	/* Under the dots, in the row of the button (Once.astro). */
+	.legend {
+		position: absolute;
+		top: 100%;
+		left: calc(257.4 * var(--u));
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 34px;
+	}
+	.legend i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--busy);
+	}
 	.computers {
 		--icon: 17;
 		display: flex;
 		justify-content: center;
 		gap: calc(34 * var(--u));
-		padding-top: calc(17 * var(--u));
+		/* In the middle of the row of the button, too. */
+		padding-top: calc(31px - 10.5 * var(--u));
 		color: var(--ink);
 		font-size: calc(14 * var(--u));
 		font-weight: 560;
@@ -701,9 +724,14 @@ const nth = (place: number) => `--nth: ${place}`;
 		.meanwhile {
 			font-size: calc(17 * var(--u));
 		}
+		.legend {
+			right: 0;
+			left: auto;
+		}
 		.computers {
 			justify-content: space-between;
 			gap: 0;
+			padding-top: calc(17 * var(--u));
 			font-size: calc(13 * var(--u));
 		}
 		.computers em {

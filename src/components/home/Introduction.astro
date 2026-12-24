@@ -9,7 +9,7 @@ import Film from "../film/Film.astro";
 import Rail from "../Rail.astro";
 import AppWindow from "../window/AppWindow.astro";
 import { during, scenes, still } from "../window/scenes.ts";
-import { onlyInBrowser } from "./browser.ts";
+import InBrowser from "./InBrowser.astro";
 import { topics } from "./topics.ts";
 ---
 
@@ -17,14 +17,15 @@ import { topics } from "./topics.ts";
 	<Film
 		scenes={scenes}
 		still={still}
-		label="Gasho の Reactions の画面。「レビューが付いたら、直して返事をして」と頼むと、レビューが付いたときに、その PR のブランチの worktree でセッションを起動すると決まった"
+		size={[1400, 780]}
+		label="Gasho の Reactions の画面。sample-app の PR にレビューが付いたときに「指摘を直して、返事をして」と送ると決めてあり、14 時 5 分に付いたレビューの指摘 2 件を直して、返事をした"
 	>
 		<AppWindow />
-		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b>PR #42 に、レビューが付いた</p>
+		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>PR #42 に、レビューが付いた</span></p>
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} now={still.scene} />
-			<p class="where">{onlyInBrowser(["kanban"])}</p>
+			<p class="where">会話で列を変える機能は、Beta です。<InBrowser plugin="kanban" /></p>
 		</div>
 	</Film>
 </div>
@@ -41,8 +42,29 @@ import { topics } from "./topics.ts";
 </script>
 
 <style>
+	/* Below what Claude wrote, where nothing else is. */
 	.introduction {
-		--above: 82%;
+		--above: 65%;
+		--aside: 32%;
+	}
+	.introduction :global(.start span) {
+		box-shadow: none;
+	}
+	@media (max-width: 900px) {
+		.introduction {
+			--above: 76%;
+			--aside: 22%;
+		}
+	}
+	@media (max-width: 560px) {
+		.introduction {
+			--above: 86%;
+			--aside: 0;
+		}
+		/* There is no place without words. */
+		.introduction :global(.start) {
+			background: linear-gradient(#0a0a0a00 64%, #0a0a0af7 86%);
+		}
 	}
 	.below {
 		position: relative;
@@ -60,7 +82,9 @@ import { topics } from "./topics.ts";
 	/* Next to the button, which is in a row of its own there. */
 	@media (max-width: 560px) {
 		.where {
-			inset: auto 64px 0 var(--indent);
+			top: calc(100% - 42px);
+			right: 64px;
+			left: var(--indent);
 			margin: 0;
 			font-size: 12.5px;
 			line-height: 1.6;
@@ -101,10 +125,10 @@ import { topics } from "./topics.ts";
 			opacity: 1;
 		}
 	}
-	/* On a wide screen, the window goes beyond the text on both sides, as long as all of it fits on the screen. */
+	/* On a wide screen, the window goes well beyond the text on both sides, as long as all of it fits on the screen. */
 	@media (min-width: 1440px) {
 		.introduction :global(.frame) {
-			margin-inline: calc(-1 * clamp(0px, min(100vw - 1408px, 143vh - 1216px) / 2, 120px));
+			margin-inline: calc(-1 * round(down, clamp(0px, min(100vw - 1408px, 143vh - 1216px) / 2, 120px), 40px));
 		}
 	}
 </style>

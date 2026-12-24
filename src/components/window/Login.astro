@@ -132,8 +132,10 @@ const steps = [
 		color: #ff6467;
 		font-weight: 600;
 	}
+	/* So wide that nothing of the sidebar is in the picture. */
 	.working {
 		width: max-content;
+		padding-right: calc(72 * var(--u));
 	}
 	/* The card is not there without a word. */
 	:global([data-playing]) .end :global(.conclusion) {
@@ -162,6 +164,10 @@ const steps = [
 		margin-top: calc(22 * var(--u));
 	}
 	@container (max-width: 560px) {
+		.working {
+			width: auto;
+			padding: 0;
+		}
 		.answered {
 			display: block;
 			margin-right: 0;

@@ -30,11 +30,14 @@ const { silent } = Astro.props;
 <script>
 	import { motion } from "../film/motion.ts";
 
-	/** How far into the window the top of the figure, or of its part that moves, has to be. */
-	const inside = { rootMargin: "0px 0px -40% 0px" };
+	/** How far into the window the top of the figure, or of its part that moves, has to be: a small one is soon all in view. */
+	const inside = (figure: HTMLElement) => ({
+		rootMargin: `0px 0px -${figure.offsetHeight < innerHeight / 3 ? 25 : 40}% 0px`,
+	});
 
 	for (const once of document.querySelectorAll<HTMLElement>(".once")) {
 		const button = once.querySelector<HTMLButtonElement>(":scope > button");
+		const watched = once.querySelector<HTMLElement>("[data-watch]") ?? once;
 		/** `waits` as at the start, `on` from the start to the end, or, without one, is as drawn. */
 		const move = (state?: "waits" | "on") => {
 			// From the start again, also in the middle.
@@ -47,10 +50,10 @@ const { silent } = Astro.props;
 			watch.disconnect();
 			move("on");
 		};
-		const watch = new IntersectionObserver(([figure]) => figure?.isIntersecting && run(), inside);
+		const watch = new IntersectionObserver(([figure]) => figure?.isIntersecting && run(), inside(watched));
 		const wait = () => {
 			move("waits");
-			watch.observe(once.querySelector("[data-watch]") ?? once);
+			watch.observe(watched);
 		};
 		/** The reader has used what is in the figure: from then on, it moves only when asked to. */
 		let taken = false;
@@ -102,15 +105,16 @@ const { silent } = Astro.props;
 		left: 0;
 		height: 34px;
 		margin-top: 14px;
-		padding: 0;
-		border: 0;
+		padding: 0 15px 0 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 17px;
 		background: none;
-		color: var(--ink-soft);
-		font: 560 13px / 1 var(--font);
+		color: var(--ink);
+		font: 580 13px / 1 var(--font);
 		cursor: pointer;
 	}
 	button:hover {
-		color: var(--ink);
+		border-color: currentColor;
 	}
 	button span {
 		display: flex;

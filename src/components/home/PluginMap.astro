@@ -14,9 +14,9 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
+import { plugins as catalog } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
 import { menu } from "../window/menu.ts";
-import { onlyInBrowser } from "./browser.ts";
 import Once from "./Once.astro";
 import { repositories } from "./sample.ts";
 
@@ -39,7 +39,9 @@ const plugins = [
 	},
 	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする", short: "ayu の配色" },
 ];
-const browser = onlyInBrowser(plugins.map(({ id }) => id));
+/** The app does not show these yet (catalog.ts). */
+const inBrowser = (id: string) => catalog.some((plugin) => plugin.id === id && !plugin.inApp);
+const inApp = plugins.filter(({ id }) => !inBrowser(id)).map(({ name }) => name);
 const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
@@ -69,7 +71,6 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 <Once>
 <div class="plugins">
-	<div class="hint"><p>入れたり外したりすると、<span class="phrase">下の画面が変わります。</span>{browser && <><br />{browser}</>}</p><a href="/plugins/">14 個のプラグインを見る</a></div>
 	<div class="switches">
 		{
 			plugins.map(({ id, name, does, short, on }) => (
@@ -139,12 +140,11 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 				<div class="answer">
 					<div class="from"><b>Claude</b><small>完了 11:31 · 22 分</small></div>
 					<strong>落ちるのを直して、PR&nbsp;#42 を出した</strong>
-					<p>パスワードが違うときに、LoginForm が <span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small>値がまだ入っていないことを表す値。</span></span> を読んで落ちていました。</p>
+					<p>パスワードが違うときに、LoginForm が <span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>値がまだ入っていないことを表す値。</span></span></span> を読んで落ちていました。</p>
 					<ul><li>エラーの文を、欄の下に出すようにした</li><li>パスワードが違うときのテストを 2 件足した</li></ul>
 					<div class="part suggestions" {...part("ok")}>
 						<Sparkles size={14} />
-						{suggestions.map((text, i) => <span class="suggestion"><b>{i + 1}</b>{text}</span>)}
-						<X size={13} />
+						{suggestions.map((text, i) => <span class="offer"><span class="suggestion"><b>{i + 1}</b>{text}</span>{i === suggestions.length - 1 && <X size={13} />}</span>)}
 					</div>
 				</div>
 			</div>
@@ -154,8 +154,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		<div class="panel part" aria-hidden="true" {...part("kaimami")}>
 			<div class="top"><b>覗く</b><small>mac-mini · ログインのエラー</small><X size={14} /></div>
 			<div class="question">質問（任意）</div>
-			<div class="ask"><small>会話には何も残さず、セッションも止めない</small><span><Eye size={13} />覗く</span></div>
-			{peeks.map(({ asked, at, text }) => <div class="reply"><small><span>{asked}</span><span>{at} に覗いた</span></small>{text}</div>)}
+			<div class="ask"><small data-phrases>会話には何も残さず、セッションも止めない</small><span><Eye size={13} />覗く</span></div>
+			{peeks.map(({ asked, at, text }) => <div class="reply"><small><span>{asked}</span><span>{at} に覗いた</span></small><p>{text}</p></div>)}
 		</div>
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>
@@ -163,7 +163,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<div class="key">
 		<span><i></i>プラグインが足した部品</span>
-		<span>部品は、ホーム・設定・ファイルの表示なども合わせて、18 か所に置けます。</span>
+		{inApp.length < plugins.length && <span><span>いまアプリに出るのは {inApp.join(" と ")} で、<span class="phrase">ほかは<a href="/faq/#browser">ブラウザーで開く Gasho</a> に出ます。</span></span></span>}
 	</div>
 </div>
 </Once>
@@ -265,9 +265,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	function turnOn(plugin: Switch) {
 		const { input, parts } = plugin;
 		input.checked = true;
-		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.textContent ?? "");
-		now?.querySelector("b")?.replaceChildren(words[0] ?? "");
-		now?.querySelector("span")?.replaceChildren(words[1] ?? "");
+		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.cloneNode(true).childNodes ?? []);
+		now?.querySelector("b")?.replaceChildren(...(words[0] ?? []));
+		now?.querySelector("span")?.replaceChildren(...(words[1] ?? []));
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
 		if (knob && wide.matches) {
@@ -337,19 +337,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		stroke: var(--wire, var(--ink));
 		stroke-width: 1.5;
 	}
-	.hint {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 8px 26px;
-		margin-bottom: 14px;
-		color: var(--ink-soft);
-		font-size: 13.5px;
-	}
 	a {
 		color: var(--ink);
-		font-size: 15px;
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
@@ -359,7 +348,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	.switches {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 36px;
+		gap: 0 24px;
 		border-top: 1px solid var(--rule);
 	}
 	label {
@@ -437,7 +426,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		--wire: #fff;
 		position: relative;
 		display: flex;
-		height: 576px;
+		height: 504px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: var(--paper);
@@ -643,7 +632,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		width: 100%;
 		max-width: 680px;
 		margin: 0 auto;
-		padding: 22px 28px 0;
+		padding: 18px 28px 0;
 	}
 	.page > p {
 		margin-top: 3px;
@@ -707,6 +696,12 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		border-radius: 12px;
 		color: var(--soft);
 	}
+	/* The last one with the button that closes them. */
+	.offer {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
 	.suggestion {
 		display: flex;
 		align-items: center;
@@ -737,7 +732,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		width: calc(100% - 56px);
 		max-width: 624px;
 		height: 52px;
-		margin: 16px auto 20px;
+		margin: 12px auto 16px;
 		padding: 0 9px 0 18px;
 		border: 1px solid #ffffff2b;
 		border-radius: 18px;
@@ -757,9 +752,10 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	.panel {
 		flex: none;
 		width: 284px;
-		margin: 6px 6px 6px 0;
 		padding: 0 16px;
 		background: var(--paper);
+		border-radius: 0 13px 13px 0;
+		outline-offset: -1.5px;
 	}
 	.top {
 		position: relative;
@@ -817,16 +813,24 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		flex: none;
 	}
 
+	/* In the row of the button (Once.astro). */
 	.key {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		/* Next to the button (Once.astro). */
+		left: 100px;
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 8px 26px;
-		margin-top: 18px;
+		justify-content: flex-end;
+		gap: 0 28px;
+		margin-top: 14px;
 		color: var(--ink-soft);
-		font-size: 13.5px;
+		font-size: 13px;
+		line-height: 34px;
+		text-align: right;
 	}
-	.key span {
+	.key > span {
 		display: inline-flex;
 		align-items: center;
 		gap: 9px;
@@ -870,6 +874,25 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 		.composer {
 			width: calc(100% - 36px);
+		}
+	}
+	@media (min-width: 861px) and (max-width: 1260px) {
+		.suggestions {
+			gap: 5px;
+			padding-inline: 8px;
+		}
+		.suggestion {
+			padding-right: 9px;
+			font-size: 12.5px;
+		}
+		.suggestions > :global(svg:first-child) {
+			display: none;
+		}
+	}
+	/* Over the lines, as there is no other room (--indent, of the figure next to it). */
+	@media (min-width: 861px) and (max-width: 1050px) {
+		.frame {
+			margin-left: calc(-100% * 17.714 / 82.286);
 		}
 	}
 	/* Names to press, and one part of the app at a time, at a size to read. */
@@ -941,6 +964,14 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 			box-sizing: border-box;
 			width: calc(100cqw - 12px);
 			margin: 6px;
+			border-radius: 8px;
+		}
+		.key {
+			position: static;
+			justify-content: flex-start;
+			text-align: left;
+			gap: 6px 22px;
+			line-height: 1.7;
 		}
 		.tabs {
 			padding: 0 15px;

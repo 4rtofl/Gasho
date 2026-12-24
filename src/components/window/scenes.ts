@@ -75,10 +75,10 @@ export const { scenes, still, during } = film(
 			beats: [
 				{ at: 0, moment: "calm" },
 				{ at: 700, moment: "reaction", press: "reaction", cue: about("triggers") },
-				{ at: 1100, look: { at: "teaching", zoom: 1.2, phone: 1.6 } },
+				{ at: 1100, look: { at: "teaching", zoom: 1.57, phone: 1.6 } },
 				{ at: 2300, moment: "teaching", press: "teach" },
 				{ at: send.teach, moment: "taught", press: "send" },
-				{ at: send.teach + 200, look: { at: "rule", zoom: 1.55, phone: 1.6 } },
+				{ at: send.teach + 200, look: { at: "rule", zoom: 1.57, phone: 1.6 } },
 				{ at: send.teach + 1700, moment: "registered" },
 				{ at: send.teach + 4100, moment: "later" },
 				{ at: send.teach + 4300, look: { at: "event", zoom: 1.95, phone: 1.6, over: 700 } },
@@ -108,12 +108,12 @@ export const { scenes, still, during } = film(
 				{ at: send.add + 200, look: { at: "opening", zoom: 1.42, phone: 1.59 } },
 				{ at: send.add + 1500, look: { over: 800 } },
 				{ at: send.add + 2400, moment: "overview", press: "home" },
-				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.2, phone: 1.6 } },
+				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.217, phone: 1.6 } },
 				{ at: send.add + 4700, moment: "waiting" },
 			],
 		},
 	],
-	// What has been asked for next to what has come of it.
-	{ moment: "registered", look: { at: "rule", zoom: 1.213, phone: 1.6 } },
+	// When it runs and what is asked for, and what has come of it.
+	{ moment: "replied", look: { at: "rule", zoom: 1, tablet: 1.217, phone: 1.6 } },
 );
 export type Moment = Parameters<typeof during>[number][0];

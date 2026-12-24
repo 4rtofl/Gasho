@@ -6,11 +6,10 @@
 // A day of the Reactions: what was asked for once, when it happened, and what came of it.
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Zap from "@lucide/astro/icons/zap";
-import { requests } from "../window/scenes.ts";
 import Once from "./Once.astro";
 import { reactions } from "./sample.ts";
 
-const [review, ci, morning] = reactions;
+const [, ci, morning] = reactions;
 const runs = [
 	{
 		at: "9:00",
@@ -19,7 +18,7 @@ const runs = [
 		event: "時刻 09:00",
 		done: "完了 9:02 · 2 分",
 		result: "開いている PR 4\u00a0件を、まとめた",
-		about: ["2\u00a0件はレビュー待ち、2\u00a0件は CI\u00a0待ち", "#37 は、昨日から止まっている"],
+		about: "2\u00a0件はレビュー待ち。#37 は、昨日から止まっている",
 	},
 	{
 		at: "11:52",
@@ -28,34 +27,34 @@ const runs = [
 		event: "CI の終了 #44（失敗）",
 		done: "完了 11:59 · 7 分",
 		result: "落ちたテストの原因を直して、push した",
-		about: ["更新したライブラリで、日付の形が変わっていた", "手元のテストは、すべて通った"],
+		about: "更新したライブラリで、日付の形が変わっていた",
 	},
 	{
-		at: "14:05",
-		reaction: review,
-		asked: requests.teach,
-		event: "レビュー #42（変更の要求）",
-		done: "完了 14:09 · 4 分",
-		result: "指摘の 2\u00a0件を直して、返事をした",
-		about: ["エラーの文を、画面のほかの文にそろえた", "送っているあいだは、ボタンを押せないようにした"],
+		at: "16:20",
+		reaction: { emoji: "📖", name: "レビューの下読み" },
+		asked: "レビューを頼まれたら、差分を読んで要点をまとめて",
+		event: "レビューの依頼 #39",
+		done: "完了 16:24 · 4 分",
+		result: "設定の保存を 1\u00a0か所にまとめた PR。気になる所は 1\u00a0つ",
+		about: "保存に失敗したときに、何も表示されない",
 	},
 ];
 ---
 
 <Once>
-	<div class="day" role="img" aria-label="自動処理の 1 日。9 時に PR をまとめ、CI が落ちたら直し、レビューが付いたら直して返事をしている">
+	<div class="day" role="img" aria-label="自動処理の 1 日。9 時に PR をまとめ、CI が落ちたら直し、レビューを頼まれたら差分の要点をまとめている">
 		{
 			runs.map(({ at, reaction, asked, event, done, result, about }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
-					<p class="asked">{i === 0 && <small>先に頼んでおく</small>}「{asked}」</p>
+					<p class="asked">「{asked}」</p>
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
-						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span><Zap size={12} />{event}</span></span></p>
+						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span class="cause"><Zap size={12} /><span>{event}</span></span></span></p>
 						<div class="answer">
 							<p class="state"><b>Claude</b><span class="works"><LoaderCircle size={13} />作業中</span><span class="done">{done}</span></p>
 							<div class="done">
 								<b>{result}</b>
-								<ul>{about.map((line) => <li>{line}</li>)}</ul>
+								<p>{about}</p>
 							</div>
 						</div>
 					</div>
@@ -91,15 +90,6 @@ const runs = [
 		letter-spacing: -0.01em;
 		text-indent: -0.5em;
 		font-feature-settings: "palt";
-	}
-	.asked small {
-		display: block;
-		margin-bottom: 3px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		font-weight: 400;
-		letter-spacing: 0;
-		text-indent: 0;
 	}
 
 	.when {
@@ -146,7 +136,7 @@ const runs = [
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-		padding: 18px;
+		padding: 18px 20px 20px;
 		border: 1px solid #ffffff24;
 		border-radius: 18px;
 		background: #0a0a0a;
@@ -162,7 +152,7 @@ const runs = [
 		align-items: center;
 		gap: 12px;
 	}
-	.event span span {
+	.cause {
 		display: flex;
 		align-items: center;
 		gap: 5px;
@@ -182,10 +172,8 @@ const runs = [
 	}
 	.answer {
 		flex: 1;
-		padding: 14px 16px 16px;
-		border: 1px solid #ffffff1a;
-		border-radius: 14px;
-		background: #121212;
+		padding-top: 14px;
+		border-top: 1px solid #ffffff1f;
 	}
 	.state {
 		display: flex;
@@ -207,15 +195,9 @@ const runs = [
 		font-size: 15px;
 		line-height: 1.5;
 	}
-	ul {
-		margin: 7px 0 0;
-		padding: 0 0 0 15px;
+	.answer div p {
+		margin-top: 5px;
 		color: #d4d4d4;
-		line-height: 1.65;
-		list-style: disc;
-	}
-	li::marker {
-		color: #737373;
 	}
 
 	:global([data-moves]) .way::before {

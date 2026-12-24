@@ -9,7 +9,10 @@ import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-m
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 import PullCard from "./PullCard.astro";
 
-const lengths = ["8 文字以上（推奨）", "12 文字以上"];
+const answers = [
+	{ name: "送る（推奨）", so: "確認のメールを送るようにする" },
+	{ name: "送らない", so: "登録したら、すぐに使えるようにする" },
+];
 ---
 
 <div class="parallel">
@@ -32,11 +35,11 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 			<span class="commit">登録の画面を足す</span>
 			<div class="question">
 				<b><MessageCircleQuestion size={15} />Claude からの質問</b>
-				<p data-phrases>パスワードは、何文字以上にしますか？</p>
-				{lengths.map((name, i) => <label class="option"><input type="radio" name="length" value={i} /><span>{i + 1}</span>{name}</label>)}
+				<p data-phrases>登録した人に、確認のメールを送りますか？</p>
+				{answers.map(({ name }, i) => <label class="option"><input type="radio" name="mail" value={i} /><span>{i + 1}</span>{name}</label>)}
 				<label class="send"><input type="checkbox" name="answered" /><span class="first">回答する</span><span class="again"><RotateCcw size={12} />答える前に戻す</span></label>
 			</div>
-			<span class="commit after"><span class="eight">8</span><span class="twelve">12</span> 文字より短いと登録できないようにする</span>
+			<span class="commit after">{answers.map(({ so }, i) => <span data-so={i}>{so}</span>)}</span>
 			<div class="end">
 				<div class="after"><PullCard number={46} title="登録の画面を作る" branch="feat/sign-up" added={186} deleted={4} files={5} /></div>
 				<p class="before">質問に答えてみてください。続きを進めて、PR を作ります。</p>
@@ -276,7 +279,7 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 		align-items: center;
 		gap: 6px;
 	}
-	.question:not(:has([name="length"]:checked)) .send {
+	.question:not(:has([name="mail"]:checked)) .send {
 		background: #ffffff26;
 		color: #b5b5b5;
 		pointer-events: none;
@@ -284,8 +287,8 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 
 	.after,
 	.send .again,
-	.sign-up:has([name="length"][value="0"]:checked) .twelve,
-	.sign-up:has([name="length"][value="1"]:checked) .eight {
+	.sign-up:not(:has([name="mail"][value="1"]:checked)) [data-so="1"],
+	.sign-up:has([name="mail"][value="1"]:checked) [data-so="0"] {
 		display: none;
 	}
 	.sign-up .name i {
@@ -297,7 +300,7 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 		visibility: hidden;
 	}
 	/* The question is answered. */
-	.sign-up:has([name="length"]:checked):has([name="answered"]:checked) {
+	.sign-up:has([name="mail"]:checked):has([name="answered"]:checked) {
 		.line::before {
 			border-top-style: solid;
 			opacity: 1;
@@ -386,7 +389,7 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 		.sign-up .line::before {
 			border-left-style: dashed;
 		}
-		.sign-up:has([name="length"]:checked):has([name="answered"]:checked) .line::before {
+		.sign-up:has([name="mail"]:checked):has([name="answered"]:checked) .line::before {
 			border-left-style: solid;
 		}
 		.question::before {
@@ -403,7 +406,7 @@ const lengths = ["8 文字以上（推奨）", "12 文字以上"];
 			top: 5px;
 			left: -28.5px;
 		}
-		.sign-up:not(:has([name="length"]:checked):has([name="answered"]:checked)) .commit.after {
+		.sign-up:not(:has([name="mail"]:checked):has([name="answered"]:checked)) .commit.after {
 			display: none;
 		}
 		.question,

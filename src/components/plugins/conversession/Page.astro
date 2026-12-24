@@ -31,9 +31,7 @@ const states: { when: When; phase: string; spoken: number[]; counted?: number }[
 	{ when: during(["open", "one"]), phase: "最初の一巡", spoken: [0, 0, 0] },
 	{ when: during(["one", "two"]), phase: "最初の一巡", spoken: [0, 1, 0] },
 	{ when: during(["two", "three"]), phase: "最初の一巡", spoken: [1, 1, 0] },
-	{ when: during(["three", "turn"]), phase: "最初の一巡", spoken: [1, 1, 1] },
-	{ when: during(["turn", "four"]), phase: "序盤・残り 14:51", spoken: [1, 1, 1] },
-	{ when: during(["four", "floor"]), phase: "序盤・残り 14:38", spoken: [2, 1, 1] },
+	{ when: during(["three", "floor"]), phase: "最初の一巡", spoken: [1, 1, 1] },
 	{ when: during(["floor", "raised"]), phase: "序盤・残り 14:36", spoken: [2, 1, 1] },
 	{ when: during(["raised", "held"]), phase: "序盤・残り 14:33", spoken: [2, 1, 1] },
 	{ when: during(["held", "spoke"]), phase: "序盤・残り 14:29", spoken: [2, 2, 1] },
@@ -70,8 +68,7 @@ const turns = [
 	},
 	{
 		who: 0,
-		waits: during(["turn", "four"]),
-		said: during(["four"]),
+		said: during(["floor"]),
 		right: true,
 		text: "確かに。ブラウザーだけなら Cookie、アプリもあるならトークンを足す形です。",
 		aside: "CSRF の対策が要ることは、まだ誰も言っていない。",
@@ -202,7 +199,7 @@ const raised = during(["raised", "spoke"]);
 						<div class:list={[you ? "you" : "note", "comes"]} {...said}>{you && <b>あなた</b>}<p>{you ?? note}</p></div>
 					) : (
 						<>
-							<div class:list={["turn", { right }]} style={tint(who)} {...waits}><p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}<small>入力中…</small></p></div>
+							{waits && <div class:list={["turn", { right }]} style={tint(who)} {...waits}><p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}<small>入力中…</small></p></div>}
 							<div class:list={["turn", "comes", { right }]} style={tint(who)} {...said}>
 								<p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}{last && <small class="last">まとめ</small>}</p>
 								<p class="says">{text}</p>

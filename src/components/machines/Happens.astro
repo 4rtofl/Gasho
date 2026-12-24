@@ -45,7 +45,12 @@ const happenings: Happening[] = [
 		name: "gasho-daemon を更新する",
 		short: "Claude Code は続きます",
 		lines: [
-			{ of: "Claude Code", work: true, during: on(), after: on() },
+			{
+				of: "Claude Code",
+				work: true,
+				during: on(),
+				after: on("更新の前から待っていた計画の承認は、ターミナルで答える"),
+			},
 			{
 				of: "ほかのエージェント",
 				work: true,
@@ -73,7 +78,7 @@ const happenings: Happening[] = [
 				of: "Claude Code",
 				work: true,
 				during: off("終わる。送るのを待っていた指示は消える"),
-				after: off("一覧から消える。「過去の会話を開き直す」から選ぶと、同じ会話の続きから進む"),
+				after: off("動いていたものは、一覧から消える。「過去の会話を開き直す」から選ぶと、同じ会話の続きから進む"),
 			},
 			{
 				of: "ほかのエージェント",

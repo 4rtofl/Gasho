@@ -76,7 +76,7 @@ gasho-web service install
 
 ### HTTPS でつなぐ
 
-[Tailscale Serve](https://tailscale.com/kb/1312/serve) などのプロキシを Gasho サーバーと同じマシンで動かし、`https://` を受けさせます。たとえば、`https://gasho.example.ts.net` を 7740 へ、`https://gasho.example.ts.net:8443` を 7742 へ渡すときは、次のように書きます。
+[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) などのプロキシを Gasho サーバーと同じマシンで動かし、`https://` を受けさせます。たとえば、`https://gasho.example.ts.net` を 7740 へ、`https://gasho.example.ts.net:8443` を 7742 へ渡すときは、次のように書きます。
 
 ```ini
 # ~/.config/gasho/hub.env

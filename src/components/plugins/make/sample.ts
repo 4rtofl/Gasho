@@ -81,9 +81,9 @@ export const wish = `Gasho のプラグインを、このフォルダーに作�
 ボタンにする指示：「${requests.join("」「")}」「${another}」
 
 先に読むもの：
-- node_modules/@gasho/plugin-sdk/lib/index.d.ts（画面に足せる場所と、使える関数の型）
-- https://gasho.app/docs/plugins/（作り方と、gasho-plugin.json の書き方）
-- https://github.com/4rtofl/Gasho.Plugins/tree/main/ok（似たことをするプラグインのコード）
+- node_modules/@gasho/plugin-sdk/lib/index.d.ts （画面に足せる場所と、使える関数の型）
+- https://gasho.app/docs/plugins/ （作り方と、gasho-plugin.json の書き方）
+- https://github.com/4rtofl/Gasho.Plugins/tree/main/ok （似たことをするプラグインのコード）
 
 gasho-plugin.json の api には、使った場所と関数が要る版のうち、いちばん新しいものを書いてください。permissions には、使う権限だけを書いてください。
 npx gasho-plugin build が通ったら、gasho-hub plugin add --link dist で入れてください。`;

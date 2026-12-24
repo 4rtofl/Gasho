@@ -1,0 +1,318 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What is written to change the app this deep: a file, whose marked values the visitor can change, or switches.
+// It is there twice: under the window, and on a phone in the text.
+import CopyIcon from "@lucide/astro/icons/copy";
+import { colorNames, label, plugins, requests, themes, working } from "./values.ts";
+
+interface Props {
+	depth: 1 | 2 | 3 | 4 | 5;
+}
+const { depth } = Astro.props;
+const colors = themes[1]?.colors;
+const files = [
+	"my-theme/gasho-plugin.json",
+	"カタログ",
+	"my-board/index.ts",
+	"src/web/index.tsx",
+	"Gasho.GPUI/src/ui/theme.rs",
+];
+const notes = ["", "コードは書かない", "Claude が書き直す", "画面の部分", "作業中の色"];
+---
+
+<div class:list={["written", { file: depth !== 2 }]}>
+	<div class="name">
+		<span>{files[depth - 1]}</span>
+		{depth === 1 ? <button type="button" data-copy><CopyIcon size={14} /><span>コピー</span></button> : <span>{notes[depth - 1]}</span>}
+	</div>
+	{
+		depth === 1 && (
+			<div class="code">
+				<div>{'{ "id": "my-theme", "name": "自分の配色", "version": "1.0.0", "api": "1.6",'}</div>
+				<div>{'  "theme": {'}</div>
+				<div class="colors">
+					{colorNames.map((name, i) => (
+						<label>
+							<span>"{name}": </span>
+							<span class="value">
+								<input type="color" value={colors?.[name]} data-color={name} aria-label={`${name} の色`} />
+								"<span data-shows={name}>{colors?.[name]}</span>"
+							</span>
+							{i < colorNames.length - 1 && ","}
+						</label>
+					))}
+				</div>
+				<div>{"  }"}</div>
+				<div>{"}"}</div>
+			</div>
+		)
+	}
+	{
+		depth === 2 && (
+			<div class="switches">
+				{plugins.map(({ id, name, does }) => (
+					<label>
+						<span class="plugin">{name}</span>
+						<span class="does">{does}</span>
+						<input type="checkbox" role="switch" checked data-switch={id} aria-label={name} />
+						<span class="switch" aria-hidden="true" />
+					</label>
+				))}
+			</div>
+		)
+	}
+	{
+		depth === 3 && (
+			<div class="code">
+				<div>export const state: State&lt;Info&gt; = (card, info) =&gt; {"{"}</div>
+				<div>{"  if (card.sessions.some((s) => s.status === \"busy\"))"}</div>
+				<div>{'    return { column: "agent", reason: "Claude が作業している" };'}</div>
+				<div class="rule" data-rule={requests[0].id}>{'  if (card.pr && info?.failed.includes(card.pr.number))'}</div>
+				<div class="rule" data-rule={requests[0].id}>{'    return { column: "mine", reason: "CI が落ちた" };'}</div>
+				<div class="rule" data-rule={requests[1].id}>{'  if (card.pr?.draft) return { column: "mine", reason: "PR が Draft" };'}</div>
+				<div>{'  if (card.pr) return { column: "github", reason: "PR を出した" };'}</div>
+				<div>{'  return { column: "mine", reason: "PR がまだない" };'}</div>
+				<div>{"};"}</div>
+			</div>
+		)
+	}
+	{
+		depth === 4 && (
+			<div class="code">
+				<div>export default definePlugin({"{"}</div>
+				<div>{"  sessionHeader: [{"}</div>
+				<div>{'    id: "changes",'}</div>
+				<div>
+					{'    label: "'}<input class="text" value={label} maxlength="8" size="8" data-label aria-label="ボタンの名前" spellcheck="false" autocomplete="off" />{'",'}
+				</div>
+				<div>{"    icon: FileDiff,"}</div>
+				<div>{'    panel: { id: "changes" },'}</div>
+				<div>{"  }],"}</div>
+				<div>{"  sessionPanels: { changes: Changes },"}</div>
+				<div>{"});"}</div>
+			</div>
+		)
+	}
+	{
+		depth === 5 && (
+			<div class="code">
+				<div class="faint">/// amber-500: working, waiting for an answer.</div>
+				<div class="removed">pub const AMBER: u32 = 0xfe9a00;</div>
+				<div class="added">
+					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" value={working} data-working aria-label="作業中の色" /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
+				</div>
+				<div class="faint">/// emerald-500: idle, online.</div>
+				<div>pub const EMERALD: u32 = 0x00bc7d;</div>
+				<div class="gap">$ cargo run</div>
+			</div>
+		)
+	}
+</div>
+
+<style>
+	.written {
+		overflow: hidden;
+		border: 1px solid var(--rule);
+		border-radius: 10px;
+		background: var(--inset);
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		height: 38px;
+		padding: 0 18px;
+		border-bottom: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+	.name > span:first-child {
+		color: var(--ink);
+	}
+	.name button {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		margin-right: -8px;
+		padding: 4px 8px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		color: var(--ink-soft);
+		font: 500 13px / 1.5 var(--font);
+		cursor: pointer;
+	}
+	.name button:hover {
+		background: var(--rule);
+		color: var(--ink);
+	}
+	.file .name > span:first-child {
+		font-family: var(--mono);
+		font-size: 12.5px;
+	}
+	/* The code of this page, unlike `.code` in global.css, has parts to change. */
+	.written .code {
+		display: block;
+		padding: 13px 18px;
+		overflow-x: auto;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		font: 400 12.5px / 20px var(--mono);
+		white-space: pre;
+	}
+	.colors {
+		display: grid;
+		grid-template-columns: repeat(2, max-content);
+		gap: 0 32px;
+		padding-left: 4ch;
+	}
+	.value {
+		border-radius: 4px;
+		cursor: pointer;
+	}
+	.value:hover {
+		background: var(--rule);
+	}
+	input[type="color"] {
+		width: 15px;
+		height: 15px;
+		margin: 0 7px 0 0;
+		padding: 0;
+		vertical-align: -3px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 4px;
+		background: none;
+		cursor: pointer;
+		appearance: none;
+	}
+	input[type="color"]::-webkit-color-swatch-wrapper {
+		padding: 0;
+	}
+	input[type="color"]::-webkit-color-swatch {
+		border: 0;
+		border-radius: 3px;
+	}
+	input[type="color"]::-moz-color-swatch {
+		border: 0;
+		border-radius: 3px;
+	}
+	.text {
+		width: 9ch;
+		height: 20px;
+		padding: 0 4px;
+		border: 0;
+		border-bottom: 1px solid var(--ink);
+		border-radius: 0;
+		background: var(--rule);
+		color: var(--ink);
+		font: inherit;
+	}
+	.faint {
+		color: var(--ink-soft);
+	}
+	.removed,
+	.added,
+	.rule {
+		margin: 0 -18px;
+		padding: 0 18px;
+	}
+	.removed {
+		color: var(--ink-soft);
+		text-decoration: line-through;
+	}
+	.added,
+	.rule.on {
+		background: var(--rule);
+		box-shadow: inset 2px 0 0 var(--ink);
+	}
+	.rule:not(.on) {
+		display: none;
+	}
+	.gap {
+		margin-top: 20px;
+	}
+
+	.switches label {
+		display: grid;
+		grid-template-columns: 178px minmax(0, 1fr) auto;
+		gap: 0 16px;
+		align-items: center;
+		height: 51px;
+		padding: 0 18px;
+		font-size: 13.5px;
+		cursor: pointer;
+	}
+	.switches label + label {
+		border-top: 1px solid var(--rule);
+	}
+	.plugin {
+		font-weight: 600;
+	}
+	.does {
+		color: var(--ink-soft);
+	}
+	.switches input {
+		position: absolute;
+		opacity: 0;
+	}
+	.switch {
+		position: relative;
+		width: 34px;
+		height: 20px;
+		border: 1.25px solid var(--ink-soft);
+		border-radius: 10px;
+	}
+	.switch::after {
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 11.5px;
+		height: 11.5px;
+		border-radius: 50%;
+		background: var(--ink-soft);
+		content: "";
+	}
+	:checked + .switch {
+		border-color: var(--ink);
+		background: var(--ink);
+	}
+	:checked + .switch::after {
+		background: var(--paper);
+		translate: 14px 0;
+	}
+	:focus-visible + .switch {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 3px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.switch::after {
+			transition: translate 0.2s;
+		}
+	}
+
+	@media (max-width: 1080px) {
+		.colors {
+			grid-template-columns: max-content;
+		}
+		.switches label {
+			grid-template-columns: minmax(0, 1fr) auto;
+			height: auto;
+			padding: 10px 16px;
+		}
+		.does {
+			grid-row: 2;
+			font-size: 13px;
+			line-height: 1.6;
+		}
+		.switch {
+			grid-row: 1 / 3;
+			grid-column: 2;
+		}
+	}
+</style>

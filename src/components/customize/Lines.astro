@@ -1,0 +1,44 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The lines at the left edge of a depth: those of the depths before run past, and its own sets off from its heading.
+interface Props {
+	depth: number;
+}
+const { depth } = Astro.props;
+---
+
+{Array.from({ length: depth - 1 }, (_, line) => <span class="past" style={`--number: ${line}`} aria-hidden="true" />)}
+<span class="own" style={`--number: ${depth - 1}`} aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>
+
+<style>
+	.past,
+	.own {
+		position: absolute;
+		bottom: 0;
+		left: calc(var(--number) * 7px);
+		border-left: 1.25px solid var(--line);
+	}
+	.past {
+		top: 0;
+	}
+	/* The middle of the heading's one line. */
+	.own {
+		top: calc(var(--head) + 21px);
+		width: calc(var(--indent) - 18px - var(--number) * 7px);
+		border-top: 1.25px solid var(--line);
+		border-top-left-radius: 26px;
+	}
+	.dot {
+		position: absolute;
+		top: calc(var(--head) + 16px);
+		left: calc(var(--indent) - 24px);
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: var(--ink);
+		box-shadow: 0 0 0 4px var(--paper);
+	}
+</style>

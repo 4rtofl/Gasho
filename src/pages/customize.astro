@@ -1,0 +1,494 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Copy from "../components/Copy.astro";
+import App from "../components/customize/App.astro";
+import Lines from "../components/customize/Lines.astro";
+import { requests, themes } from "../components/customize/values.ts";
+import Written from "../components/customize/Written.astro";
+import Page from "../layouts/Page.astro";
+
+const depths = [
+	{ id: "color", name: "色を変える", written: "JSON 1 つ", works: "アプリ" },
+	{ id: "parts", name: "部品を足す", written: "書かずに、カタログから入れる", works: "ブラウザー（一部はアプリ）" },
+	{ id: "rules", name: "部品の決まりを変える", written: "会話で頼むと、Claude が書く", works: "ブラウザー" },
+	{ id: "own-parts", name: "部品を作る", written: "TypeScript か Rust", works: "ブラウザー（一部はアプリ）" },
+	{ id: "code", name: "本体を直す", written: "公開しているコードの、直したい行", works: "自分でビルドしたアプリ" },
+] as const;
+const issue = "https://github.com/4rtofl/Gasho.Epic/issues/1678";
+const repositories = [
+	{ name: "Gasho.GPUI", does: "アプリ", language: "Rust" },
+	{ name: "Gasho.Hub", does: "Gasho サーバー", language: "Go" },
+	{ name: "Gasho.Daemon", does: "セッションを動かす gasho-daemon", language: "Rust" },
+];
+const heads = ["変わるもの", "要るもの", "元に戻すには"];
+const table = [
+	[
+		"画面の地・線・文字・ボタンの色",
+		"Gasho サーバーのマシンで、コマンドを 1 つ",
+		"アプリ",
+		"プラグインの画面で、無効にする",
+	],
+	[
+		"タブ・ボタン・パネル・ページ・一覧の並べ方",
+		"GitHub CLI へのログイン",
+		"ブラウザーの Gasho（一部はアプリ）",
+		"無効にするか、外す",
+	],
+	[
+		"カンバンの列・カードの印・送れる指示",
+		"カンバンと、Claude Code",
+		"ブラウザーの Gasho",
+		"会話で頼むか、別のプラグインを選ぶ",
+	],
+	[
+		"18 か所に置く、自分の部品",
+		"Node.js 24 と、プラグインの SDK",
+		"ブラウザーの Gasho（一部はアプリ）",
+		"プラグインの画面で、外す",
+	],
+	["すべて", "Rust か Go の開発環境", "配っているアプリを入れ直す"],
+];
+---
+
+<Page
+	title="どこまで作り変えられるか — Gasho"
+	description="Gasho は、色を変えることから、アプリの本体を書き換えることまでできます。何を書くと、どこが変わるかを、5 つの段階で、動く画面とコードで見せます。"
+>
+	<div class="walk wrap">
+		<div class="text">
+			<section class="opening" data-depth="0">
+				<h1>どこまで、<br />作り変えられるか。</h1>
+				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。色だけ変えることも、本体を書き換えることもできます。何を書くと、どこが変わるかを、浅いほうから 5 段階で見せます。</p>
+				<ol class="phone">{depths.map(({ id, name, written, works }) => <li><a href={`#${id}`}><b>{name}</b><span>{written}</span><span class="works">{works}</span></a></li>)}</ol>
+			</section>
+
+			<section id="color" data-depth="1">
+				<Lines depth={1} />
+				<h2>色を変える</h2>
+				<p>配色は、色の名前と値を書いた JSON 1 つです。コードの中の色の四角を押して、値を変えてみてください。画面がその色になります。</p>
+				<div class="choices" role="group" aria-label="元にする配色">
+					{themes.map(({ name }) => <button type="button" data-theme-of={name}>{name}</button>)}
+				</div>
+				<div class="inline"><Written depth={1} /></div>
+				<p>コードをコピーして <code>my-theme/gasho-plugin.json</code> に保存し、Gasho サーバーのマシンで次を流すと、アプリもこの色になります。</p>
+				<pre><code>gasho-hub plugin add my-theme</code></pre>
+				<p class="note">文字や線の一部は、暗い地に合わせた色のまま残ります。いまは、暗い配色が向いています。</p>
+			</section>
+
+			<section id="parts" data-depth="2">
+				<Lines depth={2} />
+				<h2>部品を足す</h2>
+				<p>タブ・ボタン・パネル・ページは、プラグインで足します。カタログに 14 個あり、入れると、起動し直さずに画面に出ます。スイッチで、入れたり外したりしてみてください。</p>
+				
+				<div class="inline"><Written depth={2} /></div>
+				<p class="note">この 4 つは、いまはブラウザーで開く Gasho に出ます。アプリに出す作業は、<a href={issue}>GitHub の Issue</a> で進めています。</p>
+				<p class="more"><a href="/plugins/">14 個のプラグインを見る</a></p>
+			</section>
+
+			<section id="rules" data-depth="3">
+				<Lines depth={3} />
+				<h2>部品の決まりを変える</h2>
+				<p>足した部品の中の決まりも、変えられます。カンバンは、どのカードをどの列に置くかを、短い TypeScript のファイルで決めています。画面の横の欄で頼むと、Claude がそのファイルを書き直し、カードがその場で動きます。</p>
+				<div class="choices requests" role="group" aria-label="頼むこと">
+					{requests.map(({ id, text }) => <button type="button" data-request={id}>{text}</button>)}
+				</div>
+				<div class="inline"><Written depth={3} /></div>
+				<p class="note">会話で作る欄は、カンバンの Beta 機能です。コードを自分で書いても、同じように変わります。</p>
+			</section>
+
+			<section id="own-parts" data-depth="4">
+				<Lines depth={4} />
+				<h2>部品を作る</h2>
+				<p>カタログに無い部品は、自分で作れます。画面は React と TypeScript、マシンで動く処理は Node.js で書きます。部品を置ける場所は、<a href="/docs/plugins/#画面に足せる場所">18 か所</a>あります。</p>
+				<p>コードの中のボタンの名前を、書き換えてみてください。作っているフォルダーを Gasho につないでおくと、このように、保存するたびに画面が入れ替わります。</p>
+				<div class="inline"><Written depth={4} /></div>
+				<p class="note">TypeScript で書いたものは、いまはブラウザーで開く Gasho に出ます。Rust で書く形もあり、回答の中で選んだ文のそばなら、アプリにも出せます。</p>
+				<p class="more"><a href="/docs/plugins/">この「変更」のボタンを作る手順</a></p>
+			</section>
+
+			<section id="code" data-depth="5">
+				<Lines depth={5} />
+				<h2>本体を直す</h2>
+				<p>プラグインで届かない所は、本体のコードを直します。たとえば、作業中を示す橙はテーマでは変えられず、アプリのコードの 1 行で決まっています。</p>
+				<div class="inline"><Written depth={5} /></div>
+				<ul class="repositories">
+					{
+						repositories.map(({ name, does, language }) => (
+							<li><a href={`https://github.com/4rtofl/${name}`}>{name}</a><span>{does}</span><span>{language}</span></li>
+						))
+					}
+				</ul>
+				<p class="note">ライセンスは MPL-2.0 です。直したものを人に配るときは、直したファイルのコードも公開します。自分で使うだけなら、要りません。</p>
+			</section>
+		</div>
+
+		<div class="stage">
+			<div class="window" role="img" aria-label="Gasho の画面。左の説明の段階に合わせて、色・部品・カンバンの並び・ボタンの名前・作業中の色が変わる"><div aria-hidden="true"><App /></div></div>
+			<div class="under">
+				<ol data-of="0">
+					<li class="names" aria-hidden="true"><span>段階</span><span>書くもの</span><span>いま動くところ</span></li>
+					{depths.map(({ id, name, written, works }) => <li><a href={`#${id}`}><b>{name}</b><span>{written}</span><span class="works">{works}</span></a></li>)}
+				</ol>
+				{([1, 2, 3, 4, 5] as const).map((depth) => <div data-of={depth} hidden><Written depth={depth} /></div>)}
+			</div>
+		</div>
+	</div>
+
+	<div class="back wrap">
+		{depths.map((_, i) => <span class="end" style={`--number: ${i}`} aria-hidden="true" />)}<span class="ends" aria-hidden="true"></span>
+		<h2><span class="phrase">どの段階からでも、</span><span class="phrase">元に戻せる。</span></h2>
+		<table>
+			<thead><tr><th>段階</th>{heads.map((head) => <th>{head}</th>)}</tr></thead>
+			<tbody>
+				{depths.map(({ id, name }, i) => <tr><th scope="row"><a href={`#${id}`}>{name}</a></th>{table[i]?.map((cell, j) => <td data-label={heads[j]}>{cell}</td>)}</tr>)}
+			</tbody>
+		</table>
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a class="quiet" href="/plugins/">カタログを見る</a><a class="quiet" href="/docs/plugins/">プラグインを作る</a></div>
+	</div>
+	<Copy />
+</Page>
+
+<script>
+	import { customize } from "../components/customize/script.ts";
+
+	const walk = document.querySelector<HTMLElement>(".walk");
+	if (walk) customize(walk);
+</script>
+
+<style>
+	.walk {
+		/* Where the text of a depth starts, and with it the depth's line (Lines.astro). */
+		--head: 17vh;
+		--indent: 54px;
+		display: grid;
+		grid-template-columns: minmax(0, 392px) minmax(0, 1fr);
+		gap: 40px;
+	}
+	.text section {
+		position: relative;
+		min-height: 100vh;
+		padding: var(--head) 0 60px var(--indent);
+	}
+	.text .opening {
+		min-height: calc(100vh - 76px);
+		padding: 72px 0 0;
+	}
+	h1 {
+		font-size: 42px;
+		line-height: 1.3;
+	}
+	h2 {
+		font-size: 30px;
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.text p {
+		margin-top: 16px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+		/* The column is too narrow to break only between phrases. */
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.text .lead {
+		margin-top: 24px;
+		font-size: 16.5px;
+	}
+	.text .note {
+		font-size: 13.5px;
+		line-height: 1.8;
+	}
+	.text code {
+		color: var(--ink);
+	}
+	.text section > :global(.code) {
+		margin-top: 14px;
+	}
+	.text a,
+	.quiet {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.text ol a {
+		text-decoration: none;
+	}
+	.text a:hover,
+	.quiet:hover {
+		text-decoration-color: currentColor;
+	}
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 20px;
+	}
+	.choices button {
+		padding: 7px 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		background: none;
+		color: var(--ink-soft);
+		font: 500 13.5px / 1.6 var(--font);
+		text-align: left;
+		cursor: pointer;
+	}
+	.choices button:hover {
+		border-color: var(--ink-soft);
+		color: var(--ink);
+	}
+	.choices [aria-pressed="true"] {
+		border-color: var(--ink);
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--ink);
+	}
+	.repositories {
+		margin-top: 20px;
+		border-top: 1px solid var(--rule);
+	}
+	.repositories li {
+		display: flex;
+		gap: 12px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 13.5px;
+	}
+	.repositories span:last-child {
+		margin-left: auto;
+	}
+
+	.stage {
+		--tall: min(100vh - 100px, 800px);
+		position: sticky;
+		top: calc((100vh - var(--tall)) / 2);
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		align-self: start;
+		height: var(--tall);
+	}
+	.window {
+		container-type: inline-size;
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+		border-radius: 14px;
+		background: #0a0a0a;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+	}
+	.window > div {
+		height: 100%;
+	}
+	.under {
+		flex: none;
+		height: 246px;
+	}
+	ol {
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--rule);
+		list-style: none;
+	}
+	ol a,
+	.names {
+		display: grid;
+		grid-template-columns: 188px minmax(0, 1fr) 210px;
+		gap: 0 16px;
+		padding: 8px 4px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 14.5px;
+	}
+	.names {
+		padding: 5px 4px;
+		font-size: 13px;
+	}
+	ol b {
+		font-weight: 620;
+	}
+	ol span {
+		color: var(--ink-soft);
+	}
+	/* The same as under the window: for a phone, and where no script puts it there. */
+	.inline {
+		display: none;
+		margin-top: 20px;
+	}
+	@media (scripting: none) {
+		.inline {
+			display: block;
+		}
+	}
+
+	.back {
+		--indent: 54px;
+		padding-top: 100px;
+		padding-bottom: 140px;
+	}
+	.back h2 {
+		padding-left: var(--indent);
+		font-size: clamp(28px, 3.4vw, 44px);
+	}
+	/* The lines of the depths end at this heading: the left one the lowest, so that none crosses another. */
+	.end {
+		position: absolute;
+		top: 0;
+		left: calc(32px + var(--number) * 7px);
+		width: calc(var(--indent) - 22px - var(--number) * 7px);
+		height: calc(144px - var(--number) * 7px);
+		border-bottom: 1.25px solid var(--line);
+		border-left: 1.25px solid var(--line);
+		border-bottom-left-radius: 26px;
+	}
+	.ends {
+		position: absolute;
+		top: 111px;
+		left: calc(32px + var(--indent) - 24px);
+		width: 9px;
+		height: 38px;
+		border-radius: 5px;
+		background: var(--ink);
+	}
+	table {
+		width: 100%;
+		margin-top: 44px;
+		border-collapse: collapse;
+		font-size: 14.5px;
+		line-height: 1.7;
+	}
+	th,
+	td {
+		padding: 15px 24px 15px 0;
+		border-bottom: 1px solid var(--rule);
+		text-align: left;
+		vertical-align: top;
+	}
+	thead th {
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	tbody th {
+		font-size: 15.5px;
+		font-weight: 620;
+		white-space: nowrap;
+	}
+	td {
+		color: var(--ink-soft);
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 14px 26px;
+		margin-top: 44px;
+		font-size: 15px;
+	}
+	.phone {
+		display: none;
+	}
+
+	@media (max-width: 1080px) {
+		.walk {
+			--head: 44px;
+			--indent: 44px;
+			--window: min(36vh, 300px);
+			display: flex;
+			flex-direction: column;
+			gap: 0;
+		}
+		/* The window comes after the opening, and stays while the rest goes by under it. */
+		.text {
+			display: contents;
+		}
+		.text section {
+			order: 2;
+			min-height: 0;
+			padding-bottom: 72px;
+			scroll-margin-top: calc(var(--window) + 24px);
+		}
+		.text .opening {
+			order: 0;
+			min-height: 0;
+			padding: 36px 0 28px;
+		}
+		.stage {
+			top: 0;
+			z-index: 1;
+			order: 1;
+			align-self: stretch;
+			height: auto;
+			margin: 0 -20px;
+			padding: 12px 20px;
+			background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
+			box-shadow: 0 1px 0 var(--rule);
+		}
+		.window {
+			flex: none;
+			height: var(--window);
+		}
+		.under {
+			display: none;
+		}
+		.phone {
+			display: block;
+			margin-top: 24px;
+		}
+		ol a {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 11px 0;
+			line-height: 1.65;
+		}
+		ol .works::before {
+			content: "いま動くところ：";
+		}
+		.inline {
+			display: block;
+		}
+		.back {
+			--indent: 44px;
+			padding-top: 100px;
+		}
+		.end {
+			left: calc(20px + var(--number) * 7px);
+		}
+		.ends {
+			left: calc(20px + var(--indent) - 24px);
+		}
+		thead {
+			display: none;
+		}
+		table,
+		tbody,
+		tr,
+		th,
+		td {
+			display: block;
+		}
+		tr {
+			padding: 18px 0;
+			border-bottom: 1px solid var(--rule);
+		}
+		th,
+		td {
+			padding: 0;
+			border: 0;
+		}
+		td {
+			display: grid;
+			grid-template-columns: 104px minmax(0, 1fr);
+			margin-top: 6px;
+		}
+		td::before {
+			color: var(--ink-faint);
+			font-size: 13px;
+			content: attr(data-label);
+		}
+	}
+</style>

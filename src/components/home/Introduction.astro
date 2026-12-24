@@ -53,6 +53,26 @@ import { topics } from "./topics.ts";
 		background: #ecebe6;
 		box-shadow: none;
 	}
+	/* Under the list, where nothing is written, and at the bottom of the screen while the window goes on below it. */
+	@media (min-width: 901px) {
+		.introduction :global(.film .frame) {
+			overflow: clip;
+		}
+		.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .start) {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			padding: 18% 46.2% 0 0;
+		}
+		.introduction :global(.film .start)::before {
+			flex: 0 0 60%;
+			content: "";
+		}
+		.introduction :global(.film .start span) {
+			position: sticky;
+			bottom: 24px;
+		}
+	}
 	@media (max-width: 900px) {
 		.introduction {
 			--above: 76%;

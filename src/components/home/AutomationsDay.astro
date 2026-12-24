@@ -351,10 +351,11 @@ const runs = [
 			margin-top: 12px;
 			padding: 14px;
 		}
-		.run:not(:nth-child(2)) :is(.event, .done p) {
+		/* What it waits for is in the words above. */
+		.event {
 			display: none;
 		}
-		.run:not(:nth-child(2)) .answer {
+		.answer {
 			padding-top: 0;
 			border-top: 0;
 		}

@@ -57,7 +57,7 @@ const sessions = [
 	{
 		repository: "sample-app",
 		names: [
-			{ name: "ログインの画面", branch: "fix/login-error", open: true },
+			{ name: "ログインのエラー", branch: "fix/login-error", open: true },
 			{ name: "レビューの返事", branch: "fix/login-error" },
 			{ name: "README", branch: "docs/readme", busy: true },
 			{ name: "依存の更新", branch: "chore/update-deps", busy: true },
@@ -134,13 +134,13 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		<div class="main" aria-hidden="true">
 			<div class="tabs">
 				<History size={15} />
-				<span class="tab open"><i />ログインの画面<X size={13} /></span>
+				<span class="tab open"><i />ログインのエラー<X size={13} /></span>
 				<span class="tab other"><i />レビューの返事<X size={13} /></span>
 				<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#12</span><span><GitPullRequest size={14} />#42</span></span>
 				<Plus size={15} />
 			</div>
 			<div class="header">
-				<div><b>ログインの画面</b><small>mac-mini · /work/login-error</small></div>
+				<div><b>ログインのエラー</b><small>mac-mini · /work/login-error</small></div>
 				<span class="part peek" {...part("kaimami")}><Eye size={14} />覗く</span>
 			</div>
 			<div class="page">
@@ -162,7 +162,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		</div>
 
 		<div class="panel part" aria-hidden="true" {...part("kaimami")}>
-			<div class="top"><b>覗く</b><small>mac-mini · ログインの画面</small><X size={14} /></div>
+			<div class="top"><b>覗く</b><small>mac-mini · ログインのエラー</small><X size={14} /></div>
 			<div class="question">質問（任意）</div>
 			<div class="ask"><small>会話には何も残さず、セッションも止めない</small><span><Eye size={13} />覗く</span></div>
 			{peeks.map(({ asked, at, text }) => <div class="reply"><small><span>{asked}</span><span>{at} に覗いた</span></small>{text}</div>)}

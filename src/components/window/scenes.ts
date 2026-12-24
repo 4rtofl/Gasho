@@ -29,7 +29,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "指示する",
-			length: send.fix + 10700,
+			length: send.fix + 11600,
 			beats: [
 				{ at: 0, moment: "empty" },
 				{ at: 400, look: { at: "composer", zoom: 1.75, phone: 1.6 } },
@@ -39,8 +39,9 @@ export const { scenes, still, during } = film(
 				{ at: send.fix + 2100, moment: "found" },
 				{ at: send.fix + 3200, moment: "fixed" },
 				{ at: send.fix + 4500, moment: "tested" },
-				{ at: send.fix + 5800, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
-				{ at: send.fix + 9100, look: {} },
+				{ at: send.fix + 5800, moment: "created" },
+				{ at: send.fix + 6900, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
+				{ at: send.fix + 10000, look: {} },
 			],
 		},
 		{

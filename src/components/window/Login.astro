@@ -43,14 +43,19 @@ const steps = [
 	{
 		name: "PR を出す",
 		later: during(["empty", "tested"]),
-		now: during(["tested", "opened"]),
-		done: during(["opened"]),
+		now: during(["tested", "created"]),
+		done: during(["created"]),
 		tools: [
 			{ name: "Bash", on: "git push" },
 			{ name: "Bash", on: "gh pr create" },
 		],
 	},
-	{ name: "CI を待つ", later: during(["empty", "opened"]), now: during(["opened"]), tools: [] },
+	{
+		name: "CI を待つ",
+		later: during(["empty", "created"]),
+		now: during(["created"]),
+		tools: [{ name: "Bash", on: "gh pr checks" }],
+	},
 ];
 ---
 
@@ -129,6 +134,10 @@ const steps = [
 	}
 	.working {
 		width: max-content;
+	}
+	/* The card is not there without a word. */
+	:global([data-playing]) .end :global(.conclusion) {
+		animation-delay: 0s;
 	}
 	.end {
 		position: relative;

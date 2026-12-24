@@ -97,7 +97,7 @@ import Page from "../layouts/Page.astro";
 	<section class="part wrap">
 		<div class="about">
 			<h2><span class="phrase">worktree が</span> <span class="phrase">500 個でも、</span><span class="phrase">一覧は軽い。</span></h2>
-			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。macOS 用のダウンロードは、31.6&nbsp;MB です。</p>
+			<p>ブラウザーを中に持たない、Rust で書いたネイティブのアプリです。エディターの Zed と同じ GPUI で描きます。macOS&nbsp;用のダウンロードは、約&nbsp;32&nbsp;MB です。</p>
 		</div>
 		<div class="figure"><Numbers /></div>
 	</section>
@@ -248,7 +248,7 @@ import Page from "../layouts/Page.astro";
 		display: grid;
 		/* The text is where the ones above are (Stop.astro). */
 		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
-		align-items: end;
+		align-items: first baseline;
 		gap: 20px 24px;
 	}
 	.about h2 {

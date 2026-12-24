@@ -154,8 +154,8 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		<div class="panel part" aria-hidden="true" {...part("kaimami")}>
 			<div class="top"><b>覗く</b><small>mac-mini · ログインのエラー</small><X size={14} /></div>
 			<div class="question">質問（任意）</div>
-			<div class="ask"><small>会話には何も残さず、セッションも止めない</small><span><Eye size={13} />覗く</span></div>
-			{peeks.map(({ asked, at, text }) => <div class="reply"><small><span>{asked}</span><span>{at} に覗いた</span></small>{text}</div>)}
+			<div class="ask"><small data-phrases>会話には何も残さず、セッションも止めない</small><span><Eye size={13} />覗く</span></div>
+			{peeks.map(({ asked, at, text }) => <div class="reply"><small><span>{asked}</span><span>{at} に覗いた</span></small><p>{text}</p></div>)}
 		</div>
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>

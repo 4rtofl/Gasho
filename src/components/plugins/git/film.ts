@@ -13,7 +13,7 @@ export const { scenes, still, during } = film(
 		{
 			name: "Issue を読みながら、頼める",
 			about: "コメントまで読んで、左の入力欄にそのまま頼みを書けます。",
-			length: 14300 + typed,
+			length: 20000 + typed,
 			beats: [
 				{ at: 0, moment: "talk", look: beside },
 				{ at: 1500, moment: "list", press: "issues" },
@@ -22,6 +22,7 @@ export const { scenes, still, during } = film(
 				{ at: 9400, moment: "ready", look: { at: ["composer", "comment"], zoom: beside.zoom, phone: 1 } },
 				{ at: 11100, moment: "writing", press: "field" },
 				{ at: 12100 + typed, moment: "asked", press: "send" },
+				{ at: 14600 + typed, moment: "finished" },
 			],
 		},
 		{
@@ -29,7 +30,7 @@ export const { scenes, still, during } = film(
 			about: "チェックとレビューの結果が、本文と一緒に並びます。",
 			length: 10200,
 			beats: [
-				{ at: 0, moment: "finished", look: beside },
+				{ at: 0, moment: "done", look: beside },
 				{ at: 1300, moment: "pulls", press: "pulls" },
 				{ at: 3000, moment: "pull", press: "pull-33" },
 				{ at: 4100, look: { at: ["pull-title", "approval"], zoom: 1.42, phone: 1 } },

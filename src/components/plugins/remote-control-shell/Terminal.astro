@@ -35,6 +35,7 @@ const lines: { when: When; html: string }[] = [
 </div>
 <div class="content">
 	<i class="near" data-spot="terminal"></i>
+	<i class="both" data-spot="both"></i>
 	<div class="terminal">
 		<div {...during(["opened"])}>
 			<p>
@@ -97,8 +98,16 @@ const lines: { when: When; html: string }[] = [
 		position: absolute;
 		top: 0;
 		right: 0;
-		width: calc(640 * var(--u));
-		height: calc(410 * var(--u));
+		width: calc(620 * var(--u));
+		height: calc(330 * var(--u));
+	}
+	/* From the agent's steps in the conversation to the end of a line in the log. */
+	.both {
+		position: absolute;
+		top: calc(59 * var(--u));
+		right: calc(186 * var(--u));
+		width: calc(836 * var(--u));
+		height: calc(420 * var(--u));
 	}
 	p {
 		min-height: 1.55em;
@@ -119,7 +128,7 @@ const lines: { when: When; html: string }[] = [
 		color: #f0716b;
 	}
 	.terminal :global(.dim) {
-		color: #6b7280;
+		color: color-mix(in srgb, #e6e6e6 50%, #16171b);
 	}
 	.cursor {
 		display: inline-block;

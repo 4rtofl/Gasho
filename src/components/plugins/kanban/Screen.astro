@@ -93,7 +93,8 @@ const counts = (id: string, count: number) => {
 		}
 	</div>
 
-	<i class="near" data-spot="near" />
+	<i class="near" data-spot="columns"></i>
+	<i class="near lower" data-spot="cards"></i>
 	<div class="menu appears" {...during(["menu", "chosen"])}>
 		<p><b>og-image</b><span>PR がまだない</span></p>
 		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
@@ -223,13 +224,16 @@ const counts = (id: string, count: number) => {
 		text-align: center;
 	}
 
-	/* Where the camera goes: the three columns that a card moves through, down to the end of its menu. */
+	/* Where the camera goes: the three columns that a card moves through. Lower, there is room for a card's menu. */
 	.near {
 		position: absolute;
-		top: calc(88 * var(--u));
-		left: 0;
-		width: calc(990 * var(--u));
-		height: calc(500 * var(--u));
+		top: calc(97 * var(--u));
+		left: calc(15 * var(--u));
+		width: calc(782 * var(--u));
+		height: calc(405 * var(--u));
+	}
+	.near.lower {
+		top: calc(162 * var(--u));
 	}
 
 	.along {

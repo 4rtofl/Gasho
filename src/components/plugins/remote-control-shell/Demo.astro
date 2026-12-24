@@ -10,7 +10,7 @@ import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
-import { during, scenes, still } from "./film.ts";
+import { during, scenes, still, WIDTH } from "./film.ts";
 import Terminal from "./Terminal.astro";
 
 const open = during(["opened", "closed"], ["again"]);
@@ -24,7 +24,7 @@ const states: Is[] = [
 <Film
 	scenes={scenes}
 	still={still}
-	size={[1400, 720]}
+	size={[WIDTH, 660]}
 	phone={[520, 720]}
 	label="作業中の会話の横のシェルで開発サーバーを動かすと、エージェントがファイルを直すたびに、ログが 1 行増える。パネルを閉じても動き続け、開き直すと、閉じていたあいだの行も出ている"
 >
@@ -37,6 +37,7 @@ const states: Is[] = [
 			states={states}
 			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
 			panel={open}
+			wide
 			aside={during(["watched", "updated"])}
 		>
 			<Answer at="15:18" request="登録の画面に、パスワードの強さを出して" took="15:24 · 6 分" when={finished}>

@@ -15,7 +15,6 @@ pages-customize = カスタマイズ
 pages-plugins = プラグイン
 pages-agents = エージェントとアカウント
 pages-agents-short = エージェント
-pages-machines = マシン構成
 pages-automations = 自動処理
 pages-screen = 画面操作
 pages-how = 仕組みとデータの流れ

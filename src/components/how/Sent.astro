@@ -3,17 +3,17 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What goes to someone else's service, a thing a line: what, to whom, and whether it can be stopped. Two of these on a
-// page have the same columns.
+// What goes to someone else's service, a thing a line: what, to whom, and whether it can be stopped.
 import Check from "@lucide/astro/icons/check";
 import Minus from "@lucide/astro/icons/minus";
+import Triangle from "@lucide/astro/icons/triangle";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../texts.ts";
 
 interface Props {
-	/** `can` is whether the reader can stop it (left out for what the agent cannot do without), and `stop` how, in a few
-	 * words. `what`, `to` and `stop` are HTML. */
-	rows: { what: string; when: string; to: string; can?: boolean; stop: string }[];
+	/** `can` is whether the reader can stop it, or some of it (left out for what the agent cannot do without), and `stop`
+	 * how, in a few words. `what`, `to` and `stop` are HTML. */
+	rows: readonly { what: string; when: string; to: string; can?: boolean | "partly"; stop: string }[];
 }
 const { rows } = Astro.props;
 ---
@@ -26,7 +26,7 @@ const { rows } = Astro.props;
 				<li>
 					<span class="what"><b set:html={what} /><small>{when}</small></span>
 					<span><span class="says">{text("how-it-works-to")}：</span><span set:html={to} /></span>
-					<span class="stop">{can ? <Check size={16} /> : can === false ? <X size={16} /> : <Minus size={16} />}<span set:html={stop} /></span>
+					<span class="stop">{can === "partly" ? <Triangle size={16} /> : can ? <Check size={16} /> : can === false ? <X size={16} /> : <Minus size={16} />}<span set:html={stop} /></span>
 				</li>
 			))
 		}

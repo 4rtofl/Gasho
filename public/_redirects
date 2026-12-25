@@ -7,3 +7,7 @@
 /terminal/ /docs/terminal/ 301
 /examples /docs/usage/#指示の例 301
 /examples/ /docs/usage/#指示の例 301
+
+# A page that went into another. The browser keeps the # of the old address, and both parts that had one are there.
+/machines /how-it-works/ 301
+/machines/ /how-it-works/ 301

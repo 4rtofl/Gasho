@@ -5,12 +5,11 @@
 
 import Figure from "../components/how/Figure.astro";
 import Sent from "../components/how/Sent.astro";
+import Stops from "../components/how/Stops.astro";
 import SectionHead from "../components/SectionHead.astro";
-import Table from "../components/Table.astro";
 import Page from "../layouts/Page.astro";
 import { html, text } from "../texts.ts";
 
-const sent = "/docs/spec/#外部に送信されるデータ";
 const services = [
 	{
 		what: html("how-it-works-work"),
@@ -44,7 +43,7 @@ const services = [
 		when: text("how-it-works-image-when"),
 		to: html("how-it-works-image-to"),
 		can: false,
-		stop: html("how-it-works-cannot"),
+		stop: html("how-it-works-image-stop"),
 	},
 	{
 		what: html("how-it-works-plugin"),
@@ -53,46 +52,14 @@ const services = [
 		can: true,
 		stop: html("how-it-works-plugin-stop"),
 	},
-];
-
-const asked = [
 	{
-		what: html("how-it-works-server"),
-		when: text("how-it-works-server-when"),
-		to: html("how-it-works-releases"),
-		can: true,
-		stop: html("how-it-works-server-stop"),
+		what: html("how-it-works-release"),
+		when: text("how-it-works-release-when"),
+		to: html("how-it-works-release-to"),
+		can: "partly",
+		stop: html("how-it-works-release-stop"),
 	},
-	{
-		what: html("how-it-works-app"),
-		when: text("how-it-works-app-when"),
-		to: html("how-it-works-releases"),
-		can: false,
-		stop: html("how-it-works-cannot"),
-	},
-	{
-		what: html("how-it-works-web"),
-		when: text("how-it-works-web-when"),
-		to: html("how-it-works-releases"),
-		can: false,
-		stop: html("how-it-works-cannot"),
-	},
-	{
-		what: html("how-it-works-install"),
-		when: text("how-it-works-install-when"),
-		to: html("how-it-works-install-to"),
-		can: true,
-		stop: html("how-it-works-install-stop"),
-	},
-];
-
-const connections = [
-	{ name: text("how-it-works-listens"), cells: [html("how-it-works-listens-text")] },
-	{ name: text("how-it-works-near"), cells: [html("how-it-works-near-text")] },
-	{ name: text("how-it-works-far"), cells: [html("how-it-works-far-text")] },
-	{ name: text("how-it-works-code"), cells: [html("how-it-works-code-text")] },
-	{ name: text("how-it-works-can"), cells: [html("how-it-works-can-text")] },
-];
+] as const;
 ---
 
 <Page title={`${text("pages-how")} — Gasho`} description={text("how-it-works-about")}>
@@ -104,34 +71,21 @@ const connections = [
 		<Figure />
 
 		<section id="services">
-			<SectionHead links={[[text("how-it-works-services-more"), sent]]}>
-				<Fragment set:html={html("how-it-works-services")} />
+			<SectionHead links={[[text("how-it-works-services-more"), "/docs/spec/#外部に送信されるデータ"]]}>
+				{text("how-it-works-services")}
 				<Fragment slot="says">{text("how-it-works-services-says")}</Fragment>
 			</SectionHead>
 			<div class="under"><Sent rows={services} /></div>
 		</section>
 
-		<section id="developers">
-			<SectionHead links={[[text("how-it-works-developers-more"), sent]]}>
-				<Fragment set:html={html("how-it-works-developers")} />
-				<Fragment slot="says">{text("how-it-works-developers-says")}</Fragment>
+		<section id="stops">
+			<SectionHead links={[[text("how-it-works-stops-more"), "/docs/daemon-setup/#マシンやプログラムが停止したとき"]]}>
+				{text("how-it-works-stops")}
 			</SectionHead>
-			<div class="under"><Sent rows={asked} /></div>
+			<div class="under"><Stops /></div>
 		</section>
 
-		<section id="connections">
-			<SectionHead
-				links={[
-					[text("how-it-works-connections-outside"), "/docs/hub-setup/#接続に使用する-url"],
-					[text("how-it-works-connections-ports"), "/docs/spec/#ポートと通信先"],
-				]}
-			>
-				{text("how-it-works-connections")}
-			</SectionHead>
-			<div class="under"><Table heads={[text("how-it-works-connections-item"), text("how-it-works-connections-text")]} rows={connections} quiet /></div>
-		</section>
-
-		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a><a href="/machines/#stops">{text("how-it-works-stops")}</a><a href="/docs/spec/">{text("how-it-works-spec")}</a></div>
+		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a></div>
 	</div>
 </Page>
 
@@ -150,24 +104,9 @@ const connections = [
 	.under {
 		margin-top: 36px;
 	}
-	/* The answers are to be read, too. */
-	.under :global(td) {
-		color: var(--ink);
-	}
 	.action {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 14px 28px;
-		margin: 100px 0 130px;
-		font-size: 15px;
-	}
-	.action a:not(.button) {
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.action a:not(.button):hover {
-		text-decoration-color: currentColor;
+		margin-top: 110px;
+		padding-bottom: 130px;
 	}
 	@media (max-width: 860px) {
 		.intro {
@@ -184,7 +123,8 @@ const connections = [
 			margin-top: 24px;
 		}
 		.action {
-			margin: 72px 0 96px;
+			margin-top: 72px;
+			padding-bottom: 96px;
 		}
 	}
 </style>

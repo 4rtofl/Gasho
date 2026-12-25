@@ -29,6 +29,15 @@ curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 - Linux では `loginctl enable-linger` を一度実行しておくと、ログアウト中も動作を続けます
 - プラグインを使う場合は、このマシンにも [GitHub CLI](https://cli.github.com/) をインストールし、`gh auth login` を実行しておきます
 
+### VPS にインストールする
+
+VPS など、LAN の外にあるマシンでは、インストールする前に Tailscale を設定しておきます。最初から Tailscale のアドレスでアプリを登録できます。
+
+1. そのマシンと手元のパソコンで、「[Tailscale で接続する](#tailscale-で接続する)」の手順 1 と 2 を済ませる
+2. そのマシンで `tailscale ip -4` を実行し、Tailscale のアドレスを確認する
+3. 手元のパソコンから、`ssh <ユーザー名>@<確認したアドレス>` で一度接続する
+4. [インストーラー](https://gasho.app/download/#installer)の「＋」から、同じ `<ユーザー名>@<確認したアドレス>` を追加してインストールする
+
 ## アプリとマシンを登録する
 
 次のコマンドで登録コードを発行します。コードは 10 分間有効で、1 回だけ使用できます。
@@ -67,7 +76,7 @@ gasho-hub revoke <ID>
 
 ### Tailscale で接続する
 
-初期設定では、LAN からの接続だけを受け付けます。次の手順で、Tailscale からの接続も許可します。VPS など LAN の外にあるマシンでは、Gasho サーバーをインストールする前に手順 1 と 2 を済ませておくと、最初から Tailscale のアドレスでアプリを登録できます。
+初期設定では、LAN からの接続だけを受け付けます。次の手順で、Tailscale からの接続も許可します。これから VPS にインストールする場合は、先に「[VPS にインストールする](#vps-にインストールする)」をご覧ください。
 
 1. Gasho サーバーのマシンと、外出先で使うパソコンの両方に [Tailscale](https://tailscale.com/download) をインストールし、同じアカウントでログインする
 2. Gasho サーバーのマシンで次のコマンドを実行し、`hub.env` と `web.env` の両方に `GASHO_ALLOW_NETS` の行を追加する。すでに行がある場合は、ファイルを開いて編集する

@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import type { PluginId } from "./catalog.ts";
+
 const files = import.meta.glob<{ default: (props: object) => unknown }>("./*/Demo.astro", { eager: true });
 
 /** The film of each plugin, by its id. A plugin that has one has a page. */
@@ -13,7 +15,7 @@ export const demos = new Map(
  * Where the button that starts a film is: where its first picture is empty. How far down its top is, and how far to
  * the right its middle, in % of the window. All of it is above the end of a window that is 860 px high.
  */
-export const buttons: Record<string, { wide: [down: number, right?: number]; phone: number }> = {
+export const buttons: Record<PluginId, { wide: [down: number, right?: number]; phone: number }> = {
 	kanban: { wide: [58, 54.3], phone: 76 },
 	"github-implement": { wide: [61.5], phone: 79 },
 	"github-review": { wide: [81.5, 15], phone: 78 },

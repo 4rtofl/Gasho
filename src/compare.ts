@@ -126,6 +126,7 @@ interface Catalog {
 	plugins: {
 		id: string;
 		name: string;
+		version: string;
 		description: string;
 		genre: string;
 		permissions: string[];
@@ -142,7 +143,7 @@ const ids = (all: { id: string }[]) =>
 		.join("・");
 checks.push(compare("catalog.ts のプラグイン", ids(plugins), url, async () => [ids((await catalog(url)).plugins)]));
 const names = "Gasho.GPUI/src/plugin.rs";
-for (const { id, name, does, genre, permissions = {}, node = false } of plugins) {
+for (const { id, name, version, does, genre, permissions = {}, node = false } of plugins) {
 	const theirs = async () => {
 		const { genres, plugins } = await catalog(url);
 		const plugin = plugins.find((plugin) => plugin.id === id);
@@ -152,6 +153,7 @@ for (const { id, name, does, genre, permissions = {}, node = false } of plugins)
 	const needs = (labels: string[]) => labels.sort().join("・") || "なし";
 	checks.push(
 		compare(`${id} の name`, name, url, async () => [(await theirs()).name]),
+		compare(`${id} の version`, version, url, async () => [(await theirs()).version]),
 		compare(`${id} の does`, does, url, async () => [(await theirs()).description]),
 		compare(`${id} の genre`, genre, url, async () => [(await theirs()).genre]),
 		// The app names the permissions, and its daemon part needs Node.js where it is not wasm.

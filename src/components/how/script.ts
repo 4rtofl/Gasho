@@ -152,6 +152,8 @@ export function how(root: HTMLElement) {
 	for (const radio of root.querySelectorAll<HTMLInputElement>("[name=setup]"))
 		radio.addEventListener("change", () => {
 			setup = radio.value as Setup;
+			for (const install of root.querySelectorAll<HTMLElement>("[data-install]"))
+				install.classList.toggle("chosen", install.dataset.install === setup);
 			for (const { svg } of drawings) {
 				for (const text of svg.querySelectorAll<SVGTextElement>(".owner")) {
 					const name = text.dataset[setup];

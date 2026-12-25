@@ -74,7 +74,7 @@ export const columns: { name: string; color: string; why?: string; cards: Card[]
 				is: "failed",
 			},
 			{ pull: draft, name: "sign-up", since: 21, title: text("sample-sign-up-pull"), chip: "PR #46", is: "draft" },
-			{ pull: open, name: "contact-form", since: 24 * 60, title: text("home-board-form"), chip: "PR #37", is: "still" },
+			{ pull: open, name: "contact-form", since: 24 * 60, title: text("home-board-form"), chip: "PR #37" },
 			{ pull: open, name: "PR #45", since: 60, title: text("home-board-steps"), chip: text("home-board-no-worktree") },
 		],
 	},

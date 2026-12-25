@@ -7,36 +7,19 @@ import { text } from "../../texts.ts";
 import * as values from "./values.ts";
 
 const themeNames = () => ({
-	gasho: "Gasho",
-	own: text("customize-color-own"),
+	gasho: text("customize-color-standard"),
 	ayu: "ayu Dark",
 	vscode: "VS Code Dark 2026",
 });
 export const themes = (names = themeNames()) => values.themes.map((theme) => ({ ...theme, name: names[theme.id] }));
 
 const pluginTexts = () => ({
+	"word-meaning": { name: "Word Meaning", does: text("home-plugins-meaning-does") },
 	"github-implement": { name: "GitHub Implement", does: text("customize-parts-pulls") },
 	"remote-control-shell": { name: "Remote Control Shell", does: text("customize-parts-shell") },
-	ok: { name: "OK", does: text("customize-parts-next") },
 	kanban: { name: text("app-board"), does: text("customize-parts-board") },
 });
 export const plugins = (texts = pluginTexts()) => values.plugins.map((plugin) => ({ ...plugin, ...texts[plugin.id] }));
-
-/** What Claude is asked for, what it answers, and why the card is then in its column. */
-const requestTexts = () => ({
-	ci: {
-		text: text("window-board-idea-failed"),
-		answer: text("customize-rules-failed-answer"),
-		why: text("customize-rules-failed-why"),
-	},
-	draft: {
-		text: text("window-board-idea-draft"),
-		answer: text("customize-rules-draft-answer"),
-		why: text("customize-rules-draft-why"),
-	},
-});
-export const requests = (texts = requestTexts()) =>
-	values.requests.map((request) => ({ ...request, ...texts[request.id] }));
 
 /** What stands on the visitor's own button: at first, and then in turn, while the window changes by itself. */
 export const labels = () => [
@@ -54,11 +37,6 @@ const scenes = () => [
 	],
 	themes().map(({ name }) => ({ name, length: 4500 })),
 	plugins().map(({ name }) => ({ name, length: 4500 })),
-	[
-		{ name: text("customize-rules-none"), length: 4000 },
-		{ name: text("customize-rules-failed"), length: 8000 },
-		{ name: text("customize-rules-draft"), length: 8000 },
-	],
 	labels().map((name) => ({ name, length: 4000 })),
 	[text("customize-code-pink"), text("customize-code-blue"), text("customize-code-purple")].map((name) => ({
 		name,

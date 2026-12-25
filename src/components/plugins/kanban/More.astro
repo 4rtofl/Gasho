@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The rule that puts a card in a column, line by line (plugins/AGENTS.md of the kanban), beside the card that it puts there.
+// Some of the rule that puts a card in a column (plugins/AGENTS.md of the kanban), each beside a card that it puts there.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 import { columns } from "./cards.ts";
 
@@ -37,32 +38,18 @@ const rules = [
 		card: "api-types",
 		reason: "PR がレビュー待ち",
 	},
-	{
-		when: "if (card.pr?.draft)",
-		put: `return { column: "mine", reason: "PR が Draft" };`,
-		to: "自分の番",
-		card: "error-page",
-		reason: "PR が Draft",
-	},
-	{
-		put: `return { column: "mine", reason: "PR がまだない" };`,
-		to: "自分の番",
-		card: "receipt",
-		reason: "PR がまだない",
-	},
 ];
 ---
 
-<More title="列のルールを書き換える" text="列のルールは、カードをどの列に入れるかを決める短いコードで、リポジトリごとに選べます。下は、見本の「example」に書かれているルールの一部です。書き換えて保存すると、開いているボードがすぐに更新されます。">
-	<p slot="words">コードは、エージェントを実行するマシンの <code>~/.local/share/gasho/plugin-data/kanban/plugins/</code> にあります。<a href="/customize/#rules">カンバンの画面で Claude に書いてもらう</a>こともできます（Beta 機能）。</p>
+<More title={text("plugins-kanban-rules")} says={text("plugins-kanban-rules-says")} links={[[text("plugins-kanban-rules-ask"), "/customize/#rules"]]}>
 	<div class="rules">
 		<p class="edge"><s>export const</s> state: State = (card) =&gt; &#123;</p>
 		{
 			rules.map(({ when, put, to, card, reason }) => (
 				<div class="rule">
 					<div class="source">
-						{when && <p>{when}</p>}
-						<p class:list={{ under: when }}>{put}</p>
+						<p>{when}</p>
+						<p class="under">{put}</p>
 					</div>
 					<i class="line" />
 					<div class="card">
@@ -73,6 +60,7 @@ const rules = [
 				</div>
 			))
 		}
+		<p class="edge rest">// …</p>
 		<p class="edge">&#125;;</p>
 	</div>
 </More>
@@ -93,6 +81,9 @@ const rules = [
 	s {
 		color: var(--ink-soft);
 		text-decoration: none;
+	}
+	.rest {
+		padding-left: 2ch;
 	}
 	.rule {
 		display: grid;

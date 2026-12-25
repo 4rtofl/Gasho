@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // What a review asks for: the templates of the setting, and the words that arrive in the session.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const pull = {
@@ -15,13 +16,12 @@ const pull = {
 const templates = [
 	{
 		name: "レビューする",
-		about: "初期設定の指示",
+		about: text("plugins-github-review-prompts-default"),
 		body: "{url} の Pull request #{number}「{title}」をレビューしてください。ブランチは {branch} です。",
 	},
 	{
 		name: "テストを確認する",
-		about: "追加した指示の例",
-		body: "#{number} のテストを読んで、不足しているケースを挙げてください。コードは変更しないでください。",
+		body: "#{number} のテストを読んで、不足しているケースを挙げてください。",
 	},
 ];
 /** The body, cut at its slots. */
@@ -32,12 +32,12 @@ const parts = (body: string) =>
 	});
 ---
 
-<More title="レビューの指示を登録する" text="登録した指示は、worktree を作るときに選べます。{number}・{title}・{branch}・{url} は、その PR の値に置き換えられます。送るときは、レビューの結果を PR のコメントに残すための指示も自動で追加されます。">
+<More title={text("plugins-github-review-prompts")} says={text("plugins-github-review-prompts-says")}>
 	<div class="templates">
-		<p class="head">登録する指示</p><p class="head">セッションに送られる指示</p>
+		<p class="head">{text("plugins-github-review-prompts-saved")}</p><p class="head">{text("plugins-github-review-prompts-sent")}</p>
 		{
 			templates.map(({ name, about, body }) => (
-				<div class="body"><b>{name}<small>{about}</small></b><p>{parts(body).map(({ text, value }) => value ? <code>{text}</code> : text)}</p></div>
+				<div class="body"><b>{name}{about && <small>{about}</small>}</b><p>{parts(body).map(({ text, value }) => value ? <code>{text}</code> : text)}</p></div>
 				<div class="sent"><p>{parts(body).map(({ text, value }) => value ? <mark>{value}</mark> : text)}</p></div>
 			))
 		}
@@ -52,7 +52,6 @@ const parts = (body: string) =>
 	}
 	.head {
 		padding-bottom: 12px;
-		color: var(--ink-soft);
 		font-size: 14px;
 	}
 	.body,
@@ -73,9 +72,6 @@ const parts = (body: string) =>
 		color: var(--ink-soft);
 		font-size: 13px;
 		font-weight: 400;
-	}
-	.body p {
-		color: var(--ink-soft);
 	}
 	code {
 		padding: 1px 5px;

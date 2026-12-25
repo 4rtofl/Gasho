@@ -9,6 +9,7 @@ import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import Copy from "@lucide/astro/icons/copy";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const issue = { icon: CircleDot, color: "#00d492" };
@@ -44,10 +45,10 @@ const versions = [
 ];
 ---
 
-<More title="Projects と Packages も見られる" text="どちらも、セッションのタイトルの下にあるボタンから右のパネルに表示できます。GitHub CLI のログインに権限が足りないときは、追加するためのコマンドがパネルに表示されます。">
+<More title={text("plugins-github-more")} says={text("plugins-github-more-says")}>
 	<div class="sides">
 		<div>
-			<div class="panel board" role="img" aria-label="Projects のボード。Todo・In Progress・Done の列に、Issue と PR のカードが表示されている">
+			<div class="panel board" role="img" aria-label={text("plugins-github-projects")}>
 				{
 					board.map(({ name, color, cards }) => (
 						<div class="column">
@@ -60,10 +61,9 @@ const versions = [
 				}
 			</div>
 			<h3>Projects</h3>
-			<p class="about">列の分け方は、Status のほか、イテレーションや単一選択のフィールドにも変えられます。</p>
 		</div>
 		<div>
-			<div class="panel package" role="img" aria-label="Packages のパッケージ。インストールのコマンドとバージョンの一覧が表示されている">
+			<div class="panel package" role="img" aria-label={text("plugins-github-packages")}>
 				<p class="name"><Box size={16} color="#00bcff" />@example/sample-kit</p>
 				<small>新しい版を入れる</small>
 				<p class="command"><span>npm install @example/sample-kit@1.9.0 --registry=https://npm.pkg.github.com</span><Copy size={14} /></p>
@@ -71,7 +71,6 @@ const versions = [
 				{versions.map(([version, ago]) => <p class="version">{version}<span>{ago}</span></p>)}
 			</div>
 			<h3>Packages</h3>
-			<p class="about">npm とコンテナーは、最新バージョンをインストールするコマンドをコピーできます。</p>
 		</div>
 	</div>
 </More>

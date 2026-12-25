@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import MessagesSquare from "@lucide/astro/icons/messages-square";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Window from "../kit/Window.astro";
 import { scenes, still, WIDTH } from "./film.ts";
@@ -15,7 +16,7 @@ import Page from "./Page.astro";
 	still={still}
 	size={[WIDTH, 720]}
 	phone={[520, 720]}
-	label="議題を入力すると、3 体の AI がそれぞれ異なる意見から議論を始める。人が入力を始めると自動で挙手されて会議が一時停止し、最後に結論が議事録にまとめられる"
+	label={text("plugins-conversession-film")}
 >
 	<Window item={{ icon: MessagesSquare, label: "Conversession" }}>
 		<Page />

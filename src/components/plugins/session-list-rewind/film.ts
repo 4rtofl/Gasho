@@ -2,13 +2,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "会話をサイドバーから直接開く",
-			about: "worktree を選んでからタブを選ぶ操作が、1 回で済みます。上のタブは表示されなくなります。",
+			name: text("plugins-session-list-rewind-film-open"),
 			length: 13100,
 			beats: [
 				{ at: 0, moment: "other", look: { at: "left", zoom: 1.7, phone: 1 } },
@@ -22,8 +22,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "確認待ちのセッションを一覧で見つける",
-			about: "確認待ちのセッションには「確認」と表示されます。開くと、その場で回答できます。",
+			name: text("plugins-session-list-rewind-film-waits"),
 			length: 10400,
 			beats: [
 				{ at: 0, moment: "listed", look: { at: "rows", zoom: 1.7, phone: 1 } },

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 import { besideIn } from "../kit/look.ts";
 
@@ -14,8 +15,7 @@ const beside = besideIn(1400);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "候補から選んで送る",
-			about: "この例では、1 番の「はい、コミットして」を押しています。",
+			name: text("plugins-ok-film-press"),
 			length: 11900,
 			beats: [
 				{ at: 0, moment: "working", look: beside },
@@ -29,8 +29,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "数字キーの長押しで送る",
-			about: "入力欄にカーソルがないときに使えます。途中で離すと送信されません。",
+			name: text("plugins-ok-film-hold"),
 			length: 10700 + HOLD,
 			beats: [
 				{ at: 0, moment: "ready", look: { at: "page", zoom: 1.6, phone: 1 } },

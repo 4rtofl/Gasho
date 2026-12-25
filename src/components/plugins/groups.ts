@@ -2,23 +2,24 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../texts.ts";
+
 /** The plugins by what they are for, each with how many of twelve columns its card takes. */
-export const groups: { id: string; name: string; note?: string; rows: Record<string, number> }[] = [
+export const groups: { id: string; name: string; rows: Record<string, number> }[] = [
 	{
 		id: "pulls",
-		name: "Issue と PR を扱う",
-		note: "Gasho では、ブランチごとに作業用のフォルダー（worktree）を分け、それぞれでセッション（エージェントとの会話）を開いて、複数の作業を並行して進めます。その Issue と PR を、GitHub のページを開かずに扱うためのプラグインです。",
+		name: text("plugins-group-pulls"),
 		rows: { kanban: 12, "github-implement": 5, "github-review": 7, github: 6, git: 6 },
 	},
 	{
 		id: "beside",
-		name: "会話しながら使う",
+		name: text("plugins-group-beside"),
 		rows: { kaimami: 7, ok: 5, "word-meaning": 6, "remote-control-shell": 6 },
 	},
-	{ id: "ask", name: "AI に相談する", rows: { conversession: 7, "just-chat": 5 } },
+	{ id: "ask", name: text("plugins-group-ask"), rows: { conversession: 7, "just-chat": 5 } },
 	{
 		id: "looks",
-		name: "サイドバーと配色を変える",
+		name: text("plugins-group-looks"),
 		rows: { "session-list-rewind": 4, "ayu-dark": 4, "vscode-dark-2026": 4 },
 	},
 ];

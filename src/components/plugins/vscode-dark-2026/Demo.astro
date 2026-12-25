@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
@@ -24,7 +25,7 @@ const write = { text: request, written: true };
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 をインストールすると、背景の色と、コミットや送信のボタンの青色が VS Code と同じになる"
+	label={text("plugins-vscode-dark-2026-film")}
 >
 	<div class="left"><Editor /></div>
 	<div class="right">

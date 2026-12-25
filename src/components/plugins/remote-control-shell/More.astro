@@ -4,28 +4,19 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The two ways to run a command beside a conversation: 「!」 in the field, which Claude reads, and the shell, which it does not.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 ---
 
-<More title="入力欄の「!」との使い分け" text="Gasho の入力欄では、「!」で始まる文を送ってコマンドを実行することもできます。結果を Claude にも読ませたいときは「!」、自分だけで確認したいときはこのシェルを使います。">
+<More title={text("plugins-remote-control-shell-bang")} says={text("plugins-remote-control-shell-bang-says")}>
 	<div class="sides">
 		<div>
 			<div class="talk"><div class="card"><p><s>!</s> npm test</p><p class="out">148 passed</p></div></div>
-			<h3>「!」で実行した場合</h3>
-			<ul>
-				<li>コマンドと出力が会話に追加され、Claude も読みます。</li>
-				<li>作業中に送った場合は、Claude の作業が終わってから実行されます。</li>
-				<li>出力は、実行が終わってからまとめて表示されます。</li>
-			</ul>
+			<h3>{text("plugins-remote-control-shell-bang-chat")}</h3>
 		</div>
 		<div>
 			<div class="shell"><p><u>you@build-server</u>:<b>/work/sign-up</b>$ npm test</p><p>148 passed</p><p><u>you@build-server</u>:<b>/work/sign-up</b>$ <i></i></p></div>
-			<h3>Remote Control Shell で実行した場合</h3>
-			<ul>
-				<li>入力したコマンドと出力は、会話に追加されません。</li>
-				<li>Claude の作業中でも、すぐに実行されます。</li>
-				<li>vim や、パスワードや y/n の入力を求めるコマンドも使えます。</li>
-			</ul>
+			<h3>{text("plugins-remote-control-shell-bang-shell")}</h3>
 		</div>
 	</div>
 </More>
@@ -86,15 +77,5 @@ import More from "../kit/More.astro";
 		height: 1.25em;
 		background: #f5f5f5;
 		vertical-align: -0.25em;
-	}
-	ul {
-		margin-top: 8px;
-	}
-	li {
-		padding: 9px 0;
-		border-top: 1px solid var(--rule);
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.8;
 	}
 </style>

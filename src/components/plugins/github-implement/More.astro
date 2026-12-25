@@ -3,18 +3,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The setting that removes a merged worktree by itself (`removeMergedMinutes`): what it waits for, and what it leaves alone.
+// The setting that removes a merged worktree by itself (`removeMergedMinutes`), and what it waits for.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
-
-const kept = [
-	["作業中または回答待ちのセッション", "があるもの"],
-	["コミットしていない変更", "があるもの"],
-	["push していないコミット", "があるもの"],
-];
 ---
 
-<More title="マージ済みの worktree を自動で削除する" text="最後に使ってから指定した時間がたつと、マージ済みの worktree が、中のセッションとローカルのブランチごと削除されます。初期設定ではオフで、時間を入力すると有効になります。自動で削除されるのは、いずれかの端末で Gasho を開いている間だけです。">
-	<div class="setting" role="img" aria-label="設定画面で、マージされた worktree を自動で削除するまでの時間を 60 分に設定した状態">
+<More title={text("plugins-github-implement-sweep")} says={text("plugins-github-implement-sweep-says")}>
+	<div class="setting" role="img" aria-label={text("plugins-github-implement-sweep-setting")}>
 		<span>マージされた worktree を自動で削除するまでの時間（分）</span><b>60</b>
 	</div>
 	<ol class="time">
@@ -23,10 +18,6 @@ const kept = [
 		<li class="gone" style="--from: 100"><b>15:35</b><span>worktree を削除</span></li>
 		<li class="wait" aria-hidden="true">60 分</li>
 	</ol>
-	<div class="kept">
-		<p>次の worktree は、時間がたっても削除されません。</p>
-		<ul>{kept.map(([what, rest]) => <li><b>{what}</b>{rest}</li>)}</ul>
-	</div>
 </More>
 
 <style>
@@ -113,32 +104,12 @@ const kept = [
 		font-weight: 600;
 		transform: translateX(-50%);
 	}
-	.kept {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: 12px 40px;
-		margin-top: 20px;
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
-	}
-	.kept b {
-		color: var(--ink);
-		font-weight: 600;
-	}
-	.kept li {
-		padding: 8px 0;
-		border-top: 1px solid var(--rule);
-	}
 	@media (max-width: 860px) {
 		.setting {
 			font-size: 13px;
 		}
 		.setting b {
 			min-width: 60px;
-		}
-		.kept {
-			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	@media (max-width: 560px) {

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { WINDOW } from "../kit/look.ts";
 
@@ -15,8 +16,7 @@ const zoom = WINDOW[0] / (WINDOW[0] - 248 - 288);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "作業の会話とは別に質問する",
-			about: "フォルダーも worktree も選ばずに、AI を選ぶだけで始められます。",
+			name: text("plugins-just-chat-film-ask"),
 			length: 15100 + typed,
 			beats: [
 				{ at: 0, moment: "working", look: { at: "composer", zoom: 1.6, phone: 1 } },
@@ -32,8 +32,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "決めたことだけを作業の会話に送る",
-			about: "調べた内容は、チャットに残ります。",
+			name: text("plugins-just-chat-film-send"),
 			length: 9000 + ordered,
 			beats: [
 				{ at: 0, moment: "reading" },

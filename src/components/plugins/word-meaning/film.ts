@@ -2,13 +2,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "分からない語を選ぶ",
-			about: "「意味を調べる」を押すと、すぐ下に意味が表示されます。",
+			name: text("plugins-word-meaning-film-select"),
 			length: 10900,
 			beats: [
 				{ at: 0, moment: "reading" },
@@ -20,8 +20,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "文脈に合った意味を読む",
-			about: "この例の「衝突」は、同じ行が別々に変更されたことだと説明されます。",
+			name: text("plugins-word-meaning-film-read"),
 			length: 9400,
 			beats: [
 				{ at: 0, moment: "kept" },

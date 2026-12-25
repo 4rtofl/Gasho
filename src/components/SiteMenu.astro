@@ -15,27 +15,28 @@ import Route from "@lucide/astro/icons/route";
 import Server from "@lucide/astro/icons/server";
 import Terminal from "@lucide/astro/icons/square-terminal";
 import Zap from "@lucide/astro/icons/zap";
+import { text } from "../texts.ts";
 import { pages } from "./site.ts";
 
 const groups = [
 	{
-		name: "機能",
+		name: text("pages-group-features"),
 		links: [
-			{ ...pages.customize, icon: Blocks, about: "配色から UI、本体のコードまで" },
-			{ ...pages.agents, icon: Bot, about: "Claude Code・Codex など 4 種類に対応" },
-			{ ...pages.machines, icon: Server, about: "1 台でも、複数台でも使える" },
-			{ ...pages.automations, icon: Zap, about: "レビューや CI、時刻をトリガーに実行" },
-			{ ...pages.screen, icon: Screen, about: "エージェントにアプリの動作確認を任せる" },
-			{ ...pages.how, icon: Route, about: "データの経路と保存場所" },
+			{ ...pages.customize, icon: Blocks, about: text("pages-customize-about") },
+			{ ...pages.agents, icon: Bot, about: text("pages-agents-about") },
+			{ ...pages.machines, icon: Server, about: text("pages-machines-about") },
+			{ ...pages.automations, icon: Zap, about: text("pages-automations-about") },
+			{ ...pages.screen, icon: Screen, about: text("pages-screen-about") },
+			{ ...pages.how, icon: Route, about: text("pages-how-about") },
 		],
 	},
 	{
-		name: "はじめる",
+		name: text("pages-group-begin"),
 		links: [
-			{ ...pages.start, icon: Play, about: "インストールせずに操作を体験" },
-			{ ...pages.examples, icon: Examples, about: "Issue・レビュー・CI 対応の任せ方" },
-			{ ...pages.terminal, icon: Terminal, about: "今の Claude Code との違い" },
-			{ ...pages.faq, icon: Question, about: "料金・データの扱い・対応 OS" },
+			{ ...pages.start, icon: Play, about: text("pages-start-about") },
+			{ ...pages.examples, icon: Examples, about: text("pages-examples-about") },
+			{ ...pages.terminal, icon: Terminal, about: text("pages-terminal-about") },
+			{ ...pages.faq, icon: Question, about: text("pages-faq-about") },
 		],
 	},
 ];
@@ -44,7 +45,7 @@ const here = groups.some(({ links }) => links.some(({ href }) => pathname.starts
 ---
 
 <details data-menu>
-	<summary class:list={{ here }}>機能<ChevronDown size={14} /></summary>
+	<summary class:list={{ here }}>{text("pages-group-features")}<ChevronDown size={14} /></summary>
 	<div class="panel">
 		{
 			groups.map(({ name, links }) => (

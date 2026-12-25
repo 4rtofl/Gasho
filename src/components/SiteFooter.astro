@@ -4,15 +4,16 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { authors } from "../authors.ts";
+import { text } from "../texts.ts";
 import Author from "./Author.astro";
 import { pages } from "./site.ts";
 
 const groups = [
 	{
-		name: "機能",
+		name: text("pages-group-features"),
 		links: [
 			pages.customize,
-			{ label: "プラグイン", href: "/plugins/" },
+			{ label: text("pages-plugins"), href: "/plugins/" },
 			pages.agents,
 			pages.machines,
 			pages.automations,
@@ -20,30 +21,30 @@ const groups = [
 		],
 	},
 	{
-		name: "はじめる",
+		name: text("pages-group-begin"),
 		links: [
 			pages.start,
 			pages.examples,
 			pages.terminal,
-			{ label: "ダウンロード", href: "/download/" },
-			{ label: "Docs", href: "/docs/" },
-			{ label: "料金", href: "/pricing/" },
+			{ label: text("pages-download"), href: "/download/" },
+			{ label: text("pages-docs"), href: "/docs/" },
+			{ label: text("pages-pricing"), href: "/pricing/" },
 		],
 	},
 	{
-		name: "サポート",
+		name: text("pages-group-support"),
 		links: [
 			pages.faq,
-			{ label: "トラブルシューティング", href: "/docs/troubleshooting/" },
+			{ label: text("pages-troubleshooting"), href: "/docs/troubleshooting/" },
 			pages.how,
-			{ label: "Change log", href: "/changelog/" },
+			{ label: text("pages-changelog"), href: "/changelog/" },
 		],
 	},
 	{
-		name: "リンク",
+		name: text("pages-group-links"),
 		links: [
 			{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
-			{ label: "🙏 合掌", href: "/gasho/" },
+			{ label: text("pages-hands"), href: "/gasho/" },
 		],
 	},
 ];
@@ -51,7 +52,7 @@ const groups = [
 
 <footer class="wrap">
 	<div class="wordmark" aria-hidden="true">Gasho</div>
-	<nav aria-label="サイトマップ">
+	<nav aria-label={text("common-site-map")}>
 		{
 			groups.map(({ name, links }) => (
 				<div>

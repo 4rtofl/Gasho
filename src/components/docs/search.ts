@@ -186,8 +186,9 @@ function rank(parts: Part[], words: string[], typed: string, least = words.lengt
 				has += 1;
 				score += 4 + (inHeading ? 8 : 0) + (inPage ? 2 : 0) + Math.min(times, 3);
 			}
-			// The beginning of a page is about all of it.
-			return { part, words, score: has < least ? 0 : score + (part.heading ? 0 : 1) };
+			// The beginning of a page is about all of it. A question answers more than its heading asks.
+			score += part.href.startsWith("/faq/#") ? 4 : part.heading ? 0 : 1;
+			return { part, words, score: has < least ? 0 : score };
 		})
 		.filter(({ score }) => score > 0)
 		.sort((a, b) => b.score - a.score);

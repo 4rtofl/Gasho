@@ -113,7 +113,7 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 
 ```ftl
 # @until 4rtofl/Gasho.Epic#1565
-faq-windows-answer = アプリは Windows でも使えます。ただし、…
+faq-os-answer = アプリは Mac・Windows・Linux で使えます。…
 faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{ $webPort }</code> で開けます。…
 ```
 
@@ -199,6 +199,7 @@ v1.122:
 | LAN の外にあるマシンへのインストール手順                    | `download.astro`・`docs/troubleshooting.md`                      | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`       | Gasho.Senju の `core/src/record.rs`                                                    |
 | エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| アプリを更新する手順                                        | `docs/usage.md`                                                  | [Gasho.Epic#1752](https://github.com/4rtofl/Gasho.Epic/issues/1752) が閉じたら見直す   |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
 
 「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。

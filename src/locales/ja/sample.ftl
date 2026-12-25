@@ -12,3 +12,5 @@ sample-review = レビュー対応
 sample-ci-fix = CI の修正
 sample-morning = 朝のまとめ
 sample-review-notes = レビューの下読み
+sample-own-macbook = 自分の MacBook
+sample-work-windows = 会社の Windows

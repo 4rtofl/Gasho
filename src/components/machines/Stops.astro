@@ -10,40 +10,41 @@ import Laptop from "@lucide/astro/icons/laptop";
 import LaptopClosed from "@lucide/astro/icons/laptop-minimal";
 import Monitor from "@lucide/astro/icons/monitor";
 import Server from "@lucide/astro/icons/server";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
-import { cases, machines, server, tell, viewers } from "./machines.ts";
+import { cases, machines, server, tell, told, viewers } from "./machines.ts";
 
 const [first] = cases;
 ---
 
-<div class="stops">
+<div class="stops" data-off={JSON.stringify(cases.map(({ asleep, closed }) => [...asleep, ...closed]))}>
 	<div class="progress"><Controls choices scenes={cases.map(({ name, asleep, closed }) => ({ name, length: reading(tell(asleep, closed)) }))} /></div>
-	<p aria-live="polite" data-tell>{tell(first?.asleep ?? [], first?.closed ?? [])}</p>
+	<p aria-live="polite" data-tell={JSON.stringify(told)}>{tell(first?.asleep ?? [], first?.closed ?? [])}</p>
 	<div class="machines">
 		{
 			machines.map(({ name, os, repositories }) => (
 				<div class="machine" data-machine={name}>
-					<label><Server size={17} /><b>{name}<small>{os}</small></b><span class="is on">稼働中</span><span class="is off">スリープ</span><input type="checkbox" role="switch" name={name} checked data-machine={name} aria-label={`${name} を稼働させる`} /></label>
+					<label><Server size={17} /><b>{name}<small>{os}</small></b><span class="is on">{text("machines-awake")}</span><span class="is off">{text("machines-asleep")}</span><input type="checkbox" role="switch" name={name} checked data-machine={name} aria-label={text("machines-wake", { name })} /></label>
 					<ul>{repositories.flatMap(({ worktrees }) => worktrees.map((worktree) => <li><i class={worktree.busy ? "busy" : "idle"} />{worktree.name}</li>))}</ul>
 				</div>
 			))
 		}
 	</div>
-	<div class="server"><b>Gasho サーバー</b><span>{server} で稼働</span></div>
+	<div class="server"><b>{text("machines-server")}</b><span>{text("machines-server-on", { machine: server })}</span></div>
 	<div class="viewers">
 		{
 			viewers.map(({ id, name }) => (
 				<div class="viewer" data-viewer={id}>
-					<label>{id === "macbook" ? <Laptop size={17} /> : <Monitor size={17} />}<b>{name}</b><span class="is on">使用中</span><span class="is off">閉じている</span><input type="checkbox" role="switch" name={id} checked={id !== "macbook"} data-viewer={id} aria-label={`${name}を開く`} /></label>
+					<label>{id === "macbook" ? <Laptop size={17} /> : <Monitor size={17} />}<b>{name}</b><span class="is on">{text("machines-open")}</span><span class="is off">{text("machines-closed")}</span><input type="checkbox" role="switch" name={id} checked={id !== "macbook"} data-viewer={id} aria-label={text("machines-use", { name })} /></label>
 					<div class="window" aria-hidden="true">
-						<div class="closed"><LaptopClosed size={34} stroke-width="1.4" />閉じている</div>
-						<div class="brand"><img src="/icon.svg" alt="" />Gasho<em>再接続中…</em></div>
+						<div class="closed"><LaptopClosed size={34} stroke-width="1.4" />{text("machines-closed")}</div>
+						<div class="brand"><img src="/icon.svg" alt="" />Gasho<em>{text("machines-reconnecting")}</em></div>
 						<div class="list">
 							{machines.flatMap(({ name: machine, repositories }) => repositories.map((repository) => (
 								<div class="group" data-machine={machine}>
 									<div class="repository"><ChevronDown size={12} />{repository.name}<span>{machine}</span></div>
-									{repository.worktrees.map((worktree) => <div class="row"><i class={worktree.busy ? "busy" : "idle"} />{worktree.name}<em>オフライン</em></div>)}
+									{repository.worktrees.map((worktree) => <div class="row"><i class={worktree.busy ? "busy" : "idle"} />{worktree.name}<em>{text("machines-offline")}</em></div>)}
 								</div>
 							)))}
 						</div>
@@ -57,20 +58,20 @@ const [first] = cases;
 <script>
 	import { loop } from "../film/loop.ts";
 	import { reserve } from "../film/reserve.ts";
-	import { cases, tell } from "./machines.ts";
 
 	for (const root of document.querySelectorAll<HTMLElement>(".stops")) {
 		const line = root.querySelector<HTMLElement>("[data-tell]");
 		const switches = [...root.querySelectorAll<HTMLInputElement>("input")];
-		const off = (kind: "machine" | "viewer") =>
-			switches.filter((input) => input.dataset[kind] && !input.checked).map((input) => input.dataset[kind] ?? "");
+		/** The names of what is switched off in each scene, and what is said of all that can be. */
+		const scenes: string[][] = JSON.parse(root.dataset.off ?? "[]");
+		const told: Record<string, string> = JSON.parse(line?.dataset.tell ?? "{}");
 		const show = () => {
-			if (line) line.textContent = tell(off("machine"), off("viewer"));
+			const off = switches.filter(({ checked }) => !checked).map(({ name }) => name);
+			if (line) line.textContent = told[off.join(" ")] ?? "";
 		};
 		const player = loop(root, {
 			begin(scene) {
-				const away: string[] = [...(cases[scene]?.asleep ?? []), ...(cases[scene]?.closed ?? [])];
-				for (const input of switches) input.checked = !away.includes(input.name);
+				for (const input of switches) input.checked = !scenes[scene]?.includes(input.name);
 				show();
 			},
 		});
@@ -80,7 +81,7 @@ const [first] = cases;
 		});
 		// The browser may keep the switches as they were when the page is opened again.
 		show();
-		if (line) reserve(line, cases.map(({ asleep, closed }) => tell(asleep, closed)));
+		if (line) reserve(line, scenes.map((off) => told[off.join(" ")] ?? ""));
 	}
 </script>
 

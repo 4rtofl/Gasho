@@ -1,0 +1,151 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The ways to use one machine or more: which of the three programs is on which of them. The lines are what connects.
+import Laptop from "@lucide/astro/icons/laptop";
+import Server from "@lucide/astro/icons/server";
+import { text } from "../../texts.ts";
+
+const app = text("machines-app");
+const hub = text("machines-server");
+const daemon = text("machines-daemon");
+const hand = { name: text("machines-at-hand"), icon: Laptop };
+const always = { name: text("machines-always"), icon: Server, has: [hub, daemon] };
+
+const ways = [
+	{
+		name: text("machines-one"),
+		says: text("machines-one-says"),
+		link: [text("machines-one-link"), "/docs/"],
+		machines: [{ ...hand, has: [app, hub, daemon] }],
+	},
+	{
+		name: text("machines-apart-name"),
+		says: text("machines-apart-says"),
+		link: [text("machines-apart-link"), "/download/#installer"],
+		machines: [{ ...hand, has: [app] }, always],
+	},
+	{
+		name: text("machines-many"),
+		says: text("machines-many-says"),
+		link: [text("machines-many-link"), "/docs/daemon-setup/"],
+		machines: [{ ...hand, has: [app] }, always, { name: text("machines-more"), icon: Server, has: [daemon] }],
+	},
+] as const;
+---
+
+<ol class="ways">
+	{
+		ways.map(({ name, says, link: [label, href], machines }) => (
+			<li>
+				<ul>{machines.map(({ name, icon: Icon, has }) => <li><b><Icon size={16} />{name}</b>{has.map((it) => <span>{it}</span>)}</li>)}</ul>
+				<h3>{name}</h3>
+				<p>{says}</p>
+				<a href={href}>{label}</a>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	ol {
+		display: grid;
+		grid-template-rows: auto auto auto auto;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 28px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	ol > li {
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		justify-items: start;
+	}
+	ul {
+		display: grid;
+		align-content: center;
+		justify-self: stretch;
+		gap: 22px;
+		margin: 0;
+		padding: 26px 24px;
+		border-radius: 14px;
+		background: var(--inset);
+		list-style: none;
+	}
+	ul li {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 7px;
+		padding: 13px 15px 15px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 10px;
+		background: var(--paper);
+	}
+	/* From a machine to the one that it reaches. */
+	ul li + li::before {
+		position: absolute;
+		bottom: 100%;
+		left: 50%;
+		height: 22px;
+		margin-bottom: 1px;
+		border-left: 1.25px solid var(--ink);
+		content: "";
+	}
+	b {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		margin-bottom: 3px;
+		font-size: 14px;
+		font-weight: 600;
+	}
+	span {
+		padding: 0 9px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 6px;
+		font-size: 12.5px;
+		line-height: 24px;
+		white-space: nowrap;
+	}
+	h3 {
+		margin-top: 22px;
+		font-size: 19px;
+		font-weight: 660;
+		line-height: 1.5;
+	}
+	p {
+		margin-top: 6px;
+		font-size: 15.5px;
+		line-height: 1.75;
+	}
+	a {
+		margin-top: 12px;
+		font-size: 15px;
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+	@media (max-width: 860px) {
+		ol {
+			grid-template-rows: none;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 44px;
+		}
+		ol > li {
+			grid-row: auto;
+			grid-template-rows: none;
+		}
+		h3 {
+			margin-top: 18px;
+			font-size: 18px;
+		}
+	}
+</style>

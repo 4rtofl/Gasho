@@ -7,7 +7,7 @@ import { type CollectionEntry, getEntry } from "astro:content";
 /** The files of docs/, in the order of the list. The first is at /docs/. */
 const groups = [
 	{ name: "はじめる", files: ["getting-started"] },
-	{ name: "使い方", files: ["usage", "automations", "plugins", "screen", "iphone"] },
+	{ name: "使い方", files: ["usage", "automations", "plugins", "published-plugins", "screen", "iphone"] },
 	{ name: "セットアップと管理", files: ["hub-setup", "daemon-setup", "troubleshooting", "cli", "uninstall"] },
 	{ name: "仕組みと開発", files: ["spec", "development"] },
 ];

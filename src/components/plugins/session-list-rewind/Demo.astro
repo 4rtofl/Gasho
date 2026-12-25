@@ -6,6 +6,7 @@
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -40,7 +41,7 @@ const resumed = during(["resumed"]);
 	still={still}
 	size={[1400, 720]}
 	phone={[520, 720]}
-	label="worktree とタブを順に選択して開いていた会話が、サイドバーにリポジトリごとに表示され、1 回で開けるようになる。確認待ちのセッションには「確認」と表示され、開いて許可すると消える"
+	label={text("plugins-session-list-rewind-film")}
 >
 	<Window narrow>
 		<Fragment slot="list"><List /></Fragment>

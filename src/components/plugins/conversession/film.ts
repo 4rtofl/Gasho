@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { besideIn } from "../kit/look.ts";
 
@@ -19,8 +20,7 @@ const zoom = WIDTH / (WIDTH - 248 - 260);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "議題を入力して議論を始める",
-			about: "最初は互いの意見を見ずに、全員が 1 回ずつ発言します。",
+			name: text("plugins-conversession-film-start"),
 			length: 11600 + asking,
 			beats: [
 				{ at: 0, moment: "blank", look: { at: "form-upper", zoom, phone: 1 } },
@@ -33,8 +33,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "会議の途中で発言する",
-			about: "入力を始めると自動で「挙手」の状態になり、会議が一時停止します。",
+			name: text("plugins-conversession-film-speak"),
 			length: 11600 + saying,
 			beats: [
 				{ at: 0, moment: "floor", look: { at: "talk-lower", zoom, phone: 1 } },
@@ -49,8 +48,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "結論を議事録で読む",
-			about: "全員が 1 回ずつまとめを述べたあと、4 つの見出しに整理されます。",
+			name: text("plugins-conversession-film-read"),
 			length: 18200,
 			beats: [
 				{ at: 0, moment: "enough", look: { at: "talk-upper", zoom, phone: 1 } },

@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // How a plugin gets made: on the left its code, on the right the Gasho that it is linked to.
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -29,7 +30,7 @@ const states: Is[] = [
 	still={still}
 	size={[1400, 600]}
 	phone={[668, 920]}
-	label="左側でプラグインのコードを書いてビルドし、コマンドを 1 つ実行すると、右側の Gasho の会話の下に、指示のボタンが 2 つ表示される。ボタンを押すと、指示がそのまま送信される。コードに 1 つ追加して保存すると、ボタンが 3 つに増える"
+	label={text("plugins-own-film")}
 >
 	<div class="editor" style={asStyle(themes.gasho)}><Editor /></div>
 	<div class="app">

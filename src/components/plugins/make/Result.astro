@@ -5,6 +5,7 @@
 
 // The end of a conversation, and what the plugin puts below it after a step: nothing yet, two buttons, or three.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import { text } from "../../../texts.ts";
 import { asStyle, themes } from "../kit/themes.ts";
 import { another, requests } from "./sample.ts";
 
@@ -15,7 +16,7 @@ interface Props {
 const { made } = Astro.props;
 ---
 
-<div class="result" style={asStyle(themes.gasho)} data-made={made} role="img" aria-label={`Gasho の会話の下に、ボタンが ${made ?? 3} つ表示されている`}>
+<div class="result" style={asStyle(themes.gasho)} data-made={made} role="img" aria-label={text("plugins-make-screen", { count: made ?? 3 })}>
 	<div class="answer">
 		<p class="from"><b>Claude</b><span>完了 13:52 · 12 分</span></p>
 		<b class="title">生年月日のチェックを追加しました</b>
@@ -23,7 +24,7 @@ const { made } = Astro.props;
 	</div>
 	<div class="place">
 		{!made && <code>conversationEnd</code>}
-		{[...requests, another].map((text) => <span>{text}</span>)}
+		{[...requests, another].map((request) => <span>{request}</span>)}
 	</div>
 	<div class="field"><span>続けて指示する</span><i><ArrowUp size={15} /></i></div>
 </div>

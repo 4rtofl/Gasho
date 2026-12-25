@@ -4,24 +4,25 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The instructions that were sent before are the model of the next buttons (`learn`).
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const first = ["はい、コミットして", "テストを追加して", "差分を見せて"];
 const sent = ["コミットして、PR は Draft で作って", "失敗するケースのテストも追加して", "変更点を 3 行で教えて"];
 ---
 
-<More title="送った指示を手本にする" text="送った指示を、エージェントを実行するマシンに記録し、次の候補を作るときの手本にします。同じフォルダーで送った指示が優先されます。">
+<More title={text("plugins-ok-learn")} says={text("plugins-ok-learn-says")}>
 	<div class="learning">
 		<div>
-			<h3>使い始め</h3>
+			<h3>{text("plugins-ok-learn-first")}</h3>
 			<div class="card"><p>修正しました。テストも成功しています。</p><ul>{first.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
 		</div>
 		<div>
-			<h3>入力して送った指示</h3>
+			<h3>{text("plugins-ok-learn-sent")}</h3>
 			<ol>{sent.map((text) => <li>{text}</li>)}</ol>
 		</div>
 		<div>
-			<h3>その後</h3>
+			<h3>{text("plugins-ok-learn-later")}</h3>
 			<div class="card"><p>修正しました。テストも成功しています。</p><ul>{sent.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
 		</div>
 	</div>
@@ -35,9 +36,8 @@ const sent = ["コミットして、PR は Draft で作って", "失敗するケ
 	}
 	h3 {
 		margin-bottom: 14px;
-		color: var(--ink-soft);
-		font-size: 14px;
-		font-weight: 500;
+		font-size: 15px;
+		font-weight: 600;
 		letter-spacing: 0;
 	}
 	.card {

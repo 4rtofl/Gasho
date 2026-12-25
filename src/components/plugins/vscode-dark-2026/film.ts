@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
 export const request = "README にも使い方を書いておいて";
@@ -9,8 +10,7 @@ export const request = "README にも使い方を書いておいて";
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "標準の送信ボタンは白",
-			about: "隣の VS Code では、「コミット」ボタンが青色です。",
+			name: text("plugins-vscode-dark-2026-film-white"),
 			length: 5300,
 			beats: [
 				{ at: 0, moment: "white", look: {} },
@@ -19,8 +19,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "インストールすると VS Code と同じ配色になる",
-			about: "＋（入れる）を押すと、画面全体の配色が切り替わります。設定は不要です。",
+			name: text("plugins-vscode-dark-2026-film-install"),
 			length: 7600,
 			beats: [
 				{ at: 0, moment: "open" },
@@ -31,8 +30,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "ボタンも背景も VS Code と同じ色になる",
-			about: "送信ボタンの青と背景のグレーは、VS Code と同じ値です。",
+			name: text("plugins-vscode-dark-2026-film-same"),
 			length: 8200,
 			beats: [
 				{ at: 0, moment: "blue" },

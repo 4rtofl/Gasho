@@ -83,6 +83,10 @@ const groups = [
 		line-height: 0.76;
 		letter-spacing: -0.03em;
 		white-space: nowrap;
+		/* The letters' box is taller than the line, and covers the links around it. */
+		pointer-events: none;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 	nav {
 		display: grid;

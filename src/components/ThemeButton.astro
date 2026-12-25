@@ -5,9 +5,10 @@
 
 import Moon from "@lucide/astro/icons/moon";
 import Sun from "@lucide/astro/icons/sun";
+import { text } from "../texts.ts";
 ---
 
-<button type="button" aria-label="明るい色にする" aria-pressed="false">
+<button type="button" aria-label={text("common-light-colors")} aria-pressed="false">
 	<Moon size={16} class="moon" fill="currentColor" />
 	<Sun size={16} class="sun" />
 </button>

@@ -7,6 +7,7 @@
 // the browser's own search.
 import { groups, plain } from "../components/faq/questions.ts";
 import Page from "../layouts/Page.astro";
+import { html, text } from "../texts.ts";
 
 const data = {
 	"@type": "FAQPage",
@@ -20,11 +21,11 @@ const data = {
 };
 ---
 
-<Page title="よくある質問 — Gasho" description="動作環境や料金、データの送信先、アンインストール方法など、Gasho に関するよくある質問と回答をまとめています。" data={data}>
+<Page title={`${text("pages-faq")} — Gasho`} description={text("faq-about")} data={data}>
 	<div class="faq wrap">
 		<div class="side">
-			<h1>よくある質問</h1>
-			<nav aria-label="質問の種類">
+			<h1>{text("pages-faq")}</h1>
+			<nav aria-label={text("faq-groups")}>
 				{groups.map(({ id, name, questions }) => <a href={`#${id}`}>{name}<span>{questions.length}</span></a>)}
 			</nav>
 		</div>
@@ -45,8 +46,8 @@ const data = {
 					</section>
 				))
 			}
-			<p class="else">うまく動かないときは、<a href="/docs/troubleshooting/">トラブルシューティング</a>をご覧ください。ほかの質問は、<a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">GitHub の Q&amp;A</a> で受け付けています。</p>
-			<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/start/">ブラウザーで試す</a><a href="/docs/">クイックスタート</a></div>
+			<p class="else" set:html={html("faq-not-here")} />
+			<div class="action"><a class="button" href="/download/">{text("pages-download")}</a><a href="/start/">{text("pages-start")}</a><a href="/docs/">{text("pages-getting-started")}</a></div>
 		</div>
 	</div>
 </Page>
@@ -146,13 +147,13 @@ const data = {
 		margin-top: 6px;
 	}
 	.question :global(a),
-	.else a {
+	.else :global(a) {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
 	.question :global(a:hover),
-	.else a:hover {
+	.else :global(a:hover) {
 		text-decoration-color: currentColor;
 	}
 	.question :global(code) {

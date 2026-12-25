@@ -10,6 +10,7 @@ import "@fontsource-variable/noto-sans-jp";
 import "../styles/global.css";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import { text } from "../texts.ts";
 
 interface Props {
 	title: string;
@@ -84,7 +85,7 @@ const inside = page.startsWith("docs");
 		</script>
 	</head>
 	<body>
-		<a class="to-content" href="#content">本文へ</a>
+		<a class="to-content" href="#content">{text("common-to-content")}</a>
 		<SiteHeader />
 		<main id={inside ? undefined : "content"} tabindex={inside ? undefined : "-1"}><slot /></main>
 		<SiteFooter />

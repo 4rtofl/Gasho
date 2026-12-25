@@ -4,6 +4,7 @@
 
 import { render } from "astro:content";
 import { groups, plain as html } from "../faq/questions.ts";
+import { pages as site } from "../site.ts";
 import { docs } from "./pages.ts";
 
 /** What the search looks in: a part of a page, from one heading to the next. */
@@ -61,7 +62,7 @@ export async function parts(): Promise<Part[]> {
 	const questions = groups.flatMap(({ questions }) =>
 		questions.map(({ id, q, a }) => ({
 			href: `/faq/#${id}`,
-			page: "よくある質問",
+			page: site.faq.label,
 			heading: q,
 			text: html(a.join(" ")),
 		})),

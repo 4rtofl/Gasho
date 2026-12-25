@@ -5,17 +5,25 @@
 /**
  * `npm run compare`: reads what facts.ts and catalog.ts say where Gasho has it, in the latest release of each
  * repository, and prints what differs. What cannot be read there any more is printed too, never taken for the same.
+ * So are the texts of src/locales/ that were to hold until an Issue closes, and it has.
  * It asks GitHub, so no build and no check runs it. With a GH_TOKEN it may ask more often.
  */
 
 import { readFileSync } from "node:fs";
 import { plugins } from "./components/plugins/catalog.ts";
 import * as facts from "./facts.ts";
+import { read as readTexts } from "./locales.ts";
+import { written } from "./texts.ts";
 
+let offline = false;
 async function get(url: string, method = "GET") {
 	const { GH_TOKEN: token } = process.env;
 	const asks = token && url.startsWith("https://api.github.com/");
-	const response = await fetch(url, { method, headers: asks ? { authorization: `Bearer ${token}` } : {} });
+	const headers: HeadersInit = asks ? { authorization: `Bearer ${token}` } : {};
+	const response = await fetch(url, { method, headers }).catch(({ message, cause }) => {
+		offline = true;
+		throw new Error(`${new URL(url).host} につながりません（${cause?.code ?? message}）`);
+	});
 	if (!response.ok) throw new Error(`${url} は ${response.status} を返しました`);
 	return response;
 }
@@ -41,6 +49,8 @@ const read = once(async (path) => {
 	return (await get(`${code}/${file.join("/")}`)).text();
 });
 
+const why = (error: unknown) => (error instanceof Error ? error.message : error);
+
 type Value = string | number;
 interface Compared {
 	as: "same" | "differs" | "unread";
@@ -54,8 +64,7 @@ async function compare(name: string, ours: Value, from: string, theirs: () => Pr
 		const text = `${name}\n  サイト：${ours}\n  本体　：${values.join("、")}\n  参照元：${from}`;
 		return { as: "differs", text };
 	} catch (error) {
-		const why = error instanceof Error ? error.message : error;
-		return { as: "unread", text: `${name}\n  理由　：${why}\n  参照元：${from}` };
+		return { as: "unread", text: `${name}\n  理由　：${why(error)}\n  参照元：${from}` };
 	}
 }
 
@@ -76,14 +85,21 @@ async function values(path: string, line: string, ours: Value): Promise<Value[]>
 
 const checks: Promise<Compared>[] = [];
 
-const written = readFileSync(new URL("facts.ts", import.meta.url), "utf8");
+const texts = [...readTexts(written).texts.values()];
+/** The texts that say a value, to read again when it changes. */
+const saying = (name: string) => {
+	const ids = texts.filter(({ values }) => values.includes(name)).map(({ id }) => id);
+	return ids.length > 0 ? `\n  使う文：${ids.join("・")}` : "";
+};
+
+const code = readFileSync(new URL("facts.ts", import.meta.url), "utf8");
 for (const [name, ours] of Object.entries(facts)) {
 	if ((typeof ours !== "number" && typeof ours !== "string") || name === "pluginPlaces") continue;
-	const [comment = ""] = RegExp(`/\\*\\*(?:(?!\\*/).)*\\*/\nexport const ${name} =`, "s").exec(written) ?? [];
+	const [comment = ""] = RegExp(`/\\*\\*(?:(?!\\*/).)*\\*/\nexport const ${name} =`, "s").exec(code) ?? [];
 	const lines = [...comment.matchAll(/@from (\S+) (.+?)(?: \*\/)?$/gm)];
 	if (lines.length === 0) checks.push(compare(name, ours, "facts.ts に @from がありません", async () => []));
 	for (const [, path = "", line = ""] of lines)
-		checks.push(compare(name, ours, `${path}  ${line}`, () => values(path, line, ours)));
+		checks.push(compare(name, ours, `${path}  ${line}${saying(name)}`, () => values(path, line, ours)));
 }
 
 const sdk = "Gasho.Web/packages/plugin-sdk/src/index.ts";
@@ -153,9 +169,33 @@ for (const { id, name, does, genre, permissions = {}, node = false } of plugins)
 	);
 }
 
-const all = Object.groupBy(await Promise.all(checks), (compared) => compared.as);
-const { same = [], differs = [], unread = [] } = all;
-if (differs.length > 0) console.log(`違う値\n\n${differs.map(({ text }) => text).join("\n\n")}\n`);
-if (unread.length > 0) console.log(`読めなかった値\n\n${unread.map(({ text }) => text).join("\n\n")}\n`);
+const issue = once(async (name) => {
+	const [repository, number] = name.split("#");
+	const response = await get(`https://api.github.com/repos/${repository}/issues/${number}`);
+	return (await response.json()) as { state: "open" | "closed"; title: string };
+});
+const waiting = texts.flatMap(({ id, at, source, until }) =>
+	until.map(async (name) => {
+		const text = `${id}（${at}）\n  今の文：${source}\n  Issue ：${name}`;
+		try {
+			const { state, title } = await issue(name);
+			return { as: state, text: `${text} ${title}` };
+		} catch (error) {
+			return { as: "unknown" as const, text: `${text}\n  理由　：${why(error)}` };
+		}
+	}),
+);
+
+const print = (heading: string, all: { text: string }[]) => {
+	if (all.length > 0) console.log(`${heading}\n\n${all.map(({ text }) => text).join("\n\n")}\n`);
+};
+const { same = [], differs = [], unread = [] } = Object.groupBy(await Promise.all(checks), ({ as }) => as);
+const { open = [], closed = [], unknown = [] } = Object.groupBy(await Promise.all(waiting), ({ as }) => as);
+print("違う値", differs);
+print("読めなかった値", unread);
+print("Issue が閉じたので、見直す文", closed);
+print("Issue の状態を確認できなかった文", unknown);
 console.log(`同じ値 ${same.length}・違う値 ${differs.length}・読めなかった値 ${unread.length}`);
-if (differs.length + unread.length > 0) process.exitCode = 1;
+console.log(`Issue が開いている文 ${open.length}・閉じた文 ${closed.length}・確認できなかった文 ${unknown.length}`);
+if (offline) console.log("つながらなかったものがあります。ネットワークにつないで、もう一度実行してください");
+if (differs.length + unread.length + closed.length + unknown.length > 0) process.exitCode = 1;

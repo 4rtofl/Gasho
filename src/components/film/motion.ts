@@ -11,13 +11,6 @@ const KEY = "motion";
 /** `plays` is only for where the system asks for less motion. */
 type Said = "plays" | "stopped" | undefined;
 
-declare global {
-	interface HTMLElementEventMap {
-		/** A figure that moves once (Once.astro) goes to its start, moves from there, or, without either, is as drawn. */
-		once: CustomEvent<"waits" | "on" | undefined>;
-	}
-}
-
 function read(): Said {
 	try {
 		const said = localStorage.getItem(KEY);

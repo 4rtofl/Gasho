@@ -275,10 +275,10 @@ const scenes = things.map(({ id, name }) => ({
 	}
 
 	/* What is shown comes from the frame before it. */
-	[data-on] .frame > * {
+	[data-on][data-playing] .frame > * {
 		animation: left-comes 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at) * 0.14s) backwards;
 	}
-	[data-on] .frame[data-thing="typed"] > * {
+	[data-on][data-playing] .frame[data-thing="typed"] > * {
 		--from: 24px;
 		animation-delay: calc((3 - var(--at)) * 0.14s);
 	}

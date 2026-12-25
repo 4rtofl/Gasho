@@ -7,15 +7,19 @@
 // on with, between how much is used of the one and of the other.
 import Chevron from "@lucide/astro/icons/chevron-down";
 import Pointer from "@lucide/astro/icons/mouse-pointer-2";
-import Once from "./Once.astro";
+import Timeline from "./Timeline.astro";
 
 const agents = ["Claude Code", "Codex", "Antigravity", "Qwen Code"];
 const picked = "Codex";
 const before = { account: "仕事用", used: 72 };
 const after = { account: "個人用", used: 8 };
+const scenes = [
+	{ name: "エージェントを選ぶ", length: 4500 },
+	{ name: "アカウントを変える", length: 6500 },
+];
 ---
 
-<Once>
+<Timeline scenes={scenes}>
 	<div class="both">
 	<div class="card" role="img" aria-label={`新しいセッションの起動画面。エージェントを ${agents.join("・")} から選択する`}>
 		<div class="new" aria-hidden="true">
@@ -44,7 +48,7 @@ const after = { account: "個人用", used: 8 };
 		</div>
 	</div>
 	</div>
-</Once>
+</Timeline>
 
 <style>
 	.both {
@@ -114,6 +118,7 @@ const after = { account: "個人用", used: 8 };
 		background: #ffffff1a;
 	}
 	.menu :global(svg) {
+		--leaves: 3.4s;
 		position: absolute;
 		top: 55%;
 		left: 84px;
@@ -204,38 +209,36 @@ const after = { account: "個人用", used: 8 };
 		color: #171717;
 	}
 	.press :global(svg) {
+		--leaves: 7.1s;
 		position: absolute;
 		top: 60%;
 		left: 72%;
 	}
 
-	/* One after another: an agent is picked. An account is used up to there, another is chosen, and there is room again. */
+	/* One after another: an agent is picked. An account is nearly used up, another is chosen, and there is room again. */
 	:global([data-moves]) .menu {
-		animation: unfold 0.2s 0.9s ease-out backwards;
+		animation: unfold 0.2s 1.45s ease-out backwards;
 	}
 	:global([data-moves]) .menu :global(svg) {
-		animation: from-field 1.3s 0.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+		animation: from-field 1.8s 0.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 	}
 	:global([data-moves]) .menu .picked {
-		animation: unpicked 0.12s 1.35s backwards;
-	}
-	:global([data-moves]) .limit:first-child i::before {
-		animation: fill 0.7s 1.9s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+		animation: unpicked 0.12s 2.4s backwards;
 	}
 	:global([data-moves]) .dialog {
-		animation: come 0.35s 2.5s ease-out backwards;
+		animation: come 0.35s 5s ease-out backwards;
 	}
 	:global([data-moves]) .press :global(svg) {
-		animation: reach 0.7s 2.85s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+		animation: reach 0.9s 5.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 	}
 	:global([data-moves]) .press {
-		animation: press 0.24s 3.6s;
+		animation: press 0.24s 6.6s;
 	}
 	:global([data-moves]) .then {
-		animation: come 0.35s 3.95s ease-out backwards;
+		animation: come 0.35s 7s ease-out backwards;
 	}
 	:global([data-moves]) .then i::before {
-		animation: fill 0.5s 4.2s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+		animation: fill 0.6s 7.2s cubic-bezier(0.3, 0, 0.1, 1) backwards;
 	}
 	@container (max-width: 760px) {
 		.both {
@@ -277,9 +280,10 @@ const after = { account: "個人用", used: 8 };
 			background: #fff0;
 		}
 	}
+	/* What is still to come can be read already. */
 	@keyframes come {
 		from {
-			opacity: 0;
+			opacity: 0.3;
 			translate: 0 10px;
 		}
 	}

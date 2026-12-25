@@ -153,6 +153,9 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 <script>
 	import { trace } from "./lines.ts";
 
+	const dial = document.querySelector("nav.dial");
+	if (dial) new IntersectionObserver(([seen]) => dial.toggleAttribute("data-away", !seen?.isIntersecting)).observe(dial);
+
 	// Pointing at a topic leaves only its line bright.
 	for (const topic of document.querySelectorAll<SVGAElement>(".dial a")) {
 		const line = Number(topic.dataset.line);
@@ -243,17 +246,24 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		.dot {
 			animation: dial-dot 0.35s calc(0.05s + var(--nth, 0) * 0.07s) ease-out backwards;
 		}
-		:global(:root:has(.introduction .film[data-on])) .pulse {
-			display: inline;
-			stroke: var(--busy);
-			stroke-width: 2.2;
-			stroke-linecap: round;
-			stroke-dasharray: 22 1600;
-			/* Not before there is a line for it to run along. */
-			animation:
-				run 4.2s linear var(--delay) infinite,
-				dial-light 0.4s 1.4s backwards;
+		/* Not where the reader has stopped everything. */
+		:global(:root:has(.introduction .film[data-ready]:not([data-on]))) :is(.line, .dot) {
+			animation: none;
 		}
+	}
+	:global(:root:has(.introduction .film[data-on])) .pulse {
+		display: inline;
+		stroke: var(--busy);
+		stroke-width: 2.2;
+		stroke-linecap: round;
+		stroke-dasharray: 22 1600;
+		/* Not before there is a line for it to run along. */
+		animation:
+			run 4.2s linear var(--delay) infinite,
+			dial-light 0.4s 1.4s backwards;
+	}
+	.dial[data-away] .pulse {
+		animation-play-state: paused !important;
 	}
 	@keyframes dial-light {
 		from {

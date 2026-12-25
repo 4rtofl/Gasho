@@ -131,7 +131,9 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 			translate: 0 calc(7 * var(--u));
 		}
 	}
-	[data-paused] :is(.stage, .titles) :global(*) {
+	[data-paused] :is(.stage, .titles) :global(*),
+	[data-paused] :is(.stage, .titles) :global(*::before),
+	[data-paused] :is(.stage, .titles) :global(*::after) {
 		animation-play-state: paused !important;
 	}
 

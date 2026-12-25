@@ -141,6 +141,8 @@ export function drawer(stage: HTMLElement, pointer: HTMLElement, scenes: readonl
 		const zoom = width <= 560 ? phone : width <= 860 ? tablet : wide;
 		const names = typeof at === "string" ? [at] : (at ?? []);
 		if (names.length === 0) return "none";
+		// It is not laid out: there is no place to go to.
+		if (width === 0) return;
 		const boxes = names.flatMap((name) => find(name) ?? []).map(box);
 		if (boxes.length === 0) return;
 		const left = Math.min(...boxes.map((box) => box.left));

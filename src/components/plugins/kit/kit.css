@@ -79,7 +79,7 @@
 	color: #c4b4ff;
 }
 
-/* The state of a session: a ring spreads from it while its agent works. */
+/* The state of a session: a ring spreads from it while its agent works, in a figure that moves. */
 .kit-dot {
 	position: relative;
 	display: inline-block;
@@ -89,7 +89,7 @@
 	border-radius: 50%;
 	background: var(--color, #737373);
 }
-.kit-dot.pulse::before {
+[data-playing] .kit-dot.pulse::before {
 	position: absolute;
 	inset: 0;
 	border-radius: 50%;

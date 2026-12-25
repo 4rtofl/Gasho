@@ -15,10 +15,10 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
+import Controls from "../film/Controls.astro";
 import { plugins as catalog } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
 import { menu } from "../window/menu.ts";
-import Once from "./Once.astro";
 import { repositories } from "./sample.ts";
 
 /** Those that the app shows first. */
@@ -44,6 +44,9 @@ const plugins = [
 /** The app does not show these yet (catalog.ts). */
 const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "ブラウザーのみ" : "");
 const last = plugins.findLast(({ on }) => on);
+/** The ones that are on at first go on one after another, and then the others. */
+const order = [...plugins.filter(({ on }) => on), ...plugins.filter(({ on }) => !on)];
+const scenes = order.map(({ short }) => ({ name: short, length: 3200 }));
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
 const part = (id: string) => {
 	const plugin = plugins.find((plugin) => plugin.id === id);
@@ -70,13 +73,12 @@ const peek = {
 const suggestions = ["CI の結果を教えて", "PR をマージして"];
 ---
 
-<Once>
 <div class="plugins">
 	<div class="switches">
 		{
 			plugins.map(({ id, name, does, short, on }) => (
 				<label>
-					<input type="checkbox" role="switch" name={id} checked={on} aria-label={`${short}：${does}（${name}）`} data-does={does} />
+					<input type="checkbox" role="switch" name={id} data-scene={order.findIndex((plugin) => plugin.id === id)} checked={on} aria-label={`${short}：${does}（${name}）`} data-does={does} />
 					<span class="short">{short}</span>
 					<span class="switch" aria-hidden="true" />
 					<span class="where">{where(id)}</span>
@@ -88,7 +90,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{where(last.id)}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
-	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
+	<div class="frame" style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label="Gasho のセッション画面の図。インストールしたプラグインの部品を枠で囲んでいる">
 		<div class="sidebar" aria-hidden="true">
 			<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
@@ -161,10 +163,13 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>
 	</div>
+	<Controls choices scenes={scenes} now={order.findLastIndex(({ on }) => on)} />
 </div>
-</Once>
 
 <script>
+	import { loop } from "../film/loop.ts";
+	import { reserve } from "../film/reserve.ts";
+
 	/** The line from a switch to its part, in ms. */
 	const DRAW = 520;
 	const plugins = document.querySelector<HTMLElement>(".plugins");
@@ -277,34 +282,49 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		);
 	}
 
-	let timers: number[] = [];
-	const stop = () => {
-		for (const timer of timers) clearTimeout(timer);
-	};
+	/** One after another, each on top of those before it. */
+	const inOrder = [...switches].sort((a, b) => Number(a.input.dataset.scene) - Number(b.input.dataset.scene));
+	const first = inOrder.filter(({ input }) => input.defaultChecked);
+	/** How long the screen is without a part before the first comes, in ms. */
+	const EMPTY = 600;
+	let next: Switch | undefined;
+	const player =
+		plugins && frame
+			? loop(plugins, {
+					watched: frame,
+					still: first.length - 1,
+					first: 0,
+					begin(scene, cut) {
+						next = inOrder[scene];
+						if (!cut) return;
+						for (const [i, plugin] of inOrder.entries()) {
+							plugin.input.checked = i < scene;
+							show(plugin);
+						}
+					},
+					draw(scene, time, moves) {
+						if (!moves || !next || (scene === 0 && time < EMPTY)) return;
+						turnOn(next);
+						next = undefined;
+					},
+				})
+			: undefined;
 	for (const plugin of switches) {
 		plugin.input.addEventListener("change", () => {
-			// From now on, the reader has it in their hands.
-			stop();
+			player?.hold();
 			plugin.input.checked ? turnOn(plugin) : show(plugin);
 		});
 		// After a reload, some browsers put the switches back to where they were.
+		plugin.input.checked = plugin.input.defaultChecked;
 		show(plugin);
 	}
-
-	/** The ones that are on at first go on one after another. */
-	const first = switches.filter(({ input }) => input.defaultChecked);
-	const follow = (state?: string) => {
-		stop();
-		for (const plugin of switches) {
-			plugin.input.checked = !state && plugin.input.defaultChecked;
-			show(plugin);
-		}
-		if (!wide.matches) lookAt(first.at(-1)?.parts.at(-1), "instant");
-		if (state === "on") timers = first.map((plugin, i) => window.setTimeout(() => turnOn(plugin), 450 + i * 1150));
-	};
-	const once = plugins?.closest<HTMLElement>(".once");
-	once?.addEventListener("once", ({ detail }) => follow(detail));
-	follow(once?.dataset.moves);
+	if (!wide.matches) lookAt(first.at(-1)?.parts.at(-1), "instant");
+	if (app)
+		reserve(app, [
+			(copy) => {
+				for (const part of copy.querySelectorAll<HTMLElement>("[data-plugin]")) part.hidden = false;
+			},
+		]);
 </script>
 
 <style>
@@ -942,6 +962,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		}
 		/* On one line, or the picture under it would move. */
 		.now span {
+			display: block;
 			font-size: min(13px, 3.3vw);
 			white-space: nowrap;
 		}

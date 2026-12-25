@@ -4,12 +4,16 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The way of a request: through the reader's own machines to the AI service, and past those who make Gasho.
-import Once from "./Once.astro";
+import Timeline from "./Timeline.astro";
 
 const own = [{ name: "アプリ" }, { name: "Gasho サーバー", about: "自宅の Mac か VPS" }, { name: "エージェント" }];
+const scenes = [
+	{ name: "指示を送る", length: 3200 },
+	{ name: "回答を受け取る", length: 3200 },
+];
 ---
 
-<Once>
+<Timeline scenes={scenes}>
 	<div class="ways" role="img" aria-label="指示と回答は、自分で用意するマシンで動くアプリ・Gasho サーバー・エージェントを経由して、Claude などの AI サービスとやり取りされる。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけ">
 		<div class="own" aria-hidden="true">
 			<b>自分で用意するマシン</b>
@@ -21,7 +25,7 @@ const own = [{ name: "アプリ" }, { name: "Gasho サーバー", about: "自宅
 		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong><small><span class="phrase">更新の確認と</span><span class="phrase">ダウンロードのみ</span></small></div>
 		<div class="aside" aria-hidden="true"></div>
 	</div>
-</Once>
+</Timeline>
 
 <style>
 	.ways {
@@ -111,10 +115,10 @@ const own = [{ name: "アプリ" }, { name: "Gasho サーバー", about: "自宅
 		scale: -1 1;
 	}
 	:global([data-moves]) .way i {
-		animation: goes 1.1s 0.4s cubic-bezier(0.5, 0, 0.3, 1);
+		animation: goes 1.8s 0.4s cubic-bezier(0.5, 0, 0.3, 1);
 	}
 	:global([data-moves]) .way i + i {
-		animation: comes 1.1s 1.9s cubic-bezier(0.5, 0, 0.3, 1);
+		animation: comes 1.8s 3.4s cubic-bezier(0.5, 0, 0.3, 1);
 	}
 	@keyframes goes {
 		from {

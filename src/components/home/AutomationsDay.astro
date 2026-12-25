@@ -5,8 +5,8 @@
 
 // A day of the Reactions: what was asked for once, when it happened, and what came of it.
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
-import Once from "./Once.astro";
 import { reactions } from "./sample.ts";
+import Timeline from "./Timeline.astro";
 
 const [, ci, morning] = reactions;
 const runs = [
@@ -32,9 +32,14 @@ const runs = [
 		result: "差分を読み、気になる点を 1\u00a0つ見つけました",
 	},
 ];
+const scenes = [
+	{ name: "毎朝 9 時", length: 4000 },
+	{ name: "CI の失敗", length: 4000 },
+	{ name: "レビューの依頼", length: 5500 },
+];
 ---
 
-<Once>
+<Timeline scenes={scenes}>
 	<div class="day" role="img" aria-label="自動処理の 1 日。9 時に PR の状況をまとめ、CI が失敗すると修正し、レビューを依頼されると差分の要点をまとめている">
 		{
 			runs.map(({ at, reaction, asked, done, result }, i) => (
@@ -49,7 +54,7 @@ const runs = [
 			))
 		}
 	</div>
-</Once>
+</Timeline>
 
 <style>
 	.day {
@@ -61,7 +66,7 @@ const runs = [
 	}
 	.run {
 		/* When it happens, on the way of the day from left to right. */
-		--then: calc(0.5s + var(--nth) * 1.35s);
+		--then: calc(0.3s + var(--nth) * 4s);
 		display: grid;
 		grid-row: span 3;
 		grid-template-rows: subgrid;
@@ -169,23 +174,23 @@ const runs = [
 	}
 
 	:global([data-moves]) .way::before {
-		animation: day-goes 1.35s var(--then) linear backwards;
+		animation: day-goes 4s var(--then) linear backwards;
 		opacity: 1;
 	}
 	:global([data-moves]) .when i {
 		animation: day-strikes 1.1s var(--then) ease-out backwards;
 	}
-	:global([data-moves]) .card {
+	:global([data-moves]) .state > span:not(.works, .done) {
 		animation: day-comes 0.5s var(--then) ease-out backwards;
 	}
 	:global([data-moves]) .card .done {
-		animation: day-done 0.35s calc(var(--then) + 1s) ease-out backwards;
+		animation: day-done 0.35s calc(var(--then) + 2s) ease-out backwards;
 	}
 	:global([data-moves]) .works {
 		position: absolute;
 		right: 0;
 		display: flex !important;
-		animation: day-works 1s var(--then) step-end both;
+		animation: day-works 2s var(--then) step-end both;
 	}
 	:global([data-moves]) .works :global(svg) {
 		animation: turn 0.9s linear 3;
@@ -208,8 +213,7 @@ const runs = [
 	}
 	@keyframes day-comes {
 		from {
-			opacity: 0.18;
-			translate: 0 8px;
+			opacity: 0.3;
 		}
 	}
 	@keyframes day-done {
@@ -217,12 +221,14 @@ const runs = [
 			opacity: 0;
 		}
 	}
+	/* Not before it begins. */
 	@keyframes day-works {
-		0% {
-			opacity: 1;
-		}
+		0%,
 		100% {
 			opacity: 0;
+		}
+		1% {
+			opacity: 1;
 		}
 	}
 	@keyframes turn {

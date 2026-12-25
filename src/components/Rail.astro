@@ -33,7 +33,7 @@ const { past, arrives = false } = Astro.props;
 <script>
 	import { motion } from "./film/motion.ts";
 
-	/** How far down the screen the reader reads: figures start there too (home/Once.astro). */
+	/** How far down the screen the reader reads. */
 	const READS = 0.6;
 	const lights = [...document.querySelectorAll<HTMLElement>(".past > .light")];
 	const arrivals = [...document.querySelectorAll<HTMLElement>(".arrival")];

@@ -1,0 +1,81 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A figure whose scenes are the parts of one timeline of CSS animations: those under `[data-moves]`, with delays from the
+// start of the first scene. They are filled `backwards`, so that before anything moves, the end is what shows.
+import Controls from "../film/Controls.astro";
+
+interface Props {
+	scenes: readonly { name: string; length: number }[];
+}
+const { scenes } = Astro.props;
+---
+
+<div class="timeline">
+	<div class="drawn"><slot /></div>
+	<Controls scenes={scenes} now={scenes.length - 1} />
+</div>
+
+<script>
+	import { loop } from "../film/loop.ts";
+
+	for (const root of document.querySelectorAll<HTMLElement>(".timeline")) {
+		const drawn = root.querySelector<HTMLElement>(".drawn");
+		const starts = [0];
+		for (const { dataset } of root.querySelectorAll<HTMLElement>("[data-length]"))
+			starts.push((starts.at(-1) ?? 0) + Number(dataset.length));
+		if (!drawn) continue;
+		loop(root, {
+			watched: drawn,
+			still: starts.length - 2,
+			first: 0,
+			begin(scene, cut) {
+				if (cut) {
+					// All of them again, also those that are over.
+					root.removeAttribute("data-moves");
+					void root.offsetWidth;
+					root.setAttribute("data-moves", "");
+				}
+				for (const animation of drawn.getAnimations({ subtree: true }))
+					if (animation instanceof CSSAnimation) animation.currentTime = starts[scene] ?? 0;
+			},
+		});
+	}
+</script>
+
+<style>
+	[data-playing][data-paused] .drawn :global(*),
+	[data-playing][data-paused] .drawn :global(*::before),
+	[data-playing][data-paused] .drawn :global(*::after) {
+		animation-play-state: paused !important;
+	}
+	/* A pointer is there only for what it does. */
+	.timeline:not([data-moves]) :global(.pointer) {
+		visibility: hidden;
+	}
+	/* Its path, as the figures have animations for the opacity of the whole. */
+	[data-moves] :global(.pointer path) {
+		animation: pointer-leaves 0.4s var(--leaves) forwards;
+	}
+	@keyframes pointer-leaves {
+		to {
+			opacity: 0;
+		}
+	}
+	/* In a contrast theme: its colors, also where a background or a shadow draws the line. */
+	@media (forced-colors: active) {
+		.drawn {
+			--ink: CanvasText;
+			--ink-soft: CanvasText;
+			--ink-faint: GrayText;
+			--line: CanvasText;
+			--rule: GrayText;
+			--rule-strong: CanvasText;
+			--paper: Canvas;
+			forced-color-adjust: none;
+			color: CanvasText;
+		}
+	}
+</style>

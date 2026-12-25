@@ -14,8 +14,8 @@ import Minus from "@lucide/astro/icons/minus";
 import Monitor from "@lucide/astro/icons/monitor";
 import Square from "@lucide/astro/icons/square";
 import X from "@lucide/astro/icons/x";
-import Once from "./Once.astro";
 import { repositories, worktrees } from "./sample.ts";
+import Timeline from "./Timeline.astro";
 
 type Point = [along: number, across: number];
 
@@ -27,6 +27,11 @@ const machines = [
 	{ name: "gpu-server", os: "Ubuntu", sessions: sessions.slice(6) },
 ];
 const finished = sessions.find(({ name }) => name === "sign-up");
+const scenes = [
+	{ name: "MacBook で開く", length: 3800 },
+	{ name: "MacBook を閉じる", length: 3800 },
+	{ name: "Windows で開く", length: 5400 },
+];
 const steps = ["入力欄を配置する", "送信処理を実装する", "PR を作成する"];
 const label = `${machines.map(({ name }) => name).join("・")} で動く ${sessions.length} 個のセッションが、自分の Gasho サーバーを経由してアプリの一覧に表示される図。自分の MacBook を閉じている間も作業は続き、会社の Windows でアプリを開くと完了した回答を読める`;
 
@@ -161,7 +166,7 @@ const slim = lay({
 const nth = (place: number) => `--nth: ${place}`;
 ---
 
-<Once>
+<Timeline scenes={scenes}>
 	<div class="figure" role="img" aria-label={label}>
 		<svg class="wide" viewBox="0 0 540 420" aria-hidden="true">
 			{wide.machines.map(({ name, os, place }) => <><text class="machine" y={place + 3}>{name}</text><text class="note" y={place + 22}>{os}</text></>)}
@@ -242,14 +247,13 @@ const nth = (place: number) => `--nth: ${place}`;
 			</div>
 		</div>
 	</div>
-</Once>
+</Timeline>
 
 <style>
 	.figure {
 		--u: calc(100cqw / 1001);
 		position: relative;
-		/* Without the names of the computers, which are in the row of the button (Once.astro). */
-		height: calc(388 * var(--u));
+		height: calc(424 * var(--u));
 		/* The drawing starts with a space. */
 		margin-top: calc(-20 * var(--u));
 	}
@@ -551,8 +555,7 @@ const nth = (place: number) => `--nth: ${place}`;
 		--icon: 17;
 		display: flex;
 		justify-content: space-between;
-		/* In the middle of the row of the button, too. */
-		padding-top: calc(31px - 10.5 * var(--u));
+		padding-top: calc(14 * var(--u));
 		color: var(--ink);
 		font-size: calc(13.5 * var(--u));
 		font-weight: 560;
@@ -583,56 +586,60 @@ const nth = (place: number) => `--nth: ${place}`;
 	:global([data-moves]) .line.on {
 		animation:
 			draw 0.4s calc(0.55s + var(--nth) * 0.05s) cubic-bezier(0.5, 0, 0.5, 1) backwards,
-			unused 2.4s 2.1s;
+			unused 4.2s 3.8s;
 	}
 	/* Agents work on their machines, first with the app open and then without it. */
 	:global([data-moves]) .pulse {
 		animation:
-			pass 0.5s calc(1.1s + var(--nth) * 0.06s) linear,
-			pass 0.6s calc(2.4s + var(--nth) * 0.16s) linear;
+			pass 0.6s calc(1.1s + var(--nth) * 0.06s) linear,
+			pass 0.7s calc(2.4s + var(--nth) * 0.06s) linear,
+			pass 0.8s calc(4.4s + var(--nth) * 0.16s) linear,
+			pass 0.8s calc(5.9s + var(--nth) * 0.16s) linear;
 	}
 	:global([data-moves]) .pulse.on {
-		animation: pass 0.4s calc(1.5s + var(--nth) * 0.06s) linear;
+		animation:
+			pass 0.4s calc(1.6s + var(--nth) * 0.06s) linear,
+			pass 0.4s calc(3s + var(--nth) * 0.06s) linear;
 	}
 	:global([data-moves]) .followed .state {
-		animation: until-closed 3.6s step-end;
+		animation: until-closed 6.4s step-end;
 	}
 	:global([data-moves]) .bell {
-		animation: from-closed 3.6s step-end;
+		animation: from-closed 6.4s step-end;
 	}
 	/* The laptop is closed, and the app opens on the other computer. */
 	:global([data-moves]) .window {
-		animation: lid 2.7s 2s cubic-bezier(0.6, 0, 0.2, 1);
+		animation: lid 4.4s 3.8s cubic-bezier(0.6, 0, 0.2, 1);
 	}
 	:global([data-moves]) .window > * {
-		animation: lid-inside 2.7s 2s;
+		animation: lid-inside 4.4s 3.8s;
 	}
 	:global([data-moves]) .meanwhile {
-		animation: meanwhile 2.1s 2.3s;
+		animation: meanwhile 3.8s 4s;
 	}
 	:global([data-moves]) :is(.before, .mac) {
-		animation: until-closed 3.3s step-end;
+		animation: until-closed 6s step-end;
 	}
 	:global([data-moves]) :is(.after, .windows, .open .mark :global(svg)) {
-		animation: from-closed 3.3s step-end;
+		animation: from-closed 6s step-end;
 	}
 	:global([data-moves]) .open .mark i {
-		animation: until-closed 3.3s step-end;
+		animation: until-closed 6s step-end;
 	}
 	:global([data-moves]) .brand :global(img) {
-		animation: beside 3.3s step-end;
+		animation: beside 6s step-end;
 	}
 	:global([data-moves]) .home {
-		animation: in-use 2.2s step-end;
+		animation: in-use 4s step-end;
 	}
 	:global([data-moves]) .home em {
-		animation: from-closed 2.2s step-end;
+		animation: from-closed 4s step-end;
 	}
 	:global([data-moves]) .office {
-		animation: not-yet 4.2s step-end;
+		animation: not-yet 7.8s step-end;
 	}
 	:global([data-moves]) .office em {
-		animation: from-closed 4.2s step-end;
+		animation: from-closed 7.8s step-end;
 	}
 	@keyframes draw {
 		from {
@@ -640,8 +647,8 @@ const nth = (place: number) => `--nth: ${place}`;
 		}
 	}
 	@keyframes unused {
-		10%,
-		84% {
+		6%,
+		90% {
 			opacity: 0.2;
 		}
 	}
@@ -656,26 +663,26 @@ const nth = (place: number) => `--nth: ${place}`;
 		}
 	}
 	@keyframes lid {
-		17%,
-		79% {
+		11%,
+		87% {
 			opacity: 1;
 			scale: 1 0.012;
 		}
 	}
 	/* Closed, it is a line, without what is left of the letters. */
 	@keyframes lid-inside {
-		5%,
-		94% {
+		3%,
+		97% {
 			opacity: 1;
 		}
-		12%,
-		84% {
+		8%,
+		91% {
 			opacity: 0;
 		}
 	}
 	@keyframes meanwhile {
-		14%,
-		84% {
+		8%,
+		92% {
 			opacity: 1;
 		}
 	}

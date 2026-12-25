@@ -5,12 +5,13 @@
 import { loop } from "../film/loop.ts";
 import { motion } from "../film/motion.ts";
 import { reserve } from "../film/reserve.ts";
-import { ANSWERED, calls, decide, policies, type State, TAKES, words } from "./rules.ts";
+import { ANSWERED, calls, decide, policies, type Said, type State, TAKES } from "./rules.ts";
 
 /** A button looks pressed for as long, in ms, when it is by itself. */
 const PRESSED = 500;
 
 export function run(root: HTMLElement) {
+	const said: Said = JSON.parse(root.dataset.said ?? "{}");
 	const rows = [...root.querySelectorAll<HTMLElement>("[data-call]")];
 	const shown = [...root.querySelectorAll<HTMLElement>("[data-from]")];
 	const find = (selector: string) => root.querySelector<HTMLElement>(selector) as HTMLElement;
@@ -64,30 +65,25 @@ export function run(root: HTMLElement) {
 
 	function next(focus = false) {
 		const call = calls[at];
-		if (!call) return put("done", `5 回の操作のうち、確認が表示されたのは ${asked} 回です。`);
+		if (!call) return put("done", said.through[asked] ?? "");
 		const answer = once ? "goes" : decide(state, call.level);
 		if (answer === "goes") {
 			const free = !once && !state.granted;
-			put("works", free ? "設定で許可しているので、確認なしで実行されます。" : "許可したので、実行されます。");
+			put("works", free ? said.free : said.granted);
 			once = false;
 			mark(at, "works", "");
 			draw(at);
 			later(TAKES, () => {
-				mark(at, "done", "完了");
+				mark(at, "done", said.done);
 				at++;
 				next(focus);
 			});
 		} else if (answer === "asks") {
 			asked++;
 			const repeats = asked > 1 && !state.granted && state.policy === "ask";
-			put(
-				"asks",
-				repeats
-					? "「今回だけ」を選んだので、もう一度確認が表示されます。"
-					: `${words[call.level]}前に確認が表示されます。${at || byItself ? "" : "下のボタンで答えてください。"}`,
-			);
-			mark(at, "waits", "回答待ち");
-			asks.textContent = words[call.level];
+			put("asks", repeats ? said.again : `${said.asks[call.level]}${at || byItself ? "" : said.answer}`);
+			mark(at, "waits", said.waits);
+			asks.textContent = said.wants[call.level];
 			note.hidden = call.level === "view";
 			if (byItself)
 				later(ANSWERED - PRESSED, () => {
@@ -100,17 +96,9 @@ export function run(root: HTMLElement) {
 				});
 			if (focus) card.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
 		} else {
-			mark(at, "refused", answer.why ? `拒否（${answer.why}）` : "拒否");
-			if (state.stopped) put("stopped", "停止しました。それまでの許可も、すべて取り消されます。");
-			else
-				put(
-					"refused",
-					state.refused
-						? call.level === "view"
-							? "断りました。このセッションでは、このあと、見る許可も操作する許可も求められません。"
-							: "断りました。このセッションでは、このあと、操作する許可は求められません。見る許可は、もう一度求められることがあります。"
-						: "「使わせない」に設定しているので、確認なしで拒否されます。",
-				);
+			mark(at, "refused", said.refused[answer]);
+			if (answer === "stopped") put("stopped", said.stopped);
+			else put("refused", answer === "off" ? said.off : said.denied[call.level]);
 		}
 	}
 
@@ -137,7 +125,7 @@ export function run(root: HTMLElement) {
 			radio.checked = true;
 			byItself = true;
 			now = 0;
-			start(policy.id);
+			start(policy);
 		},
 		draw(_, time, moves) {
 			if (!moves || !byItself) return;
@@ -150,7 +138,7 @@ export function run(root: HTMLElement) {
 			}
 		},
 	});
-	const scene = () => policies.findIndex(({ id }) => id === state.policy);
+	const scene = () => policies.indexOf(state.policy);
 	/** From here on, as the reader does. */
 	const take = () => {
 		stopWaiting();
@@ -163,7 +151,7 @@ export function run(root: HTMLElement) {
 		if (motion.welcome) player.pick(i);
 		else {
 			take();
-			start(policy.id);
+			start(policy);
 			player.follow(i);
 		}
 		if (pictures.getBoundingClientRect().bottom > innerHeight)

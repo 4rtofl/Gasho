@@ -6,50 +6,54 @@
 // Where a picture of the screen goes, and where a typed text comes from: what each place keeps is in its frame, in the
 // form that it is kept in. Where a picture only passes, it is faint.
 import ArrowRight from "@lucide/astro/icons/arrow-right";
-import { eventDays, recordMegabytes, typedLetters } from "../../facts.ts";
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 
 const things = [
-	{ id: "shot", name: "スクリーンショット" },
-	{ id: "typed", name: "入力した文字" },
+	{ id: "shot", name: text("screen-left-shot") },
+	{ id: "typed", name: text("screen-left-typed") },
 ];
 const places = [
 	{
-		name: "操作対象のパソコン",
+		name: text("screen-left-computer"),
 		program: "Gasho Senju",
-		shot: { kept: false, word: "残らない", about: "撮影して送るだけです。" },
+		shot: { kept: false, word: text("screen-left-nothing"), about: text("screen-left-computer-shot") },
 		typed: {
 			kept: '{"type":"type_text",\n "text":"wrong"}',
-			word: "全文が残る",
-			about: `<code>senju.jsonl</code> に記録されます。${recordMegabytes} MB を超えると、古いものから削除されます。`,
+			word: text("screen-left-whole"),
+			about: html("screen-left-computer-typed"),
 		},
 	},
 	{
-		name: "Gasho サーバー",
+		name: text("screen-left-server"),
 		program: "gasho-hub",
-		shot: { kept: false, word: "残らない", about: "エージェントのマシンに中継するだけです。" },
+		shot: { kept: false, word: text("screen-left-nothing"), about: text("screen-left-server-shot") },
 		typed: {
-			kept: "打つ「wrong」",
-			word: `${typedLetters} 文字まで残る`,
-			about: `操作の記録に ${eventDays} 日間残ります。`,
+			kept: text("screen-call-type"),
+			word: text("screen-left-letters"),
+			about: text("screen-left-server-typed"),
 		},
 	},
 	{
-		name: "エージェントのマシン",
-		program: "Claude Code など",
+		name: text("screen-left-machine"),
+		program: text("screen-left-machine-program"),
 		shot: {
 			kept: true,
-			word: "会話の記録に残る",
-			about: "Claude Code では <code>~/.claude/<wbr>projects/</code> に保存されます。",
+			word: text("screen-left-record"),
+			about: html("screen-left-machine-shot"),
 		},
-		typed: { kept: 'screen_type_text\n{"text":"wrong"}', word: "会話の記録に残る", about: "全文が残ります。" },
+		typed: {
+			kept: 'screen_type_text\n{"text":"wrong"}',
+			word: text("screen-left-record"),
+			about: text("screen-left-machine-typed"),
+		},
 	},
 	{
-		name: "エージェントの提供元",
-		program: "Anthropic・OpenAI など",
-		shot: { kept: true, word: "送信される", about: "AI モデルが画面を読み取ります。" },
-		typed: { kept: "wrong", word: "ここで生成される", about: "入力する文字は AI モデルが生成します。" },
+		name: text("screen-left-provider"),
+		program: text("screen-left-provider-program"),
+		shot: { kept: true, word: text("screen-left-sent"), about: text("screen-left-provider-shot") },
+		typed: { kept: "wrong", word: text("screen-left-made"), about: text("screen-left-provider-typed") },
 	},
 ];
 const scenes = things.map(({ id, name }) => ({
@@ -59,7 +63,7 @@ const scenes = things.map(({ id, name }) => ({
 ---
 
 <div class="left">
-	<div class="choices" role="radiogroup" aria-label="表示するデータ">
+	<div class="choices" role="radiogroup" aria-label={text("screen-left-choose")}>
 		{things.map(({ id, name }, i) => <label><input type="radio" name="left" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
 	</div>
 	<div class="progress"><Controls choices scenes={scenes} /></div>
@@ -76,7 +80,7 @@ const scenes = things.map(({ id, name }) => ({
 									{typeof kept === "string" ? (
 										<code>{kept}</code>
 									) : (
-										<div class="shot"><div class="window"><b>ログイン</b><span>•••••</span><em>パスワードが違います。</em><u>ログイン</u></div></div>
+										<div class="shot"><div class="window"><b>{text("screen-login")}</b><span>•••••</span><em>{text("screen-login-wrong-short")}</em><u>{text("screen-login")}</u></div></div>
 									)}
 								</div>
 							);

@@ -7,7 +7,7 @@
 // them are in the page, and the choice is CSS alone, so that it works without scripts and is printed whole.
 import Mouse from "@lucide/astro/icons/mouse";
 import Radio from "@lucide/astro/icons/radio";
-import { glibc } from "../../facts.ts";
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 
@@ -16,60 +16,60 @@ const systems = [
 	{
 		id: "macos",
 		name: "macOS",
-		needs: "macOS 14 以降・Apple シリコン",
+		needs: text("screen-macos-needs"),
 		keys: ["Control", "Option", "Shift", "S"],
-		touched: "止まります",
-		mark: "メニューバーに表示されます",
+		touched: text("screen-touch-stops"),
+		mark: text("screen-macos-mark"),
 	},
 	{
 		id: "windows",
 		name: "Windows",
-		needs: "Windows 10（1703 以降）・11・x64",
+		needs: text("screen-windows-needs"),
 		keys: usual,
-		touched: "止まります",
-		so: "止まらないように設定することもできます。",
-		mark: "通知領域に表示されます",
+		touched: text("screen-touch-stops"),
+		so: text("screen-windows-touch"),
+		mark: text("screen-windows-mark"),
 	},
 	{
 		id: "gnome",
 		name: "GNOME",
-		needs: "GNOME 45 以降の Wayland",
+		needs: text("screen-gnome-needs"),
 		keys: usual,
-		note: "停止キーを使えるのは GNOME 48 以降で、初めて使うときに、このキーを許可するかを聞かれます。47 以前では、トップバーの共有アイコンから止めます。アイコンから止めた場合は、Gasho Senju を再起動するまで操作できません。",
-		touched: "止まりません",
-		mark: "トップバーに共有アイコンが表示されます",
+		note: html("screen-gnome-note"),
+		touched: text("screen-touch-goes-on"),
+		mark: text("screen-gnome-mark"),
 	},
 	{
 		id: "kde",
 		name: "KDE Plasma",
-		needs: "KDE Plasma 6.1 以降の Wayland",
+		needs: text("screen-kde-needs"),
 		keys: usual,
-		note: "初めて使うときに、このキーを許可するかを聞かれます。共有アイコンから止めた場合は、Gasho Senju を再起動するまで操作できません。",
-		touched: "止まりません",
-		mark: "共有アイコンと通知が表示されます",
+		note: html("screen-kde-note"),
+		touched: text("screen-touch-goes-on"),
+		mark: text("screen-kde-mark"),
 	},
 	{
 		id: "hyprland",
 		name: "Hyprland",
-		needs: `x86_64・glibc ${glibc} 以降`,
+		needs: text("screen-linux-needs"),
 		keys: usual,
-		note: "先に、Hyprland の設定でこのキーを割り当てておきます。割り当てていない場合は、Gasho のアプリから止めるか、<code>gasho-senju</code> を終了します。",
-		touched: "止まりません",
-		mark: "表示されません",
+		note: html("screen-hyprland-note"),
+		touched: text("screen-touch-goes-on"),
+		mark: text("screen-hyprland-mark"),
 	},
 	{
 		id: "x11",
 		name: "X11",
-		needs: `x86_64・glibc ${glibc} 以降`,
+		needs: text("screen-linux-needs"),
 		keys: usual,
-		touched: "止まります",
-		mark: "画面の右上に表示されます",
+		touched: text("screen-touch-stops"),
+		mark: text("screen-x11-mark"),
 	},
 ];
 ---
 
 <div class="stop">
-	<div class="choices" role="radiogroup" aria-label="操作対象のパソコン">
+	<div class="choices" role="radiogroup" aria-label={text("screen-stop-choose")}>
 		{systems.map(({ id, name }, i) => (
 			<>
 				{i === 2 && <span>Linux</span>}
@@ -88,9 +88,9 @@ const systems = [
 						{note && <p class="note" set:html={note} />}
 					</div>
 					<dl>
-						<div><dt><Mouse size={17} />マウスやキーボードに触れたとき</dt><dd><b>{touched}</b>{so}</dd></div>
-						<div><dt><Radio size={17} />動作中の表示</dt><dd><b>{mark}</b></dd></div>
-						<div><dt>対応環境</dt><dd>{needs}</dd></div>
+						<div><dt><Mouse size={17} />{text("screen-stop-touch")}</dt><dd><b>{touched}</b>{so}</dd></div>
+						<div><dt><Radio size={17} />{text("screen-stop-mark")}</dt><dd><b>{mark}</b></dd></div>
+						<div><dt>{text("screen-stop-needs")}</dt><dd>{needs}</dd></div>
 					</dl>
 				</div>
 			))

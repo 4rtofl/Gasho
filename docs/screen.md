@@ -12,6 +12,8 @@ SPDX-License-Identifier: MPL-2.0
 
 ## インストールする
 
+対応しているのは、macOS 14 以降（Apple シリコン）、Windows 10 と 11（x64）、Linux（x86_64 の X11、GNOME 45 以降、KDE Plasma 6.1 以降、Hyprland）です。
+
 アプリの「端末」画面の「＋」から登録コードを発行します。操作対象のパソコンが macOS か Linux の場合は、そのパソコンで次のコマンドを実行します。
 
 ```sh
@@ -25,7 +27,7 @@ curl -fsSL https://gasho.4rtofl.org/senju/install.sh |
 | Linux | 先に PipeWire のライブラリをインストールしておく（GNOME や KDE Plasma には、たいてい含まれている）。Hyprland でログイン時に自動で起動するには、`~/.config/hypr/hyprland.conf` に `exec-once = ~/.local/bin/gasho-senju run` を追加する |
 | Windows | 上のコマンドの代わりに、[zip ファイルをダウンロード](https://github.com/4rtofl/Gasho.Senju/releases)して開き、表示された画面に Gasho サーバーの URL と登録コードを入力する |
 
-画面を操作できるのは、インストール後に起動した Claude Code・Codex・Antigravity のセッションです。Qwen Code には対応していません。OS ごとの要件は、[Gasho.Senju の README](https://github.com/4rtofl/Gasho.Senju#readme) をご覧ください。
+画面を操作できるのは、インストール後に起動した Claude Code・Codex・Antigravity のセッションです。Qwen Code には対応していません。詳しい要件は、[Gasho.Senju の README](https://github.com/4rtofl/Gasho.Senju#readme) をご覧ください。
 
 ## 操作を許可する
 

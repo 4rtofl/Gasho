@@ -82,7 +82,7 @@ gasho-daemon hooks install
 
 ## 3. アプリを接続する
 
-[ダウンロードのページの「ダウンロードできるファイル」](https://gasho.app/download/#files)から OS に合ったアプリをダウンロードし、展開します。現在配布しているのは、新機能を先に試せる Gasho Canary です。
+OS に合ったアプリ（[Mac](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-darwin-arm64.zip)・[Windows](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-windows-x64.zip)・[Linux](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-linux-x64.tar.gz)）をダウンロードし、展開します。現在配布しているのは、新機能を先に試せる Gasho Canary です。
 
 - Mac：`Gasho Canary.app` を「アプリケーション」フォルダーに移動して開きます
 - Windows：`gasho-gpui.exe` を開きます。SmartScreen の確認が表示されたら、「詳細情報」の「実行」を押します

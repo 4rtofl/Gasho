@@ -19,7 +19,6 @@ plugins-session-list-rewind-wording = 言い回しの修正
 plugins-session-list-rewind-mail = メールの文面
 plugins-session-list-rewind-birthday = 生年月日のチェック
 plugins-session-list-rewind-words = 文言の見直し
-plugins-session-list-rewind-width = 画面幅の調整
 
 ## The conversations
 

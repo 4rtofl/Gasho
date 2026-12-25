@@ -7,6 +7,7 @@ import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Answer from "../kit/Answer.astro";
 import { WINDOW } from "../kit/look.ts";
+import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { story } from "./film.ts";
@@ -40,7 +41,7 @@ const conflict = html("plugins-word-meaning-conflict", { word: "|" }).split("|")
 						offer={during(["selected", "asking"])}
 						asking={during(["asking", "told"])}
 						told={during(["told", "closed"])}
-					/>{same[1]}
+					><Mark says={text("plugins-mark-meaning")} name="below" room={-6} /></Word>{same[1]}
 				</p>
 				<p>
 					<Fragment set:html={conflict[0]} /><Word

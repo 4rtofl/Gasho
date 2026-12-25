@@ -82,11 +82,3 @@ plugins-github-implement-request = mio の指摘を修正して
 plugins-github-implement-answer = 通信エラーのメッセージを分けました
 plugins-github-implement-answer-says = 通信エラーのときは「通信できませんでした」と表示します。
 plugins-github-implement-answer-review = mio に再度レビューを依頼しました。
-
-## The worktree that is removed by itself: the setting, and what happens when
-
-plugins-github-implement-sweep-time = マージされた worktree を自動で削除するまでの時間（分）
-plugins-github-implement-sweep-merged = PR #42 をマージ
-plugins-github-implement-sweep-used = この worktree を最後に使った時刻
-plugins-github-implement-sweep-removed = worktree を削除
-plugins-github-implement-sweep-wait = { $count } 分

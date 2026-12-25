@@ -1,0 +1,126 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the sidebar has while the settings are open (`render_sidebar_list` of Gasho.GPUI): it lies over the one of the
+// window.
+import Bell from "@lucide/astro/icons/bell";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import CodeXml from "@lucide/astro/icons/code-xml";
+import Info from "@lucide/astro/icons/info";
+import PanelLeft from "@lucide/astro/icons/panel-left";
+import Search from "@lucide/astro/icons/search";
+import Settings from "@lucide/astro/icons/settings";
+import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import Type from "@lucide/astro/icons/type";
+import { text } from "../../../texts.ts";
+import type { When } from "../../film/script.ts";
+
+interface Props {
+	when: When;
+}
+/** The one that is open. */
+const display = text("plugins-kit-settings-display");
+const groups = [
+	{
+		rows: [
+			{ icon: Settings, color: "#525252", name: text("plugins-kit-settings-general") },
+			{ icon: Type, color: "#0084d1", name: display },
+			{ icon: Bell, color: "#ec003f", name: text("plugins-kit-settings-notices") },
+		],
+	},
+	{
+		title: text("plugins-kit-settings-agents"),
+		rows: [
+			{ icon: SquareTerminal, color: "#ca3500", name: "Claude Code" },
+			{ icon: CodeXml, color: "#007a55", name: "Codex" },
+		],
+	},
+	{
+		rows: [
+			{ icon: PanelLeft, color: "#7f22fe", name: text("plugins-kit-settings-sidebar") },
+			{ icon: Info, color: "#525252", name: text("plugins-kit-settings-version") },
+		],
+	},
+];
+---
+
+<div class="menu-of" {...Astro.props.when}>
+	<p class="back" data-spot="settings-back"><ChevronLeft />{text("plugins-kit-settings-back")}</p>
+	<b>{text("app-settings")}</b>
+	<p class="find"><Search />{text("plugins-kit-settings-find")}</p>
+	{
+		groups.map(({ title, rows }) => (
+			<div class="group">
+				{title && <small>{title}</small>}
+				{rows.map(({ icon: Icon, color, name }) => <p class:list={["entry", { open: name === display }]}><i style={`background: ${color}`}><Icon /></i>{name}</p>)}
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.menu-of {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		padding: 0 calc(8 * var(--u));
+		background: var(--side);
+	}
+	.menu-of > b {
+		display: block;
+		padding: 0 calc(10 * var(--u)) calc(8 * var(--u));
+		color: var(--text);
+		font-size: calc(18 * var(--u));
+		font-weight: 600;
+	}
+	.back,
+	.find,
+	.entry {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+	}
+	.back {
+		height: calc(56 * var(--u));
+		padding: 0 calc(8 * var(--u));
+	}
+	.find {
+		--icon: 15;
+		gap: calc(8 * var(--u));
+		height: calc(36 * var(--u));
+		margin-bottom: calc(10 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	.group {
+		margin-top: calc(4 * var(--u));
+	}
+	small {
+		display: block;
+		padding: calc(16 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.entry {
+		height: calc(40 * var(--u));
+		padding: 0 calc(6 * var(--u));
+		border-radius: calc(10 * var(--u));
+	}
+	.open {
+		background: var(--hover);
+		color: var(--text);
+	}
+	i {
+		--icon: 16;
+		display: grid;
+		place-items: center;
+		width: calc(28 * var(--u));
+		height: calc(28 * var(--u));
+		border-radius: calc(8 * var(--u));
+		color: #fff;
+	}
+</style>

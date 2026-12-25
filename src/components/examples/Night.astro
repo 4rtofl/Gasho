@@ -3,13 +3,14 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What happens while nobody watches, line by line, and the post that is read in the morning.
+// What happens while nobody watches, line by line, and the post that is read in the morning. It is drawn at its end.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
 import Check from "@lucide/astro/icons/check";
 import Cross from "@lucide/astro/icons/x";
 import Zap from "@lucide/astro/icons/zap";
-import Once from "../home/Once.astro";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 import { reactions } from "../home/sample.ts";
 
 const reaction = reactions[1];
@@ -18,6 +19,16 @@ const night = [
 	{ at: "23:49", icon: Zap, what: `「${reaction.name}」が起動`, more: "update-deps の worktree" },
 	{ at: "23:57", icon: ArrowUp, what: "修正の commit を push", more: "新しい型に合わせて呼び出しを修正" },
 	{ at: "0:02", icon: Check, is: "passed", what: "CI が成功", more: "typecheck · test · build" },
+];
+const morning = "翌朝、アプリで結果を見る";
+const post = {
+	title: "型の不一致を修正して push しました",
+	about: "ライブラリの更新で、<code>parse()</code> の戻り値の型が変わっていました。",
+	points: ["呼び出している 3 か所を新しい型に合わせて修正", "ほかのテストはローカルで成功"],
+};
+const scenes = [
+	...night.map(({ what }) => ({ name: what, length: 2800 })),
+	{ name: morning, length: reading(post.title, post.about, ...post.points) },
 ];
 ---
 
@@ -32,28 +43,45 @@ const night = [
 			<pre data-phrases>sample-app の PR の CI が失敗したら、その PR の worktree で原因を調べて修正し、push して</pre>
 		</div>
 	</div>
-	<Once>
-		<div class="hours">
-			<ol>
-				{night.map(({ at, icon: Icon, is, what, more }, i) => <li style={`--i: ${i}`}><time>{at}</time><span class:list={["mark", is]}><Icon size={14} /></span><span><b>{what}</b><small>{more}</small></span></li>)}
+	<div class="hours">
+		<ol>
+				{night.map(({ at, icon: Icon, is, what, more }) => <li data-comes><time>{at}</time><span class:list={["mark", is]}><Icon size={14} /></span><span><b>{what}</b><small>{more}</small></span></li>)}
 			</ol>
-			<div class="morning">
-				<h3>翌朝、アプリで結果を見る</h3>
+			<div class="morning" data-comes>
+				<h3>{morning}</h3>
 				<div class="post">
 					<small>1 件目 · {reaction.name} が動いた · 23:49</small>
 					<p class="event"><Zap size={14} />出来事：CI の終了 #44 依存関係を更新（失敗）</p>
 					<div class="answer">
 						<span><b>Claude</b>完了 23:58 · 9 分</span>
-						<strong>型の不一致を修正して push しました</strong>
-						<p>ライブラリの更新で、<code>parse()</code> の戻り値の型が変わっていました。</p>
-						<ul><li>呼び出している 3 か所を新しい型に合わせて修正</li><li>ほかのテストはローカルで成功</li></ul>
+						<strong>{post.title}</strong>
+						<p set:html={post.about} />
+						<ul>{post.points.map((point) => <li>{point}</li>)}</ul>
 						<span class="open">セッションを開く<ArrowUpRight size={13} /></span>
 					</div>
 				</div>
 			</div>
-		</div>
-	</Once>
+	</div>
+	<Controls scenes={scenes} now={night.length} />
 </div>
+
+<script>
+	import { loop } from "../film/loop.ts";
+
+	for (const root of document.querySelectorAll<HTMLElement>(".night")) {
+		const hours = root.querySelector<HTMLElement>(".hours");
+		const parts = [...root.querySelectorAll("[data-comes]")];
+		if (!hours) continue;
+		loop(root, {
+			watched: hours,
+			still: parts.length - 1,
+			first: 0,
+			begin(scene) {
+				for (const [i, part] of parts.entries()) part.classList.toggle("later", i > scene);
+			},
+		});
+	}
+</script>
 
 <style>
 	.ask {
@@ -224,7 +252,7 @@ const night = [
 	p {
 		text-wrap: wrap;
 	}
-	code {
+	.night :global(code) {
 		padding: 1px 5px;
 		border-radius: 5px;
 		background: #ffffff17;
@@ -239,17 +267,12 @@ const night = [
 		font-size: 13px;
 	}
 
-	:global([data-moves]) ol li {
-		animation: night-come 0.45s calc(0.3s + var(--i) * 0.65s) backwards;
+	/* What has not happened yet can be read already. */
+	.later > * {
+		opacity: 0.32;
 	}
-	:global([data-moves]) .post {
-		animation: night-come 0.6s 3.1s backwards;
-	}
-	@keyframes night-come {
-		from {
-			opacity: 0;
-			transform: translateY(8px);
-		}
+	[data-on] [data-comes] > * {
+		transition: opacity 0.45s;
 	}
 
 	@media (max-width: 900px) {

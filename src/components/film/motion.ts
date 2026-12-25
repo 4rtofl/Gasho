@@ -3,17 +3,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /**
- * Whether what moves may start by itself. Where the system asks for less motion it may not, until the reader presses a
- * button that plays something. From then on all of it may, on every page in this tab, until they stop something.
+ * Whether figures may move, on every page and also the next time. They do, but not where the system asks for less motion.
+ * There they wait until the reader presses a button that plays something. A press on one that stops holds everywhere.
  */
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const KEY = "motion";
-let asked = false;
-try {
-	asked = sessionStorage.getItem(KEY) !== null;
-} catch {
-	// Storage can be blocked. Then it holds for the page.
-}
+/** `plays` is only for where the system asks for less motion. */
+type Said = "plays" | "stopped" | undefined;
 
 declare global {
 	interface HTMLElementEventMap {
@@ -22,20 +18,49 @@ declare global {
 	}
 }
 
+function read(): Said {
+	try {
+		const said = localStorage.getItem(KEY);
+		return said === "plays" || said === "stopped" ? said : undefined;
+	} catch {
+		// Storage can be blocked. Then it holds for the page.
+		return said;
+	}
+}
+
+let said: Said;
+said = read();
 const listeners = new Set<(welcome: boolean) => void>();
+const isWelcome = () => (said ? said === "plays" : !calm.matches);
+let welcome = isWelcome();
+
+function tell() {
+	if (welcome === isWelcome()) return;
+	welcome = !welcome;
+	for (const listener of listeners) listener(welcome);
+}
+/** In another tab, or while the page was away. */
+function hear() {
+	said = read();
+	tell();
+}
+addEventListener("storage", hear);
+addEventListener("pageshow", ({ persisted }) => persisted && hear());
+calm.addEventListener("change", tell);
 
 export const motion = {
 	get welcome() {
-		return !calm.matches || asked;
+		return welcome;
 	},
 	/** The reader has pressed play, or stop. */
 	ask(plays: boolean) {
-		if (!calm.matches || asked === plays) return;
-		asked = plays;
+		if (plays === welcome) return;
+		// Where nothing asks for less motion, nothing is kept, so that it does not count once the system does.
+		said = plays ? (calm.matches ? "plays" : undefined) : "stopped";
 		try {
-			plays ? sessionStorage.setItem(KEY, "plays") : sessionStorage.removeItem(KEY);
+			said ? localStorage.setItem(KEY, said) : localStorage.removeItem(KEY);
 		} catch {}
-		for (const listener of listeners) listener(plays);
+		tell();
 	},
 	onChange(listener: (welcome: boolean) => void) {
 		listeners.add(listener);

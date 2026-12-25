@@ -3,165 +3,279 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The buttons of a film: one that stops it and starts it again, and one for each scene, if there are several.
+// The buttons of a figure that moves (loop.ts), the same for all of them: one that stops it and starts it again, and a
+// bar for each scene, which fills while the scene goes on. It says which scene there is, and how many there are.
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
-import type { Scene } from "./script.ts";
 
 interface Props {
-	scenes: readonly Scene[];
-	/** The scene that the still picture is from. */
-	now: number;
+	/** The length is in ms. */
+	scenes: readonly Readonly<{ name: string; about?: string; length: number }>[];
+	/** The scene that is there before anything moves. */
+	now?: number;
+	/** The figure has its own buttons for the scenes, so the bars are only to look at. */
+	choices?: boolean;
 }
-const { scenes, now } = Astro.props;
-/** Names alone are short enough for one row, and for two on a phone. */
-const short = scenes.length > 1 && scenes.every(({ about }) => !about);
+const { scenes, now = 0, choices = false } = Astro.props;
+const several = scenes.length > 1;
+const Bar = several && !choices ? "button" : "span";
+/** Where there is room, each scene has its name under its bar. */
+const columns = several && !choices;
 ---
 
-<div class:list={["controls", { short }]} style={`--scenes: ${scenes.length}`}>
-	<button class="toggle" type="button" data-film-toggle>
-		<span class="play"><Play size={14} fill="currentColor" /><span>再生</span></span><span class="stop"><Pause size={14} fill="currentColor" /><span>停止</span></span>
-	</button>
-	{
-		scenes.length > 1 &&
-			scenes.map(({ name, about }, i) => (
-				<button class="scene" type="button" data-film-scene={i} aria-current={i === now ? "true" : undefined}><b>{name}</b>{about && <span>{about}</span>}</button>
-			))
-	}
+<div class="controls">
+	<div class:list={["inner", { columns, few: scenes.length < 3 }]} style={`--scenes: ${scenes.length}`}>
+		<button class="toggle" type="button" data-film-toggle>
+			<span class="play"><Play size={15} fill="currentColor" />再生</span><span class="stop"><Pause size={15} fill="currentColor" />停止</span>
+		</button>
+		<div class="now" aria-hidden="true">
+			{scenes.map(({ name }, i) => <p data-of={i} data-here={i === now ? "" : undefined}>{several && <small><b>{i + 1}</b> / {scenes.length}</small>}<strong>{name}</strong></p>)}
+			<p class="own"><strong>自分で操作中</strong></p>
+		</div>
+		<div class="scenes" aria-hidden={columns ? undefined : "true"}>
+			{
+				scenes.map(({ name, about, length }, i) => (
+					<>
+						<Bar class="scene" type={columns ? "button" : undefined} style={`--at: ${i + 1}`} data-film-scene={i} data-length={length} aria-current={i === now ? "true" : undefined}><i />{columns && <b>{name}</b>}</Bar>
+						{about && <p class="about" style={`--at: ${i + 1}`} data-of={i} data-here={i === now ? "" : undefined}>{about}</p>}
+					</>
+				))
+			}
+		</div>
+	</div>
 </div>
 
 <style>
 	.controls {
+		container-type: inline-size;
+		padding-top: 16px;
+		color: var(--ink);
+		text-align: start;
+	}
+	.inner {
 		display: grid;
-		grid-template-columns: repeat(var(--scenes), minmax(0, 1fr)) auto;
-		gap: 0 24px;
-		align-items: start;
-		padding-top: 24px;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0 16px;
+		align-items: center;
 	}
 	button {
 		padding: 0;
 		border: 0;
 		background: none;
-		color: var(--ink-soft);
+		color: inherit;
 		font: inherit;
 		text-align: start;
 		cursor: pointer;
 	}
+	/* Last in the row, but the first that the keyboard gets to. */
 	.toggle {
-		height: 38px;
-		padding: 0 16px 0 13px;
-		border-radius: 19px;
-		box-shadow: inset 0 0 0 1px var(--rule-strong);
-		color: var(--ink);
-		font-size: 13.5px;
-		font-weight: 560;
-	}
-	.toggle:only-child {
-		justify-self: start;
-	}
-	/* After the scenes, with its name only for those who do not see it. */
-	.toggle:not(:only-child) {
-		order: 1;
-		width: 38px;
-		padding: 0;
-	}
-	.toggle:not(:only-child) > span {
-		justify-content: center;
-		gap: 0;
-	}
-	.toggle:not(:only-child) span span {
-		position: absolute;
-		width: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
+		grid-area: 1 / -2;
+		height: 44px;
+		padding: 0 18px 0 15px;
+		border-radius: 22px;
+		background: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--ink);
+		color: var(--paper);
+		font-size: 14px;
+		font-weight: 620;
+		line-height: 1;
 		white-space: nowrap;
-	}
-	.toggle:hover {
-		background: var(--rule);
 	}
 	.toggle span {
 		display: flex;
 		align-items: center;
 		gap: 8px;
 	}
-	:global(.film:not([data-on])) .stop,
-	:global(.film[data-on]) .play {
+	[data-moves="true"] .toggle {
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		color: var(--ink);
+	}
+	.toggle:hover {
+		box-shadow: inset 0 0 0 1.5px var(--line);
+	}
+	[data-moves="true"] .play,
+	[data-moves="false"] .stop {
 		display: none;
 	}
-	/* Without scripts there is nothing to start. */
-	:global(.film:not([data-ready])) .toggle {
-		visibility: hidden;
+
+	/* All the names are in the same place, so that what is below does not move with the longer ones. */
+	.now {
+		display: grid;
+		grid-area: 1 / 1;
 	}
-	/* The large button in the window is there instead. At the end of a row, it stays where the row ends. */
-	:global(.film[data-ready]:not([data-on], [data-playing])) .controls:not(.short) .toggle {
+	.now p {
+		display: flex;
+		grid-area: 1 / 1;
+		gap: 12px;
+		align-items: baseline;
+		align-self: center;
+		margin: 0;
 		visibility: hidden;
+		color: inherit;
+		font-size: 17px;
+		line-height: 1.45;
+	}
+	.now small {
+		flex: none;
+		color: var(--ink-soft);
+		font-size: 14px;
+		font-variant-numeric: tabular-nums;
+	}
+	.now small b {
+		color: var(--ink);
+		font-weight: 700;
+	}
+	.now strong {
+		font-weight: 680;
+		letter-spacing: -0.01em;
+	}
+	[data-here],
+	[data-own] .own {
+		visibility: visible !important;
+	}
+
+	.scenes {
+		display: grid;
+		grid-area: 2 / 1 / auto / -1;
+		grid-template-columns: repeat(var(--scenes), minmax(0, 1fr));
+		gap: 0 6px;
 	}
 	.scene {
-		padding-top: 12px;
+		display: block;
+		padding: 12px 0 4px;
+	}
+	.scene i {
+		display: block;
+		height: 5px;
+		border-radius: 3px;
 		background:
-			linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--progress, 0) * 100%) 2px no-repeat,
-			linear-gradient(var(--rule-strong) 0 0) 0 0 / 100% 1px no-repeat;
+			linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--progress, 0) * 100%) 100% no-repeat,
+			var(--rule-strong);
+	}
+	@container (min-width: 620px) {
+		.inner:not(.columns) {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			gap: 0 24px;
+		}
+		.inner:not(.columns) .scenes {
+			grid-area: 1 / 2;
+		}
+		.inner:not(.columns) .scene {
+			padding: 0;
+		}
+	}
+
+	/* Each bar with the name of its scene, and what it is about. */
+	.columns .scenes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.columns .scene {
+		align-self: start;
+		padding: 8px 0 0;
+		color: var(--ink-soft);
+	}
+	.scene b {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 9px;
+		margin-top: 13px;
+		font-size: 15.5px;
+		font-weight: 560;
+		line-height: 1.5;
+	}
+	.scene b::before {
+		display: grid;
+		place-items: center;
+		width: 23px;
+		height: 23px;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		font-size: 12.5px;
+		font-weight: 650;
+		counter-reset: at var(--at);
+		content: counter(at);
+	}
+	button.scene:hover,
+	.columns [aria-current="true"] {
+		color: var(--ink);
+	}
+	[aria-current="true"] b {
+		font-weight: 700;
+	}
+	[aria-current="true"] b::before {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.about {
+		margin: 5px 0 0 32px;
+		color: var(--ink-soft);
 		font-size: 13.5px;
 		line-height: 1.7;
 	}
-	b {
-		display: block;
-		font-size: 15.5px;
-		font-weight: 620;
-	}
-	.scene:hover b,
-	[aria-current="true"] b {
+	.about[data-here] {
 		color: var(--ink);
 	}
-	/* What the still is of. */
-	[aria-current="true"] {
-		--progress: 1;
-	}
-	@media (max-width: 1140px) {
-		.controls:not(.short) {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			row-gap: 20px;
+	@container (min-width: 700px) {
+		.columns {
+			gap: 0 32px;
+			align-items: start;
 		}
-		.controls:not(.short) .toggle:not(:only-child) {
-			order: -1;
-			grid-column: 1 / -1;
-			width: auto;
-			padding: 0 16px 0 13px;
-			justify-self: start;
+		.columns .now {
+			display: none;
 		}
-		.controls:not(.short) .toggle:not(:only-child) > span {
-			gap: 8px;
+		.columns .scenes {
+			grid-area: 1 / 1;
+			grid-template-columns: repeat(var(--scenes), minmax(0, 1fr));
+			gap: 0 24px;
 		}
-		.controls:not(.short) .toggle:not(:only-child) span span {
-			position: static;
-			width: auto;
-			clip-path: none;
+		.columns .scene {
+			grid-area: 1 / var(--at);
+		}
+		.about {
+			grid-area: 2 / var(--at);
+		}
+		.columns .toggle {
+			margin-top: 8px;
 		}
 	}
-	@media (max-width: 860px) {
-		.controls {
-			gap: 16px;
-			padding-top: 18px;
-		}
-		.scene {
-			font-size: 12.5px;
-		}
-		b {
-			font-size: 14.5px;
+	/* The bars side by side, each as high as a finger needs it, and only what is said about the scene there is. */
+	@container (max-width: 699.98px) {
+		@media (scripting: enabled) {
+			.columns .scenes {
+				grid-template-columns: repeat(var(--scenes), minmax(0, 1fr));
+			}
+			.columns .scene {
+				padding: 20px 0 19px;
+			}
+			.scene b {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				margin: 0;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+			.about {
+				grid-area: 2 / 1 / auto / -1;
+				margin: -6px 0 0;
+				visibility: hidden;
+				font-size: 14px;
+			}
 		}
 	}
-	@media (max-width: 560px) {
-		.short {
-			grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-			gap: 24px 16px;
-		}
-		.short .scene {
-			padding-top: 8px;
-		}
-		/* Next to both rows. */
-		.short .toggle {
-			grid-area: 1 / 3 / 3;
-			align-self: center;
+
+	.controls:not([data-moves]) .toggle {
+		visibility: hidden;
+	}
+	/* Nothing moves then. What is left are the names of the scenes, and what they are about. */
+	@media (scripting: none) {
+		.toggle,
+		.now,
+		.scene i,
+		.inner:not(.columns) {
+			display: none;
 		}
 	}
 	/* In a contrast theme: its colors, also where a background or a shadow draws the line. */
@@ -169,13 +283,10 @@ const short = scenes.length > 1 && scenes.every(({ about }) => !about);
 		.controls {
 			--ink: CanvasText;
 			--ink-soft: CanvasText;
-			--ink-faint: GrayText;
 			--line: CanvasText;
-			--rule: GrayText;
-			--rule-strong: CanvasText;
+			--rule-strong: GrayText;
 			--paper: Canvas;
 			forced-color-adjust: none;
-			color: CanvasText;
 		}
 	}
 </style>

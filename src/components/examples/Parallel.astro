@@ -3,18 +3,24 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// One request becomes two branches. One of them stops at a question, and goes on once the visitor has answered it.
-// The answer is two form fields, so it needs no script.
+// One request becomes two branches. One of them stops at a question, and goes on once it is answered, by itself or by the
+// reader. The answer is two form fields, so without scripts it can be given, too.
 import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import Controls from "../film/Controls.astro";
 import PullCard from "./PullCard.astro";
 
 const answers = [
 	{ name: "送る（推奨）", so: "確認メールを送信する" },
 	{ name: "送らない", so: "登録後すぐに使えるようにする" },
 ];
+const scenes = [
+	{ name: "回答待ち", length: 7500 },
+	{ name: "PR 作成済み", length: 7000 },
+];
 ---
 
+<div class="branches">
 <div class="parallel">
 	<div class="ask">
 		<small>sample-app のセッションに送る指示</small>
@@ -30,7 +36,7 @@ const answers = [
 		</div>
 	</div>
 	<div class="lane sign-up">
-		<b class="name"><i></i>sign-up<small>#35 会員登録画面がない</small><em class="before">回答待ち</em><em class="after">PR 作成済み</em></b>
+		<b class="name"><i></i>sign-up<small>#35 会員登録画面がない</small><span class="states"><em class="before">{scenes[0]?.name}</em><em class="after">{scenes[1]?.name}</em></span></b>
 		<div class="line">
 			<span class="commit">登録画面を追加</span>
 			<div class="question">
@@ -47,6 +53,38 @@ const answers = [
 		</div>
 	</div>
 </div>
+<Controls scenes={scenes} />
+</div>
+
+<script>
+	import { loop } from "../film/loop.ts";
+
+	/** An answer is chosen this long before it is sent, in ms. */
+	const CHOSEN = 1600;
+
+	for (const root of document.querySelectorAll<HTMLElement>(".branches")) {
+		const answers = [...root.querySelectorAll<HTMLInputElement>("[name=mail]")];
+		const sent = root.querySelector<HTMLInputElement>("[name=answered]");
+		const [first] = answers;
+		if (!first || !sent) continue;
+		const choose = () => {
+			if (!answers.some(({ checked }) => checked)) first.checked = true;
+		};
+		const player = loop(root, {
+			pressed: ".question label",
+			begin(scene) {
+				sent.checked = scene === 1;
+				if (scene === 1) choose();
+				else for (const answer of answers) answer.checked = false;
+			},
+			draw(scene, time, moves, length) {
+				if (moves && scene === 0 && time > length - CHOSEN) choose();
+			},
+		});
+		for (const answer of answers) answer.addEventListener("change", () => player.hold(0));
+		sent.addEventListener("change", () => player.pick(sent.checked ? 1 : 0));
+	}
+</script>
 
 <style>
 	.parallel {
@@ -287,7 +325,6 @@ const answers = [
 		pointer-events: none;
 	}
 
-	.after,
 	.send .again,
 	.sign-up:not(:has([name="mail"][value="1"]:checked)) [data-so="1"],
 	.sign-up:has([name="mail"][value="1"]:checked) [data-so="0"] {
@@ -296,10 +333,22 @@ const answers = [
 	.sign-up .name i {
 		background: var(--busy);
 	}
-	/* It keeps its place, so that the question does not move. */
-	.commit.after {
-		display: block;
+	/* What comes after the answer keeps its place, so that nothing else moves. */
+	.after {
 		visibility: hidden;
+	}
+	.states,
+	.end {
+		display: grid;
+		align-items: center;
+		justify-items: start;
+	}
+	.states > *,
+	.end > * {
+		grid-area: 1 / 1;
+	}
+	.end > * {
+		width: 100%;
 	}
 	/* The question is answered. */
 	.sign-up:has([name="mail"]:checked):has([name="answered"]:checked) {
@@ -313,14 +362,12 @@ const answers = [
 		.again {
 			display: flex;
 		}
-		.commit.after {
+		.after {
 			visibility: visible;
 		}
-		.end .after,
-		em.after {
-			display: block;
+		.before {
+			visibility: hidden;
 		}
-		.before,
 		.first {
 			display: none;
 		}
@@ -332,13 +379,14 @@ const answers = [
 			color: #fafafa;
 		}
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.sign-up:has([name="answered"]:checked) .after {
-			animation: parallel-come 0.45s 0.15s backwards;
-		}
-		.sign-up:has([name="answered"]:checked) .end .after {
-			animation-delay: 0.6s;
-		}
+	[data-on] .sign-up:has([name="answered"]:checked) .after {
+		animation: parallel-come 0.45s 0.15s backwards;
+	}
+	[data-on] .sign-up:has([name="answered"]:checked) .end .after {
+		animation-delay: 0.6s;
+	}
+	[data-playing][data-paused] .after {
+		animation-play-state: paused !important;
 	}
 	@keyframes parallel-come {
 		from {
@@ -408,9 +456,6 @@ const answers = [
 			top: 5px;
 			left: -28.5px;
 		}
-		.sign-up:not(:has([name="mail"]:checked):has([name="answered"]:checked)) .commit.after {
-			display: none;
-		}
 		.question,
 		.end {
 			width: 100%;
@@ -435,7 +480,7 @@ const answers = [
 			grid-template-columns: 9px auto minmax(0, 1fr);
 			gap: 7px 9px;
 		}
-		.name em {
+		.name > :is(em, .states) {
 			grid-column: 2 / -1;
 			justify-self: start;
 		}

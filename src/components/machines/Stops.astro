@@ -3,18 +3,23 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Three machines at work, the Gasho server on one of them, and the app on two computers. Every one of them can be
-// switched off, to see what goes on and what the app shows then. Only the sentence below needs the script.
+// Three machines at work, the Gasho server on one of them, and the app on two computers. Some of them are switched off,
+// scene by scene or by the reader, to see what goes on and what the app shows then.
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Laptop from "@lucide/astro/icons/laptop";
 import LaptopClosed from "@lucide/astro/icons/laptop-minimal";
 import Monitor from "@lucide/astro/icons/monitor";
 import Server from "@lucide/astro/icons/server";
-import { machines, server, tell, viewers } from "./machines.ts";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
+import { cases, machines, server, tell, viewers } from "./machines.ts";
+
+const [first] = cases;
 ---
 
 <div class="stops">
-	<p aria-live="polite" data-tell>{tell([], ["macbook"])}</p>
+	<div class="progress"><Controls choices scenes={cases.map(({ name, asleep, closed }) => ({ name, length: reading(tell(asleep, closed)) }))} /></div>
+	<p aria-live="polite" data-tell>{tell(first?.asleep ?? [], first?.closed ?? [])}</p>
 	<div class="machines">
 		{
 			machines.map(({ name, os, repositories }) => (
@@ -51,18 +56,28 @@ import { machines, server, tell, viewers } from "./machines.ts";
 </div>
 
 <script>
-	import { tell } from "./machines.ts";
+	import { loop } from "../film/loop.ts";
+	import { cases, tell } from "./machines.ts";
 
 	for (const root of document.querySelectorAll<HTMLElement>(".stops")) {
 		const line = root.querySelector("[data-tell]");
+		const switches = [...root.querySelectorAll<HTMLInputElement>("input")];
 		const off = (kind: "machine" | "viewer") =>
-			[...root.querySelectorAll<HTMLInputElement>(`input[data-${kind}]`)]
-				.filter((input) => !input.checked)
-				.map((input) => input.dataset[kind] ?? "");
+			switches.filter((input) => input.dataset[kind] && !input.checked).map((input) => input.dataset[kind] ?? "");
 		const show = () => {
 			if (line) line.textContent = tell(off("machine"), off("viewer"));
 		};
-		root.addEventListener("change", show);
+		const player = loop(root, {
+			begin(scene) {
+				const away: string[] = [...(cases[scene]?.asleep ?? []), ...(cases[scene]?.closed ?? [])];
+				for (const input of switches) input.checked = !away.includes(input.name);
+				show();
+			},
+		});
+		root.addEventListener("change", () => {
+			show();
+			player.hold();
+		});
 		// The browser may keep the switches as they were when the page is opened again.
 		show();
 	}
@@ -75,6 +90,10 @@ import { machines, server, tell, viewers } from "./machines.ts";
 		border: 1px solid var(--rule-strong);
 		border-radius: 16px;
 		background: var(--inset);
+	}
+	.progress {
+		margin-top: -14px;
+		padding-bottom: 14px;
 	}
 	.machines {
 		display: grid;

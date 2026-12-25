@@ -32,6 +32,14 @@ export const viewers = [
 	{ id: "windows", name: "会社の Windows" },
 ] as const;
 
+/** What is switched off in each scene of the figure. The first is there when the page opens. */
+export const cases = [
+	{ name: "自分の MacBook を閉じる", asleep: [], closed: ["macbook"] },
+	{ name: "2 台のパソコンで開く", asleep: [], closed: [] },
+	{ name: "gpu-server がスリープする", asleep: ["gpu-server"], closed: [] },
+	{ name: "mac-mini がスリープする", asleep: [server], closed: [] },
+] satisfies { name: string; asleep: string[]; closed: string[] }[];
+
 /** Not broken at their hyphens. */
 const names = (all: string[]) => all.join(" と ").replaceAll("-", "-\u2060");
 

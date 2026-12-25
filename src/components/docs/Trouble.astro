@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { hubPort } from "../../facts.ts";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 
 /** What Gasho goes through, and between which two of them each trouble is. */
 const stops = [
@@ -95,6 +97,7 @@ const troubles: {
 	<div class="choices" role="radiogroup" aria-label="症状">
 		{troubles.map(({ id, name }, i) => <label><input type="radio" name="trouble" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
 	</div>
+	<Controls choices scenes={troubles.map(({ name, first, run, look }) => ({ name, length: reading(first, run, ...look.flatMap(Object.values)) }))} />
 	<div class="panels" aria-live="polite">
 		{
 			troubles.map(({ id, cut, stops: own = [], first, run, look, href }) => (
@@ -120,6 +123,22 @@ const troubles: {
 		}
 	</div>
 </figure>
+
+<script>
+	import { loop } from "../film/loop.ts";
+
+	for (const root of document.querySelectorAll<HTMLElement>(".trouble")) {
+		const choices = [...root.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+		const player = loop(root, {
+			begin(scene) {
+				const choice = choices[scene];
+				if (choice) choice.checked = true;
+			},
+		});
+		// Whoever has chosen what they see works through it, so it stays.
+		for (const [i, choice] of choices.entries()) choice.addEventListener("change", () => player.hold(i));
+	}
+</script>
 
 <style>
 	.trouble {

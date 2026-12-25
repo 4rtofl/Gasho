@@ -8,7 +8,13 @@
 import ArrowLeftRight from "@lucide/astro/icons/arrow-left-right";
 import CircleUser from "@lucide/astro/icons/circle-user";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import Controls from "../film/Controls.astro";
 import AgentMark from "../plugins/kit/AgentMark.astro";
+
+const scenes = [
+	{ name: "アカウントを切り替える", about: "Claude Code の会話の例です。", length: 8000 },
+	{ name: "同じ会話を続ける", about: "個人用のアカウントで同じ会話を続けています。", length: 6000 },
+];
 ---
 
 <div class="accounts" data-state="ask">
@@ -31,33 +37,41 @@ import AgentMark from "../plugins/kit/AgentMark.astro";
 		</div>
 		<div class="next"><small>2 件目 · あなた · 11:24</small><p>エラーメッセージのテストも追加して</p><div class="now"><LoaderCircle size={16} /><div><small>いまの様子</small>追加するテストを選んでいます。</div></div></div>
 	</div>
-	<p class="says" aria-live="polite"><span data-says>Claude Code の会話の例です。「切り替える」を押すと、切り替え後の会話を確認できます。</span><button type="button" data-again hidden>もう一度</button></p>
+	<Controls scenes={scenes} />
 </div>
 
 <script>
+	import { loop } from "../film/loop.ts";
+
+	/** How long it takes to switch, in ms. */
+	const SWITCHES = 900;
+
 	for (const root of document.querySelectorAll<HTMLElement>(".accounts")) {
-		const press = root.querySelector<HTMLButtonElement>("[data-switch]");
-		const again = root.querySelector<HTMLButtonElement>("[data-again]");
-		const says = root.querySelector<HTMLElement>("[data-says]");
-		if (!press || !again || !says) continue;
-		const first = says.textContent;
-		press.addEventListener("click", () => {
-			press.disabled = true;
-			press.textContent = "切り替え中…";
-			setTimeout(() => {
-				root.dataset["state"] = "done";
-				says.textContent = "個人用のアカウントで同じ会話を続けています。";
-				again.hidden = false;
-				again.focus({ preventScroll: true });
-			}, 900);
+		const button = root.querySelector<HTMLButtonElement>("[data-switch]");
+		if (!button) continue;
+		const press = (pressed: boolean) => {
+			if (button.disabled === pressed) return;
+			button.disabled = pressed;
+			button.textContent = pressed ? "切り替え中…" : "切り替える";
+		};
+		const player = loop(root, {
+			pressed: "[data-switch]",
+			begin(scene) {
+				root.dataset.state = scene === 0 ? "ask" : "done";
+				press(false);
+			},
+			draw(scene, time, moves, length) {
+				if (moves && scene === 0) press(time > length - SWITCHES);
+			},
 		});
-		again.addEventListener("click", () => {
-			root.dataset["state"] = "ask";
-			press.disabled = false;
-			press.textContent = "切り替える";
-			says.textContent = first;
-			again.hidden = true;
-			press.focus({ preventScroll: true });
+		button.addEventListener("click", () => {
+			player.hold(0);
+			press(true);
+			setTimeout(() => {
+				player.pick(1);
+				// The button is gone.
+				root.querySelector<HTMLElement>('[data-film-scene="1"]')?.focus({ preventScroll: true });
+			}, SWITCHES);
 		});
 	}
 </script>
@@ -221,32 +235,9 @@ import AgentMark from "../plugins/kit/AgentMark.astro";
 		visibility: hidden;
 		opacity: 0;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.who,
-		.next,
-		.ask {
-			transition:
-				opacity 0.3s,
-				visibility 0.3s;
-		}
-	}
-	.says {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 16px;
-		align-items: center;
-		min-height: 30px;
-		margin-top: 12px;
-		color: var(--ink-soft);
-		font-size: 14px;
-	}
-	.says button {
-		padding: 0;
-		border: 0;
-		border-bottom: 1px solid var(--rule-strong);
-		background: none;
-		color: var(--ink);
-		font: inherit;
-		cursor: pointer;
+	[data-on] :is(.who, .next, .ask) {
+		transition:
+			opacity 0.3s,
+			visibility 0.3s;
 	}
 </style>

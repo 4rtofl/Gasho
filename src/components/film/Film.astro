@@ -18,12 +18,8 @@ interface Props {
 	/** The size of the window in `--u`, and on a phone. */
 	size?: readonly [width: number, height: number];
 	phone?: readonly [width: number, height: number];
-	/** When it starts: as soon as it is in view, or only while the mouse is over it. */
-	start?: "view" | "hover";
-	/** Without buttons under it. Only for what is over within 5 seconds, or starts on hover. */
-	bare?: boolean;
 }
-const { scenes, still, label, size = [1400, 880], phone = [668, 880], start = "view", bare = false } = Astro.props;
+const { scenes, still, label, size = [1400, 880], phone = [668, 880] } = Astro.props;
 const [width, height] = size;
 const [phoneWidth, phoneHeight] = phone;
 const seconds = Math.round(scenes.reduce((sum, { length }) => sum + length, 0) / 1000);
@@ -31,7 +27,7 @@ const seconds = Math.round(scenes.reduce((sum, { length }) => sum + length, 0) /
 const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 ---
 
-<div class="film" data-scenes={JSON.stringify(scenes)} data-still={JSON.stringify(still)} data-start={start}>
+<div class="film" data-scenes={JSON.stringify(scenes)} data-still={JSON.stringify(still)}>
 	<div class="frame">
 		<div role="img" aria-label={label}>
 			<div
@@ -46,7 +42,7 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 		</div>
 		<button class="start" type="button"><span><Play size={18} fill="currentColor" />再生<small aria-hidden="true">{time}</small></span></button>
 	</div>
-	{!bare && <slot name="controls"><Controls scenes={scenes} now={still.scene} /></slot>}
+	<slot name="controls"><Controls scenes={scenes} now={still.scene} /></slot>
 </div>
 
 <script>
@@ -226,6 +222,10 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 	}
 	[data-ready]:not([data-on], [data-playing]) .start {
 		display: grid;
+	}
+	/* It would say the same as the large one. */
+	[data-ready]:not([data-on], [data-playing]) :global([data-film-toggle]) {
+		visibility: hidden;
 	}
 	@container (max-width: 560px) {
 		.start span {

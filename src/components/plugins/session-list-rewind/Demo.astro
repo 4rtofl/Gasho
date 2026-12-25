@@ -19,17 +19,22 @@ import List from "./List.astro";
 
 /** Before the plugin: the sessions of one worktree are tabs. */
 const tabs = [
-	{ name: "README の書き直し", busy: true, when: during(["other", "login"]), open: during(["other", "login"]) },
-	{ name: "英語版の追加", busy: false, when: during(["other", "login"]) },
+	{ name: text("sample-readme"), busy: true, when: during(["other", "login"]), open: during(["other", "login"]) },
+	{ name: text("plugins-session-list-rewind-english"), busy: false, when: during(["other", "login"]) },
 	{
-		name: "テストの追加",
+		name: text("plugins-kit-tests"),
 		busy: true,
 		when: during(["login", "sessions"]),
 		open: during(["tabbed", "sessions"]),
 		spot: "tab-test",
 	},
-	{ name: "ログインエラー", busy: false, when: during(["login", "sessions"]), open: during(["login", "tabbed"]) },
-	{ name: "言い回しの修正", busy: false, when: during(["login", "sessions"]) },
+	{
+		name: text("sample-login-error"),
+		busy: false,
+		when: during(["login", "sessions"]),
+		open: during(["login", "tabbed"]),
+	},
+	{ name: text("plugins-session-list-rewind-wording"), busy: false, when: during(["login", "sessions"]) },
 ];
 const asked = during(["asked", "allowed"]);
 const allowed = during(["allowed", "resumed"]);
@@ -56,12 +61,12 @@ const resumed = during(["resumed"]);
 			<b {...during(["other", "sessions"])}><Plus /></b>
 		</div>
 		<div class="screen" {...during(["other", "login"])}>
-			<Session name="README の書き直し" worktree="readme" repository="sample-app" states={[{ is: "busy" }]}>
+			<Session name={text("sample-readme")} worktree="readme" repository="sample-app" states={[{ is: "busy" }]}>
 				<Fragment slot="tabs"></Fragment>
-				<p class="turn">1 件目 · あなた · 14:40</p>
-				<p class="request">README を初心者向けに書き直して</p>
+				<p class="turn">{text("app-prompt", { count: 1, time: "14:40" })}</p>
+				<p class="request">{text("plugins-kit-readme-request")}</p>
 				<Working
-					doing={[{ text: "「使い方」の例を書き直しています" }]}
+					doing={[{ text: text("plugins-session-list-rewind-readme-doing") }]}
 					tools={[
 						{ name: "Read", on: "README.md", done: {} },
 						{ name: "Edit", on: "README.md", under: {} },
@@ -70,21 +75,21 @@ const resumed = during(["resumed"]);
 			</Session>
 		</div>
 		<div class="screen" {...during(["one", "asked"])}>
-			<Session name="英語版の追加" worktree="readme" repository="sample-app">
+			<Session name={text("plugins-session-list-rewind-english")} worktree="readme" repository="sample-app">
 				<Fragment slot="tabs"></Fragment>
-				<Answer at="14:52" request="README の英語版も作って" took="14:58 · 6 分">
-					<strong class="title">英語版を追加しました</strong>
-					<p>README.en.md を作成し、README からリンクしました。</p>
+				<Answer at="14:52" request={text("plugins-session-list-rewind-english-request")} took={text("plugins-kit-took-minutes", { time: "14:58", count: 6 })}>
+					<strong class="title">{text("plugins-session-list-rewind-english-answer")}</strong>
+					<p>{text("plugins-session-list-rewind-english-says")}</p>
 				</Answer>
 			</Session>
 		</div>
 		<div class="screen" {...during(["tabbed", "one"])}>
-			<Session name="テストの追加" worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>
+			<Session name={text("plugins-kit-tests")} worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>
 				<Fragment slot="tabs"></Fragment>
-				<p class="turn">1 件目 · あなた · 15:12</p>
-				<p class="request">ログイン画面のテストを追加して</p>
+				<p class="turn">{text("app-prompt", { count: 1, time: "15:12" })}</p>
+				<p class="request">{text("plugins-session-list-rewind-tests-request")}</p>
 				<Working
-					doing={[{ text: "パスワードを間違えた場合のテストを作成しています" }]}
+					doing={[{ text: text("plugins-session-list-rewind-tests-doing") }]}
 					tools={[
 						{ name: "Read", on: "src/login.tsx", done: {} },
 						{ name: "Edit", on: "src/login.test.ts", under: {} },
@@ -93,22 +98,22 @@ const resumed = during(["resumed"]);
 			</Session>
 		</div>
 		<div class="screen" {...during(["login", "tabbed"])}>
-			<Session name="ログインエラー" worktree="login-error" repository="sample-app">
+			<Session name={text("sample-login-error")} worktree="login-error" repository="sample-app">
 				<Fragment slot="tabs"></Fragment>
-				<Answer at="14:05" request="ログイン画面で、パスワードを間違えたときにエラーを表示して" took="14:12 · 7 分">
-					<strong class="title">入力欄の下にエラーを表示するようにしました</strong>
-					<p>パスワードを間違えると、入力欄の下に赤い文字で表示されます。</p>
+				<Answer at="14:05" request={text("plugins-kit-login-request")} took={text("plugins-kit-took-minutes", { time: "14:12", count: 7 })}>
+					<strong class="title">{text("plugins-kit-login-answer")}</strong>
+					<p>{text("plugins-session-list-rewind-login-says")}</p>
 				</Answer>
 			</Session>
 		</div>
 		<div class="screen" {...during(["asked"])}>
-			<Session name="登録画面" worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "busy" }]}>
+			<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "busy" }]}>
 				<Fragment slot="tabs"></Fragment>
-				<p class="turn">1 件目 · あなた · 15:18</p>
-				<p class="request">登録画面にパスワードの強度を表示して</p>
+				<p class="turn">{text("app-prompt", { count: 1, time: "15:18" })}</p>
+				<p class="request">{text("plugins-kit-strength-request")}</p>
 				<i class="up" {...asked}></i>
 				<Working
-					doing={[{ text: "強度を判定するライブラリをインストールしようとしています", when: asked }, { text: "強度を判定するライブラリをインストールしています", when: allowed }, { text: "入力欄の下に強度を表示しています", when: resumed }]}
+					doing={[{ text: text("plugins-session-list-rewind-library-asks"), when: asked }, { text: text("plugins-session-list-rewind-library-doing"), when: allowed }, { text: text("plugins-kit-strength-doing"), when: resumed }]}
 					tools={[
 						{ name: "Read", on: "src/sign-up.tsx", done: {} },
 						{ name: "Bash", on: "npm install zxcvbn", under: during(["asked", "resumed"]), done: resumed },
@@ -119,7 +124,7 @@ const resumed = during(["resumed"]);
 			</Session>
 		</div>
 	</Window>
-	<p slot="titles" class="installed" {...during(["installed", "sessions"])}>「プラグイン」からインストール<b>Session List Rewind</b></p>
+	<p slot="titles" class="installed" {...during(["installed", "sessions"])}>{text("plugins-session-list-rewind-installed")}<b>Session List Rewind</b></p>
 </Film>
 
 <style>

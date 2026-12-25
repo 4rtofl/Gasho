@@ -9,6 +9,7 @@ import ChevronDown from "@lucide/astro/icons/chevron-down";
 import FolderGit from "@lucide/astro/icons/folder-git";
 import ListFilter from "@lucide/astro/icons/list-filter";
 import Plus from "@lucide/astro/icons/plus";
+import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 import { repositories } from "../../home/sample.ts";
 import Dot from "../kit/Dot.astro";
@@ -31,28 +32,40 @@ const sessions: { name: string; rows: Row[] }[] = [
 		name: "sample-app",
 		rows: [
 			{
-				name: "テストの追加",
+				name: text("plugins-kit-tests"),
 				branch: "fix/login-error",
 				busy: true,
 				tab: [296, 113],
 				spot: "test",
 				open: during(["sessions", "one"]),
 			},
-			{ name: "ログインエラー", branch: "fix/login-error", tab: [438, 142] },
-			{ name: "言い回しの修正", branch: "fix/login-error", tab: [601, 132] },
-			{ name: "登録画面", branch: "feat/sign-up", busy: true, waiting, spot: "sign-up", open: during(["asked"]) },
-			{ name: "README の書き直し", branch: "docs/readme", busy: true },
-			{ name: "英語版の追加", branch: "docs/readme", spot: "english", open: during(["one", "asked"]) },
-			{ name: "依存関係の更新", branch: "chore/update-deps", busy: true },
-			{ name: "API の型定義", branch: "refactor/api-types" },
+			{ name: text("sample-login-error"), branch: "fix/login-error", tab: [438, 142] },
+			{ name: text("plugins-session-list-rewind-wording"), branch: "fix/login-error", tab: [601, 132] },
+			{
+				name: text("sample-sign-up"),
+				branch: "feat/sign-up",
+				busy: true,
+				waiting,
+				spot: "sign-up",
+				open: during(["asked"]),
+			},
+			{ name: text("sample-readme"), branch: "docs/readme", busy: true },
+			{
+				name: text("plugins-session-list-rewind-english"),
+				branch: "docs/readme",
+				spot: "english",
+				open: during(["one", "asked"]),
+			},
+			{ name: text("sample-update-deps"), branch: "chore/update-deps", busy: true },
+			{ name: text("sample-api-types"), branch: "refactor/api-types" },
 		],
 	},
 	{
 		name: "sample-site",
 		rows: [
-			{ name: "トップページ", branch: "feat/top-page", busy: true },
-			{ name: "OGP 画像", branch: "feat/og-image" },
-			{ name: "お問い合わせフォーム", branch: "feat/contact-form" },
+			{ name: text("sample-top-page"), branch: "feat/top-page", busy: true },
+			{ name: text("sample-og-image"), branch: "feat/og-image" },
+			{ name: text("sample-contact-form"), branch: "feat/contact-form" },
 		],
 	},
 ];
@@ -77,7 +90,7 @@ const chosen: Record<string, When> = {
 </div>
 <div class="after" {...during(["sessions"])}>
 	<i class="arrives" {...during(["sessions", "one"])}></i>
-	<div class="heading"><span>セッション</span><FolderGit /><Plus /></div>
+	<div class="heading"><span>{text("plugins-session-list-rewind-heading")}</span><FolderGit /><Plus /></div>
 	{
 		sessions.map(({ name, rows }, i) => (
 			<>
@@ -88,7 +101,7 @@ const chosen: Record<string, When> = {
 							{open && <i class="open" {...open} />}
 							<Dot states={[{ is: busy ? "busy" : "idle" }]} />
 							<div>{name}<small>{branch}</small></div>
-							{waiting && <em {...waiting}>確認</em>}
+							{waiting && <em {...waiting}>{text("app-confirm")}</em>}
 						</div>
 					))}
 				</div>

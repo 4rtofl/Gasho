@@ -8,13 +8,19 @@ import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const spread = [
-	["login-error", "ログインエラー"],
-	["readme", "README の書き直し"],
-	["sign-up", "登録画面"],
-	["api-types", "API の型定義"],
-	["update-deps", "依存関係の更新"],
+	["login-error", text("sample-login-error")],
+	["readme", text("sample-readme")],
+	["sign-up", text("sample-sign-up")],
+	["api-types", text("sample-api-types")],
+	["update-deps", text("sample-update-deps")],
 ];
-const gathered = ["登録画面", "生年月日のチェック", "テストの追加", "文言の見直し", "画面幅の調整"];
+const gathered = [
+	text("sample-sign-up"),
+	text("plugins-session-list-rewind-birthday"),
+	text("plugins-kit-tests"),
+	text("plugins-session-list-rewind-words"),
+	text("plugins-session-list-rewind-width"),
+];
 ---
 
 <More title={text("plugins-session-list-rewind-which")} says={text("plugins-session-list-rewind-which-says")}>

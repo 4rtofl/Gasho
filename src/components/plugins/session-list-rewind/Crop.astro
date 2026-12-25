@@ -3,11 +3,24 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
+
 /** The sessions of each worktree: a list of the first has their place in the sidebar. */
 const worktrees: { name: string; busy?: boolean; sessions: { name: string; busy?: boolean; asks?: boolean }[] }[] = [
-	{ name: "login-error", busy: true, sessions: [{ name: "ログインエラー" }, { name: "テストの追加", busy: true }] },
-	{ name: "sign-up", busy: true, sessions: [{ name: "登録画面", asks: true, busy: true }, { name: "メールの文面" }] },
-	{ name: "readme", sessions: [{ name: "README の書き直し" }] },
+	{
+		name: "login-error",
+		busy: true,
+		sessions: [{ name: text("sample-login-error") }, { name: text("plugins-kit-tests"), busy: true }],
+	},
+	{
+		name: "sign-up",
+		busy: true,
+		sessions: [
+			{ name: text("sample-sign-up"), asks: true, busy: true },
+			{ name: text("plugins-session-list-rewind-mail") },
+		],
+	},
+	{ name: "readme", sessions: [{ name: text("sample-readme") }] },
 ];
 const branches: Record<string, string> = {
 	"login-error": "fix/login-error",
@@ -17,8 +30,8 @@ const branches: Record<string, string> = {
 ---
 
 <div class="lists">
-	<p class="heading">標準の一覧</p>
-	<p class="heading in" style="--at: 0.6s">インストール後の一覧</p>
+	<p class="heading">{text("plugins-session-list-rewind-before")}</p>
+	<p class="heading in" style="--at: 0.6s">{text("plugins-session-list-rewind-after")}</p>
 	{
 		worktrees.map(({ name, busy, sessions }, i) => (
 			<div class="group" style={`--at: ${0.8 + i * 0.35}s`}>
@@ -28,7 +41,7 @@ const branches: Record<string, string> = {
 						<div class="session comes" style={`--at: ${0.8 + i * 0.35 + j * 0.12}s`}>
 							<i class:list={{ busy }} />
 							<p>{session}<small>{branches[name]}</small></p>
-							{asks && <em>確認</em>}
+							{asks && <em>{text("app-confirm")}</em>}
 						</div>
 					))}
 				</div>

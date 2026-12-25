@@ -30,6 +30,7 @@ app-happening = いまの様子
 app-sent = 送った指示
 app-past-day = 過去24時間
 app-default = 既定
+app-confirm = 確認
 app-permission = 権限の確認
 app-allow = 許可
 app-deny = 拒否

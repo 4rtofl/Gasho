@@ -28,9 +28,9 @@ TypeScript で作成されたプラグインは、Gasho と同じ権限で動作
 - 画面側の処理は、指示の送信や権限の確認への回答を含め、Gasho の画面でできるすべての操作を実行できます
 - マシン側の処理は、エージェントを実行するすべてのマシンで、`gasho-daemon` と同じユーザーとして動作します。そのユーザーのファイルを読み書きしたり、コマンドを実行したりできます
 
-画面に表示される権限の一覧は、プラグインが行う操作を示すもので、一覧にない操作を制限するものではありません。
+画面に表示される権限の一覧は、プラグインが行う操作を示すもので、TypeScript の処理は一覧にない操作も実行できます。[Rust で作成されたマシン側の処理](#rust-で作るapi-2x)は、権限のない操作を実行できません。
 
-| 権限（`gasho-plugin.json` の `permissions`） | 内容 |
+| 権限 | 内容 |
 | --- | --- |
 | `session.input` | セッションに指示を送る |
 | `session.launch` | セッションを起動する |
@@ -38,6 +38,14 @@ TypeScript で作成されたプラグインは、Gasho と同じ権限で動作
 | `session.notification` | 回答の完了を受け取り、通知の文面を変更する |
 | `worktree.remove` | worktree を削除する |
 | `terminal` | ターミナルを開く |
+| `process` | `gasho-plugin.json` に記述したコマンドを実行する |
+| `github.read` | GitHub の Issue や PR などを読む |
+| `github.write` | コメントの投稿やマージなど、GitHub に書き込む |
+| `files.read` | Git リポジトリのファイルを読む |
+| `session.read` | セッションの指示と回答を読む |
+| `session.ask` | セッションを複製し、複製したほうに質問する |
+
+`process` から下は、Rust で作成されたマシン側の処理だけが使う権限です。ただし、API 2.0 のプラグインでは、GitHub の読み書きは一覧に表示されません。
 
 プラグインを実行したくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と記述し、[`gasho-daemon` を再起動](daemon-setup.md#設定)してください。
 
@@ -239,7 +247,7 @@ gasho-hub plugin add --link dist
 
 プラグインは Rust でも作成でき、WebAssembly として実行されます。この方式は開発中です。エージェントを実行するマシン・Gasho サーバー・アプリで動作する処理を作成できますが、自作のプラグインがアプリに画面を表示できる場所は、現時点では回答の中で選択した文の周辺だけです。
 
-TypeScript のプラグインと異なり、実行できる操作が制限されています。アクセスできるのはプラグイン専用のフォルダーだけで、ネットワークには接続できません。実行できるコマンドは、`gasho-plugin.json` に記述したものだけです。
+TypeScript のプラグインと異なり、実行できる操作が制限されています。自由に読み書きできるのはプラグイン専用のフォルダーだけで、ネットワークには接続できません。コマンドの実行や、リポジトリのファイル・GitHub・会話の読み取りには、`gasho-plugin.json` の `wasm` の `permissions` に[権限](#プラグインの権限)を記述します。
 
 作成方法は、[Gasho.Plugins の README](https://github.com/4rtofl/Gasho.Plugins#rust-で書くプラグインの-api-2x) をご覧ください。
 

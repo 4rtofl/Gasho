@@ -19,7 +19,7 @@ SPDX-License-Identifier: MPL-2.0
 | 必要なもの | プラグイン |
 | --- | --- |
 | [GitHub CLI](https://cli.github.com/)（`gh auth login` でログインしておく） | GitHub Implement・Git・GitHub・カンバン・GitHub Review |
-| [Node.js](https://nodejs.org/ja/download) 24 以上 | GitHub Implement・GitHub Review・KAIMAMI・OK |
+| [Node.js](https://nodejs.org/ja/download) 24 以上 | KAIMAMI |
 
 ## 似たプラグインの選び方
 

@@ -1,0 +1,161 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+/**
+ * `npm run compare`: reads what facts.ts and catalog.ts say where Gasho has it, in the latest release of each
+ * repository, and prints what differs. What cannot be read there any more is printed too, never taken for the same.
+ * It asks GitHub, so no build and no check runs it. With a GH_TOKEN it may ask more often.
+ */
+
+import { readFileSync } from "node:fs";
+import { plugins } from "./components/plugins/catalog.ts";
+import * as facts from "./facts.ts";
+
+async function get(url: string, method = "GET") {
+	const { GH_TOKEN: token } = process.env;
+	const asks = token && url.startsWith("https://api.github.com/");
+	const response = await fetch(url, { method, headers: asks ? { authorization: `Bearer ${token}` } : {} });
+	if (!response.ok) throw new Error(`${url} は ${response.status} を返しました`);
+	return response;
+}
+
+/** Asks for the same only once. */
+function once<T>(ask: (key: string) => Promise<T>) {
+	const asked = new Map<string, Promise<T>>();
+	return (key: string) => {
+		const answer = asked.get(key) ?? ask(key);
+		asked.set(key, answer);
+		return answer;
+	};
+}
+/** The tag of a repository's latest release. */
+const latest = once(async (repository) => {
+	const response = await get(`https://api.github.com/repos/4rtofl/${repository}/releases/latest`);
+	return ((await response.json()) as { tag_name: string }).tag_name;
+});
+/** A file by its repository and its path, "Gasho.Hub/go/go.mod", as it is in the latest release. */
+const read = once(async (path) => {
+	const [repository = "", ...file] = path.split("/");
+	const code = `https://raw.githubusercontent.com/4rtofl/${repository}/${await latest(repository)}`;
+	return (await get(`${code}/${file.join("/")}`)).text();
+});
+
+type Value = string | number;
+interface Compared {
+	as: "same" | "differs" | "unread";
+	text: string;
+}
+async function compare(name: string, ours: Value, from: string, theirs: () => Promise<Value[]>): Promise<Compared> {
+	try {
+		const values = [...new Set(await theirs())];
+		if (values.length === 0) throw new Error("その行がありません");
+		if (values.length === 1 && values[0] === ours) return { as: "same", text: name };
+		const text = `${name}\n  サイト：${ours}\n  本体　：${values.join("、")}\n  参照元：${from}`;
+		return { as: "differs", text };
+	} catch (error) {
+		const why = error instanceof Error ? error.message : error;
+		return { as: "unread", text: `${name}\n  理由　：${why}\n  参照元：${from}` };
+	}
+}
+
+/** The values that the lines like this one have. "10 * 1024 * 1024" is one. */
+async function values(path: string, line: string, ours: Value): Promise<Value[]> {
+	const [, before = "", unit = "1", after = ""] = /^(.*?)#(?: × ([\d_]+))?(.*)$/.exec(line) ?? [];
+	const plain = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&").replace(/ +/g, "\\s+");
+	const number = "[\\d_]+(?:\\.\\d+)?";
+	const found = (await read(path)).matchAll(
+		RegExp(`(?<!\\w)${plain(before)}(${number}(?: ?\\* ?${number})*)${plain(after)}`, "g"),
+	);
+	return [...found].map(([, value = ""]) => {
+		if (typeof ours === "string") return value;
+		const product = value.split("*").reduce((all, part) => all * Number(part.replaceAll("_", "")), 1);
+		return product / Number(unit.replaceAll("_", ""));
+	});
+}
+
+const checks: Promise<Compared>[] = [];
+
+const written = readFileSync(new URL("facts.ts", import.meta.url), "utf8");
+for (const [name, ours] of Object.entries(facts)) {
+	if ((typeof ours !== "number" && typeof ours !== "string") || name === "pluginPlaces") continue;
+	const [comment = ""] = RegExp(`/\\*\\*(?:(?!\\*/).)*\\*/\nexport const ${name} =`, "s").exec(written) ?? [];
+	const lines = [...comment.matchAll(/@from (\S+) (.+?)(?: \*\/)?$/gm)];
+	if (lines.length === 0) checks.push(compare(name, ours, "facts.ts に @from がありません", async () => []));
+	for (const [, path = "", line = ""] of lines)
+		checks.push(compare(name, ours, `${path}  ${line}`, () => values(path, line, ours)));
+}
+
+const sdk = "Gasho.Web/packages/plugin-sdk/src/index.ts";
+checks.push(
+	compare("pluginPlaces", facts.pluginPlaces, `${sdk}  interface PluginDefinition`, async () => {
+		const [members] = /(?<=^export interface PluginDefinition \{$).*?(?=^\}$)/ms.exec(await read(sdk)) ?? [];
+		return members ? [[...members.matchAll(/^ {2}\w+\??:/gm)].length] : [];
+	}),
+);
+
+for (const [program, { folder, ...systems }] of Object.entries(facts.downloads)) {
+	for (const [system, { file, megabytes }] of Object.entries(systems))
+		checks.push(
+			compare(`downloads.${program}.${system}`, `${megabytes} MB`, folder + file, async () => {
+				const size = Number((await get(folder + file, "HEAD")).headers.get("content-length"));
+				if (!size) throw new Error("ファイルの大きさが返りません");
+				return [`${Math.round(size / 1024 ** 2)} MB`];
+			}),
+		);
+}
+
+interface Catalog {
+	genres: { id: string; name: string }[];
+	plugins: {
+		id: string;
+		name: string;
+		description: string;
+		genre: string;
+		permissions: string[];
+		daemon: boolean;
+		wasm?: { permissions?: string[] };
+	}[];
+}
+const catalog = once(async (url) => (await (await get(url)).json()) as Catalog);
+const url = "https://github.com/4rtofl/Gasho.Plugins/releases/download/catalog/catalog.json";
+const ids = (all: { id: string }[]) =>
+	all
+		.map(({ id }) => id)
+		.sort()
+		.join("・");
+checks.push(compare("catalog.ts のプラグイン", ids(plugins), url, async () => [ids((await catalog(url)).plugins)]));
+const names = "Gasho.GPUI/src/plugin.rs";
+for (const { id, name, does, genre, permissions = {}, node = false } of plugins) {
+	const theirs = async () => {
+		const { genres, plugins } = await catalog(url);
+		const plugin = plugins.find((plugin) => plugin.id === id);
+		if (!plugin) throw new Error("カタログにありません");
+		return { ...plugin, genre: genres.find(({ id }) => id === plugin.genre)?.name ?? plugin.genre };
+	};
+	const needs = (labels: string[]) => labels.sort().join("・") || "なし";
+	checks.push(
+		compare(`${id} の name`, name, url, async () => [(await theirs()).name]),
+		compare(`${id} の does`, does, url, async () => [(await theirs()).description]),
+		compare(`${id} の genre`, genre, url, async () => [(await theirs()).genre]),
+		// The app names the permissions, and its daemon part needs Node.js where it is not wasm.
+		compare(`${id} の permissions`, needs(Object.keys(permissions)), `${url} と ${names}`, async () => {
+			const { permissions, wasm } = await theirs();
+			const labels = new Map(
+				[...(await read(names)).matchAll(/"([\w.]+)" => "(.+?)"/g)].map(([, id, name]) => [id, name]),
+			);
+			return [needs([...permissions, ...(wasm?.permissions ?? [])].map((id) => labels.get(id) ?? id))];
+		}),
+		compare(`${id} の node`, node ? "必要" : "不要", url, async () => {
+			const { daemon, wasm } = await theirs();
+			return [daemon && !wasm ? "必要" : "不要"];
+		}),
+	);
+}
+
+const all = Object.groupBy(await Promise.all(checks), (compared) => compared.as);
+const { same = [], differs = [], unread = [] } = all;
+if (differs.length > 0) console.log(`違う値\n\n${differs.map(({ text }) => text).join("\n\n")}\n`);
+if (unread.length > 0) console.log(`読めなかった値\n\n${unread.map(({ text }) => text).join("\n\n")}\n`);
+console.log(`同じ値 ${same.length}・違う値 ${differs.length}・読めなかった値 ${unread.length}`);
+if (differs.length + unread.length > 0) process.exitCode = 1;

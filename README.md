@@ -156,6 +156,8 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 - ほかのページへのリンクは `[アプリの基本操作](usage.md#見出し)` のように書きます。リンク切れがあると、ビルドが失敗します
 - ページを追加したら、`src/components/docs/pages.ts` にも追加します
 - `<!-- picture: screen -->` のように書いた箇所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro` など）が表示されます。GitHub では表示されないため、図がなくても読める文章にします
+- 文の中にアプリのボタンのアイコンを出す箇所には、`<!-- icon: folder-plus -->` と書きます。使えるアイコンは `src/components/docs/Html.astro` に追加します。これも、アイコンがなくても読める文章にします
+- クイックスタートの手順の番号と名前は、ダウンロードのページと同じにします。違う場合は、ビルドが失敗します（`src/sentences.ts`）
 - コードは 1 行 70 文字以内にします。コマンドの説明は、行の右側ではなく上の行に `#` で書きます。スマートフォンの幅では、右側の説明が次の行に折り返されるためです
 
 ## Change log にバージョンを追加する
@@ -217,6 +219,7 @@ v1.122:
 | エージェントを実行できる OS                                 | `src/locales/ja/how-it-works.ftl`・`docs/getting-started.md`     | Gasho.Daemon の README                                                                 |
 | インストールのコマンド                                      | `src/install.ts`                                                 | 各リポジトリの `scripts/install.sh`                                                    |
 | 登録コードの使用回数 1 回                                   | `download.astro`・`docs/`                                        | Gasho.Hub の `go/internal/auth/auth.go`                                                |
+| コマンドが成功したときの表示                                | `download.ftl`・`docs/getting-started.md`                        | Gasho.Hub の `install.sh`・`pair.go` と、Gasho.Daemon の `main.rs`・`setup.rs`         |
 | 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                             | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                   | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
 | LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                   | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |

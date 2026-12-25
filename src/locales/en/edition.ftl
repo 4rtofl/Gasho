@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-edition-now = The download for now is Gasho Canary, where new features come first.
+edition-now = For now, the only download is Gasho Canary. There is no stable version yet.
 edition-later = The stable version of Gasho will be released later.
 edition-answer = It’s the app where new features come first, and the one you can download now.
 edition-word = the app where new features come first, and the one you can download now

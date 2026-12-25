@@ -68,6 +68,17 @@ const listed = (which: (plugin: Plugin) => boolean | undefined): Sentence => ({
 		.join("・")} |`,
 });
 
+/** The steps of /download/ on a single machine, which the quick start has with the same numbers and names. */
+const steps = () => [
+	text("download-app"),
+	text("download-ready"),
+	text("download-hub"),
+	text("download-daemon"),
+	text("download-hooks"),
+	text("download-connect"),
+	text("download-first"),
+];
+
 /** What docs/ says, with the pages that say it. One that no longer holds has to go from them. */
 type Said = [sentence: Sentence, pages: string[], holds?: boolean];
 const said = (): Said[] => [
@@ -110,8 +121,9 @@ const said = (): Said[] => [
 	...(["macos", "windows", "linux"] as const).map(
 		(system): Said => [{ text: `](${downloads.app.folder}${downloads.app[system].file})` }, ["getting-started"]],
 	),
-	[say`展開します。${text("edition-now")}`, ["getting-started"]],
-	[say`Mac：\`${editionName}.app\` を`, ["getting-started"]],
+	[{ text: text("edition-now") }, ["getting-started"]],
+	[say`展開した \`${editionName}.app\` を`, ["getting-started"]],
+	...steps().map((name, i): Said => [{ text: `\n## ${i + 1}. ${name}` }, ["getting-started"]]),
 	[say`「アプリケーション」の \`${editionName}.app\` |`, ["uninstall"]],
 	[say`配布しているアプリの名前は、${editionName} です。`, ["uninstall"]],
 	[say`「${editionName} のバージョン … が出ています。」`, ["usage"]],

@@ -6,7 +6,7 @@
 ### three as { $editionNow }, { $editionLater } and { $editionAnswer }. docs/ has the first one, too (src/sentences.ts).
 
 # @until 4rtofl/Gasho.Epic#1017
-edition-now = 現在配布しているのは、新機能を先に試せる Gasho Canary です。
+edition-now = 現在配布しているのは、Gasho Canary だけです。正式版は、まだありません。
 # @until 4rtofl/Gasho.Epic#1017
 edition-later = 正式版の Gasho は、これから公開する予定です。
 # The start of the answer to "Gasho Canary とは何ですか？".

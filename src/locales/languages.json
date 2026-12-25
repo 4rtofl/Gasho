@@ -45,7 +45,7 @@
 		"japanese": "英語",
 		"english": "English",
 		"direction": "ltr",
-		"published": false
+		"published": true
 	},
 	{
 		"id": "es",

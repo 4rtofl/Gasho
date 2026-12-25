@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import type { APIRoute } from "astro";
-import ofl from "../../LICENSES/OFL-1.1.txt?raw";
+import ccBy from "../../LICENSES/CC-BY-4.0.txt?raw";
 import instrument from "../../node_modules/@fontsource/instrument-serif/LICENSE?raw";
 import jetbrains from "../../node_modules/@fontsource/jetbrains-mono/LICENSE?raw";
 import zen from "../../node_modules/@fontsource/zen-old-mincho/LICENSE?raw";
@@ -27,7 +27,12 @@ const parts = {
 	"Lucide (icons)": lucide,
 	"three.js": three,
 	Lenis: lenis,
-	"Noto Emoji (the folded hands)": `Copyright 2013 Google LLC\n\n${ofl}`,
+	"Twemoji (the folded hands)": [
+		"Copyright 2019 Twitter, Inc and other contributors. https://github.com/twitter/twemoji",
+		"Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/",
+		"Changed from the original: the left and the right hand are in groups of their own, with a margin around them. The images of the site have the hands too.",
+		ccBy,
+	].join("\n\n"),
 };
 
 export const GET: APIRoute = () =>

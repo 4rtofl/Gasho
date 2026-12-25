@@ -48,6 +48,7 @@ npm run compare  # サイトの値を、公開中の Gasho のコードやファ
 | ヘッダーとフッターのメニューの名前        | `src/components/site.ts`。ページを追加した場合は、`SiteMenu.astro` と `SiteFooter.astro` にも追加する                                                                                                              |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
 | リンクを共有したときの画像                | `src/og/pages.ts`。ページのタイトルを変更したら、このファイルのタイトルも変更する。プラグインを追加した場合は `plugins.ts` にも絵を追加する（ないとビルドが失敗する）。Docs の画像は、タイトルと見出しから生成する |
+| サイトのアイコン                          | `public/icon.svg`。左手と右手を別のグループに分けている。iPhone のホーム画面用の PNG は、ビルド時に `src/pages/apple-touch-icon.png.ts` がこのファイルから生成する                                                 |
 | 作者の名前とアイコン                      | `src/authors.ts`。フッターと Change log に表示する                                                                                                                                                                 |
 | 🙏 Gasho のページ                         | `src/pages/gasho.astro`・`src/gasho/`。以前の公開先から書式を変えずに移行したため、Biome の対象外にしている                                                                                                        |
 

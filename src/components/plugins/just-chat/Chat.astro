@@ -13,6 +13,7 @@ import Pencil from "@lucide/astro/icons/pencil";
 import SquarePen from "@lucide/astro/icons/square-pen";
 import Trash from "@lucide/astro/icons/trash";
 import Wrench from "@lucide/astro/icons/wrench";
+import { html, text } from "../../../texts.ts";
 import AgentMark from "../kit/AgentMark.astro";
 import { during, question } from "./film.ts";
 
@@ -26,20 +27,20 @@ const started = during(["started"]);
 const untitled = during(["started", "sent"]);
 const titled = during(["answered"]);
 const answering = during(["sent", "answered"]);
-const title = "409 と 422 の使い分け";
+const title = text("plugins-just-chat-title");
 ---
 
-<div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
+<div class="bar"><span class="kit-button small"><AppWindow />{text("plugins-kit-own-window")}</span></div>
 <div class="page">
 	<div class="list">
-		<div class="new"><SquarePen />新しいチャット</div>
-		<p class="empty" {...during(["choosing", "started"])}>チャットはまだありません。</p>
+		<div class="new"><SquarePen />{text("plugins-just-chat-new")}</div>
+		<p class="empty" {...during(["choosing", "started"])}>{text("plugins-just-chat-none")}</p>
 		<div {...started}>
-			<small>今日</small>
+			<small>{text("plugins-kit-today")}</small>
 			<div class="row appears" data-spot="chat">
 				<i class="open"></i>
 				<AgentMark agent="claude" />
-				<span {...untitled}>新しいチャット</span><span class="first" {...answering}>{question}</span><span class="appears" {...titled}>{title}</span>
+				<span {...untitled}>{text("plugins-just-chat-new")}</span><span class="first" {...answering}>{question}</span><span class="appears" {...titled}>{title}</span>
 			</div>
 		</div>
 	</div>
@@ -54,36 +55,36 @@ const title = "409 と 422 の使い分け";
 					<span class="agent" data-spot={agent}>
 						{agent === "claude" && <i class="busy" {...starting} />}
 						<AgentMark agent={agent} />
-						<span class="label">{name} でチャットを始める</span>
-						<span class="starting">起動しています…</span>
+						<span class="label">{text("plugins-just-chat-start", { agent: name })}</span>
+						<span class="starting">{text("app-starting")}</span>
 					</span>
 				))
 			}
 		</div>
-		<small>mac-mini で動きます · <u>設定で変える</u></small>
+		<small>{text("plugins-kit-runs-on", { machine: "mac-mini" })} · <u>{text("plugins-kit-runs-on-change")}</u></small>
 	</div>
 
 	<div class="chat" {...started}>
 		<div class="heading">
 			<div>
-				<b {...untitled}>新しいチャット</b><b {...answering}>{question}</b><b class="appears" {...titled}>{title}</b>
+				<b {...untitled}>{text("plugins-just-chat-new")}</b><b {...answering}>{question}</b><b class="appears" {...titled}>{title}</b>
 				<small><AgentMark agent="claude" />mac-mini · Claude Code</small>
 			</div>
 			<Pencil /><Trash />
 		</div>
 		<div class="talk">
-			<p class="none" {...during(["started", "sent"])}>まだ会話がありません</p>
+			<p class="none" {...during(["started", "sent"])}>{text("app-no-talk")}</p>
 			<div class="mine appears" {...during(["sent"])}>{question}<time>16:20</time></div>
 			<div class="answer appears" {...titled}>
-				<div class="tools"><ChevronRight /><Wrench />ツール 2 回</div>
-				<p><b>409</b> です。リクエストの内容は正しく、登録済みのデータと競合しているためです。</p>
-				<p><b>422</b> は、内容に問題があり処理できない場合に使います。</p>
+				<div class="tools"><ChevronRight /><Wrench />{text("plugins-just-chat-tools", { count: 2 })}</div>
+				<p set:html={html("plugins-just-chat-answer-409")} />
+				<p set:html={html("plugins-just-chat-answer-422")} />
 			</div>
 		</div>
 		<div class="input" data-spot="chat-field">
 			<i class="glow" {...answering}></i>
 			<div class="text">
-				<span {...during(["started", "typing"], ["sent"])}>メッセージを入力…</span>
+				<span {...during(["started", "typing"], ["sent"])}>{text("plugins-kit-message")}</span>
 				<span class="typed" data-typed="60" {...during(["typing", "sent"])}>{question}</span>
 			</div>
 			<div class="row2">
@@ -306,7 +307,7 @@ const title = "409 と 422 の使い分け";
 	.answer p {
 		margin-top: calc(10 * var(--u));
 	}
-	.answer b {
+	.answer :global(b) {
 		font-weight: 600;
 	}
 	.tools {

@@ -5,7 +5,9 @@
 import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
-export const request = "種類も必須にして";
+export const request = text("plugins-ayu-dark-draft");
+/** In the menu of the app (kit/Window.astro). */
+const shelf = `menu-${text("app-plugins")}`;
 
 export const { scenes, still, during } = film(
 	[
@@ -14,8 +16,8 @@ export const { scenes, still, during } = film(
 			length: 9400,
 			beats: [
 				{ at: 0, moment: "plain", look: {} },
-				{ at: 900, moment: "shelf", press: "menu-プラグイン" },
-				{ at: 1500, look: { at: ["menu-プラグイン", "card-vscode-dark-2026"], zoom: 1.4, phone: 1, over: 1200 } },
+				{ at: 900, moment: "shelf", press: shelf },
+				{ at: 1500, look: { at: [shelf, "card-vscode-dark-2026"], zoom: 1.4, phone: 1, over: 1200 } },
 				{ at: 3700, moment: "going", press: "add" },
 				{ at: 4300, moment: "worn" },
 				{ at: 5700, look: { over: 1300 } },

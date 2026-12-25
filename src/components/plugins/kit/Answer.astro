@@ -6,6 +6,7 @@
 // A turn of a conversation: the request, and the agent's answer to it in the slot. A plugin may add to its end.
 import Copy from "@lucide/astro/icons/copy";
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 
 interface Props {
@@ -21,11 +22,11 @@ interface Props {
 const { turn = 1, at, request, took, when } = Astro.props;
 ---
 
-<div class="turn">{turn} 件目 · あなた · {at}</div>
+<div class="turn">{text("app-prompt", { count: turn, time: at })}</div>
 <div class="request">{request}</div>
 <slot name="work" />
 <div class="answer" {...when}>
-	<div class="from"><b>Claude</b><span>完了</span><span>{took}</span></div>
+	<div class="from"><b>Claude</b><span>{text("app-done")}</span><span>{took}</span></div>
 	<slot />
 	<div class="actions"><Copy /><RotateCcw /></div>
 	<slot name="end" />

@@ -20,6 +20,7 @@ import Sparkles from "@lucide/astro/icons/sparkles";
 import Trash from "@lucide/astro/icons/trash";
 import Undo from "@lucide/astro/icons/undo-2";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import PanelHead from "../kit/PanelHead.astro";
 import { during } from "./film.ts";
 
@@ -27,9 +28,8 @@ const pulls = [
 	{
 		number: 49,
 		repository: "sample-app",
-		title: "招待メールの再送に対応",
-		by: "sora",
-		ago: "3 時間前",
+		title: text("plugins-github-review-pull-invite"),
+		opened: text("plugins-github-review-opened-hours-ago", { number: 49, by: "sora", count: 3 }),
 		branch: "feat/resend-invite",
 		idle: during(["list", "second"]),
 		started: during(["second"]),
@@ -41,9 +41,8 @@ const pulls = [
 	{
 		number: 47,
 		repository: "sample-app",
-		title: "検索結果を 20 件ずつ表示",
-		by: "mio",
-		ago: "昨日",
+		title: text("plugins-github-review-pull-search"),
+		opened: text("plugins-github-review-opened-yesterday", { number: 47, by: "mio" }),
 		branch: "feat/search-pages",
 		idle: during(["list", "third"]),
 		started: during(["third"]),
@@ -53,9 +52,8 @@ const pulls = [
 	{
 		number: 32,
 		repository: "sample-site",
-		title: "料金表をスマートフォン表示に対応",
-		by: "ren",
-		ago: "昨日",
+		title: text("plugins-github-review-pull-pricing"),
+		opened: text("plugins-github-review-opened-yesterday", { number: 32, by: "ren" }),
 		branch: "fix/pricing-table",
 		idle: during(["list", "fourth"]),
 		started: during(["fourth"]),
@@ -64,9 +62,8 @@ const pulls = [
 	{
 		number: 28,
 		repository: "sample-site",
-		title: "使用していない画像を削除",
-		by: "mio",
-		ago: "一昨日",
+		title: text("plugins-github-review-pull-images"),
+		opened: text("plugins-github-review-opened-before", { number: 28, by: "mio" }),
 		branch: "chore/unused-images",
 		idle: during(["list", "started"]),
 		started: during(["started"]),
@@ -87,37 +84,37 @@ const reading = during(["reading", "read"]);
 const findings = [
 	{
 		level: "High",
-		text: "期限切れの招待も再送できてしまいます。届いたリンクは無効で、招待された人は登録できません。",
+		says: text("plugins-github-review-finding-expired"),
 		file: "src/invite/resend.ts",
 	},
-	{ level: "Medium", text: "連続して押すと、同じメールが複数回送信されます。", file: "src/invite/Button.tsx" },
-	{ level: "Low", text: "なし" },
+	{ level: "Medium", says: text("plugins-github-review-finding-twice"), file: "src/invite/Button.tsx" },
+	{ level: "Low", says: text("plugins-github-review-finding-none") },
 ];
 ---
 
-<div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
+<div class="bar"><span class="kit-button small"><AppWindow />{text("plugins-kit-own-window")}</span></div>
 <div class="across">
 <div class="page">
 	<i class="near" data-spot="rows"></i>
 	<i class="near started" data-spot="started"></i>
 	<div class="top">
 		<div>
-			<b class="title">レビュー</b>
-			<p>レビューを頼まれた Pull request と自分の Pull request、対象リポジトリの Pull request。worktree を作ると、その中でセッションを起動します（画面はこのページのまま）。</p>
+			<b class="title">{text("plugins-github-review-name")}</b>
+			<p>{text("plugins-github-review-about")}</p>
 		</div>
-		<span class="kit-button"><Settings />対象リポジトリ</span><span class="kit-button"><RefreshCw />更新</span>
+		<span class="kit-button"><Settings />{text("plugins-github-review-repositories")}</span><span class="kit-button"><RefreshCw />{text("plugins-github-review-refresh")}</span>
 	</div>
 	<div class="search"><span><Search />is:open</span><span><Search /></span></div>
 	<div class="section">
-		<b>レビューを頼まれた Pull request と自分の Pull request</b><small><span {...during(["list", "cleared"])}>4 件</span><span {...during(["cleared"])}>3 件</span></small>
-		<span class="kit-button batch" data-spot="batch"><Sparkles />まとめてレビューさせる<ChevronDown /></span>
+		<b>{text("plugins-github-review-mine")}</b><small><span {...during(["list", "cleared"])}>{text("plugins-github-review-count", { count: 4 })}</span><span {...during(["cleared"])}>{text("plugins-github-review-count", { count: 3 })}</span></small>
+		<span class="kit-button batch" data-spot="batch"><Sparkles />{text("plugins-github-review-batch")}<ChevronDown /></span>
 		<div class="menu appears" {...during(["menu", "choosing"])}>
-			<small>開いていて worktree の無い 4 件に送る指示</small><p class="chosen" data-spot="template">レビューする</p>
+			<small>{text("plugins-github-review-batch-send")}</small><p class="chosen" data-spot="template">{text("plugins-github-review-template")}</p>
 		</div>
 	</div>
 	<div class="rows">
 		{
-			pulls.map(({ number, repository, title, by, ago, branch, idle, started, reviewing, good, bad, act, busy }) => (
+			pulls.map(({ number, repository, title, opened, branch, idle, started, reviewing, good, bad, act, busy }) => (
 				<div class="row" {...(busy && during(["list", "cleared"]))}>
 					{bad && <i class="shown" {...reading} />}
 					{busy && <i class="leaves" {...during(["leaving"])} />}
@@ -127,19 +124,19 @@ const findings = [
 							<span class="soft">example/{repository}</span>
 							<b data-spot={`pull-${number}`}>{title}</b>
 							<Check class="open" />
-							<em class="verdict" {...reviewing}><i class="pulse" />レビュー中</em>
-							{good && <em class="verdict good" {...good}><i />マージ可能</em>}
-							{bad && <em class="verdict bad" {...bad}><i />要修正</em>}
+							<em class="verdict" {...reviewing}><i class="pulse" />{text("plugins-github-review-reviewing")}</em>
+							{good && <em class="verdict good" {...good}><i />{text("plugins-github-review-good")}</em>}
+							{bad && <em class="verdict bad" {...bad}><i />{text("plugins-github-review-bad")}</em>}
 						</p>
-						<small>#{number} · {by} が {ago}{/前$/.test(ago) && "に"}開いた · レビューが必要</small>
-						<small class="worktree appears" {...started}><FolderGit /><code>review-{repository}-{number}</code><code class="soft">{branch}</code>{busy && <em class="verdict" {...busy}><i />終わったら片付けます</em>}</small>
+						<small>{opened}</small>
+						<small class="worktree appears" {...started}><FolderGit /><code>review-{repository}-{number}</code><code class="soft">{branch}</code>{busy && <em class="verdict" {...busy}><i />{text("plugins-github-review-clears")}</em>}</small>
 					</div>
-					<div class="actions" {...idle}><span class="kit-button primary"><FolderGit />worktree を作る<ChevronDown /></span></div>
+					<div class="actions" {...idle}><span class="kit-button primary"><FolderGit />{text("plugins-github-review-make")}<ChevronDown /></span></div>
 					<div class="actions" {...started}>
-						{good && <span class="kit-button primary appears" {...good}><GitMerge />マージしてもらう</span>}
-						{act && <span class="kit-button primary appears" data-spot="send-back" {...act}><Undo />差し戻す</span>}
-						{busy && <span class="asked" {...busy}><LoaderCircle class="kit-spin" />差し戻してもらっています</span>}
-						<span class="kit-button"><FolderOpen />開く</span><span class="kit-button"><Trash />片付ける</span>
+						{good && <span class="kit-button primary appears" {...good}><GitMerge />{text("plugins-github-review-merge")}</span>}
+						{act && <span class="kit-button primary appears" data-spot="send-back" {...act}><Undo />{text("plugins-github-review-return")}</span>}
+						{busy && <span class="asked" {...busy}><LoaderCircle class="kit-spin" />{text("plugins-github-review-returning")}</span>}
+						<span class="kit-button"><FolderOpen />{text("plugins-github-review-open")}</span><span class="kit-button"><Trash />{text("plugins-github-review-clear")}</span>
 					</div>
 				</div>
 			))
@@ -147,30 +144,30 @@ const findings = [
 	</div>
 </div>
 <div class="panel" {...reading}>
-	<PanelHead about="example/sample-app #49">招待メールの再送に対応</PanelHead>
+	<PanelHead about="example/sample-app #49">{text("plugins-github-review-pull-invite")}</PanelHead>
 	<div class="content">
 		<div class="card">
-			<small>Open · sora が 3 時間前に開いた · <code>feat/resend-invite</code></small>
-			<p><em class="verdict bad"><i></i>要修正</em><small>今の head をレビューして、マージの前に直すところがあると判定しました</small></p>
-			<span class="kit-button primary"><Undo />差し戻す</span>
+			<small>{text("plugins-github-review-invite-state")} · <code>feat/resend-invite</code></small>
+			<p><em class="verdict bad"><i></i>{text("plugins-github-review-bad")}</em><small>{text("plugins-github-review-bad-why")}</small></p>
+			<span class="kit-button primary"><Undo />{text("plugins-github-review-return")}</span>
 		</div>
-		<b>レビューの結果</b>
+		<b>{text("plugins-github-review-result")}</b>
 		<div class="card comment">
 			<i class="read" data-spot="result"></i>
-			<small><b>you</b>たった今</small>
-			<b>🤖 Agent によるレビュー</b>
-			{findings.map(({ level, text, file }) => <p class="finding"><b>{level}</b>{file && <code>{file}</code>}<span>{text}</span></p>)}
+			<small><b>you</b>{text("app-just-now")}</small>
+			<b>{text("plugins-github-review-by-agent")}</b>
+			{findings.map(({ level, says, file }) => <p class="finding"><b>{level}</b>{file && <code>{file}</code>}<span>{says}</span></p>)}
 		</div>
 	</div>
 </div>
 </div>
-<div class="toast appears" {...during(["asked", "sent"])}>「差し戻す」をセッションに送りました。<u>セッションを開く</u><X /></div>
+<div class="toast appears" {...during(["asked", "sent"])}>{text("plugins-github-review-return-sent")}<u>{text("app-open-session")}</u><X /></div>
 <div class="shade" {...during(["choosing", "begun"])}>
 	<div class="dialog appears" data-spot="dialog">
-		<b {...choosing}>まとめてレビューさせますか</b><b {...going}>まとめてレビューさせています</b><b {...during(["started", "begun"])}>まとめてレビューさせました</b>
-		<p class="soft" {...choosing}>選んだ Pull request ごとに、レビュー用の worktree を作ってセッションを起動し、「レビューする」を送ります。セッションは開かずに、1 件ずつ進めます。</p>
-		<p class="soft" {...going}>1 件ずつ、worktree を作ってセッションを起動し、指示を送っています。閉じても、ほかの画面に移っても続けます。フォルダーを信頼するかは、このページで聞きます。ほかの画面にいるあいだは、このページに戻るまで待ちます。</p>
-		<p class="soft" {...during(["started", "begun"])}>終わりました。始めたセッションは、ここかサイドバーから開けます。</p>
+		<b {...choosing}>{text("plugins-github-review-batch-sure")}</b><b {...going}>{text("plugins-github-review-batch-going")}</b><b {...during(["started", "begun"])}>{text("plugins-github-review-batch-done")}</b>
+		<p class="soft" {...choosing}>{text("plugins-github-review-batch-sure-says")}</p>
+		<p class="soft" {...going}>{text("plugins-github-review-batch-going-says")}</p>
+		<p class="soft" {...during(["started", "begun"])}>{text("plugins-github-review-batch-done-says")}</p>
 		<div class="rows">
 			{
 				batch.map(({ clock, busy, done }, i) => {
@@ -190,21 +187,21 @@ const findings = [
 			}
 		</div>
 		<div class="end">
-			<span class="kit-button" {...choosing}>やめる</span><span class="kit-button primary" data-spot="start" {...choosing}>4 件のレビューを始める</span>
-			<span class="kit-button" data-spot="shut" {...during(["first", "begun"])}>閉じる</span>
+			<span class="kit-button" {...choosing}>{text("plugins-kit-cancel")}</span><span class="kit-button primary" data-spot="start" {...choosing}>{text("plugins-github-review-batch-start")}</span>
+			<span class="kit-button" data-spot="shut" {...during(["first", "begun"])}>{text("app-close")}</span>
 		</div>
 	</div>
 </div>
 <div class="shade" {...during(["asking", "asked"])}>
 	<div class="dialog small appears" data-spot="confirm">
-		<b>Agent に差し戻しを頼みますか</b>
-		<p class="soft">#49「招待メールの再送に対応」の worktree のセッションに指示を送ります。セッションが作業中なら、終わってから入力されます。</p>
+		<b>{text("plugins-github-review-return-sure")}</b>
+		<p class="soft">{text("plugins-github-review-return-says")}</p>
 		<ol>
-			<li>レビュー結果のコメントを元に、request changes のレビューを付けます</li>
-			<li>自分では直さず、push もしません</li>
+			<li>{text("plugins-github-review-return-comment")}</li>
+			<li>{text("plugins-github-review-return-only")}</li>
 		</ol>
-		<p class="after"><i class="box"><Check stroke-width={3} /></i>終わったら worktree を片付ける</p>
-		<div class="end"><span class="kit-button">やめる</span><span class="kit-button primary" data-spot="ask"><Undo />差し戻しを頼む</span></div>
+		<p class="after"><i class="box"><Check stroke-width={3} /></i>{text("plugins-github-review-return-clear")}</p>
+		<div class="end"><span class="kit-button">{text("plugins-kit-cancel")}</span><span class="kit-button primary" data-spot="ask"><Undo />{text("plugins-github-review-return-ask")}</span></div>
 	</div>
 </div>
 

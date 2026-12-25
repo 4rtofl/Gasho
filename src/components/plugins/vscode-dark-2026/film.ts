@@ -5,7 +5,7 @@
 import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
-export const request = "README にも使い方を書いておいて";
+export const request = text("plugins-vscode-dark-2026-draft");
 
 export const { scenes, still, during } = film(
 	[
@@ -23,7 +23,7 @@ export const { scenes, still, during } = film(
 			length: 7600,
 			beats: [
 				{ at: 0, moment: "open" },
-				{ at: 900, moment: "shelf", press: "menu-プラグイン" },
+				{ at: 900, moment: "shelf", press: `menu-${text("app-plugins")}` },
 				{ at: 2600, moment: "going", press: "add" },
 				{ at: 3200, moment: "worn" },
 				{ at: 6600, moment: "back", press: "worktree-api-types" },

@@ -6,6 +6,7 @@
 // A field for the message that came, which finds the heading of the page that is about it (messages.ts), and the list of
 // all of them.
 import Plus from "@lucide/astro/icons/plus";
+import { html, text } from "../../texts.ts";
 
 interface Props {
 	headings: { depth: number; slug: string; text: string }[];
@@ -22,14 +23,14 @@ const count = listed.reduce((sum, { items }) => sum + items.length, 0);
 ---
 
 <search class="messages" data-state="">
-	<label for="message">エラーメッセージで検索</label>
-	<input id="message" type="text" placeholder="例：この端末は登録されていません。" autocomplete="off" spellcheck="false" />
+	<label for="message">{text("docs-messages")}</label>
+	<input id="message" type="text" placeholder={text("docs-messages-example")} autocomplete="off" spellcheck="false" />
 	<div aria-live="polite">
 		<div class="found" data-found></div>
-		<p class="none">一致するメッセージが見つかりませんでした。下の図で症状を選択するか、メッセージを添えて <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> で報告してください。</p>
+		<p class="none" set:html={html("docs-messages-none")} />
 	</div>
 	<details>
-		<summary><Plus size={15} />メッセージと症状の一覧（{count}）</summary>
+		<summary><Plus size={15} />{text("docs-messages-all", { count })}</summary>
 		{listed.map(({ name, items }) => <div class="group"><p>{name}</p><ul>{items.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul></div>)}
 	</details>
 </search>

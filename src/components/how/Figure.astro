@@ -5,6 +5,7 @@
 
 // What goes through which part of Gasho, on whose machine. One thing after another lights its way, and pressing a number
 // of machines moves the machines around the parts (script.ts). Without scripts, the first thing's way is lit.
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import {
@@ -15,43 +16,111 @@ import {
 	type Machine,
 	machines,
 	outside,
-	owner,
 	type Part,
 	parts,
 	path,
 	type Setup,
 	type Shape,
-	short,
 	size,
 	unreached,
 } from "./figure.ts";
-import { things } from "./things.ts";
+import { type Kept, type Thing, things } from "./things.ts";
+
+type Name = [name: string, does: string, short?: string];
+const app: Name = [text("machines-app"), text("how-it-works-app-does")];
+const daemon: Name = [text("machines-daemon"), text("how-it-works-daemon-does")];
+const agent = text("how-it-works-agents");
+/** What the parts are, with what the narrow boxes of a slim page say instead. */
+const names: Record<Part, Name> = {
+	app,
+	app2: app,
+	server: [text("machines-server"), text("how-it-works-server-does")],
+	daemon,
+	agent: [agent, text("how-it-works-agents-first")],
+	daemon2: daemon,
+	agent2: [agent, text("how-it-works-agents-second")],
+	ai: [text("how-it-works-ai"), text("how-it-works-ai-names"), text("how-it-works-ai-names-short")],
+	github: ["GitHub", text("how-it-works-github-has"), text("how-it-works-github-has-short")],
+	releases: [text("how-it-works-gasho"), "gasho.4rtofl.org"],
+};
+/** Whose the machines are, for each number of them that has the machine. On a slim page, only a short name fits beside the line. */
+const owners = (shape: Shape): Record<Machine, Partial<Record<Setup, string>>> => ({
+	first: { one: text("how-it-works-one-machine"), two: text("machines-at-hand"), many: text("sample-home-mac") },
+	home: {
+		two: shape === "wide" ? text("how-it-works-always-on") : text("how-it-works-always-on-short"),
+		many: "mac-mini",
+	},
+	second: { many: text("sample-work-windows") },
+	other: { many: "gpu-server" },
+});
+const kept: Record<Kept, string> = {
+	all: text("how-it-works-keeps-all"),
+	first: text("how-it-works-keeps-first"),
+	record: text("how-it-works-keeps-record"),
+	repository: text("how-it-works-keeps-repository"),
+	login: text("how-it-works-keeps-login"),
+};
+
+type Said = [short: string, rest?: string];
+/** Under the figure: where it goes, where it stays, and which services outside get it. In short, and then the rest. */
+const said: Record<Thing["id"], { name: string; goes: Said; kept: Said; outside: Said }> = {
+	prompt: {
+		name: text("how-it-works-prompt"),
+		goes: [text("how-it-works-prompt-goes")],
+		kept: [text("how-it-works-prompt-kept"), text("how-it-works-prompt-kept-more")],
+		outside: [text("how-it-works-prompt-to")],
+	},
+	answer: {
+		name: text("how-it-works-answer"),
+		goes: [text("how-it-works-answer-goes")],
+		kept: [text("how-it-works-answer-kept"), text("how-it-works-answer-kept-more")],
+		outside: [text("how-it-works-answer-to")],
+	},
+	code: {
+		name: text("how-it-works-files"),
+		goes: [text("how-it-works-files-goes")],
+		kept: [text("how-it-works-files-kept")],
+		outside: [text("how-it-works-files-to")],
+	},
+	login: {
+		name: text("how-it-works-login"),
+		goes: [text("how-it-works-login-goes"), text("how-it-works-login-goes-more")],
+		kept: [text("how-it-works-login-kept")],
+		outside: [text("how-it-works-login-to")],
+	},
+	versions: {
+		name: text("how-it-works-updates"),
+		goes: [text("how-it-works-updates-goes")],
+		kept: [text("how-it-works-updates-kept")],
+		outside: [text("how-it-works-updates-to")],
+	},
+};
 
 const setups: { id: Setup; name: string }[] = [
-	{ id: "one", name: "1 台" },
-	{ id: "two", name: "2 台" },
-	{ id: "many", name: "3 台以上" },
+	{ id: "one", name: text("how-it-works-one") },
+	{ id: "two", name: text("how-it-works-two") },
+	{ id: "many", name: text("how-it-works-many") },
 ];
 const setup = "two";
 const shapes: Shape[] = ["wide", "slim"];
 const [first] = things;
-const scenes = things.map(({ name, goes, kept, outside }) => ({
-	name,
-	length: 2000 + reading(goes[0], kept[0], outside[0]),
-}));
+const scenes = things.map(({ id }) => {
+	const { name, goes, kept, outside } = said[id];
+	return { name, length: 2000 + reading(goes[0], kept[0], outside[0]) };
+});
 const lit = first?.ways.few.flat() ?? [];
 const away = unreached(lit);
 const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
 ---
 
-<div class="how" data-setup={setup}>
+<div class="how" data-setup={setup} data-kept={JSON.stringify(kept)}>
 	<div class="choices">
-		<div class="group" role="radiogroup" aria-label="表示するデータ">
-			<span class="label">データ</span>
-			{things.map(({ id, name }) => <label><input type="radio" name="thing" value={id} checked={id === first?.id} />{name}</label>)}
+		<div class="group" role="radiogroup" aria-label={text("how-it-works-choose-data")}>
+			<span class="label">{text("how-it-works-choices-data")}</span>
+			{things.map(({ id }) => <label><input type="radio" name="thing" value={id} checked={id === first?.id} />{said[id].name}</label>)}
 		</div>
-		<div class="group" role="radiogroup" aria-label="マシンの数">
-			<span class="label">マシン</span>
+		<div class="group" role="radiogroup" aria-label={text("how-it-works-choose-machines")}>
+			<span class="label">{text("how-it-works-choices-machines")}</span>
 			{setups.map(({ id, name }) => <label><input type="radio" name="setup" value={id} checked={id === setup} />{name}</label>)}
 		</div>
 	</div>
@@ -64,24 +133,25 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 				const boxes = arrange(shape, setup);
 				const [width, height] = size[shape];
 				const edge = border[shape];
+				const owner = owners(shape);
 				return (
-					<svg class={shape} data-shape={shape} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="アプリ・Gasho サーバー・gasho-daemon・エージェントは自分のマシンにあり、AI サービス・GitHub・Gasho の配布サーバーは外部にあることを示す図">
+					<svg class={shape} data-shape={shape} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={text("how-it-works-figure")}>
 						{shape === "wide" ? (
 							<>
 								<path class="border" d={`M${edge} 8V${height - 6}`} />
-								<text class="side" x={edge - 14} y="22" text-anchor="end">自分のマシン</text>
-								<text class="side" x={edge + 14} y="22">外部サービス</text>
+								<text class="side" x={edge - 14} y="22" text-anchor="end">{text("how-it-works-inside")}</text>
+								<text class="side" x={edge + 14} y="22">{text("how-it-works-outside")}</text>
 								<path class="flow key" d={`M24 ${height - 10}h26`} />
-								<text class="side" x="60" y={height - 5.5}>選択したデータの経路</text>
+								<text class="side" x="60" y={height - 5.5}>{text("how-it-works-way")}</text>
 							</>
 						) : (
 							<>
 								<path class="border" d={`M0 ${edge}H${width}`} />
-								<text class="side" x="0" y={edge - 8}>自分のマシン</text>
-								<text class="side" x="0" y={edge + 18}>外部サービス</text>
+								<text class="side" x="0" y={edge - 8}>{text("how-it-works-inside")}</text>
+								<text class="side" x="0" y={edge + 18}>{text("how-it-works-outside")}</text>
 							</>
 						)}
-						{(Object.keys(machines) as Machine[]).map((id) => {
+						{machines.map((id) => {
 							const [x, y, w, h, shown] = boxes[id];
 							return (
 								<g data-box={id} transform={at(x, y)} opacity={shown}>
@@ -100,22 +170,22 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 								</g>
 							);
 						})}
-						{(Object.keys(machines) as Machine[]).map((id) => {
+						{machines.map((id) => {
 							const [x, y, w, h, shown] = boxes[id];
 							return (
 								<g data-box={id} transform={at(x, y)} opacity={shown}>
-									<text class="owner" x={-w / 2 + (shape === "wide" ? 18 : 11)} y={-h / 2 + (shape === "wide" ? 25 : 20)}>{owner(shape, id, setup)}</text>
+									<text class="owner" x={-w / 2 + (shape === "wide" ? 18 : 11)} y={-h / 2 + (shape === "wide" ? 25 : 20)} data-one={owner[id].one} data-two={owner[id].two} data-many={owner[id].many}>{owner[id][setup]}</text>
 								</g>
 							);
 						})}
-						{(Object.keys(parts) as Part[]).map((id) => {
+						{parts.map((id) => {
 							const [x, y, w, h, shown] = boxes[id];
-							const [name, does] = parts[id];
+							const [name, does, short] = names[id];
 							return (
 								<g data-box={id} class:list={["part", { outside: outside(id), away: away.includes(id) }]} transform={at(x, y)} opacity={shown}>
 									<rect class="body" x={-w / 2} y={-h / 2} width={w} height={h} rx="10" />
 									<text class="name" y="-4" text-anchor="middle">{name}</text>
-									<text class="does" y="15" text-anchor="middle">{(shape === "slim" && short[id]) || does}</text>
+									<text class="does" y="15" text-anchor="middle">{(shape === "slim" && short) || does}</text>
 									<g class="stay" data-stay={id}>
 										<rect y={h / 2 - (shape === "wide" ? 11 : 6)} height={shape === "wide" ? 22 : 19} rx="6" />
 										<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle"></text>
@@ -123,7 +193,7 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 									{id === "releases" && (
 										<g class="never">
 											<rect x="-35" y={h / 2 - (shape === "wide" ? 11 : 6)} width="70" height={shape === "wide" ? 22 : 19} rx="6" />
-											<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle">送信なし</text>
+											<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle">{text("how-it-works-never")}</text>
 										</g>
 									)}
 								</g>
@@ -137,16 +207,18 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 
 	<div class="rows" aria-live="polite">
 		{
-			things.map(({ id, name, goes, kept, outside }) => (
-				<section class:list={["row", { chosen: id === first?.id }]} data-row={id}>
+			things.map(({ id }) => {
+				const { name, goes, kept, outside } = said[id];
+				const rows: [where: string, said: Said][] = [[text("how-it-works-goes"), goes], [text("how-it-works-kept"), kept], [text("how-it-works-sent"), outside]];
+				return <section class:list={["row", { chosen: id === first?.id }]} data-row={id}>
 					<h2>{name}</h2>
 					<dl>
-						{Object.entries({ 経路: goes, 保存場所: kept, 外部の送信先: outside }).map(([where, [short, rest]]) => (
+						{rows.map(([where, [short, rest]]) => (
 							<div><dt>{where}</dt><dd><b data-phrases>{short.split(/(?<= →) /).map((stop, i) => <>{i > 0 && " "}<span>{stop}</span></>)}</b>{rest && <p>{rest}</p>}</dd></div>
 						))}
 					</dl>
-				</section>
-			))
+				</section>;
+			})
 		}
 	</div>
 </div>

@@ -4,6 +4,7 @@
 
 import { type CollectionEntry, getCollection } from "astro:content";
 import { type Author, authors } from "../../authors.ts";
+import { text } from "../../texts.ts";
 
 export type Release = CollectionEntry<"changelog">["data"];
 
@@ -13,10 +14,10 @@ const parts = [
 	{
 		prefix: "hub-v",
 		id: "hub",
-		name: "1.0 より前のサーバーと Web 版",
-		note: "1.0 より前は、サーバーと daemon で別々のバージョン番号を使っていました。Web 版は、サーバーに含まれていました。daemon の 0.x は、1.0 を公開したあとの 12 月 5 日（0.42）まで続きます。",
+		name: text("changelog-hub"),
+		note: text("changelog-hub-note"),
 	},
-	{ prefix: "daemon-v", id: "daemon", name: "1.0 より前の daemon" },
+	{ prefix: "daemon-v", id: "daemon", name: text("changelog-daemon") },
 ];
 
 export type Row =

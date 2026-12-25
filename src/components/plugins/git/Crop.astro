@@ -5,29 +5,30 @@
 
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import { text } from "../../../texts.ts";
 
 const comments = [
 	{
 		by: "mio",
-		ago: "一昨日",
-		text: "送信ボタンを押しても画面が変わらず、送信できたか分からない。「受け付けました」と表示したい。",
+		ago: text("plugins-kit-day-before-yesterday"),
+		says: text("plugins-git-card-says"),
 	},
-	{ by: "sora", ago: "2 時間前", text: "二重送信も起きています。送信中はボタンを無効にするとよさそうです。" },
+	{ by: "sora", ago: text("app-hours-ago", { count: 2 }), says: text("plugins-git-card-idea") },
 ];
-const request = "#31 に対応して";
+const request = text("plugins-git-card-request");
 ---
 
 <div class="session">
 	<p class="links"><span><i class="on in" style="--at: 0.3s"></i><CircleDot />Issues</span><span class="soft"><GitPullRequest />Pull requests</span></p>
-	<div class="answer"><b>失敗時は 2 回まで再送します</b><small>同じ番号を付けるため、重複して登録されません。</small></div>
+	<div class="answer"><b>{text("plugins-git-card-answer")}</b><small>{text("plugins-git-card-answer-says")}</small></div>
 	<div class="say"><span class="type" style={`--n: ${request.length}; --at: 2.2s`}>{request}</span></div>
 </div>
 <div class="panel in" style="--at: 0.45s">
 	<p class="head"><b>Issue #31</b><small>example/sample-site</small></p>
 	<div class="issue">
-		<p class="title">送信後に何も表示されない</p>
-		<p class="state"><span class="kit-badge success"><CircleDot />Open</span><small>mio が 一昨日作成</small></p>
-		{comments.map(({ by, ago, text }, i) => <div class="comment in" style={`--at: ${0.8 + i * 0.5}s`}><p><b>{by}</b><small>{ago}</small></p><p>{text}</p></div>)}
+		<p class="title">{text("plugins-git-no-message")}</p>
+		<p class="state"><span class="kit-badge success"><CircleDot />Open</span><small>{text("plugins-git-issue-by")}</small></p>
+		{comments.map(({ by, ago, says }, i) => <div class="comment in" style={`--at: ${0.8 + i * 0.5}s`}><p><b>{by}</b><small>{ago}</small></p><p>{says}</p></div>)}
 	</div>
 </div>
 

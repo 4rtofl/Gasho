@@ -37,21 +37,21 @@ const states: Is[] = [
 		<i class="near" data-spot="result"></i>
 		<div class="shifted">
 			<Window worktree="sign-up">
-				<Session name="登録画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 1, when: first }, { number: 2, when: second }]}>
+				<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 1, when: first }, { number: 2, when: second }]}>
 					<div {...first}>
-						<Answer at="13:40" request="登録画面で生年月日もチェックして" took="13:52 · 12 分">
-							<strong class="title">生年月日のチェックを追加しました</strong>
-							<p>未来の日付では登録できないようにしました。</p>
+						<Answer at="13:40" request={text("plugins-kit-birthday-request")} took={text("plugins-kit-took-minutes", { time: "13:52", count: 12 })}>
+							<strong class="title">{text("plugins-kit-birthday-answer")}</strong>
+							<p>{text("plugins-make-birthday-says")}</p>
 						</Answer>
 						<div class="below arrives" {...during(["shown", "sent"])}><Buttons more={during(["grown"])} /></div>
 					</div>
 					<div {...second}>
-						<Answer turn={2} at="14:05" request={requests[0] ?? ""} took="14:06 · 24 秒" when={during(["tested"])}>
+						<Answer turn={2} at="14:05" request={requests[0] ?? ""} took={text("plugins-kit-took-seconds", { time: "14:06", count: 24 })} when={during(["tested"])}>
 							<div slot="work" {...during(["sent", "tested"])}>
-								<Working doing={[{ text: "テストを実行しています。" }]} tools={[{ name: "Bash", on: "npm test", under: {} }]} />
+								<Working doing={[{ text: text("plugins-make-testing") }]} tools={[{ name: "Bash", on: "npm test", under: {} }]} />
 							</div>
-							<strong class="title">148 件すべて成功しました</strong>
-							<p>追加したのは、未来の日付を拒否するテスト 1 件です。</p>
+							<strong class="title">{text("plugins-make-tested")}</strong>
+							<p>{text("plugins-make-tested-says")}</p>
 						</Answer>
 						<div class="below" {...during(["tested"])}><Buttons more={during(["grown"])} /></div>
 					</div>

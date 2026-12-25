@@ -6,7 +6,7 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const request = "日付がタイムゾーンで 1 日ずれているので修正して";
+export const request = text("plugins-github-request");
 const typed = typing(request, 60);
 
 export const { scenes, still, during } = film(

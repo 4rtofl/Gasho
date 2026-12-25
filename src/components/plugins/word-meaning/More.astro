@@ -10,20 +10,18 @@ import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
-const word = "トークン";
-/** `at`: how far to the right the window comes up, which is under the word. */
+const word = text("plugins-word-meaning-token");
+/** `at`: how far to the right the window comes up, which is under the word. `says` is cut where the word is. */
 const answers = [
 	{
 		at: 168,
-		before: "ログインすると、サーバーが",
-		after: "を返します。画面側でこれを保存し、通信のたびに送信します。",
-		meaning: "ログイン済みであることを示す文字列。ここでは、通信のたびに送って、本人かどうかの確認に使う。",
+		says: text("plugins-word-meaning-token-login", { word: "|" }).split("|"),
+		meaning: text("plugins-word-meaning-token-login-means"),
 	},
 	{
 		at: 184,
-		before: "この指示は長く、1 回で 9,000 ",
-		after: "を消費します。例を 2 つに減らすと、半分ほどになります。",
-		meaning: "AI が文章を処理する際の最小単位。ここでは、指示の長さを表すのに使っている。",
+		says: text("plugins-word-meaning-token-length", { word: "|" }).split("|"),
+		meaning: text("plugins-word-meaning-token-length-means"),
 	},
 ];
 ---
@@ -31,15 +29,15 @@ const answers = [
 <More title={text("plugins-word-meaning-fits")} says={text("plugins-word-meaning-fits-says")}>
 	<div class="sides">
 		{
-			answers.map(({ at, before, after, meaning }) => (
+			answers.map(({ at, says: [before, after], meaning }) => (
 				<div>
 					<div class="answer">
 						<p>{before}<mark>{word}</mark>{after}</p>
 						<div class="popup" style={`--at: ${at}px`}>
-							<small>意味を調べる<X size={13} /></small>
+							<small>{text("plugins-word-meaning-ask")}<X size={13} /></small>
 							<small>{word}</small>
 							<p>{meaning}</p>
-							<div class="acts"><span>もう一度調べる<RefreshCw size={13} /></span><span>コピー<Copy size={13} /></span></div>
+							<div class="acts"><span>{text("plugins-word-meaning-again")}<RefreshCw size={13} /></span><span>{text("app-copy")}<Copy size={13} /></span></div>
 						</div>
 					</div>
 				</div>

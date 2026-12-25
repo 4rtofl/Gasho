@@ -5,9 +5,77 @@
 
 // A day of a repository. What happens is on the first line; what meets a Reaction's conditions goes down to it and
 // starts a session. It is drawn at the end of the day, and played from the morning (script.ts).
-import { reactionMinutes, reactionSessions } from "../../facts.ts";
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
-import { clock, end, happenings, minutes, reactions, scenes, start } from "./day.ts";
+import { clock, end, minutes, scenes, start } from "./day.ts";
+
+/** One day of a made-up repository: what happens, and what the Reactions do of it. */
+const reactions = [
+	{ id: "morning", emoji: "🔔", name: text("sample-morning"), says: html("automations-day-morning-says") },
+	{ id: "review", emoji: "👀", name: text("sample-review"), says: html("automations-day-review-says") },
+	{ id: "checks", emoji: "🩹", name: text("sample-ci-fix"), says: html("automations-day-checks-says") },
+	{ id: "asked", emoji: "🔍", name: text("sample-review-notes"), says: html("automations-day-asked-says") },
+] as const;
+interface Happening {
+	/** Hours and minutes of the day. */
+	at: string;
+	what: string;
+	/** Nothing, when it meets no Reaction's conditions. */
+	starts?: (typeof reactions)[number]["id"];
+	/** How long the session works. None is started without it. */
+	minutes?: number;
+	result?: string;
+}
+const happenings: Happening[] = [
+	{
+		at: "9:00",
+		what: text("automations-day-weekday"),
+		starts: "morning",
+		minutes: 3,
+		result: text("automations-day-weekday-result"),
+	},
+	{
+		at: "10:12",
+		what: text("automations-day-changes"),
+		starts: "review",
+		minutes: 5,
+		result: text("automations-day-changes-result"),
+	},
+	{
+		at: "11:48",
+		what: text("automations-day-failed"),
+		starts: "checks",
+		minutes: 13,
+		result: text("automations-day-failed-result"),
+	},
+	{
+		at: "13:20",
+		what: text("automations-day-asked"),
+		starts: "asked",
+		minutes: 6,
+		result: text("automations-day-asked-result"),
+	},
+	{ at: "14:32", what: text("automations-day-approved") },
+	{
+		at: "16:05",
+		what: text("automations-day-changes-later"),
+		starts: "review",
+		result: text("automations-day-changes-later-result"),
+	},
+	{
+		at: "17:20",
+		what: text("automations-day-failed-later"),
+		starts: "checks",
+		minutes: 8,
+		result: text("automations-day-failed-later-result"),
+	},
+];
+const names = {
+	morning: text("automations-day-morning"),
+	afternoon: text("automations-day-afternoon"),
+	evening: text("automations-day-evening"),
+	whole: text("automations-day-whole"),
+};
 
 const share = (at: number) => ((at - start) / (end - start)) * 100;
 const hours = [9, 12, 15, 18];
@@ -16,22 +84,22 @@ const started = happenings.filter((happening) => happening.minutes).length;
 ---
 
 <div class="day" style={`--rows: ${reactions.length}`}>
-	<div class="progress"><Controls scenes={scenes} now={scenes.length - 1} /></div>
+	<div class="progress"><Controls scenes={scenes.map(({ id, length }) => ({ name: names[id], length }))} now={scenes.length - 1} /></div>
 	<div class="time">
-		<input name="time" type="range" min={start} max={end} value={end} step="1" aria-label="時刻" aria-valuetext={clock(end)} />
+		<input name="time" type="range" min={start} max={end} value={end} step="1" aria-label={text("automations-day-time")} aria-valuetext={clock(end)} />
 		<output data-clock aria-live="off">{clock(end)}</output>
-		<p>起動したセッション <b data-count>{started}</b><span>（1 日 {reactionSessions} まで）</span></p>
+		<p set:html={html("automations-day-count", { count: started })} />
 	</div>
 
 	<div class="chart">
 		<div class="lane head">
-			<div class="reaction"><b>GitHub と時刻</b><span>GitHub は {reactionMinutes} 分ごとに確認</span></div>
+			<div class="reaction"><b>{text("automations-day-line")}</b><span>{text("automations-day-line-says")}</span></div>
 		</div>
 		{
-			reactions.map(({ id, emoji, name, when, does }, i) => (
+			reactions.map(({ id, emoji, name, says }, i) => (
 				<label class="lane" style={`--row: ${i + 1}`}>
-					<span class="reaction"><b><i>{emoji}</i>{name}</b><span>{when}、</span><span>{does}</span></span>
-					<input type="checkbox" role="switch" name={id} checked data-reaction={id} aria-label={`${name}を有効にする`} />
+					<span class="reaction"><b><i>{emoji}</i>{name}</b><Fragment set:html={says} /></span>
+					<input type="checkbox" role="switch" name={id} checked data-reaction={id} aria-label={text("automations-day-switch", { name })} />
 				</label>
 			))
 		}
@@ -49,7 +117,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 					>
 						<span class="what"><time>{at}</time>{what}</span>
 						{starts && <span class="drop" aria-hidden="true" />}
-						{starts && <span class:list={["run", { skipped: !long }]}><i aria-hidden="true" /><span class="result">{result}</span>{long && <span class="doing">作業中</span>}</span>}
+						{starts && <span class:list={["run", { skipped: !long }]}><i aria-hidden="true" /><span class="result">{result}</span>{long && <span class="doing">{text("app-working")}</span>}</span>}
 					</li>
 				))
 			}
@@ -97,7 +165,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		margin-left: auto;
 		color: var(--ink-soft);
 	}
-	.time p b {
+	.time p :global(b) {
 		color: var(--ink);
 		font-weight: 620;
 		font-variant-numeric: tabular-nums;

@@ -5,9 +5,10 @@
 
 // Opens the search (Search.astro). It has its place from the start, so that the page does not move when the script comes.
 import Search from "@lucide/astro/icons/search";
+import { text } from "../../texts.ts";
 ---
 
-<button type="button" data-search-open><Search size={15} />Docs を検索</button>
+<button type="button" data-search-open><Search size={15} />{text("docs-search")}</button>
 
 <style>
 	button {

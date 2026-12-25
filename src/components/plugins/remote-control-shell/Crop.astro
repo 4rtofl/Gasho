@@ -3,13 +3,14 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import Beside from "../kit/Beside.astro";
 
 const command = "npm run dev";
 ---
 
-<Beside talk={226} at="15:18" request="登録画面にパスワードの強度を表示して" doing="強度を表示しています" tool="Edit src/sign-up.tsx" done={2.5}>
-	<div class="head"><b>シェル</b><small>build-server · /work/sign-up</small></div>
+<Beside talk={226} at="15:18" request={text("plugins-kit-strength-request")} doing={text("plugins-remote-control-shell-card-doing")} tool="Edit src/sign-up.tsx" done={2.5}>
+	<div class="head"><b>{text("app-shell")}</b><small>build-server · /work/sign-up</small></div>
 	<div class="terminal">
 		<p><b class="green">you@build-server</b>:<b class="blue">/work/sign-up</b>$ <span class="type" style={`--n: ${command.length}; --at: 0.3s`}>{command}</span></p>
 		<p class="in" style="--at: 1.1s">&gt; sample-app@1.4.0 dev</p>

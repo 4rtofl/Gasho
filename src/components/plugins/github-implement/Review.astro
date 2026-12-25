@@ -9,6 +9,7 @@ import ChevronUp from "@lucide/astro/icons/chevron-up";
 import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import ArrowUpRight from "@lucide/astro/icons/external-link";
+import { html, text } from "../../../texts.ts";
 import { during } from "./film.ts";
 
 const asked = during(["talking", "approved"]);
@@ -17,38 +18,38 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	{ old: 37, now: 37, text: "  const res = await login(email, password);" },
 	{ old: 38, now: 38, text: "  if (!res.ok) {" },
 	{ old: 39, text: '    setError("");' },
-	{ now: 39, text: '    setError("パスワードが違います");' },
+	{ now: 39, text: `    setError(${JSON.stringify(text("plugins-github-implement-wrong-password"))});` },
 ];
 ---
 
 <div class="card">
-	<p class="head"><b>you</b> が作成 <span {...asked}>20 分前</span><span {...approved}>40 分前</span><ChevronUp /></p>
-	<p class="text">パスワードを間違えたときに、入力欄の下にエラーを表示する。</p>
+	<p class="head"><Fragment set:html={html("plugins-github-implement-made-by")} /> <span {...asked}>{text("app-minutes-ago", { count: 20 })}</span><span {...approved}>{text("app-minutes-ago", { count: 40 })}</span><ChevronUp /></p>
+	<p class="text">{text("plugins-github-implement-body")}</p>
 </div>
 <div class="comment">
-	<p>コメントを書く（Markdown。⌘ + Enter で送る）</p>
-	<span class="kit-button primary">コメントする</span>
+	<p>{text("plugins-github-implement-comment")}</p>
+	<span class="kit-button primary">{text("plugins-github-implement-comment-send")}</span>
 </div>
 <div class="entry appears" {...approved}>
 	<span class="node good"><CircleCheck /></span>
 	<div class="card">
-		<p class="head"><b>mio</b> がレビュー <span class="kit-badge success">承認</span><span>1 分前</span><ChevronUp /></p>
-		<p class="text">分かりやすくなりました。ありがとうございます。</p>
+		<p class="head"><Fragment set:html={html("plugins-github-implement-reviewed-by")} /> <span class="kit-badge success">{text("plugins-github-implement-approval")}</span><span>{text("app-minutes-ago", { count: 1 })}</span><ChevronUp /></p>
+		<p class="text">{text("plugins-github-implement-thanks")}</p>
 	</div>
 </div>
 <div class="entry">
 	<span class="node" data-spot="mio"><CircleAlert /></span>
 	<div class="card">
-		<p class="head"><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><span {...asked}>3 分前</span><span {...approved}>23 分前</span><ChevronUp /></p>
+		<p class="head"><Fragment set:html={html("plugins-github-implement-reviewed-by")} /> <span class="kit-badge warning">{text("plugins-github-implement-request-changes")}</span><span {...asked}>{text("app-minutes-ago", { count: 3 })}</span><span {...approved}>{text("app-minutes-ago", { count: 23 })}</span><ChevronUp /></p>
 		<div class="text">
-			<p>1 か所だけお願いします。</p>
-			<p class="soft">コードの行に 1 件 <span>GitHub で読む <ArrowUpRight /></span></p>
+			<p>{text("plugins-github-implement-review")}</p>
+			<p class="soft">{text("plugins-github-implement-on-lines", { count: 1 })} <span>{text("plugins-github-implement-on-github")} <ArrowUpRight /></span></p>
 			<div class="thread" data-spot="thread">
-				<p class="head"><code>src/login.tsx</code> 39 行目<span class="open"><ArrowUpRight /></span><ChevronUp /></p>
+				<p class="head"><Fragment set:html={html("plugins-github-implement-line")} /><span class="open"><ArrowUpRight /></span><ChevronUp /></p>
 				<div class="diff">
 					{lines.map(({ old, now, text }) => <p class:list={{ add: !old, del: !now }}><i>{old}</i><i>{now}</i><i>{!old ? "+" : !now ? "−" : ""}</i>{text}</p>)}
 				</div>
-				<div class="said"><p><b>mio</b> <span {...asked}>3 分前</span><span {...approved}>23 分前</span></p>通信エラーのときも同じメッセージが表示されます。分けられますか？</div>
+				<div class="said"><p><b>mio</b> <span {...asked}>{text("app-minutes-ago", { count: 3 })}</span><span {...approved}>{text("app-minutes-ago", { count: 23 })}</span></p>{text("plugins-github-implement-review-line")}</div>
 			</div>
 		</div>
 	</div>
@@ -83,7 +84,8 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	.open {
 		display: grid;
 	}
-	b {
+	b,
+	.head :global(b) {
 		color: var(--text);
 		font-weight: 500;
 	}
@@ -150,7 +152,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		border-radius: calc(8 * var(--u));
 		font-size: calc(12 * var(--u));
 	}
-	.thread code {
+	.thread :global(code) {
 		color: var(--text);
 		font-family: var(--mono);
 	}

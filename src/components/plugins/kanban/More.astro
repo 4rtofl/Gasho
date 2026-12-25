@@ -8,37 +8,32 @@ import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 import { columns } from "./cards.ts";
 
-const color = (name: string) => columns.find((column) => column.name === name)?.color;
 const rules = [
 	{
 		when: `if (card.pr?.state === "merged")`,
-		put: `return { column: "done", reason: "マージ済み" };`,
-		to: "完了",
+		to: "done",
 		card: "contact-form",
-		reason: "マージ済み",
+		reason: text("plugins-kanban-why-merged"),
 	},
 	{
 		when: `if (card.sessions.some((s) => s.status === "waiting"))`,
-		put: `return { column: "mine", reason: "Claude が答えを待っている" };`,
-		to: "自分の番",
+		to: "mine",
 		card: "readme",
-		reason: "Claude が答えを待っている",
+		reason: text("plugins-kanban-why-asks"),
 	},
 	{
 		when: `if (card.sessions.some((s) => s.status === "busy"))`,
-		put: `return { column: "agent", reason: "Claude が作業している" };`,
-		to: "エージェント作業中",
+		to: "agent",
 		card: "top-page",
-		reason: "Claude が作業している",
+		reason: text("plugins-kanban-why-working"),
 	},
 	{
 		when: "if (card.pr && !card.pr.draft)",
-		put: `return { column: "review", reason: "PR がレビュー待ち" };`,
-		to: "レビュー待ち",
+		to: "review",
 		card: "api-types",
-		reason: "PR がレビュー待ち",
+		reason: text("plugins-kanban-why-review"),
 	},
-];
+].map(({ to, ...rule }) => ({ ...rule, column: columns.find(({ id }) => id === to) }));
 ---
 
 <More title={text("plugins-kanban-rules")} says={text("plugins-kanban-rules-says")} links={[
@@ -48,15 +43,15 @@ const rules = [
 	<div class="rules">
 		<p class="edge"><s>export const</s> state: State = (card) =&gt; &#123;</p>
 		{
-			rules.map(({ when, put, to, card, reason }) => (
+			rules.map(({ when, column, card, reason }) => (
 				<div class="rule">
 					<div class="source">
 						<p>{when}</p>
-						<p class="under">{put}</p>
+						<p class="under">{`return { column: "${column?.id}", reason: ${JSON.stringify(reason)} };`}</p>
 					</div>
 					<i class="line" />
 					<div class="card">
-						<span class="column"><i style={`background: ${color(to)}`} />{to}</span>
+						<span class="column"><i style={`background: ${column?.color}`} />{column?.name}</span>
 						<b>{card}</b>
 						<span>{reason}</span>
 					</div>

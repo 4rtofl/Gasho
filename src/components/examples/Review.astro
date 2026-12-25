@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The lines of a pull request that a reviewer has commented on, before and after the agent has dealt with them.
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 
@@ -13,8 +14,8 @@ const file = [
 	{ n: 13, is: "    const result = await login(email, password);" },
 	{ n: 14, is: '    if (!result.ok) setError("ng");', now: "    if (!result.ok) setError(messages.wrongPassword);" },
 	{
-		comment: "エラーメッセージをほかの画面とそろえてください。",
-		reply: "messages.ts に「メールアドレスかパスワードが違います」を追加し、それを使うようにしました。",
+		comment: text("examples-review-message"),
+		reply: text("examples-review-message-reply"),
 	},
 	{ n: 15, is: "  };" },
 	{
@@ -24,20 +25,20 @@ const file = [
 		skips: true,
 	},
 	{
-		comment: "送信中にもう一度押せてしまいます。",
-		reply: "送信が終わるまでボタンを無効にしました。テストも 1 件追加しました。",
+		comment: text("examples-review-twice"),
+		reply: text("examples-review-twice-reply"),
 	},
-	{ n: 39, is: "        ログイン" },
+	{ n: 39, is: `        ${text("examples-review-button")}` },
 ];
 const times = [
 	{
 		id: "before",
-		name: "指摘されたとき",
+		name: text("examples-review-before"),
 		length: reading(...file.flatMap(({ is = "", comment = "" }) => [is, comment])),
 	},
 	{
 		id: "after",
-		name: "返信したあと",
+		name: text("examples-review-after"),
 		length: reading(...file.flatMap(({ now = "", reply = "" }) => [now, reply, reply])),
 	},
 ];
@@ -45,20 +46,20 @@ const times = [
 
 <div class="review">
 	<div class="talk">
-		<small>login-error のセッションに送る指示</small>
-		<pre data-phrases>PR #42 のレビューの指摘をすべて読んで、まとめて修正して。push したら、指摘ごとに修正内容を返信して</pre>
+		<small>{text("examples-review-to")}</small>
+		<pre data-phrases>{text("examples-review-text")}</pre>
 		<div class="answer">
-			<span><b>Claude</b>完了 · 14:09</span>
-			<strong>2 件の指摘を修正して返信しました</strong>
-			<ul><li>エラーメッセージをほかの画面と統一</li><li>送信中はボタンを無効化</li></ul>
-			<p>PR <u>#42</u> に push しました。</p>
+			<span><b>Claude</b>{text("examples-review-answered")}</span>
+			<strong>{text("examples-review-answer")}</strong>
+			<ul><li>{text("examples-review-answer-message")}</li><li>{text("examples-review-answer-twice")}</li></ul>
+			<p set:html={html("examples-review-answer-pushed")} />
 		</div>
 	</div>
 	<div class="diff">
 		<div class="head">
 			<span><b>PR #42</b> src/LoginForm.tsx</span>
 			<fieldset>
-				<legend>表示する時点</legend>
+				<legend>{text("examples-review-choose")}</legend>
 				{times.map(({ id, name }) => <label><input type="radio" name="review" value={id} checked={id === "after"} />{name}</label>)}
 			</fieldset>
 		</div>
@@ -150,7 +151,7 @@ const times = [
 	.answer p {
 		margin-top: 8px;
 	}
-	u {
+	.answer :global(u) {
 		text-underline-offset: 3px;
 	}
 

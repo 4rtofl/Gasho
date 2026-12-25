@@ -9,19 +9,21 @@ import More from "../kit/More.astro";
 
 const pull = {
 	number: "47",
-	title: "検索結果を 20 件ずつ表示",
+	title: text("plugins-github-review-pull-search"),
 	branch: "feat/search-pages",
 	url: "https://github.com/example/sample-app/pull/47",
 };
+/** The slots that the setting has for them. */
+const slots = { number: "{number}", title: "{title}", branch: "{branch}", url: "{url}" };
 const templates = [
 	{
-		name: "レビューする",
+		name: text("plugins-github-review-template"),
 		about: text("plugins-github-review-prompts-default"),
-		body: "{url} の Pull request #{number}「{title}」をレビューしてください。ブランチは {branch} です。",
+		body: text("plugins-github-review-template-says", slots),
 	},
 	{
-		name: "テストを確認する",
-		body: "#{number} のテストを読んで、不足しているケースを挙げてください。",
+		name: text("plugins-github-review-template-tests"),
+		body: text("plugins-github-review-template-tests-says", { number: slots.number }),
 	},
 ];
 /** The body, cut at its slots. */

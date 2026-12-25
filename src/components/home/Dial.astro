@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The first screen's drawing: what the reader can decide, each with a line that goes into the app.
+import { text } from "../../texts.ts";
 import { type DialShape, drawDial } from "./dial.ts";
 
 const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: DialShape }[] = [
@@ -122,8 +123,8 @@ const LOOP = 4.2; // s, as in `.pulse`
 const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFixed(2)}s`;
 ---
 
-<nav class="dial" aria-label="カスタマイズできる項目">
-	<p class="caption" aria-hidden="true">カスタマイズできる項目</p>
+<nav class="dial" aria-label={text("home-dial")}>
+	<p class="caption" aria-hidden="true">{text("home-dial")}</p>
 	{
 		dials.map(({ fit, shape, drawing }) => (
 			<svg class={fit} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`} role="none">

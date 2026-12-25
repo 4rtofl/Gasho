@@ -6,6 +6,7 @@
 // What the app shows above the field while an agent waits for a permission.
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import { text } from "../../../texts.ts";
 
 interface Props {
 	tool: string;
@@ -17,10 +18,10 @@ const { tool, on } = Astro.props;
 <div class="permission">
 	<ShieldAlert />
 	<div>
-		<small>権限の確認</small>
+		<small>{text("app-permission")}</small>
 		<p><b>{tool}</b><span>{on}</span></p>
-		<p class="input"><ChevronRight />入力</p>
-		<p class="answers"><b data-spot="allow">許可</b><span>拒否</span></p>
+		<p class="input"><ChevronRight />{text("plugins-kit-permission-input")}</p>
+		<p class="answers"><b data-spot="allow">{text("app-allow")}</b><span>{text("app-deny")}</span></p>
 	</div>
 </div>
 

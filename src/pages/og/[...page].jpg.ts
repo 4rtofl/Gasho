@@ -11,6 +11,7 @@ import { image } from "../../og/image";
 import { type Card, pages, rows } from "../../og/pages";
 import { pictures } from "../../og/plugins";
 import { phrases } from "../../phrases";
+import { text } from "../../texts";
 
 /** A title on lines of up to eight letters, broken between phrases. */
 const lines = (title: string) => {
@@ -38,7 +39,7 @@ export const getStaticPaths = (async () => {
 	for (const { id, name, use } of plugins) {
 		const picture = pictures[id];
 		if (!picture) throw new Error(`プラグイン ${id} の OGP 画像がありません（src/og/plugins.ts）`);
-		cards[`plugins/${id}`] = { tag: "プラグイン", title: lines(name), about: use, picture: picture() };
+		cards[`plugins/${id}`] = { tag: text("pages-plugins"), title: lines(name), about: use, picture: picture() };
 	}
 	for (const { entry, title, path } of (await docs()).flatMap(({ docs }) => docs)) {
 		const heads = [...(entry.body ?? "").matchAll(/^## (.+)$/gm)].map(([, head = ""]) => head.replaceAll("`", ""));

@@ -3,16 +3,16 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { hubPort } from "../../facts.ts";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 
 /** What Gasho goes through, and between which two of them each trouble is. */
 const stops = [
-	{ name: "アプリ", where: "手元のパソコン" },
-	{ name: "Gasho サーバー", where: "常時稼働のマシン" },
-	{ name: "gasho-daemon", where: "エージェントを実行" },
-	{ name: "Claude Code", where: "gasho-daemon と同じマシン" },
+	{ name: text("machines-app"), where: text("machines-at-hand") },
+	{ name: text("machines-server"), where: text("docs-trouble-always-on") },
+	{ name: "gasho-daemon", where: text("docs-trouble-runs") },
+	{ name: "Claude Code", where: text("docs-trouble-same") },
 ];
 const troubles: {
 	id: string;
@@ -27,66 +27,66 @@ const troubles: {
 }[] = [
 	{
 		id: "app",
-		name: "アプリが接続できない",
+		name: text("docs-trouble-app"),
 		cut: 0,
-		first: "アプリを使うパソコンのブラウザーで開く",
-		run: `http://<Gasho サーバー>:${hubPort}/api/health`,
+		first: text("docs-trouble-app-first"),
+		run: text("docs-trouble-app-run"),
 		look: [
-			{ bad: '{"ok":true,…}', so: "接続できる状態。アプリで「再接続」を押す" },
-			{ bad: "forbidden", so: "このパソコンのネットワークを許可する" },
-			{ bad: "接続できない", so: "アドレスとサーバーの状態を確認する" },
+			{ bad: '{"ok":true,…}', so: text("docs-trouble-app-ok") },
+			{ bad: "forbidden", so: text("docs-trouble-app-forbidden") },
+			{ bad: text("docs-trouble-app-none"), so: text("docs-trouble-app-none-so") },
 		],
 		href: "#アプリが接続できない",
 	},
 	{
 		id: "machine",
-		name: "マシンがオフラインのまま",
+		name: text("docs-trouble-machine"),
 		cut: 1,
-		first: "gasho-daemon をインストールしたマシンで実行する",
+		first: text("docs-trouble-doctor"),
 		run: "gasho-daemon doctor",
 		look: [
-			{ bad: "✗ 登録", so: "新しい登録コードで登録し直す" },
-			{ bad: "✗ Gasho サーバー", so: "アドレスと許可したネットワークを確認する" },
-			{ bad: "! daemon", so: "gasho-daemon service install で起動する" },
+			{ bad: text("docs-trouble-machine-unknown"), so: text("docs-trouble-machine-unknown-so") },
+			{ bad: text("docs-trouble-machine-server"), so: text("docs-trouble-machine-server-so") },
+			{ bad: "! daemon", so: text("docs-trouble-machine-daemon") },
 		],
 		href: "#マシンがオフラインのまま",
 	},
 	{
 		id: "session",
-		name: "セッションが起動しない",
+		name: text("docs-trouble-session"),
 		cut: 2,
-		first: "gasho-daemon をインストールしたマシンで実行する",
+		first: text("docs-trouble-doctor"),
 		run: "gasho-daemon doctor",
 		look: [
-			{ bad: "✗ Claude Code", so: "インストールしてログインする" },
-			{ bad: "! 端末", so: "起動できない状態。→ の対処法を確認する" },
-			{ bad: "✗ も ! もない", so: "もう一度起動し、メッセージを上の欄で検索する" },
+			{ bad: "✗ Claude Code", so: text("docs-trouble-session-claude") },
+			{ bad: text("docs-trouble-session-terminals"), so: text("docs-trouble-session-terminals-so") },
+			{ bad: text("docs-trouble-session-none"), so: text("docs-trouble-session-none-so") },
 		],
 		href: "#セッションが起動しない",
 	},
 	{
 		id: "notice",
-		name: "確認や通知が届かない",
+		name: text("docs-trouble-notice"),
 		cut: 2,
-		first: "gasho-daemon をインストールしたマシンで実行する",
+		first: text("docs-trouble-doctor"),
 		run: "gasho-daemon doctor",
 		look: [
-			{ bad: "! hooks", so: "gasho-daemon hooks install を実行する" },
-			{ bad: "✗ hooks", so: "同じコマンドで設定し直す" },
-			{ bad: "✓ hooks", so: "アプリの設定の「通知」を確認する" },
+			{ bad: "! hooks", so: text("docs-trouble-notice-hooks") },
+			{ bad: "✗ hooks", so: text("docs-trouble-notice-again") },
+			{ bad: "✓ hooks", so: text("docs-trouble-notice-settings") },
 		],
 		href: "#確認や通知が届かない",
 	},
 	{
 		id: "update",
-		name: "更新できない",
+		name: text("docs-trouble-update"),
 		stops: [1, 2],
-		first: "アプリの「端末」画面か上部のバナーで、理由を確認する",
-		run: "… への更新に失敗しました（…）。何も変えていません。",
+		first: text("docs-trouble-update-first"),
+		run: text("docs-trouble-update-run"),
 		look: [
-			{ bad: "残っているので", so: "指示の送信が終わってから、再度更新する" },
-			{ bad: "読めませんでした", so: "マシンのネットワークを確認する" },
-			{ bad: "自動で戻しました", so: "以前のバージョンで動作中。ログを確認する" },
+			{ bad: text("docs-trouble-update-left"), so: text("docs-trouble-update-left-so") },
+			{ bad: text("docs-trouble-update-unread"), so: text("docs-trouble-update-unread-so") },
+			{ bad: text("docs-trouble-update-back"), so: text("docs-trouble-update-back-so") },
 		],
 		href: "#更新できない",
 	},
@@ -94,7 +94,7 @@ const troubles: {
 ---
 
 <figure class="trouble">
-	<div class="choices" role="radiogroup" aria-label="症状">
+	<div class="choices" role="radiogroup" aria-label={text("docs-trouble-choose")}>
 		{troubles.map(({ id, name }, i) => <label><input type="radio" name="trouble" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
 	</div>
 	<Controls choices scenes={troubles.map(({ name, first, run, look }) => ({ name, length: reading(first, run, ...look.flatMap(Object.values)) }))} />
@@ -106,17 +106,17 @@ const troubles: {
 						{stops.map(({ name, where }, i) => (
 							<li class:list={{ own: own.includes(i), cut: cut === i, beyond: cut !== undefined && i > cut }}>
 								<b>{name}</b><span>{where}</span>
-								{own.includes(i) && <span class="hidden">（ここで停止しています）</span>}
-								{cut === i && <span class="hidden">（この先の接続が切れています）</span>}
+								{own.includes(i) && <span class="hidden">{text("docs-trouble-stops-here")}</span>}
+								{cut === i && <span class="hidden">{text("docs-trouble-cut-here")}</span>}
 							</li>
 						))}
 					</ol>
 					<div class="first">
 						<p>{first}</p>
 						<code class="run">{run}</code>
-						<p class="heads" aria-hidden="true"><span>表示</span><span>対処法</span></p>
+						<p class="heads" aria-hidden="true"><span>{text("docs-trouble-shows")}</span><span>{text("docs-trouble-do")}</span></p>
 						<dl>{look.map(({ bad, so }) => <div><dt>{bad}</dt><dd>{so}</dd></div>)}</dl>
-						<a href={href}>詳しい対処法</a>
+						<a href={href}>{text("docs-trouble-more")}</a>
 					</div>
 				</div>
 			))

@@ -23,6 +23,7 @@ import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import { reactions } from "../home/sample.ts";
@@ -54,10 +55,10 @@ const repositories = [
 	{ name: "sample-site", worktrees: [{ name: "feat/top-page", state: "busy" }] },
 ];
 const limits = [
-	{ name: "mac-mini メモリ", percent: 62 },
-	{ name: "コンテキスト", percent: 38 },
-	{ name: "5時間", percent: 24 },
-	{ name: "週", percent: 41 },
+	{ name: text("docs-screen-memory"), percent: 62 },
+	{ name: text("agents-context"), percent: 38 },
+	{ name: text("agents-five-hours"), percent: 24 },
+	{ name: text("agents-week"), percent: 41 },
 ];
 ---
 
@@ -77,36 +78,36 @@ const limits = [
 						<>
 							<div class="repository"><ChevronDown />{name}<Plus /></div>
 							{worktrees.map(({ name, state, open }) => (
-								<div class:list={["row", { open }]}>{state === "bell" ? <Bell /> : <i class={state} />}{name}{state === "bell" && <em>確認</em>}</div>
+								<div class:list={["row", { open }]}>{state === "bell" ? <Bell /> : <i class={state} />}{name}{state === "bell" && <em>{text("app-confirm")}</em>}</div>
 							))}
 						</>
 					))
 				}
 			</div>
-			<div class="account row"><CircleUser />アカウント</div>
+			<div class="account row"><CircleUser />{text("app-account")}</div>
 		</div>
 		<div class="main">
 			<div class="top">
 				<span class="history" data-part="3"><b class="number">3</b><History /></span>
-				<span class="tabs" data-part="4"><span class="tab open"><i class="busy"></i>ログインエラー<X /></span><span class="tab second"><i class="idle"></i>レビュー対応<X /></span><Plus /><b class="number">4</b></span>
+				<span class="tabs" data-part="4"><span class="tab open"><i class="busy"></i>{text("sample-login-error")}<X /></span><span class="tab second"><i class="idle"></i>{text("sample-review")}<X /></span><Plus /><b class="number">4</b></span>
 			</div>
 			<div class="about">
-				<small><ArrowLeft />ホーム</small>
-				<b>ログインエラー</b>
-				<span class="links" data-part="5"><b class="number">5</b><span><GitBranch />fix/login-error</span><span><FolderOpen />ファイル</span></span>
+				<small><ArrowLeft />{text("app-home")}</small>
+				<b>{text("sample-login-error")}</b>
+				<span class="links" data-part="5"><b class="number">5</b><span><GitBranch />fix/login-error</span><span><FolderOpen />{text("app-files")}</span></span>
 			</div>
 			<div class="talk" data-part="6">
 				<b class="number">6</b>
-				<small>2 件目 · あなた · 11:14</small>
-				<p>テストも追加して、PR を作成して</p>
-				<div class="now"><LoaderCircle /><div><small>いまの様子</small><b>追加したテストを実行しています。</b></div></div>
+				<small>{text("app-prompt", { count: 2, time: "11:14" })}</small>
+				<p>{text("docs-screen-request")}</p>
+				<div class="now"><LoaderCircle /><div><small>{text("app-happening")}</small><b>{text("docs-screen-now")}</b></div></div>
 				<div class="tool"><Check />Edit <span>src/LoginForm.test.tsx</span></div>
 				<div class="tool"><LoaderCircle />Bash <span>npm test</span></div>
 			</div>
 			<div class="composer" data-part="8">
 				<b class="number">8</b>
-				<div class="pager"><ChevronLeft /><span class="turns" data-part="7"><b class="number">7</b><i class="done"></i><i class="work"></i>2 / 2<ChevronRight /><List />一覧</span></div>
-				<div class="field">割り込んで指示する</div>
+				<div class="pager"><ChevronLeft /><span class="turns" data-part="7"><b class="number">7</b><i class="done"></i><i class="work"></i>2 / 2<ChevronRight /><List />{text("app-list")}</span></div>
+				<div class="field">{text("app-interrupt")}</div>
 				<div class="send"><Plus /><span class="model" data-part="9">claude-opus-5-6<ChevronUp /><Gauge />High<ChevronUp /><b class="number">9</b></span><span class="stop"><i></i></span></div>
 			</div>
 			<div class="limits" data-part="10"><b class="number">10</b>{limits.map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>

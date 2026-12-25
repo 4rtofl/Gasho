@@ -11,6 +11,7 @@ import ChevronRight from "@lucide/astro/icons/chevron-right";
 import Gauge from "@lucide/astro/icons/gauge";
 import List from "@lucide/astro/icons/list";
 import Paperclip from "@lucide/astro/icons/paperclip";
+import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 
 interface Props {
@@ -31,9 +32,9 @@ interface Props {
 	turns?: { last?: When; under?: When; done?: When /** Started by an event. */; post?: When }[];
 }
 const {
-	placeholder = "続けて指示する",
+	placeholder = text("app-continue"),
 	model = "Opus",
-	text,
+	text: request,
 	spot = "ask",
 	empty,
 	typing,
@@ -59,15 +60,15 @@ const {
 				))}
 				{turns.map(({ last }, i) => <span {...last}>{i + 1} / {i + 1}</span>)}
 				<ChevronRight />
-				<span class="list"><List /><span>一覧</span></span>
+				<span class="list"><List /><span>{text("app-list")}</span></span>
 			</div>
 		)
 	}
 	<div class="field">
 		{empty && <span class="placeholder" data-spot={spot} data-field {...empty}>{placeholder}</span>}
-		{typing && <span class="typed" data-typed {...typing}>{text}</span>}
-		{working && <span class="placeholder" {...working}>割り込んで指示する</span>}
-		{done && <span class="placeholder" {...done}>続けて指示する</span>}
+		{typing && <span class="typed" data-typed {...typing}>{request}</span>}
+		{working && <span class="placeholder" {...working}>{text("app-interrupt")}</span>}
+		{done && <span class="placeholder" {...done}>{text("app-continue")}</span>}
 	</div>
 	<div class="send">
 		<Paperclip /><span class="model"><span>{model}</span><ChevronDown /></span><span class="model"><Gauge /><span>Effort</span><ChevronDown /></span>

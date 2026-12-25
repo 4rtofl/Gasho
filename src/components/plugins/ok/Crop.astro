@@ -4,15 +4,16 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Sparkles from "@lucide/astro/icons/sparkles";
+import { text } from "../../../texts.ts";
 
-const texts = ["CI の結果を教えて", "マージして", "ほかの画面も修正して"];
+const texts = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("plugins-ok-card-others")];
 ---
 
 <div class="answer">
-	<b>入力チェックを修正しました</b>
-	<p>前後の空白を除いてから判定します。テストを 1 件追加し、PR #42 を更新しました。</p>
+	<b>{text("plugins-ok-card-answer")}</b>
+	<p>{text("plugins-ok-card-says")}</p>
 	<div class="next swap">
-		<p class="soft out" style="--at: 1s"><Sparkles />次の指示を予測しています…</p>
+		<p class="soft out" style="--at: 1s"><Sparkles />{text("plugins-ok-predicting")}</p>
 		<div class="offers">
 			{
 				texts.map((text, i) => (

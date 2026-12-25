@@ -4,22 +4,23 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Page from "../layouts/Page.astro";
+import { html, text } from "../texts.ts";
 
 const places = [
-	["ダウンロード", "/download/", "アプリとインストール手順"],
-	["Docs", "/docs/", "導入手順・使い方・設定・コマンド"],
-	["トラブルシューティング", "/docs/troubleshooting/", "エラーメッセージや症状から対処法を探す"],
-	["プラグイン", "/plugins/", "公開中のプラグイン一覧"],
+	[text("pages-download"), "/download/", text("not-found-download")],
+	[text("pages-docs"), "/docs/", text("not-found-docs")],
+	[text("pages-troubleshooting"), "/docs/troubleshooting/", text("not-found-troubleshooting")],
+	[text("pages-plugins"), "/plugins/", text("not-found-plugins")],
 ] as const;
 ---
 
-<Page title="ページが見つかりません — Gasho" description="お探しのページは見つかりませんでした。">
+<Page title={`${text("not-found-title")} — Gasho`} description={text("not-found-about")}>
 	<div class="wrap">
 		<span class="ends" aria-hidden="true"></span>
 		<p class="number">404</p>
-		<h1><span class="phrase">ページが</span><span class="phrase">見つかりません</span></h1>
-		<p>URL が間違っているか、ページが移動または削除された可能性があります。</p>
-		<a class="button" href="/">トップページを開く</a>
+		<h1 set:html={html("not-found-heading")} />
+		<p>{text("not-found-why")}</p>
+		<a class="button" href="/">{text("not-found-top")}</a>
 		<ul>
 			{places.map(([name, href, about]) => <li><a href={href}>{name}</a><span>{about}</span></li>)}
 		</ul>

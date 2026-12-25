@@ -6,6 +6,7 @@
 // Commands in a terminal, each with what it does and a button that copies it.
 import Check from "@lucide/astro/icons/check";
 import Copy from "@lucide/astro/icons/copy";
+import { text } from "../../texts.ts";
 
 interface Props {
 	/** The parts of a command are those between which a line may end (install.ts). */
@@ -14,13 +15,14 @@ interface Props {
 const { steps } = Astro.props;
 ---
 
-<div class="commands">
-	{steps.map(({ does, parts }) => <div class="command"><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={`コピー：${parts.join(" ")}`} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
+<div class="commands" data-copied={text("common-copied")} data-failed={text("home-begin-copy-failed")}>
+	{steps.map(({ does, parts }) => <div class="command"><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={text("common-copy-of", { what: parts.join(" ") })} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
 </div>
 
 <script>
 	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copies]")) {
 		const { copies = "" } = button.dataset;
+		const { copied = "", failed = "" } = button.closest<HTMLElement>(".commands")?.dataset ?? {};
 		const name = button.ariaLabel;
 		button.hidden = false;
 		button.addEventListener("click", async () => {
@@ -29,10 +31,10 @@ const { steps } = Astro.props;
 			} catch {
 				// Not every browser lets a page write: the command is selected, for the reader to copy.
 				if (button.previousElementSibling) getSelection()?.selectAllChildren(button.previousElementSibling);
-				button.ariaLabel = "コピーできなかったため、コマンドを選択しました";
+				button.ariaLabel = failed;
 				return;
 			}
-			button.ariaLabel = "コピーしました";
+			button.ariaLabel = copied;
 			button.classList.add("copied");
 			setTimeout(() => {
 				button.ariaLabel = name;

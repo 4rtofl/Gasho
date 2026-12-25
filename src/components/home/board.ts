@@ -6,6 +6,7 @@ import GitBranch from "@lucide/astro/icons/git-branch";
 import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import GitPullRequestDraft from "@lucide/astro/icons/git-pull-request-draft";
+import { text } from "../../texts.ts";
 import type { RequestId } from "./rules.ts";
 
 /** The state of a card's pull request. */
@@ -20,8 +21,8 @@ const { open, draft, none } = pulls;
 export interface Card {
 	pull: { icon: typeof GitBranch; color: string };
 	name: string;
-	/** When its open pull request last changed. */
-	ago?: string;
+	/** The minutes since its open pull request last changed. */
+	since?: number;
 	title: string;
 	/** An issue has one only when its number is in the name of the branch. */
 	chip?: string;
@@ -30,11 +31,8 @@ export interface Card {
 	/** The request that moves this card. */
 	is?: RequestId;
 }
-const MINUTES: Record<string, number> = { 分前: 1, 時間前: 60 };
-const age = ({ ago }: Card) =>
-	ago === "昨日" ? 1440 : (MINUTES[ago?.split(" ")[1] ?? ""] ?? 0) * Number.parseInt(ago ?? "0", 10);
 /** As the board has them: the pull request that has not changed for the longest first, and cards without one last. */
-export const oldest = (a: Card, b: Card) => age(b) - age(a);
+export const oldest = (a: Card, b: Card) => (b.since ?? 0) - (a.since ?? 0);
 
 /**
  * The Kanban plugin's board, a while after the introduction: with the rule that Claude wrote there. The columns after
@@ -42,35 +40,42 @@ export const oldest = (a: Card, b: Card) => age(b) - age(a);
  */
 export const columns: { name: string; color: string; why?: string; cards: Card[] }[] = [
 	{
-		name: "自分の番",
+		name: text("app-board-mine"),
 		color: "#fe9a00",
-		why: "PR がまだない",
+		why: text("home-board-no-pull"),
 		cards: [{ pull: none, name: "og-image", title: "feat/og-image" }],
 	},
 	{
-		name: "エージェント作業中",
+		name: text("app-board-agent"),
 		color: "#00bc7d",
-		why: "Claude が作業している",
+		why: text("home-board-agent-works"),
 		cards: [
-			{ pull: draft, name: "readme", ago: "18 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
-			{ pull: none, name: "top-page", title: "feat/top-page", session: "トップページ" },
+			{ pull: draft, name: "readme", since: 18, title: text("sample-readme-pull"), chip: "PR #41", session: "README" },
+			{ pull: none, name: "top-page", title: "feat/top-page", session: text("sample-top-page") },
 		],
 	},
 	{
-		name: "GitHub 待ち",
+		name: text("app-board-github"),
 		color: "#00a6f4",
-		why: "CI が動いている",
-		cards: [{ pull: open, name: "login-error", ago: "5 分前", title: "ログインエラーを修正", chip: "PR #42" }],
+		why: text("home-board-ci-runs"),
+		cards: [{ pull: open, name: "login-error", since: 5, title: text("sample-login-error-pull"), chip: "PR #42" }],
 	},
 	{
-		name: "レビュー待ち",
+		name: text("app-board-review"),
 		color: "#a684ff",
-		why: "PR がレビュー待ち",
+		why: text("home-board-waits"),
 		cards: [
-			{ pull: open, name: "update-deps", ago: "34 分前", title: "依存関係を更新", chip: "PR #44", is: "failed" },
-			{ pull: draft, name: "sign-up", ago: "21 分前", title: "登録画面を追加", chip: "PR #46", is: "draft" },
-			{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文言を修正", chip: "PR #37", is: "still" },
-			{ pull: open, name: "PR #45", ago: "1 時間前", title: "手順に図を追加", chip: "worktree なし" },
+			{
+				pull: open,
+				name: "update-deps",
+				since: 34,
+				title: text("sample-update-deps-pull"),
+				chip: "PR #44",
+				is: "failed",
+			},
+			{ pull: draft, name: "sign-up", since: 21, title: text("sample-sign-up-pull"), chip: "PR #46", is: "draft" },
+			{ pull: open, name: "contact-form", since: 24 * 60, title: text("home-board-form"), chip: "PR #37", is: "still" },
+			{ pull: open, name: "PR #45", since: 60, title: text("home-board-steps"), chip: text("home-board-no-worktree") },
 		],
 	},
 ];

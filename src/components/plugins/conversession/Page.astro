@@ -16,6 +16,7 @@ import Plus from "@lucide/astro/icons/plus";
 import Send from "@lucide/astro/icons/send";
 import Trash from "@lucide/astro/icons/trash";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import { typing, type When } from "../../film/script.ts";
 import { during, topic, word } from "./film.ts";
 
@@ -27,56 +28,99 @@ const members = [
 const tint = (who: number) => `--mark: ${members[who]?.color}; --tint: ${members[who]?.tint}`;
 /** What the head of the meeting reads: how far it is, and how often each has spoken. The last round is not counted. */
 const states: { when: When; phase: string; spoken: number[]; counted?: number }[] = [
-	{ when: during(["open", "one"]), phase: "最初の一巡", spoken: [0, 0, 0] },
-	{ when: during(["one", "two"]), phase: "最初の一巡", spoken: [0, 1, 0] },
-	{ when: during(["two", "three"]), phase: "最初の一巡", spoken: [1, 1, 0] },
-	{ when: during(["three", "floor"]), phase: "最初の一巡", spoken: [1, 1, 1] },
-	{ when: during(["floor", "raised"]), phase: "序盤・残り 14:36", spoken: [2, 1, 1] },
-	{ when: during(["raised", "held"]), phase: "序盤・残り 14:33", spoken: [2, 1, 1] },
-	{ when: during(["held", "spoke"]), phase: "序盤・残り 14:29", spoken: [2, 2, 1] },
-	{ when: during(["spoke", "six"]), phase: "序盤・残り 14:27", spoken: [2, 2, 1] },
-	{ when: during(["six", "turn-two"]), phase: "序盤・残り 14:15", spoken: [2, 2, 2] },
-	{ when: during(["turn-two", "seven"]), phase: "序盤・残り 14:11", spoken: [2, 2, 2] },
-	{ when: during(["seven", "last"]), phase: "序盤・残り 13:58", spoken: [3, 2, 2] },
-	{ when: during(["last", "last-one"]), phase: "ラスト1周", spoken: [3, 2, 2], counted: 7 },
-	{ when: during(["last-one", "last-two"]), phase: "ラスト1周", spoken: [3, 3, 2], counted: 7 },
-	{ when: during(["last-two", "last-three"]), phase: "ラスト1周", spoken: [3, 3, 3], counted: 7 },
-	{ when: during(["last-three", "writing"]), phase: "ラスト1周", spoken: [4, 3, 3], counted: 7 },
-	{ when: during(["writing", "minutes"]), phase: "議事録を作成中…", spoken: [4, 3, 3], counted: 7 },
-	{ when: during(["minutes"]), phase: "終了", spoken: [4, 3, 3], counted: 7 },
+	{ when: during(["open", "one"]), phase: text("plugins-conversession-phase-round"), spoken: [0, 0, 0] },
+	{ when: during(["one", "two"]), phase: text("plugins-conversession-phase-round"), spoken: [0, 1, 0] },
+	{ when: during(["two", "three"]), phase: text("plugins-conversession-phase-round"), spoken: [1, 1, 0] },
+	{ when: during(["three", "floor"]), phase: text("plugins-conversession-phase-round"), spoken: [1, 1, 1] },
+	{
+		when: during(["floor", "raised"]),
+		phase: text("plugins-conversession-phase-first", { time: "14:36" }),
+		spoken: [2, 1, 1],
+	},
+	{
+		when: during(["raised", "held"]),
+		phase: text("plugins-conversession-phase-first", { time: "14:33" }),
+		spoken: [2, 1, 1],
+	},
+	{
+		when: during(["held", "spoke"]),
+		phase: text("plugins-conversession-phase-first", { time: "14:29" }),
+		spoken: [2, 2, 1],
+	},
+	{
+		when: during(["spoke", "six"]),
+		phase: text("plugins-conversession-phase-first", { time: "14:27" }),
+		spoken: [2, 2, 1],
+	},
+	{
+		when: during(["six", "turn-two"]),
+		phase: text("plugins-conversession-phase-first", { time: "14:15" }),
+		spoken: [2, 2, 2],
+	},
+	{
+		when: during(["turn-two", "seven"]),
+		phase: text("plugins-conversession-phase-first", { time: "14:11" }),
+		spoken: [2, 2, 2],
+	},
+	{
+		when: during(["seven", "last"]),
+		phase: text("plugins-conversession-phase-first", { time: "13:58" }),
+		spoken: [3, 2, 2],
+	},
+	{ when: during(["last", "last-one"]), phase: text("plugins-conversession-round"), spoken: [3, 2, 2], counted: 7 },
+	{ when: during(["last-one", "last-two"]), phase: text("plugins-conversession-round"), spoken: [3, 3, 2], counted: 7 },
+	{
+		when: during(["last-two", "last-three"]),
+		phase: text("plugins-conversession-round"),
+		spoken: [3, 3, 3],
+		counted: 7,
+	},
+	{
+		when: during(["last-three", "writing"]),
+		phase: text("plugins-conversession-round"),
+		spoken: [4, 3, 3],
+		counted: 7,
+	},
+	{
+		when: during(["writing", "minutes"]),
+		phase: text("plugins-conversession-phase-writing"),
+		spoken: [4, 3, 3],
+		counted: 7,
+	},
+	{ when: during(["minutes"]), phase: text("plugins-conversession-phase-over"), spoken: [4, 3, 3], counted: 7 },
 ];
 const turns = [
 	{
 		who: 1,
 		waits: during(["open", "one"]),
 		said: during(["one"]),
-		text: "トークンがよいと思います。将来アプリを作る場合も、同じ API をそのまま使えます。",
+		says: text("plugins-conversession-says-token"),
 	},
 	{
 		who: 0,
 		waits: during(["open", "two"]),
 		said: during(["two"]),
 		right: true,
-		text: "HttpOnly の Cookie を推します。スクリプトから読み取れないので、盗まれにくいです。",
+		says: text("plugins-conversession-says-cookie"),
 	},
 	{
 		who: 2,
 		waits: during(["open", "three"]),
 		said: during(["three"]),
-		text: "先に、どこで使うかを決めませんか。それで結論が変わります。",
+		says: text("plugins-conversession-says-where"),
 	},
 	{
 		who: 0,
 		said: during(["floor"]),
 		right: true,
-		text: "確かに。ブラウザーだけなら Cookie、アプリもあるならトークンを追加する形ですね。",
-		aside: "CSRF 対策の必要性には、まだ誰も触れていない。",
+		says: text("plugins-conversession-says-both"),
+		aside: text("plugins-conversession-thinks-csrf"),
 	},
 	{
 		who: 1,
 		waits: during(["floor", "held"]),
 		said: during(["held"]),
-		text: "アプリの予定次第ですね。時期が分かれば決められます。",
+		says: text("plugins-conversession-says-plans"),
 	},
 	{ you: word, said: during(["spoke"]) },
 	{
@@ -84,29 +128,29 @@ const turns = [
 		waits: during(["spoke", "six"]),
 		said: during(["six"]),
 		right: true,
-		text: "それなら Cookie だけで十分です。残る論点は有効期限です。",
+		says: text("plugins-conversession-says-enough"),
 	},
 	{
 		who: 0,
 		waits: during(["turn-two", "seven"]),
 		said: during(["seven"]),
-		text: "有効期限は 14 日で、使うたびに延長する形でどうでしょうか。",
+		says: text("plugins-conversession-says-days"),
 	},
-	{ note: "まとめに入ります（ラスト1周）。", said: during(["last"]) },
+	{ note: text("plugins-conversession-last-round"), said: during(["last"]) },
 	{
 		who: 1,
 		last: true,
 		waits: during(["last", "last-one"]),
 		said: during(["last-one"]),
 		right: true,
-		text: "Cookie で異論ありません。",
+		says: text("plugins-conversession-last-fine"),
 	},
 	{
 		who: 2,
 		last: true,
 		waits: during(["last-one", "last-two"]),
 		said: during(["last-two"]),
-		text: "CSRF 対策だけ確認したいです。",
+		says: text("plugins-conversession-last-csrf"),
 	},
 	{
 		who: 0,
@@ -114,50 +158,50 @@ const turns = [
 		waits: during(["last-two", "last-three"]),
 		said: during(["last-three"]),
 		right: true,
-		text: "有効期限は 14 日。これでまとめます。",
+		says: text("plugins-conversession-last-days"),
 	},
 ];
 const minutes = [
 	{
-		name: "合意点",
-		items: ["ログイン状態は、HttpOnly を付けた Cookie で保持する", "有効期限は 14 日で、使うたびに延長する"],
+		name: text("plugins-conversession-agreed"),
+		items: [text("plugins-conversession-agreed-cookie"), text("plugins-conversession-agreed-days")],
 	},
-	{ name: "対立点・懸念点", items: ["CSRF 対策の実装方法"] },
-	{ name: "未解決の論点", items: ["アプリを作る場合のトークンの受け渡し方法"] },
-	{ name: "ネクストアクション", items: ["Cookie を発行する処理を実装し、CSRF のテストを追加する"] },
+	{ name: text("plugins-conversession-worries"), items: [text("plugins-conversession-worries-csrf")] },
+	{ name: text("plugins-conversession-unsolved"), items: [text("plugins-conversession-unsolved-token")] },
+	{ name: text("plugins-conversession-next"), items: [text("plugins-conversession-next-cookie")] },
 ];
 const form = during(["blank", "open"]);
 const meeting = during(["open"]);
 const raised = during(["raised", "spoke"]);
 ---
 
-<div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
+<div class="bar"><span class="kit-button small"><AppWindow />{text("plugins-kit-own-window")}</span></div>
 <div class="page">
 	<div class="meetings">
-		<p class="new"><Plus />新しい会議</p>
-		<small {...meeting}>今日</small>
+		<p class="new"><Plus />{text("plugins-conversession-new")}</p>
+		<small {...meeting}>{text("plugins-kit-today")}</small>
 		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span>{topic}</span></p>
-		<small>昨日</small>
-		<p><i class="over"></i><span>通知をまとめて送る間隔</span></p>
-		<small>それより前</small>
-		<p><i class="over"></i><span>検索機能を自作するか</span></p>
-		<p><i class="over"></i><span>料金表に年払いを追加するか</span></p>
+		<small>{text("app-yesterday")}</small>
+		<p><i class="over"></i><span>{text("plugins-conversession-held-notices")}</span></p>
+		<small>{text("plugins-conversession-before")}</small>
+		<p><i class="over"></i><span>{text("plugins-conversession-held-search")}</span></p>
+		<p><i class="over"></i><span>{text("plugins-conversession-held-pricing")}</span></p>
 	</div>
 
 	<div class="main" {...form}>
 		<i class="near upper" data-spot="form-upper"></i>
 		<i class="near lower" data-spot="form-lower"></i>
-		<div class="head"><MessagesSquare /><b>新しい会議</b><small>mac-mini で動きます　<u>設定で変える</u></small></div>
+		<div class="head"><MessagesSquare /><b>{text("plugins-conversession-new")}</b><small>{text("plugins-kit-runs-on", { machine: "mac-mini" })}　<u>{text("plugins-kit-runs-on-change")}</u></small></div>
 		<div class="form">
-			<p class="label">議題<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic.length}; --typing: ${typing(topic, 60)}ms; --steps: steps(${topic.length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic.length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
+			<p class="label">{text("plugins-conversession-topic")}<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic.length}; --typing: ${typing(topic, 60)}ms; --steps: steps(${topic.length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic.length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
 			<div class="field topic" data-spot="topic">
-				<span class="soft" {...during(["blank", "topic"])}>議論したいテーマや迷っている判断を書いてください…</span><span data-typed="60" {...during(["topic", "open"])}>{topic}</span>
+				<span class="soft" {...during(["blank", "topic"])}>{text("plugins-conversession-topic-hint")}</span><span data-typed="60" {...during(["topic", "open"])}>{topic}</span>
 			</div>
 			<div class="pair">
-				<div><small>制限時間（分）</small><p class="field">15</p></div>
-				<div><small>発言数の上限（AI の合計）</small><p class="field">80</p></div>
+				<div><small>{text("plugins-conversession-minutes-limit")}</small><p class="field">15</p></div>
+				<div><small>{text("plugins-conversession-turns-limit")}</small><p class="field">80</p></div>
 			</div>
-			<p class="label">参加 AI（3 / 5 体）<span class="kit-button small"><Plus />AI を追加</span></p>
+			<p class="label">{text("plugins-conversession-members")}<span class="kit-button small"><Plus />{text("plugins-conversession-add")}</span></p>
 			<div class="members">
 				{
 					members.map(({ mark, name, tool, effort }, who) => (
@@ -166,10 +210,10 @@ const raised = during(["raised", "spoke"]);
 				}
 			</div>
 			<div class="lead">
-				<small>進行役（ルーター・議事録担当）</small>
-				{[["ルーター", "Haiku", "low"], ["議事録担当", "Opus", "high"]].map(([role, name, effort]) => <div><b>{role}</b><p class="field">{name}<ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p></div>)}
+				<small>{text("plugins-conversession-lead-by")}</small>
+				{[[text("plugins-conversession-router"), "Haiku", "low"], [text("plugins-conversession-writer"), "Opus", "high"]].map(([role, name, effort]) => <div><b>{role}</b><p class="field">{name}<ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p></div>)}
 			</div>
-			<div class="end"><i {...during(["blank", "topic"])}></i><span class="kit-button primary" data-spot="start">会議を始める</span></div>
+			<div class="end"><i {...during(["blank", "topic"])}></i><span class="kit-button primary" data-spot="start">{text("plugins-conversession-start")}</span></div>
 		</div>
 	</div>
 
@@ -179,12 +223,12 @@ const raised = during(["raised", "spoke"]);
 		<div class="head">
 			<div class="about">
 				<b>{topic}</b>
-				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>発言 {counted ?? spoken.reduce((sum, n) => sum + n)} / 80</span><span>mac-mini</span></small>)}
+				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>{text("plugins-conversession-spoken", { count: counted ?? spoken.reduce((sum, n) => sum + n) })}</span><span>mac-mini</span></small>)}
 			</div>
-			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause />一時停止</span>
-			<span class="kit-button small" {...during(["held", "spoke"])}><Play />再開</span>
-			<span class="kit-button small" data-spot="wrap" {...during(["open", "sure"])}><Flag />まとめに入る</span>
-			<span class="sure" {...during(["sure", "last"])}>議論を終えてまとめに進みますか？<span class="kit-button small primary" data-spot="go">まとめに進む</span><span class="kit-button small">やめる</span></span>
+			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause />{text("plugins-conversession-pause")}</span>
+			<span class="kit-button small" {...during(["held", "spoke"])}><Play />{text("plugins-conversession-resume")}</span>
+			<span class="kit-button small" data-spot="wrap" {...during(["open", "sure"])}><Flag />{text("plugins-conversession-wrap")}</span>
+			<span class="sure" {...during(["sure", "last"])}>{text("plugins-conversession-wrap-sure")}<span class="kit-button small primary" data-spot="go">{text("plugins-conversession-wrap-go")}</span><span class="kit-button small">{text("plugins-kit-cancel")}</span></span>
 			<span class="soft trash" {...during(["open", "sure"], ["last"])}><Trash /></span>
 		</div>
 		{
@@ -192,41 +236,41 @@ const raised = during(["raised", "spoke"]);
 				<div class="names" {...when}>{members.map(({ mark, name }, who) => <span style={tint(who)}><i>{mark}</i><b>{name}</b><small>{spoken[who]}</small></span>)}</div>
 			))
 		}
-		<div class="band" {...during(["raised", "held"])}>挙手中（生成中の発言が終わると会議とタイマーが止まります…）</div>
-		<div class="band" {...during(["held", "spoke"])}>入力による自動挙手で停止しています。発言を送るか、入力欄を空にすると再開します。<span class="kit-button small"><Play />再開</span></div>
+		<div class="band" {...during(["raised", "held"])}>{text("plugins-conversession-raised")}</div>
+		<div class="band" {...during(["held", "spoke"])}>{text("plugins-conversession-held")}<span class="kit-button small"><Play />{text("plugins-conversession-resume")}</span></div>
 		<div class="log">
-			<div class="subject"><small>議題</small><p>{topic}</p></div>
+			<div class="subject"><small>{text("plugins-conversession-topic")}</small><p>{topic}</p></div>
 			{
-				turns.map(({ who, you, note, waits, said, right, last, text, aside }) =>
+				turns.map(({ who, you, note, waits, said, right, last, says, aside }) =>
 					who === undefined ? (
-						<div class:list={[you ? "you" : "note", "comes"]} {...said}>{you && <b>あなた</b>}<p>{you ?? note}</p></div>
+						<div class:list={[you ? "you" : "note", "comes"]} {...said}>{you && <b>{text("plugins-conversession-you")}</b>}<p>{you ?? note}</p></div>
 					) : (
 						<>
-							{waits && <div class:list={["turn", { right }]} style={tint(who)} {...waits}><p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}<small>入力中…</small></p></div>}
+							{waits && <div class:list={["turn", { right }]} style={tint(who)} {...waits}><p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}<small>{text("plugins-conversession-writes")}</small></p></div>}
 							<div class:list={["turn", "comes", { right }]} style={tint(who)} {...said}>
-								<p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}{last && <small class="last">まとめ</small>}</p>
-								<p class="says">{text}</p>
-								{aside && <p class="aside"><b>独り言</b>{aside}</p>}
+								<p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}{last && <small class="last">{text("plugins-conversession-sums-up")}</small>}</p>
+								<p class="says">{says}</p>
+								{aside && <p class="aside"><b>{text("plugins-conversession-aside")}</b>{aside}</p>}
 							</div>
 						</>
 					),
 				)
 			}
 			<div class="minutes comes" {...during(["writing"])}>
-				<div class="title"><b>議事録</b><span class="kit-button small" {...during(["minutes"])}><Copy />Markdown をコピー</span></div>
+				<div class="title"><b>{text("plugins-conversession-minutes")}</b><span class="kit-button small" {...during(["minutes"])}><Copy />{text("plugins-conversession-copy")}</span></div>
 				<i class="decided" data-spot="decided"></i>
-				<p class="soft" {...during(["writing", "minutes"])}>議事録を作成しています…</p>
+				<p class="soft" {...during(["writing", "minutes"])}>{text("plugins-conversession-writing")}</p>
 				<div class="points" {...during(["minutes"])}>
 					{minutes.map(({ name, items }, i) => <div style={`--i: ${i}`}><b>{name}</b><ul>{items.map((item) => <li>{item}</li>)}</ul></div>)}
 				</div>
 			</div>
 		</div>
 		<div class="speak" {...during(["open", "writing"])}>
-			<span class="hand"><i {...raised}></i><Hand />挙手</span>
+			<span class="hand"><i {...raised}></i><Hand />{text("plugins-conversession-hand")}</span>
 			<span class="field" data-spot="field">
-				<span class="soft" {...during(["open", "raised"], ["spoke", "writing"])}>メッセージを入力…</span><span data-typed="60" {...raised}>{word}</span>
+				<span class="soft" {...during(["open", "raised"], ["spoke", "writing"])}>{text("plugins-kit-message")}</span><span data-typed="60" {...raised}>{word}</span>
 			</span>
-			<span class="send" data-spot="say"><i {...raised}></i><Send />送信</span>
+			<span class="send" data-spot="say"><i {...raised}></i><Send />{text("app-send")}</span>
 		</div>
 	</div>
 </div>

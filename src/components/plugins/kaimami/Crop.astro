@@ -4,22 +4,23 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Eye from "@lucide/astro/icons/eye";
+import { text } from "../../../texts.ts";
 import Beside from "../kit/Beside.astro";
 
 const answers = [
-	{ name: "いま", text: "「使い方」の例を書き直している" },
-	{ name: "済んだこと", text: "「はじめに」と「導入手順」" },
-	{ name: "次・残り", text: "使用例をテストで確認する" },
+	{ name: text("plugins-kaimami-now"), says: text("plugins-kaimami-card-now") },
+	{ name: text("plugins-kaimami-finished"), says: text("plugins-kaimami-card-finished") },
+	{ name: text("plugins-kaimami-next"), says: text("plugins-kaimami-next-says") },
 ];
 ---
 
-<Beside talk={306} at="10:18" request="README を初心者向けに書き直して" doing="「使い方」を書き直しています" tool="Edit README.md">
-	<div class="head"><b>覗く</b><small>mac-mini · README の書き直し</small></div>
-	<div class="field">あとどのくらい？</div>
-	<div class="ask"><small>会話には何も残さず、セッションも止めない</small><span class="kit-button press"><Eye />覗く</span></div>
+<Beside talk={306} at="10:18" request={text("plugins-kit-readme-request")} doing={text("plugins-kaimami-card-doing")} tool="Edit README.md">
+	<div class="head"><b>{text("plugins-kaimami-peek")}</b><small>mac-mini · {text("sample-readme")}</small></div>
+	<div class="field">{text("plugins-kaimami-card-question")}</div>
+	<div class="ask"><small>{text("plugins-kaimami-leaves-nothing")}</small><span class="kit-button press"><Eye />{text("plugins-kaimami-peek")}</span></div>
 	<div class="answer swap">
-		<p class="soft out" style="--at: 2s"><Eye />覗いています…</p>
-		<ul>{answers.map(({ name, text }, i) => <li class="in" style={`--at: ${2.1 + i * 0.25}s`}><b>{name}</b>：{text}</li>)}</ul>
+		<p class="soft out" style="--at: 2s"><Eye />{text("plugins-kaimami-peeking")}</p>
+		<ul>{answers.map(({ name, says }, i) => <li class="in" style={`--at: ${2.1 + i * 0.25}s`}><b>{name}</b>：{says}</li>)}</ul>
 	</div>
 </Beside>
 

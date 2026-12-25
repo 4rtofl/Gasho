@@ -5,6 +5,7 @@
 
 // The panel with the terminal of the session's folder.
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 import { during, LETTER, serve } from "./film.ts";
 
@@ -29,8 +30,8 @@ const lines: { when: When; html: string }[] = [
 ---
 
 <div class="heading">
-	<div><b>シェル</b><small>build-server · /work/sign-up</small></div>
-	<span class="kit-button small">終了</span>
+	<div><b>{text("app-shell")}</b><small>build-server · /work/sign-up</small></div>
+	<span class="kit-button small">{text("plugins-remote-control-shell-end")}</span>
 	<span class="close" data-spot="close"><X /></span>
 </div>
 <div class="content">

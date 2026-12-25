@@ -7,43 +7,44 @@
 // on with, between how much is used of the one and of the other.
 import Chevron from "@lucide/astro/icons/chevron-down";
 import Pointer from "@lucide/astro/icons/mouse-pointer-2";
+import { text } from "../../texts.ts";
 import Timeline from "./Timeline.astro";
 
 const agents = ["Claude Code", "Codex", "Antigravity", "Qwen Code"];
 const picked = "Codex";
-const before = { account: "仕事用", used: 72 };
-const after = { account: "個人用", used: 8 };
+const before = { account: text("home-agents-work"), used: 72 };
+const after = { account: text("home-agents-own"), used: 8 };
 const scenes = [
-	{ name: "エージェントを選ぶ", length: 4500 },
-	{ name: "アカウントを変える", length: 6500 },
+	{ name: text("home-agents-pick"), length: 4500 },
+	{ name: text("home-agents-switch"), length: 6500 },
 ];
 ---
 
 <Timeline scenes={scenes}>
 	<div class="both">
-	<div class="card" role="img" aria-label={`新しいセッションの起動画面。エージェントを ${agents.join("・")} から選択する`}>
+	<div class="card" role="img" aria-label={text("home-agents-pick-picture", { agents: agents.join(text("common-between")) })}>
 		<div class="new" aria-hidden="true">
-			<b>新しいセッションを起動する</b>
-			<div class="field">エージェント<span>{agents[0]}<Chevron size={16} /></span></div>
+			<b>{text("window-launcher")}</b>
+			<div class="field">{text("window-launcher-agent")}<span>{agents[0]}<Chevron size={16} /></span></div>
 			<div class="menu">{agents.map((name, i) => <span class:list={{ first: i === 0, picked: name === picked }}>{name}{name === picked && <Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} />}</span>)}</div>
 		</div>
 	</div>
 	<div
 		class="card"
 		role="img"
-		aria-label={`会話の途中でアカウントを切り替える画面。5 時間の上限を ${before.used}% 使った${before.account}から、${after.used}% の${after.account}に切り替えて、同じ会話を続けている`}
+		aria-label={text("home-agents-switch-picture", { before: before.used, from: before.account, after: after.used, to: after.account })}
 	>
 		<div class="limit" aria-hidden="true">
-			<p><b>5時間の上限</b>{before.account}<span class="warns">{before.used}%</span></p>
+			<p><b>{text("home-agents-limit")}</b>{before.account}<span class="warns">{before.used}%</span></p>
 			<i class="warns" style={`--used: ${before.used}%`}></i>
 		</div>
 		<div class="dialog" aria-hidden="true">
-			<b>アカウントを切り替え</b>
+			<b>{text("app-switch-account")}</b>
 			<div class="option"><i></i>{after.account}<span>Max</span></div>
-			<div class="buttons"><span>キャンセル</span><span class="press">切り替える<Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
+			<div class="buttons"><span>{text("app-cancel")}</span><span class="press">{text("app-switch")}<Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
 		</div>
 		<div class="limit then" aria-hidden="true">
-			<p><b>5時間の上限</b>{after.account}<span>{after.used}%</span></p>
+			<p><b>{text("home-agents-limit")}</b>{after.account}<span>{after.used}%</span></p>
 			<i style={`--used: ${after.used}%`}></i>
 		</div>
 	</div>

@@ -15,6 +15,7 @@ import List from "@lucide/astro/icons/list";
 import Paperclip from "@lucide/astro/icons/paperclip";
 import Plus from "@lucide/astro/icons/plus";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 import Dot, { type Is } from "./Dot.astro";
 
@@ -66,7 +67,7 @@ const {
 	wide,
 	aside,
 	turns = [{ number: 1, when: {} }],
-	placeholder = "続けて指示する",
+	placeholder = text("app-continue"),
 	early,
 	write,
 } = Astro.props;
@@ -82,12 +83,12 @@ const {
 <div class="body">
 	<div class="session">
 		<div class="header">
-			<div class="back"><ArrowLeft />ホーム</div>
+			<div class="back"><ArrowLeft />{text("app-home")}</div>
 			<b>{name}</b>
 			<div>{machine} · /work/{worktree}</div>
 			<div class="links">
 				<span>{repository}</span>
-				{!early && <span><FolderOpen />ファイル</span>}
+				{!early && <span><FolderOpen />{text("app-files")}</span>}
 				{
 					links.map(({ icon: Icon, label, spot, thumb, open, when }) => (
 						<span class="link" data-spot={spot} {...when}>
@@ -98,19 +99,19 @@ const {
 						</span>
 					))
 				}
-				{early && <span><FolderOpen />ファイル</span>}
+				{early && <span><FolderOpen />{text("app-files")}</span>}
 			</div>
 			<div class="now"><Dot states={states} /></div>
 		</div>
 		<div class="talk" data-spot="talk"><slot /></div>
 		<div class="composer" data-spot="composer">
 			<slot name="queue" />
-			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />一覧</span></div>
+			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />{text("app-list")}</span></div>
 			<div class="field" data-spot={write && "field"}>
 				{(!write?.written || write.empty) && <span {...write?.empty}>{placeholder}</span>}
 				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
 			</div>
-			<div class="send"><Paperclip /><span>既定<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
+			<div class="send"><Paperclip /><span>{text("app-default")}<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
 		</div>
 	</div>
 	{aside && <i class="aside" {...aside}></i>}

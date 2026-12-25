@@ -9,12 +9,17 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 import Check from "@lucide/astro/icons/check";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import { phrases } from "../../phrases.ts";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { columns, oldest } from "./board.ts";
 import { requests, rule } from "./rules.ts";
+import { ago } from "./sample.ts";
 
 const [pressed] = requests;
-const scenes = ["CI が失敗した PR", "Draft の PR", "更新のない PR"].map((name) => ({ name, length: 6000 }));
+const scenes = [text("home-board-failed"), text("home-board-draft"), text("home-board-still")].map((name) => ({
+	name,
+	length: 6000,
+}));
 const [first, ...others] = columns;
 const cards = columns
 	.flatMap(({ cards, why, name }) => cards.map((card) => ({ ...card, why, home: name })))
@@ -29,11 +34,11 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 ---
 
 	<div class="trial">
-		<div class="requests" role="group" aria-label="Claude への指示">
+		<div class="requests" role="group" aria-label={text("home-board-choices")}>
 			{
-				requests.map(({ id, text }) => (
+				requests.map(({ id, text: asks }) => (
 					<button type="button" data-request={id} aria-pressed={id === pressed.id ? "true" : "false"}>
-						<span>{text}</span>
+						<span>{asks}</span>
 						<i><ArrowUp size={16} /><LoaderCircle size={16} /><Check size={15} stroke-width={2.6} /></i>
 					</button>
 				))
@@ -42,7 +47,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		<div class="kanban">
 			<div class="board" aria-hidden="true">
 				<div class="top">
-					<b>カンバン</b>
+					<b>{text("app-board")}</b>
 				</div>
 				<div class="columns">
 					{
@@ -54,13 +59,13 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 										<>
 											{!gone(card, name) && (
 												<div class:list={["card", { moved: card.is === pressed.id }]} data-home={card.home} data-is={card.is} data-order={card.order}>
-													<div class="about"><card.pull.icon size={14} color={card.pull.color} /><b>{card.name}</b>{card.session && <i />}<span>{card.ago}</span></div>
+													<div class="about"><card.pull.icon size={14} color={card.pull.color} /><b>{card.name}</b>{card.session && <i />}<span>{card.since && ago(card.since)}</span></div>
 													<div class:list={["title", { branch: card.title.includes("/") }]}>{card.title}</div>
-													<div class="why"><span class="stays">{card.why}</span><span class="moves">{requests.find(({ id }) => id === card.is)?.why}</span><em>{card.home}から</em></div>
+													<div class="why"><span class="stays">{card.why}</span><span class="moves">{requests.find(({ id }) => id === card.is)?.why}</span><em>{text("home-board-from", { column: card.home })}</em></div>
 													<div class="chips">{card.chip && <span>{card.chip}</span>}{card.session && <span><i />{card.session}</span>}</div>
 												</div>
 											)}
-											{card.is && card.home === name && <div class="place" data-place={card.is} hidden={!gone(card, name)}>{first?.name}へ移動</div>}
+											{card.is && card.home === name && <div class="place" data-place={card.is} hidden={!gone(card, name)}>{text("home-board-to", { column: first?.name ?? "" })}</div>}
 										</>
 									))}
 								</div>
@@ -70,14 +75,14 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 				</div>
 			</div>
 			<div class="chat" aria-hidden="true">
-				<div class="bar"><b>プラグインを作る</b><span>my-board</span></div>
+				<div class="bar"><b>{text("window-board-make")}</b><span>my-board</span></div>
 				<div class="talk">
-					<div data-turn="" hidden><small>1 件目 · あなた</small>全部「自分の番」に入っているので、進捗ごとに列を分けて</div>
-					{requests.map(({ id, text }) => <div data-turn={id} hidden={id !== pressed.id}><small>続き · あなた</small>{text}</div>)}
-					<div class="working" hidden><LoaderCircle /><span><small>いまの様子</small>列を決めるルールを書き換えています。</span></div>
+					<div data-turn="" hidden><small>{text("home-board-turn", { count: 1 })}</small>{text("window-board-ask")}</div>
+					{requests.map(({ id, text: asks }) => <div data-turn={id} hidden={id !== pressed.id}><small>{text("home-board-next-turn")}</small>{asks}</div>)}
+					<div class="working" hidden><LoaderCircle /><span><small>{text("app-happening")}</small>{text("home-board-rewrites")}</span></div>
 					<div class="answer">
 						<small>Claude</small>
-						<b data-turn="" hidden>進捗に応じてカードを列に分けるようにしました</b>
+						<b data-turn="" hidden>{text("window-board-answer")}</b>
 						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id} set:html={phrases(answer)} />)}
 						<div class="rule">
 							<small>my-board/index.ts</small>
@@ -89,7 +94,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 				</div>
 			</div>
 		</div>
-		<p class="said" aria-live="polite"></p>
+		<p class="said" aria-live="polite" data-says={text("home-board-moved", { count: "{count}" })}></p>
 		<Controls choices scenes={scenes} />
 	</div>
 
@@ -179,7 +184,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	function settle() {
 		talk(false);
 		const moved = sort();
-		if (said) said.textContent = `${moved} 枚のカードの列が変わりました。`;
+		if (said) said.textContent = said.dataset.says?.replace("{count}", String(moved)) ?? "";
 	}
 	function ask(id: RequestId) {
 		asked = [...asked.filter((other) => other !== id), id];

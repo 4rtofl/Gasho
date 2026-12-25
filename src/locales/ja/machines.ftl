@@ -8,6 +8,33 @@ machines-about = エージェントを実行するマシンと、操作に使う
 machines-heading = パソコンを閉じても<br>作業は続く
 machines-apart = エージェントを常時稼働のマシンで動かせば、手元のパソコンに必要なのはアプリだけです。
 
+## The first figure: machines that can be put to sleep, and computers with the app that can be closed
+
+machines-case-closed = 自分の MacBook を閉じる
+machines-case-open = 2 台のパソコンで開く
+machines-case-gpu = gpu-server がスリープする
+machines-case-server = mac-mini がスリープする
+machines-awake = 稼働中
+machines-asleep = スリープ
+machines-server-on = { $machine } で稼働
+machines-open = 使用中
+machines-closed = 閉じている
+machines-reconnecting = 再接続中…
+machines-offline = オフライン
+# For screen readers, what the switches do.
+machines-wake = { $name } を稼働させる
+machines-use = { $name }を開く
+# What goes on: one of -work, and then one of the others. With more than one name, -names puts them together.
+machines-tell-all-work = { $sessions } 個のセッションが { $machines } 台のマシンで動いています。
+machines-tell-some-work = { $asleep } の作業は止まり、{ $awake } の作業は続いています。
+machines-tell-none-work = すべてのマシンの作業が止まっています。
+machines-tell-both-open = どちらのパソコンにも同じ一覧が表示されます。片方で確認に答えると、もう片方の画面からも消えます。
+machines-tell-one-closed = { $closed } を閉じても、{ $open } から同じ一覧を開いて指示を送れます。
+machines-tell-all-closed = アプリを閉じている間も作業は続き、次に開いたときに回答と確認が表示されます。
+machines-tell-offline = 一覧に「オフライン」と表示され、{ $asleep } には指示を送れません。
+machines-tell-no-server = Gasho サーバーが { $server } で動いているため、アプリからは様子を見られません。
+machines-tell-names = { $these } と { $last }
+
 ## Which machines
 
 machines-choose = 1 台から始めて、後からマシンを足す

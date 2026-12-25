@@ -20,29 +20,30 @@ const board = [
 		name: "Todo",
 		color: "#00d492",
 		cards: [
-			{ ...issue, title: "招待の一覧に期限を表示", number: 48, who: "" },
-			{ ...issue, title: "一覧を CSV で出力", number: 50, who: "" },
+			{ ...issue, title: text("plugins-github-invitations"), number: 48, who: "" },
+			{ ...issue, title: text("plugins-github-csv"), number: 50, who: "" },
 		],
 	},
 	{
 		name: "In Progress",
 		color: "#fdc700",
 		cards: [
-			{ ...pull, title: "登録画面を作る", number: 46, who: "you" },
-			{ ...issue, title: "パスワードを間違えても何も表示されない", number: 40, who: "you" },
+			{ ...pull, title: text("plugins-github-sign-up"), number: 46, who: "you" },
+			{ ...issue, title: text("plugins-kit-login-issue"), number: 40, who: "you" },
 		],
 	},
 	{
 		name: "Done",
 		color: "#a684ff",
-		cards: [{ ...closed, title: "画像を WebP に変換", number: 24, who: "sora" }],
+		cards: [{ ...closed, title: text("plugins-github-webp"), number: 24, who: "sora" }],
 	},
 ];
+/** Each with how many days old it is. */
 const versions = [
-	["1.9.0", "3 日前"],
-	["1.8.2", "7 日前"],
-	["1.8.1", "14 日前"],
-];
+	["1.9.0", 3],
+	["1.8.2", 7],
+	["1.8.1", 14],
+] as const;
 ---
 
 <More title={text("plugins-github-more")} says={text("plugins-github-more-says")}>
@@ -65,10 +66,10 @@ const versions = [
 		<div>
 			<div class="panel package" role="img" aria-label={text("plugins-github-packages")}>
 				<p class="name"><Box size={16} color="#00bcff" />@example/sample-kit</p>
-				<small>新しい版を入れる</small>
+				<small>{text("plugins-github-install-version")}</small>
 				<p class="command"><span>npm install @example/sample-kit@1.9.0 --registry=https://npm.pkg.github.com</span><Copy size={14} /></p>
-				<small>版</small>
-				{versions.map(([version, ago]) => <p class="version">{version}<span>{ago}</span></p>)}
+				<small>{text("plugins-github-versions")}</small>
+				{versions.map(([version, count]) => <p class="version">{version}<span>{text("plugins-kit-days-ago", { count })}</span></p>)}
 			</div>
 			<h3>Packages</h3>
 		</div>

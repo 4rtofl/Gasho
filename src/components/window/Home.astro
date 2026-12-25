@@ -13,6 +13,8 @@ import Send from "@lucide/astro/icons/send";
 import Server from "@lucide/astro/icons/server";
 import X from "@lucide/astro/icons/x";
 import Zap from "@lucide/astro/icons/zap";
+import { text } from "../../texts.ts";
+import { ago } from "../home/sample.ts";
 import State from "./State.astro";
 import { during, type Moment } from "./scenes.ts";
 
@@ -22,34 +24,36 @@ const started = during(["overview"]);
 const spans = [before, during(["overview", "waiting"]), during(["waiting"])] as const;
 /** How many sessions there are in each state, and in all. */
 const all = [9, 10, 10] as const;
+const names = (first: string, second: string, count: number) => text("window-home-names", { first, second, count });
+const none = text("window-home-none");
 const counts = [
 	{
 		icon: Zap,
-		name: "作業中",
+		name: text("app-working"),
 		count: [5, 6, 5],
 		about: [
-			"ログインエラー、README ほか 3 件",
-			"お問い合わせフォーム、ログインエラー ほか 4 件",
-			"お問い合わせフォーム、ログインエラー ほか 3 件",
+			names(text("sample-login-error"), "README", 3),
+			names(text("sample-contact-form"), text("sample-login-error"), 4),
+			names(text("sample-contact-form"), text("sample-login-error"), 3),
 		],
 		color: "var(--busy)",
 	},
 	{
 		icon: Hand,
-		name: "確認待ち",
+		name: text("app-waiting"),
 		count: [0, 0, 1],
-		about: ["なし", "なし", "登録画面"],
+		about: [none, none, text("sample-sign-up")],
 		color: "var(--busy)",
 		waits: true,
 	},
 	{
 		icon: Moon,
-		name: "待機中",
+		name: text("app-idle"),
 		count: [4, 4, 4],
-		about: Array<string>(3).fill("レビュー対応、API の型定義 ほか 2 件"),
+		about: Array<string>(3).fill(names(text("sample-review"), text("sample-api-types"), 2)),
 		color: "var(--idle)",
 	},
-	{ icon: Send, name: "送った指示", count: [38, 39, 39], about: Array<string>(3).fill("過去24時間") },
+	{ icon: Send, name: text("app-sent"), count: [38, 39, 39], about: Array<string>(3).fill(text("app-past-day")) },
 ];
 interface Session {
 	name: string;
@@ -57,33 +61,34 @@ interface Session {
 	model: string;
 	effort?: string;
 	busy?: boolean;
-	ago: string;
+	/** The minutes since it did something. */
+	since: number;
 	waits?: string;
 }
 const sessions: Record<string, Session> = {
 	signUp: {
-		name: "登録画面",
+		name: text("sample-sign-up"),
 		place: "sample-app · feat/sign-up · build-server",
 		model: "claude-opus-5-6",
 		effort: "High",
 		busy: true,
-		ago: "18 分前",
+		since: 18,
 	},
 	contact: {
-		name: "お問い合わせフォーム",
+		name: text("sample-contact-form"),
 		place: "sample-site · feat/contact-form · gpu-server",
 		model: "gpt-6.2",
 		effort: "High",
 		busy: true,
-		ago: "いま",
+		since: 0,
 	},
 	login: {
-		name: "ログインエラー",
+		name: text("sample-login-error"),
 		place: "sample-app · fix/login-error · mac-mini",
 		model: "claude-opus-5-6",
 		effort: "High",
 		busy: true,
-		ago: "いま",
+		since: 0,
 	},
 	readme: {
 		name: "README",
@@ -91,44 +96,49 @@ const sessions: Record<string, Session> = {
 		model: "claude-sonnet-5-6",
 		effort: "Medium",
 		busy: true,
-		ago: "4 分前",
+		since: 4,
 	},
 	deps: {
-		name: "依存関係の更新",
+		name: text("sample-update-deps"),
 		place: "sample-app · chore/update-deps · build-server",
 		model: "gpt-6.2",
 		effort: "Medium",
 		busy: true,
-		ago: "9 分前",
+		since: 9,
 	},
 	top: {
-		name: "トップページ",
+		name: text("sample-top-page"),
 		place: "sample-site · feat/top-page · gpu-server",
 		model: "gemini-4-neon",
 		busy: true,
-		ago: "12 分前",
+		since: 12,
 	},
 	review: {
-		name: "レビュー対応",
+		name: text("sample-review"),
 		place: "sample-app · fix/login-error · mac-mini",
 		model: "claude-opus-5-6",
 		effort: "High",
-		ago: "26 分前",
+		since: 26,
 	},
 	api: {
-		name: "API の型定義",
+		name: text("sample-api-types"),
 		place: "sample-app · feat/api-types · build-server",
 		model: "gpt-6.2",
 		effort: "High",
-		ago: "3 時間前",
+		since: 3 * 60,
 	},
-	og: { name: "OGP 画像", place: "sample-site · feat/og-image · build-server", model: "gemini-4-neon", ago: "昨日" },
+	og: {
+		name: text("sample-og-image"),
+		place: "sample-site · feat/og-image · build-server",
+		model: "gemini-4-neon",
+		since: 24 * 60,
+	},
 	form: {
-		name: "フォームの文言",
+		name: text("window-home-form"),
 		place: "sample-site · docs/form · gpu-server",
 		model: "claude-sonnet-5-6",
 		effort: "Medium",
-		ago: "昨日",
+		since: 24 * 60,
 	},
 };
 /** Those that wait for an answer come first, and then those at work. The app shows nine of them. */
@@ -145,7 +155,7 @@ const lists = orders.map((ids, i) => ({
 		const from = asked ? beforeQuestion.indexOf(id) : to;
 		return {
 			...(sessions[id] as Session),
-			...(asked && id === "signUp" ? { ago: "いま", waits: "質問への回答を待っています" } : {}),
+			...(asked && id === "signUp" ? { since: 0, waits: text("window-home-waits") } : {}),
 			isNew: i === 1 && id === "contact",
 			moves: from !== to,
 			from: `--right: ${(from % 3) - (to % 3)}; --below: ${Math.floor(from / 3) - Math.floor(to / 3)}; --down: ${from - to}`,
@@ -179,7 +189,7 @@ const fields: Field[] = [
 		after: "gpu-server",
 	},
 	{
-		label: "エージェント",
+		label: text("window-launcher-agent"),
 		before: "Claude Code",
 		spot: "agent",
 		open: "agents",
@@ -192,14 +202,23 @@ const fields: Field[] = [
 		],
 		after: "Codex",
 	},
-	{ label: "フォルダー", before: "/work/contact-form", picked: "machine", after: "/work/contact-form" },
+	{
+		label: text("window-launcher-folder"),
+		before: "/work/contact-form",
+		picked: "machine",
+		after: "/work/contact-form",
+	},
 ];
+
+/** Of the texts, what is on either side of the number of sessions, which changes. */
+const [inAll, inAllAfter] = text("window-home-counts", { machines: machines.length, sessions: "{n}" }).split("{n}");
+const on = (system: string) => text("window-home-machine", { system, sessions: "{n}" }).split("{n}");
 ---
 
 <div class="home">
 	<div class="top">
-		<div><b class="title">ホーム</b><span>3 台の working server • <span {...before}>9</span><span {...started}>10</span> セッション</span></div>
-		<span class="primary" data-spot="new"><Plus /><span>新しいセッション</span></span>
+		<div><b class="title">{text("app-home")}</b><span>{inAll}<span {...before}>9</span><span {...started}>10</span>{inAllAfter}</span></div>
+		<span class="primary" data-spot="new"><Plus /><span>{text("app-new-session")}</span></span>
 	</div>
 	<div class="counts" data-spot="counts">
 		{
@@ -219,13 +238,13 @@ const fields: Field[] = [
 	</div>
 	<div class="tile">
 		<i class="upper" data-spot="sessions"></i>
-		<b class="label"><Layers />セッション</b>
+		<b class="label"><Layers />{text("window-home-sessions")}</b>
 		{
 			lists.map(({ when, cards }) => (
 				<div class="sessions" {...when}>
-					{cards.map(({ name, place, model, effort, busy, waits, ago, isNew, moves, from }) => (
+					{cards.map(({ name, place, model, effort, busy, waits, since, isNew, moves, from }) => (
 						<div class:list={["session", { started: isNew, asking: waits, moves }]} style={moves && from}>
-							<span class="state">{waits ? <span class="waiting-badge"><State busy />確認待ち</span> : <State busy={busy} />}{ago}</span>
+							<span class="state">{waits ? <span class="waiting-badge"><State busy />{text("app-waiting")}</span> : <State busy={busy} />}{ago(since)}</span>
 							<b>{name}</b>
 							<span class="place">{place}</span>
 							{waits && <span class="waits">{waits}</span>}
@@ -241,7 +260,7 @@ const fields: Field[] = [
 		<div class="sessions">
 			{
 				machines.map(({ name, system, sessions, after }) => (
-					<div class="machine"><State /><span><b>{name}</b><br />{system} • 接続中 • セッション <span {...before}>{sessions}</span><span {...started}>{after}</span></span></div>
+					<div class="machine"><State /><span><b>{name}</b><br />{on(system)[0]}<span {...before}>{sessions}</span><span {...started}>{after}</span>{on(system)[1]}</span></div>
 				))
 			}
 		</div>
@@ -249,7 +268,7 @@ const fields: Field[] = [
 </div>
 <div class="shade" {...during(["launcher", "launched"])}>
 	<div class="dialog appears" data-spot="dialog">
-		<div class="heading"><b>新しいセッションを起動する</b><X /></div>
+		<div class="heading"><b>{text("window-launcher")}</b><X /></div>
 		{
 			fields.map(({ label, before, after, spot, open, picked, options }) => (
 				<div class="field">
@@ -268,8 +287,8 @@ const fields: Field[] = [
 				</div>
 			))
 		}
-		<span class="primary" data-spot="launch" {...during(["empty", "launching"])}><Plus />起動する</span>
-		<span class="primary waiting" {...during(["launching"])}>起動しています…</span>
+		<span class="primary" data-spot="launch" {...during(["empty", "launching"])}><Plus />{text("window-launcher-launch")}</span>
+		<span class="primary waiting" {...during(["launching"])}>{text("app-starting")}</span>
 	</div>
 </div>
 

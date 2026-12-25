@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { type CollectionEntry, getEntry } from "astro:content";
+import { text } from "../../texts.ts";
 
 /** The files of docs/, in the order of the list. The first is at /docs/. */
 const groups = [
-	{ name: "はじめる", files: ["getting-started"] },
-	{ name: "使い方", files: ["usage", "automations", "plugins", "published-plugins", "screen", "iphone"] },
-	{ name: "セットアップと管理", files: ["hub-setup", "daemon-setup", "troubleshooting", "cli", "uninstall"] },
-	{ name: "仕組みと開発", files: ["spec", "development"] },
+	{ name: text("docs-group-begin"), files: ["getting-started"] },
+	{ name: text("docs-group-use"), files: ["usage", "automations", "plugins", "published-plugins", "screen", "iphone"] },
+	{ name: text("docs-group-manage"), files: ["hub-setup", "daemon-setup", "troubleshooting", "cli", "uninstall"] },
+	{ name: text("docs-group-develop"), files: ["spec", "development"] },
 ];
 
 export interface Doc {

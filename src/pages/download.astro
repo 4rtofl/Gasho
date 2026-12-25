@@ -15,8 +15,13 @@ import { html, text } from "../texts.ts";
 
 const got = (program: keyof typeof downloads, system: "macos" | "windows" | "linux") => {
 	const { file, megabytes } = downloads[program][system];
-	return { href: downloads[program].folder + file, size: `${file.slice(file.indexOf(".") + 1)}・${megabytes} MB` };
+	return {
+		href: downloads[program].folder + file,
+		size: text("download-file", { kind: file.slice(file.indexOf(".") + 1), megabytes }),
+	};
 };
+/** In a command, what is to be filled in. */
+const who = text("download-key-who");
 /** The app's name in a sentence, where it does not break. */
 const app = edition.name.replace(" ", "\u00a0");
 /** The number of a command among those for a single machine, after which the app is opened. */
@@ -28,7 +33,7 @@ const systems = [
 		name: "Mac",
 		needs: text("download-needs-macos"),
 		here: text("download-here-macos"),
-		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
+		key: `ssh-keygen -t ed25519\nssh-copy-id ${who}`,
 		installer: got("installer", "macos"),
 		app: got("app", "macos"),
 		run: text("download-run-macos"),
@@ -41,7 +46,7 @@ const systems = [
 		needs: text("download-needs-windows"),
 		here: text("download-here-windows"),
 		// PowerShell has no ssh-copy-id.
-		key: 'ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub |\n  ssh <ユーザー名>@<アドレス> "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"',
+		key: `ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub |\n  ssh ${who} "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"`,
 		installer: got("installer", "windows"),
 		app: got("app", "windows"),
 		run: text("download-run-windows"),
@@ -53,7 +58,7 @@ const systems = [
 		name: "Linux",
 		needs: text("download-needs-linux"),
 		here: text("download-here-linux"),
-		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
+		key: `ssh-keygen -t ed25519\nssh-copy-id ${who}`,
 		installer: got("installer", "linux"),
 		app: got("app", "linux"),
 		run: text("download-run-linux"),
@@ -154,7 +159,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					systems.map(({ id, needs, app }) => (
 						<div data-system={id}>
 							<a class="button" href={app.href}>{text("download-app")}</a>
-							<p><small>{edition.name}・{app.size}</small>{needs}</p>
+							<p><small>{text("download-app-file", { name: edition.name, file: app.size })}</small>{needs}</p>
 							<p set:html={html("download-app-later")} />
 						</div>
 					))

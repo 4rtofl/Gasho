@@ -6,6 +6,7 @@
 // A window in which something happens, and a camera that goes near to it. What happens is written with `film()`
 // (script.ts, which also has an example). In the slot is the window as it is drawn, with all of its parts.
 import Play from "@lucide/astro/icons/play";
+import { text } from "../../texts.ts";
 import Controls from "./Controls.astro";
 import type { Look, Scene } from "./script.ts";
 
@@ -40,7 +41,7 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 			</div>
 			<div class="titles" aria-hidden="true"><slot name="titles" /></div>
 		</div>
-		<button class="start" type="button"><span><Play size={18} fill="currentColor" />再生<small aria-hidden="true">{time}</small></span></button>
+		<button class="start" type="button"><span><Play size={18} fill="currentColor" />{text("film-play")}<small aria-hidden="true">{time}</small></span></button>
 	</div>
 	<slot name="controls"><Controls scenes={scenes} now={still.scene} /></slot>
 </div>

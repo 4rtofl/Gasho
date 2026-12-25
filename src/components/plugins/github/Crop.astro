@@ -9,10 +9,14 @@ import CircleCheck from "@lucide/astro/icons/circle-check";
 import CirclePlay from "@lucide/astro/icons/circle-play";
 import CircleX from "@lucide/astro/icons/circle-x";
 import SquareKanban from "@lucide/astro/icons/square-kanban";
+import { text } from "../../../texts.ts";
 
-const steps = ["Run npm ci", "Run npm test"];
+const steps = [
+	{ name: "Run npm ci", took: 11 },
+	{ name: "Run npm test", took: 9 },
+];
 const log = [
-	"✖ 今日が誕生日の人を登録できる",
+	`✖ ${text("plugins-github-test")}`,
 	"  AssertionError [ERR_ASSERTION]:",
 	"  '2026-12-23' !== '2026-12-24'",
 	"      at test/sign-up.test.ts:41:10",
@@ -21,10 +25,10 @@ const log = [
 
 <p class="links"><span><CirclePlay />Actions</span><span class="soft"><SquareKanban />Projects</span><span class="soft"><Box />Packages</span></p>
 <div class="run">
-	<p class="name"><i class="bad"><CircleX /></i><b>CI #82</b><code>feat/sign-up</code><small class="bad">失敗</small></p>
+	<p class="name"><i class="bad"><CircleX /></i><b>CI #82</b><code>feat/sign-up</code><small class="bad">{text("plugins-github-failed")}</small></p>
 	<div class="job">
-		<p class="head"><ChevronDown /><i class="bad"><CircleX /></i>test<small>24秒</small></p>
-		{steps.map((name, i) => <p class="step"><i class={i === 1 ? "bad" : "good"}>{i === 1 ? <CircleX /> : <CircleCheck />}</i>{name}<small>{["11秒", "9秒"][i]}</small></p>)}
+		<p class="head"><ChevronDown /><i class="bad"><CircleX /></i>test<small>{text("plugins-github-seconds", { count: 24 })}</small></p>
+		{steps.map(({ name, took }, i) => <p class="step"><i class={i === 1 ? "bad" : "good"}>{i === 1 ? <CircleX /> : <CircleCheck />}</i>{name}<small>{text("plugins-github-seconds", { count: took })}</small></p>)}
 		<div class="log">{log.map((line, i) => <span class:list={["in", { cause: i === 2 }]} style={`--at: ${0.7 + i * 0.3}s`}>{line}</span>)}</div>
 	</div>
 </div>

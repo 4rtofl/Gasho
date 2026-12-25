@@ -13,52 +13,54 @@ import ReleaseRow from "../components/changelog/ReleaseRow.astro";
 import { changelog } from "../components/changelog/releases.ts";
 import { edition } from "../facts.ts";
 import Page from "../layouts/Page.astro";
+import { text } from "../texts.ts";
 
 const rows = await changelog();
-const day = (date: Date) => `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
+const day = (date: Date) =>
+	text("changelog-day", { year: `${date.getUTCFullYear()}`, month: date.getUTCMonth() + 1, day: date.getUTCDate() });
 /** The row of the first version an author made, which is their last one on the page. Their line ends there. */
 const lineEnd = (author: AuthorName) =>
 	rows.findLastIndex((row) => row.kind === "release" && row.by.includes(author)) + 1;
 
 const words = [
-	["アプリ", "macOS・Linux・Windows のデスクトップアプリ"],
+	[text("changelog-word-app"), text("changelog-word-app-is")],
 	["Gasho Canary", edition.word],
-	["Web 版", "ブラウザーで開く画面"],
-	["サーバー", "アプリや Web 版と、各マシンの daemon の間の通信を中継するプログラム（gasho-hub）"],
-	["daemon", "エージェントを実行するマシンにインストールするプログラム（gasho-daemon）"],
-	["Senju", "エージェントがパソコンの画面を操作するためのプログラム"],
-	["端末", "Gasho に登録したパソコンやマシン。「端末」の画面に一覧が表示されます"],
-	["Reactions", "GitHub のイベントが起きたときや指定した時刻に、セッションを自動で起動する機能"],
-	["Just Chat", "フォルダーを選ばずに AI とチャットするプラグイン"],
+	[text("changelog-word-web"), text("changelog-word-web-is")],
+	[text("changelog-word-server"), text("changelog-word-server-is")],
+	["daemon", text("changelog-word-daemon-is")],
+	["Senju", text("changelog-word-senju-is")],
+	[text("changelog-word-terminals"), text("changelog-word-terminals-is")],
+	["Reactions", text("changelog-word-reactions-is")],
+	["Just Chat", text("changelog-word-chat-is")],
 ];
 ---
 
 <Page
-	title="Change log — Gasho"
-	description="Gasho のすべてのバージョンの変更を、1 バージョン 1 行でまとめました。変更ごとの作成者と、関連する Issue・PR も見られます。"
+	title={`${text("pages-changelog")} — Gasho`}
+	description={text("changelog-about")}
 >
 	<div class="page wrap">
 		<div class="intro">
-			<h1>Change log</h1>
-			<p class="lead">Gasho のすべてのバージョンの変更を、1 行ずつにまとめました。行を押すと、変更ごとの作成者と、関連する Issue・PR が表示されます。</p>
+			<h1>{text("pages-changelog")}</h1>
+			<p class="lead">{text("changelog-lead")}</p>
 			<search>
-				<label class="field"><Search size={16} /><input name="search" type="search" placeholder="変更を検索" aria-label="変更を検索" autocomplete="off" spellcheck="false" /></label>
-				<p class="count" role="status"></p>
+				<label class="field"><Search size={16} /><input name="search" type="search" placeholder={text("changelog-search")} aria-label={text("changelog-search")} autocomplete="off" spellcheck="false" /></label>
+				<p class="count" role="status" data-says={text("changelog-found", { count: "{count}" })} data-says-none={text("changelog-not-found")}></p>
 			</search>
 			<div class="tools">
-				<button type="button" data-open>すべて開く</button>
-				<button type="button" data-major aria-pressed="false">主な変更だけを表示</button>
-				<nav aria-label="古いバージョンへ移動">
-					<span aria-hidden="true"><ArrowDown size={14} />古いバージョンへ</span>
+				<button type="button" data-open={text("changelog-open")} data-close={text("changelog-close")}>{text("changelog-open")}</button>
+				<button type="button" data-major aria-pressed="false">{text("changelog-major")}</button>
+				<nav aria-label={text("changelog-older-name")}>
+					<span aria-hidden="true"><ArrowDown size={14} />{text("changelog-older")}</span>
 					<a href="#v1.100">1.100</a>
 					<a href="#v1.50">1.50</a>
 					<a href="#v1.0">1.0</a>
-					<a href="#hub">1.0 より前</a>
+					<a href="#hub">{text("changelog-older-first")}</a>
 				</nav>
 			</div>
 			<div class="about">
 			<details class="words">
-				<summary><Plus size={14} />用語の説明</summary>
+				<summary><Plus size={14} />{text("changelog-words")}</summary>
 				<dl>{words.map(([word, meaning]) => <><dt>{word}</dt><dd>{meaning}</dd></>)}</dl>
 			</details>
 			<a class="feed" href="/changelog/rss.xml"><Rss size={14} />RSS</a>
@@ -66,7 +68,7 @@ const words = [
 		</div>
 
 		<div class="authors">
-			<p>作成者</p>
+			<p>{text("changelog-authors")}</p>
 			<ul>
 				{
 					authors.map((author, line) => (
@@ -111,10 +113,11 @@ const words = [
 
 	const releases = document.querySelectorAll<HTMLDetailsElement>(".release > details");
 	const button = document.querySelector<HTMLButtonElement>("[data-open]");
+	const { open: opens = "", close: closes = "" } = button?.dataset ?? {};
 	button?.addEventListener("click", () => {
-		const open = button.textContent === "すべて開く";
+		const open = button.textContent === opens;
 		for (const release of releases) release.open = open;
-		button.textContent = open ? "すべて閉じる" : "すべて開く";
+		button.textContent = open ? closes : opens;
 	});
 
 	const page = document.querySelector<HTMLElement>(".page");
@@ -128,13 +131,14 @@ const words = [
 	const input = document.querySelector<HTMLInputElement>("search input");
 	const count = document.querySelector<HTMLElement>(".count");
 	if (list && input && count) {
+		const { says = "", saysNone = "" } = count.dataset;
 		const show = () => {
 			const { versions, changes } = find(list, input.value);
 			const typed = input.value.trim() !== "";
-			if (button) button.textContent = typed && changes > 0 ? "すべて閉じる" : "すべて開く";
+			if (button) button.textContent = typed && changes > 0 ? closes : opens;
 			if (!typed) count.textContent = "";
-			else if (versions === 0) count.textContent = "見つかりませんでした。別のキーワードで検索してください。";
-			else count.textContent = `${versions} 個のバージョンで見つかりました`;
+			else if (versions === 0) count.textContent = saysNone;
+			else count.textContent = says.replace("{count}", String(versions));
 			// The links to versions lead to rows that may be hidden now.
 			page?.setAttribute("data-found", typed ? String(versions) : "all");
 			const url = new URL(location.href);

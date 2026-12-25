@@ -5,6 +5,7 @@
 
 // A day of the Reactions: what was asked for once, when it happened, and what came of it.
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import { html, text } from "../../texts.ts";
 import { reactions } from "./sample.ts";
 import Timeline from "./Timeline.astro";
 
@@ -13,41 +14,41 @@ const runs = [
 	{
 		at: "9:00",
 		reaction: morning,
-		asked: ["毎朝 9 時に", "オープン中の PR の状況をまとめて"],
-		done: "2 分で完了",
-		result: "オープン中の PR 4\u00a0件の状況をまとめました",
+		asked: html("home-day-morning-asked"),
+		minutes: 2,
+		result: text("home-day-morning-result"),
 	},
 	{
 		at: "11:52",
 		reaction: ci,
-		asked: ["CI が失敗したら", "原因を調べて修正して"],
-		done: "7 分で完了",
-		result: "失敗したテストの原因を修正して push しました",
+		asked: html("home-day-ci-asked"),
+		minutes: 7,
+		result: text("home-day-ci-result"),
 	},
 	{
 		at: "16:20",
-		reaction: { emoji: "📖", name: "レビューの下読み" },
-		asked: ["レビューを依頼されたら", "差分を読んで要点をまとめて"],
-		done: "4 分で完了",
-		result: "差分を読み、気になる点を 1\u00a0つ見つけました",
+		reaction: { emoji: "📖", name: text("sample-review-notes") },
+		asked: html("home-day-review-asked"),
+		minutes: 4,
+		result: text("home-day-review-result"),
 	},
 ];
 const scenes = [
-	{ name: "毎朝 9 時", length: 4000 },
-	{ name: "CI の失敗", length: 4000 },
-	{ name: "レビューの依頼", length: 5500 },
+	{ name: text("home-day-morning"), length: 4000 },
+	{ name: text("home-day-ci"), length: 4000 },
+	{ name: text("home-day-review"), length: 5500 },
 ];
 ---
 
 <Timeline scenes={scenes}>
-	<div class="day" role="img" aria-label="自動処理の 1 日。9 時に PR の状況をまとめ、CI が失敗すると修正し、レビューを依頼されると差分の要点をまとめている">
+	<div class="day" role="img" aria-label={text("home-day")}>
 		{
-			runs.map(({ at, reaction, asked, done, result }, i) => (
+			runs.map(({ at, reaction, asked, minutes, result }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
-					<p class="asked"><span>「{asked[0]}</span><span>{asked[1]}」</span></p>
+					<p class="asked" set:html={asked} />
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
-						<p class="state"><span class="emoji">{reaction.emoji}</span><span>{reaction.name}</span><span class="works"><LoaderCircle size={13} />作業中</span><span class="done">{done}</span></p>
+						<p class="state"><span class="emoji">{reaction.emoji}</span><span>{reaction.name}</span><span class="works"><LoaderCircle size={13} />{text("app-working")}</span><span class="done">{text("home-day-took", { minutes })}</span></p>
 						<b class="done">{result}</b>
 					</div>
 				</div>
@@ -84,7 +85,7 @@ const scenes = [
 		font-feature-settings: "palt";
 	}
 
-	.asked span {
+	.asked :global(span) {
 		display: block;
 	}
 	.when {

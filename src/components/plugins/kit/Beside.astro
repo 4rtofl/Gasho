@@ -5,6 +5,7 @@
 
 // On the page that lists the plugins: a panel beside a conversation that goes on. In a narrow card, the panel alone.
 import CircleCheck from "@lucide/astro/icons/circle-check";
+import { text } from "../../../texts.ts";
 
 interface Props {
 	/** How wide the conversation is, in px. */
@@ -20,9 +21,9 @@ const { talk, at, request, doing, tool, done } = Astro.props;
 ---
 
 <div class="talk" style={`width: ${talk}px`}>
-	<small>1 件目・あなた・{at}</small>
+	<small>{text("plugins-kit-prompt", { count: 1, time: at })}</small>
 	<p>{request}</p>
-	<div class="now"><i class="ring"></i><div><small>いまの様子</small><b>{doing}</b></div></div>
+	<div class="now"><i class="ring"></i><div><small>{text("app-happening")}</small><b>{doing}</b></div></div>
 	<p class="tool"><span class="swap">{done ? <><i class="ring out" style={`--at: ${done}s`} /><CircleCheck class="in" style={`--at: ${done}s`} /></> : <i class="ring" />}</span>{tool}</p>
 </div>
 <div class="panel" style={`--talk: ${talk}px`}><slot /></div>

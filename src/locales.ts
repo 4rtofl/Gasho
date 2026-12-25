@@ -99,6 +99,20 @@ export function read(language: string) {
 	return { texts, wrong };
 }
 
+/**
+ * What has Japanese of its own: what builds and checks the site, with its messages and the values of facts.ts, the words
+ * for the search, the catalog as the app has it, and the page of another design.
+ */
+const own = /^src\/(?:[\w.]+|components\/docs\/search|components\/plugins\/catalog|pages\/gasho)\.(?:ts|astro)$/;
+
+/** The lines of code that have a text in them. Comments, errors, and links to a heading of docs/ may have Japanese. */
+const saying = (code: string) =>
+	code
+		.replace(/\/\*.*?\*\/|<!--.*?-->/gs, (comment) => comment.replace(/[^\n]/g, ""))
+		.replace(/(?<=^|\s)\/\/.*$|\bError\(.*$|"(?:\/docs\/[^"#]*)?#[^"]*"/gm, "")
+		.split("\n")
+		.flatMap((line, index) => (/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(line) ? index + 1 : []));
+
 /** What is wrong with the texts: where to go, and what to do there. A text that is not translated yet is not. */
 export function problems() {
 	const { texts, wrong } = read(written);
@@ -106,6 +120,9 @@ export function problems() {
 	const named = new Set<string>();
 	for (const file of globSync("src/**/*.{ts,astro}")) {
 		const code = readFileSync(file, "utf8");
+		if (!own.test(file))
+			for (const line of saying(code))
+				wrong.push(`${file}:${line}  文がコードに書かれています。src/locales/${written}/ に移して、識別子で読みます`);
 		for (const [, name = ""] of code.matchAll(/"([\w-]+)"/g)) named.add(name);
 		if (!/ from "[./]+\/texts(?:\.ts)?"/.test(code)) continue;
 		for (const { 1: id = "", index } of code.matchAll(/\b(?:text|html)\(\s*"([^"]*)"/g)) {

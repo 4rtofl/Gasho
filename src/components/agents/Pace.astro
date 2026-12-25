@@ -4,36 +4,33 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The weekly limit as the app draws it, with its line at where the week is now, for three weeks. Both can be moved.
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 
 const weeks = [
-	{ name: "ペースを下回っている", used: 28, day: 3 },
-	{ name: "ペースを上回っている", used: 55, day: 3 },
-	{ name: "上限に近い", used: 92, day: 6 },
+	{ name: text("agents-pace-under"), used: 28, day: 3 },
+	{ name: text("agents-pace-over"), used: 55, day: 3 },
+	{ name: text("agents-pace-near"), used: 92, day: 6 },
 ];
 ---
 
 <div class="pace" data-weeks={JSON.stringify(weeks)}>
 	<div class="card">
-		<div class="line"><b>週の上限（すべてのモデル）</b><b data-percent>28%</b></div>
+		<div class="line"><b>{text("agents-week-limit")}</b><b data-percent>28%</b></div>
 		<div class="bar"><i class="used"></i><i class="now"></i></div>
-		<div class="line small"><span>12月26日（土）23:00 にリセット</span><span>現在：7日中<span data-day>3</span>日目</span></div>
+		<div class="line small"><span>{text("agents-week-reset")}</span><span set:html={html("agents-week-day", { day: 3 })} /></div>
 	</div>
 	<div class="ranges">
-		<label>使用量<input type="range" min="0" max="99" value="28" name="used" data-used /></label>
-		<label>経過日数<input type="range" min="1" max="7" value="3" name="today" data-today /></label>
+		<label>{text("agents-pace-used")}<input type="range" min="0" max="99" value="28" name="used" data-used /></label>
+		<label>{text("agents-pace-passed")}<input type="range" min="1" max="7" value="3" name="today" data-today /></label>
 	</div>
-	<p aria-live="polite" data-says>バーが線の手前にあるので、1 週間均等に使うペースを下回っています。</p>
+	<p aria-live="polite" data-says data-under={text("agents-pace-under-says")} data-over={text("agents-pace-over-says")}>{text("agents-pace-under-says")}</p>
 	<Controls scenes={weeks.map(({ name }) => ({ name, length: 6500 }))} />
 </div>
 
 <script>
 	import { loop } from "../film/loop.ts";
 	import { reserve } from "../film/reserve.ts";
-
-	const under = "バーが線の手前にあるので、1 週間均等に使うペースを下回っています。";
-	const over =
-		"バーが線を超えているので、1 週間均等に使うペースを上回っています。このまま使い続けると、リセット前に上限に達します。";
 
 	for (const root of document.querySelectorAll<HTMLElement>(".pace")) {
 		const used = root.querySelector<HTMLInputElement>("[data-used]");
@@ -42,7 +39,9 @@ const weeks = [
 			const at = root.querySelector(`[data-${name}]`);
 			if (at) at.textContent = text;
 		};
-		if (!used || !today) continue;
+		const says = root.querySelector<HTMLElement>("[data-says]");
+		if (!used || !today || !says) continue;
+		const { under = "", over = "" } = says.dataset;
 		const show = () => {
 			const percent = used.valueAsNumber;
 			const passed = ((today.valueAsNumber - 0.5) / 7) * 100;
@@ -51,7 +50,7 @@ const weeks = [
 			root.dataset["tone"] = percent >= 90 ? "danger" : percent >= 70 ? "warn" : "";
 			say("percent", `${percent}%`);
 			say("day", today.value);
-			say("says", percent <= passed ? under : over);
+			says.textContent = percent <= passed ? under : over;
 		};
 		show();
 		const weeks: { used: number; day: number }[] = JSON.parse(root.dataset.weeks ?? "[]");
@@ -69,8 +68,7 @@ const weeks = [
 				show();
 				player.hold();
 			});
-		const says = root.querySelector<HTMLElement>("[data-says]");
-		if (says) reserve(says, [under, over]);
+		reserve(says, [under, over]);
 	}
 </script>
 

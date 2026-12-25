@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // A conversation with code in its answer, to see the colors of a theme on.
+import { html, text } from "../../../texts.ts";
 import Answer from "./Answer.astro";
 
 interface Props {
@@ -12,11 +13,11 @@ interface Props {
 }
 ---
 
-<Answer at="10:12" request="注文 API の型定義を 1 か所にまとめて" took="10:20 · 8 分">
-	<strong class="title">型定義を api/order.ts にまとめました</strong>
-	<p>3 つのファイルで重複していた型を削除しました。<code>npm run typecheck</code> も成功しています。{Astro.props.open ? "コミットはまだしていません。" : <>PR <u>#38</u> を作成しました。</>}</p>
+<Answer at="10:12" request={text("plugins-kit-types-request")} took={text("plugins-kit-took-minutes", { time: "10:20", count: 8 })}>
+	<strong class="title">{text("plugins-kit-types-answer")}</strong>
+	<p set:html={html("plugins-kit-types-removed") + (Astro.props.open ? html("plugins-kit-types-open") : html("plugins-kit-types-pull"))} />
 	<div class="source">
-		<p>ts<span>コピー</span></p>
+		<p>ts<span>{text("app-copy")}</span></p>
 		<pre>export type Order = &#123;
   id: string;
   items: Item[];
@@ -49,7 +50,7 @@ interface Props {
 		font: inherit;
 		line-height: 1.65;
 	}
-	u {
+	p > :global(u) {
 		text-underline-offset: calc(2 * var(--u));
 	}
 </style>

@@ -18,9 +18,9 @@ export const colorNames = [
 export type Colors = Record<(typeof colorNames)[number], string>;
 
 /** The app's own colors and those of the two themes of the catalog, without transparency: a color input has none. */
-export const themes: { name: string; colors: Colors }[] = [
+export const themes: { id: "gasho" | "own" | "ayu" | "vscode"; colors: Colors }[] = [
 	{
-		name: "Gasho",
+		id: "gasho",
 		colors: {
 			background: "#0a0a0a",
 			foreground: "#fafafa",
@@ -35,7 +35,7 @@ export const themes: { name: string; colors: Colors }[] = [
 		},
 	},
 	{
-		name: "カスタム",
+		id: "own",
 		colors: {
 			background: "#0f2a22",
 			foreground: "#e8efe6",
@@ -50,7 +50,7 @@ export const themes: { name: string; colors: Colors }[] = [
 		},
 	},
 	{
-		name: "ayu Dark",
+		id: "ayu",
 		colors: {
 			background: "#10141c",
 			foreground: "#bfbdb6",
@@ -65,7 +65,7 @@ export const themes: { name: string; colors: Colors }[] = [
 		},
 	},
 	{
-		name: "VS Code Dark 2026",
+		id: "vscode",
 		colors: {
 			background: "#121314",
 			foreground: "#bbbebf",
@@ -83,60 +83,26 @@ export const themes: { name: string; colors: Colors }[] = [
 
 /** The plugins that can be put in and taken out. Each has parts in the window. */
 export const plugins = [
-	{ id: "github-implement", name: "GitHub Implement", does: "Issue と PR をセッションの隣のタブに表示" },
-	{ id: "remote-control-shell", name: "Remote Control Shell", does: "会話の横にターミナルを表示" },
-	{ id: "ok", name: "OK", does: "次に送る指示の候補を回答の下に表示" },
-	{ id: "kanban", name: "カンバン", does: "worktree と PR を、次に誰が動くかで列に分けて表示" },
-];
-
-/** Requests that the Kanban plugin suggests, the rule that Claude writes for each, and the card that it moves. */
-export const requests = [
-	{
-		id: "ci",
-		text: "CI が落ちている PR のカードを「自分の番」に置く",
-		answer: "CI が失敗した PR を「自分の番」に置くようにしました。",
-		card: "update-deps",
-		why: "CI が落ちた",
-	},
-	{
-		id: "draft",
-		text: "Draft の PR のカードを「自分の番」に置く",
-		answer: "Draft の PR を「自分の番」に置くようにしました。",
-		card: "contact-form",
-		why: "PR が Draft",
-	},
+	{ id: "github-implement" },
+	{ id: "remote-control-shell" },
+	{ id: "ok" },
+	{ id: "kanban" },
 ] as const;
 
-/** What the visitor may write, until they do. */
-export const label = "変更";
+/** Requests that the Kanban plugin suggests, and the card that each moves. */
+export const requests = [
+	{ id: "ci", card: "update-deps" },
+	{ id: "draft", card: "contact-form" },
+] as const;
+
+/** The color of a session at work, until the visitor chooses another. */
 export const working = "#f6339a";
 
 /**
- * What the window shows by itself at each depth, one after another, in ms. The numbers are of the themes, the plugins
- * and the requests above; `now` is what is there before anything moves.
+ * At each depth, the window shows some choices by itself, one after another (names.ts). This is the one that is there
+ * before anything moves: the numbers are of the themes, the plugins and the requests above.
  */
-export const shows: { now: number; scenes: { name: string; length: number }[] }[] = [
-	{
-		now: 0,
-		scenes: [
-			{ name: "半分ずつ比べる", length: 4500 },
-			{ name: "カスタマイズ後", length: 3500 },
-			{ name: "元の画面", length: 3500 },
-		],
-	},
-	{ now: 1, scenes: themes.map(({ name }) => ({ name, length: 4500 })) },
-	{ now: plugins.length - 1, scenes: plugins.map(({ name }) => ({ name, length: 4500 })) },
-	{
-		now: 1,
-		scenes: [
-			{ name: "変更前", length: 4000 },
-			{ name: "CI が落ちている PR", length: 8000 },
-			{ name: "Draft の PR", length: 8000 },
-		],
-	},
-	{ now: 0, scenes: [label, "差分", "レビュー"].map((name) => ({ name, length: 4000 })) },
-	{ now: 0, scenes: ["ピンク", "青", "紫"].map((name) => ({ name, length: 4000 })) },
-];
+export const stills = [0, 1, plugins.length - 1, 1, 0, 0];
 /** Where the line is in the scenes of the first, and the colors in those of the last. */
 export const splits = [47, 8, 92];
 export const ambers = [working, "#2b7fff", "#8e51ff"];

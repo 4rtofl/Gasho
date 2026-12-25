@@ -8,23 +8,31 @@ import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import Undo from "@lucide/astro/icons/undo-2";
+import { text } from "../../../texts.ts";
 
 const pulls = [
 	{
 		number: 47,
-		title: "検索結果を 20 件ずつ表示",
+		title: text("plugins-github-review-pull-search"),
 		by: "mio",
-		verdict: "マージ可能",
+		verdict: text("plugins-github-review-good"),
 		good: true,
 		at: 1.9,
-		act: "マージしてもらう",
+		act: text("plugins-github-review-merge"),
 	},
-	{ number: 49, title: "招待メールの再送に対応", by: "sora", verdict: "要修正", at: 2.8, act: "差し戻す" },
-	{ number: 32, title: "料金表をスマートフォン表示に対応", by: "ren" },
+	{
+		number: 49,
+		title: text("plugins-github-review-pull-invite"),
+		by: "sora",
+		verdict: text("plugins-github-review-bad"),
+		at: 2.8,
+		act: text("plugins-github-review-return"),
+	},
+	{ number: 32, title: text("plugins-github-review-pull-pricing"), by: "ren" },
 ];
 ---
 
-<div class="top"><span><b>レビューを頼まれた Pull request と自分の Pull request</b><small>3 件</small></span><span class="kit-button press"><Sparkles />まとめてレビューさせる</span></div>
+<div class="top"><span><b>{text("plugins-github-review-mine")}</b><small>{text("plugins-github-review-count", { count: 3 })}</small></span><span class="kit-button press"><Sparkles />{text("plugins-github-review-batch")}</span></div>
 <div class="rows">
 	{
 		pulls.map(({ number, title, by, verdict, good, at, act }) => (
@@ -33,7 +41,7 @@ const pulls = [
 				<div>
 					<p>
 						<b>{title}</b>
-						<span class="swap in" style="--at: 0.7s"><em class:list={{ out: verdict }} style={`--at: ${at ?? 0}s`}><i class="pulse" />レビュー中</em>{verdict && <em class:list={["in", good ? "good" : "bad"]} style={`--at: ${at}s`}><i />{verdict}</em>}</span>
+						<span class="swap in" style="--at: 0.7s"><em class:list={{ out: verdict }} style={`--at: ${at ?? 0}s`}><i class="pulse" />{text("plugins-github-review-reviewing")}</em>{verdict && <em class:list={["in", good ? "good" : "bad"]} style={`--at: ${at}s`}><i />{verdict}</em>}</span>
 					</p>
 					<small>#{number} · {by}<span class="in" style="--at: 0.7s"><FolderGit /><code>review-{number > 40 ? "sample-app" : "sample-site"}-{number}</code></span></small>
 				</div>

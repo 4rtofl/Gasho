@@ -14,6 +14,7 @@ import Minus from "@lucide/astro/icons/minus";
 import Monitor from "@lucide/astro/icons/monitor";
 import Square from "@lucide/astro/icons/square";
 import X from "@lucide/astro/icons/x";
+import { html, text } from "../../texts.ts";
 import { repositories, worktrees } from "./sample.ts";
 import Timeline from "./Timeline.astro";
 
@@ -28,12 +29,15 @@ const machines = [
 ];
 const finished = sessions.find(({ name }) => name === "sign-up");
 const scenes = [
-	{ name: "MacBook で開く", length: 3800 },
-	{ name: "MacBook を閉じる", length: 3800 },
-	{ name: "Windows で開く", length: 5400 },
+	{ name: text("home-machines-open"), length: 3800 },
+	{ name: text("home-machines-close"), length: 3800 },
+	{ name: text("home-machines-reopen"), length: 5400 },
 ];
-const steps = ["入力欄を配置する", "送信処理を実装する", "PR を作成する"];
-const label = `${machines.map(({ name }) => name).join("・")} で動く ${sessions.length} 個のセッションが、自分の Gasho サーバーを経由してアプリの一覧に表示される図。自分の MacBook を閉じている間も作業は続き、会社の Windows でアプリを開くと完了した回答を読める`;
+const steps = [text("home-machines-step-fields"), text("home-machines-step-sending"), text("home-machines-step-pull")];
+const label = text("home-machines-picture", {
+	machines: machines.map(({ name }) => name).join(text("common-between")),
+	sessions: sessions.length,
+});
 
 /** Goes on, turns aside at `knee`, and goes on again. */
 function step(
@@ -182,8 +186,8 @@ const nth = (place: number) => `--nth: ${place}`;
 				))
 			}
 			<rect class="hub" x={wide.hub - 8} y={wide.middle - 62} width="16" height="124" rx="8" />
-			<text class="server" x={wide.hub} y={wide.middle - 94} text-anchor="middle">Gasho サーバー</text>
-			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">自宅か VPS</text>
+			<text class="server" x={wide.hub} y={wide.middle - 94} text-anchor="middle">{text("home-server-hub")}</text>
+			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">{text("home-machines-server")}</text>
 		</svg>
 		<svg class="slim" viewBox="0 0 330 200" aria-hidden="true">
 			{slim.machines.map(({ name, os, place }) => <><text class="machine" x={place} y="13" text-anchor="middle">{name}</text><text class="note" x={place} y="31" text-anchor="middle">{os}</text></>)}
@@ -201,12 +205,12 @@ const nth = (place: number) => `--nth: ${place}`;
 				<rect class="hub" x={slim.hub - 7} y={slim.middle - 56} width="14" height="112" rx="7" />
 			</g>
 			{slim.sessions.map(({ place, at }) => place === finished?.place && <g class="bell"><circle cx={at} cy={slim.dot} r="7" /><BellDot x={at - 7} y={slim.dot - 7} width="14" height="14" /></g>)}
-			<text class="server" x={slim.middle + 64} y={slim.hub + 4.5}>Gasho サーバー</text>
-			<text class="note small" x={slim.middle + 64} y={slim.hub + 21}>自宅か VPS</text>
+			<text class="server" x={slim.middle + 64} y={slim.hub + 4.5}>{text("home-server-hub")}</text>
+			<text class="note small" x={slim.middle + 64} y={slim.hub + 21}>{text("home-machines-server")}</text>
 		</svg>
 
 		<div class="screen" aria-hidden="true">
-			<p class="meanwhile"><span>閉じている間も作業は続く</span></p>
+			<p class="meanwhile"><span>{text("home-machines-meanwhile")}</span></p>
 			<div class="window">
 				<div class="sidebar">
 					<div class="brand"><span class="mac"><i /><i /><i /></span><img src="/icon.svg" alt="" />Gasho</div>
@@ -225,25 +229,25 @@ const nth = (place: number) => `--nth: ${place}`;
 					}
 				</div>
 				<div class="main">
-					<div class="bar"><span class="tab">登録画面</span><span class="windows"><Minus /><Square /><X /></span></div>
+					<div class="bar"><span class="tab">{text("sample-sign-up")}</span><span class="windows"><Minus /><Square /><X /></span></div>
 					<div class="talk">
-						<small>4 件目 · あなた · 7:59</small>
-						<p>登録画面を仕上げて PR&nbsp;を作って</p>
+						<small>{text("app-prompt", { count: 4, time: "7:59" })}</small>
+						<p>{text("home-machines-ask")}</p>
 						<div class="card before">
-							<div><b>作業の工程</b><small>3 件中 1 件完了</small></div>
+							<div><b>{text("window-steps")}</b><small>{text("window-steps-done", { all: steps.length, done: 1 })}</small></div>
 							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span><span>{name}</span></p>)}
 						</div>
 						<div class="card after">
-							<div><b>Claude</b><small>完了 8:12 · 13 分</small></div>
-							<strong><span class="phrase">登録画面を完成させ、</span><wbr /><span class="phrase">PR&nbsp;#46 を作成しました</span></strong>
-							<p>登録済みのメールアドレスを入力した場合は、ログインを案内します。</p>
+							<div><b>Claude</b><small>{text("window-done", { time: "8:12", minutes: 13 })}</small></div>
+							<strong set:html={html("home-machines-answer")} />
+							<p>{text("home-machines-answer-more")}</p>
 						</div>
 					</div>
 				</div>
 			</div>
 			<div class="computers">
-				<span class="home"><Laptop /><span>自分の MacBook<em>8:05 に閉じた</em></span></span>
-				<span class="office"><Monitor /><span>会社の Windows<em>8:40 に開いた</em></span></span>
+				<span class="home"><Laptop /><span>{text("sample-own-macbook")}<em>{text("home-machines-closed-at", { time: "8:05" })}</em></span></span>
+				<span class="office"><Monitor /><span>{text("sample-work-windows")}<em>{text("home-machines-opened-at", { time: "8:40" })}</em></span></span>
 			</div>
 		</div>
 	</div>

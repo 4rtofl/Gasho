@@ -23,23 +23,24 @@ import Pencil from "@lucide/astro/icons/pencil";
 import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Trash from "@lucide/astro/icons/trash";
+import { html, text } from "../../../texts.ts";
 import { during } from "./film.ts";
 import Review from "./Review.astro";
 
 const asked = during(["talking", "approved"]);
 const approved = during(["approved"]);
 const tabs = [
-	{ icon: MessagesSquare, label: "会話", open: {} },
+	{ icon: MessagesSquare, label: text("plugins-github-implement-tab-talk"), open: {} },
 	{
 		icon: GitCommit,
-		label: "コミット",
+		label: text("plugins-github-implement-tab-commits"),
 		counts: [
 			{ count: 3, when: asked },
 			{ count: 4, when: approved },
 		],
 	},
-	{ icon: ListChecks, label: "チェック", counts: [{ count: 4, when: {} }] },
-	{ icon: FileDiff, label: "ファイル", counts: [{ count: 5, when: {} }] },
+	{ icon: ListChecks, label: text("plugins-github-implement-tab-checks"), counts: [{ count: 4, when: {} }] },
+	{ icon: FileDiff, label: text("plugins-github-implement-tab-files"), counts: [{ count: 5, when: {} }] },
 ];
 const open = during(["talking", "merged"]);
 const merged = during(["merged"]);
@@ -50,35 +51,35 @@ const merged = during(["merged"]);
 		<i class="read" {...during(["reading", "back"])}></i>
 		<i class="near" data-spot="head"></i>
 		<div class="where"><span>Pull request #42 · example/sample-app</span><span class="kit-button small ghost">GitHub<ArrowUpRight /></span><RefreshCw /></div>
-		<div class="title"><b>ログインエラーを修正</b><Pencil /></div>
+		<div class="title"><b>{text("sample-login-error-pull")}</b><Pencil /></div>
 		<div class="state">
 			<span class="kit-badge success" {...open}><GitPullRequest />Open</span>
 			<span class="kit-badge merged appears" {...merged}><GitMerge />Merged</span>
-			<span {...asked}>you が 20 分前に作成</span><span {...approved}>you が 40 分前に作成</span><span {...asked}>更新 3 分前</span><span {...during(["approved", "merged"])}>更新 1 分前</span><span {...merged}>更新 たった今</span>
-			<span class="actions" {...open}><span class="kit-button small">Draft に戻す</span><span class="kit-button small">Pull request を閉じる</span></span>
+			<span {...asked}>{text("plugins-github-implement-made", { count: 20 })}</span><span {...approved}>{text("plugins-github-implement-made", { count: 40 })}</span><span {...asked}>{text("plugins-github-implement-updated", { ago: text("app-minutes-ago", { count: 3 }) })}</span><span {...during(["approved", "merged"])}>{text("plugins-github-implement-updated", { ago: text("app-minutes-ago", { count: 1 }) })}</span><span {...merged}>{text("plugins-github-implement-updated", { ago: text("app-just-now") })}</span>
+			<span class="actions" {...open}><span class="kit-button small">{text("plugins-github-implement-to-draft")}</span><span class="kit-button small">{text("plugins-github-implement-close")}</span></span>
 		</div>
-		<div class="row"><span>ブランチ</span><code>fix/login-error <s>→</s> main</code><span class="lines"><b {...asked}>+41</b><b {...approved}>+48</b> <i>−12</i></span><span class="kit-badge warning" {...asked}><u></u>修正の依頼あり</span><span class="kit-badge success" {...approved}><u></u>承認済み</span></div>
+		<div class="row"><span>{text("plugins-github-implement-branch")}</span><code>fix/login-error <s>→</s> main</code><span class="lines"><b {...asked}>+41</b><b {...approved}>+48</b> <i>−12</i></span><span class="kit-badge warning" {...asked}><u></u>{text("plugins-github-implement-changes-requested")}</span><span class="kit-badge success" {...approved}><u></u>{text("plugins-github-implement-approved")}</span></div>
 
 		<div class="merge" {...asked}>
 			<span class="mark"><Ban /></span>
-			<div><b>マージできません</b><small>修正の依頼が出ています</small></div>
-			<span class="kit-button">自動マージを入れる</span>
+			<div><b>{text("plugins-github-implement-cannot")}</b><small>{text("plugins-github-implement-cannot-why")}</small></div>
+			<span class="kit-button">{text("plugins-github-implement-auto")}</span>
 		</div>
 		<div class="merge can" {...during(["approved", "confirming"], ["merging", "merged"])}>
 			<span class="mark"><CircleCheck /></span>
-			<div><b>マージできます</b><small>Squash・ブランチは残す</small></div>
-			<span class="split" data-spot="merge" {...during(["approved", "confirming"])}><span class="kit-button primary"><GitMerge />マージする…</span><span class="kit-button primary"><ChevronDown /></span></span>
-			<span class="kit-button primary doing" {...during(["merging", "merged"])}><LoaderCircle class="kit-spin" />マージしています…</span>
+			<div><b>{text("plugins-github-implement-can")}</b><small>{text("plugins-github-implement-can-how")}</small></div>
+			<span class="split" data-spot="merge" {...during(["approved", "confirming"])}><span class="kit-button primary"><GitMerge />{text("plugins-github-implement-merge")}</span><span class="kit-button primary"><ChevronDown /></span></span>
+			<span class="kit-button primary doing" {...during(["merging", "merged"])}><LoaderCircle class="kit-spin" />{text("plugins-github-implement-merging")}</span>
 		</div>
 		<div class="merge can" {...during(["confirming", "merging"])}>
 			<span class="mark"><GitMerge /></span>
-			<div><b>Squash でマージしますか？</b><small>ここでは元に戻せません</small></div>
-			<span class="kit-button">やめる</span><span class="kit-button primary" data-spot="confirm">マージする</span>
+			<div><b>{text("plugins-github-implement-sure")}</b><small>{text("plugins-github-implement-sure-why")}</small></div>
+			<span class="kit-button">{text("plugins-kit-cancel")}</span><span class="kit-button primary" data-spot="confirm">{text("plugins-github-implement-sure-merge")}</span>
 		</div>
 		<div class="cleanup appears" {...merged}>
-			<b><FolderX />マージ済み</b>
-			<p>この Pull request はマージされました。<code>fix/login-error</code> の worktree が要らなければ、中のセッションと一緒に削除できます。</p>
-			<span class="kit-button danger" data-spot="remove"><Trash />worktree とセッションを削除…</span>
+			<b><FolderX />{text("plugins-github-implement-merged")}</b>
+			<p set:html={html("plugins-github-implement-merged-says")} />
+			<span class="kit-button danger" data-spot="remove"><Trash />{text("plugins-github-implement-remove")}</span>
 		</div>
 
 		<div class="tabs">
@@ -91,29 +92,29 @@ const merged = during(["merged"]);
 		<div class="talk"><Review /></div>
 	</div>
 	<div class="side">
-		<div><b>レビュアー</b><span class="kit-badge outline warning" {...asked}><CircleAlert />mio<small>修正を依頼</small></span><span class="kit-badge outline success" {...approved}><CircleCheck />mio<small>承認</small></span></div>
-		<div><b>担当</b><span class="kit-badge outline">you</span></div>
-		<div><b>ラベル</b><span class="kit-badge outline"><u class="bug"></u>bug</span></div>
-		<div><b>マイルストーン</b><span class="none">なし<Plus /></span></div>
-		<div><b>閉じる Issue</b><span class="issue"><span {...open}><CircleDot /></span><span class="closed" {...merged}><CircleCheck /></span>#40 パスワードを間違えても何も表示されない</span></div>
+		<div><b>{text("plugins-github-implement-reviewers")}</b><span class="kit-badge outline warning" {...asked}><CircleAlert />mio<small>{text("plugins-github-implement-request-changes")}</small></span><span class="kit-badge outline success" {...approved}><CircleCheck />mio<small>{text("plugins-github-implement-approval")}</small></span></div>
+		<div><b>{text("plugins-github-implement-assignees")}</b><span class="kit-badge outline">you</span></div>
+		<div><b>{text("plugins-github-implement-labels")}</b><span class="kit-badge outline"><u class="bug"></u>bug</span></div>
+		<div><b>{text("plugins-github-implement-milestone")}</b><span class="none">{text("plugins-github-implement-no-milestone")}<Plus /></span></div>
+		<div><b>{text("plugins-github-implement-closes")}</b><span class="issue"><span {...open}><CircleDot /></span><span class="closed" {...merged}><CircleCheck /></span>#40 {text("plugins-kit-login-issue")}</span></div>
 	</div>
 </div>
 
 <div class="shade" {...during(["asking", "removed"])}>
 	<div class="dialog appears" data-spot="dialog">
-		<b>worktree とセッションを削除</b>
+		<b>{text("plugins-github-implement-remove-heading")}</b>
 		<dl>
-			<dt>フォルダー</dt><dd>/work/login-error</dd>
-			<dt>ブランチ</dt><dd><GitBranch />fix/login-error</dd>
+			<dt>{text("plugins-github-implement-remove-folder")}</dt><dd>/work/login-error</dd>
+			<dt>{text("plugins-github-implement-branch")}</dt><dd><GitBranch />fix/login-error</dd>
 			<dt>working server</dt><dd class="plain">mac-mini</dd>
 		</dl>
-		<p>一緒に終わるセッション（1）</p>
-		<p class="listed">ログインエラー</p>
-		<p class="also"><i>✓</i>ローカルのブランチ <code>fix/login-error</code> も消す</p>
+		<p>{text("plugins-github-implement-remove-sessions", { count: 1 })}</p>
+		<p class="listed">{text("sample-login-error")}</p>
+		<p class="also"><i>✓</i><Fragment set:html={html("plugins-github-implement-remove-branch")} /></p>
 		<div class="end">
-			<span class="kit-button">やめる</span>
-			<span class="kit-button danger" data-spot="delete" {...during(["asking", "removing"])}><Trash />削除する</span>
-			<span class="kit-button danger doing" {...during(["removing", "removed"])}><LoaderCircle class="kit-spin" />削除しています…</span>
+			<span class="kit-button">{text("plugins-kit-cancel")}</span>
+			<span class="kit-button danger" data-spot="delete" {...during(["asking", "removing"])}><Trash />{text("plugins-github-implement-remove-sure")}</span>
+			<span class="kit-button danger doing" {...during(["removing", "removed"])}><LoaderCircle class="kit-spin" />{text("plugins-github-implement-removing")}</span>
 		</div>
 	</div>
 </div>
@@ -148,7 +149,9 @@ const merged = during(["merged"]);
 	b {
 		font-weight: 600;
 	}
-	code {
+	code,
+	.cleanup :global(code),
+	.also :global(code) {
 		font-family: var(--mono);
 	}
 	u {

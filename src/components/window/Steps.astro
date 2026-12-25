@@ -5,6 +5,7 @@
 
 // The steps of the agent's work beside its answer, while it waits to go on.
 import Check from "@lucide/astro/icons/check";
+import { text } from "../../texts.ts";
 
 interface Props {
 	/** The last one is the step now. */
@@ -16,15 +17,15 @@ const [now, ...before] = steps.toReversed();
 ---
 
 <div class="steps appears">
-	<div class="count"><b>作業工程</b><span>{steps.length} / {steps.length}</span></div>
+	<div class="count"><b>{text("window-steps-beside")}</b><span>{steps.length} / {steps.length}</span></div>
 	{before.toReversed().map((name) => <div class="step"><span class="mark"><Check stroke-width={3} /></span>{name}</div>)}
 	<div class="step now">
 		<span class="mark"></span>
 		<div>
 			<b>{now}</b>
 			<div class="waits">
-				<span>待っているもの</span>{waits.on}
-				<span>終わったら</span>{waits.then}
+				<span>{text("window-steps-waits")}</span>{waits.on}
+				<span>{text("window-steps-then")}</span>{waits.then}
 			</div>
 		</div>
 	</div>

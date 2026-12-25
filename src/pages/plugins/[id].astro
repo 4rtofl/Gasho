@@ -7,7 +7,7 @@ import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
-import { browserOnly, type Plugin, plugins } from "../../components/plugins/catalog.ts";
+import { browserOnly, inBrowser, type Plugin, plugins } from "../../components/plugins/catalog.ts";
 import { buttons, demos } from "../../components/plugins/demos.ts";
 import { byOrder, groups } from "../../components/plugins/groups.ts";
 import { mores } from "../../components/plugins/mores.ts";
@@ -88,7 +88,7 @@ const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 							<li><b>Gasho をインストールする</b><a href="/download/">ダウンロードページ</a>の手順で進めます。Gasho サーバー（アプリと、エージェントを実行するマシンの間の通信を中継するプログラム）とエージェントは、同じ 1&nbsp;台のマシンで動かせます。</li>
 							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーをインストールしたマシンで <code>gh auth login</code> を実行します。プラグインの一覧を取得するときに、GitHub CLI を使うためです。{gh && "このプラグインは、エージェントを実行するマシンの GitHub CLI も使います。エージェントを別のマシンで動かしている場合は、そのマシンでもログインしてください。"}</li>
 							{node && <li><b><a href="https://nodejs.org/ja/download">Node.js</a> 24 以上をインストールする</b>エージェントを実行するすべてのマシンにインストールします。このプラグインの処理の一部が、マシンの Node.js で動くためです。</li>}
-							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;マシン&gt;:7740</code> を開きます。<code>&lt;マシン&gt;</code> は、Gasho サーバーをインストールしたマシンの名前か IP アドレスに置き換えます（そのマシンで開く場合は <code>127.0.0.1</code>）。初回は登録コードを求められるので、そのマシンで <code>gasho-hub pair</code> を実行し、発行されたコードを入力します。</li>}
+							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>{inBrowser}</code> を開きます。<code>&lt;マシン&gt;</code> は、Gasho サーバーをインストールしたマシンの名前か IP アドレスに置き換えます（そのマシンで開く場合は <code>127.0.0.1</code>）。初回は登録コードを求められるので、そのマシンで <code>gasho-hub pair</code> を実行し、発行されたコードを入力します。</li>}
 						</ul>
 					</details>
 					<ol>

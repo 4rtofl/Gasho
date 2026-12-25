@@ -2,7 +2,18 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { type Topic, topics } from "./topics.ts";
+import { plugins } from "../plugins/catalog.ts";
+import { type Topic, type TopicId, topics } from "./topics.ts";
+
+/** What there is to choose from. Apart from `topics`, which the browser gets too. */
+export const choices: Record<TopicId, string> = {
+	server: "自宅の Mac か VPS",
+	machines: "Mac・Linux、複数台も可",
+	board: "Claude に指示して変更",
+	plugins: `カタログの ${plugins.length} 個と自作`,
+	agents: "Claude Code・Codex ほか",
+	triggers: "レビュー・CI・時刻",
+};
 
 /** In px from the center of the circles, x to the right and y down. */
 type Point = [x: number, y: number];

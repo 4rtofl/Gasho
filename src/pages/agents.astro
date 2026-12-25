@@ -9,6 +9,7 @@ import Pace from "../components/agents/Pace.astro";
 import Same from "../components/agents/Same.astro";
 import Copy from "../components/Copy.astro";
 import Table from "../components/Table.astro";
+import { accounts } from "../facts.ts";
 import Page from "../layouts/Page.astro";
 
 const picks = [
@@ -78,7 +79,7 @@ const ready = [
 		<section id="accounts">
 			<div class="text">
 				<h2><span class="phrase">仕事用と個人用の</span><span class="phrase">アカウントを</span><span class="phrase">使い分ける</span></h2>
-				<p>Claude Code・Codex・Antigravity では、複数のアカウントを登録できます。上限は、最初にログインしたアカウントを含めてエージェントごとに 20 個です。アカウントはセッションごとに選べるので、別々のアカウントのセッションを同時に動かすこともできます。</p>
+				<p>Claude Code・Codex・Antigravity では、複数のアカウントを登録できます。上限は、最初にログインしたアカウントを含めてエージェントごとに {accounts} 個です。アカウントはセッションごとに選べるので、別々のアカウントのセッションを同時に動かすこともできます。</p>
 				<p>Claude Code では、進行中の会話を別のアカウントに切り替えて続けられます。切り替えられるのは、作業が終わって待機中のときです。</p>
 			</div>
 			<Accounts />

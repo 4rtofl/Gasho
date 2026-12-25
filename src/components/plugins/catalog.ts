@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { webPort } from "../../facts.ts";
+
 export interface Plugin {
 	id: string;
 	name: string;
@@ -347,5 +349,7 @@ export const plugins: Plugin[] = [
 
 /** The ones that show in the browser only, until 4rtofl/Gasho.Epic#1678. Without any, no page says where a plugin works. */
 export const browserOnly = plugins.filter(({ inApp }) => !inApp);
+/** Where the ones of `browserOnly` are: Gasho in a browser. */
+export const inBrowser = `http://<マシン>:${webPort}`;
 /** The same for one written in TypeScript, as on /plugins/make/. That issue leaves it out: the app shows the ones in Rust. */
 export const typescriptInApp: boolean = false;

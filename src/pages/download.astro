@@ -7,10 +7,18 @@ import Plus from "@lucide/astro/icons/plus";
 import Copy from "../components/Copy.astro";
 import Dashboard from "../components/download/Dashboard.astro";
 import Rail from "../components/Rail.astro";
+import { codeMinutes, downloads, edition, glibc, hubPort, ubuntu, webPort } from "../facts.ts";
+import { alone, block, code, commands, startOnLinux } from "../install.ts";
 import Page from "../layouts/Page.astro";
 
-const latest = (repository: string, file: string) =>
-	`https://github.com/4rtofl/${repository}/releases/latest/download/${file}`;
+const got = (program: keyof typeof downloads, system: "macos" | "windows" | "linux") => {
+	const { file, megabytes } = downloads[program][system];
+	return { href: downloads[program].folder + file, size: `${file.slice(file.indexOf(".") + 1)}・${megabytes} MB` };
+};
+/** The app's name in a sentence, where it does not break. */
+const named = edition.name.replace(" ", "\u00a0");
+/** The number of a command among those for a single machine, after which the app is opened. */
+const step = (name: (typeof alone)[number]) => alone.indexOf(name) + 1;
 
 const systems = [
 	{
@@ -19,11 +27,11 @@ const systems = [
 		needs: "Apple シリコンの Mac に対応しています。",
 		here: "この Mac",
 		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
-		installer: { file: "gasho-installer-darwin-arm64.zip", size: "zip・7 MB" },
-		app: { file: "gasho-gpui-darwin-arm64.zip", size: "zip・32 MB" },
+		installer: got("installer", "macos"),
+		app: got("app", "macos"),
 		run: "展開して Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
-		open: "展開し、<code>Gasho\u00a0Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
-		put: "「アプリケーション」フォルダーにある <code>Gasho\u00a0Canary</code> を開きます。",
+		open: `展開し、<code>${named}.app</code> を「アプリケーション」フォルダーに移して開きます。`,
+		put: `「アプリケーション」フォルダーにある <code>${named}</code> を開きます。`,
 	},
 	{
 		id: "windows",
@@ -32,8 +40,8 @@ const systems = [
 		here: "この Windows パソコン",
 		// PowerShell has no ssh-copy-id.
 		key: 'ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub |\n  ssh <ユーザー名>@<アドレス> "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"',
-		installer: { file: "gasho-installer-windows-x64.zip", size: "zip・9 MB" },
-		app: { file: "gasho-gpui-windows-x64.zip", size: "zip・37 MB" },
+		installer: got("installer", "windows"),
+		app: got("app", "windows"),
 		run: "展開して gasho-installer.exe を開きます。署名がまだないため、SmartScreen の警告が表示されることがあります。その場合は、「詳細情報」の「実行」を押します。",
 		open: "展開して <code>gasho-gpui.exe</code> を開きます。SmartScreen の警告が表示された場合は、「詳細情報」の「実行」を押します。",
 		put: "エクスプローラーのアドレスバーに <code>%LOCALAPPDATA%\\Programs\\gasho-gpui</code> と入力し、<code>gasho-gpui.exe</code> を開きます。スタートメニューには登録されないため、タスクバーにピン留めしておくと便利です。",
@@ -41,16 +49,15 @@ const systems = [
 	{
 		id: "linux",
 		name: "Linux",
-		needs: "x86_64・glibc 2.35 以降（Ubuntu\u00a022.04 以降、Debian\u00a012 以降）の X11 と Wayland に対応しています。",
+		needs: `x86_64・glibc ${glibc} 以降（Ubuntu\u00a0${ubuntu} 以降、Debian\u00a012 以降）の X11 と Wayland に対応しています。`,
 		here: "この Linux マシン",
 		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
-		installer: { file: "gasho-installer-linux-x64.tar.gz", size: "tar.gz・15 MB" },
-		app: { file: "gasho-gpui-linux-x64.tar.gz", size: "tar.gz・42 MB" },
+		installer: got("installer", "linux"),
+		app: got("app", "linux"),
 		run: "展開して gasho-installer を開きます。",
 		open: "ダウンロードしたあと、次のコマンドを実行すると起動します。1 行目は、画面の表示に必要なライブラリをインストールするコマンドです。",
 		put: "アプリの一覧から <code>Gasho</code> を開きます。",
-		command:
-			"sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers\nmkdir -p ~/gasho\ntar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho\n~/gasho/gasho-gpui",
+		command: startOnLinux,
 	},
 ];
 const places = [
@@ -58,9 +65,9 @@ const places = [
 	{ id: "there", name: "SSH で接続できる別のマシン" },
 ];
 const programs = [
-	{ name: "アプリ", does: "作業の様子を見て、指示を送る", step: 5 },
-	{ name: "Gasho サーバー", does: "アプリとの通信を中継する", step: 1 },
-	{ name: "gasho-daemon", does: "セッションを管理する", step: 3 },
+	{ name: "アプリ", does: "作業の様子を見て、指示を送る", step: alone.length + 1 },
+	{ name: "Gasho サーバー", does: "アプリとの通信を中継する", step: step("hub") },
+	{ name: "gasho-daemon", does: "セッションを管理する", step: step("daemon") },
 	{ name: "Claude Code など", does: "先にインストールしておく", before: true },
 ];
 
@@ -113,10 +120,10 @@ const steps = [
 	{
 		name: "手元のパソコン",
 		screen: "3　Desktop",
-		text: "worktree とセッションを操作するアプリをインストールします。アプリの登録は、インストーラーが自動で行います。現在配布しているのは、新機能を先に試せる Gasho Canary です。正式版の Gasho は、これから公開する予定です。",
-		what: "Gasho Canary",
+		text: `worktree とセッションを操作するアプリをインストールします。アプリの登録は、インストーラーが自動で行います。${edition.now}${edition.later}`,
+		what: edition.name,
 		where: "インストーラーを開いたパソコン",
-		on: "macOS（Apple シリコン）・Windows・Linux（x86_64・glibc 2.35 以降）",
+		on: `macOS（Apple シリコン）・Windows・Linux（x86_64・glibc ${glibc} 以降）`,
 	},
 	{
 		name: "操作対象のパソコン",
@@ -161,7 +168,7 @@ const steps = [
 				{
 					systems.map(({ id, needs, app }) => (
 						<div data-system={id}>
-							<a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>
+							<a class="button" href={app.href}>アプリをダウンロード</a>
 							<p>{app.size}<br />{needs}</p>
 							<p>アプリを開くのは最後の手順です。ダウンロードしている間に、<a href="#command">下のコマンドを 1 から順に</a>実行してください。</p>
 						</div>
@@ -172,7 +179,7 @@ const steps = [
 				{
 					systems.map(({ id, needs, installer, run }) => (
 						<div data-system={id}>
-							<a class="button" href={latest("Gasho.Installer", installer.file)}>インストーラーをダウンロード</a>
+							<a class="button" href={installer.href}>インストーラーをダウンロード</a>
 							<p>{installer.size}<br />{needs}</p>
 							<p>{run}</p>
 						</div>
@@ -210,20 +217,20 @@ const steps = [
 			<ol>
 				<li>
 					<h3>Gasho サーバーをインストールする</h3>
-					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>Gasho サーバーのプログラム（<code>gasho-hub</code>）がインストールされ、バックグラウンドで起動します。</p></div>
+					<div><pre tabindex="0"><code>{block(commands.hub)}</code></pre><p>Gasho サーバーのプログラム（<code>gasho-hub</code>）がインストールされ、バックグラウンドで起動します。</p></div>
 				</li>
 				<li>
 					<h3>登録コードを発行する</h3>
 					<div>
-						<pre tabindex="0"><code>gasho-hub pair</code></pre>
-						<p>マシンやアプリを Gasho サーバーに登録するためのコードです。有効期限は 10 分で、1 回だけ使えます。<code>gasho-hub</code> が見つからないと表示された場合は、ターミナルを開き直してください。</p>
+						<pre tabindex="0"><code>{block(commands.pair)}</code></pre>
+						<p>マシンやアプリを Gasho サーバーに登録するためのコードです。有効期限は {codeMinutes} 分で、1 回だけ使えます。<code>gasho-hub</code> が見つからないと表示された場合は、ターミナルを開き直してください。</p>
 						<label class="paste"><span>発行されたコードをここに貼り付けると、次のコマンドに反映されます</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
 					</div>
 				</li>
 				<li>
 					<h3>gasho-daemon をインストールする</h3>
 					<div>
-						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre>
+						<pre tabindex="0"><code>{block(commands.daemon).replace(code, "")}<span class="pasted">{code}</span></code></pre>
 						<p>最後に、必要なものがそろっているかを確認した結果が表示されます。<code>✗</code> の行は、表示された案内のとおりに直してください。Codex だけを使う場合は、Claude Code の行が <code>✗</code> のままでも問題ありません。</p>
 						<p data-system="linux">Linux でログアウト中も動かすには、<code>loginctl enable-linger</code> も実行します。</p>
 					</div>
@@ -231,20 +238,20 @@ const steps = [
 				<li>
 					<h3>アプリから許可できるようにする（Claude Code）</h3>
 					<div>
-						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
+						<pre tabindex="0"><code>{block(commands.hooks)}</code></pre>
 						<p>Claude Code がコマンド実行の許可や計画の承認を求めてきたときに、アプリから答えられるようになります。作業が終わったことの通知にも使います。Claude Code の設定（<code>~/.claude/settings.json</code>）に項目を追加し、変更前の内容は同じフォルダーにバックアップします。Claude Code を使わない場合は不要です。</p>
 					</div>
 				</li>
 				<li>
 					<h3>アプリを開いて接続する</h3>
 					<div>
-						{systems.map(({ id, app, open, command }) => <div data-system={id}><p class="first"><a href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>していない場合は、ここでダウンロードします。現在配布しているのは、新機能を先に試せる Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を実行し、発行されたコードをアプリの画面に入力して「登録する」を押すと、接続が完了します。</p></div>)}
+						{systems.map(({ id, app, open, command }) => <div data-system={id}><p class="first"><a href={app.href}>アプリをダウンロード</a>していない場合は、ここでダウンロードします。{edition.now}<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を実行し、発行されたコードをアプリの画面に入力して「登録する」を押すと、接続が完了します。</p></div>)}
 						<dl>
-							<div><dt>登録コード</dt><dd>ここで発行したコード（手順 2 で発行したコードは使えません）</dd></div>
+							<div><dt>登録コード</dt><dd>ここで発行したコード（手順 {step("pair")} で発行したコードは使えません）</dd></div>
 							<div><dt>この端末の名前</dt><dd>パソコンの名前が入力されています。変更は不要です</dd></div>
-							<div><dt>接続先サーバー</dt><dd><code>http://localhost:7742</code> が入力されています。手順 3 の <code>127.0.0.1</code> と同じ接続先なので、変更は不要です</dd></div>
+							<div><dt>接続先サーバー</dt><dd><code>http://localhost:{hubPort}</code> が入力されています。手順 {step("daemon")} の <code>127.0.0.1</code> と同じ接続先なので、変更は不要です</dd></div>
 						</dl>
-						<p>ブラウザーで開く場合は、<code>http://127.0.0.1:7740</code> にアクセスし、新しく発行したコードを入力します。</p>
+						<p>ブラウザーで開く場合は、<code>http://127.0.0.1:{webPort}</code> にアクセスし、新しく発行したコードを入力します。</p>
 					</div>
 				</li>
 			</ol>
@@ -299,7 +306,7 @@ const steps = [
 				<li>
 					<h3>アプリから許可できるようにする（Claude Code）</h3>
 					<div>
-						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
+						<pre tabindex="0"><code>{block(commands.hooks)}</code></pre>
 						<p>エージェントを実行するマシンに <code>ssh</code> で接続し、マシンごとに実行します。Claude Code がコマンド実行の許可や計画の承認を求めてきたときに、アプリから答えられるようになります。作業が終わったことの通知にも使います。Claude Code を使わない場合は不要です。</p>
 					</div>
 				</li>
@@ -333,7 +340,7 @@ const steps = [
 			<h2><span class="phrase">ダウンロードできる</span><span class="phrase">ファイル</span></h2>
 			<table>
 				<thead><tr><th scope="col">OS</th><th scope="col">アプリ</th><th scope="col">インストーラー<span class="phrase">（別のマシンに</span><span class="phrase">インストールする場合）</span></th></tr></thead>
-				<tbody>{systems.map(({ name, app, installer }) => <tr><th scope="row">{name}</th><td><a href={latest("Gasho.GPUI", app.file)}>ダウンロード</a><span>{app.size}</span></td><td><a href={latest("Gasho.Installer", installer.file)}>ダウンロード</a><span>{installer.size}</span></td></tr>)}</tbody>
+				<tbody>{systems.map(({ name, app, installer }) => <tr><th scope="row">{name}</th><td><a href={app.href}>ダウンロード</a><span>{app.size}</span></td><td><a href={installer.href}>ダウンロード</a><span>{installer.size}</span></td></tr>)}</tbody>
 			</table>
 			<p>過去のバージョンは GitHub の Releases で公開しています：<a href="https://github.com/4rtofl/Gasho.GPUI/releases">アプリ</a>・<a href="https://github.com/4rtofl/Gasho.Installer/releases">インストーラー</a></p>
 		</section>

@@ -11,6 +11,7 @@ import { requests, themes } from "../components/customize/values.ts";
 import Written from "../components/customize/Written.astro";
 import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
 import Table from "../components/Table.astro";
+import { pluginPlaces } from "../facts.ts";
 import Page from "../layouts/Page.astro";
 
 const both = "アプリとブラウザー";
@@ -107,7 +108,7 @@ const table = [
 			<section id="own-parts" data-depth="4">
 				<Lines depth={4} />
 				<h2>プラグインを作る</h2>
-				<p>カタログにない機能は、プラグインとして自作できます。画面は React と TypeScript、エージェントを実行するマシンで動く処理は Node.js か Rust で書きます。ボタンや画面は、サイドバーや入力欄の下など <a href="/docs/plugins/#画面に追加できる場所">18 か所</a>に追加できます。</p>
+				<p>カタログにない機能は、プラグインとして自作できます。画面は React と TypeScript、エージェントを実行するマシンで動く処理は Node.js か Rust で書きます。ボタンや画面は、サイドバーや入力欄の下など <a href="/docs/plugins/#画面に追加できる場所">{pluginPlaces} か所</a>に追加できます。</p>
 				<p>コードの中のボタンの名前を書き換えると、画面の見本も変わります。実際に作るときも、作業中のフォルダーを Gasho に読み込ませておけば、保存するたびに画面が更新されます。</p>
 				<div class="inline"><Written depth={4} /></div>
 				{!typescriptInApp && <p class="note">TypeScript で作ったプラグインは、今のところブラウザーで開いた Gasho でだけ動きます。アプリで動かすには Rust で書きますが、現時点で追加できるのは、回答の文を選んだときに表示されるポップアップだけです。</p>}

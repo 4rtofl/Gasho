@@ -6,6 +6,18 @@
 import Figure from "../components/how/Figure.astro";
 import Sent from "../components/how/Sent.astro";
 import Table from "../components/Table.astro";
+import {
+	appUpdateHours,
+	catalogHours,
+	codeMinutes,
+	grouped,
+	hubPort,
+	serverUpdateMinutes,
+	titleAnswerLetters,
+	titlePromptLetters,
+	webPort,
+	webUpdateMinutes,
+} from "../facts.ts";
 import Page from "../layouts/Page.astro";
 
 const code = (repository: string, file: string) => `https://github.com/4rtofl/${repository}/blob/main/${file}`;
@@ -38,7 +50,7 @@ const services = [
 		can: false,
 		stop: "無効にする設定はなし",
 		more: [
-			"会話の見出しは、Claude の Haiku モデルが作ります。送信するのは、指示の先頭 300 文字と、回答の 6,000 文字までです。Codex・Antigravity・Qwen Code のセッションの内容も送信されます。API 接続のセッションでは、その接続先に送信します。Claude Code を使えないマシンでは送信しません。",
+			`会話の見出しは、Claude の Haiku モデルが作ります。送信するのは、指示の先頭 ${titlePromptLetters} 文字と、回答の ${grouped(titleAnswerLetters)} 文字までです。Codex・Antigravity・Qwen Code のセッションの内容も送信されます。API 接続のセッションでは、その接続先に送信します。Claude Code を使えないマシンでは送信しません。`,
 			'回答を ✅・⏳・❓ で始めるように指示しておくと、その行がそのまま見出しになり、この送信は行われません。<a href="/docs/usage/#会話の表示">設定方法</a>',
 		],
 	},
@@ -67,7 +79,7 @@ const services = [
 const asked = [
 	{
 		what: "Gasho サーバーのバージョン",
-		when: "30 分ごとに更新を確認するとき",
+		when: `${serverUpdateMinutes} 分ごとに更新を確認するとき`,
 		to: "<code>gasho.4rtofl.org</code>",
 		can: true,
 		stop: "Gasho サーバーの設定で無効にする",
@@ -77,7 +89,7 @@ const asked = [
 	},
 	{
 		what: "アプリの更新の確認",
-		when: "アプリの起動時と 1 時間ごと",
+		when: `アプリの起動時と ${appUpdateHours} 時間ごと`,
 		to: "<code>gasho.4rtofl.org</code>",
 		can: false,
 		stop: "無効にする設定はなし",
@@ -91,7 +103,7 @@ const asked = [
 		to: "<code>gasho.4rtofl.org</code>",
 		can: false,
 		stop: "無効にする設定はなし",
-		more: ["更新を確認するために送信します。続けて開いても、5 分に 1 回までです。"],
+		more: [`更新を確認するために送信します。続けて開いても、${webUpdateMinutes} 分に 1 回までです。`],
 	},
 	{
 		what: "現在のバージョンとマシンの種類",
@@ -105,7 +117,7 @@ const asked = [
 	},
 	{
 		what: "プラグイン一覧の取得リクエスト",
-		when: "6 時間ごと",
+		when: `${catalogHours} 時間ごと`,
 		to: "GitHub",
 		can: true,
 		stop: "<code>gh</code> でログインしない",
@@ -123,7 +135,7 @@ const connections = [
 	{
 		name: "使うポート",
 		cells: [
-			'<strong>7742</strong>ブラウザーでも開く場合は、7740 も許可します。<a href="/docs/spec/#ポートと通信先">外部の通信先の一覧</a>',
+			`<strong>${hubPort}</strong>ブラウザーでも開く場合は、${webPort} も許可します。<a href="/docs/spec/#ポートと通信先">外部の通信先の一覧</a>`,
 		],
 	},
 	{
@@ -138,7 +150,9 @@ const connections = [
 	},
 	{
 		name: "接続に必要なもの",
-		cells: ["<strong>登録コード</strong>Gasho サーバーで発行します。有効期限は 10 分で、1 回だけ使えます。"],
+		cells: [
+			`<strong>登録コード</strong>Gasho サーバーで発行します。有効期限は ${codeMinutes} 分で、1 回だけ使えます。`,
+		],
 	},
 	{
 		name: "登録した端末でできること",

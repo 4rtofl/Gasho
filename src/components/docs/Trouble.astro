@@ -3,6 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { hubPort } from "../../facts.ts";
+
 /** What Gasho goes through, and between which two of them each trouble is. */
 const stops = [
 	{ name: "アプリ", where: "手元のパソコン" },
@@ -26,7 +28,7 @@ const troubles: {
 		name: "アプリが接続できない",
 		cut: 0,
 		first: "アプリを使うパソコンのブラウザーで開く",
-		run: "http://<Gasho サーバー>:7742/api/health",
+		run: `http://<Gasho サーバー>:${hubPort}/api/health`,
 		look: [
 			{ bad: '{"ok":true,…}', so: "接続できる状態。アプリで「再接続」を押す" },
 			{ bad: "forbidden", so: "このパソコンのネットワークを許可する" },

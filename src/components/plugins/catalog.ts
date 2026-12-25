@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { webPort } from "../../facts.ts";
 import { text } from "../../texts.ts";
 
 export interface Plugin {
@@ -231,6 +230,3 @@ export const plugins: Plugin[] = [
 export const browserOnly = plugins.filter(({ inApp }) => !inApp);
 /** The same for one written in TypeScript, as on /plugins/make/. That issue leaves it out: the app shows the ones in Rust. */
 export const typescriptInApp: boolean = false;
-
-/** Where the ones of `browserOnly` are: Gasho in a browser. */
-export const inBrowser = `http://<マシン>:${webPort}`;

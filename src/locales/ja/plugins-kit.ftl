@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+### What the pictures of the plugins have in common (components/plugins/kit/): the app around a plugin, and the
+### conversations that more than one of them shows.
+
+## The home of the app
+
+plugins-kit-home-servers = { $servers } 台の working server • { $sessions } セッション
+plugins-kit-home-sessions = セッション
+# Which sessions work, or rest: the name of one, and how many others there are.
+plugins-kit-home-others = { $name } ほか { $count } 件
+plugins-kit-home-none = なし
+
+## 「プラグイン」 of the app
+
+plugins-kit-shelf-installed = 入れているもの
+plugins-kit-shelf-updates = 更新
+plugins-kit-shelf-search = 名前・できることで探す
+
+## A session
+
+# When an answer was there, and how long it took.
+plugins-kit-took-minutes = { $time } · { $count } 分
+# app-prompt, as the small pictures of the cards have it.
+plugins-kit-prompt = { $count } 件目・あなた・{ $time }
+# What the tool is given that waits for a permission.
+plugins-kit-permission-input = 入力
+
+## The conversations, and what they are about
+
+# Its space is one that no line breaks at.
+plugins-kit-types-request = 注文 API の型定義を 1 か所にまとめて
+plugins-kit-types-answer = 型定義を api/order.ts にまとめました
+plugins-kit-types-removed = 3 つのファイルで重複していた型を削除しました。<code>npm run typecheck</code> も成功しています。
+plugins-kit-types-open = コミットはまだしていません。
+plugins-kit-types-pull = PR <u>#38</u> を作成しました。
+# The same, in the small pictures of the cards.
+plugins-kit-types-merged = 型定義を統合しました
+plugins-kit-types-merged-says = 重複した型を削除しました。

@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+### What the app itself says, in every picture of it.
+
+app-home = ホーム
+app-terminals = 端末
+app-plugins = プラグイン
+app-settings = 設定
+app-account = アカウント
+app-files = ファイル
+app-list = 一覧
+app-copy = コピー
+app-search = 探す
+app-reload = 再読み込み
+app-all = すべて
+app-working = 作業中
+app-waiting = 確認待ち
+app-idle = 待機中
+app-done = 完了
+app-happening = いまの様子
+app-sent = 送った指示
+app-past-day = 過去24時間
+app-default = 既定
+app-permission = 権限の確認
+app-allow = 許可
+app-deny = 拒否
+app-continue = 続けて指示する
+app-new-session = 新しいセッション
+app-minutes-ago = { $count } 分前
+app-hours-ago = { $count } 時間前
+# The line over a prompt: the how manieth it is, and when it was sent.
+app-prompt = { $count } 件目 · あなた · { $time }

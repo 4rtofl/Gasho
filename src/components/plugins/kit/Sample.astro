@@ -5,6 +5,7 @@
 
 // A bit of the window, in the colors of a theme: the list, an answer with code, and the button that sends.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import { text } from "../../../texts.ts";
 import { asStyle, type Colors } from "./themes.ts";
 
 interface Props {
@@ -19,8 +20,8 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 		{rows.map((name, i) => <p class:list={{ open: i === 3 }}><i class:list={{ busy: i < 3 || i === 4 }} />{name}</p>)}
 	</div>
 	<div class="main">
-		<div class="answer"><b>型定義を統合しました</b><p class="soft">重複した型を削除しました。</p><div class="source" set:text={source} /></div>
-		<div class="say"><span class="soft">続けて指示する</span><i><ArrowUp /></i></div>
+		<div class="answer"><b>{text("plugins-kit-types-merged")}</b><p class="soft">{text("plugins-kit-types-merged-says")}</p><div class="source" set:text={source} /></div>
+		<div class="say"><span class="soft">{text("app-continue")}</span><i><ArrowUp /></i></div>
 	</div>
 </div>
 

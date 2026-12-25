@@ -14,8 +14,9 @@ import GitBranch from "@lucide/astro/icons/git-branch";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import { text } from "../../../texts.ts";
 import PanelHead from "../kit/PanelHead.astro";
-import { during } from "./film.ts";
+import { story } from "./film.ts";
 
+const { during } = story();
 const running = during(["running", "passed"]);
 const passed = during(["passed"]);
 const runs = [

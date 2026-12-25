@@ -24,8 +24,8 @@ interface Props {
 	others: number;
 }
 const { id, out, going, in: put, others } = Astro.props;
-const theme = plugins.find((plugin) => plugin.id === id)?.genre;
-const themes = plugins.filter(({ genre }) => genre === theme);
+const theme = plugins().find((plugin) => plugin.id === id)?.genre;
+const themes = plugins().filter(({ genre }) => genre === theme);
 ---
 
 <div class="shelf">
@@ -35,14 +35,15 @@ const themes = plugins.filter(({ genre }) => genre === theme);
 		<span class="round wide"><Search /><span class="soft">{text("plugins-kit-shelf-search")}</span></span>
 	</div>
 	<div class="picks">
-		<div class="round tabs"><span>{text("plugins-kit-shelf-installed")}<small {...out}>{others}</small><small {...going}>{others}</small><small {...put}>{others + 1}</small></span><span class="open">{text("app-search")}<small>{plugins.length}</small></span><span>{text("plugins-kit-shelf-updates")}<small>0</small></span></div>
-		{[text("app-all"), ...genres].map((genre) => <span class:list={["genre", { picked: genre === theme }]}>{genre}</span>)}
+		<div class="round tabs"><span>{text("plugins-kit-shelf-installed")}<small {...out}>{others}</small><small {...going}>{others}</small><small {...put}>{others + 1}</small></span><span class="open">{text("app-search")}<small>{plugins().length}</small></span><span>{text("plugins-kit-shelf-updates")}<small>0</small></span></div>
+		<span class="genre">{text("app-all")}</span>
+		{Object.entries(genres()).map(([genre, name]) => <span class:list={["genre", { picked: genre === theme }]}>{name}</span>)}
 	</div>
 	<div class="cards">
 		{
 			themes.map(({ name, genre, does, id: own }) => (
 				<div class="card" data-spot={`card-${own}`}>
-					<div class="name"><i class="letters">{monogram(name)}</i><p><b>{name}</b><small>{genre}</small></p></div>
+					<div class="name"><i class="letters">{monogram(name)}</i><p><b>{name}</b><small>{genres()[genre]}</small></p></div>
 					<p class="soft">{does}</p>
 					<div class="end">
 						<small>v1.0.4</small>

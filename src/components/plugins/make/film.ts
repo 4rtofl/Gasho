@@ -9,15 +9,16 @@ import { another, build, link, requests } from "./sample.ts";
 /** What gets typed, and how long a letter takes, in ms. */
 export const LETTER = 55;
 export const COMMAND = 32;
-export const written = requests.map((text) => `"${text}"`).join(", ");
-export const added = `, "${another}"`;
-const typed = typing(written, LETTER);
-const more = typing(added, LETTER);
+export const written = () =>
+	requests()
+		.map((text) => `"${text}"`)
+		.join(", ");
+export const added = () => `, "${another()}"`;
 const built = typing(build, COMMAND);
 const linked = typing(link, COMMAND);
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	(typed: number = typing(written(), LETTER), more: number = typing(added(), LETTER)) => [
 		{
 			name: text("plugins-make-film-write"),
 			length: 5000 + typed + built,

@@ -10,6 +10,8 @@ pricing-billing = 支払い方
 pricing-month = 月払い
 pricing-year = 年払い
 pricing-year-off = 2 か月分お得
+# In the currency that its readers think in.
+pricing-zero = ¥0
 pricing-per-month = / 月
 pricing-per-year = / 年
 

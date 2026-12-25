@@ -8,17 +8,20 @@
 import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
-import InBrowser from "../../components/home/InBrowser.astro";
-import { browserOnly, headingOf, type Plugin, plugins } from "../../components/plugins/catalog.ts";
-import { buttons, demos } from "../../components/plugins/demos.ts";
-import { byOrder } from "../../components/plugins/groups.ts";
-import { mores } from "../../components/plugins/mores.ts";
-import SectionHead from "../../components/SectionHead.astro";
-import Page from "../../layouts/Page.astro";
-import { html, text } from "../../texts.ts";
+import InBrowser from "../../../components/home/InBrowser.astro";
+import { browserOnly, headingOf, type Plugin, permissionNames, plugins } from "../../../components/plugins/catalog.ts";
+import { buttons, demos } from "../../../components/plugins/demos.ts";
+import { byOrder } from "../../../components/plugins/groups.ts";
+import { mores } from "../../../components/plugins/mores.ts";
+import SectionHead from "../../../components/SectionHead.astro";
+import { everyLanguage } from "../../../languages.ts";
+import Page from "../../../layouts/Page.astro";
+import { html, text } from "../../../texts.ts";
 
-export function getStaticPaths() {
-	const shown = plugins.filter(({ id }) => demos.has(id)).sort(byOrder);
+export const getStaticPaths = everyLanguage(() => {
+	const shown = plugins()
+		.filter(({ id }) => demos.has(id))
+		.sort(byOrder);
 	return shown.map((plugin, i) => ({
 		params: { id: plugin.id },
 		props: {
@@ -27,9 +30,9 @@ export function getStaticPaths() {
 			next: shown[(i + 1) % shown.length] ?? plugin,
 		},
 	}));
-}
+});
 interface Props {
-	plugin: (typeof plugins)[number];
+	plugin: ReturnType<typeof plugins>[number];
 	previous: Plugin;
 	next: Plugin;
 }
@@ -43,7 +46,8 @@ const required = [
 	...(needs ? [needs] : []),
 ];
 const steps = [...(inApp ? [] : [html("plugins-step-browser")]), text("plugins-step-add", { name }), ...begin];
-const uses = Object.entries(permissions);
+const may: Record<string, string> = permissionNames();
+const uses = Object.entries(permissions).map(([id, why]) => [may[id], why] as const);
 const links = [
 	[text("plugins-details"), `/docs/published-plugins/#${headingOf(plugin)}`],
 	[text("plugins-source"), `https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`],
@@ -67,7 +71,7 @@ const {
 			</div>
 			<div>
 				<p class="lead">{lead}</p>
-				<p class="install"><a href="#install"><span>{text("plugins-install")}</span><ArrowDown size={15} /></a>{browserOnly.length > 0 && <span>{inApp ? text("plugins-works-in-both") : <InBrowser plugin={id} />}</span>}</p>
+				<p class="install"><a href="#install"><span>{text("plugins-install")}</span><ArrowDown size={15} /></a>{browserOnly().length > 0 && <span>{inApp ? text("plugins-works-in-both") : <InBrowser plugin={id} />}</span>}</p>
 			</div>
 		</div>
 

@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Switches for the plugins, and the screen of a session that they put their parts in, each framed and at the end of a
-// line from its switch.
+// line from its switch. What a theme does shows next to the colors from before it: it goes over all of the screen, and
+// then back to a part of it.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
@@ -25,14 +26,22 @@ const plugins = [
 		name: "Word Meaning",
 		does: text("home-plugins-meaning-does"),
 		short: text("home-plugins-meaning"),
+		length: 3200,
 	},
 	{
 		id: "github-implement",
 		name: "GitHub Implement",
 		does: text("home-plugins-pulls-does"),
 		short: text("home-plugins-pulls"),
+		length: 3200,
 	},
-	{ id: "ayu-dark", name: "ayu Dark", does: text("home-plugins-theme-does"), short: text("home-plugins-theme") },
+	{
+		id: "ayu-dark",
+		name: "ayu Dark",
+		does: text("home-plugins-theme-does"),
+		short: text("home-plugins-theme"),
+		length: 5400,
+	},
 ];
 const part = (id: string) => ({
 	"data-plugin": id,
@@ -40,15 +49,16 @@ const part = (id: string) => ({
 });
 /** The sentence around the word that has its meaning over it. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
+const { settings } = menu();
 ---
 
 <div class="plugins">
 	<div class="switches">
 		<Controls>
 			{
-				plugins.map(({ id, name, does, short }) => (
+				plugins.map(({ id, name, does, short, length }) => (
 					<label>
-						<i class="line" data-film-scene data-length="3200" aria-hidden="true" />
+						<i class="line" data-film-scene data-length={length} aria-hidden="true" />
 						<input type="checkbox" role="switch" name={id} checked aria-label={text("home-plugins-switch", { short, does, name })} />
 						<span class="short">{short}</span>
 						<span class="switch" aria-hidden="true" />
@@ -61,48 +71,55 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label={text("home-plugins-picture")}>
-		<div class="sidebar" aria-hidden="true">
-			<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
-			{[menu.home, menu.terminals, menu.plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
-			<span class="menu"><menu.settings.icon size={15} />{menu.settings.label}</span>
-			<div class="list">
-				<span class="heading">worktree</span>
-				{
-					repositories.map(({ name, worktrees }) => (
-						<>
-							<span class="repository"><ChevronDown size={12} />{name}<Plus size={13} /></span>
-							{worktrees.map(({ name, busy }) => (
-								<span class:list={["row", { chosen: name === "login-error" }]}><i class:list={{ busy: busy && name !== "login-error" }} />{name}</span>
-							))}
-						</>
-					))
-				}
-			</div>
-		</div>
+		{
+			[false, true].map((themed) => (
+				<div class:list={["screen", { themed }]} aria-hidden="true">
+					<div class="sidebar">
+						<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
+						{[menu().home, menu().terminals, menu().plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
+						<span class="menu"><settings.icon size={15} />{settings.label}</span>
+						<div class="list">
+							<span class="heading">worktree</span>
+							{
+								repositories.map(({ name, worktrees }) => (
+									<>
+										<span class="repository"><ChevronDown size={12} />{name}<Plus size={13} /></span>
+										{worktrees.map(({ name, busy }) => (
+											<span class:list={["row", { chosen: name === "login-error" }]}><i class:list={{ busy: busy && name !== "login-error" }} />{name}</span>
+										))}
+									</>
+								))
+							}
+						</div>
+					</div>
 
-		<div class="main" aria-hidden="true">
-			<div class="tabs">
-				<History size={15} />
-				<span class="tab open"><i />{text("sample-login-error")}<X size={13} /></span>
-				<span class="tab other"><i />{text("sample-review")}<X size={13} /></span>
-				<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
-				<Plus size={15} />
-			</div>
-			<div class="header">
-				<div><b>{text("sample-login-error")}</b><small>mac-mini · /work/login-error</small></div>
-			</div>
-			<div class="page">
-				<small>{text("app-prompt", { count: 2, time: "11:09" })}</small>
-				<p>{text("window-login-ask")}</p>
-				<div class="answer">
-					<div class="from"><b>Claude</b><small>{text("window-done", { time: "11:31", minutes: 22 })}</small></div>
-					<strong set:html={html("home-plugins-answer")} />
-					<p>{beforeWord}<span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
-					<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
+					<div class="main">
+						<div class="tabs">
+							<History size={15} />
+							<span class="tab open"><i />{text("sample-login-error")}<X size={13} /></span>
+							<span class="tab other"><i />{text("sample-review")}<X size={13} /></span>
+							<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
+							<Plus size={15} />
+						</div>
+						<div class="header">
+							<div><b>{text("sample-login-error")}</b><small>mac-mini · /work/login-error</small></div>
+						</div>
+						<div class="page">
+							<small>{text("app-prompt", { count: 2, time: "11:09" })}</small>
+							<p>{text("window-login-ask")}</p>
+							<div class="answer">
+								<div class="from"><b>Claude</b><small>{text("window-done", { time: "11:31", minutes: 22 })}</small></div>
+								<strong set:html={html("home-plugins-answer")} />
+								<p>{beforeWord}<span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
+								<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
+							</div>
+						</div>
+						<div class="composer">{text("app-continue")}<span><ArrowUp size={16} /></span></div>
+					</div>
 				</div>
-			</div>
-			<div class="composer">{text("app-continue")}<span><ArrowUp size={16} /></span></div>
-		</div>
+			))
+		}
+		<div class="part theme" aria-hidden="true" {...part("ayu-dark")}></div>
 
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>
@@ -119,8 +136,8 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	const frame = plugins?.querySelector<HTMLElement>(".frame");
 	const switches = [...document.querySelectorAll<HTMLInputElement>(".switches input")].map((input) => ({
 		input,
-		/** A theme has none: it is for all of the screen. */
-		part: document.querySelector<HTMLElement>(`[data-plugin="${input.name}"]`),
+		/** On the screen as it was, and on the one with the theme. */
+		parts: [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)],
 	}));
 	type Switch = (typeof switches)[number];
 
@@ -152,7 +169,7 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		const middle = end.top + end.height / 2;
 		// A part at the top is entered from above. One further down is entered from the edge of the screen.
 		const way: [number, number][] =
-			to === app || end.top - screen.top < 40
+			end.top - screen.top < 40
 				? [
 						[end.left + end.width / 2, above],
 						[end.left + end.width / 2, end.top],
@@ -182,27 +199,36 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 				.finished.then(() => path.remove());
 		}
 	}
-	function show({ input, part }: Switch) {
-		if (part) part.hidden = !input.checked;
+	function show({ input, parts }: Switch) {
+		for (const part of parts) part.hidden = !input.checked;
 	}
 	/** On a narrow screen, there is no room for the line. */
 	const wide = matchMedia("(min-width: 861px)");
 	function turnOn(plugin: Switch) {
-		const { input, part } = plugin;
+		const { input, parts } = plugin;
+		const [first] = parts;
 		input.checked = true;
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
-		const draws = wide.matches && knob && app;
+		const draws = wide.matches && knob && first;
 		if (draws) {
-			wire(knob, part ?? app);
-			if (part) part.hidden = true;
+			wire(knob, first);
+			for (const part of parts) part.hidden = true;
 		}
 		setTimeout(
 			() => {
 				show(plugin);
-				if (!part || !input.checked) return;
-				part.animate({ opacity: [0, 1], translate: ["0 6px", "none"] }, { duration: 320, easing: "ease-out" });
-				part.animate({ boxShadow: ["0 0 0 7px #ffffff59", "0 0 0 7px #fff0"] }, { duration: 800 });
+				if (!input.checked) return;
+				for (const part of parts) {
+					if (part.matches(".theme")) {
+						app?.classList.remove("spreads");
+						void app?.offsetWidth;
+						app?.classList.add("spreads");
+						continue;
+					}
+					part.animate({ opacity: [0, 1], translate: ["0 6px", "none"] }, { duration: 320, easing: "ease-out" });
+					part.animate({ boxShadow: ["0 0 0 7px #ffffff59", "0 0 0 7px #fff0"] }, { duration: 800 });
+				}
 			},
 			draws ? DRAW - 60 : 0,
 		);
@@ -244,6 +270,11 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 </script>
 
 <style>
+	@property --from {
+		syntax: "<length-percentage>";
+		inherits: true;
+		initial-value: 0px;
+	}
 	.plugins {
 		position: relative;
 	}
@@ -325,16 +356,24 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	}
 	.app {
 		--wire: #fff;
+		--sidebar: 216px;
+		/* Where the screen with the theme begins, left of the word that is explained: after the space next to the page
+		   (.page), and the half of a line in it. */
+		--begins: calc(var(--sidebar) + max(0px, (100% - var(--sidebar) - 680px) / 2) + 236px);
+		--from: var(--begins);
 		position: relative;
-		display: flex;
-		height: 460px;
 		overflow: hidden;
 		border-radius: 14px;
-		background: var(--paper);
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
-		color: var(--text);
 		font: 13px / 1.55 var(--app-font);
+	}
+	.screen {
+		isolation: isolate;
+		display: flex;
+		height: 460px;
+		background: var(--paper);
+		color: var(--text);
 	}
 	/* Over what is at the edge. */
 	.app::after {
@@ -346,13 +385,11 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		pointer-events: none;
 		content: "";
 	}
-	.app,
-	.app * {
-		transition: 0.3s;
-		transition-property: background-color, border-color, color;
-	}
-	/* The theme of vscode-ayu. */
-	.plugins:has([name="ayu-dark"]:checked) .app {
+	/* The theme of vscode-ayu, on the same screen over the other one. */
+	.themed {
+		position: absolute;
+		inset: 0;
+		clip-path: inset(0 0 0 var(--from));
 		--paper: var(--ayu-paper);
 		--side: var(--ayu-side);
 		--surface: var(--ayu-surface);
@@ -364,7 +401,8 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		--primary: var(--ayu-primary);
 		--on-primary: var(--ayu-on-primary);
 	}
-	[hidden] {
+	[hidden],
+	.app:has(> .theme[hidden]) .themed {
 		display: none !important;
 	}
 	.part {
@@ -390,6 +428,50 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	.items::before {
 		bottom: -12px;
 	}
+	.theme {
+		position: absolute;
+		inset: 0 0 0 var(--from);
+		z-index: 1;
+		border: 1.5px solid #fff;
+		border-radius: 0 14px 14px 0;
+		outline: none;
+	}
+	/* On its edge, between the answer and the field below it. */
+	.theme::before {
+		bottom: 76px;
+		left: -1px;
+		translate: -50%;
+	}
+	.spreads {
+		animation: theme-spreads 2.8s cubic-bezier(0.5, 0, 0.2, 1);
+	}
+	/* Not over the text that is at the edge of the whole screen. */
+	.spreads > .theme::before {
+		animation: theme-named 2.8s;
+	}
+	.plugins[data-playing][data-paused] .spreads,
+	.plugins[data-playing][data-paused] .spreads > .theme::before {
+		animation-play-state: paused;
+	}
+	@keyframes theme-spreads {
+		from {
+			--from: 100%;
+		}
+		35%,
+		60% {
+			--from: 0%;
+		}
+	}
+	@keyframes theme-named {
+		10%,
+		80% {
+			opacity: 1;
+		}
+		20%,
+		70% {
+			opacity: 0;
+		}
+	}
 	.app :is(b, strong) {
 		font-weight: 600;
 	}
@@ -413,7 +495,7 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 
 	.sidebar {
 		flex: none;
-		width: 216px;
+		width: var(--sidebar);
 		padding: 0 9px;
 		border-right: 1px solid var(--edge);
 		background: var(--side);
@@ -610,8 +692,9 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	}
 
 	@media (max-width: 1140px) {
-		.sidebar {
-			width: 184px;
+		.app {
+			--sidebar: 184px;
+			--begins: calc(var(--sidebar) + max(0px, (100% - var(--sidebar) - 680px) / 2) + 226px);
 		}
 		.page {
 			padding-inline: 18px;
@@ -656,8 +739,25 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		.frame {
 			margin-top: 12px;
 		}
+		/* The theme is below the edge here, and that is over the answer. */
 		.app {
+			--begins: 173px;
+		}
+		.screen {
 			height: auto;
+		}
+		.themed {
+			clip-path: inset(var(--from) 0 0 0);
+		}
+		.theme {
+			inset: var(--from) 0 0;
+			border-radius: 0 0 14px 14px;
+		}
+		.theme::before {
+			top: -9px;
+			bottom: auto;
+			left: 14px;
+			translate: none;
 		}
 		.tabs,
 		.header {

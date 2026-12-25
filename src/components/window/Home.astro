@@ -16,8 +16,9 @@ import Zap from "@lucide/astro/icons/zap";
 import { text } from "../../texts.ts";
 import { ago } from "../home/sample.ts";
 import State from "./State.astro";
-import { during, type Moment } from "./scenes.ts";
+import { type Moment, story } from "./scenes.ts";
 
+const { during } = story();
 /** Before and after the start of another one, and after one of the others stops with a question. */
 const before = during(["empty", "overview"]);
 const started = during(["overview"]);

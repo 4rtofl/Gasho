@@ -30,7 +30,7 @@ import { colorNames } from "./values.ts";
 const part = (id: string) => ({ "data-part": id, hidden: true });
 
 /** The app's own, until the script changes them. */
-const colors = colorNames.map((name) => `--${name}: ${themes[0]?.colors[name]}`).join("; ");
+const colors = colorNames.map((name) => `--${name}: ${themes()[0]?.colors[name]}`).join("; ");
 
 const columns = [
 	{ name: text("app-board-mine"), color: "#fe9a00" },
@@ -68,7 +68,7 @@ const changed = [
 		<div class="menu kanban" {...part("kanban")}><SquareKanban />{text("app-board")}</div>
 		<div class="menu"><Settings />{text("app-settings")}</div>
 		<div class="heading">Reactions<ChevronDown /></div>
-		<div class="reactions">{reactions.map(({ emoji }) => <span>{emoji}</span>)}</div>
+		<div class="reactions">{reactions().map(({ emoji }) => <span>{emoji}</span>)}</div>
 		<div class="heading">worktree</div>
 		{
 			repositories.map(({ name, worktrees }) => (
@@ -93,7 +93,7 @@ const changed = [
 			<div class="buttons">
 				<span class="tool"><FolderOpen />{text("app-files")}</span>
 				<span class="tool added" {...part("remote-control-shell")}><SquareTerminal />{text("app-shell")}</span>
-				<span class="tool added" {...part("changes")}><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels)}>{labels[0]}</span></span>
+				<span class="tool added" {...part("changes")}><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels())}>{labels()[0]}</span></span>
 			</div>
 		</div>
 		<div class="body">
@@ -128,7 +128,7 @@ const changed = [
 					<div class="card" data-card={name} data-column={column} style={`--column: ${column}; --row: ${row}`}>
 						<div class="top"><Icon /><b>{name}</b></div>
 						<span class="soft">{title}</span>
-						<span class="why"><span data-why={why} data-why-moved={requests.find(({ card }) => card === name)?.why}>{why}</span></span>
+						<span class="why"><span data-why={why} data-why-moved={requests().find(({ card }) => card === name)?.why}>{why}</span></span>
 						<span class="chip">{chip}</span>
 					</div>
 				))
@@ -138,7 +138,7 @@ const changed = [
 			<div class="bar"><b>{text("window-board-make")}</b><span class="soft">my-board</span></div>
 			<div class="talk">
 				{
-					requests.map(({ id, text: asks, answer }) => (
+					requests().map(({ id, text: asks, answer }) => (
 						<div data-request-in={id} hidden>
 							<p class="asked">{asks}</p>
 							<p>{answer}</p>

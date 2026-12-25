@@ -15,7 +15,7 @@ import {
 	catalogHours,
 	codeMinutes,
 	downloads,
-	edition,
+	editionName,
 	eventDays,
 	grouped,
 	hooksPort,
@@ -41,7 +41,8 @@ import {
 	webUpdateMinutes,
 } from "./facts.ts";
 import { alone, block, commands, startOnLinux } from "./install.ts";
-import { files, languages, text } from "./texts.ts";
+import { inWritten, written } from "./languages.ts";
+import { files, text } from "./texts.ts";
 
 /** A sentence as it has to be, and what finds it with other values in it. */
 interface Sentence {
@@ -61,14 +62,14 @@ const typed = (command: string): Sentence => ({ text: `\`\`\`sh\n${command}\n\`\
 
 /** The plugins of a line of a table, in the order of catalog.ts. */
 const listed = (which: (plugin: Plugin) => boolean | undefined): Sentence => ({
-	text: ` | ${plugins
+	text: ` | ${plugins()
 		.filter(which)
 		.map(({ name }) => name)
 		.join("・")} |`,
 });
 
 /** The steps of /download/ on a single machine, which the quick start has with the same numbers and names. */
-const steps = [
+const steps = () => [
 	text("download-app"),
 	text("download-ready"),
 	text("download-hub"),
@@ -79,7 +80,8 @@ const steps = [
 ];
 
 /** What docs/ says, with the pages that say it. One that no longer holds has to go from them. */
-const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
+type Said = [sentence: Sentence, pages: string[], holds?: boolean];
+const said = (): Said[] => [
 	[say`${codeMinutes} 分間有効で、1 回だけ使用でき`, ["cli", "getting-started", "hub-setup", "troubleshooting"]],
 	[say`${sleepMinutes} 分間使用しなかったセッション`, ["iphone", "spec", "troubleshooting", "usage"]],
 	[say`休止するまでの時間（分）。初期値は ${sleepMinutes} |`, ["daemon-setup"]],
@@ -116,28 +118,25 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
 	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],
 	[say`Ubuntu ${ubuntu} 以降`, ["getting-started", "troubleshooting"]],
-	...(["macos", "windows", "linux"] as const).map((system): (typeof said)[number] => [
-		{ text: `](${downloads.app.folder}${downloads.app[system].file})` },
-		["getting-started"],
-	]),
-	[{ text: edition.now }, ["getting-started"]],
-	[say`展開した \`${edition.name}.app\` を`, ["getting-started"]],
-	...steps.map((name, i): (typeof said)[number] => [{ text: `\n## ${i + 1}. ${name}` }, ["getting-started"]]),
-	[say`「アプリケーション」の \`${edition.name}.app\` |`, ["uninstall"]],
-	[say`配布しているアプリの名前は、${edition.name} です。`, ["uninstall"]],
-	[say`「${edition.name} のバージョン … が出ています。」`, ["usage"]],
-	[typed(block(commands.hub)), ["hub-setup"]],
-	[typed(block(commands.pair)), ["hub-setup"]],
-	[typed(block(commands.daemonAway)), ["daemon-setup"]],
-	[typed(block(commands.hooks)), ["daemon-setup"]],
-	[typed(block(commands.senju)), ["screen"]],
+	...(["macos", "windows", "linux"] as const).map(
+		(system): Said => [{ text: `](${downloads.app.folder}${downloads.app[system].file})` }, ["getting-started"]],
+	),
+	[{ text: text("edition-now") }, ["getting-started"]],
+	[say`展開した \`${editionName}.app\` を`, ["getting-started"]],
+	...steps().map((name, i): Said => [{ text: `\n## ${i + 1}. ${name}` }, ["getting-started"]]),
+	[say`「アプリケーション」の \`${editionName}.app\` |`, ["uninstall"]],
+	[say`配布しているアプリの名前は、${editionName} です。`, ["uninstall"]],
+	[say`「${editionName} のバージョン … が出ています。」`, ["usage"]],
+	[typed(block(commands().hub)), ["hub-setup"]],
+	[typed(block(commands().pair)), ["hub-setup"]],
+	[typed(block(commands().daemonAway)), ["daemon-setup"]],
+	[typed(block(commands().hooks)), ["daemon-setup"]],
+	[typed(block(commands().senju)), ["screen"]],
 	[typed(startOnLinux), ["getting-started"]],
-	...(["hub", "pair", "daemon", "hooks"] as const).map((name): (typeof said)[number] => [
-		typed(block(commands[name])),
-		["getting-started"],
-		(alone as readonly string[]).includes(name),
-	]),
-	[{ text: "ほかのプラグインの画面は、ブラウザーで開いた Gasho（" }, ["plugins"], browserOnly.length > 0],
+	...(["hub", "pair", "daemon", "hooks"] as const).map(
+		(name): Said => [typed(block(commands()[name])), ["getting-started"], (alone as readonly string[]).includes(name)],
+	),
+	[{ text: "ほかのプラグインの画面は、ブラウザーで開いた Gasho（" }, ["plugins"], browserOnly().length > 0],
 	[{ text: `ブラウザーで \`http://<Gasho サーバー>:${webPort}\` を開いて` }, ["plugins"], !typescriptInApp],
 	[listed(({ gh }) => gh), ["published-plugins"]],
 	[listed(({ node }) => node), ["published-plugins"]],
@@ -150,11 +149,11 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 export const sentences = (): AstroIntegration => ({
 	name: "sentences",
 	hooks: {
-		"astro:build:start": () => {
+		"astro:build:start": inWritten(() => {
 			const folder = new URL("../docs/", import.meta.url);
 			const pages = new Map([
 				...readdirSync(folder).map((file) => [`docs/${file}`, readFileSync(new URL(file, folder), "utf8")] as const),
-				...languages.flatMap(files).map(({ path, source }) => [path, source] as const),
+				...files(written).map(({ path, source }) => [path, source] as const),
 			]);
 			const wrong: string[] = [];
 			const tell = (page: string, at: number, what: string) => {
@@ -163,7 +162,7 @@ export const sentences = (): AstroIntegration => ({
 				wrong.push(`${page}:${before.length}  ${line}\n    ${what}`);
 			};
 
-			for (const [{ text, other }, names, holds = true] of said) {
+			for (const [{ text, other }, names, holds = true] of said()) {
 				const old = other
 					? [...pages].flatMap(([page, body]) =>
 							[...body.matchAll(other)]
@@ -192,14 +191,14 @@ export const sentences = (): AstroIntegration => ({
 			if (inApp) {
 				// The longer names first: "GitHub Review" has "GitHub" in it, and that has "Git".
 				let rest = inApp[0];
-				const names = plugins.toSorted((a, b) => b.name.length - a.name.length);
+				const names = plugins().toSorted((a, b) => b.name.length - a.name.length);
 				for (const { name, genre, inApp: shown = false } of names) {
 					const there = rest.includes(name);
 					rest = rest.replaceAll(name, "");
-					if (genre !== "テーマ" && there !== shown)
+					if (genre !== "themes" && there !== shown)
 						tell(plugin, inApp.index, `${there ? "has" : "leaves out"} ${name}: see inApp in catalog.ts`);
 				}
-			} else if (browserOnly.length > 0) wrong.push("docs/plugins.md does not say which plugins the app shows");
+			} else if (browserOnly().length > 0) wrong.push("docs/plugins.md does not say which plugins the app shows");
 
 			const table = /^## 画面に追加できる場所$.*?^## /ms.exec(about)?.[0] ?? "";
 			const places = [...table.matchAll(/^\| (`.+?`) \|/gm)].flatMap(([, names = ""]) => names.split("・"));
@@ -208,6 +207,6 @@ export const sentences = (): AstroIntegration => ({
 
 			if (wrong.length > 0)
 				throw new Error(`docs/ or src/locales/ does not agree with the rest of the site:\n${wrong.join("\n")}`);
-		},
+		}),
 	},
 });

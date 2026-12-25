@@ -6,7 +6,7 @@ import { html, text } from "../../texts.ts";
 import { browserOnly } from "../plugins/catalog.ts";
 
 /** The answers are HTML; the first sentence of each is the answer. */
-export const questions = [
+export const questions = () => [
 	{
 		id: "os",
 		q: text("faq-os-question"),
@@ -20,7 +20,7 @@ export const questions = [
 	{
 		id: "browser",
 		q: text("faq-browser-question"),
-		a: [html("faq-browser-answer"), html("faq-browser-app-first", { browserOnly: browserOnly.length })],
+		a: [html("faq-browser-answer"), html("faq-browser-app-first", { browserOnly: browserOnly().length })],
 	},
 	{
 		id: "phone",

@@ -2,10 +2,11 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { perLanguage } from "../../languages.ts";
 import { text } from "../../texts.ts";
 
 /** The agents, each at work on its own of the made-up worktrees (home/sample.ts), waiting for the same kind of answer. */
-export const agents = [
+export const agents = perLanguage(() => [
 	{
 		id: "claude",
 		name: "Claude Code",
@@ -57,4 +58,4 @@ export const agents = [
 		limits: [],
 		differs: [text("agents-qwen-differs")],
 	},
-] as const;
+]);

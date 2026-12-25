@@ -41,17 +41,14 @@ home-triggers = 自動処理のトリガーを選ぶ
 home-triggers-says = レビューの依頼、CI の失敗、時刻をトリガーに、Claude&nbsp;Code が作業を始めます。
 home-triggers-link = トリガーの一覧を見る
 
-# The figure: what was asked for once, in two lines, and what came of it at that time of the day.
-home-day = 自動処理の 1 日。9 時に PR の状況をまとめ、CI が失敗すると修正し、レビューを依頼されると差分の要点をまとめている
+# The figure: what happened, and what came of it (-result).
+home-day = 自動処理の 3 つの例。毎朝 9 時に PR の状況をまとめ、CI が失敗すると修正し、レビューを依頼されると差分を読んでいる
 home-day-morning = 毎朝 9 時
-home-day-morning-asked = <span>「毎朝 9 時に</span><span>オープン中の PR の状況をまとめて」</span>
 home-day-morning-result = オープン中の PR 4 件の状況をまとめました
-home-day-ci = CI の失敗
-home-day-ci-asked = <span>「CI が失敗したら</span><span>原因を調べて修正して」</span>
+home-day-ci = CI が失敗
 home-day-ci-result = 失敗したテストの原因を修正して push しました
-home-day-review = レビューの依頼
-home-day-review-asked = <span>「レビューを依頼されたら</span><span>差分を読んで要点をまとめて」</span>
-home-day-review-result = 差分を読み、気になる点を 1 つ見つけました
+home-day-review = レビューを依頼された
+home-day-review-result = 差分を読み、気になる点を 1&nbsp;つ見つけました
 
 ## エージェント
 
@@ -111,31 +108,22 @@ home-board = カンバンの列の分け方を変える
 home-board-says = 指示を送ると、worktree と PR をどの列に置くかのルールを、Claude が書き換えます。
 home-board-link = プラグインを見る
 
-home-board-choices = Claude への指示
+# The figure: what is sent, what is written for it, and the card that goes to another column. First the names of its scenes.
+home-board-asks = 指示を送る
+home-board-rewrites = ルールが書き換わる
+home-board-moves = カードが移動する
+# { $from } and { $to }: the names of the columns.
+home-board-picture = CI が失敗した PR の列を指示すると、Claude がルールを書き換え、カードが「{ $from }」から「{ $to }」に移動する図
 home-board-failed-ask = CI が失敗した PR は「自分の番」に入れて
-home-board-failed-answer = CI が失敗した PR を「自分の番」に入れるようにしました
+home-board-rewritten = ルールを書き換えました
 home-board-failed-why = CI 失敗
-home-board-draft-ask = Draft の PR も「自分の番」に入れて
-home-board-draft-answer = Draft の PR も「自分の番」に入れるようにしました
-# In the place that a card has left. { $column }: the name of its new column.
-home-board-to = { $column }へ移動
-# For screen readers, after a request. { $count }: how many cards have gone to another column.
-home-board-moved = { $count } 枚のカードの列が変わりました。
-# The lines over the requests in the conversation.
-home-board-turn = { $count } 件目 · あなた
-home-board-next-turn = 続き · あなた
-home-board-rewrites = 列を決めるルールを書き換えています。
 
-# Why a card is in its column, as it says itself. The board in the window (window.ftl) has most of these, too.
+# Why a card is in its column, as it says itself. The figure on /customize/ has most of these, too.
 home-board-no-pull = PR がまだない
 home-board-agent-works = Claude が作業している
-home-board-ci-runs = CI が動いている
 home-board-waits = PR がレビュー待ち
-home-board-from = { $column }から
 # The other pull requests on it.
 home-board-form = フォームの文言を修正
-home-board-steps = 手順に図を追加
-home-board-no-worktree = worktree なし
 
 ## 実行するマシン
 
@@ -164,16 +152,14 @@ home-server = サーバーの置き場所を決める
 home-server-says = Gasho サーバーは、自宅の Mac でも Linux の VPS でも動きます。
 home-server-link = データの流れを見る
 
-home-server-sends = 指示を送る
-home-server-gets = 回答を受け取る
-home-server-picture = 指示と回答は、自分で用意するマシンで動くアプリ・Gasho サーバー・エージェントを経由して、Claude などの AI サービスとやり取りされる。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけ
+# The figure. First the names of its scenes.
+home-server-at-home = 自宅の Mac に置く
+home-server-on-vps = VPS に置く
+home-server-picture = Gasho サーバーの置き場所を、自宅の Mac と VPS から選ぶ図。エージェント・Gasho サーバー・アプリは、すべて自分で用意するマシンで動く。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけで、指示と回答は送信されない
 home-server-own = 自分で用意するマシン
 home-server-app = アプリ
 # In the figure of the machines, too.
 home-server-hub = Gasho サーバー
-home-server-hub-where = 自宅の Mac か VPS
 home-server-agents = エージェント
-home-server-service = AI サービス
-home-server-what = 指示と回答
 home-server-maker = Gasho の開発元
-home-server-maker-gets = <span class="phrase">更新の確認と</span><span class="phrase">ダウンロードのみ</span>
+home-server-maker-gets = 指示と回答は送信されません

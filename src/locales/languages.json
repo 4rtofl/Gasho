@@ -1,0 +1,275 @@
+[
+	{
+		"id": "id",
+		"name": "Bahasa Indonesia",
+		"japanese": "インドネシア語",
+		"english": "Indonesian",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "ms",
+		"name": "Bahasa Melayu",
+		"japanese": "マレー語",
+		"english": "Malay",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "cs",
+		"name": "Čeština",
+		"japanese": "チェコ語",
+		"english": "Czech",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "da",
+		"name": "Dansk",
+		"japanese": "デンマーク語",
+		"english": "Danish",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "de",
+		"name": "Deutsch",
+		"japanese": "ドイツ語",
+		"english": "German",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "en",
+		"name": "English",
+		"japanese": "英語",
+		"english": "English",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "es",
+		"name": "Español",
+		"japanese": "スペイン語",
+		"english": "Spanish",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "fr",
+		"name": "Français",
+		"japanese": "フランス語",
+		"english": "French",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "it",
+		"name": "Italiano",
+		"japanese": "イタリア語",
+		"english": "Italian",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "hu",
+		"name": "Magyar",
+		"japanese": "ハンガリー語",
+		"english": "Hungarian",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "nl",
+		"name": "Nederlands",
+		"japanese": "オランダ語",
+		"english": "Dutch",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "nb",
+		"name": "Norsk bokmål",
+		"japanese": "ノルウェー語",
+		"english": "Norwegian",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "pl",
+		"name": "Polski",
+		"japanese": "ポーランド語",
+		"english": "Polish",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "pt-BR",
+		"name": "Português (Brasil)",
+		"japanese": "ポルトガル語（ブラジル）",
+		"english": "Portuguese (Brazil)",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "pt-PT",
+		"name": "Português (Portugal)",
+		"japanese": "ポルトガル語（ポルトガル）",
+		"english": "Portuguese (Portugal)",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "ro",
+		"name": "Română",
+		"japanese": "ルーマニア語",
+		"english": "Romanian",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "fi",
+		"name": "Suomi",
+		"japanese": "フィンランド語",
+		"english": "Finnish",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "sv",
+		"name": "Svenska",
+		"japanese": "スウェーデン語",
+		"english": "Swedish",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "vi",
+		"name": "Tiếng Việt",
+		"japanese": "ベトナム語",
+		"english": "Vietnamese",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "tok",
+		"name": "toki pona",
+		"japanese": "トキポナ",
+		"english": "Toki Pona",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "tr",
+		"name": "Türkçe",
+		"japanese": "トルコ語",
+		"english": "Turkish",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "el",
+		"name": "Ελληνικά",
+		"japanese": "ギリシャ語",
+		"english": "Greek",
+		"direction": "ltr",
+		"published": false,
+		"fonts": ["Helvetica Neue", "Segoe UI", "Noto Sans"]
+	},
+	{
+		"id": "ru",
+		"name": "Русский",
+		"japanese": "ロシア語",
+		"english": "Russian",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "uk",
+		"name": "Українська",
+		"japanese": "ウクライナ語",
+		"english": "Ukrainian",
+		"direction": "ltr",
+		"published": false
+	},
+	{
+		"id": "he",
+		"name": "עברית",
+		"japanese": "ヘブライ語",
+		"english": "Hebrew",
+		"direction": "rtl",
+		"published": false,
+		"fonts": ["Arial Hebrew", "Segoe UI", "Noto Sans Hebrew"]
+	},
+	{
+		"id": "ar",
+		"name": "العربية",
+		"japanese": "アラビア語",
+		"english": "Arabic",
+		"direction": "rtl",
+		"published": false,
+		"fonts": ["Geeza Pro", "Segoe UI", "Noto Sans Arabic"]
+	},
+	{
+		"id": "hi",
+		"name": "हिन्दी",
+		"japanese": "ヒンディー語",
+		"english": "Hindi",
+		"direction": "ltr",
+		"published": false,
+		"fonts": ["Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari"]
+	},
+	{
+		"id": "bn",
+		"name": "বাংলা",
+		"japanese": "ベンガル語",
+		"english": "Bengali",
+		"direction": "ltr",
+		"published": false,
+		"fonts": ["Kohinoor Bangla", "Nirmala UI", "Noto Sans Bengali"]
+	},
+	{
+		"id": "th",
+		"name": "ไทย",
+		"japanese": "タイ語",
+		"english": "Thai",
+		"direction": "ltr",
+		"published": false,
+		"fonts": ["Thonburi", "Leelawadee UI", "Noto Sans Thai"]
+	},
+	{
+		"id": "ko",
+		"name": "한국어",
+		"japanese": "韓国語",
+		"english": "Korean",
+		"direction": "ltr",
+		"published": false,
+		"fonts": ["Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR"]
+	},
+	{
+		"id": "ja",
+		"name": "日本語",
+		"japanese": "日本語",
+		"english": "Japanese",
+		"direction": "ltr",
+		"published": true
+	},
+	{
+		"id": "zh-Hans",
+		"name": "简体中文",
+		"japanese": "中国語（簡体字）",
+		"english": "Chinese (Simplified)",
+		"direction": "ltr",
+		"published": false,
+		"fonts": ["PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", "Noto Sans CJK SC"]
+	},
+	{
+		"id": "zh-Hant",
+		"name": "繁體中文",
+		"japanese": "中国語（繁体字）",
+		"english": "Chinese (Traditional)",
+		"direction": "ltr",
+		"published": false,
+		"fonts": ["PingFang TC", "Microsoft JhengHei UI", "Noto Sans TC", "Noto Sans CJK TC"]
+	}
+]

@@ -20,7 +20,7 @@ const answers = [
 	<div class="ask"><small>{text("plugins-kaimami-leaves-nothing")}</small><span class="kit-button press"><Eye />{text("plugins-kaimami-peek")}</span></div>
 	<div class="answer swap">
 		<p class="soft out" style="--at: 2s"><Eye />{text("plugins-kaimami-peeking")}</p>
-		<ul>{answers.map(({ name, says }, i) => <li class="in" style={`--at: ${2.1 + i * 0.25}s`}><b>{name}</b>：{says}</li>)}</ul>
+		<ul>{answers.map(({ name, says }, i) => <li class="in" style={`--at: ${2.1 + i * 0.25}s`}><b>{name}</b>{text("common-label", { name: "" })}{says}</li>)}</ul>
 	</div>
 </Beside>
 

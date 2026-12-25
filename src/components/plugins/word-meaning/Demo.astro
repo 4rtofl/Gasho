@@ -9,9 +9,10 @@ import Answer from "../kit/Answer.astro";
 import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
-import { during, scenes, still } from "./film.ts";
+import { story } from "./film.ts";
 import Word from "./Word.astro";
 
+const { scenes, still, during } = story();
 /** The sentences, each cut where its word is. */
 const same = text("plugins-word-meaning-same", { word: "|" }).split("|");
 const conflict = html("plugins-word-meaning-conflict", { word: "|" }).split("|");

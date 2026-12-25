@@ -74,7 +74,7 @@ type MomentOf<Scenes extends readonly Scene[]> = Extract<Scenes[number]["beats"]
  *
  * ```ts
  * // greeting.ts
- * export const { scenes, still, during } = film([
+ * export const story = film(() => [
  * 	{
  * 		name: "挨拶する",
  * 		length: 6000,
@@ -89,6 +89,8 @@ type MomentOf<Scenes extends readonly Scene[]> = Extract<Scenes[number]["beats"]
  * ```
  *
  * ```astro
+ * const { scenes, still, during } = story();
+ * ---
  * <Film scenes={scenes} still={still} label="カードのボタンを押すと、挨拶が出る">
  * 	<div class="card" data-spot="card">
  * 		<span data-spot="greet">挨拶する</span>
@@ -112,8 +114,15 @@ type MomentOf<Scenes extends readonly Scene[]> = Extract<Scenes[number]["beats"]
  *   on the `.film`.
  *
  * While nothing plays, the last moment of the first scene shows, unless `still` says otherwise.
+ *
+ * Every page asks for it anew: how long a text takes to be typed is not the same in another language.
  */
-export function film<const Scenes extends readonly Scene[]>(scenes: Scenes, still: Still<MomentOf<Scenes>> = {}) {
+export const film =
+	<const Scenes extends readonly Scene[]>(scenes: () => Scenes, still?: Still<MomentOf<NoInfer<Scenes>>>) =>
+	() =>
+		play(scenes(), still);
+
+function play<Scenes extends readonly Scene[]>(scenes: Scenes, still: Still<MomentOf<Scenes>> = {}) {
 	const moments: string[] = [];
 	/** The number of the last moment of each scene. */
 	const ends: number[] = [];

@@ -6,15 +6,13 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { WINDOW } from "../kit/look.ts";
 
-export const question = text("plugins-just-chat-question");
-const typed = typing(question, 60);
-export const order = text("plugins-just-chat-order");
-const ordered = typing(order, 60);
+export const question = () => text("plugins-just-chat-question");
+export const order = () => text("plugins-just-chat-order");
 /** The chat, without the list of the chats beside it. */
 const zoom = WINDOW[0] / (WINDOW[0] - 248 - 288);
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	(typed: number = typing(question(), 60), ordered: number = typing(order(), 60)) => [
 		{
 			name: text("plugins-just-chat-film-ask"),
 			length: 15100 + typed,

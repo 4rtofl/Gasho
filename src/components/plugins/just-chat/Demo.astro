@@ -13,8 +13,9 @@ import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import Chat from "./Chat.astro";
-import { during, order, scenes, still } from "./film.ts";
+import { order, story } from "./film.ts";
 
+const { scenes, still, during } = story();
 const chat = during(["choosing", "back"]);
 const asks = during(["working", "ordered"]);
 const ordered = during(["ordered"]);
@@ -42,7 +43,7 @@ const states: Is[] = [
 				machine="build-server"
 				states={states}
 				turns={[{ number: 2, when: asks }, { number: 3, when: ordered }]}
-				write={{ text: order, when: during(["ordering", "ordered"]), empty: during(["working", "ordering"], ["ordered"]) }}
+				write={{ text: order(), when: during(["ordering", "ordered"]), empty: during(["working", "ordering"], ["ordered"]) }}
 			>
 				<div {...asks}>
 					<Answer turn={2} at="16:12" request={text("plugins-just-chat-request")} took={text("plugins-kit-took-minutes", { time: "16:18", count: 6 })}>
@@ -51,7 +52,7 @@ const states: Is[] = [
 					</Answer>
 				</div>
 				<div {...ordered}>
-					<Answer turn={3} at="16:21" request={order} took="" when={during(["working", "working"])}>
+					<Answer turn={3} at="16:21" request={order()} took="" when={during(["working", "working"])}>
 						<div slot="work">
 							<Working doing={[{ text: text("plugins-just-chat-doing") }]} tools={[{ name: "Edit", on: "api/sign-up.ts", under: {} }]} />
 						</div>

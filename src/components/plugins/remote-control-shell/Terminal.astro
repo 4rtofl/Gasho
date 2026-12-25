@@ -7,8 +7,9 @@
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
-import { during, LETTER, serve } from "./film.ts";
+import { LETTER, serve, story } from "./film.ts";
 
+const { during } = story();
 const update = (at: string, file: string) =>
 	`<b class="dim">${at}</b> <b class="cyan">[vite]</b> <b class="dim">(client)</b> <b class="green">hmr update</b> <b class="dim">/src/${file}</b>`;
 const lines: { when: When; html: string }[] = [

@@ -70,12 +70,12 @@ body {
 }
 /* Where the browser does not find the phrases, these break only where the build marked them (phrases.ts). */
 @supports not (word-break: auto-phrase) {
-	h1,
-	h2,
-	h3,
-	th,
-	dt,
-	[data-phrases] {
+	h1:where(:lang(ja)),
+	h2:where(:lang(ja)),
+	h3:where(:lang(ja)),
+	th:where(:lang(ja)),
+	dt:where(:lang(ja)),
+	[data-phrases]:where(:lang(ja)) {
 		overflow-wrap: anywhere;
 		/* Safari draws the end of a line twice where "pretty" meets "keep-all". */
 		text-wrap: wrap;

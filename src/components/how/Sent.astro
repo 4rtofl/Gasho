@@ -25,7 +25,7 @@ const { rows } = Astro.props;
 			rows.map(({ what, when, to, can, stop }) => (
 				<li>
 					<span class="what"><b set:html={what} /><small>{when}</small></span>
-					<span><span class="says">{text("how-it-works-to")}：</span><span set:html={to} /></span>
+					<span><span class="says">{text("common-label", { name: text("how-it-works-to") })}</span><span set:html={to} /></span>
 					<span class="stop">{can === "partly" ? <Triangle size={16} /> : can ? <Check size={16} /> : can === false ? <X size={16} /> : <Minus size={16} />}<span set:html={stop} /></span>
 				</li>
 			))

@@ -11,8 +11,9 @@ import CircleDot from "@lucide/astro/icons/circle-dot";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import { text } from "../../../texts.ts";
 import PanelHead from "../kit/PanelHead.astro";
-import { during } from "./film.ts";
+import { story } from "./film.ts";
 
+const { during } = story();
 const bug = { name: "bug", color: "#d73a4a" };
 const wish = { name: "enhancement", color: "#a2eeef" };
 const issues = [

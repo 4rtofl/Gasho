@@ -10,7 +10,7 @@ import { html, text } from "../../texts.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
 import { agents } from "./agents.ts";
 
-type Agent = (typeof agents)[number]["id"];
+type Agent = ReturnType<typeof agents>[number]["id"];
 
 const rows: { what: string; can: Agent[] }[] = [
 	{ what: text("agents-can-plan"), can: ["claude"] },
@@ -27,14 +27,14 @@ const rows: { what: string; can: Agent[] }[] = [
 	<thead>
 		<tr>
 			<td></td>
-			{agents.map(({ id, name }) => <th scope="col"><AgentMark agent={id} />{name}</th>)}
+			{agents().map(({ id, name }) => <th scope="col"><AgentMark agent={id} />{name}</th>)}
 		</tr>
 	</thead>
 	<tbody>
 		{rows.map(({ what, can }) => (
 			<tr>
 				<th scope="row" set:html={what} />
-				{agents.map(({ id }) => can.includes(id) ? <td><Check size={17} /><span class="said">{text("agents-can")}</span></td> : <td class="no"><span aria-hidden="true">—</span><span class="said">{text("agents-cannot")}</span></td>)}
+				{agents().map(({ id }) => can.includes(id) ? <td><Check size={17} /><span class="said">{text("agents-can")}</span></td> : <td class="no"><span aria-hidden="true">—</span><span class="said">{text("agents-cannot")}</span></td>)}
 			</tr>
 		))}
 	</tbody>

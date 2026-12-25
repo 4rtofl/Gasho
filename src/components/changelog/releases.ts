@@ -9,7 +9,7 @@ import { text } from "../../texts.ts";
 export type Release = CollectionEntry<"changelog">["data"];
 
 /** Before 1.0 the server and the daemon had their own numbers. */
-const parts = [
+const parts = () => [
 	{ prefix: "v" },
 	{
 		prefix: "hub-v",
@@ -33,7 +33,7 @@ export async function changelog(): Promise<Row[]> {
 	const unknown = entries.find(({ id }) => !/^(hub-|daemon-)?v\d+\.\d+$/.test(id));
 	if (unknown) throw new Error(`src/data/changelog.yaml: ${unknown.id} is not a version like v1.122`);
 	const rows: Row[] = [];
-	for (const { prefix, id, name, note } of parts) {
+	for (const { prefix, id, name, note } of parts()) {
 		if (id && name) rows.push({ kind: "part", id, name, note });
 		const days = Map.groupBy(
 			entries.filter((entry) => entry.id.startsWith(prefix)),

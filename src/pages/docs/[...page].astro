@@ -20,13 +20,14 @@ import Search from "../../components/docs/Search.astro";
 import SearchButton from "../../components/docs/SearchButton.astro";
 import Trouble from "../../components/docs/Trouble.astro";
 import Ways from "../../components/docs/Ways.astro";
+import { inWritten } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
 import { html, text } from "../../texts.ts";
 
-export async function getStaticPaths() {
+export const getStaticPaths = inWritten(async () => {
 	const all = (await docs()).flatMap((group) => group.docs);
 	return all.map((doc, i) => ({ params: { page: doc.path }, props: { doc, previous: all[i - 1], next: all[i + 1] } }));
-}
+});
 interface Props {
 	doc: Doc;
 	previous: Doc | undefined;

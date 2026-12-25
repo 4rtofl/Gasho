@@ -34,6 +34,7 @@ faq-phone-question = スマートフォンから使えますか？
 faq-phone-answer = Claude Code のセッションは、スマートフォンの Claude アプリで続けられます。Claude の有料プランが必要です。Gasho の iOS アプリは試作中です。
 faq-phone-more = <a href="/docs/iphone/">スマートフォンで続ける手順を見る</a>
 
+# In another language, it asks of that one.
 faq-language-question = 英語で使えますか？
 # @until 4rtofl/Gasho.Epic#1290
 faq-language-answer = アプリの表示は日本語だけです。指示は、どの言語でも書けます。

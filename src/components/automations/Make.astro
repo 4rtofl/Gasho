@@ -12,16 +12,16 @@ import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import { kinds } from "./make.ts";
 
-const [first] = kinds;
+const [first] = kinds();
 const [choice] = first?.choices ?? [];
 ---
 
 {
 	first && choice && (
-		<div class="make" data-choices={JSON.stringify(kinds.map(({ choices }) => choices))}>
+		<div class="make" data-choices={JSON.stringify(kinds().map(({ choices }) => choices))}>
 			<div class="kinds">
 				<Controls label={text("automations-make-kinds")}>
-					{kinds.map(({ id, name, choices }, i) => <Choice name="kind" value={id} checked={i === 0} length={reading(...choices.slice(0, 1).map(({ asking }) => asking))}>{name}</Choice>)}
+					{kinds().map(({ id, name, choices }, i) => <Choice name="kind" value={id} checked={i === 0} length={reading(...choices.slice(0, 1).map(({ asking }) => asking))}>{name}</Choice>)}
 				</Controls>
 			</div>
 			<div class="words">

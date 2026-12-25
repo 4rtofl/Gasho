@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { perLanguage } from "../../languages.ts";
 import { text } from "../../texts.ts";
 
 /** The made-up work that every picture on the page shows, so that they tell one story. */
@@ -29,11 +30,11 @@ export const repositories = [
 export const worktrees = repositories.flatMap((repository) => repository.worktrees);
 
 /** What starts sessions by itself. The introduction sets up the first one. */
-export const reactions = [
+export const reactions = perLanguage(() => [
 	{ emoji: "👀", name: text("sample-review") },
 	{ emoji: "🩹", name: text("sample-ci-fix") },
 	{ emoji: "🔔", name: text("sample-morning") },
-] as const;
+]);
 
 /** How the app says that something was so many minutes ago, up to yesterday. */
 export const ago = (minutes: number) => {

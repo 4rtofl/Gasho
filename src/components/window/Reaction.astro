@@ -16,14 +16,15 @@ import { reactions } from "../home/sample.ts";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
 import State from "./State.astro";
-import { during, requests } from "./scenes.ts";
+import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
 
-const request = requests.teach;
+const { during } = story();
+const request = requests().teach;
 /** While what it started works. */
 const works = during(["reviewed", "replied"]);
-const [open, ...others] = reactions;
+const [open, ...others] = reactions();
 ---
 
 <div class="reaction">

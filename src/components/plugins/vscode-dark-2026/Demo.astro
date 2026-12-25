@@ -12,12 +12,13 @@ import Types from "../kit/Types.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import Editor from "./Editor.astro";
-import { during, request, scenes, still } from "./film.ts";
+import { request, story } from "./film.ts";
 
+const { scenes, still, during } = story();
 const shelf = during(["shelf", "back"]);
 const worn = during(["worn"]);
 const talk = during(["white", "shelf"], ["back"]);
-const write = { text: request, written: true };
+const write = { text: request(), written: true };
 ---
 
 <Film

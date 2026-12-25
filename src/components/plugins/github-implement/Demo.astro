@@ -16,9 +16,10 @@ import Home from "../kit/Home.astro";
 import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
-import { during, request, scenes, still } from "./film.ts";
+import { request, story } from "./film.ts";
 import Pull from "./Pull.astro";
 
+const { scenes, still, during } = story();
 const talking = during(["talking", "reviewed"], ["back", "approved"]);
 const pull = during(["reviewed", "back"], ["approved", "removed"]);
 const before = during(["talking", "sent"]);
@@ -56,7 +57,7 @@ const states: Is[] = [
 				repository="sample-app"
 				states={states}
 				turns={[{ number: 1, when: before }, { number: 2, when: sent }]}
-				write={{ text: request, when: during(["writing", "sent"]), empty: during(["talking", "writing"], ["sent"]) }}
+				write={{ text: request(), when: during(["writing", "sent"]), empty: during(["talking", "writing"], ["sent"]) }}
 			>
 				<Fragment slot="tabs"></Fragment>
 				<div {...before}><Answer at="14:05" request={text("plugins-kit-login-request")} took={text("plugins-kit-took-minutes", { time: "14:12", count: 7 })}>
@@ -65,7 +66,7 @@ const states: Is[] = [
 					<p>{text("plugins-github-implement-first-pull")}</p>
 				</Answer></div>
 				<div {...sent}>
-					<Answer turn={2} at="14:35" request={request} took={text("plugins-kit-took-minutes", { time: "14:41", count: 6 })} when={during(["fixed", "approved"])}>
+					<Answer turn={2} at="14:35" request={request()} took={text("plugins-kit-took-minutes", { time: "14:41", count: 6 })} when={during(["fixed", "approved"])}>
 						<div slot="work" {...during(["sent", "fixed"])}><Working doing={[]} tools={[{ name: "Read", on: "src/login.tsx", under: {} }]} /></div>
 						<strong class="title">{text("plugins-github-implement-answer")}</strong>
 						<p>{text("plugins-github-implement-answer-says")}</p>

@@ -14,10 +14,10 @@ import { crops } from "./crops.ts";
 import { groups } from "./groups.ts";
 import { asStyle, themes } from "./kit/themes.ts";
 
-const listed = groups.map(({ ids, ...group }) => ({
+const listed = groups().map(({ ids, ...group }) => ({
 	...group,
 	rows: ids.map((id, i) => {
-		const plugin = plugins.find((plugin) => plugin.id === id);
+		const plugin = plugins().find((plugin) => plugin.id === id);
 		const Crop = crops.get(id);
 		if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像がありません`);
 		return { ...plugin, Crop, href: `/plugins/${id}/`, joins: i > 0 };
@@ -44,7 +44,7 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 					<ul>
 						{rows.map(({ use, name, inApp, href }) => (
 							<li>
-								<a href={href} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}{inApp && browserOnly.length > 0 && <small>{text("plugins-in-app")}</small>}</span></a>
+								<a href={href} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}{inApp && browserOnly().length > 0 && <small>{text("plugins-in-app")}</small>}</span></a>
 							</li>
 						))}
 					</ul>

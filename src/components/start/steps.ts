@@ -22,44 +22,42 @@ export const screens = [
 ] as const;
 export type Screen = (typeof screens)[number]["id"];
 
-/** `press` is what to do, and `wait` what it says instead while the agent works. */
-export const steps: { title: string; press?: string; wait?: string; text: string }[] = [
+/**
+ * `press` is what to do, and `wait` what it says instead while the agent works. `text` is only what the screen does not
+ * show.
+ */
+export const steps: { title: string; press?: string; wait?: string; text?: string }[] = [
 	{
 		title: "指示を送る",
 		press: "右下の送信ボタンを押します。",
 		wait: "Claude Code が作業を始めました。",
-		text: "指示は、ふだんの言葉で書けます。ここでは、入力済みの指示を送ります。",
 	},
 	{
 		title: "確認に答える",
 		press: "「許可」を押します。",
 		wait: "テストを実行しています。",
-		text: "コマンドを実行してよいかを、Claude Code が確認しています。答えるまでは、サイドバーにも「確認」と表示されます。",
 	},
 	{
-		title: "結果を見て、次の指示を送る",
+		title: "2 つの作業をまとめて指示する",
 		press: "もう一度、送信ボタンを押します。",
 		wait: "2 つの作業が別々に始まりました。",
-		text: "回答の先頭には、結論が表示されます。main だった worktree の名前は、エージェントが作成したブランチの名前に変わりました。次は、2 つの作業をまとめて指示します。",
 	},
 	{
 		title: "確認待ちの作業を開く",
 		press: "サイドバーの「確認」を押します。",
-		text: "指示した 2 つの作業は、別々の worktree とセッションで進んでいます。オレンジは作業中、緑は待機中、ベルは未読の通知があることを表します。",
 	},
 	{
 		title: "質問に答える",
 		press: "1 つ選んで「回答する」を押します。",
 		wait: "回答を受けて、作業を続けています。",
-		text: "人の判断が必要なところで、エージェントが質問しています。止まっているのはこの作業だけで、docs/readme の作業は進んでいます。",
+		text: "待っている間も、もう 1 つの作業は進んでいます。",
 	},
 	{
 		title: "ホームに戻る",
 		press: "左上の「ホーム」を押します。",
-		text: "会員登録画面ができました。答えている間に docs/readme の作業も終わり、ベルが付いています。",
 	},
 	{
 		title: "3 つの PR ができました",
-		text: "まだ開いていない docs/readme の回答は、通知に表示されています。会話はどれも残っているので、続けて指示を送れます。",
+		text: "会話は残っているので、続けて指示を送れます。",
 	},
 ];

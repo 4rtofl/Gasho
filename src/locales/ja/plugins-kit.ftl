@@ -23,6 +23,7 @@ plugins-kit-shelf-search = 名前・できることで探す
 
 # When an answer was there, and how long it took.
 plugins-kit-took-minutes = { $time } · { $count } 分
+plugins-kit-took-seconds = { $time } · { $count } 秒
 # app-prompt, as the small pictures of the cards have it.
 plugins-kit-prompt = { $count } 件目・あなた・{ $time }
 # What the tool is given that waits for a permission.
@@ -39,3 +40,6 @@ plugins-kit-types-pull = PR <u>#38</u> を作成しました。
 # The same, in the small pictures of the cards.
 plugins-kit-types-merged = 型定義を統合しました
 plugins-kit-types-merged-says = 重複した型を削除しました。
+
+plugins-kit-birthday-request = 登録画面で生年月日もチェックして
+plugins-kit-birthday-answer = 生年月日のチェックを追加しました

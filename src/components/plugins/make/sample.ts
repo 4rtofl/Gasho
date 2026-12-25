@@ -2,27 +2,32 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
+
 /**
  * The plugin that the pages make: buttons, below a conversation, for the requests one sends over and over. It has been built
  * and checked against the types of @4rtofl/gasho-plugin-sdk 1.42.0. After a change, that has to be done again.
  */
-export const requests = ["テストを実行して", "変更点を説明して"];
-export const another = "コミットして";
+const first = text("plugins-make-request-test");
+const second = text("plugins-make-request-changes");
+export const requests = [first, second];
+export const another = text("plugins-make-request-commit");
 
+export const name = text("plugins-make-plugin");
 export const manifest = `{
   "id": "requests",
-  "name": "いつもの指示",
+  "name": ${JSON.stringify(name)},
   "version": "0.1.0",
-  "description": "よく使う指示のボタンを会話の下に表示する",
+  "description": ${JSON.stringify(text("plugins-make-plugin-does"))},
   "genre": "workflow",
   "api": "1.2",
   "permissions": ["session.input"],
   "web": { "js": "web.js" }
 }`;
 
-const list = (texts: string[]) => `const requests = [${texts.map((text) => `"${text}"`).join(", ")}];`;
+const list = (texts: string[]) => `const requests = [${texts.map((request) => `"${request}"`).join(", ")}];`;
 export const changed = `const requests = [
-${[...requests, another].map((text) => `  "${text}",`).join("\n")}
+${[...requests, another].map((request) => `  "${request}",`).join("\n")}
 ];`;
 
 export const source = `import {
@@ -64,7 +69,7 @@ export default definePlugin({
 
 /** Lets npm read GitHub Packages. docs/plugins.md has the same with the token of the GitHub CLI. */
 export const token = `npm config set @4rtofl:registry https://npm.pkg.github.com
-npm config set //npm.pkg.github.com/:_authToken "<トークン>"`;
+npm config set //npm.pkg.github.com/:_authToken "<${text("plugins-make-token")}>"`;
 export const prepare = `mkdir -p requests/src/web && cd requests
 npm init -y
 npm install -D "@gasho/plugin-sdk@npm:@4rtofl/gasho-plugin-sdk@^1"`;
@@ -72,15 +77,15 @@ export const build = "npx gasho-plugin build";
 export const link = "gasho-hub plugin add --link dist";
 
 /** The same, asked of an agent. Claude Code has made a plugin that builds from these words alone. */
-export const wish = `Gasho のプラグインを、このフォルダーに作ってください。
+export const wish = `${text("plugins-make-wish")}
 
-作るもの：よく使う指示のボタンを会話の下に表示する。押すと、開いているセッションに指示を送る。エージェントの作業中は表示しない。
-ボタンにする指示：「${requests.join("」「")}」「${another}」
+${text("plugins-make-wish-does")}
+${text("plugins-make-wish-buttons", { first, second, third: another })}
 
-最初に読む資料：
-- node_modules/@gasho/plugin-sdk/lib/index.d.ts （画面に追加できる場所と、使える関数の型定義）
-- https://gasho.app/docs/plugins/ （作り方と、gasho-plugin.json の書き方）
-- https://github.com/4rtofl/Gasho.Plugins/tree/main/ok （似た機能を持つプラグインのコード）
+${text("plugins-make-wish-read")}
+- ${text("plugins-make-wish-read-types")}
+- ${text("plugins-make-wish-read-docs")}
+- ${text("plugins-make-wish-read-code")}
 
-gasho-plugin.json の api には、使った場所と関数に必要なバージョンのうち、最も新しいものを書いてください。permissions には、使う権限だけを書いてください。
-npx gasho-plugin build が成功したら、gasho-hub plugin add --link dist でインストールしてください。`;
+${text("plugins-make-wish-manifest")}
+${text("plugins-make-wish-install")}`;

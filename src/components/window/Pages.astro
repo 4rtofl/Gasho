@@ -1,0 +1,47 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The pages of a conversation, over what is asked and the field: one for each request. --u is a pixel of the app, and
+// --tick the color of the last page, which is blue while the agent waits for an answer.
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import List from "@lucide/astro/icons/list";
+import { text } from "../../texts.ts";
+---
+
+<div class="pages" aria-hidden="true"><ChevronLeft /><i></i><span><slot>1 / 1</slot></span><ChevronRight /><span class="list"><List />{text("app-list")}</span></div>
+
+<style>
+	.pages {
+		--icon: 15;
+		display: flex;
+		align-items: center;
+		gap: calc(13 * var(--u));
+		height: calc(38 * var(--u));
+		padding: 0 calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge, #ffffff1f);
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+		white-space: nowrap;
+	}
+	.pages > :global(svg:first-child) {
+		margin-right: auto;
+	}
+	.list {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+	}
+	i {
+		flex: none;
+		width: calc(6 * var(--u));
+		height: calc(18 * var(--u));
+		border-radius: calc(2.5 * var(--u));
+		background: var(--tick, #79b8ff);
+		box-shadow:
+			0 0 0 calc(2 * var(--u)) var(--surface, #131313),
+			0 0 0 calc(3 * var(--u)) #fafafa;
+	}
+</style>

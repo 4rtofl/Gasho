@@ -34,7 +34,11 @@ app-confirm dce52f3e 289aff12
 app-permission b16522bd 93dfd0b5
 app-allow 2113d7e3 e213c161
 app-deny 11095d97 05a2d733
+app-permission-input c52a9d8f 36ecb4f8
 app-question dc1047d3 b18cea31
+app-question-other 7628adf6 ce101e80
+app-plan b37ea76d 2df6eb7d
+app-screen-permission 6247c6c6 0ce7bb58
 app-answer c5500471 b2a3aa60
 app-continue 03e24c28 4544d16a
 app-interrupt a86dca05 2c6f4ec4
@@ -248,7 +252,6 @@ docs-screen-request e93f35d4 ae58e03d
 docs-screen-now 9c49f845 6d6ab729
 docs-answers-choose b518a681 4cc6bd16
 docs-answers-says c0daf6e7 00bcfa81
-docs-answers-write 66084a07 c2fb5f88
 docs-answers-allow-says ab6e8443 67e0306f
 docs-answers-always-says 1f2a2ea6 8c762b65
 docs-answers-deny-says 40981e75 87df2b5d
@@ -259,12 +262,10 @@ docs-answers-under 8f96ea2d 0d04aeb3
 docs-answers-under-about e7ab5769 ff7ed13b
 docs-answers-over 72c9b6c6 2dabc5c4
 docs-answers-over-about cd6ed9ad b767b730
-docs-answers-other 7628adf6 ce101e80
 docs-answers-count 0f45837f 13a895a7
 docs-answers-stop 312d2563 8dcd7ccd
 docs-answers-stop-says c4ac208f 95551541
 docs-answers-send-says 38dd37ab c1bc17c4
-docs-answers-plan b37ea76d 2df6eb7d
 docs-answers-plan-asks 33ddceeb c0e2f7a3
 docs-answers-plan-name c5d86712 f064f8ab
 docs-answers-plan-first 1181e379 bbfbacce
@@ -316,7 +317,7 @@ docs-trouble-notice-hooks 32d3f635 4adb27f4
 docs-trouble-notice-again 1e64fd06 6f5e4dbc
 docs-trouble-notice-settings 6015e608 8651a1cc
 docs-trouble-update 9830e84f 3014e13d
-docs-trouble-update-first 6446d703 8c18d2fa
+docs-trouble-update-first 3db379dc 0008d766
 docs-trouble-update-run b4ccacc8 8b31fb95
 docs-trouble-update-left cfe104a5 12215e75
 docs-trouble-update-left-so 8b7b6003 4d1f9f4e
@@ -891,7 +892,7 @@ plugins-just-chat-order de496ea6 5c349336
 plugins-just-chat-doing 68db73cb 6d17013d
 plugins-kaimami-peek b92694d8 d5fa5ccb
 plugins-kaimami-hint bf5f48f2 0f28704f
-plugins-kaimami-leaves-nothing 6ad6b9a7 07ca8d99
+plugins-kaimami-leaves-nothing 6ad6b9a7 967d284d
 plugins-kaimami-peeking c7d9b0ad fcee6474
 plugins-kaimami-peeked-at 8af84590 4d1fc082
 plugins-kaimami-asked c921daec 0abca421
@@ -949,7 +950,6 @@ plugins-kit-settings-theme-own a2644bbe 8703c408
 plugins-kit-took-minutes 6a24b15c cbe9fe1f
 plugins-kit-took-seconds 48bdc214 3f299872
 plugins-kit-prompt a1aa9880 446bddbf
-plugins-kit-permission-input c52a9d8f 36ecb4f8
 plugins-kit-own-window e352476d fd37e36d
 plugins-kit-runs-on c12cff5c 0dba68b4
 plugins-kit-runs-on-change 1bf4be8f 144d0bda
@@ -1134,7 +1134,6 @@ plugins-needs b014dd59 e17c85cc
 plugins-need-gasho 63665ce6 d51d6e79
 plugins-need-gh 08023929 871ce440
 plugins-need-gh-everywhere a9ed94b7 727b778d
-plugins-need-node ee0c3918 c3ce51c8
 plugins-steps a7a63832 1de3df70
 plugins-step-browser 0951af59 1de2c16d
 plugins-step-add f1d1570b b66f9fba
@@ -1168,6 +1167,7 @@ plugins-may-github-read fa82fba1 a2768cc7
 plugins-may-github-write 4dea8005 b95d489e
 plugins-may-files-read 2985a8c5 3dd24ec9
 plugins-may-session-read 59041b58 25c33ca7
+plugins-may-session-ask abee125d 2fc88881
 plugins-kanban-use 463fcb69 6c137c2a
 plugins-kanban-lead 156ed072 fc3f8f18
 plugins-kanban-does 2c101e07 eaf57ab2
@@ -1253,6 +1253,7 @@ plugins-kaimami-fork-gone e9653dc3 b48ff39c
 plugins-kaimami-step-open d0c1b9b9 10ccc466
 plugins-kaimami-step-ask 93778b39 85112acb
 plugins-kaimami-agents c5418eef 9d6c03aa
+plugins-kaimami-may-ask b8fe1c9c c932f7e4
 plugins-kaimami-notice 6e19cd72 65c0730b
 plugins-ok-use 4cf755bb c5bc0eda
 plugins-ok-lead 5d41593d 2e786ba4
@@ -1468,7 +1469,6 @@ start-eight 47ce0509 b846df8b
 start-eight-about 123c6fea e37aead9
 start-twelve 656f00eb 4b03a040
 start-twelve-about 612bdf98 1de65ee0
-start-question-other 7628adf6 ce101e80
 start-question-stop 312d2563 8dcd7ccd
 start-answered add59292 2e8015ee
 start-sign-up-now bb32c04c 3ced90c5

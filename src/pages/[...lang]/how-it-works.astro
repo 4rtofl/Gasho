@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Figure from "../../components/how/Figure.astro";
+import Machines from "../../components/how/Machines.astro";
 import Sent from "../../components/how/Sent.astro";
 import Stops from "../../components/how/Stops.astro";
 import SectionHead from "../../components/SectionHead.astro";
@@ -13,54 +14,42 @@ import { html, text } from "../../texts.ts";
 
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
+// In the order in which it matters to a reader. docs/spec.md has each of them, also those that the last line sums up.
 const services = [
 	{
-		what: html("how-it-works-work"),
+		what: text("how-it-works-work"),
 		when: text("how-it-works-work-when"),
-		to: html("how-it-works-agent"),
+		to: text("how-it-works-ai"),
+		can: false,
 		stop: html("how-it-works-work-stop"),
 	},
 	{
-		what: html("how-it-works-record"),
+		what: text("how-it-works-record"),
 		when: text("how-it-works-record-when"),
-		to: html("how-it-works-anthropic"),
+		to: text("how-it-works-anthropic"),
 		can: true,
 		stop: html("how-it-works-record-stop"),
 	},
 	{
-		what: html("how-it-works-title"),
+		what: text("how-it-works-title"),
 		when: text("how-it-works-title-when"),
-		to: html("how-it-works-anthropic"),
+		to: text("how-it-works-anthropic"),
 		can: true,
 		stop: html("how-it-works-title-stop"),
 	},
 	{
-		what: html("how-it-works-screen"),
-		when: text("how-it-works-screen-when"),
-		to: html("how-it-works-agent"),
-		can: true,
-		stop: html("how-it-works-screen-stop"),
-	},
-	{
-		what: html("how-it-works-image"),
-		when: text("how-it-works-image-when"),
-		to: html("how-it-works-image-to"),
-		can: false,
-		stop: html("how-it-works-image-stop"),
-	},
-	{
-		what: html("how-it-works-plugin"),
-		when: text("how-it-works-plugin-when"),
-		to: html("how-it-works-plugin-to"),
-		can: true,
-		stop: html("how-it-works-plugin-stop"),
-	},
-	{
-		what: html("how-it-works-release"),
+		what: text("how-it-works-release"),
 		when: text("how-it-works-release-when"),
-		to: html("how-it-works-release-to"),
+		to: text("how-it-works-release-to"),
 		can: "partly",
 		stop: html("how-it-works-release-stop"),
+	},
+	{
+		what: text("how-it-works-others"),
+		when: text("how-it-works-others-when"),
+		to: text("how-it-works-others-to"),
+		can: "partly",
+		stop: html("how-it-works-others-stop"),
 	},
 ] as const;
 ---
@@ -74,11 +63,19 @@ const services = [
 		<Figure />
 
 		<section id="services">
-			<SectionHead links={[[text("how-it-works-services-more"), "/docs/spec/#外部に送信されるデータ"]]}>
+			<SectionHead>
 				{text("how-it-works-services")}
 				<Fragment slot="says">{text("how-it-works-services-says")}</Fragment>
 			</SectionHead>
 			<div class="under"><Sent rows={services} /></div>
+		</section>
+
+		<section id="choose">
+			<SectionHead>
+				{text("how-it-works-machines")}
+				<Fragment slot="says">{text("how-it-works-machines-says")}</Fragment>
+			</SectionHead>
+			<div class="under"><Machines /></div>
 		</section>
 
 		<section id="stops">

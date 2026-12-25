@@ -32,7 +32,6 @@ plugins-kit-settings-theme-own = Gasho (default)
 plugins-kit-took-minutes = { $time } · { $count } min
 plugins-kit-took-seconds = { $time } · { $count } sec
 plugins-kit-prompt = Turn { $count } · You · { $time }
-plugins-kit-permission-input = Input
 
 plugins-kit-own-window = Open in a new window
 plugins-kit-runs-on = Runs on { $machine }

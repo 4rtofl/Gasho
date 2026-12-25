@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { html, text } from "../texts";
-import { at, box, chip, chipWidth, colors, dot, icon, line, width, text as write } from "./draw";
+import { at, box, chip, chipWidth, colors, dot, icon, line, text as write } from "./draw";
 
 /** What a page's picture shows, in 560 by 534 at the right bottom of the image. What is wider or higher is cut there. */
 export interface Card {
@@ -45,6 +45,22 @@ const list = (x: number, wide: number, paper: Record<"raised" | "text" | "soft" 
 
 const row = (y: number, ...parts: string[]) => at(0, y, ...parts);
 
+/** A permission that the agent waits for: in one frame with the field under it, as in the app (window/Asks.astro). */
+const asks = (x: number, y: number, what: string) => {
+	const allow = text("app-allow");
+	return at(
+		x,
+		y,
+		box(0, 0, 700, 400, { r: 22, fill: "#131313", stroke: edge }),
+		write(text("app-permission"), 28, 48, { size: 28, weight: 600, fill: "#ffd230" }),
+		at(28, 101, what),
+		chip(allow, 28, 124, { fill: "#e5e5e5", color: "#171717", h: 62, size: 30 }),
+		chip(text("app-deny"), 28 + chipWidth(allow, { size: 30 }) + 8, 124, { fill: "none", color: bad, h: 62, size: 30 }),
+		line("M0 208H700", edge),
+		write(text("app-interrupt"), 28, 254, { size: 28, weight: 400, fill: dim }),
+	);
+};
+
 const window = () =>
 	panel(
 		...worktrees().map(([name, color], i) =>
@@ -62,11 +78,7 @@ const window = () =>
 		write(text("og-index-answer"), 242, 148, { size: 28, weight: 500 }),
 		icon("check", 256, 200, 30, good),
 		write("npm test", 284, 210, { size: 27, mono: true, weight: 400, fill: dim }),
-		box(238, 262, 500, 236, { r: 18, fill: "#1a1508", stroke: "#a86a08" }),
-		write(text("app-permission"), 264, 316, { size: 28, weight: 600, fill: "#ffb900" }),
-		write("git push", 264, 370, { size: 33, mono: true, weight: 500 }),
-		chip(text("app-allow"), 264, 408, { fill: "#e5e5e5", color: "#171717", h: 62, size: 30 }),
-		chip(text("app-deny"), 378, 408, { fill: "none", color: bad, h: 62, size: 30 }),
+		asks(238, 250, write("git push", 0, 0, { size: 33, mono: true, weight: 500 })),
 	);
 
 const customize = () => {
@@ -137,22 +149,6 @@ const automations = () => {
 	);
 };
 
-const ask = (kind: string, what: string, buttons: [string, string, string][], y = 0) =>
-	at(
-		0,
-		y,
-		box(0, 0, 700, 250, { r: 22, fill: "#1a1508", stroke: "#a86a08" }),
-		write(kind, 34, 62, { size: 28, weight: 600, fill: "#ffb900" }),
-		write(what, 34, 120, { size: 36, weight: 600 }),
-		buttons.reduce(
-			({ all, x }, [name, fill, color]) => ({
-				all: all + chip(name, x, 160, { fill, color, h: 62, size: 29 }),
-				x: x + width(name, { size: 29, weight: 600 }) + 44 + (fill === "none" ? 0 : 14),
-			}),
-			{ all: "", x: 34 },
-		).all,
-	);
-
 const start = () =>
 	write(text("og-start-request"), 4, 40, { size: 34, weight: 600 }) +
 	row(
@@ -163,15 +159,7 @@ const start = () =>
 				write(name, 56, i * 58 + 27, { size: 31, weight: 500, fill: i < 2 ? dim : letters }),
 		),
 	) +
-	ask(
-		text("app-permission"),
-		text("og-start-asks"),
-		[
-			[text("app-allow"), "#e5e5e5", "#171717"],
-			[text("app-deny"), "none", bad],
-		],
-		284,
-	);
+	asks(0, 256, write(text("og-start-asks"), 0, 0, { size: 36, weight: 600 }));
 
 const screen = () =>
 	at(

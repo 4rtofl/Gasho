@@ -101,12 +101,13 @@ const {
 				}
 				{early && <span><FolderOpen />{text("app-files")}</span>}
 			</div>
-			<div class="now"><Dot states={states} /></div>
+			<div class="now"><Dot states={states.filter(({ is }) => is !== "asks")} /></div>
 		</div>
 		<div class="talk" data-spot="talk"><slot /></div>
 		<div class="composer" data-spot="composer">
 			<slot name="queue" />
 			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />{text("app-list")}</span></div>
+			<slot name="asks" />
 			<div class="field" data-spot={write && "field"}>
 				{(!write?.written || write.empty) && <span {...write?.empty}>{placeholder}</span>}
 				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}

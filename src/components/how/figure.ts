@@ -2,224 +2,164 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Where everything of the figure is: the parts of Gasho, the machines around them and the lines between them, for one,
-// two or many machines. The page draws the first one, and the script moves from one to another.
+// Where everything of the figure is: the frame around what is the reader's own, the machines and the parts of Gasho in
+// it, the services outside, and the lines between them.
+import type { Way } from "./things.ts";
 
-/** For a wide page the parts are side by side, and for a slim one they are one above the other. */
+/** On a wide page the services are next to the frame, and on a slim one they are a list under it. */
 export type Shape = "wide" | "slim";
-export type Setup = "one" | "two" | "many";
-type Point = [x: number, y: number];
-/** The middle, the size, and how much of it shows. */
-export type Box = [x: number, y: number, width: number, height: number, shown: number];
+export type Point = [x: number, y: number];
+/** The middle and the size. */
+export type Box = [x: number, y: number, width: number, height: number];
 
-export const parts = [
-	"app",
-	"app2",
-	"server",
-	"daemon",
-	"agent",
-	"daemon2",
-	"agent2",
-	"ai",
-	"github",
-	"releases",
-] as const;
-export type Part = (typeof parts)[number];
-export const machines = ["first", "home", "second", "other"] as const;
-export type Machine = (typeof machines)[number];
+export const parts = ["app", "server", "daemon", "agent"] as const;
+/** Those that are not on a machine of one's own. */
+export const services = ["ai", "github", "maker"] as const;
+export type Service = (typeof services)[number];
+export type Part = (typeof parts)[number] | Service;
 
 export const lines = [
 	"app-server",
-	"app2-server",
 	"server-daemon",
-	"server-daemon2",
 	"daemon-agent",
-	"daemon2-agent2",
 	"agent-ai",
 	"agent-github",
-	"agent2-ai",
-	"agent2-github",
 	"server-github",
-	"server-releases",
-	"app-releases",
-	"app2-releases",
+	"server-maker",
+	"app-maker",
 ] as const;
 export type Line = (typeof lines)[number];
+export const ends = (line: Line) => line.split("-") as [Part, Part];
+/** The line that something goes along, whichever way it goes. */
+export const lineOf = (way: Way) => way.replace("<", "") as Line;
 
-/** The services that are not on a machine of one's own. */
-const services: Part[] = ["ai", "github", "releases"];
-export const outside = (part: Part) => services.includes(part);
-/** The services that none of these lines goes to. */
-export const unreached = (taken: string[]) =>
-	services.filter((part) => !taken.some((line) => line.endsWith(`-${part}`)));
-
-export const size = { wide: [1216, 414], slim: [340, 592] } as const;
-/** Between the own machines and the services outside. */
-export const border = { wide: 946, slim: 434 } as const;
-
-export function arrange(shape: Shape, setup: Setup): Record<Part | Machine, Box> {
-	const many = setup === "many" ? 1 : 0;
-	if (shape === "wide") {
-		const row = many ? 112 : 190;
-		const under = many ? 276 : 190;
-		const high = 64;
-		const around = (from: number, to: number, y: number, shown: number): Box => [
-			(from + to) / 2,
-			y - 11,
-			to - from,
-			high + 68,
-			shown,
-		];
-		return {
-			app: [122, row, 156, high, 1],
-			app2: [122, under, 156, high, many],
-			server: [380, row, 176, high, 1],
-			daemon: [608, row, 158, high, 1],
-			agent: [802, row, 152, high, 1],
-			daemon2: [608, under, 158, high, many],
-			agent2: [802, under, 152, high, many],
-			ai: [1098, 82, 196, high, 1],
-			github: [1098, 198, 196, high, 1],
-			releases: [1098, 366, 196, high, 1],
-			first: setup === "one" ? around(20, 904, row, 1) : around(20, 224, row, 1),
-			home: around(268, 904, row, setup === "one" ? 0 : 1),
-			second: around(20, 224, under, many),
-			other: around(505, 904, under, many),
-		};
-	}
-	const [left, width] = many ? [82, 130] : [148, 196];
-	const right = 236;
-	const high = 54;
-	const around = (x: number, from: number, to: number, shown: number, across: number = width): Box => [
-		x,
-		(from + to) / 2 - 4,
-		across + 18,
-		to - from + high + 50,
-		shown,
-	];
-	return {
-		app: [left, 60, width, high, 1],
-		app2: [many ? right : left, 60, width, high, many],
-		server: [left, 184, width, high, 1],
-		daemon: [left, 288, width, high, 1],
-		agent: [left, 364, width, high, 1],
-		daemon2: [many ? right : left, 288, width, high, many],
-		agent2: [many ? right : left, 364, width, high, many],
-		ai: [55, 544, 104, high, 1],
-		github: [170, 544, 104, high, 1],
-		releases: [285, 544, 104, high, 1],
-		first: setup === "one" ? around(left, 60, 364, 1) : around(left, 60, 60, 1),
-		home: around(left, 184, 364, setup === "one" ? 0 : 1),
-		second: around(many ? right : left, 60, 60, many),
-		other: around(many ? right : left, 288, 364, many),
-	};
+interface Layout {
+	size: [width: number, height: number];
+	own: Box;
+	machines: { hand: Box; home: Box };
+	parts: Record<Part, Box>;
+	/** Where the names of the two sides begin. */
+	inside: Point;
+	outside: Point;
+	corner: number;
 }
+export const layouts: Record<Shape, Layout> = {
+	wide: {
+		size: [1216, 276],
+		own: [430, 138, 859, 275],
+		machines: { hand: [114, 140, 180, 134], home: [542, 140, 580, 134] },
+		parts: {
+			app: [114, 150, 148, 64],
+			server: [353, 150, 150, 64],
+			daemon: [542, 150, 150, 64],
+			agent: [731, 150, 150, 64],
+			ai: [1113, 87, 205, 60],
+			github: [1113, 166, 205, 60],
+			maker: [1113, 245, 205, 60],
+		},
+		inside: [24, 35],
+		outside: [1011, 35],
+		corner: 14,
+	},
+	slim: {
+		size: [340, 617],
+		own: [170, 209, 339, 417],
+		machines: { hand: [190, 88, 272, 90], home: [190, 274, 272, 262] },
+		parts: {
+			app: [190, 97, 244, 50],
+			server: [190, 197, 244, 50],
+			daemon: [190, 284, 244, 50],
+			agent: [190, 361, 244, 50],
+			ai: [202, 475, 275, 48],
+			github: [202, 533, 275, 48],
+			maker: [202, 591, 275, 48],
+		},
+		inside: [14, 27],
+		outside: [64, 442],
+		corner: 10,
+	},
+};
 
 /** The corners that a line goes through, from its first part to its second. */
-export function corners(shape: Shape, line: Line, at: Record<Part, Box>): Point[] {
-	const [from, to] = line.split("-") as [Part, Part];
-	const [a, b] = [at[from], at[to]];
-	const second = from === "agent2" || to === "agent2" || from === "app2" || to === "daemon2";
+export function corners(shape: Shape, line: Line): Point[] {
+	const { parts } = layouts[shape];
+	const [from, to] = ends(line);
+	const [a, b] = [parts[from], parts[to]];
+	const [left, right] = [b[0] - b[2] / 2, a[0] + a[2] / 2];
+	const down = a[1] + a[3] / 2;
+	const out = (services as readonly Part[]).includes(to);
 	if (shape === "wide") {
-		const left = b[0] - b[2] / 2;
-		// Out of its machine, and under them all.
-		if (to === "releases" && from !== "server")
+		if (!out)
 			return [
-				[a[0] - a[2] / 2, a[1]],
-				[10, a[1]],
-				[10, b[1] + 13],
-				[left, b[1] + 13],
-			];
-		if (from === "server" && (to === "releases" || to === "github")) {
-			const [x, y] = to === "releases" ? [a[0] - 24, b[1]] : [a[0] - 14, at.releases[1] - 12];
-			const start: Point = [x, a[1] + a[3] / 2];
-			if (to === "releases") return [start, [x, y], [left, y]];
-			return [start, [x, y], [978, y], [978, b[1] + 16], [left, b[1] + 16]];
-		}
-		if (from === "daemon" || from === "daemon2")
-			return [
-				[a[0] + a[2] / 2, a[1]],
+				[right, a[1]],
 				[left, b[1]],
 			];
-		const outside = to === "ai" || to === "github";
-		const exit = a[1] + (outside ? (to === "ai" ? -8 : 8) : 0);
-		const enter = b[1] + (outside ? (second ? 5 : -5) : second && to === "server" ? 14 : 0);
-		const knee = outside ? (second ? 922 : 934) : to === "server" ? 246 : 486;
-		const start = a[0] + a[2] / 2;
-		// To the second machine, a line leaves below the first one's.
-		const leave = to === "daemon2" ? exit + 14 : exit;
-		return [
-			[start, leave],
-			[knee, leave],
-			[knee, enter],
-			[left, enter],
-		];
-	}
-	const top = b[1] - b[3] / 2;
-	if (from === "app2" && to === "releases")
-		return [
-			[a[0] + a[2] / 2, a[1]],
-			[331, a[1]],
-			[331, top],
-		];
-	if (from === "app" && to === "releases") {
-		const start = a[0] + a[2] / 2 - 16;
-		return [
-			[start, a[1] + a[3] / 2],
-			[start, 118],
-			[331, 118],
-			[331, top],
-		];
-	}
-	if (from === "server" && to !== "daemon") {
-		const start = a[0] + a[2] / 2;
-		if (to === "daemon2")
+		const knee = 846;
+		// Straight on out of the agent, or up, and under the machines from the others. None of them crosses another one.
+		if (from === "agent") {
+			const exit = to === "ai" ? a[1] - 8 : b[1];
 			return [
-				[start, a[1] - 12],
-				[b[0], a[1] - 12],
-				[b[0], top],
+				[right, exit],
+				[knee, exit],
+				[knee, b[1]],
+				[left, b[1]],
 			];
-		if (to === "releases")
+		}
+		if (to === "github")
 			return [
-				[start, a[1] + 6],
-				[323, a[1] + 6],
-				[323, top],
+				[a[0], down],
+				[a[0], 226],
+				[knee, 226],
+				[knee, b[1]],
+				[left, b[1]],
 			];
 		return [
-			[start, a[1] + 16],
-			[315, a[1] + 16],
-			[315, 498],
-			[b[0] + 18, 498],
-			[b[0] + 18, top],
+			[a[0] - (from === "server" ? 14 : 0), down],
+			[a[0] - (from === "server" ? 14 : 0), b[1]],
+			[left, b[1]],
 		];
 	}
-	const bottom = a[1] + a[3] / 2;
-	const outside = to === "ai" || to === "github";
-	const exit = a[0] + (outside ? (to === "ai" ? -8 : 8) : 0);
-	const enter = b[0] + (outside ? (second ? 6 : -6) : second && to === "server" ? 24 : 0);
-	const knee = outside ? (second ? 484 : 472) : from === "app2" ? 128 : (bottom + top) / 2;
+	// Next to the names, and next to what is kept.
+	if (!out)
+		return [
+			[right - 28, down],
+			[right - 28, b[1] - b[3] / 2],
+		];
+	const lane = { ai: 40, github: 28, maker: 16 }[to as Service];
 	return [
-		[exit, bottom],
-		[exit, knee],
-		[enter, knee],
-		[enter, top],
+		[a[0] - a[2] / 2, a[1]],
+		[lane, a[1]],
+		[lane, b[1]],
+		[left, b[1]],
+	];
+}
+
+/** From the frame to who makes Gasho, where nothing goes. */
+export function broken(shape: Shape): Point[] {
+	const { own, parts } = layouts[shape];
+	const [x, y, width] = parts.maker;
+	if (shape === "wide")
+		return [
+			[own[0] + own[2] / 2, y],
+			[x - width / 2, y],
+		];
+	return [
+		[16, own[1] + own[3] / 2],
+		[16, y],
+		[x - width / 2, y],
 	];
 }
 
 /** A path through the corners, which are round. */
 export function path(points: Point[], radius: number): string {
-	const kept = points.filter((point, i) => {
-		const before = points[i - 1];
-		return !before || Math.hypot(point[0] - before[0], point[1] - before[1]) > 0.5;
-	});
 	const at = ([x, y]: Point) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 	const toward = (from: Point, to: Point, by: number): Point => {
 		const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
 		return [from[0] + ((to[0] - from[0]) * by) / long, from[1] + ((to[1] - from[1]) * by) / long];
 	};
-	return kept
+	return points
 		.map((point, i) => {
-			const [before, after] = [kept[i - 1], kept[i + 1]];
+			const [before, after] = [points[i - 1], points[i + 1]];
 			if (!before) return `M${at(point)}`;
 			if (!after) return `L${at(point)}`;
 			const half = (other: Point) => Math.hypot(other[0] - point[0], other[1] - point[1]) / 2;
@@ -228,3 +168,18 @@ export function path(points: Point[], radius: number): string {
 		})
 		.join("");
 }
+
+/** An arrowhead at a point, as if it came from another one. */
+export const head = ([x, y]: Point, [fromX, fromY]: Point) =>
+	`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((Math.atan2(y - fromY, x - fromX) * 180) / Math.PI).toFixed(1)})`;
+
+/** Something short in a box of its own. Its text is in the middle of it, or ends at its right end. */
+export type Side = "middle" | "end";
+const PAD = 9;
+export const chip = (side: Side, text: number) => {
+	const width = text + PAD * 2;
+	return { x: side === "end" ? -width : -width / 2, width, text: side === "end" ? -PAD : 0 };
+};
+/** About how long a text is, for the page without scripts: the script measures it. */
+export const about = (text: string, size: number) =>
+	[...text].reduce((long, letter) => long + size * (letter < "\u0250" ? 0.58 : 1), 0);

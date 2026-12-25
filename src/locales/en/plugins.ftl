@@ -27,7 +27,6 @@ plugins-needs = What you need
 plugins-need-gasho = <a href="/docs/">Gasho</a> installed on at least one machine
 plugins-need-gh = <a href="https://cli.github.com/">GitHub CLI</a> logged in (on the machine of the Gasho server, to download the plugin)
 plugins-need-gh-everywhere = <a href="https://cli.github.com/">GitHub CLI</a> logged in (on the Gasho server, and on the machines that run agents)
-plugins-need-node = <a href="https://nodejs.org/en/download">Node.js</a> 24 or later (on the machines that run agents)
 plugins-steps = Steps
 plugins-step-browser = <a href="/docs/hub-setup/#アプリとマシンを登録する">Open Gasho in the browser</a>
 plugins-step-add = Open “Plugins” in the sidebar, choose “{ $name }” under “Browse”, and click “Install”
@@ -65,6 +64,7 @@ plugins-may-github-read = Read from GitHub
 plugins-may-github-write = Write to GitHub
 plugins-may-files-read = Read files in repositories
 plugins-may-session-read = Read session conversations
+plugins-may-session-ask = Ask a copy of a session
 
 plugins-kanban-use = See which worktrees need you
 plugins-kanban-lead = Sorts worktrees and PRs into columns by who acts next: you, the agent, or GitHub.
@@ -156,6 +156,7 @@ plugins-kaimami-fork-gone = Deleted
 plugins-kaimami-step-open = Open a working session, and click “Peek” under its title
 plugins-kaimami-step-ask = Click “Peek” in the panel that opens on the right (you don’t have to write a question)
 plugins-kaimami-agents = Claude Code, Codex, and Antigravity
+plugins-kaimami-may-ask = Copies the conversation, and asks the copied session how it’s going.
 plugins-kaimami-notice = Each peek adds to your AI usage, because it reads the whole conversation.
 
 plugins-ok-use = Send your next prompt with a click

@@ -4,7 +4,7 @@
 
 plugins-kaimami-peek = Peek
 plugins-kaimami-hint = Question (optional). Leave it empty to ask only how it’s going. ⌘{"\u00A0"}+{"\u00A0"}Enter to peek
-plugins-kaimami-leaves-nothing = No trace in the chat, and work goes on
+plugins-kaimami-leaves-nothing = Leaves no trace, and work goes on
 plugins-kaimami-peeking = Peeking…
 plugins-kaimami-peeked-at = Peeked at { $time }
 plugins-kaimami-asked = Question: { $question }

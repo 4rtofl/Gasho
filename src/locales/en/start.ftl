@@ -54,7 +54,6 @@ start-eight = 8 characters or more (recommended)
 start-eight-about = Easy to type.
 start-twelve = 12 characters or more
 start-twelve-about = Harder to guess.
-start-question-other = Other (answer in your own words)
 start-question-stop = Stop without answering
 start-answered = { $count } of 1 answered
 start-sign-up-now = Making it reject passwords under <span class="eight">8</span><span class="twelve">12</span> characters.

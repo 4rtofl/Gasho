@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // What goes on and what stops, before, while and after a machine is away: a line for the work and one for the app. A line
-// that is whole goes on, and a broken one has stopped. What the programs alone do is in docs/daemon-setup.md, too.
+// that is whole goes on, and a broken one has stopped. What differs between the agents, and what the programs alone do, is
+// in docs/daemon-setup.md.
 import { text } from "../../texts.ts";
 
 type Part = { on: boolean; text?: string | undefined };
@@ -37,8 +38,8 @@ const stops: Stop[] = [
 			{ of: text("how-it-works-stops-work"), work: true, during: off(), after: on() },
 			{
 				of: text("common-app"),
-				during: off(text("how-it-works-stops-sleep-while")),
-				after: on(text("how-it-works-stops-sleep-after")),
+				during: off(text("how-it-works-stops-away-while")),
+				after: on(text("how-it-works-stops-away-after")),
 			},
 		],
 	},
@@ -47,16 +48,15 @@ const stops: Stop[] = [
 		short: text("how-it-works-stops-restart-short"),
 		lines: [
 			{
-				of: text("how-it-works-stops-claude"),
+				of: text("how-it-works-stops-work"),
 				work: true,
-				during: off(text("how-it-works-stops-restart-claude-while")),
-				after: off(text("how-it-works-stops-restart-claude-after")),
+				during: off(),
+				after: off(text("how-it-works-stops-restart-after")),
 			},
 			{
-				of: text("how-it-works-stops-others"),
-				work: true,
-				during: off(text("how-it-works-stops-restart-others-while")),
-				after: on(text("how-it-works-stops-restart-others-after")),
+				of: text("common-app"),
+				during: off(text("how-it-works-stops-away-while")),
+				after: on(text("how-it-works-stops-away-after")),
 			},
 		],
 	},

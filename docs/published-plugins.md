@@ -14,12 +14,7 @@ SPDX-License-Identifier: MPL-2.0
 
 マシン側の処理があるプラグインも、インストールは 1 回で済みます。エージェントを実行するすべてのマシンに、Gasho が自動で配布します。
 
-プラグインによっては、エージェントを実行するマシンに次のものが必要です。
-
-| 必要なもの | プラグイン |
-| --- | --- |
-| [GitHub CLI](https://cli.github.com/)（`gh auth login` でログインしておく） | GitHub Implement・Git・GitHub・カンバン・GitHub Review |
-| [Node.js](https://nodejs.org/ja/download) 24 以上 | KAIMAMI |
+GitHub Implement・Git・GitHub・カンバン・GitHub Review を使うには、エージェントを実行するマシンに [GitHub CLI](https://cli.github.com/) をインストールし、`gh auth login` でログインしておきます。
 
 ## 似たプラグインの選び方
 

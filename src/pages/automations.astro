@@ -3,8 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import Day from "../components/automations/Day.astro";
 import Make from "../components/automations/Make.astro";
+import Runs from "../components/automations/Runs.astro";
 import Copy from "../components/Copy.astro";
 import SectionHead from "../components/SectionHead.astro";
 import Page from "../layouts/Page.astro";
@@ -20,7 +20,7 @@ const asks = JSON.stringify({ permissions: { ask: ["Bash(git push *)", "Bash(gh 
 			<h1 set:html={html("automations-heading")} />
 			<p>{text("automations-starts")}</p>
 		</div>
-		<Day />
+		<Runs />
 
 		<section id="make">
 			<SectionHead links={[[text("automations-make-link"), "/docs/automations/"]]}>

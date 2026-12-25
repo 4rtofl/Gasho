@@ -51,4 +51,4 @@ pages-changelog = Change log
 ## The others
 
 # The page of the folded hands, /gasho/.
-pages-hands = 🙏 合掌
+pages-hands = 合掌

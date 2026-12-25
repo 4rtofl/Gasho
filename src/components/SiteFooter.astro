@@ -84,6 +84,10 @@ const groups = [
 		line-height: 0.76;
 		letter-spacing: -0.03em;
 		white-space: nowrap;
+		/* The letters' box is taller than the line, and covers the links around it. */
+		pointer-events: none;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 	nav {
 		display: grid;
@@ -110,6 +114,15 @@ const groups = [
 	nav a:hover {
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
+	}
+	nav a[href="/gasho/"]::before {
+		content: "";
+		display: inline-block;
+		width: 1.25em;
+		height: 1.25em;
+		margin-right: 0.35em;
+		background: url("/icon.svg") center / contain no-repeat;
+		vertical-align: -0.25em;
 	}
 	.line {
 		display: flex;

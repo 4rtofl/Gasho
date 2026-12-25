@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// One section of the story: the words in the default slot, `side` to their right, and `figure` below across the page.
+// One section of the story: its line arrives at the heading in the default slot (SectionHead.astro), with `figure` below.
 import Rail from "../Rail.astro";
 import { lineOf, type TopicId, topics } from "./topics.ts";
 
@@ -13,97 +13,36 @@ interface Props {
 }
 const { topic } = Astro.props;
 const line = lineOf(topic);
+const name = topics[line]?.name ?? "";
+const head = await Astro.slots.render("default");
+// The reader has followed the line from this name in the dial.
+if (!head.replace(/<[^>]+>/g, "").includes(name))
+	throw new Error(`The heading of #${topic} does not have "${name}" in it`);
 ---
 
 <section class="stop" id={topic}>
 	<Rail past={line} arrives />
-	<div class="words">
-		<p class="topic">{topics[line]?.name}</p>
-		<slot />
-	</div>
-	{Astro.slots.has("side") && <div class="side"><slot name="side" /></div>}
-	{Astro.slots.has("figure") && <div class="figure"><slot name="figure" /></div>}
+	<Fragment set:html={head} />
+	<div class="figure"><slot name="figure" /></div>
 </section>
 
 <style>
 	.stop {
 		position: relative;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0 24px;
-		/* At the bottom is the button of the figure. */
-		padding: 22px 0 124px var(--indent);
-	}
-	.topic {
-		color: var(--ink);
-		font-size: 18.5px;
-		font-weight: 640;
-		line-height: 28px;
-		letter-spacing: -0.01em;
-		font-feature-settings: "palt";
-	}
-	/* Not up to the text next to it. */
-	.words :global(h3) {
-		max-width: 470px;
-		font-size: 38px;
-		font-weight: 700;
-		line-height: 54px;
-		letter-spacing: -0.035em;
-		font-feature-settings: "palt";
-	}
-	.topic + :global(h3) {
-		margin-top: 10px;
-	}
-	.side > :global(p) {
-		color: var(--ink-soft);
-		font-size: 16.5px;
-		line-height: 1.9;
-	}
-	.side > :global(p) {
-		/* On the first line of the heading. */
-		padding-top: 57px;
-	}
-	.side > :global(p + p) {
-		padding-top: 14px;
+		/* The line arrives at the middle of the first line of the heading. At the bottom is the button of the figure. */
+		padding: calc(var(--arrival) - 0.68 * var(--heading)) 0 128px var(--indent);
 	}
 	/* The figures change their shape by their own width. */
 	.figure {
 		container-type: inline-size;
-		grid-column: 1 / -1;
-		margin-top: 44px;
-	}
-	@media (max-width: 1140px) {
-		.stop {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.side {
-			margin-top: 36px;
-		}
-		.side > :global(p) {
-			margin-top: -20px;
-			padding-top: 0;
-		}
-		.side > :global(p + p) {
-			margin-top: 0;
-		}
+		margin-top: 32px;
 	}
 	@media (max-width: 860px) {
 		.stop {
-			padding-bottom: 86px;
+			padding-bottom: 92px;
 		}
 		.figure {
-			margin-top: 28px;
-		}
-		.topic {
-			font-size: 16.5px;
-		}
-		.words :global(h3) {
-			font-size: 26px;
-			line-height: 39px;
-		}
-		.side > :global(p) {
-			font-size: 15.5px;
-			line-height: 1.8;
+			margin-top: 24px;
 		}
 	}
 </style>

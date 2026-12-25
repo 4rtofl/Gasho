@@ -10,8 +10,8 @@ path = [
 SPDX-FileCopyrightText = "2026 4rtofl"
 SPDX-License-Identifier = "MPL-2.0"
 
-# The icon is Noto Emoji's 🙏.
+# The icon is Twemoji's 🙏 (https://github.com/twitter/twemoji), changed: the hands are in two groups, with a margin.
 [[annotations]]
 path = "public/icon.svg"
-SPDX-FileCopyrightText = "2013 Google LLC"
-SPDX-License-Identifier = "OFL-1.1"
+SPDX-FileCopyrightText = "2019 Twitter, Inc and other contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

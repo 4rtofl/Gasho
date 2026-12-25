@@ -35,7 +35,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 | トップページ                              | `src/pages/index.astro` と、図の `src/components/home/`                                                                                                                                                            |
 | Gasho 本体から来る値                      | `src/facts.ts`。有効期限・上限・ポート・ファイルサイズなどと、その参照元。ページと図はここから読む                                                                                                                 |
 | インストールのコマンド                    | `src/install.ts`                                                                                                                                                                                                   |
-| トップページの 6 つの項目                 | `src/components/home/topics.ts`。円の図の名前と線の順番にも使われる。図の名前の下に表示する説明は、`dial.ts` の `choices`。並べ替える場合は、`index.astro` のセクションの順番も合わせる                            |
+| トップページの 6 つの項目                 | `src/components/home/topics.ts`。円の図の名前と線の順番にも使われる。`index.astro` のセクションの見出しにも同じ名前を入れる（ないとビルドが失敗する）。並べ替える場合は、セクションの順番も合わせる                |
 | トップページの動画に表示するアプリの画面  | `src/components/window/`。動作の順番と時間は `scenes.ts`                                                                                                                                                           |
 | その他のページ                            | `src/pages/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）                                                                                                                 |
 | 図に表示する架空の worktree・PR・マシン   | `src/components/home/sample.ts`・`board.ts`。すべての図で共通                                                                                                                                                      |
@@ -49,6 +49,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 | ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` にも追加する                                                                                    |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
 | リンクを共有したときの画像                | `src/og/pages.ts`。ページのタイトルを変更したら、このファイルのタイトルも変更する。プラグインを追加した場合は `plugins.ts` にも絵を追加する（ないとビルドが失敗する）。Docs の画像は、タイトルと見出しから生成する |
+| サイトのアイコン                          | `public/icon.svg`。左手と右手を別のグループに分けている。iPhone のホーム画面用の PNG は、ビルド時に `src/pages/apple-touch-icon.png.ts` がこのファイルから生成する                                                 |
 | 作者の名前とアイコン                      | `src/authors.ts`。フッターと Change log に表示する                                                                                                                                                                 |
 | 🙏 Gasho のページ                         | `src/pages/gasho.astro`・`src/gasho/`。以前の公開先から書式を変えずに移行したため、Biome の対象外にしている                                                                                                        |
 
@@ -72,6 +73,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 
 ### コンポーネントを使うとき
 
+- セクションの見出し・説明の 1 文・リンクには `src/components/SectionHead.astro` を使う。説明は、見出しと図を見ても分からないことだけを書く
 - 横に長い表には `src/components/Table.astro` を使う。狭い画面では、1 行ごとに分けて表示される
 - コマンドを載せるページには `src/components/Copy.astro` を置く。すべての `pre` にコピーボタンが付く
 - 画面に固定する要素（`position: sticky`）は、`top` に `var(--over, 0px)` を加える。上にスクロールしたときに表示されるヘッダー（`src/components/header.ts`）と重ならなくなる
@@ -179,7 +181,7 @@ v1.122:
 
 | 数値・説明                                                  | 記載箇所                                                            | 参照元                                                                                 |
 | ----------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `home/Palette.astro`                                                | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
+| サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                      | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
 | 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro`    | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
 | インストールのコマンド                                      | `src/install.ts`                                                    | 各リポジトリの `scripts/install.sh`                                                    |
 | 登録コードの使用回数 1 回                                   | `download.astro`・`how-it-works.astro`・`home/Begin.astro`・`docs/` | Gasho.Hub の `go/internal/auth/auth.go`                                                |

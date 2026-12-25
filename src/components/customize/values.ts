@@ -35,7 +35,7 @@ export const themes: { name: string; colors: Colors }[] = [
 		},
 	},
 	{
-		name: "自分で決めた色",
+		name: "カスタム",
 		colors: {
 			background: "#0f2a22",
 			foreground: "#e8efe6",
@@ -83,10 +83,10 @@ export const themes: { name: string; colors: Colors }[] = [
 
 /** The plugins that can be put in and taken out. Each has parts in the window. */
 export const plugins = [
-	{ id: "github-implement", name: "GitHub Implement", does: "Issue と PR を、セッションの隣のタブで読む" },
-	{ id: "remote-control-shell", name: "Remote Control Shell", does: "ターミナルを、会話の横で開く" },
-	{ id: "ok", name: "OK", does: "次に送りそうな指示を、回答の下に出す" },
-	{ id: "kanban", name: "カンバン", does: "worktree と PR を、次に動く人ごとの列に並べる" },
+	{ id: "github-implement", name: "GitHub Implement", does: "Issue と PR をセッションの隣のタブに表示" },
+	{ id: "remote-control-shell", name: "Remote Control Shell", does: "会話の横にターミナルを表示" },
+	{ id: "ok", name: "OK", does: "次に送る指示の候補を回答の下に表示" },
+	{ id: "kanban", name: "カンバン", does: "worktree と PR を、次に誰が動くかで列に分けて表示" },
 ];
 
 /** Requests that the Kanban plugin suggests, the rule that Claude writes for each, and the card that it moves. */
@@ -94,7 +94,7 @@ export const requests = [
 	{
 		id: "ci",
 		text: "CI が落ちている PR のカードを「自分の番」に置く",
-		answer: "CI が落ちた PR を「自分の番」に置くようにしました。",
+		answer: "CI が失敗した PR を「自分の番」に置くようにしました。",
 		card: "update-deps",
 		why: "CI が落ちた",
 	},

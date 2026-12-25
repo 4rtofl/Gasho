@@ -10,7 +10,7 @@ import { during, question } from "./film.ts";
 ---
 
 <div class="heading">
-	<div><b>覗く</b><small>mac-mini · README を書き直す</small></div>
+	<div><b>覗く</b><small>mac-mini · README の書き直し</small></div>
 	<X />
 </div>
 <div class="content">
@@ -26,8 +26,8 @@ import { during, question } from "./film.ts";
 		<div class="about"><span>質問: {question}</span><span {...during(["told"])}>10:26:08 に覗いた</span></div>
 		<div class="wait" {...during(["asking", "told"])}><Eye class="pulse" />覗いています…<X /></div>
 		<div class="told" {...during(["told"])}>
-			<p>使用例のコマンドの名前が、前の版のままのため</p>
-			<ul><li><b>次・残り</b>: いまの名前に直して、テストをもう一度走らせる</li></ul>
+			<p>使用例のコマンド名が古いままになっているため</p>
+			<ul><li><b>次・残り</b>: コマンド名を修正し、テストを再実行する</li></ul>
 		</div>
 	</div>
 	<div class="card appears" {...during(["peeking"])}>
@@ -36,8 +36,8 @@ import { during, question } from "./film.ts";
 		<div class="told" {...during(["answered"])}>
 			<ul>
 				<li><b>いま</b>: 「使い方」の例を書き直している（README.md）</li>
-				<li><b>済んだこと</b>: 「はじめに」と「入れ方」を書き終えた</li>
-				<li><b>次・残り</b>: 例が動くかをテストで確かめる</li>
+				<li><b>済んだこと</b>: 「はじめに」と「導入手順」を書き終えた</li>
+				<li><b>次・残り</b>: 使用例をテストで確認する</li>
 			</ul>
 		</div>
 	</div>

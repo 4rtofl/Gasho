@@ -10,8 +10,8 @@ const beside = besideIn(1400);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "溜まったレビューを、まとめて始める",
-			about: "1 件ずつ、worktree とセッションができていきます。",
+			name: "複数の PR のレビューをまとめて始める",
+			about: "PR ごとに、worktree とセッションが 1 件ずつ作成されます。",
 			length: 14300,
 			beats: [
 				{ at: 0, moment: "list" },
@@ -29,8 +29,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "終わると、判定と理由が読める",
-			about: "同じ結果が、PR のコメントにも残ります。",
+			name: "判定と、その理由を読む",
+			about: "同じ内容が PR のコメントにも投稿されます。",
 			length: 12600,
 			beats: [
 				{ at: 0, moment: "waiting" },
@@ -42,8 +42,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "そのまま、差し戻しまで頼む",
-			about: "判定の理由を添えて修正を依頼し、済んだ worktree は消えます。",
+			name: "差し戻しもその場で頼む",
+			about: "レビューの結果をもとに PR に修正の依頼が付き、終わると worktree も削除されます。",
 			length: 11200,
 			beats: [
 				{ at: 0, moment: "read", look: { at: "rows", zoom: 1.33, phone: 1 } },

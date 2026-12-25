@@ -41,9 +41,9 @@ const found = [
 	{
 		group: "セッション",
 		rows: [
-			["登録の画面", "sign-up"],
-			["API の型", "api-types"],
-			["依存の更新", "update-deps"],
+			["登録画面", "sign-up"],
+			["API の型定義", "api-types"],
+			["依存関係の更新", "update-deps"],
 		],
 	},
 ] as const;
@@ -51,8 +51,8 @@ const busy = (name: string) => worktrees.find((worktree) => worktree.name === na
 
 /** Medians of a release build on Linux, in ms (4rtofl/Gasho.GPUI#329). */
 const drawn = [
-	{ time: 1.26, there: "1,000\u00a0個のセッションで、", what: "選ぶ行を 1\u00a0つ動かす時間" },
-	{ time: 3.8, there: "500\u00a0個の worktree で、", what: "サイドバーを描き直す時間" },
+	{ time: 1.26, there: "1,000\u00a0個のセッションで", what: "選択行を 1\u00a0つ移動する時間" },
+	{ time: 3.8, there: "500\u00a0個の worktree で", what: "サイドバーを再描画する時間" },
 ];
 /** Between two pictures of a screen of 60 Hz, in ms. */
 const picture = 16.7;
@@ -60,7 +60,7 @@ const picture = 16.7;
 
 <Once>
 	<div class="both">
-		<div class="palette" role="img" aria-label={`コマンドパレット。「${query}」と打つと、${machine} の worktree とセッションだけが残り、その中から「登録の画面」を選んでいる`}>
+		<div class="palette" role="img" aria-label={`コマンドパレット。「${query}」と入力すると、${machine} の worktree とセッションだけが残り、その中から「登録画面」を選択している`}>
 			<div class="inside" aria-hidden="true">
 				<div class="search"><Search size={18} /><span>{[...query].map((letter, i) => <i style={`--nth: ${i}`}>{letter}</i>)}<b></b></span></div>
 				<div class="list">
@@ -94,7 +94,7 @@ const picture = 16.7;
 					<small class="end" aria-hidden="true">{picture} ms</small>
 				</div>
 			))}
-			<p class="whole"><span class="phrase">{picture}&nbsp;ms は、</span><span class="phrase">60&nbsp;Hz の画面が</span><span class="phrase">次に描き変わるまでの時間です。</span><br /><span class="phrase">Linux のリリースビルドの</span><span class="phrase">中央値で、</span><span class="phrase">GPU が描く時間は</span><span class="phrase">除きます。</span></p>
+			<p class="whole"><span class="phrase">{drawn.map(({ time }) => time).join("\u00a0ms と ")}&nbsp;ms は、</span><span class="phrase">Linux のリリースビルドで</span><span class="phrase">計測した中央値で、</span><span class="phrase">GPU の描画時間は</span><span class="phrase">含みません。</span><br /><span class="phrase">{picture}&nbsp;ms は、</span><span class="phrase">60&nbsp;Hz の画面の</span> <span class="phrase">1&nbsp;フレームに</span><span class="phrase">相当します。</span></p>
 		</div>
 	</div>
 </Once>
@@ -328,6 +328,13 @@ const picture = 16.7;
 		.times > * + * {
 			padding-top: 0;
 			border-top: 0;
+		}
+		/* The two bars are level, also where one of the texts above them takes a line more. */
+		.times > div {
+			display: grid;
+			grid-row: span 4;
+			grid-template-rows: subgrid;
+			row-gap: 0;
 		}
 		.whole {
 			grid-column: 1 / -1;

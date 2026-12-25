@@ -24,20 +24,20 @@ import Page from "../layouts/Page.astro";
 
 <Page
 	title="Gasho — 自分で作り変えられる、次世代の ADE"
-	description="Claude Code や Codex を並べて動かすアプリです。レビューが付いたら直させる、カンバンの列を会話で変える、重い作業を別のマシンに任せる。どれも自分の進め方に合わせて決められます。macOS・Windows・Linux で使えます。"
+	description="Gasho は、Claude Code や Codex などの AI エージェントを並行して動かせるデスクトップアプリです。実行するマシンや自動処理、画面の構成を、自分の開発に合わせて変えられます。macOS・Windows・Linux に対応した、無料のオープンソースソフトウェアです。"
 >
 	<div class="hero wrap">
 		<div class="copy">
-			<h1>自分で作り変えられる、<br />次世代の ADE。</h1>
-			<p class="ade">ADE（Agentic Development Environment）：<span class="phrase">AI エージェントと開発するための環境</span></p>
-			<p class="what"><span class="phrase">Claude Code や Codex を、</span><span class="phrase">並べて動かすアプリです。</span><span class="phrase">動かす場所も、</span><span class="phrase">きっかけも、</span><span class="phrase">画面も、</span><span class="phrase">自分で決められます。</span></p>
+			<h1>自分で作り変えられる、<br />次世代の ADE</h1>
+			<p class="ade">ADE（Agentic Development Environment）：<span class="phrase">AI エージェントを使った開発環境</span></p>
+			<p class="what">Claude Code や Codex などの AI エージェントを、1 つのアプリで並行して動かせます。実行するマシンや自動処理、画面の構成は、自分の開発に合わせて変えられます。</p>
 			<div class="action">
 				<a class="button" href="/download/">
-					<span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード
+					<span data-for="macos">macOS 版を</span><span data-for="windows">Windows 版を</span><span data-for="linux">Linux 版を</span>ダウンロード
 				</a>
-				<a class="button try" href="/start/">入れずに試す</a>
+				<a class="button try" href="/start/">ブラウザーで試す</a>
 			</div>
-			<p class="free"><span class="phrase"><span data-for="default">macOS・Windows・Linux で使えます。</span><span data-for="macos">Windows と Linux 版もあります。</span><span data-for="windows">エージェントは、Mac か Linux のマシンで動かします。</span><span data-for="linux">macOS と Windows でも使えます。</span></span><span class="phrase">無料で、コードも公開。</span><span class="phrase">ターミナルの会話も移せます。</span></p>
+			<p class="free"><span data-for="default">無料のオープンソースソフトウェアで、macOS・Windows・Linux に対応しています。</span><span data-for="macos">無料のオープンソースソフトウェアで、Windows 版と Linux 版もあります。</span><span data-for="windows">無料のオープンソースソフトウェアです。エージェントの実行には、Mac か Linux のマシンが必要です。</span><span data-for="linux">無料のオープンソースソフトウェアで、macOS 版と Windows 版もあります。</span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -48,86 +48,86 @@ import Page from "../layouts/Page.astro";
 		<div class="claim">
 			<Rail past={topics.length} />
 			<h2>
-				<span class="before"><span class="phrase">エージェントを</span><span class="phrase">並べて動かす</span> <span class="phrase">ADE から、</span></span><span class="phrase">自分で作り変える</span> <span class="phrase">ADE へ。</span>
+				<span class="before"><span class="phrase">自分のワークフローに</span><span class="phrase">合わせて</span></span><span class="phrase">変えられる</span> <span class="phrase">6&nbsp;つの項目</span>
 			</h2>
-			<p>きっかけ・エージェント・画面・カンバン・マシン・サーバーの <span class="phrase">6&nbsp;つを、</span><span class="phrase">自分で選ぶか、</span><span class="phrase">プラグインを足すか、</span><span class="then">Claude に頼んで変えられます。</span></p>
-			<p class="more"><a href="/customize/">どこまで作り変えられるかを見る</a></p>
+			<p>自動処理のトリガー、使うエージェント、プラグイン、カンバンの列の分け方、実行するマシン、Gasho&nbsp;サーバーの置き場所を、自分で決められます。<span class="then">アプリの設定やプラグインで変えるほか、Claude に指示して変えることもできます。</span></p>
+			<p class="more"><a href="/customize/">カスタマイズできる項目を見る</a></p>
 		</div>
 
 		<Stop topic="triggers">
-			<h3><span class="phrase">いつもの頼みごとを、</span><span class="phrase">自動にする。</span></h3>
-			<p slot="side">レビュー・CI の終了・コメント・時刻をきっかけに、Claude&nbsp;Code が作業を始めます。auto モードなら、push まで進みます。<a href="/automations/#ask">push の前に確認を出す</a>ようにも設定できます。</p>
-			<p slot="side" class="more"><a href="/automations/">きっかけの一覧と、止め方を見る</a></p>
+			<h3><span class="phrase">レビューや CI を</span><span class="phrase">トリガーに</span><span class="phrase">Claude&nbsp;Code を起動する</span></h3>
+			<p slot="side">レビュー・CI の終了・コメント・時刻をトリガーに、Claude&nbsp;Code が自動で作業を始めます。auto モードでは push まで自動で進みますが、<a href="/automations/#ask">push の前に確認を求める</a>ように設定することもできます。</p>
+			<p slot="side" class="more"><a href="/automations/">トリガーの一覧と止め方を見る</a></p>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
-			<h3><span class="phrase">エージェントも、</span><span class="phrase">アカウントも、</span><span class="phrase">使い分ける。</span></h3>
-			<p slot="side">エージェントは、セッションごとに選べます。Claude&nbsp;Code では、会話の途中でもアカウントを変えられます。いまの設定とスキルは、どのアカウントでも使えます。</p>
+			<h3><span class="phrase">エージェントと</span><span class="phrase">アカウントを使い分ける</span></h3>
+			<p slot="side">エージェントはセッションごとに選べます。Claude&nbsp;Code では会話の途中でアカウントを切り替えることもでき、どのアカウントでも今までの設定とスキルをそのまま使えます。</p>
 			<p slot="side" class="more"><a href="/agents/">エージェントごとの違いを見る</a></p>
 			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins">
-			<h3><span class="phrase">ほしい画面は、</span><span class="phrase">プラグインで足す。</span></h3>
-			<p slot="side">カタログの {plugins.length} 個から選ぶか、TypeScript か Rust で書きます。<InBrowser />下の 6 つは、押して試せます。</p>
-			<p slot="side" class="more"><a href="/plugins/">{plugins.length} 個のプラグインを見る</a></p>
+			<h3><span class="phrase">必要な機能を</span><span class="phrase">後から追加する</span></h3>
+			<p slot="side">カタログには {plugins.length} 個のプラグインがあり、TypeScript や Rust で自作することもできます。<InBrowser />下の図では、6 個のプラグインのオンとオフを切り替えられます。</p>
+			<p slot="side" class="more"><a href="/plugins/">プラグインの一覧を見る</a></p>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop topic="board">
-			<h3><span class="phrase">カンバンは、</span><span class="phrase">Claude に頼んで変える。</span></h3>
-			<p slot="side">どのカードをどの列に置くかを頼むと、Claude がコードを書き、カードが動きます。下の 3 つは、押して試せます。Beta&nbsp;機能です。<InBrowser plugin="kanban" /></p>
+			<h3><span class="phrase">カンバンの</span><span class="phrase">列の分け方を</span><span class="phrase">Claude に指示して変える</span></h3>
+			<p slot="side">カンバンは、worktree と PR を、次に動くのが自分か、エージェントか、GitHub かで列に分けて並べるプラグインです。分け方を Claude に指示すると、ルールのコードが書き換えられ、カードの配置が変わります（Beta 機能）。下の図で 3 つの指示を試せます。<InBrowser plugin="kanban" /></p>
 			<p slot="side" class="more"><a href="/plugins/kanban/">カンバンのプラグインを見る</a></p>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">
-			<h3><span class="phrase">重い作業は、</span><span class="phrase">別のマシンに任せる。</span></h3>
-			<p slot="side">ほかの Mac か Linux に <span class="phrase">gasho-daemon を</span>入れると、エージェントがそこで動き、手元のパソコンを閉じても続きます。Claude&nbsp;Code の会話は、スマートフォンの Claude&nbsp;アプリでも続けられます。</p>
-			<p slot="side" class="more"><a href="/machines/">マシンの選び方を見る</a></p>
+			<h3><span class="phrase">負荷の高い作業を</span><span class="phrase">別のマシンで実行する</span></h3>
+			<p slot="side">ほかの Mac や Linux マシンに、セッションを管理する gasho-daemon をインストールすると、エージェントをそのマシンで実行できます。重いビルドも任せられ、手元のパソコンを閉じても作業は続きます。Claude&nbsp;Code の会話は、スマートフォンの Claude&nbsp;アプリからも続けられます。</p>
+			<p slot="side" class="more"><a href="/machines/">マシン構成の選び方を見る</a></p>
 			<MachinesFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="server">
-			<h3><span class="phrase">会話も、</span><span class="phrase">使い方の記録も、</span><span class="phrase">開発元に届かない。</span></h3>
-			<p slot="side">アプリとエージェントをつなぐ Gasho&nbsp;サーバーを、自分のマシンに置くからです。1 台で使うなら同じマシンに、何台も使うなら自宅の Mac か VPS に入れます。</p>
-			<p slot="side" class="more"><a href="/how-it-works/">データの行き先を見る</a><a href="/docs/hub-setup/">外からもつなぐ</a></p>
+			<h3><span class="phrase">会話や利用状況を</span><span class="phrase">開発元に送信しない</span></h3>
+			<p slot="side">Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけです。アプリとエージェントの通信を中継する Gasho&nbsp;サーバーも、自分のマシンで動かします。1 台で使うなら同じマシンに、複数台で使うなら自宅の Mac や VPS にインストールします。</p>
+			<p slot="side" class="more"><a href="/how-it-works/">データの流れを見る</a><a href="/docs/hub-setup/">外部から接続する方法を見る</a></p>
 			<ServerFigure slot="figure" />
 		</Stop>
 	</div>
 
 	<section class="part wrap">
 		<div class="about">
-			<h2><span class="phrase">返事が要るものが、</span><span class="phrase">先頭に出る。</span></h2>
-			<p>質問や確認で止まったセッションが、ホームの先頭に移ります。ほかの作業は、そのまま続きます。設定でオンにすると、パソコンの通知でも知らせます。</p>
-			<p class="more"><a href="/docs/usage/#確認と質問に答える">確認と質問への答え方を見る</a></p>
+			<h2><span class="phrase">返事が必要な</span><span class="phrase">セッションが</span><span class="phrase">すぐに分かる</span></h2>
+			<p>質問や確認で止まったセッションは、ホームの先頭に表示されます。その間も、ほかのセッションの作業は続きます。通知をオンにすると、パソコンにも通知が届きます。</p>
+			<p class="more"><a href="/docs/usage/#確認と質問に答える">確認や質問への答え方を見る</a></p>
 		</div>
 		<div class="figure"><Waiting /></div>
 	</section>
 
 	<section class="part wrap">
 		<div class="about">
-			<h2><span class="phrase">会話が 1,000 個でも、</span><span class="phrase">待たずに選べる。</span></h2>
-			<p>名前やマシンの一部を打つと、1 字ごとに絞れます。中にブラウザーを持たない Rust のアプリで、エディターの Zed と同じ GPUI で描きます。macOS&nbsp;版は約&nbsp;32&nbsp;MB&nbsp;です。</p>
+			<h2><span class="phrase">1,000 個の</span><span class="phrase">セッションがあっても</span><span class="phrase">軽快に動く</span></h2>
+			<p>Gasho のアプリは、ブラウザーを内蔵しない Rust 製のネイティブアプリです。描画には、エディターの Zed と同じ GPUI を使っています。macOS&nbsp;版のサイズは約&nbsp;32&nbsp;MB です。コマンドパレットにセッション名やマシン名の一部を入力すると、1&nbsp;文字ごとに候補が絞り込まれます。</p>
 		</div>
 		<div class="figure"><Palette /></div>
 	</section>
 
 	<section class="part wrap">
 		<div class="about">
-			<h2><span class="phrase">入れて、</span><span class="phrase">つないで、</span><span class="phrase">頼む。</span></h2>
-			<p>いまターミナルで開いている会話も、<a href="/terminal/">続きから移せます</a>。<code>claude --resume</code> で、いつでもターミナルに戻れます。別のマシンには、<a href="/download/#installer">インストーラー</a>が SSH で入れます。</p>
-			<p class="more"><a href="/docs/">手順をすべて読む</a></p>
+			<h2>3 つの手順で始める</h2>
+			<p>1 台で使う場合は、次の手順で始められます。別のマシンには、<a href="/download/#installer">インストーラー</a>を使って SSH 経由でインストールできます。ターミナルで進めている会話も <a href="/terminal/">Gasho に引き継げます</a>。<code>claude --resume</code> で、いつでもターミナルに戻れます。</p>
+			<p class="more"><a href="/docs/">インストール手順を見る</a></p>
 		</div>
 		<div class="figure"><Begin /></div>
 	</section>
 
 	<section class="part end wrap">
-		<h2><span class="phrase">自分の ADE を、</span><span class="phrase">作り始める。</span></h2>
-		<p>どの機能も無料で、コードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。</p>
+		<h2><span class="phrase">Gasho を</span><span class="phrase">使ってみる</span></h2>
+		<p>すべての機能を無料で使えます。ソースコードは <a href="https://github.com/4rtofl/Gasho">GitHub</a> で公開しています。</p>
 		<div class="action">
-			<a class="button" href="/download/"><span data-for="macos">macOS 用を</span><span data-for="windows">Windows 用を</span><span data-for="linux">Linux 用を</span>ダウンロード</a><a class="button try" href="/start/">入れずに試す</a>
+			<a class="button" href="/download/"><span data-for="macos">macOS 版を</span><span data-for="windows">Windows 版を</span><span data-for="linux">Linux 版を</span>ダウンロード</a><a class="button try" href="/start/">ブラウザーで試す</a>
 		</div>
 	</section>
 </Page>
@@ -294,12 +294,6 @@ import Page from "../layouts/Page.astro";
 	.figure {
 		container-type: inline-size;
 		margin-top: 44px;
-	}
-	/* The letters are set tight, and a comma still needs its room. */
-	h3 .phrase:not(:last-child),
-	.end > h2 .phrase:not(:last-child),
-	.about h2 .phrase:not(:last-child) {
-		margin-right: 0.14em;
 	}
 	.end > h2 {
 		max-width: none;

@@ -18,14 +18,14 @@ const off = (text?: string): Part => ({ on: false, text });
 
 const happenings: Happening[] = [
 	{
-		name: "見ているパソコンを閉じる",
+		name: "操作しているパソコンを閉じる",
 		short: "作業は続きます",
 		lines: [
 			{ of: "作業", work: true, during: on(), after: on() },
 			{
 				of: "アプリ",
-				during: off("ほかのパソコンで、同じ一覧と会話を見られる"),
-				after: on("そのあいだの回答と確認が出る"),
+				during: off("ほかのパソコンで同じ一覧と会話を表示できる"),
+				after: on("閉じている間の回答と確認が表示される"),
 			},
 		],
 	},
@@ -36,8 +36,8 @@ const happenings: Happening[] = [
 			{ of: "作業", work: true, during: on(), after: on() },
 			{
 				of: "アプリ",
-				during: off("「再接続中…」と出て、指示を送れない"),
-				after: on("自分でつながり直し、確認にも答えられる"),
+				during: off("「再接続中…」と表示され、指示を送れない"),
+				after: on("自動で再接続し、確認にも答えられる"),
 			},
 		],
 	},
@@ -49,53 +49,53 @@ const happenings: Happening[] = [
 				of: "Claude Code",
 				work: true,
 				during: on(),
-				after: on("更新の前から待っていた計画の承認は、ターミナルで答える"),
+				after: on("更新前から承認待ちだった計画には、ターミナルで答える"),
 			},
 			{
 				of: "ほかのエージェント",
 				work: true,
-				during: off("Antigravity と Qwen Code は、作業中なら止まる。Codex も、止まることがある"),
-				after: on("次の指示で続きから進む"),
+				during: off("Antigravity と Qwen Code は、作業中なら止まる。Codex も止まることがある"),
+				after: on("次の指示を送ると、続きから再開する"),
 			},
-			{ of: "アプリ", during: off("つながり直すまで「オフライン」と出る"), after: on() },
+			{ of: "アプリ", during: off("再接続するまで「オフライン」と表示される"), after: on() },
 		],
 	},
 	{
-		name: "エージェントのマシンがスリープする",
+		name: "エージェントを実行するマシンがスリープする",
 		short: "そのマシンの作業が止まります",
 		more: "ほかのマシンの作業は続きます。",
 		lines: [
 			{ of: "作業", work: true, during: off("止まる"), after: on() },
-			{ of: "アプリ", during: off("「オフライン」と出て、指示を送れない"), after: on("自分でつながり直す") },
+			{ of: "アプリ", during: off("「オフライン」と表示され、指示を送れない"), after: on("自動で再接続する") },
 		],
 	},
 	{
-		name: "エージェントのマシンを起動し直す",
-		short: "作業は途中で終わります",
-		more: "書きかけのファイルと、会話の記録は残ります。Gasho は、そのマシンにログインすると自動で動き始めます。Linux では、<code>loginctl enable-linger</code> を流しておくと、ログインも要りません。",
+		name: "エージェントを実行するマシンを再起動する",
+		short: "実行中の作業は中断されます",
+		more: "編集中のファイルと会話の記録は残ります。Gasho は、そのマシンにログインすると自動で起動します。Linux では、先に <code>loginctl enable-linger</code> を実行しておくと、ログインしなくても起動します。",
 		lines: [
 			{
 				of: "Claude Code",
 				work: true,
-				during: off("終わる。送るのを待っていた指示は消える"),
-				after: off("動いていたものは、一覧から消える。「過去の会話を開き直す」から選ぶと、同じ会話の続きから進む"),
+				during: off("終了する。送信待ちの指示は消える"),
+				after: off("実行中だったセッションは一覧から消える。「過去の会話を開き直す」で選ぶと、続きから再開できる"),
 			},
 			{
 				of: "ほかのエージェント",
 				work: true,
-				during: off("終わる。送るのを待っていた指示は残る"),
-				after: on("一覧に残る。待っていた指示も自動で送る"),
+				during: off("終了する。送信待ちの指示は残る"),
+				after: on("一覧に残る。送信待ちの指示も自動で送信される"),
 			},
 			{
 				of: "予約した指示",
-				during: off("このあいだに時刻を過ぎたものは、送られない"),
-				after: on("これからの分は送られる。Claude Code の会話あてなら、その会話を先に開き直す"),
+				during: off("止まっている間に予約の時刻を過ぎた指示は、送信されない"),
+				after: on("そのあとの予約は送信される。Claude Code の会話に送る場合は、先にその会話を開き直しておく"),
 			},
-			{ of: "アプリ", during: off("「オフライン」と出る"), after: on("自分でつながり直す") },
+			{ of: "アプリ", during: off("「オフライン」と表示される"), after: on("自動で再接続する") },
 		],
 	},
 ];
-const phases = ["前", "そのあいだ", "戻ったあと"];
+const phases = ["停止前", "停止中", "復帰後"];
 ---
 
 <div class="happens">
@@ -110,7 +110,7 @@ const phases = ["前", "そのあいだ", "戻ったあと"];
 							<div class:list={["line", { work }]}>
 								<b>{of}</b>
 								{[on(), during, after].map((part, i) => (
-									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? "動いている" : "止まっている")}</span>{part.text}</div>
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? (i === 1 ? "動作を継続" : "動作中") : "停止")}</span>{part.text}</div>
 								))}
 							</div>
 						))}
@@ -222,7 +222,7 @@ const phases = ["前", "そのあいだ", "戻ったあと"];
 	}
 	@media (max-width: 680px) {
 		.line {
-			grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr);
 		}
 		.heads .line > :first-child {
 			display: none;

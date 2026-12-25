@@ -14,10 +14,10 @@ import { reactions } from "../home/sample.ts";
 
 const reaction = reactions[1];
 const night = [
-	{ at: "23:48", icon: Cross, is: "failed", what: "PR #44 の CI が落ちた", more: "依存を更新する · typecheck" },
-	{ at: "23:49", icon: Zap, what: `「${reaction.name}」が動き出した`, more: "update-deps の worktree で" },
-	{ at: "23:57", icon: ArrowUp, what: "直した commit を push した", more: "新しい型に合わせて、呼び出しを直す" },
-	{ at: "0:02", icon: Check, is: "passed", what: "CI が通った", more: "typecheck · test · build" },
+	{ at: "23:48", icon: Cross, is: "failed", what: "PR #44 の CI が失敗", more: "依存関係を更新 · typecheck" },
+	{ at: "23:49", icon: Zap, what: `「${reaction.name}」が起動`, more: "update-deps の worktree" },
+	{ at: "23:57", icon: ArrowUp, what: "修正の commit を push", more: "新しい型に合わせて呼び出しを修正" },
+	{ at: "0:02", icon: Check, is: "passed", what: "CI が成功", more: "typecheck · test · build" },
 ];
 ---
 
@@ -28,8 +28,8 @@ const night = [
 			<p class="named"><i>{reaction.emoji}</i>{reaction.name}</p>
 		</div>
 		<div>
-			<small>2. 開いた会話に送る文</small>
-			<pre data-phrases>sample-app の PR の CI が落ちたら、その PR の worktree で原因を調べて、直して push して</pre>
+			<small>2. 開いた会話で指示を送る</small>
+			<pre data-phrases>sample-app の PR の CI が失敗したら、その PR の worktree で原因を調べて修正し、push して</pre>
 		</div>
 	</div>
 	<Once>
@@ -38,15 +38,15 @@ const night = [
 				{night.map(({ at, icon: Icon, is, what, more }, i) => <li style={`--i: ${i}`}><time>{at}</time><span class:list={["mark", is]}><Icon size={14} /></span><span><b>{what}</b><small>{more}</small></span></li>)}
 			</ol>
 			<div class="morning">
-				<h3>朝、アプリで読む</h3>
+				<h3>翌朝、アプリで結果を見る</h3>
 				<div class="post">
 					<small>1 件目 · {reaction.name} が動いた · 23:49</small>
-					<p class="event"><Zap size={14} />出来事：CI の終了 #44 依存を更新する（失敗）</p>
+					<p class="event"><Zap size={14} />出来事：CI の終了 #44 依存関係を更新（失敗）</p>
 					<div class="answer">
 						<span><b>Claude</b>完了 23:58 · 9 分</span>
-						<strong>型の食い違いを直して、push した</strong>
-						<p>更新したライブラリーで、<code>parse()</code> の戻り値の型が変わっていました。</p>
-						<ul><li>呼び出している 3 か所を、新しい型に合わせた</li><li>ほかのテストは、手元で通っている</li></ul>
+						<strong>型の不一致を修正して push しました</strong>
+						<p>ライブラリの更新で、<code>parse()</code> の戻り値の型が変わっていました。</p>
+						<ul><li>呼び出している 3 か所を新しい型に合わせて修正</li><li>ほかのテストはローカルで成功</li></ul>
 						<span class="open">セッションを開く<ArrowUpRight size={13} /></span>
 					</div>
 				</div>

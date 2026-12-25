@@ -12,19 +12,19 @@ import Zap from "@lucide/astro/icons/zap";
 import Dot from "./Dot.astro";
 
 const counts = [
-	{ icon: Zap, name: "作業中", count: 4, about: "README を書き直す ほか 3 件", color: "#fe9a00" },
+	{ icon: Zap, name: "作業中", count: 4, about: "README の書き直し ほか 3 件", color: "#fe9a00" },
 	{ icon: Hand, name: "確認待ち", count: 0, about: "なし", color: "#3a2a0d" },
-	{ icon: Moon, name: "待機中", count: 3, about: "API の型 ほか 2 件", color: "#00bc7d" },
+	{ icon: Moon, name: "待機中", count: 3, about: "API の型定義 ほか 2 件", color: "#00bc7d" },
 	{ icon: Send, name: "送った指示", count: 38, about: "過去24時間", color: "#2b7fff" },
 ];
 const sessions = [
-	{ name: "README を書き直す", place: "sample-app · mac-mini", busy: true, ago: "4 分前" },
-	{ name: "登録の画面", place: "sample-app · build-server", busy: true, ago: "6 分前" },
-	{ name: "依存を更新する", place: "sample-app · build-server", busy: true, ago: "9 分前" },
-	{ name: "トップページの文", place: "sample-site · gpu-server", busy: true, ago: "12 分前" },
-	{ name: "API の型", place: "sample-app · build-server", busy: false, ago: "3 時間前" },
-	{ name: "OGP の画像", place: "sample-site · mac-mini", busy: false, ago: "4 時間前" },
-	{ name: "問い合わせのフォーム", place: "sample-site · mac-mini", busy: false, ago: "5 時間前" },
+	{ name: "README の書き直し", place: "sample-app · mac-mini", busy: true, ago: "4 分前" },
+	{ name: "登録画面", place: "sample-app · build-server", busy: true, ago: "6 分前" },
+	{ name: "依存関係の更新", place: "sample-app · build-server", busy: true, ago: "9 分前" },
+	{ name: "トップページ", place: "sample-site · gpu-server", busy: true, ago: "12 分前" },
+	{ name: "API の型定義", place: "sample-app · build-server", busy: false, ago: "3 時間前" },
+	{ name: "OGP 画像", place: "sample-site · mac-mini", busy: false, ago: "4 時間前" },
+	{ name: "お問い合わせフォーム", place: "sample-site · mac-mini", busy: false, ago: "5 時間前" },
 ];
 ---
 

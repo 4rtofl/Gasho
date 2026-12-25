@@ -28,11 +28,11 @@ const second = during(["asked"]);
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="会話の横に Issue の一覧を開き、#31 の本文とコメントを読み、「sora の案も入れて、#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
+	label="会話の横に Issue の一覧を開き、#31 の本文とコメントを確認して「sora の案も含めて #31 に対応して」と指示する。作成された PR も、同じパネルでチェックとレビューまで確認できる"
 >
 	<Window worktree="contact-form" states={{ "contact-form": states }}>
 		<Session
-			name="問い合わせのフォーム"
+			name="お問い合わせフォーム"
 			worktree="contact-form"
 			repository="sample-site"
 			states={states}
@@ -47,25 +47,25 @@ const second = during(["asked"]);
 			write={{ text: request, when: during(["writing", "asked"]), empty: during(["talk", "writing"], ["asked"]) }}
 		>
 			<div {...first}>
-				<Answer at="11:02" request="送信に失敗したら、やり直すようにして" took="11:09 · 7 分">
-					<strong class="title">失敗したら、2 回までやり直します</strong>
-					<p>テストは 3 つ足し、どれも通っています。</p>
+				<Answer at="11:02" request="送信に失敗したら再送するようにして" took="11:09 · 7 分">
+					<strong class="title">失敗時は 2 回まで再送するようにしました</strong>
+					<p>テストを 3 件追加し、すべて成功しています。</p>
 				</Answer>
 			</div>
 			<div {...second}>
 				<Answer turn={2} at="14:06" request={request} took="14:21 · 15 分" when={during(["finished"])}>
 					<div slot="work" {...during(["asked", "finished"])}>
 						<Working
-							doing={[{ text: "送ったあとの画面を調べています" }]}
+							doing={[{ text: "送信後の画面を調べています" }]}
 							tools={[
 								{ name: "Bash", on: "gh issue view 31", done: {} },
 								{ name: "Read", on: "src/form.ts", under: {} },
 							]}
 						/>
 					</div>
-					<strong class="title">送れたことが、その場で分かるようにしました</strong>
-					<p>sora の案のとおり、送っているあいだはボタンを押せません。</p>
-					<p>PR #33 を作りました。</p>
+					<strong class="title">送信完了のメッセージを表示するようにしました</strong>
+					<p>sora の案のとおり、送信中はボタンを無効にしています。</p>
+					<p>PR #33 を作成しました。</p>
 				</Answer>
 			</div>
 			<Panel slot="panel" />

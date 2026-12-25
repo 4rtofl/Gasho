@@ -13,14 +13,14 @@ type Point = [x: number, y: number];
 export type Box = [x: number, y: number, width: number, height: number, shown: number];
 
 export const parts = {
-	app: ["アプリ", "画面を出す"],
-	app2: ["アプリ", "画面を出す"],
-	server: ["Gasho サーバー", "やり取りを渡す"],
-	daemon: ["gasho-daemon", "セッションを動かす"],
+	app: ["アプリ", "画面を表示"],
+	app2: ["アプリ", "画面を表示"],
+	server: ["Gasho サーバー", "通信を中継"],
+	daemon: ["gasho-daemon", "セッションを管理"],
 	agent: ["エージェント", "Claude Code など"],
-	daemon2: ["gasho-daemon", "セッションを動かす"],
+	daemon2: ["gasho-daemon", "セッションを管理"],
 	agent2: ["エージェント", "Codex など"],
-	ai: ["AI のサービス", "Anthropic・OpenAI など"],
+	ai: ["AI サービス", "Anthropic・OpenAI など"],
 	github: ["GitHub", "コード・PR・カタログ"],
 	releases: ["Gasho の配布", "gasho.4rtofl.org"],
 } as const;
@@ -31,7 +31,7 @@ export const short: Partial<Record<Part, string>> = { ai: "Anthropic など", gi
 /** Whose the machines are. A name that is empty is of a machine that is not there. */
 export const machines = {
 	first: { one: "1 台の Mac か Linux", two: "手元のパソコン", many: "自宅の Mac" },
-	home: { one: "", two: "いつも動くマシン（Mac か Linux）", many: "mac-mini" },
+	home: { one: "", two: "常時稼働のマシン（Mac か Linux）", many: "mac-mini" },
 	second: { one: "", two: "", many: "会社の Windows" },
 	other: { one: "", two: "", many: "gpu-server" },
 } as const;

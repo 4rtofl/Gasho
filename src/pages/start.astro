@@ -7,18 +7,18 @@ import Try from "../components/start/Try.astro";
 import Page from "../layouts/Page.astro";
 ---
 
-<Page title="最初の作業を試す — Gasho" description="Gasho の画面を、ブラウザーで試せます。ボタンを押していくと、不具合を 1 つ直してもらい、2 つの作業を並べて、止まったほうの質問に答えるところまで進みます。">
+<Page title="ブラウザーで試す — Gasho" description="Gasho をインストールせずに、ブラウザーで操作を体験できます。不具合の修正を指示し、2 つの作業を並行して進め、エージェントの質問に答えるまでの流れを試せます。">
 	<div class="wrap">
 		<div class="intro">
-			<h1><span class="phrase">最初の作業を、</span><span class="phrase">ここで試す。</span></h1>
-			<p>Gasho を入れたあとの画面です。枠で囲まれた所を 7 回押すと、頼んだ作業が終わって、PR が 3 つそろいます。</p>
+			<h1><span class="phrase">ブラウザーで</span><span class="phrase">操作を試す</span></h1>
+			<p>インストールしなくても、このページで操作を体験できます。枠で囲まれた部分を順に 7 回押すと、指示した作業が終わり、3 つの PR が作成されます。</p>
 		</div>
 		<Try />
 
 		<section>
 			<h2>自分のマシンで始める</h2>
-			<p>先に、Claude Code を入れて、ログインしておきます。ダウンロードのページで、パソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。</p>
-			<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/">どのマシンで動かすか</a><a href="/examples/">動かしたあとの頼み方</a></div>
+			<p>先に Claude Code をインストールして、ログインしておきます。ダウンロードのページで、使うパソコンと、エージェントを実行する場所を選ぶと、必要なものと手順が表示されます。</p>
+			<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/">マシン構成の選び方</a><a href="/examples/">活用例</a></div>
 		</section>
 	</div>
 </Page>

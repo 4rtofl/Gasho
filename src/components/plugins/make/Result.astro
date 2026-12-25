@@ -15,11 +15,11 @@ interface Props {
 const { made } = Astro.props;
 ---
 
-<div class="result" style={asStyle(themes.gasho)} data-made={made} role="img" aria-label={`Gasho の会話の下に、ボタンが ${made ?? 3} つ並ぶ`}>
+<div class="result" style={asStyle(themes.gasho)} data-made={made} role="img" aria-label={`Gasho の会話の下に、ボタンが ${made ?? 3} つ表示されている`}>
 	<div class="answer">
 		<p class="from"><b>Claude</b><span>完了 13:52 · 12 分</span></p>
-		<b class="title">生年月日をチェックするようにしました</b>
-		<p>先の日付を入れると、登録できません。</p>
+		<b class="title">生年月日のチェックを追加しました</b>
+		<p>未来の日付では登録できないようにしました。</p>
 	</div>
 	<div class="place">
 		{!made && <code>conversationEnd</code>}

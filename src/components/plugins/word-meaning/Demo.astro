@@ -17,18 +17,18 @@ import Word from "./Word.astro";
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="回答の中の「冪等」を選んで「意味を調べる」を押すと、そのすぐ下に、その文での意味が出る。続けて「衝突」を選ぶと、同じ行を別々に変えたことだと出る"
+	label="回答の中の「冪等」を選択して「意味を調べる」を押すと、すぐ下に文脈に合った意味が表示される。続けて「衝突」を選択すると、同じ行が別々に変更されたことだと表示される"
 >
 	<Window worktree="contact-form">
-		<Session name="問い合わせのフォーム" worktree="contact-form" repository="sample-site">
+		<Session name="お問い合わせフォーム" worktree="contact-form" repository="sample-site">
 			<i class="near" data-spot="text"></i><i class="near standing" data-spot="standing"></i>
-			<Answer at="11:02" request="送信に失敗したら、やり直すようにして" took="11:09 · 7 分">
-				<strong class="title">失敗したら、2 回までやり直します</strong>
+			<Answer at="11:02" request="送信に失敗したら再送するようにして" took="11:09 · 7 分">
+				<strong class="title">失敗時は 2 回まで再送するようにしました</strong>
 				<p>
-					送り直すときも同じ番号を付けるので、この処理は<Word
+					再送時も同じ番号を付けるため、この処理は<Word
 						spot="first"
 						word="冪等"
-						meaning="ここでは、同じ問い合わせが何度届いても、受け付けるのは一度だけになること。"
+						meaning="ここでは、同じ問い合わせが何度届いても、受け付けるのは 1 回だけになること。"
 						back={216}
 						selected={during(["selecting", "closed"])}
 						offer={during(["selected", "asking"])}
@@ -37,18 +37,18 @@ import Word from "./Word.astro";
 					/>です。
 				</p>
 				<p>
-					main を取り込んだら、<code>form.ts</code> で<Word
+					main を取り込んだ際に <code>form.ts</code> で<Word
 						spot="second"
 						word="衝突"
-						meaning="ここでは、main とこの worktree が同じ行を別々に変えていて、どちらを残すかを決める必要があること。"
+						meaning="ここでは、main とこの worktree で同じ行が別々に変更され、どちらを残すか決める必要があること。"
 						back={122}
 						selected={during(["choosing"])}
 						offer={during(["chosen", "wondering"])}
 						asking={during(["wondering", "answered"])}
 						told={during(["answered"])}
-					/>したので、新しい書き方に合わせて直しました。
+					/>したため、新しい書き方に合わせて修正しました。
 				</p>
-				<p>テストは 3 つ足し、どれも通っています。</p>
+				<p>テストを 3 件追加し、すべて成功しています。</p>
 			</Answer>
 		</Session>
 	</Window>

@@ -19,13 +19,13 @@ interface Props {
 const { id, width } = Astro.props;
 const plugin = plugins.find((plugin) => plugin.id === id);
 const Crop = crops.get(id);
-if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありません`);
+if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像がありません`);
 ---
 
 <a href={`/plugins/${id}/`} style={`--span: ${width}`}>
 	<div class="crop" style={asStyle(themes.gasho)} aria-hidden="true"><Crop /></div>
 	<h3>{plugin.use}</h3>
-	<p><b>{plugin.name}</b>{browserOnly.length > 0 && <span>{plugin.inApp ? "アプリとブラウザー" : "ブラウザーだけ"}</span>}</p>
+	<p><b>{plugin.name}</b>{browserOnly.length > 0 && <span>{plugin.inApp ? "アプリとブラウザー" : "ブラウザーのみ"}</span>}</p>
 </a>
 
 <style>

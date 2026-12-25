@@ -11,16 +11,16 @@ import { docs } from "./pages.ts";
 const all = (await docs()).flatMap((group) => group.docs);
 ---
 
-<dialog class="search" aria-label="Docs を探す" data-parts="/docs/search.json">
+<dialog class="search" aria-label="Docs を検索" data-parts="/docs/search.json">
 	<div class="field">
 		<SearchIcon size={17} />
-		<input name="search" type="text" role="combobox" aria-label="探す言葉" aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder="アカウント、通知、Tailscale…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+		<input name="search" type="text" role="combobox" aria-label="検索キーワード" aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder="アカウント、通知、Tailscale…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
 		<button type="button" class="close" aria-label="閉じる"><X size={17} /></button>
 	</div>
-	<div id="found" role="listbox" aria-label="見つかった所">
+	<div id="found" role="listbox" aria-label="検索結果">
 		{all.map(({ title, about, href }) => <a role="option" tabindex="-1" href={href}><b>{title}</b><span>{about}</span></a>)}
 	</div>
-	<p class="none" hidden>見つかりませんでした。別の言葉で探すか、<a href="/faq/">よくある質問</a>を見てください。</p>
+	<p class="none" hidden>見つかりませんでした。別のキーワードで検索するか、<a href="/faq/">よくある質問</a>をご覧ください。</p>
 	<p class="says" aria-live="polite"></p>
 	<template><a role="option" tabindex="-1"><small></small><b></b><span></span></a></template>
 </dialog>

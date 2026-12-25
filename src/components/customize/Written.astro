@@ -20,7 +20,7 @@ const files = [
 	"src/web/index.tsx",
 	"Gasho.GPUI/src/ui/theme.rs",
 ];
-const notes = ["", "コードは書かない", "Claude が書き直す", "画面の部分", "作業中の色"];
+const notes = ["", "コード不要", "Claude が書き換え", "画面部分", "作業中の色"];
 ---
 
 <div class:list={["written", { file: depth !== 2 }]}>
@@ -73,7 +73,7 @@ const notes = ["", "コードは書かない", "Claude が書き直す", "画面
 				<div class="rule" data-rule={requests[0].id}>{'  if (card.pr && info?.failed.includes(card.pr.number))'}</div>
 				<div class="rule" data-rule={requests[0].id}>{'    return { column: "mine", reason: "CI が落ちた" };'}</div>
 				<div class="rule" data-rule={requests[1].id}>{'  if (card.pr?.draft) return { column: "mine", reason: "PR が Draft" };'}</div>
-				<div>{'  if (card.pr) return { column: "github", reason: "PR を出した" };'}</div>
+				<div>{'  if (card.pr) return { column: "github", reason: "PR を作成済み" };'}</div>
 				<div>{'  return { column: "mine", reason: "PR がまだない" };'}</div>
 				<div>{"};"}</div>
 			</div>

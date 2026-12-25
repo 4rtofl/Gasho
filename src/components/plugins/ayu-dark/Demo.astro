@@ -35,7 +35,7 @@ const fields = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="「プラグイン」で ayu Dark を入れると、黒い画面が紺に替わる。左に標準、右に ayu Dark を並べると、許可と送信のボタンが、白から黄に変わっている"
+	label="「プラグイン」で ayu Dark をインストールすると、黒い画面が紺色に変わる。左に標準の配色、右に ayu Dark を並べると、許可と送信のボタンが白から黄色に変わっている"
 >
 	{
 		[undefined, { colors: themes.ayu }].map((theme) => (
@@ -46,7 +46,7 @@ const fields = [
 						<div class="fill" {...shelf}><Shelf id="ayu-dark" others={3} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={during(["worn"])} /></div>
 						<div class="fill talk" {...during(["plain", "shelf"], ["back"])}>
 							<Session
-								name="問い合わせのフォーム"
+								name="お問い合わせフォーム"
 								worktree="contact-form"
 								repository="sample-site"
 								states={states}
@@ -54,20 +54,20 @@ const fields = [
 								write={{ text: request, written: true }}
 							>
 								<div {...first}>
-									<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
+									<Answer at="16:40" request="フォームの項目を表にまとめて" took="16:42 · 2 分">
 										<strong class="title">項目は 4 つです</strong>
-										<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
+										<p>送信名は、<code>src/form.ts</code> の型定義と同じです。</p>
 										<table>
-											<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
+											<thead><tr><th>項目</th><th>送信名</th><th>入力</th></tr></thead>
 											<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
 										</table>
 									</Answer>
 								</div>
 								<div {...second}>
-									<Answer turn={2} at="16:44" request="メールの形を、送る前に確かめて" took="" when={during(["plain", "plain"])}>
+									<Answer turn={2} at="16:44" request="送信前にメールアドレスの形式をチェックして" took="" when={during(["plain", "plain"])}>
 										<div slot="work" {...second}>
 											<Working
-												doing={[{ text: "直した所を、テストで確かめます" }]}
+												doing={[{ text: "修正した箇所をテストで確認しています" }]}
 												tools={[
 													{ name: "Edit", on: "src/form.ts", done: {} },
 													{ name: "Bash", on: "npm test", under: {} },

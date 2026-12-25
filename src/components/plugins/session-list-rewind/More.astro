@@ -7,32 +7,32 @@
 import More from "../kit/More.astro";
 
 const spread = [
-	["login-error", "ログインのエラー"],
-	["readme", "README を書き直す"],
-	["sign-up", "登録の画面"],
-	["api-types", "API の型"],
-	["update-deps", "依存を更新する"],
+	["login-error", "ログインエラー"],
+	["readme", "README の書き直し"],
+	["sign-up", "登録画面"],
+	["api-types", "API の型定義"],
+	["update-deps", "依存関係の更新"],
 ];
-const gathered = ["登録の画面", "生年月日のチェック", "テストを足す", "文言の見直し", "画面の幅"];
+const gathered = ["登録画面", "生年月日のチェック", "テストの追加", "文言の見直し", "画面幅の調整"];
 ---
 
-<More title="1 つの worktree で、いくつも会話する人に向いています" text="入れると替わり、外すと元の一覧に戻ります。">
+<More title="標準の一覧との使い分け" text="インストールすると一覧が切り替わり、アンインストールすると標準の一覧に戻ります。">
 	<div class="sides">
 		<div>
 			<div class="map" aria-hidden="true">
 				<p><span>worktree</span><span>セッション</span></p>
 				{spread.map(([worktree, session]) => <div class="tree"><b>{worktree}</b><div><i>{session}</i></div></div>)}
 			</div>
-			<h3>標準の一覧がよい人</h3>
-			<p class="about">worktree がたくさんあり、中の会話は 1 つか 2 つ。サイドバーで選んだところが、そのまま目当ての会話です。</p>
+			<h3>標準の一覧が向いている場合</h3>
+			<p class="about">worktree が多く、セッションはそれぞれ 1〜2 個の場合です。worktree を選べば、目的の会話がすぐに開きます。</p>
 		</div>
 		<div>
 			<div class="map" aria-hidden="true">
 				<p><span>worktree</span><span>セッション</span></p>
 				<div class="tree many"><b>sign-up</b><div>{gathered.map((name) => <i>{name}</i>)}</div></div>
 			</div>
-			<h3>Session List Rewind がよい人</h3>
-			<p class="about">1 つの worktree で、いくつも会話している。どれが返事待ちなのかも、開かずに見分けられます。</p>
+			<h3>Session List Rewind が向いている場合</h3>
+			<p class="about">1 つの worktree で複数のセッションを進めている場合です。確認待ちのセッションがどれか、開かなくても分かります。</p>
 		</div>
 	</div>
 </More>

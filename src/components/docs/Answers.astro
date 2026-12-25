@@ -18,8 +18,8 @@ const kinds = [
 	{ id: "plan", name: "計画の承認" },
 ];
 const options = [
-	{ name: "入力欄の下に出す（推奨）", about: "ほかの入力のエラーと同じ出し方です。" },
-	{ name: "画面の上に出す", about: "画面を閉じるまで残ります。" },
+	{ name: "入力欄の下に表示（推奨）", about: "ほかの入力エラーと同じ表示方法です。" },
+	{ name: "画面上部に表示", about: "画面を閉じるまで表示されます。" },
 ];
 ---
 
@@ -32,7 +32,7 @@ const options = [
 		{
 			kinds.map(({ id }) => (
 				<div class={`stage ${id}`}>
-					<div class="turn"><small>1 件目 · あなた · 11:09</small>ログインでパスワードが違うときに落ちるのを直して</div>
+					<div class="turn"><small>1 件目 · あなた · 11:09</small>パスワードを間違えるとクラッシュするのを修正して</div>
 					<div class="composer">
 						<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />一覧</div>
 						{id === "permission" && (
@@ -40,9 +40,9 @@ const options = [
 								<b class="kind"><ShieldAlert />権限の確認</b>
 								<p class="command"><strong>Bash</strong> npm test</p>
 								<div class="buttons">
-									<button type="button" class="primary" data-says="コマンドを流して、作業を続けます。">許可</button>
-									<button type="button" data-says="コマンドを流します。npm test で始まるコマンドは、次から聞かれません。">今後も許可（Bash(npm test:*)）</button>
-									<button type="button" class="stop" data-says="コマンドを流さずに作業を止めて、次の指示を待ちます。">拒否</button>
+									<button type="button" class="primary" data-says="コマンドを実行し、作業を続けます。">許可</button>
+									<button type="button" data-says="コマンドを実行します。npm test で始まるコマンドは、次回から確認されません。">今後も許可（Bash(npm test:*)）</button>
+									<button type="button" class="stop" data-says="コマンドを実行せずに作業を中断し、次の指示を待ちます。">拒否</button>
 								</div>
 							</div>
 						)}
@@ -50,15 +50,15 @@ const options = [
 							<div class="card">
 								<b class="kind"><MessageCircleQuestion /><span>Claude からの質問</span></b>
 								<span class="chip">エラー</span>
-								<p class="asks">エラーの文は、どこに出しますか？</p>
+								<p class="asks">エラーメッセージはどこに表示しますか？</p>
 								{options.map(({ name, about }, i) => (
 									<label class="option"><input type="radio" name="option" /><span class="key">{i + 1}</span><span><b>{name}</b><small>{about}</small></span></label>
 								))}
 								<div class="option"><span class="key"><PencilLine /></span><span class="own">その他（自分の言葉で答える）</span></div>
 								<div class="buttons">
 									<small><span data-count>0</span> / 1 問に答えました</small>
-									<button type="button" class="quiet" data-says="質問に答えずに作業を止めて、次の指示を待ちます。">答えずに止める</button>
-									<button type="button" class="primary" data-send data-says="答えを受け取って、作業を続けます。">回答する</button>
+									<button type="button" class="quiet" data-says="質問に回答せずに作業を中断し、次の指示を待ちます。">答えずに止める</button>
+									<button type="button" class="primary" data-send data-says="回答を受け取り、作業を続けます。">回答する</button>
 								</div>
 							</div>
 						)}
@@ -66,12 +66,12 @@ const options = [
 							<div class="card">
 								<b class="kind"><ClipboardList />計画の承認</b>
 								<small>Claude が計画を立てました。この計画で進めますか？</small>
-								<div class="steps"><b>ログインのエラーを直す</b><ol><li>落ちる原因を直す</li><li>エラーの文を、入力欄の下に出す</li><li>同じ入力のテストを足す</li></ol></div>
+								<div class="steps"><b>ログインエラーの修正</b><ol><li>クラッシュの原因を修正</li><li>入力欄の下にエラーメッセージを表示</li><li>同じ入力のテストを追加</li></ol></div>
 								<div class="buttons">
-									<button type="button" class="primary" data-says="Claude Code の auto モードに切り替えて、作業を始めます。">はい、auto モードで進める</button>
-									<button type="button" data-says="作業を始めます。ファイルを書き換える前に、毎回確認が出ます。">はい、編集はその都度承認する</button>
-									<button type="button" data-says="入力する欄が開きます。書いて送ると、計画を立て直します。">直してほしいところを伝える</button>
-									<button type="button" class="quiet" data-says="作業を止めて、次の指示を待ちます。">止める</button>
+									<button type="button" class="primary" data-says="Claude Code を auto モードに切り替えて、作業を始めます。">はい、auto モードで進める</button>
+									<button type="button" data-says="作業を始めます。ファイルを編集する前に、毎回確認が表示されます。">はい、編集はその都度承認する</button>
+									<button type="button" data-says="入力欄が開きます。修正してほしい点を送ると、計画を立て直します。">直してほしいところを伝える</button>
+									<button type="button" class="quiet" data-says="作業を中断し、次の指示を待ちます。">止める</button>
 								</div>
 							</div>
 						)}
@@ -81,7 +81,7 @@ const options = [
 			))
 		}
 	</div>
-	<output hidden>ボタンを押すと、そのあと何が起きるかがここに出ます。</output>
+	<output hidden>ボタンを押すと、その後の動作がここに表示されます。</output>
 </div>
 
 <script>

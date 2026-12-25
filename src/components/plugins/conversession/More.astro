@@ -12,22 +12,22 @@ const clock = (share: number) => {
 	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 const phases = [
-	{ name: "序盤", from: 0, to: 0.35, does: "まず全員が、ほかの意見を見ずに答える。そのあと、論点と案を広げる。" },
+	{ name: "序盤", from: 0, to: 0.35, does: "最初に全員がほかの意見を見ずに答え、そのあと論点と案を出し合う。" },
 	{
 		name: "中盤",
 		from: 0.35,
 		to: 0.8,
-		does: "対立したところを掘り下げる。要るときは Web を調べる。",
+		does: "意見が分かれた点を掘り下げる。必要に応じて Web を検索する。",
 	},
-	{ name: "終盤", from: 0.8, to: 1, does: "合意できる点と、残る論点に絞る。" },
+	{ name: "終盤", from: 0.8, to: 1, does: "合意できる点と残る論点を整理する。" },
 ];
 const ends = [
-	{ name: "ラスト 1 周", does: "発言の少ない順に、1 回ずつ、まとめを話す。" },
-	{ name: "議事録", does: "合意点・対立点・残った論点・次にすることを書く。" },
+	{ name: "ラスト1周", does: "発言の少ない AI から順に、1 回ずつまとめを述べる。" },
+	{ name: "議事録", does: "合意点、対立点、未解決の論点、次にすることを書き出す。" },
 ];
 ---
 
-<More title="15 分の会議は、こう進みます" text="時間は自分で決めます（既定は 15 分）。進み具合に合わせて話し方が変わり、時間になると、議事録まで書いて終わります。">
+<More title="15 分の会議の流れ" text="制限時間は変更できます（初期設定は 15 分）。AI が話す内容は序盤・中盤・終盤で変わり、時間になると最後のまとめと議事録の作成に進みます。">
 	<div class="meeting">
 		<ol class="phases">
 			{
@@ -36,7 +36,7 @@ const ends = [
 				))
 			}
 		</ol>
-		<ol class="ends">{ends.map(({ name, does }) => <li><b>{name}</b><small>時間のあと</small><p>{does}</p></li>)}</ol>
+		<ol class="ends">{ends.map(({ name, does }) => <li><b>{name}</b><small>時間終了後</small><p>{does}</p></li>)}</ol>
 	</div>
 </More>
 

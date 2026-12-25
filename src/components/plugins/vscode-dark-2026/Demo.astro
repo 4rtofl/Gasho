@@ -24,7 +24,7 @@ const write = { text: request, written: true };
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 を入れると、背景の色も、コミットと送信のボタンの青も、VS Code と同じになる"
+	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 をインストールすると、背景の色と、コミットや送信のボタンの青色が VS Code と同じになる"
 >
 	<div class="left"><Editor /></div>
 	<div class="right">
@@ -38,7 +38,7 @@ const write = { text: request, written: true };
 						<Window worktree="api-types" at={{ プラグイン: shelf }} theme={theme}>
 							<div class="fill shelf" {...shelf}><Shelf id="vscode-dark-2026" others={0} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={worn} /></div>
 							<div class="fill" {...talk}>
-								<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" write={write}>
+								<Session name="API の型定義" worktree="api-types" repository="sample-app" machine="build-server" write={write}>
 									<Types open />
 								</Session>
 							</div>

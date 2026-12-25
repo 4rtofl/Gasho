@@ -51,35 +51,35 @@ const [open, ...others] = reactions;
 		</div>
 		<div class="facts" {...during(["empty", "registered"])}>いつ何をするかは、まだ決まっていません。下の会話で決めます。</div>
 		<div class="facts" {...during(["registered"])}>
-			<span>sample-app の PR にレビューが付いたとき</span><span>条件：判定が変更の要求</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘を直して、返事をして</span>
+			<span>sample-app の PR にレビューが付いたとき</span><span>条件：判定が変更の要求</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘に対応して返信して</span>
 		</div>
 		<div class="intro" {...during(["empty", "taught"])}>
 			<span class="emoji">{open.emoji}</span>
 			<b>{open.name}</b>
-			<p>この会話で、いつ何をするかを決めます。<span class="phrase">たとえば</span>「CI が落ちたら、原因を調べて直して」と書いてください。</p>
+			<p>この会話で、いつ何をするかを決めます。<span class="phrase">たとえば</span>「CI が失敗したら、原因を調べて修正して」と書いてください。</p>
 		</div>
 		<div class="page" {...during(["taught", "reviewed"])}>
 			<Turn heading="1 件目 · あなた · 11:36">{request}</Turn>
 			<div {...during(["taught", "registered"])}>
 				<Working
-					doing={[{ text: "いつ動かすかと、送る文を決めています。" }]}
-					tools={[{ name: "Bash", on: "gasho-daemon automation edit レビューの返事 --on review --state changes_requested", under: {} }]}
+					doing={[{ text: "トリガーと送信する指示を設定しています。" }]}
+					tools={[{ name: "Bash", on: "gasho-daemon automation edit レビュー対応 --on review --state changes_requested", under: {} }]}
 				/>
 			</div>
 			<div {...during(["registered"])}>
-				<Answer state="完了 11:37 · 1 分" conclusion="変更の要求が付いたら、直して返事をします">
+				<Answer state="完了 11:37 · 1 分" conclusion="レビューで修正を依頼されたら、対応して返信します">
 					<p>sample-app の PR に変更の要求のレビューが付くと、そのブランチの worktree でセッションを起動します。</p>
-					<p>直したことと返事は、ここに出します。</p>
+					<p>対応した内容と返信は、ここに表示します。</p>
 				</Answer>
 			</div>
 		</div>
 		<div class="page" {...during(["reviewed"])}>
-			<Turn heading={`2 件目 · ${open.name} が動いた · 14:05`}><span class="event"><Zap /><span>出来事：<u>レビュー #42 ログインのエラーを直す（変更の要求）</u></span></span></Turn>
+			<Turn heading={`2 件目 · ${open.name} が動いた · 14:05`}><span class="event"><Zap /><span>出来事：<u>レビュー #42 ログインエラーを修正（変更の要求）</u></span></span></Turn>
 			<div {...during(["reading", "replied"])}>
 				<Working
 					doing={[
 						{ text: "レビューの指摘を読んでいます。", when: during(["reading", "replying"]) },
-						{ text: "指摘の 2 件を直しています。", when: during(["replying"]) },
+						{ text: "2 件の指摘に対応しています。", when: during(["replying"]) },
 					]}
 					tools={[
 						{ name: "Bash", on: "gh pr view 42 --comments", under: during(["reading", "replying"]), done: during(["replying"]) },
@@ -88,12 +88,12 @@ const [open, ...others] = reactions;
 				/>
 			</div>
 			<div {...during(["replied"])}>
-				<Answer state="完了 14:09 · 4 分" conclusion="指摘の 2 件を直して、返事をした">
+				<Answer state="完了 14:09 · 4 分" conclusion="2 件の指摘に対応して返信しました">
 					<ul>
-						<li>「エラーの文が、ほかの画面と違う」<br />文を、ほかの画面と同じ書き方にそろえました。</li>
-						<li>「続けて押すと、2 回送られる」<br />送っているあいだは、ボタンを押せないようにしました。</li>
+						<li>「エラーメッセージがほかの画面と違う」<br />ほかの画面と同じ表現にそろえました。</li>
+						<li>「連打すると 2 回送信される」<br />送信中はボタンを無効にしました。</li>
 					</ul>
-					<p>テストを 2 件足して、すべて通りました。どちらの指摘にも、直した内容を返信しました。</p>
+					<p>テストを 2 件追加し、すべて成功しました。どちらの指摘にも対応内容を返信済みです。</p>
 					<span slot="action" class="jump">セッションを開く<ArrowUpRight /></span>
 				</Answer>
 			</div>

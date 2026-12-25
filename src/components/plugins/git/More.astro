@@ -14,13 +14,13 @@ const columns = [
 	{ name: "GitHub Review", href: "/plugins/github-review/" },
 ];
 const rows = [
-	["リポジトリの Issue と PR を、一覧から選んで読む", 0],
+	["リポジトリの Issue と PR を一覧から読む", 0],
 	["CI の実行・Projects・Packages を見る", 1],
-	["いまの worktree の PR に、コメントしてマージする", 2],
-	["ほかの人の PR を取ってきて、エージェントにレビューさせる", 3],
+	["作業中の worktree の PR にコメントしてマージする", 2],
+	["ほかの人の PR のレビューをエージェントに任せる", 3],
 ] as const;
 ---
 
-<More title="名前の似た 4 つは、こう使い分けます" text="Git という名前ですが、読むのは GitHub の Issue と PR です。Git と GitHub は読むだけで、残りの 2 つはコメントやマージもします。4 つを一緒に入れても使えます。">
-	<Which lines="すること" columns={columns} rows={rows} />
+<More title="GitHub を扱う 4 つのプラグインの違い" text="Git という名前ですが、扱うのは GitHub の Issue と PR です。Git と GitHub は読むだけで、残りの 2 つはコメントやマージもできます。4 つを一緒に使うこともできます。">
+	<Which lines="やりたいこと" columns={columns} rows={rows} />
 </More>

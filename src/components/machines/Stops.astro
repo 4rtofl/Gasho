@@ -19,18 +19,18 @@ import { machines, server, tell, viewers } from "./machines.ts";
 		{
 			machines.map(({ name, os, repositories }) => (
 				<div class="machine" data-machine={name}>
-					<label><Server size={17} /><b>{name}<small>{os}</small></b><span class="is on">動いている</span><span class="is off">スリープ</span><input type="checkbox" role="switch" name={name} checked data-machine={name} aria-label={`${name} を動かす`} /></label>
+					<label><Server size={17} /><b>{name}<small>{os}</small></b><span class="is on">稼働中</span><span class="is off">スリープ</span><input type="checkbox" role="switch" name={name} checked data-machine={name} aria-label={`${name} を稼働させる`} /></label>
 					<ul>{repositories.flatMap(({ worktrees }) => worktrees.map((worktree) => <li><i class={worktree.busy ? "busy" : "idle"} />{worktree.name}</li>))}</ul>
 				</div>
 			))
 		}
 	</div>
-	<div class="server"><b>Gasho サーバー</b><span>{server} で動く</span></div>
+	<div class="server"><b>Gasho サーバー</b><span>{server} で稼働</span></div>
 	<div class="viewers">
 		{
 			viewers.map(({ id, name }) => (
 				<div class="viewer" data-viewer={id}>
-					<label>{id === "macbook" ? <Laptop size={17} /> : <Monitor size={17} />}<b>{name}</b><span class="is on">開いている</span><span class="is off">閉じた</span><input type="checkbox" role="switch" name={id} checked={id !== "macbook"} data-viewer={id} aria-label={`${name}を開く`} /></label>
+					<label>{id === "macbook" ? <Laptop size={17} /> : <Monitor size={17} />}<b>{name}</b><span class="is on">使用中</span><span class="is off">閉じている</span><input type="checkbox" role="switch" name={id} checked={id !== "macbook"} data-viewer={id} aria-label={`${name}を開く`} /></label>
 					<div class="window" aria-hidden="true">
 						<div class="closed"><LaptopClosed size={34} stroke-width="1.4" />閉じている</div>
 						<div class="brand"><img src="/icon.svg" alt="" />Gasho<em>再接続中…</em></div>
@@ -47,7 +47,7 @@ import { machines, server, tell, viewers } from "./machines.ts";
 			))
 		}
 	</div>
-	<ul class="legend"><li><i class="busy" />作業中・確認待ち</li><li><i class="idle" />次の指示を待っている</li><li><i class="off" />オフライン</li></ul>
+	<ul class="legend"><li><i class="busy" />作業中・確認待ち</li><li><i class="idle" />待機中</li><li><i class="off" />オフライン</li></ul>
 </div>
 
 <script>

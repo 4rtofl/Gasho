@@ -48,9 +48,16 @@ const cards = [
 		chip: "Issue #26",
 		at: [1, 1],
 	},
-	{ name: "update-deps", icon: open, title: "依存を更新する", why: "PR を出した", chip: "PR #44", at: [2, 0] },
-	{ name: "contact-form", icon: draft, title: "フォームの文を直す", why: "PR を出した", chip: "PR #37", at: [2, 1] },
-	{ name: "login-error", icon: open, title: "ログインのエラーを直す", why: "PR を出した", chip: "PR #42", at: [2, 2] },
+	{ name: "update-deps", icon: open, title: "依存関係を更新", why: "PR を作成済み", chip: "PR #44", at: [2, 0] },
+	{
+		name: "contact-form",
+		icon: draft,
+		title: "フォームの文言を修正",
+		why: "PR を作成済み",
+		chip: "PR #37",
+		at: [2, 1],
+	},
+	{ name: "login-error", icon: open, title: "ログインエラーを修正", why: "PR を作成済み", chip: "PR #42", at: [2, 2] },
 ];
 const changed = [
 	["M", "src/LoginForm.tsx"],
@@ -84,12 +91,12 @@ const changed = [
 
 	<div class="screen session">
 		<div class="tabs">
-			<span class="tab open"><i class="state busy"></i>ログインのエラー</span><span class="tab"><i class="state"></i>レビューの返事</span>
+			<span class="tab open"><i class="state busy"></i>ログインエラー</span><span class="tab"><i class="state"></i>レビュー対応</span>
 			<span class="added" {...part("github-implement")}><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
 			<span class="tab"><Plus /></span>
 		</div>
 		<div class="header">
-			<div><b>ログインのエラー</b><span class="soft">mac-mini · /work/sample-app</span></div>
+			<div><b>ログインエラー</b><span class="soft">mac-mini · /work/sample-app</span></div>
 			<div class="buttons">
 				<span class="tool"><FolderOpen />ファイル</span>
 				<span class="tool added" {...part("remote-control-shell")}><SquareTerminal />シェル</span>
@@ -99,12 +106,12 @@ const changed = [
 		<div class="body">
 			<div class="conversation">
 				<p class="turn">1 件目 · あなた · 11:09</p>
-				<p class="request">ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+				<p class="request">パスワードを間違えるとクラッシュするのを修正して、PR を作って</p>
 				<div class="answer">
 					<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
-					<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
-					<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
-					<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
+					<b class="conclusion">ログインエラーを修正し、PR #42 を作成しました</b>
+					<p>パスワードを間違えると、LoginForm が undefined を参照してクラッシュしていました。</p>
+					<ul><li>undefined の場合はエラーメッセージを表示</li><li>同じ入力のテストを 2 件追加</li></ul>
 					<div class="next added" {...part("ok")}><Sparkles /><span>CI の結果を教えて</span><span>PR をマージして</span></div>
 				</div>
 				<div class="composer"><span class="soft">続けて指示する</span><i><ArrowUp /></i></div>

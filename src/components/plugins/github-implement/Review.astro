@@ -23,7 +23,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 
 <div class="card">
 	<p class="head"><b>you</b> が作成 <span {...asked}>20 分前</span><span {...approved}>40 分前</span><ChevronUp /></p>
-	<p class="text">パスワードが違うとき、入力欄の下にエラーを出す。</p>
+	<p class="text">パスワードを間違えたときに、入力欄の下にエラーを表示する。</p>
 </div>
 <div class="comment">
 	<p>コメントを書く（Markdown。⌘ + Enter で送る）</p>
@@ -33,7 +33,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	<span class="node good"><CircleCheck /></span>
 	<div class="card">
 		<p class="head"><b>mio</b> がレビュー <span class="kit-badge success">承認</span><span>1 分前</span><ChevronUp /></p>
-		<p class="text">分かれていて、読みやすくなりました。</p>
+		<p class="text">分かりやすくなりました。ありがとうございます。</p>
 	</div>
 </div>
 <div class="entry">
@@ -48,7 +48,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 				<div class="diff">
 					{lines.map(({ old, now, text }) => <p class:list={{ add: !old, del: !now }}><i>{old}</i><i>{now}</i><i>{!old ? "+" : !now ? "−" : ""}</i>{text}</p>)}
 				</div>
-				<div class="said"><p><b>mio</b> <span {...asked}>3 分前</span><span {...approved}>23 分前</span></p>通信が切れたときにも、この文が出ます。分けられますか？</div>
+				<div class="said"><p><b>mio</b> <span {...asked}>3 分前</span><span {...approved}>23 分前</span></p>通信エラーのときも同じメッセージが表示されます。分けられますか？</div>
 			</div>
 		</div>
 	</div>

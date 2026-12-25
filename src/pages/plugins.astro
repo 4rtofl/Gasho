@@ -17,16 +17,16 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 
 <Page
 	title="プラグイン — Gasho"
-	description="Gasho の画面に部品を足したり、一覧や配色を置き換えたりするプラグインの一覧です。無いものは、TypeScript か Rust で自分で作れます。"
+	description="Gasho に機能を追加したり、サイドバーの一覧や画面の配色を変えたりするプラグインの一覧です。TypeScript か Rust で自作することもできます。"
 >
 	<article class="wrap" data-phrases>
 		<div class="intro">
 			<h1>プラグイン</h1>
 			<div>
-				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。プラグインを入れると、その画面に部品が増えたり、一覧や配色が替わったりします。</p>
-				{browserOnly.length > 0 && <p class="only">Gasho は、アプリのほかにブラウザーでも開けて、同じセッションが出ます。<span class="badge">ブラウザーだけ</span>の付いたものは、いまはブラウザーで使います。<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリでも使えるようにする開発</a>を進めています。</p>}
+				<p class="lead">プラグインをインストールすると、Gasho に機能を追加したり、サイドバーの一覧や画面の配色を変えたりできます。</p>
+				{browserOnly.length > 0 && <p class="only">Gasho はブラウザーでも使え、アプリと同じセッションを操作できます。<span class="badge">ブラウザーのみ</span>のプラグインは、アプリではまだ使えません。<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリへの対応</a>を進めています。</p>}
 				<!-- Where the system asks for less motion, the pictures wait for this. -->
-				<button class="moves" type="button" hidden><span><Play aria-hidden="true" />絵の動きを再生する</span><span hidden><Pause aria-hidden="true" />絵を止める</span></button>
+				<button class="moves" type="button" hidden><span><Play aria-hidden="true" />アニメーションを再生</span><span hidden><Pause aria-hidden="true" />アニメーションを停止</span></button>
 			</div>
 		</div>
 
@@ -41,24 +41,24 @@ const repository = "https://github.com/4rtofl/Gasho.Plugins";
 		}
 
 		<section id="make">
-			<h2><span class="phrase">足りないものは、</span><span class="phrase">自分で作る</span></h2>
-			<p class="lead">決まった指示を会話の下にボタンで並べるプラグインが、36 行で書けます。Gasho につないでおくと、保存するたびに、開いている画面が入れ替わります。</p>
+			<h2>プラグインを自作する</h2>
+			<p class="lead">よく使う指示のボタンを会話の下に表示するプラグインなら、36 行のコードで作れます。作っている途中のものを Gasho に読み込ませておけば、保存するたびに画面が更新されます。</p>
 			<div class="making"><Make /></div>
 			<ul class="points">
 				<li>
-					<h3>部品を足せる場所</h3>
-					<p>サイドバー、ホーム、worktree のタブ、セッションのヘッダーと右のパネル、入力欄の下、回答の下、回答で選んだ文のそばなど。一覧の並べ方と、ファイルの表示も置き換えられます。</p>
+					<h3>追加できる場所</h3>
+					<p>サイドバー、ホーム、worktree のタブ、セッションのヘッダーと右のパネル、入力欄の下、回答の下、回答の中で選んだ語の近くなどに追加できます。サイドバーの一覧の並べ方とファイルの表示方法は、プラグインのものに置き換えることもできます。</p>
 				</li>
 				<li>
-					<h3>Gasho の部品を使える</h3>
-					<p>画面は React と TypeScript、エージェントを動かすマシンで動く部分は Node.js か Rust で書きます。会話、入力欄、ターミナル、Markdown の表示は、SDK の部品を置くだけで使えます。{!typescriptInApp && "TypeScript で書いた画面は、いまはブラウザーで開く Gasho に出ます。"}</p>
+					<h3>使う言語と SDK</h3>
+					<p>画面は React と TypeScript、マシン側の処理は Node.js か Rust で書きます。会話、入力欄、ターミナル、Markdown の表示には、SDK のコンポーネントをそのまま使えます。{!typescriptInApp && "TypeScript で書いた画面は、今のところブラウザーで開いた Gasho にだけ表示されます。"}</p>
 				</li>
 				<li>
-					<h3>自分だけでも、チームでも</h3>
-					<p>ビルドしたフォルダーは、そのまま自分の Gasho に入れられます。「探す」に、この 14 個の代わりに、チームのリポジトリのプラグインを並べることもできます。</p>
+					<h3>自分で使う、チームで使う</h3>
+					<p>ビルドしたフォルダーは、そのまま自分の Gasho にインストールできます。プラグイン画面の「探す」に表示する一覧を、チームのリポジトリのものに切り替えることもできます。</p>
 				</li>
 			</ul>
-			<p class="more"><a href="/plugins/make/">このプラグインを、手順どおりに作る</a><a href="/plugins/make/#ask">Claude に頼んで作る</a><a href={repository}>公開しているプラグインのコード</a></p>
+			<p class="more"><a href="/plugins/make/">作り方</a><a href="/plugins/make/#ask">Claude に作ってもらう</a><a href={repository}>公開中のプラグインのソースコード</a></p>
 		</section>
 	</article>
 	<Copy />

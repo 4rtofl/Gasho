@@ -33,10 +33,10 @@ const { plugin, previous, next } = Astro.props;
 const {
 	id,
 	name,
-	does,
-	trouble,
-	relief,
+	lead,
+	more,
 	gh,
+	agents,
 	needs,
 	usage,
 	begin = [],
@@ -46,6 +46,7 @@ const {
 	instead = {},
 	also = [],
 	runsOn,
+	node,
 	inApp,
 } = plugin;
 const group = groups.find(({ rows }) => id in rows);
@@ -54,14 +55,12 @@ const others = plugins.filter((other) => other.id in instead);
 const uses = Object.entries(permissions);
 const Demo = demos.get(id);
 const More = mores.get(id);
-const where = inApp ? "アプリとブラウザーで使えます。" : "いまは、ブラウザーの Gasho だけで使えます。";
-/** What runs on the machines is a part for Node.js. */
-const node = runsOn === "machines";
+const where = inApp ? "アプリとブラウザーで使えます。" : "今のところ、Gasho をブラウザーで開いたときだけ使えます。";
 const about = `${browserOnly.length > 0 ? where : ""}${setup}`;
 const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 ---
 
-<Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${relief}`}>
+<Page title={`${name} — Gasho のプラグイン`} description={`${lead}${more}`}>
 	<article class="wrap" data-phrases>
 		<div class="intro">
 			<div>
@@ -69,9 +68,9 @@ const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 				<h1 class={name.length > 16 ? "long" : undefined}>{name}</h1>
 			</div>
 			<div>
-				<p class="trouble">{trouble}</p>
-				<p class="lead">{relief}</p>
-				<p class="install"><a href="#install">入れ方<ArrowDown size={15} /></a><span>{about}</span></p>
+				<p class="lead">{lead}</p>
+				<p class="more">{more}</p>
+				<p class="install"><a href="#install">インストール方法<ArrowDown size={15} /></a><span>{about}</span></p>
 			</div>
 		</div>
 
@@ -81,33 +80,34 @@ const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 
 		<section id="install">
 			<div class="steps">
-				<h2>入れ方</h2>
+				<h2>インストール方法</h2>
 				<div>
 					<details>
-						<summary><span>はじめて使うときの準備<small>Gasho、GitHub CLI{node && "、Node.js"}{!inApp && "、ブラウザー"}</small></span><Plus size={16} /></summary>
+						<summary><span>初回の準備<small>Gasho、GitHub CLI{node && "、Node.js"}{!inApp && "、ブラウザー"}</small></span><Plus size={16} /></summary>
 						<ul>
-							<li><b>Gasho を入れる</b><a href="/download/">ダウンロード</a>から進めます。Gasho サーバー（各マシンのセッションをまとめるプログラム）を入れるマシンと、エージェントを動かすマシンは、同じ 1&nbsp;台でかまいません。</li>
-							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーを入れたマシンで、<code>gh auth login</code> を実行します。プラグインの一覧を読むのに使います。{gh && "このプラグインは、エージェントを動かすマシンの GitHub CLI も使います。マシンが別なら、そちらでもログインします。"}</li>
-							{node && <li><b><a href="https://nodejs.org/ja/download">Node.js</a> 24 以上を入れる</b>エージェントを動かすマシンの、それぞれに入れます。このプラグインの、マシンで動く部分が使います。</li>}
-							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;マシン&gt;:7740</code> です。<code>&lt;マシン&gt;</code> は、Gasho サーバーを入れたマシンの名前か IP アドレスです。そのマシンで開くなら <code>http://127.0.0.1:7740</code> です。初めて開くと登録コードを聞かれるので、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出たコードを入力します。</li>}
+							<li><b>Gasho をインストールする</b><a href="/download/">ダウンロードページ</a>の手順で進めます。Gasho サーバー（アプリと、エージェントを実行するマシンの間の通信を中継するプログラム）とエージェントは、同じ 1&nbsp;台のマシンで動かせます。</li>
+							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーをインストールしたマシンで <code>gh auth login</code> を実行します。プラグインの一覧を取得するときに、GitHub CLI を使うためです。{gh && "このプラグインは、エージェントを実行するマシンの GitHub CLI も使います。エージェントを別のマシンで動かしている場合は、そのマシンでもログインしてください。"}</li>
+							{node && <li><b><a href="https://nodejs.org/ja/download">Node.js</a> 24 以上をインストールする</b>エージェントを実行するすべてのマシンにインストールします。このプラグインの処理の一部が、マシンの Node.js で動くためです。</li>}
+							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;マシン&gt;:7740</code> を開きます。<code>&lt;マシン&gt;</code> は、Gasho サーバーをインストールしたマシンの名前か IP アドレスに置き換えます（そのマシンで開く場合は <code>127.0.0.1</code>）。初回は登録コードを求められるので、そのマシンで <code>gasho-hub pair</code> を実行し、発行されたコードを入力します。</li>}
 						</ul>
 					</details>
 					<ol>
 						{[`${inApp ? "" : "ブラウザーで Gasho を開きます。"}サイドバーの「プラグイン」の「探す」で「${name}」を選び、「入れる」を押します。${seen}`, ...begin].map((step) => <li>{step}</li>)}
 					</ol>
-					<p class="out">外すときも、同じ画面の「外す」です。</p>
+					<p class="out">アンインストールするときは、サイドバーの「プラグイン」で「外す」を押します。</p>
 				</div>
 			</div>
 			<dl>
-				{needs && <div><dt>要るもの</dt><dd>{needs}</dd></div>}
-				{usage && <div><dt>プランの使用量</dt><dd>{usage}</dd></div>}
-				<div><dt>このプラグインに許す操作</dt><dd>{uses.length > 0 ? <ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul> : "ありません。セッションや worktree を操作しません。"}</dd></div>
-				{runsOn && <div><dt>動く場所</dt><dd>{runsOn === "machines" ? "画面と、エージェントを動かすすべてのマシン（working server）。入れるのは 1 回で、各マシンへは Gasho が配ります。" : "画面と、Gasho サーバー（並べ方を決める部分）"}</dd></div>}
-				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
-				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
+				{agents && <div><dt>対応するエージェント</dt><dd>{agents}</dd></div>}
+				{needs && <div><dt>必要なもの</dt><dd>{needs}</dd></div>}
+				{usage && <div><dt>AI の使用量</dt><dd>{usage}</dd></div>}
+				<div><dt>許可する操作</dt><dd>{uses.length > 0 ? <ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul> : "ありません。"}</dd></div>
+				{runsOn && <div><dt>動作する場所</dt><dd>{runsOn === "machines" ? "画面と、エージェントを実行するすべてのマシン（working server）です。インストールは 1 回で済み、各マシンには Gasho が自動で配布します。" : "画面と Gasho サーバー（一覧の並び順を決める処理）です。"}</dd></div>}
+				{also.length > 0 && <div><dt>補足</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
+				{others.length > 0 && <div><dt>似たプラグイン</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
 				<div>
-					<dt>コード</dt>
-					<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a><a href="/plugins/make/">自分で作る</a>{!inApp && <a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリでも使えるようにする開発</a>}</dd>
+					<dt>ソースコード</dt>
+					<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のソースコード</a><a href="/plugins/make/">プラグインを自作する</a>{!inApp && <a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリへの対応状況</a>}</dd>
 				</div>
 			</dl>
 		</section>
@@ -153,8 +153,8 @@ const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 		line-height: 1.75;
 		text-wrap: balance;
 	}
-	.trouble {
-		margin-bottom: 4px;
+	.more {
+		margin-top: 4px;
 		color: var(--ink-soft);
 		font-size: 15px;
 		line-height: 1.8;
@@ -386,6 +386,10 @@ const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
 		summary small {
 			display: block;
 			margin: 0;
+		}
+		.install {
+			flex-direction: column;
+			align-items: flex-start;
 		}
 		.demo {
 			--above: min(var(--phone), 100% - 70px);

@@ -13,10 +13,10 @@
 		<div class="line small"><span>12月26日（土）23:00 にリセット</span><span>現在：7日中<span data-day>3</span>日目</span></div>
 	</div>
 	<div class="ranges">
-		<label>使った量<input type="range" min="0" max="99" value="28" name="used" data-used /></label>
-		<label>週の何日目か<input type="range" min="1" max="7" value="3" name="today" data-today /></label>
+		<label>使用量<input type="range" min="0" max="99" value="28" name="used" data-used /></label>
+		<label>経過日数<input type="range" min="1" max="7" value="3" name="today" data-today /></label>
 	</div>
-	<p aria-live="polite" data-says>バーが線の手前なので、週に均等に使うより少ない量です。</p>
+	<p aria-live="polite" data-says>バーが線の手前にあるので、1 週間均等に使うペースを下回っています。</p>
 </div>
 
 <script>
@@ -39,8 +39,8 @@
 			say(
 				"says",
 				percent <= passed
-					? "バーが線の手前なので、週に均等に使うより少ない量です。"
-					: "バーが線を越えているので、週に均等に使うより多い量です。このまま使うと、リセットの前に上限に着きます。",
+					? "バーが線の手前にあるので、1 週間均等に使うペースを下回っています。"
+					: "バーが線を超えているので、1 週間均等に使うペースを上回っています。このまま使い続けると、リセット前に上限に達します。",
 			);
 		};
 		used.addEventListener("input", show);

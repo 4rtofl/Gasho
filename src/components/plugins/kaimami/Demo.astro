@@ -20,12 +20,12 @@ const opened = during(["opened"]);
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="作業中のセッションで「覗く」を押すと、会話が動いている横のパネルに、いま・済んだこと・次と残りが出る。テストが落ちた理由を質問すると、答えがその上に足される。会話には何も増えない"
+	label="作業中のセッションで「覗く」を押すと、会話の横のパネルに、いま・済んだこと・次と残りが表示される。テストが失敗した理由を質問すると、回答が上に追加される。会話には何も追加されない"
 >
 	<Window worktree="readme">
 		<i class="near" data-spot="answers"></i><i class="near steps" data-spot="steps"></i>
 		<Session
-			name="README を書き直す"
+			name="README の書き直し"
 			worktree="readme"
 			repository="sample-app"
 			states={[{ is: "busy" }]}
@@ -34,7 +34,7 @@ const opened = during(["opened"]);
 			aside={during(["tested", "wondering"], ["fixing"])}
 		>
 			<div class="turn">1 件目 · あなた · 10:19</div>
-			<div class="request">README を、初めての人向けに書き直して</div>
+			<div class="request">README を初心者向けに書き直して</div>
 			<Working
 				doing={[]}
 				tools={[

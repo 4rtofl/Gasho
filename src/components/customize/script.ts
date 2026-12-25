@@ -107,7 +107,7 @@ export function customize(walk: HTMLElement) {
 
 	const split = () => {
 		window.style.setProperty("--split", line.value);
-		line.ariaValueText = `もとの画面が ${line.value}%`;
+		line.ariaValueText = `元の画面が ${line.value}%`;
 	};
 	line.addEventListener("input", () => {
 		window.dataset.held = "";

@@ -7,8 +7,8 @@ import { film } from "../../film/script.ts";
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "タブの中の会話まで、左に並ぶ",
-			about: "worktree とタブを順に押していたのが、1 回で済みます。上のタブは消えます。",
+			name: "会話をサイドバーから直接開く",
+			about: "worktree を選んでからタブを選ぶ操作が、1 回で済みます。上のタブは表示されなくなります。",
 			length: 13100,
 			beats: [
 				{ at: 0, moment: "other", look: { at: "left", zoom: 1.7, phone: 1 } },
@@ -22,8 +22,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "返事を待つ会話が、一覧で分かる",
-			about: "行に「確認」が出ます。会話を開くと、その場で答えられます。",
+			name: "確認待ちのセッションを一覧で見つける",
+			about: "確認待ちのセッションには「確認」と表示されます。開くと、その場で回答できます。",
 			length: 10400,
 			beats: [
 				{ at: 0, moment: "listed", look: { at: "rows", zoom: 1.7, phone: 1 } },

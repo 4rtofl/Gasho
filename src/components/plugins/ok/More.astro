@@ -6,23 +6,23 @@
 // The instructions that were sent before are the model of the next buttons (`learn`).
 import More from "../kit/More.astro";
 
-const first = ["はい、コミットして", "テストを足して", "差分を見せて"];
-const sent = ["コミットして、PR は Draft で作って", "失敗する場合のテストも足して", "変えた所を 3 行で教えて"];
+const first = ["はい、コミットして", "テストを追加して", "差分を見せて"];
+const sent = ["コミットして、PR は Draft で作って", "失敗するケースのテストも追加して", "変更点を 3 行で教えて"];
 ---
 
-<More title="使うほど、自分の言い方になります" text="自分で送った指示を、エージェントを動かすマシンに記録し、次の候補を作るときの手本にします。同じフォルダーで送ったものを先に使います。">
+<More title="送った指示を手本にする" text="送った指示を、エージェントを実行するマシンに記録し、次の候補を作るときの手本にします。同じフォルダーで送った指示が優先されます。">
 	<div class="learning">
 		<div>
-			<h3>はじめ</h3>
-			<div class="card"><p>直しました。テストも通っています。</p><ul>{first.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
+			<h3>使い始め</h3>
+			<div class="card"><p>修正しました。テストも成功しています。</p><ul>{first.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
 		</div>
 		<div>
-			<h3>自分で打って送った指示</h3>
+			<h3>入力して送った指示</h3>
 			<ol>{sent.map((text) => <li>{text}</li>)}</ol>
 		</div>
 		<div>
-			<h3>そのあと</h3>
-			<div class="card"><p>直しました。テストも通っています。</p><ul>{sent.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
+			<h3>その後</h3>
+			<div class="card"><p>修正しました。テストも成功しています。</p><ul>{sent.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
 		</div>
 	</div>
 </More>

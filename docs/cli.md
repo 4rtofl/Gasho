@@ -4,11 +4,11 @@ SPDX-FileCopyrightText: 2026 4rtofl
 SPDX-License-Identifier: MPL-2.0
 -->
 
-# コマンド
+# コマンドリファレンス
 
-ターミナルからも、セッションを起動し、指示を送り、worktree を片付けられます。エージェントやスクリプトから Gasho を動かすときにも使います。
+セッションの起動、指示の送信、worktree の削除などは、ターミナルのコマンドでも実行できます。エージェントやスクリプトから Gasho を操作する場合も、同じコマンドを使います。
 
-`gasho-daemon` は、エージェントを動かすマシンで流します。`gasho-hub` は、Gasho サーバーのマシンで流します。
+`gasho-daemon` はエージェントを実行するマシンで、`gasho-hub` は Gasho サーバーのマシンで実行してください。
 
 ## セッション
 
@@ -19,70 +19,70 @@ gasho-daemon session launch --cwd ../my-app-issue-40 \
   --name issue-40 --prompt 'Issue #40 を実装して'
 ```
 
-| 付けるもの | 決めること |
+| オプション | 内容 |
 | --- | --- |
-| `--cwd <フォルダー>` | 起動するフォルダー（必ず要る） |
-| `--name <名前>` | セッションの名前。付けないと、最初の指示から Gasho が付ける |
-| `--prompt <文>` | 起動したあとに送る指示。長い文は `--prompt-file <ファイル>` か、標準入力から読む `--prompt -` |
-| `--agent <名前>` | `claude`（付けないときの値）・`codex`・`antigravity`・`qwen` |
-| `--effort <段階>` | 考える深さ。Claude Code は `low`・`medium`・`high`・`xhigh`・`max` |
-| `--model <モデル>` | モデル（Claude Code だけ） |
-| `--account <ID>` | 使うアカウント（Claude Code だけ）。ID は `gasho-daemon account list` で見る |
-| `--trust` | 「このフォルダーを信頼するか」に「はい」で答える。中身を確かめたフォルダーにだけ使う |
-| `--chrome` | ブラウザーを操作できる Claude in Chrome を付ける |
+| `--cwd <フォルダー>` | 起動するフォルダー（必須） |
+| `--name <名前>` | セッションの名前。省略すると、最初の指示をもとに Gasho が付ける |
+| `--prompt <指示>` | 起動後に送信する指示。長い場合は、`--prompt-file <ファイル>` や、標準入力から読み込む `--prompt -` を使用する |
+| `--agent <名前>` | `claude`（省略時）・`codex`・`antigravity`・`qwen` |
+| `--effort <レベル>` | 推論の深さ。Claude Code では `low`・`medium`・`high`・`xhigh`・`max` |
+| `--model <モデル>` | モデル（Claude Code のみ） |
+| `--account <ID>` | 使用するアカウント（Claude Code のみ）。ID は `gasho-daemon account list` で確認する |
+| `--trust` | フォルダーを信頼するかどうかの確認に「はい」で回答する。内容を確認したフォルダーでのみ使用する |
+| `--chrome` | ブラウザーを操作できる Claude in Chrome を有効にする |
 
-起動が済むと、セッションの ID と名前が JSON で出ます。
+起動が完了すると、セッションの ID と名前が JSON で出力されます。
 
 ### 指示を送る
 
 ```sh
-gasho-daemon session send issue-40 --text 'テストも足して'
+gasho-daemon session send issue-40 --text 'テストも追加して'
 gasho-daemon session send issue-40 --file 指示.md
 gasho-daemon session send issue-40 --text '続きを進めて' \
   --at 2027-01-12T09:00+09:00
 ```
 
-セッションは、名前か ID で指します。`--at` を付けると、その時刻に送ります。これから先の日時を書きます。待っているものは `gasho-daemon session scheduled` で見て、`gasho-daemon session unschedule <ID>` で取り消します。
+セッションは、名前または ID で指定します。`--at` で日時を指定すると、その時刻に送信されます。予約した指示は `gasho-daemon session scheduled` で確認し、`gasho-daemon session unschedule <ID>` で取り消せます。
 
-### 見る・フォークする・終わらせる
+### セッションを操作する
 
-| コマンド | すること |
+| コマンド | 内容 |
 | --- | --- |
-| `gasho-daemon session list` | 起動しているセッションの一覧。名前・状態・フォルダー・ID・エージェントが 1 行ずつ出る |
-| `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出す。`--answer <答え>` を付けると答える。質問がいくつもあるときは、`--answer` を質問の数だけ、出た順に並べる。権限の確認と計画の承認には使えない |
-| `gasho-daemon attach <ターミナルの名前>` | 動いている Claude Code の画面を開く。`gasho-` で始まる名前は、何も付けずに `gasho-daemon attach` を流すと並ぶ。Ctrl+] で抜けても、セッションは動き続ける |
-| `gasho-daemon session fork <名前>` | ここまでの会話を引き継いだ、新しいセッションを作る |
-| `gasho-daemon session remove <名前>` | セッションを終わらせて、Gasho の一覧から外す。会話の記録は残る |
+| `gasho-daemon session list` | 起動中のセッションの一覧。名前・状態・フォルダー・ID・エージェントを 1 行ずつ表示する |
+| `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出力する。`--answer <回答>` を付けると回答する。質問が複数ある場合は、表示された順に `--answer` を質問の数だけ指定する。権限の確認と計画の承認には使用できない |
+| `gasho-daemon attach <ターミナルの名前>` | 実行中の Claude Code の画面を開く。`gasho-` で始まるターミナルの名前は、引数なしで `gasho-daemon attach` を実行すると一覧で確認できる。Ctrl+] で抜けても、セッションは動作を続ける |
+| `gasho-daemon session fork <名前>` | それまでの会話を引き継いだ、新しいセッションを作成する |
+| `gasho-daemon session remove <名前>` | セッションを終了し、Gasho の一覧から削除する。会話の記録は残る |
 
-### 終わったかを調べる
+### 作業の状態を確認する
 
-`session list` の状態を見ます。`--json` を付けると、JSON で出ます。
+`gasho-daemon session list` の出力に含まれる状態で確認できます。`--json` を付けると、JSON で出力されます。
 
 | 状態 | 意味 |
 | --- | --- |
 | `busy` | 作業中 |
-| `waiting` | 確認か質問で止まっている |
-| `idle` | 次の指示を待っている。休止しているときも含む |
-| `unknown` | 状態を読めない |
+| `waiting` | 確認または質問への回答待ち |
+| `idle` | 次の指示待ち（休止中を含む） |
+| `unknown` | 状態を取得できない |
 
-回答の文を出すコマンドはありません。スクリプトで結果を使うときは、「結果を result.md に書いて」のように、指示の中でファイルに書かせます。
+回答の本文を出力するコマンドはありません。スクリプトで結果を利用する場合は、「結果を result.md に書いて」のように、ファイルへの書き出しを指示してください。
 
 ## worktree
 
-| コマンド | すること |
+| コマンド | 内容 |
 | --- | --- |
-| `gasho-daemon worktree name <フォルダー> <名前>` | サイドバーに出す名前を付ける。`--clear` で外す |
-| `gasho-daemon worktree remove <フォルダー>` | 中のセッションを終わらせてから、フォルダーを消す。ブランチは残る |
+| `gasho-daemon worktree name <フォルダー> <名前>` | サイドバーに表示する名前を設定する。`--clear` で解除する |
+| `gasho-daemon worktree remove <フォルダー>` | セッションを終了してから、フォルダーを削除する。ブランチは残る |
 
-`worktree remove` は、commit していない変更や、push していない commit があると、何も消さずに終わります。それでも消すときは `--force` を付けます。
+`worktree remove` は、未コミットの変更や未 push のコミットがある場合、何も削除せずに終了します。それでも削除する場合は `--force` を付けます。
 
 ## 自動処理
 
-`gasho-daemon automation` で、GitHub の出来事や時刻をきっかけにセッションを起動します。書き方は「[自動処理](automations.md#コマンドで作る)」にあります。
+`gasho-daemon automation` で、GitHub のイベントや時刻をトリガーにセッションを起動します。使い方は、「[自動処理](automations.md#コマンドで作成する)」をご覧ください。
 
 ## アカウント
 
-Claude Code のアカウントの一覧を見て、Anthropic と同じ形の API を持つサーバーを足したり消したりします。
+Claude Code のアカウントの一覧表示と、Anthropic 互換の API を提供するサーバーの追加・削除ができます。
 
 ```sh
 gasho-daemon account list
@@ -91,29 +91,29 @@ gasho-daemon account add-api --name <名前> \
 gasho-daemon account remove <ID>
 ```
 
-API のキーは、ファイルか、標準入力（`--key-stdin`）から読みます。`remove` で消せるのは、`add-api` で足したものだけです。
+API キーは、ファイルまたは標準入力（`--key-stdin`）から読み込みます。`remove` で削除できるのは、`add-api` で追加したものだけです。
 
-## gasho-daemon を管理する
+## gasho-daemon の管理
 
-| コマンド | すること |
+| コマンド | 内容 |
 | --- | --- |
-| `gasho-daemon doctor` | 要るものがそろっているかを見る |
-| `gasho-daemon update [版]` | 最新の版か、書いた版にする |
-| `gasho-daemon register --server <URL> --code <登録コード>` | Gasho サーバーに登録する。登録し直すときも同じ |
-| `gasho-daemon hooks install` | [通知・権限の確認・計画の承認に使う hooks](daemon-setup.md#確認と通知をアプリで受ける) を入れる |
-| `gasho-daemon service install` | 設定を読み直して、起動し直す |
+| `gasho-daemon doctor` | 必要なものがそろっているかを確認する |
+| `gasho-daemon update [バージョン]` | 最新バージョンに更新する。バージョンを指定することもできる |
+| `gasho-daemon register --server <URL> --code <登録コード>` | Gasho サーバーに登録する。登録し直す場合も同じ |
+| `gasho-daemon hooks install` | [通知・権限の確認・計画の承認に使用する hooks](daemon-setup.md#確認と通知をアプリで受け取る) を設定する |
+| `gasho-daemon service install` | 設定を読み込み直して再起動する |
 
-ほかのコマンドと付けられるものは、`gasho-daemon --help` で見られます。
+ほかのコマンドとオプションは、`gasho-daemon --help` で確認できます。
 
-## gasho-hub を管理する
+## gasho-hub の管理
 
-| コマンド | すること |
+| コマンド | 内容 |
 | --- | --- |
-| `gasho-hub pair` | 登録コードを出す。10 分のあいだ、1 回だけ使える |
-| `gasho-hub devices` | 登録したアプリとマシンの一覧 |
+| `gasho-hub pair` | 登録コードを発行する。10 分間有効で、1 回だけ使用できる |
+| `gasho-hub devices` | 登録済みのアプリとマシンの一覧 |
 | `gasho-hub revoke <ID>` | 登録を取り消す |
-| `gasho-hub plugin list` | 入れているプラグインの一覧 |
-| `gasho-hub plugin add <フォルダー>` | ビルドしたプラグインを入れる。`--link` を付けると、[そのフォルダーのまま使う](plugins.md#5-ビルドしてgasho-に入れる) |
-| `gasho-hub plugin remove <ID>` | プラグインと、その設定を消す |
-| `gasho-hub service install` | 設定を読み直して、起動し直す |
-| `gasho-hub service use <版>` | 入っている別の版に切り替える |
+| `gasho-hub plugin list` | インストール済みのプラグインの一覧 |
+| `gasho-hub plugin add <フォルダー>` | ビルドしたプラグインをインストールする。`--link` を付けると、[フォルダーを直接参照する](plugins.md#5-ビルドして-gasho-にインストールする) |
+| `gasho-hub plugin remove <ID>` | プラグインとその設定を削除する |
+| `gasho-hub service install` | 設定を読み込み直して再起動する |
+| `gasho-hub service use <バージョン>` | インストール済みの別のバージョンに切り替える |

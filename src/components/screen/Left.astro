@@ -8,25 +8,25 @@
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 
 const things = [
-	{ id: "shot", name: "撮った画面" },
-	{ id: "typed", name: "打った文字" },
+	{ id: "shot", name: "スクリーンショット" },
+	{ id: "typed", name: "入力した文字" },
 ];
 const places = [
 	{
-		name: "操作されるパソコン",
+		name: "操作対象のパソコン",
 		program: "Gasho Senju",
-		shot: { kept: false, word: "残らない", about: "撮って、送るだけです。" },
+		shot: { kept: false, word: "残らない", about: "撮影して送るだけです。" },
 		typed: {
 			kept: '{"type":"type_text",\n "text":"wrong"}',
 			word: "全文が残る",
-			about: "<code>senju.jsonl</code> に残ります。16 MB を超えると、古い分から消えます。",
+			about: "<code>senju.jsonl</code> に記録されます。16 MB を超えると、古いものから削除されます。",
 		},
 	},
 	{
 		name: "Gasho サーバー",
 		program: "gasho-hub",
-		shot: { kept: false, word: "残らない", about: "エージェントのマシンに渡すだけです。" },
-		typed: { kept: "打つ「wrong」", word: "80 文字まで残る", about: "操作の記録に、7 日残ります。" },
+		shot: { kept: false, word: "残らない", about: "エージェントのマシンに中継するだけです。" },
+		typed: { kept: "打つ「wrong」", word: "80 文字まで残る", about: "操作の記録に 7 日間残ります。" },
 	},
 	{
 		name: "エージェントのマシン",
@@ -34,21 +34,21 @@ const places = [
 		shot: {
 			kept: true,
 			word: "会話の記録に残る",
-			about: "Claude Code なら、<code>~/.claude/projects/</code> です。",
+			about: "Claude Code では <code>~/.claude/projects/</code> に保存されます。",
 		},
 		typed: { kept: 'screen_type_text\n{"text":"wrong"}', word: "会話の記録に残る", about: "全文が残ります。" },
 	},
 	{
-		name: "エージェントの会社",
+		name: "エージェントの提供元",
 		program: "Anthropic・OpenAI など",
-		shot: { kept: true, word: "届く", about: "エージェントが、ここで画面を読みます。" },
-		typed: { kept: "wrong", word: "ここで決まる", about: "エージェントが、打つ文字を決めます。" },
+		shot: { kept: true, word: "送信される", about: "AI モデルが画面を読み取ります。" },
+		typed: { kept: "wrong", word: "ここで生成される", about: "入力する文字は AI モデルが生成します。" },
 	},
 ];
 ---
 
 <div class="left">
-	<div class="choices" role="radiogroup" aria-label="行き先を見るもの">
+	<div class="choices" role="radiogroup" aria-label="表示するデータ">
 		{things.map(({ id, name }, i) => <label><input type="radio" name="left" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
 	</div>
 	<ol aria-live="polite">

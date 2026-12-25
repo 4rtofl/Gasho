@@ -18,14 +18,14 @@ import { topics } from "./topics.ts";
 		scenes={scenes}
 		still={still}
 		size={[1400, 780]}
-		label="Gasho のホームの画面。3 台のマシンで 10 個のセッションがあり、5 個が作業中、1 個が確認待ち。確認待ちの「登録の画面」が、一覧の先頭に出ている"
+		label="Gasho のホーム画面。3 台のマシンに 10 個のセッションがあり、5 個が作業中、1 個が確認待ち。確認待ちの「登録画面」が一覧の先頭に表示されている"
 	>
 		<AppWindow />
-		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>PR #42 に、変更の要求が付いた</span></p>
+		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>PR #42 のレビューで修正を依頼された</span></p>
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} now={still.scene} />
-			<p class="where">会話で列を変える機能は、Beta です。<InBrowser plugin="kanban" /></p>
+			<p class="where">Claude に指示してカンバンの列を変える機能は Beta です。<InBrowser plugin="kanban" /></p>
 		</div>
 	</Film>
 </div>

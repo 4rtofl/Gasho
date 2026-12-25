@@ -9,10 +9,10 @@ const about = (topic: TopicId) => topic;
 
 /** What is typed in the introduction. */
 export const requests = {
-	fix: "落ちるのを直して、PR を出して",
-	arrange: "全部「自分の番」にあるので、進み具合で列に分けて",
-	teach: "変更の要求が付いたら、直して返事をして",
-	add: "送る前に、確認の画面を出して",
+	fix: "クラッシュを修正して PR を作って",
+	arrange: "全部「自分の番」に入っているので、進捗ごとに列を分けて",
+	teach: "レビューで修正を依頼されたら対応して返信して",
+	add: "送信前に確認画面を表示して",
 } as const;
 /** When a request that is typed from a time on can be sent. */
 const typed = (at: number, request: string) => at + typing(request) + 450;
@@ -28,7 +28,7 @@ const send = {
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "指示する",
+			name: "指示を送る",
 			length: send.fix + 9400,
 			beats: [
 				{ at: 0, moment: "empty" },
@@ -47,7 +47,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "画面を変える",
+			name: "画面を変更する",
 			length: send.arrange + 10800,
 			beats: [
 				{ at: 0, moment: "start" },
@@ -74,7 +74,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "動きを決める",
+			name: "自動処理を設定する",
 			length: send.teach + 10600,
 			beats: [
 				{ at: 0, moment: "calm" },
@@ -94,7 +94,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "並べて動かす",
+			name: "並行して動かす",
 			length: send.add + 8000,
 			beats: [
 				{ at: 0, moment: "pause" },

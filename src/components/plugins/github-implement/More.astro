@@ -7,24 +7,24 @@
 import More from "../kit/More.astro";
 
 const kept = [
-	["作業中か、答えを待っているセッション", "があるもの"],
+	["作業中または回答待ちのセッション", "があるもの"],
 	["コミットしていない変更", "があるもの"],
 	["push していないコミット", "があるもの"],
 ];
 ---
 
-<More title="片付けは、時間を決めて任せられます" text="最後に使ってから決めた時間がたつと、マージされた worktree を、中のセッションとローカルのブランチごと消します。既定では止まっているので、使うときだけ時間を入れます。時間を数えて消すのは、Gasho をどこかで開いているあいだだけです。">
-	<div class="setting" role="img" aria-label="設定の画面で、マージされた worktree を自動で削除するまでの時間を 60 分にしたところ">
+<More title="マージ済みの worktree を自動で削除する" text="最後に使ってから指定した時間がたつと、マージ済みの worktree が、中のセッションとローカルのブランチごと削除されます。初期設定ではオフで、時間を入力すると有効になります。自動で削除されるのは、いずれかの端末で Gasho を開いている間だけです。">
+	<div class="setting" role="img" aria-label="設定画面で、マージされた worktree を自動で削除するまでの時間を 60 分に設定した状態">
 		<span>マージされた worktree を自動で削除するまでの時間（分）</span><b>60</b>
 	</div>
 	<ol class="time">
-		<li style="--from: 0"><b>14:20</b><span>PR #42 をマージする</span></li>
-		<li style="--from: 20"><b>14:35</b><span>最後にこの worktree を開く</span></li>
-		<li class="gone" style="--from: 100"><b>15:35</b><span>worktree を消す</span></li>
+		<li style="--from: 0"><b>14:20</b><span>PR #42 をマージ</span></li>
+		<li style="--from: 20"><b>14:35</b><span>この worktree を最後に使った時刻</span></li>
+		<li class="gone" style="--from: 100"><b>15:35</b><span>worktree を削除</span></li>
 		<li class="wait" aria-hidden="true">60 分</li>
 	</ol>
 	<div class="kept">
-		<p>次の worktree は、時間がたっても消しません。</p>
+		<p>次の worktree は、時間がたっても削除されません。</p>
 		<ul>{kept.map(([what, rest]) => <li><b>{what}</b>{rest}</li>)}</ul>
 	</div>
 </More>

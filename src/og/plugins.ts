@@ -19,8 +19,8 @@ const theme = (paper: string, side: string, border: string, ink: string, soft: s
 				dot(32, 64 + i * 62, 7, i === 2 ? idle : busy) + text(name, 52, 73 + i * 62, { size: 25, fill: ink }),
 		)
 		.join("") +
-	text("ログインのエラー", 226, 72, { size: 32, weight: 650, fill: ink }) +
-	block("入力の確かめ方を直して、テストを足しました。", 226, 146, 320, { size: 29, weight: 400, fill: ink }) +
+	text("ログインエラー", 226, 72, { size: 32, weight: 650, fill: ink }) +
+	block("入力チェックを修正し、テストを追加しました。", 226, 146, 320, { size: 29, weight: 400, fill: ink }) +
 	text("npm test", 226, 322, { size: 27, mono: true, weight: 400, fill: soft }) +
 	chip("許可", 226, 366, { fill: accent, color: on, h: 66, size: 31, pad: 34 }) +
 	box(0, 0, 700, 700, { r: 26, stroke: edge });
@@ -29,12 +29,12 @@ const theme = (paper: string, side: string, border: string, ink: string, soft: s
 export const pictures: Record<string, () => string> = {
 	"github-implement": () =>
 		panel(
-			text("ログインのエラー", 34, 56, { size: 27, fill: dim }),
+			text("ログインエラー", 34, 56, { size: 27, fill: dim }),
 			box(268, 14, 128, 74, { r: 14, fill: raised }),
 			icon("git-pull-request", 300, 51, 30, good),
 			text("#42", 322, 61, { size: 28, weight: 650 }),
 			line("M0 88H700", edge),
-			text("ログインのエラーを直す", 34, 152, { size: 36, weight: 650 }),
+			text("ログインエラーを修正", 34, 152, { size: 36, weight: 650 }),
 			box(34, 188, 700, 116, { r: 18, fill: "#0b1f17", stroke: "#1c6b4a" }),
 			icon("circle-check", 78, 246, 40, good),
 			text("マージできます", 116, 257, { size: 32, weight: 650 }),
@@ -51,10 +51,10 @@ export const pictures: Record<string, () => string> = {
 			text("example/sample-site", 160, 65, small),
 			...(
 				[
-					[31, "送信したあとに、何も出ない", "bug"],
-					[29, "問い合わせの種類を選べるようにする", "enhancement"],
-					[26, "キーボードだけで、最後まで送れない", "bug"],
-					[22, "返信のメールに、受付番号を入れる", "enhancement"],
+					[31, "送信後に何も表示されない", "bug"],
+					[29, "ページごとに OGP 画像を設定", "enhancement"],
+					[26, "トップページの冒頭の文が長い", "bug"],
+					[22, "返信メールに受付番号を入れる", "enhancement"],
 				] as const
 			).map(([number, title, label], i) =>
 				at(
@@ -89,8 +89,8 @@ export const pictures: Record<string, () => string> = {
 	kanban: () =>
 		(
 			[
-				["自分の番", busy, ["ログインのエラー", "登録の画面"]],
-				["エージェント作業中", idle, ["README", "依存の更新", "型の定義"]],
+				["自分の番", busy, ["ログインエラー", "登録画面"]],
+				["エージェント作業中", idle, ["README", "依存関係の更新", "型定義"]],
 				["GitHub 待ち", "#00a6f4", ["トップページ"]],
 			] as [string, string, string[]][]
 		)
@@ -120,9 +120,9 @@ export const pictures: Record<string, () => string> = {
 			chip("まとめてレビューさせる", 34, 94, { fill: "#e5e5e5", color: "#171717", h: 66, size: 30 }),
 			...(
 				[
-					["検索の結果を 20 件ずつ出す", "マージ可能", good],
-					["招待のメールを送り直せるようにする", "要修正", bad],
-					["料金の表を、狭い画面で読めるようにする", "レビュー中", dim],
+					["検索結果を 20 件ずつ表示", "マージ可能", good],
+					["招待メールの再送に対応", "要修正", bad],
+					["料金表をスマートフォン表示に対応", "レビュー中", dim],
 				] as const
 			).map(([title, verdict, color], i) =>
 				at(
@@ -139,15 +139,15 @@ export const pictures: Record<string, () => string> = {
 	kaimami: () =>
 		panel(
 			text("覗く", 34, 66, { size: 36, weight: 700 }),
-			text("README を書き直す", 124, 65, small),
+			text("README の書き直し", 124, 65, small),
 			box(34, 96, 700, 80, { r: 16, fill: raised, stroke: edge }),
 			text("あとどのくらい？", 62, 146, body),
 			text("会話には何も残さず、セッションも止めない", 34, 222, { ...small, size: 24 }),
 			...(
 				[
-					["いま", "例を書き直している"],
-					["済んだこと", "「はじめに」と「入れ方」"],
-					["次・残り", "例が動くかを確かめる"],
+					["いま", "使用例を書き直している"],
+					["済んだこと", "「はじめに」と「導入手順」"],
+					["次・残り", "使用例をテストで確認する"],
 				] as const
 			).map(([name, value], i) =>
 				at(
@@ -163,10 +163,10 @@ export const pictures: Record<string, () => string> = {
 			text("sample-app", 34, 58, { size: 27, fill: dim }),
 			...(
 				[
-					["ログインのエラー", "fix/login-error", idle],
-					["テストを足す", "fix/login-error", busy],
-					["登録の画面", "feat/sign-up", busy, "確認"],
-					["README を書き直す", "docs/readme", idle],
+					["ログインエラー", "fix/login-error", idle],
+					["テストの追加", "fix/login-error", busy],
+					["登録画面", "feat/sign-up", busy, "確認"],
+					["README の書き直し", "docs/readme", idle],
 				] as [string, string, string, string?][]
 			).map(([name, branch, color, mark], i) =>
 				at(
@@ -218,9 +218,9 @@ export const pictures: Record<string, () => string> = {
 		),
 	ok: () =>
 		panel(
-			text("入力の確かめ方を直しました", 34, 78, { size: 35, weight: 650 }),
-			block("テストを 1 つ足し、PR #42 を更新しました。", 34, 138, 490, { ...body, weight: 400, fill: dim }),
-			...["CI の結果を教えて", "マージして", "ほかの画面も直して"].map((value, i) =>
+			text("入力チェックを修正しました", 34, 78, { size: 35, weight: 650 }),
+			block("テストを 1 件追加し、PR #42 を更新しました。", 34, 138, 490, { ...body, weight: 400, fill: dim }),
+			...["CI の結果を教えて", "マージして", "ほかの画面も修正して"].map((value, i) =>
 				at(
 					34,
 					226 + i * 96,
@@ -237,7 +237,7 @@ export const pictures: Record<string, () => string> = {
 		),
 	"word-meaning": () =>
 		panel(
-			text("二度届いても、結果は", 34, 80, { size: 34, weight: 500 }),
+			text("二度届いても結果は", 34, 80, { size: 34, weight: 500 }),
 			text("変わりません。この処理は", 34, 136, { size: 34, weight: 500 }),
 			box(28, 160, 82, 54, { r: 8, fill: "#2f5fa8" }),
 			text("冪等", 34, 200, { size: 35, weight: 650 }),
@@ -245,14 +245,14 @@ export const pictures: Record<string, () => string> = {
 			box(34, 240, 700, 400, { r: 20, fill: raised, stroke: edge }),
 			icon("book-open", 80, 290, 30, dim),
 			text("意味を調べる", 108, 300, { ...small, size: 27 }),
-			block("何度やっても、1 回やったときと同じ結果になること。", 64, 360, 430, { size: 33, weight: 600 }),
+			block("同じ操作を何度実行しても、結果が変わらないこと。", 64, 360, 430, { size: 33, weight: 600 }),
 		),
 	"just-chat": () =>
 		panel(
 			box(120, 40, 600, 78, { r: 24, fill: "#262626" }),
 			text("409 と 422 の使い分けは？", 154, 90, { size: 31, weight: 500 }),
 			icon("sparkle", 56, 184, 34, "#d97757"),
-			block("いまの状態とぶつかるなら 409、中身が決まりに合わないなら 422 です。", 92, 196, 420, {
+			block("現在の状態と競合する場合は 409、内容の不備は 422 です。", 92, 196, 420, {
 				size: 31,
 				weight: 500,
 			}),
@@ -271,9 +271,9 @@ export const pictures: Record<string, () => string> = {
 	conversession: () =>
 		(
 			[
-				["GPT", "#00bcff", "#0a2230", "同じ API を呼べます。", 0],
+				["GPT", "#00bcff", "#0a2230", "同じ API を使えます。", 0],
 				["Opus", "#ffb900", "#2a1f08", "Cookie に HttpOnly を付けます。", 40],
-				["Sonnet", "#00d492", "#08241a", "先に、使う場所を決めませんか。", 0],
+				["Sonnet", "#00d492", "#08241a", "先に利用環境を決めませんか。", 0],
 			] as [string, string, string, string, number][]
 		)
 			.map(([name, color, fill, value, x], i) =>

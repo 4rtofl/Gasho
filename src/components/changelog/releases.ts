@@ -14,7 +14,7 @@ const parts = [
 		prefix: "hub-v",
 		id: "hub",
 		name: "1.0 より前のサーバーと Web 版",
-		note: "1.0 までは、サーバーと daemon の番号が別でした。Web 版は、サーバーに入っていました。",
+		note: "1.0 より前は、サーバーと daemon で別々のバージョン番号を使っていました。Web 版は、サーバーに含まれていました。daemon の 0.x は、1.0 を公開したあとの 12 月 5 日（0.42）まで続きます。",
 	},
 	{ prefix: "daemon-v", id: "daemon", name: "1.0 より前の daemon" },
 ];

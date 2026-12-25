@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import * as hb from "harfbuzzjs";
 import subset from "subset-font";
 import { notoSansJp } from "../noto";
+import { phrases } from "../phrases";
 
 /** The colors of the site, and those of the app's screens on it. */
 export const colors = {
@@ -142,15 +143,21 @@ export const chip = (
 export const chipWidth = (value: string, { size = 28, pad = 22, weight = 600 } = {}) =>
 	width(value, { size, weight }) + pad * 2;
 
-/** The text on lines of at most `most`. A line does not start with a mark. */
+/** The text on lines of at most `most`, which end after a phrase, or, in one that is wider than that, after a letter. */
 export const lines = (value: string, most: number, how: Written = {}) => {
+	const parts = phrases(value)
+		.split(/<wbr>|(?<= )/)
+		.map((phrase) => phrase.replaceAll("&nbsp;", " "))
+		.flatMap((phrase) =>
+			width(phrase, how) > most ? (phrase.match(/[ -~]+?(?= |[^ -~]|$)|[^ -~][、。」）ー]*/g) ?? []) : phrase,
+		);
 	const all = [""];
-	for (const part of value.match(/[ -~]+?(?= |[^ -~]|$)|[^ -~][、。」）ー]*/g) ?? []) {
+	for (const part of parts) {
 		const last = all.length - 1;
-		if (all[last] && width(all[last] + part, how) > most) all.push(part.trimStart());
+		if (all[last] && width((all[last] + part).trimEnd(), how) > most) all.push(part);
 		else all[last] += part;
 	}
-	return all;
+	return all.map((line) => line.trim());
 };
 export const block = (value: string, x: number, y: number, most: number, how: Written = {}, step = 1.55) =>
 	lines(value, most, how)

@@ -23,9 +23,9 @@ const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: Dial
 			namePad: 14,
 			choiceSize: 13,
 			groups: [
-				{ label: "場所", angles: [4, 26.5] },
+				{ label: "環境", angles: [4, 26.5] },
 				{ label: "画面", angles: [41, 55] },
-				{ label: "動き", angles: [69.5, 83.5] },
+				{ label: "動作", angles: [69.5, 83.5] },
 			],
 		},
 	},
@@ -111,8 +111,8 @@ const LOOP = 4.2; // s, as in `.pulse`
 const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFixed(2)}s`;
 ---
 
-<nav class="dial" aria-label="自分で決められること">
-	<p class="caption" aria-hidden="true">自分で決められること</p>
+<nav class="dial" aria-label="カスタマイズできる項目">
+	<p class="caption" aria-hidden="true">カスタマイズできる項目</p>
 	{
 		dials.map(({ fit, shape, drawing }) => (
 			<svg class={fit} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`} role="none">

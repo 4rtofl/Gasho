@@ -47,16 +47,16 @@ export function run(root: HTMLElement) {
 
 	function next(focus = false) {
 		const call = calls[at];
-		if (!call) return put("done", `5 回の操作のうち、聞かれたのは ${asked} 回です。`);
+		if (!call) return put("done", `5 回の操作のうち、確認が表示されたのは ${asked} 回です。`);
 		const answer = once ? "goes" : decide(state, call.level);
 		if (answer === "goes") {
 			const free = !once && !state.granted;
-			put("works", free ? "端末の設定で許してあるので、聞かずに進みます。" : "許したので、進みます。");
+			put("works", free ? "設定で許可しているので、確認なしで実行されます。" : "許可したので、実行されます。");
 			once = false;
 			mark(at, "works", "");
 			draw(at);
 			waiting = window.setTimeout(() => {
-				mark(at, "done", "済み");
+				mark(at, "done", "完了");
 				at++;
 				next(focus);
 			}, TAKES);
@@ -66,24 +66,24 @@ export function run(root: HTMLElement) {
 			put(
 				"asks",
 				repeats
-					? "「今回だけ」にしたので、また聞かれます。"
-					: `${words[call.level]}前に、許すかを聞かれます。${at ? "" : "下のボタンを押すと進みます。"}`,
+					? "「今回だけ」を選んだので、もう一度確認が表示されます。"
+					: `${words[call.level]}前に確認が表示されます。${at ? "" : "下のボタンで答えてください。"}`,
 			);
-			mark(at, "waits", "答えを待つ");
+			mark(at, "waits", "回答待ち");
 			asks.textContent = words[call.level];
 			note.hidden = call.level === "view";
 			if (focus) card.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
 		} else {
-			mark(at, "refused", answer.why ? `断られた（${answer.why}）` : "断られた");
-			if (state.stopped) put("stopped", "止めました。出した許可も、すべて消えます。");
+			mark(at, "refused", answer.why ? `拒否（${answer.why}）` : "拒否");
+			if (state.stopped) put("stopped", "停止しました。それまでの許可も、すべて取り消されます。");
 			else
 				put(
 					"refused",
 					state.refused
 						? call.level === "view"
-							? "断りました。このセッションでは、見るのも操作するのも、もう聞かれません。"
-							: "断りました。このセッションでは、操作するかは、もう聞かれません。見るときは、また聞かれることがあります。"
-						: "「使わせない」なので、聞かれずに断られます。",
+							? "断りました。このセッションでは、このあと、見る許可も操作する許可も求められません。"
+							: "断りました。このセッションでは、このあと、操作する許可は求められません。見る許可は、もう一度求められることがあります。"
+						: "「使わせない」に設定しているので、確認なしで拒否されます。",
 				);
 		}
 	}

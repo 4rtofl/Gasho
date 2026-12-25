@@ -11,125 +11,125 @@ import Page from "../layouts/Page.astro";
 
 const changes = [
 	{
-		name: "いくつも動かす",
-		cells: ["タブやウィンドウを切り替えて、1 つずつ見る", "作業中か、返事を待っているかが、左の一覧にまとめて出る"],
+		name: "複数のセッションを動かす",
+		cells: ["タブやウィンドウを切り替えて、1 つずつ見る", "作業中か確認待ちかが、サイドバーの一覧でまとめて分かる"],
 	},
 	{
 		name: "画面を閉じる",
-		cells: ["作業も終わる（tmux などを使えば残る）", "作業は続く。アプリを開き直すと、続きが見られる"],
+		cells: ["作業も終了する（tmux などを使えば続く）", "作業は続く。アプリを開き直すと、続きが見られる"],
 	},
 	{
-		name: "別のマシンで動かす",
-		cells: ["SSH でつなぐ", '<a href="/machines/">どのマシンのセッションも、同じ一覧に並ぶ</a>'],
+		name: "別のマシンで実行する",
+		cells: ["SSH で接続する", '<a href="/machines/">どのマシンのセッションも、同じ一覧に並ぶ</a>'],
 	},
 	{
 		name: "確認に答える",
-		cells: ["そのターミナルで選ぶ", "ボタンか数字のキーで選ぶ。通知をオンにすると、パソコンの通知でも届く"],
+		cells: ["そのターミナルで選ぶ", "ボタンか数字キーで選ぶ。通知をオンにしておくと、パソコンにも通知が届く"],
 	},
 	{
-		name: "会話の記録が残る場所",
+		name: "会話の記録の保存場所",
 		cells: [
 			"<code>~/.claude/projects/</code>",
-			'同じ場所。セッションが開いているあいだの記録は、<a href="/how-it-works/#services">Anthropic のサーバー</a>にも残る。公式の Remote Control をオンにして起動するため',
+			'同じ場所。公式の Remote Control を有効にして起動するため、セッションを開いている間の記録は <a href="/how-it-works/#services">Anthropic のサーバー</a>にも保存される',
 		],
 	},
 	{
 		name: "作業を始める",
 		cells: [
-			"<code>claude</code> と打つ",
-			'「＋」を押す。<a href="/automations/">GitHub の出来事や、決めた時刻</a>でも始められる',
+			"<code>claude</code> を実行する",
+			'「＋」を押す。<a href="/automations/">GitHub のイベントや指定した時刻</a>をトリガーに始めることもできる',
 		],
 	},
 ];
 const same = [
 	{
 		name: "設定・スキル・MCP・hooks",
-		text: '<code>~/.claude</code> と、リポジトリの <code>CLAUDE.md</code> や <code>.claude/</code> を、そのまま読みます。<a href="/docs/spec/#gasho-から起動したセッションに付くもの">hook・MCP サーバー・スキル</a>を、Gasho が起動するときに足します。',
+		text: '<code>~/.claude</code> と、リポジトリの <code>CLAUDE.md</code> や <code>.claude/</code> をそのまま読み込みます。起動するときに、Gasho が使う <a href="/docs/spec/#gasho-から起動したセッションに追加されるもの">hook・MCP サーバー・スキル</a>を追加します。',
 	},
 	{
-		name: "動く場所と料金",
-		text: "Claude Code は、いまと同じマシンで、同じログインで動きます。worktree はふつうのフォルダーなので、Neovim などのエディターも tmux も、いままでどおり使えます。Gasho は無料です。",
+		name: "マシンとログイン",
+		text: "Claude Code は、これまでと同じマシンで、同じログイン情報を使って動きます。料金も現在の契約のままで、Gasho は無料です。worktree はふつうのフォルダーなので、Neovim などのエディターや tmux もこれまでどおり使えます。",
 	},
 	{
 		name: "会話の記録",
-		text: "<code>~/.claude/projects/</code> の記録は、いままでと同じ形です。Gasho をやめても、<code>claude --resume</code> で続けられます。",
+		text: "<code>~/.claude/projects/</code> に保存される記録の形式は変わりません。Gasho を使わなくなっても、<code>claude --resume</code> で会話を続けられます。",
 	},
 ];
 const before = [
 	{
-		does: "オプションと環境変数を、設定に書く",
-		why: "<code>--add-dir</code> などのオプションも、シェルで <code>export</code> した変数も、移した会話には引き継がれません。いつも使うものを、Claude Code の設定に書きます。",
+		does: "オプションと環境変数を設定ファイルに書いておく",
+		why: "<code>--add-dir</code> などのオプションや、シェルで <code>export</code> した変数は、引き継いだあとの会話には反映されません。ふだん使うものは、Claude Code の設定に書いておきます。",
 		file: "~/.claude/settings.json",
 		code: '{\n  "permissions": {\n    "additionalDirectories": [\n      "../docs"\n    ]\n  },\n  "env": {\n    "API_URL": "http://localhost:3000"\n  }\n}',
 	},
 	{
-		does: "リポジトリの MCP サーバーに、「使う」と答えておく",
-		why: "<code>.mcp.json</code> のサーバーは、Claude Code に「使う」と答えてあるものだけが動きます。リポジトリで起動すると、聞かれます。先に Gasho で起動したときは、ターミナルで <code>/mcp</code> を開いて、有効にします。",
+		does: "リポジトリの MCP サーバーを許可しておく",
+		why: "<code>.mcp.json</code> のサーバーは、Claude Code で許可したものだけが動きます。許可の確認は、ターミナルでそのリポジトリの Claude Code を起動したときに表示されます。先に Gasho で起動した場合は、ターミナルで <code>/mcp</code> を開いて有効にします。",
 		code: "claude",
 	},
 	{
-		does: "確認に、アプリから答えられるようにする",
-		why: "権限の確認と計画の承認をアプリに出し、終わったことを通知する hooks を、<code>~/.claude/settings.json</code> に足します。いまある hooks は残ります。",
+		does: "アプリから確認に答えられるようにする",
+		why: "権限の確認と計画の承認をアプリに表示し、作業の完了を通知する hooks を <code>~/.claude/settings.json</code> に追加します。既存の hooks は残ります。",
 		code: "gasho-daemon hooks install",
 	},
 ];
 const lacks = [
-	{ name: "差分", cells: ["エディターか、GitHub の PR で読む"] },
-	{ name: "自分のステータスライン", cells: ["会話の長さ・使用量・費用が、アプリの決まった場所に出る"] },
+	{ name: "差分", cells: ["エディターか GitHub の PR で見る"] },
+	{ name: "独自のステータスライン", cells: ["コンテキスト・使用量・費用が、アプリの決まった場所に表示される"] },
 	{
 		name: "worktree を使うサブエージェント",
 		cells: [
-			"Claude が worktree を作り、その中で別のセッションを起動する。どの作業も、左の一覧に並ぶ。worktree を使わないサブエージェントは、そのまま動く",
+			"Claude が worktree を作り、その中で別のセッションを起動する。セッションはサイドバーの一覧に並ぶ。worktree を使わないサブエージェントは、そのまま動く",
 		],
 	},
 ];
 const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/memory", "/mcp"];
 ---
 
-<Page title="ターミナルから移る — Gasho" description="ターミナルで開いている Claude Code の会話を、続きから Gasho で進められます。いつもの操作がアプリのどこにあるかと、ターミナルに残るものも見せます。">
+<Page title="ターミナルからの移行 — Gasho" description="ターミナルで進めている Claude Code の会話を、Gasho で続けられます。引き継ぎの手順と、ターミナルとの違い、操作の対応表、ターミナルでしかできない操作をまとめました。">
 	<div class="wrap">
 		<div class="intro">
-			<h1><span class="phrase">ターミナルの会話を、</span><span class="phrase">続きから。</span></h1>
-			<p>Gasho は、いま使っている Claude Code をそのまま起動し、いくつものセッションを 1 つのアプリに並べます。どれが返事を待っているかが、左の一覧で分かります。ターミナルで開いている会話は、次の順に移せます。</p>
+			<h1><span class="phrase">ターミナルの会話を</span><span class="phrase">Gasho に引き継ぐ</span></h1>
+			<p>Gasho は、ふだん使っている Claude Code をそのまま起動します。どのセッションが作業中で、どれが確認を待っているかは、サイドバーの一覧で分かります。ターミナルで進めている会話は、次の手順で引き継げます。</p>
 		</div>
 		<Move />
 
 		<section class="changes" id="changes">
-			<h2>変わること</h2>
-			<Table heads={["すること", "ターミナル", "Gasho"]} rows={changes} />
+			<h2>ターミナルとの違い</h2>
+			<Table heads={["操作", "ターミナル", "Gasho"]} rows={changes} />
 		</section>
 
 		<section class="same" id="same">
-			<h2><span class="phrase">変わらない</span><span class="phrase">こと</span></h2>
+			<h2><span class="phrase">そのまま</span><span class="phrase">使えるもの</span></h2>
 			<dl class="three">{same.map(({ name, text }) => <div><dt>{name}</dt><dd set:html={text} /></div>)}</dl>
 		</section>
 
 		<section id="keys">
-			<h2><span class="phrase">いつもの操作は、</span><span class="phrase">ここにあります</span></h2>
+			<h2>操作の対応表</h2>
 			<Keys />
 		</section>
 
 		<section class="changes" id="lacks">
-			<h2>アプリに無いもの</h2>
-			<Table heads={["もの", "かわりに"]} rows={lacks} />
+			<h2>アプリにない機能</h2>
+			<Table heads={["機能", "代わりの方法"]} rows={lacks} />
 		</section>
 
 		<section class="attach" id="attach">
 			<div>
-				<h2><span class="phrase">ターミナルで</span><span class="phrase">続けること</span></h2>
-				<p>権限のモードの切り替えと、Claude Code が自分の画面を開くコマンドは、アプリでは使えません。<code>/config</code> と <code>/mcp</code> は、引数を付ければアプリから送れます。</p>
+				<h2><span class="phrase">ターミナルが</span><span class="phrase">必要な操作</span></h2>
+				<p>権限モードの切り替えと、Claude Code が独自の画面を開くコマンドは、アプリでは使えません。<code>/config</code> と <code>/mcp</code> は、引数を付けるとアプリから送れます。</p>
 				<p class="panels">{panels.map((key) => <kbd>{key}</kbd>)}</p>
-				<p><a href="/docs/usage/#スラッシュコマンドを使う">アプリから送れないコマンドと、かわりの操作</a></p>
+				<p><a href="/docs/usage/#スラッシュコマンドを使う">アプリから送れないコマンドと、代わりの操作</a></p>
 			</div>
 			<div class="commands">
-				<p>エージェントのマシンで、動いているセッションをターミナルに開いて使います。はじめのコマンドで名前とフォルダーが並ぶので、その名前を付けて開きます。Ctrl+] で抜けても、作業は続きます。</p>
+				<p>エージェントを実行するマシンのターミナルで、実行中のセッションを開いて操作します。最初のコマンドでセッションの名前とフォルダーを調べ、次のコマンドで名前を指定して開きます。Ctrl+] で閉じても作業は続きます。</p>
 				<pre>gasho-daemon attach</pre>
 				<pre>gasho-daemon attach &lt;名前&gt;</pre>
 			</div>
 		</section>
 
 		<section id="before">
-			<h2><span class="phrase">移る前に</span><span class="phrase">しておくこと</span></h2>
+			<h2>引き継ぐ前の準備</h2>
 			<ol>
 				{before.map(({ does, why, file, code }) => (
 					<li>
@@ -140,7 +140,7 @@ const panels = ["Shift+Tab", "/rewind", "/config", "/permissions", "/hooks", "/m
 			</ol>
 		</section>
 
-		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/examples/">使い方の例</a><a href="/how-it-works/">仕組みとデータの行き先</a></div>
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/examples/">活用例</a><a href="/how-it-works/">仕組みとデータの流れ</a></div>
 	</div>
 	<Copy />
 </Page>

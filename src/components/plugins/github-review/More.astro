@@ -8,20 +8,20 @@ import More from "../kit/More.astro";
 
 const pull = {
 	number: "47",
-	title: "検索の結果を 20 件ずつ出す",
+	title: "検索結果を 20 件ずつ表示",
 	branch: "feat/search-pages",
 	url: "https://github.com/example/sample-app/pull/47",
 };
 const templates = [
 	{
 		name: "レビューする",
-		about: "既定で入っているもの",
+		about: "初期設定の指示",
 		body: "{url} の Pull request #{number}「{title}」をレビューしてください。ブランチは {branch} です。",
 	},
 	{
-		name: "テストを見る",
-		about: "自分で足した例",
-		body: "#{number} のテストを読んで、足りない場合を挙げてください。コードは直さないでください。",
+		name: "テストを確認する",
+		about: "追加した指示の例",
+		body: "#{number} のテストを読んで、不足しているケースを挙げてください。コードは変更しないでください。",
 	},
 ];
 /** The body, cut at its slots. */
@@ -32,9 +32,9 @@ const parts = (body: string) =>
 	});
 ---
 
-<More title="レビューの頼み方を、書いておけます" text="worktree を作るときに、送る文を選びます。{number}・{title}・{branch}・{url} は、その PR の値に替わります。送るときには、結果を PR のコメントに残すよう頼む文も足します。">
+<More title="レビューの指示を登録する" text="登録した指示は、worktree を作るときに選べます。{number}・{title}・{branch}・{url} は、その PR の値に置き換えられます。送るときは、レビューの結果を PR のコメントに残すための指示も自動で追加されます。">
 	<div class="templates">
-		<p class="head">書いておく文</p><p class="head">セッションに届く文</p>
+		<p class="head">登録する指示</p><p class="head">セッションに送られる指示</p>
 		{
 			templates.map(({ name, about, body }) => (
 				<div class="body"><b>{name}<small>{about}</small></b><p>{parts(body).map(({ text, value }) => value ? <code>{text}</code> : text)}</p></div>

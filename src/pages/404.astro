@@ -6,19 +6,19 @@
 import Page from "../layouts/Page.astro";
 
 const places = [
-	["ダウンロード", "/download/", "アプリと、入れる手順"],
-	["Docs", "/docs/", "始め方・使い方・設定・コマンド"],
-	["うまく動かないとき", "/docs/troubleshooting/", "出た文から、直し方を探す"],
-	["プラグイン", "/plugins/", "公開しているプラグインの一覧"],
+	["ダウンロード", "/download/", "アプリとインストール手順"],
+	["Docs", "/docs/", "導入手順・使い方・設定・コマンド"],
+	["トラブルシューティング", "/docs/troubleshooting/", "エラーメッセージや症状から対処法を探す"],
+	["プラグイン", "/plugins/", "公開中のプラグイン一覧"],
 ] as const;
 ---
 
-<Page title="ページがありません — Gasho" description="開こうとしたページは、ありません。">
+<Page title="ページが見つかりません — Gasho" description="お探しのページは見つかりませんでした。">
 	<div class="wrap">
 		<span class="ends" aria-hidden="true"></span>
 		<p class="number">404</p>
-		<h1><span class="phrase">この先に、</span><span class="phrase">ページはありません</span></h1>
-		<p>URL が違っているか、ページの場所が変わっています。</p>
+		<h1><span class="phrase">ページが</span><span class="phrase">見つかりません</span></h1>
+		<p>URL が間違っているか、ページが移動または削除された可能性があります。</p>
 		<a class="button" href="/">トップページを開く</a>
 		<ul>
 			{places.map(([name, href, about]) => <li><a href={href}>{name}</a><span>{about}</span></li>)}

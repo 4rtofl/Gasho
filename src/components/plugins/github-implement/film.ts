@@ -5,14 +5,14 @@
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const request = "mio の指摘を直して";
+export const request = "mio の指摘を修正して";
 const typed = typing(request);
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "指摘を読んで、隣の会話で直させる",
-			about: "レビューした人がコードに付けたコメントも、差分と一緒に出ます。",
+			name: "指摘を読んで、隣の会話で修正を指示する",
+			about: "コードに付いたコメントは、差分と一緒に表示されます。",
 			length: 19500 + typed,
 			beats: [
 				{ at: 0, moment: "talking", look: beside },
@@ -28,8 +28,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "承認が届いたら、そのままマージ",
-			about: "新しいレビューが付くと、開いていないタブに数が出ます。",
+			name: "承認されたら、そのままマージする",
+			about: "新しいレビューが付くと、開いていないタブに件数が表示されます。",
 			length: 12700,
 			beats: [
 				{ at: 0, moment: "requested", look: { at: "tabs", zoom: 2.8, phone: 1 } },
@@ -42,8 +42,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "worktree まで片付ける",
-			about: "要らなくなった worktree を、中のセッションごと消します。",
+			name: "不要になった worktree を削除する",
+			about: "中のセッションとローカルのブランチも、一緒に削除できます。",
 			length: 9900,
 			beats: [
 				{ at: 0, moment: "leftover", look: { at: "head", zoom: 1.8, phone: 1 } },

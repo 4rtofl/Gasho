@@ -23,17 +23,17 @@ interface Kind {
 }
 
 const repository = "my-org/my-app";
-const tree = { where: "その worktree で", folder: "--worktree" };
+const tree = { where: "その PR の worktree で", folder: "--worktree" };
 const home = { where: "~/my-app で", folder: "--cwd ~/my-app" };
 
 export const kinds: Kind[] = [
 	{
 		id: "review",
-		name: "PR にレビューが付いた",
+		name: "PR へのレビュー",
 		choices: [
 			{
-				name: "変更の要求",
-				when: `${repository} の PR に変更の要求のレビューが付いたら`,
+				name: "変更の要求（Request changes）",
+				when: `${repository} の PR に Request changes のレビューが付いたら`,
 				flags: `--on review --state changes_requested --repo ${repository}`,
 			},
 			{
@@ -48,98 +48,98 @@ export const kinds: Kind[] = [
 				flags: `--on review --author mio --repo ${repository}`,
 			},
 		],
-		title: "レビューの返事",
-		does: "指摘を読んで、要るものを直して、返事をして",
-		prompt: "PR #{number} に付いたレビューを読んで、要るものを直して、返事をして",
+		title: "レビュー対応",
+		does: "指摘を読んで、必要なものを修正して返信して",
+		prompt: "PR #{number} に付いたレビューを読んで、必要なものを修正して返信して",
 		...tree,
 	},
 	{
 		id: "asked",
-		name: "レビューを頼まれた",
+		name: "レビューの依頼",
 		choices: [
 			{
-				name: "自分に",
-				when: `${repository} で自分がレビューを頼まれたら`,
+				name: "自分への依頼",
+				when: `${repository} で自分がレビューを依頼されたら`,
 				flags: `--on review-request --reviewer @me --repo ${repository}`,
 			},
 			{
-				name: "だれかに",
-				when: `${repository} でだれかがレビューを頼まれたら`,
+				name: "全員への依頼",
+				when: `${repository} で誰かがレビューを依頼されたら`,
 				flags: `--on review-request --repo ${repository}`,
 			},
 		],
 		title: "レビューの下読み",
-		does: "差分を読んで、見る所をまとめて",
-		prompt: "PR #{number} の差分を読んで、見る所をまとめて",
+		does: "差分を読んで、確認する点をまとめて",
+		prompt: "PR #{number} の差分を読んで、確認する点をまとめて",
 		...home,
 	},
 	{
 		id: "checks",
-		name: "PR の CI が終わった",
+		name: "PR の CI の終了",
 		choices: [
 			{
-				name: "落ちた",
-				when: `${repository} の PR の CI が落ちたら`,
+				name: "失敗",
+				when: `${repository} の PR の CI が失敗したら`,
 				flags: `--on checks --conclusion failure --repo ${repository}`,
 			},
 			{
-				name: "通った",
-				when: `${repository} の PR の CI が通ったら`,
+				name: "成功",
+				when: `${repository} の PR の CI が成功したら`,
 				flags: `--on checks --conclusion success --repo ${repository}`,
 			},
 		],
 		title: "CI の結果",
-		does: "結果を読んで、直す所があれば直して",
-		prompt: "PR #{number} の CI の結果を読んで、直す所があれば直して",
+		does: "結果を確認して、問題があれば修正して",
+		prompt: "PR #{number} の CI の結果を確認して、問題があれば修正して",
 		...tree,
 	},
 	{
 		id: "comment",
-		name: "コメントが付いた",
+		name: "コメントの投稿",
 		choices: [
 			{
-				name: "Issue に",
+				name: "Issue",
 				when: `${repository} の Issue にコメントが付いたら`,
 				flags: `--on comment --comment-on issue --repo ${repository}`,
 			},
 			{
-				name: "PR に",
+				name: "PR",
 				when: `${repository} の PR にコメントが付いたら`,
 				flags: `--on comment --comment-on pr --repo ${repository}`,
 			},
 		],
-		title: "コメントの返事",
-		does: "コメントを読んで、返事の案を書いて",
-		prompt: "#{number} に付いた {author} のコメントを読んで、返事の案を書いて：{url}",
+		title: "コメントへの返信",
+		does: "コメントを読んで、返信の案を書いて",
+		prompt: "#{number} に付いた {author} のコメントを読んで、返信の案を書いて：{url}",
 		...home,
 	},
 	{
 		id: "time",
-		name: "時刻になった",
+		name: "時刻",
 		choices: [
-			{ name: "平日の 9:00", when: "平日の朝 9 時に", flags: "--on schedule --at 09:00 --days mon,tue,wed,thu,fri" },
+			{ name: "平日 9:00", when: "平日の朝 9 時に", flags: "--on schedule --at 09:00 --days mon,tue,wed,thu,fri" },
 			{ name: "毎日 18:00", when: "毎日 18 時に", flags: "--on schedule --at 18:00" },
-			{ name: "金曜の 17:00", when: "金曜の 17 時に", flags: "--on schedule --at 17:00 --days fri" },
+			{ name: "金曜 17:00", when: "金曜の 17 時に", flags: "--on schedule --at 17:00 --days fri" },
 		],
 		title: "PR のまとめ",
-		does: "開いている Issue と PR の状況をまとめて",
-		prompt: "開いている Issue と PR の状況をまとめて",
+		does: "オープン中の Issue と PR の状況をまとめて",
+		prompt: "オープン中の Issue と PR の状況をまとめて",
 		...home,
 	},
 	{
 		id: "session",
-		name: "セッションが質問で止まった",
+		name: "セッションからの質問",
 		choices: [
 			{
-				name: "質問で止まった",
-				when: "~/my-app-worktrees のセッションが質問で止まったら",
+				name: "質問で停止",
+				when: "~/my-app-worktrees のセッションが質問で停止したら",
 				flags: "--on session --state question --in ~/my-app-worktrees",
 			},
 		],
-		title: "質問に答える",
-		does: "質問を読み、答えを決めて送って",
+		title: "質問への回答",
+		does: "質問を読んで、回答を決めて送信して",
 		prompt:
-			"セッション {session} が質問で止まった。gasho-daemon session answer {session} で質問を読み、答えを決めて送って",
+			"セッション {session} が質問で停止しました。gasho-daemon session answer {session} で質問を読み、回答を決めて送信して",
 		...{ where: "同じフォルダーで", folder: "--worktree" },
 	},
 ];

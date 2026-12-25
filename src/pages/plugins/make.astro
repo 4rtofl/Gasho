@@ -28,71 +28,71 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 
 <Page
 	title="プラグインを作る — Gasho"
-	description="よく送る指示を、会話の下にボタンで置くプラグインを、はじめから入れるところまで作ります。書くファイルは 2 つ、コードは 36 行です。Claude に頼んで作るときの文も載せています。"
+	description="よく使う指示のボタンを会話の下に表示するプラグインを、作るところからインストールするところまで順に説明します。必要なファイルは 2 つ、コードは 36 行です。Claude に作ってもらうときの指示も載せています。"
 >
 	<article class="wrap" data-phrases>
 		<div class="intro">
 			<div>
-				<p class="back"><a href="/plugins/">プラグイン</a><span>作る</span></p>
+				<p class="back"><a href="/plugins/">プラグイン</a><span>作り方</span></p>
 				<h1>プラグインを作る</h1>
 			</div>
 			<div>
-				<p class="lead">よく送る指示のボタンを会話の下に出すプラグインを、例に作ります。書くファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
-				<p><a href="/docs/hub-setup/">Gasho サーバーを入れた</a>マシンで、上から順に進めます。つなぐときに、そのマシンのフォルダーを Gasho が読みます。Node.js 24 以上と、GitHub のアカウントを使います。</p>
-				<p class="ways"><a href="#write">自分で書く</a><a href="#ask">Claude に頼む</a></p>
+				<p class="lead">よく使う指示のボタンを会話の下に表示するプラグインを、順に作っていきます。必要なファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
+				<p><a href="/docs/hub-setup/">Gasho サーバーをインストールした</a>マシンで、上から順に進めてください。Node.js 24 以上と GitHub のアカウントが必要です。</p>
+				<p class="ways"><a href="#write">自分で作る</a><a href="#ask">Claude に作ってもらう</a></p>
 			</div>
 		</div>
 
 		<div class="making" id="write" data-made="3">
 			<ol>
 				<li>
-					<h2>{typescriptInApp ? "SDK を入れる" : "Gasho を開き、SDK を入れる"}</h2>
-					{!typescriptInApp && <p>ボタンは、ブラウザーの Gasho に出ます。先に <code>http://&lt;Gasho サーバー&gt;:7740</code> を開いておきます。同じマシンなら <code>http://127.0.0.1:7740</code> です。登録コードを聞かれたら、<code>gasho-hub pair</code> で出したコードを入れます。</p>}
-					<p>SDK は GitHub Packages にあり、読むのに GitHub のトークンが要ります。<code>read:packages</code> だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作り、<code>&lt;トークン&gt;</code> と置き換えます。</p>
+					<h2>{typescriptInApp ? "SDK をインストールする" : "Gasho を開き、SDK をインストールする"}</h2>
+					{!typescriptInApp && <p>ボタンは、ブラウザーで開いた Gasho に表示されます。先に <code>http://&lt;マシン&gt;:7740</code> を開いておきます。<code>&lt;マシン&gt;</code> は、Gasho サーバーをインストールしたマシンの名前か IP アドレスに置き換えます（そのマシンで開く場合は <code>127.0.0.1</code>）。登録コードを求められたら、そのマシンで <code>gasho-hub pair</code> を実行し、発行されたコードを入力します。</p>}
+					<p>SDK は GitHub Packages で公開しており、取得には GitHub のトークンが必要です。<code>read:packages</code> の権限だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作成し、次のコマンドの <code>&lt;トークン&gt;</code> を置き換えて実行します。</p>
 					<Code code={token} lang="sh" theme="css-variables" />
-					<p>トークンは <code>~/.npmrc</code> に入ります。GitHub Packages のトークンをもう設定してあれば、置き換わります。</p>
+					<p>トークンは <code>~/.npmrc</code> に保存されます。GitHub Packages のトークンをすでに設定している場合は、上書きされます。</p>
 					<details>
-						<summary>GitHub CLI のトークンを使う<Plus size={16} /></summary>
-						<p>GitHub CLI にログインしていれば、トークンを作らずに設定できます。<code>~/.npmrc</code> に入るのは、GitHub CLI が使っているトークンです。<code>read:packages</code> のほかに、リポジトリの読み書きなど、GitHub CLI に許した権限をすべて持っています。</p>
+						<summary>GitHub CLI のトークンを使う場合<Plus size={16} /></summary>
+						<p>GitHub CLI にログインしていれば、トークンを作成せずに設定できます。ただし、<code>~/.npmrc</code> に保存されるのは GitHub CLI のトークンで、<code>read:packages</code> のほかに、リポジトリの読み書きなど、GitHub CLI に許可したすべての権限を持っています。</p>
 						<Code code={borrowed} lang="sh" theme="css-variables" />
 					</details>
-					<p>フォルダーを作って、SDK を入れます。</p>
+					<p>フォルダーを作成し、SDK をインストールします。</p>
 					<Code code={prepare} lang="sh" theme="css-variables" />
-					<p><code>E401</code> か <code>E403</code> で止まったら、トークンに <code>read:packages</code> が付いているかを見ます。</p>
-					<p>このフォルダーに、次の 2 つを書いていきます。</p>
+					<p><code>E401</code> または <code>E403</code> のエラーになる場合は、トークンに <code>read:packages</code> の権限があるか確認してください。</p>
+					<p>これから、次の 2 つのファイルを作ります。<code>dist/</code> は、ビルドすると作られます。</p>
 					<dl class="files">
-						<div><dt><code>gasho-plugin.json</code></dt><dd>名前と、使う権限</dd></div>
+						<div><dt><code>gasho-plugin.json</code></dt><dd>プラグインの名前と、使う権限</dd></div>
 						<div><dt><code>src/web/index.tsx</code></dt><dd>ボタンのコード</dd></div>
-						<div><dt><code>dist/</code></dt><dd>ビルドでできるフォルダー。Gasho が読むのは、ここです</dd></div>
+						<div><dt><code>dist/</code></dt><dd>ビルドしたもの（Gasho が読み込みます）</dd></div>
 					</dl>
 				</li>
 				<li>
-					<h2>名前と、使う権限を書く</h2>
-					<p>押したときに指示を送るので、<code>session.input</code> を書きます。ほかの人が一覧から入れるときは、「入れる」を押す画面に、この権限が出ます。</p>
+					<h2>名前と使う権限を書く</h2>
+					<p>ボタンから指示を送るので、<code>permissions</code> に <code>session.input</code> を指定します。ほかの人が一覧からインストールするときは、確認画面にこの権限が表示されます。</p>
 					<p class="file"><code>gasho-plugin.json</code></p>
 					<Code code={manifest} lang="json" theme="css-variables" />
-					<p><code>genre</code> は<a href="/docs/plugins/#2-名前と入っているものを書く">一覧での分類</a>、<code>api</code> は使う場所と関数が要るプラグイン API の版、<code>web.js</code> はビルドで <code>dist/</code> にできるファイルです。</p>
+					<p><code>genre</code> は<a href="/docs/plugins/#2-gasho-pluginjson-を作成する">一覧での分類</a>、<code>api</code> は使う機能（ここでは <code>conversationEnd</code> と <code>useSendInput</code>）に対応したプラグイン API のバージョン、<code>web.js</code> はビルドで <code>dist/</code> に作られるファイルです。</p>
 				</li>
 				<li>
-					<h2>出すものと、出す場所を書く</h2>
-					<p><code>conversationEnd</code> に渡した部品が、会話のいちばん下に出ます。<code>when</code> で、エージェントの手が空いているときだけ出します。</p>
+					<h2>ボタンのコードを書く</h2>
+					<p><code>conversationEnd</code> に渡したコンポーネントが、会話の一番下に表示されます。<code>when</code> で、エージェントが待機中のときだけ表示するようにしています。</p>
 					<p class="file"><code>src/web/index.tsx</code></p>
 					<Code code={source} lang="tsx" theme="css-variables" />
-					<p>ビルドには、これで足ります。エディターに型のエラーが出るときは、<code>npm install -D @types/react</code> と、<code>jsx</code> を <code>react-jsx</code> にした <code>tsconfig.json</code> を足します。</p>
+					<p>ビルドに必要なファイルは、この 2 つだけです。エディターに型エラーが表示される場合は、<code>npm install -D @types/react</code> を実行し、<code>jsx</code> を <code>react-jsx</code> にした <code>tsconfig.json</code> を追加します。</p>
 				</li>
 				<li>
-					<h2>ビルドして、Gasho につなぐ</h2>
-					<p>次の 2 行を実行します。<code>built</code> と <code>linked</code> が出れば、入っています。</p>
+					<h2>ビルドして Gasho にインストールする</h2>
+					<p>次の 2 行を実行します。<code>built</code> と <code>linked</code> が表示されれば、インストールは完了です。</p>
 					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
-					<p><code>gasho-hub</code> が見つからないと出たら、ターミナルを開き直します。</p>
-					<p>{!typescriptInApp && "ブラウザーの Gasho で"}セッションを開くと、会話の下にボタンが出ます。出ないときは、エージェントが作業中か、答えを待っていないかを見ます。</p>
+					<p><code>gasho-hub</code> が見つからない場合は、ターミナルを開き直してください。</p>
+					<p>{!typescriptInApp && "ブラウザーで開いた Gasho で"}セッションを開くと、会話の下にボタンが表示されます。表示されない場合は、エージェントが作業中や回答待ちになっていないか確認してください。</p>
 					<div class="here"><Result made={2} /></div>
 				</li>
 				<li>
-					<h2>書き足して、その場で確かめる</h2>
-					<p>これを動かしたままにすると、保存するたびにビルドします。</p>
+					<h2>ボタンを増やしてみる</h2>
+					<p>次のコマンドを実行したままにすると、保存するたびに自動でビルドされます。</p>
 					<Code code={`${build} --watch`} lang="sh" theme="css-variables" />
-					<p>別のターミナルかエディターで、文を 1 つ足して保存します。開いている画面が入れ替わり、ボタンが 3 つになります。</p>
+					<p>別のターミナルかエディターで、指示を 1 つ追加して保存します。開いている画面が更新され、ボタンが 3 つになります。</p>
 					<p class="file"><code>src/web/index.tsx</code></p>
 					<Code code={changed} lang="tsx" theme="css-variables" />
 					<div class="here"><Result made={3} /></div>
@@ -100,44 +100,44 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			</ol>
 			<div class="screen">
 				<Result />
-				<p data-at="3">できあがり</p>
-				<p data-at="0">ここに出ます。まだ何もつないでいません</p>
-				<p data-at="2">つなぐと、2 つ出ます</p>
+				<p data-at="3">完成</p>
+				<p data-at="0">ボタンはここに表示されます（まだインストールしていません）</p>
+				<p data-at="2">インストールすると、ボタンが 2 つ表示されます</p>
 			</div>
 		</div>
-		<p class="after">外すときは <code>gasho-hub plugin remove requests</code> です。マシンのファイルやコマンドも使うプラグインは、<a href="/docs/plugins/#作ってみる">Docs の手順</a>で作れます。</p>
+		<p class="after">アンインストールするには、<code>gasho-hub plugin remove requests</code> を実行します。マシンのファイルやコマンドも使うプラグインの作り方は、<a href="/docs/plugins/#プラグインを作る">Docs</a> で説明しています。</p>
 
 		<section id="ask">
 			<div>
-				<h2>Claude に頼んで作る</h2>
-				<p>1 番めの手順で SDK を入れたら、そこで Claude Code のセッションを始めて、この文を送ります。変えるのは「作るもの」と「ボタンにする指示」です。</p>
+				<h2>Claude に作ってもらう</h2>
+				<p>手順 1 で SDK をインストールしたら、同じフォルダーで Claude Code のセッションを始めて、次の指示を送ります。「作るもの」と「ボタンにする指示」は、作りたいものに合わせて書き換えてください。</p>
 				<pre class="wish">{wish}</pre>
 			</div>
 			<div>
-				<h3>Claude に読ませるもの</h3>
+				<h3>Claude が読む資料</h3>
 				<dl>
 					<div>
-						<dt>SDK の型</dt>
-						<dd>SDK を入れると、手元のフォルダーに入ります。画面に足せる場所と関数が、説明と一緒に全部書いてあります。</dd>
+						<dt>SDK の型定義</dt>
+						<dd>SDK と一緒にインストールされます。画面のどこに追加できるかと、どの関数を使えるかが、すべて説明付きで書かれています。</dd>
 					</div>
 					<div>
 						<dt><a href="/docs/plugins/">Docs の「プラグイン」</a></dt>
-						<dd>設定ファイルの書き方と、マシンの側で動く部分の作り方です。</dd>
+						<dd>設定ファイルの書き方と、エージェントを実行するマシンで動く処理の作り方を説明しています。</dd>
 					</div>
 					<div>
-						<dt><a href={code}>公開しているプラグインのコード</a></dt>
-						<dd>作りたいものに近いものを 1 つ選びます。右のパネルなら Git、サイドバーから開くページならカンバンです。</dd>
+						<dt><a href={code}>公開中のプラグインのソースコード</a></dt>
+						<dd>作りたいものに近いプラグインを 1 つ選びます。右のパネルを作るなら Git、サイドバーから開くページを作るならカンバンが参考になります。</dd>
 					</div>
 				</dl>
-				<h3>Claude への説明（AGENTS.md）があるもの</h3>
+				<h3>AGENTS.md（Claude 用の説明）があるもの</h3>
 				<dl>
 					<div>
-						<dt><a href="/plugins/kanban/">カンバンの列の決まり</a></dt>
-						<dd>カンバンの画面の中で、Claude に頼んで書いてもらえます（Beta 機能）。書き方の説明（<code>AGENTS.md</code>）と型が、書く場所に置いてあります。</dd>
+						<dt><a href="/plugins/kanban/">カンバンの列のルール</a></dt>
+						<dd>カンバンの画面から、Claude に書いてもらえます（Beta 機能）。保存先のフォルダーに、書き方の説明と型定義が入っています。</dd>
 					</div>
 					<div>
 						<dt><a href={`${code}/blob/main/AGENTS.md`}>Gasho.Plugins の <code>AGENTS.md</code></a></dt>
-						<dd>公開の一覧に加えるときの、Issue と PR の決まりです。自分で使うだけなら、読ませなくてかまいません。</dd>
+						<dd>公開の一覧に追加するときの、Issue と PR のルールです。自分で使うだけなら、読む必要はありません。</dd>
 					</div>
 				</dl>
 			</div>

@@ -29,28 +29,28 @@ const states: Is[] = [
 	still={still}
 	size={[1400, 600]}
 	phone={[668, 920]}
-	label="左でプラグインのコードを書いてビルドし、コマンドを 1 つ流すと、右の Gasho の会話の下に、指示のボタンが 2 つ出る。押すとそのまま送られる。コードに 1 つ書き足して保存すると、ボタンが 3 つに増える"
+	label="左側でプラグインのコードを書いてビルドし、コマンドを 1 つ実行すると、右側の Gasho の会話の下に、指示のボタンが 2 つ表示される。ボタンを押すと、指示がそのまま送信される。コードに 1 つ追加して保存すると、ボタンが 3 つに増える"
 >
 	<div class="editor" style={asStyle(themes.gasho)}><Editor /></div>
 	<div class="app">
 		<i class="near" data-spot="result"></i>
 		<div class="shifted">
 			<Window worktree="sign-up">
-				<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 1, when: first }, { number: 2, when: second }]}>
+				<Session name="登録画面" worktree="sign-up" repository="sample-app" machine="build-server" states={states} turns={[{ number: 1, when: first }, { number: 2, when: second }]}>
 					<div {...first}>
-						<Answer at="13:40" request="登録の画面で、生年月日もチェックして" took="13:52 · 12 分">
-							<strong class="title">生年月日をチェックするようにしました</strong>
-							<p>先の日付を入れると、登録できません。</p>
+						<Answer at="13:40" request="登録画面で生年月日もチェックして" took="13:52 · 12 分">
+							<strong class="title">生年月日のチェックを追加しました</strong>
+							<p>未来の日付では登録できないようにしました。</p>
 						</Answer>
 						<div class="below arrives" {...during(["shown", "sent"])}><Buttons more={during(["grown"])} /></div>
 					</div>
 					<div {...second}>
 						<Answer turn={2} at="14:05" request={requests[0] ?? ""} took="14:06 · 24 秒" when={during(["tested"])}>
 							<div slot="work" {...during(["sent", "tested"])}>
-								<Working doing={[{ text: "テストを流しています" }]} tools={[{ name: "Bash", on: "npm test", under: {} }]} />
+								<Working doing={[{ text: "テストを実行しています。" }]} tools={[{ name: "Bash", on: "npm test", under: {} }]} />
 							</div>
-							<strong class="title">148 件、すべて通りました</strong>
-							<p>足したのは、先の日付を断る場合の 1 件です。</p>
+							<strong class="title">148 件すべて成功しました</strong>
+							<p>追加したのは、未来の日付を拒否するテスト 1 件です。</p>
 						</Answer>
 						<div class="below" {...during(["tested"])}><Buttons more={during(["grown"])} /></div>
 					</div>

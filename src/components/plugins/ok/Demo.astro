@@ -29,16 +29,16 @@ const [first, second, third] = pages.map(({ when }) => when);
 	still={still}
 	size={[1400, 720]}
 	phone={[520, 720]}
-	label="返答が終わると、次に送りそうな指示が 3 つ並ぶ。1 つ押すとそのまま送られ、次の作業が始まる。数字のキーを押し続けても送れる。PR ができると、次の候補がまた 3 つ並ぶ"
+	label="回答が終わると、次に送りそうな指示が 3 つ表示される。1 つ押すとそのまま送信され、次の作業が始まる。数字キーの長押しでも送信できる。PR が作成されると、次の候補がまた 3 つ表示される"
 >
 	<Window worktree="update-deps" states={{ "update-deps": states }}>
-		<Session name="依存を更新する" worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>
+		<Session name="依存関係の更新" worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>
 			<i class="near" data-spot="page"></i>
 			<div {...first}>
-				<Answer at="15:18" request="依存を新しい版に上げて" took="15:31 · 13 分" when={during(["answered", "committing"])}>
+				<Answer at="15:18" request="依存関係を更新して" took="15:31 · 13 分" when={during(["answered", "committing"])}>
 					<div slot="work" {...during(["working", "answered"])}>
 						<Working
-							doing={[{ text: "上げたあとのテストを流しています" }]}
+							doing={[{ text: "更新後のテストを実行しています" }]}
 							tools={[
 								{ name: "Edit", on: "package.json", done: {} },
 								{ name: "Bash", on: "npm install", done: {} },
@@ -46,25 +46,25 @@ const [first, second, third] = pages.map(({ when }) => when);
 							]}
 						/>
 					</div>
-					<strong class="title">6 つの依存を、新しい版に上げました</strong>
-					<p>型のエラーが 2 つ出たので、直してあります。テストはすべて通りました。コミットしますか？</p>
+					<strong class="title">6 つの依存関係を更新しました</strong>
+					<p>型エラーが 2 件発生したため、修正しました。テストはすべて成功しています。コミットしますか？</p>
 					<Suggestions
 						slot="end"
 						spot="yes"
 						predicting={during(["answered", "suggested"])}
 						offered={during(["suggested", "committing"])}
 						sending={during(["sending", "committing"])}
-						texts={["はい、コミットして", "変えた所を見せて", "テストも足して"]}
+						texts={["はい、コミットして", "差分を見せて", "テストも追加して"]}
 					/>
 				</Answer>
 			</div>
 			<div {...second}>
 				<Answer turn={2} at="15:32" request="はい、コミットして" took="15:32 · 20 秒" when={during(["committed", "opening"])}>
 					<div slot="work" {...during(["committing", "committed"])}>
-						<Working doing={[{ text: "変えたファイルをコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
+						<Working doing={[{ text: "変更をコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
 					</div>
 					<strong class="title">コミットしました</strong>
-					<p>4 ファイルを <code>chore/update-deps</code> に入れました。</p>
+					<p>4 ファイルを <code>chore/update-deps</code> にコミットしました。</p>
 					<div slot="end" class="end">
 						<i class="near close" data-spot="ring"></i>
 						<Suggestions
@@ -72,7 +72,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 							offered={during(["offered", "opening"])}
 							sending={during(["sent", "opening"])}
 							held={during(["holding", "sent"])}
-							texts={["PR を作って", "ほかの依存も上げて", "変更の一覧を書いて"]}
+							texts={["PR を作って", "ほかの依存関係も更新して", "変更の一覧をまとめて"]}
 						/>
 					</div>
 				</Answer>
@@ -80,11 +80,11 @@ const [first, second, third] = pages.map(({ when }) => when);
 			<div {...third}>
 				<Answer turn={3} at="15:33" request="PR を作って" took="15:34 · 31 秒" when={during(["opened"])}>
 					<div slot="work" {...during(["opening", "opened"])}>
-						<Working doing={[{ text: "PR の本文を書いています" }]} tools={[{ name: "Bash", on: "gh pr create", under: {} }]} />
+						<Working doing={[{ text: "PR の本文を作成しています" }]} tools={[{ name: "Bash", on: "gh pr create", under: {} }]} />
 					</div>
-					<strong class="title">PR を作りました</strong>
-					<p>#44「依存を更新する」です。CI が動いています。</p>
-					<Suggestions slot="end" predicting={during(["opened", "renewed"])} offered={during(["renewed"])} texts={["CI が通ったら教えて", "mio にレビューを頼んで", "上げた依存を一覧にして"]} />
+					<strong class="title">PR を作成しました</strong>
+					<p>#44「依存関係を更新」です。CI を実行中です。</p>
+					<Suggestions slot="end" predicting={during(["opened", "renewed"])} offered={during(["renewed"])} texts={["CI が終わったら教えて", "mio にレビューを依頼して", "更新内容を一覧にして"]} />
 				</Answer>
 			</div>
 			<div class="queue" slot="queue" {...during(["sending", "committing"], ["sent", "opening"])}>

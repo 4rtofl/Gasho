@@ -5,9 +5,9 @@
 import { film, typing } from "../../film/script.ts";
 import { WINDOW } from "../kit/look.ts";
 
-export const question = "登録済みのメールを断るのは、409 と 422 のどちら？";
+export const question = "登録済みのメールを拒否するときは、409 と 422 のどちら？";
 const typed = typing(question, 60);
-export const order = "409 で返して";
+export const order = "409 を返して";
 const ordered = typing(order, 60);
 /** The chat, without the list of the chats beside it. */
 const zoom = WINDOW[0] / (WINDOW[0] - 248 - 288);
@@ -15,8 +15,8 @@ const zoom = WINDOW[0] / (WINDOW[0] - 248 - 288);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "作業の会話に混ぜずに聞く",
-			about: "フォルダーも worktree も選びません。AI を選べば始まります。",
+			name: "作業の会話とは別に質問する",
+			about: "フォルダーも worktree も選ばずに、AI を選ぶだけで始められます。",
 			length: 15100 + typed,
 			beats: [
 				{ at: 0, moment: "working", look: { at: "composer", zoom: 1.6, phone: 1 } },
@@ -32,8 +32,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "決めたことだけを、作業に返す",
-			about: "調べたやり取りは、チャットのほうに残ります。",
+			name: "決めたことだけを作業の会話に送る",
+			about: "調べた内容は、チャットに残ります。",
 			length: 9000 + ordered,
 			beats: [
 				{ at: 0, moment: "reading" },

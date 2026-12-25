@@ -40,19 +40,19 @@ export function tell(asleep: string[], closed: string[]) {
 	const awake = machines.filter(({ name }) => !asleep.includes(name));
 	const work =
 		awake.length === machines.length
-			? `${machines.reduce((sum, { count }) => sum + count, 0)} つのセッションが、${machines.length} 台で動いています。`
+			? `${machines.reduce((sum, { count }) => sum + count, 0)} 個のセッションが ${machines.length} 台のマシンで動いています。`
 			: awake.length === 0
-				? "どのマシンの作業も止まっています。"
+				? "すべてのマシンの作業が止まっています。"
 				: `${names(asleep)} の作業は止まり、${names(awake.map(({ name }) => name))} の作業は続いています。`;
 	const open = viewers.filter(({ id }) => !closed.includes(id));
 	const seen = asleep.includes(server)
-		? `Gasho\u00a0サーバーが ${names([server])} にあるので、Gasho では、いまの様子を見られません。`
+		? `Gasho\u00a0サーバーが ${names([server])} で動いているため、アプリからは様子を見られません。`
 		: open.length === 0
-			? "見ている人がいなくても進みます。次に開くと、そのあいだの回答と確認が出ます。"
+			? "アプリを閉じている間も作業は続き、次に開いたときに回答と確認が表示されます。"
 			: closed.length > 0
-				? `${viewers.find(({ id }) => closed.includes(id))?.name} を閉じても、${open[0]?.name} で同じ一覧を見て、指示を送れます。`
+				? `${viewers.find(({ id }) => closed.includes(id))?.name} を閉じても、${open[0]?.name} から同じ一覧を開いて指示を送れます。`
 				: asleep.length > 0
-					? `一覧には「オフライン」と出て、${names(asleep)} には指示を送れません。`
-					: "どちらのパソコンにも、同じ一覧が出ます。片方で答えた確認は、もう片方からも消えます。";
+					? `一覧に「オフライン」と表示され、${names(asleep)} には指示を送れません。`
+					: "どちらのパソコンにも同じ一覧が表示されます。片方で確認に答えると、もう片方の画面からも消えます。";
 	return work + seen;
 }

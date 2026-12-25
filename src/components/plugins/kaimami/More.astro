@@ -7,7 +7,7 @@
 import More from "../kit/More.astro";
 
 const going = [
-	{ at: 0, text: "登録の画面を足して" },
+	{ at: 0, text: "登録画面を追加して" },
 	{ at: 14, text: "Edit src/sign-up.ts" },
 	{ at: 29.5, text: "Bash npm test" },
 	{ at: 58, text: "Edit src/form.ts" },
@@ -15,8 +15,8 @@ const going = [
 ];
 ---
 
-<More title="写した会話が答えて、消えます" text="「覗く」を押すと、そこまでの会話を写した別のセッション（フォーク）を作り、そちらに聞きます。フォークは答えるだけで、ファイルは変えません。">
-	<div class="tracks" role="img" aria-label="元の会話は作業を続け、途中でフォークした会話だけが質問に答えて終わる">
+<More title="会話を複製したセッションが答える" text="「覗く」を押すと、それまでの会話を複製した別のセッション（フォーク）が作られ、質問はそちらに送られます。フォークは答えるだけで、ファイルは変更しません。答え終わると削除されます。">
+	<div class="tracks" role="img" aria-label="元の会話は作業を続け、途中で作成したフォークだけが質問に回答して終了する">
 		<div class="track">
 			<b>元の会話</b>
 			<div class="line">{going.map(({ at, text }) => <span style={`--at: ${at}`}>{text}</span>)}</div>
@@ -24,9 +24,9 @@ const going = [
 		<div class="track copy">
 			<b>フォーク</b>
 			<div class="line">
-				<span class="ask" style="--at: 40">テストは通りそう？</span>
-				<span style="--at: 60">1 件だけ落ちています</span>
-				<em>消える</em>
+				<span class="ask" style="--at: 40">テストは成功しそう？</span>
+				<span style="--at: 60">1 件だけ失敗しています</span>
+				<em>削除</em>
 			</div>
 		</div>
 	</div>

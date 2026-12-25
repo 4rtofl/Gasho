@@ -5,8 +5,8 @@
 import { film, typing } from "../../film/script.ts";
 import { besideIn } from "../kit/look.ts";
 
-export const topic = "ログインの状態を、Cookie とトークンのどちらで持つか";
-export const word = "アプリは来年以降。今はブラウザーだけ";
+export const topic = "ログイン状態の保持は Cookie とトークンのどちらがよいか";
+export const word = "アプリは来年以降で、今はブラウザーだけ";
 const asking = typing(topic, 45);
 const saying = typing(word, 60);
 
@@ -19,8 +19,8 @@ const zoom = WIDTH / (WIDTH - 248 - 260);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "議題を書くと、議論が始まる",
-			about: "はじめは互いの意見を見せずに、全員が 1 回ずつ話します。",
+			name: "議題を入力して議論を始める",
+			about: "最初は互いの意見を見ずに、全員が 1 回ずつ発言します。",
 			length: 11600 + asking,
 			beats: [
 				{ at: 0, moment: "blank", look: { at: "form-upper", zoom, phone: 1 } },
@@ -33,8 +33,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "手を挙げて、途中で意見を言う",
-			about: "書き始めると手が挙がり、会議が待ってくれます。",
+			name: "会議の途中で発言する",
+			about: "入力を始めると自動で「挙手」の状態になり、会議が一時停止します。",
 			length: 11600 + saying,
 			beats: [
 				{ at: 0, moment: "floor", look: { at: "talk-lower", zoom, phone: 1 } },
@@ -49,8 +49,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "決まったことが、議事録で残る",
-			about: "全員が 1 回ずつまとめ、4 つの見出しに整います。",
+			name: "結論を議事録で読む",
+			about: "全員が 1 回ずつまとめを述べたあと、4 つの見出しに整理されます。",
 			length: 18200,
 			beats: [
 				{ at: 0, moment: "enough", look: { at: "talk-upper", zoom, phone: 1 } },

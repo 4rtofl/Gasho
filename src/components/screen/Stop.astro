@@ -16,7 +16,7 @@ const systems = [
 		needs: "macOS 14 以降・Apple シリコン",
 		keys: ["Control", "Option", "Shift", "S"],
 		touched: "止まります",
-		mark: "メニューバーに出ます",
+		mark: "メニューバーに表示されます",
 	},
 	{
 		id: "windows",
@@ -24,35 +24,35 @@ const systems = [
 		needs: "Windows 10（1703 以降）・11・x64",
 		keys: usual,
 		touched: "止まります",
-		so: "止まらない設定にもできます。",
-		mark: "通知領域に出ます",
+		so: "止まらないように設定することもできます。",
+		mark: "通知領域に表示されます",
 	},
 	{
 		id: "gnome",
 		name: "GNOME",
 		needs: "GNOME 45 以降の Wayland",
 		keys: usual,
-		note: "キーを使えるのは GNOME 48 以降で、使ってよいかを初めに聞かれます。47 までは、上のバーの共有の印から止めます。印から止めたときは、Gasho Senju を起動し直すまで動きません。",
+		note: "停止キーを使えるのは GNOME 48 以降で、初めて使うときに、このキーを許可するかを聞かれます。47 以前では、トップバーの共有アイコンから止めます。アイコンから止めた場合は、Gasho Senju を再起動するまで操作できません。",
 		touched: "止まりません",
-		mark: "上のバーに、共有の印が出ます",
+		mark: "トップバーに共有アイコンが表示されます",
 	},
 	{
 		id: "kde",
 		name: "KDE Plasma",
 		needs: "KDE Plasma 6.1 以降の Wayland",
 		keys: usual,
-		note: "このキーを使ってよいかを、初めに聞かれます。共有の印から止めたときは、Gasho Senju を起動し直すまで動きません。",
+		note: "初めて使うときに、このキーを許可するかを聞かれます。共有アイコンから止めた場合は、Gasho Senju を再起動するまで操作できません。",
 		touched: "止まりません",
-		mark: "共有の印と、通知が出ます",
+		mark: "共有アイコンと通知が表示されます",
 	},
 	{
 		id: "hyprland",
 		name: "Hyprland",
 		needs: "x86_64・glibc 2.35 以降",
 		keys: usual,
-		note: "先に、Hyprland の設定でこのキーを割り当てます。割り当てていないときは、アプリか <code>gasho-senju</code> を終わらせて止めます。",
+		note: "先に、Hyprland の設定でこのキーを割り当てておきます。割り当てていない場合は、Gasho のアプリから止めるか、<code>gasho-senju</code> を終了します。",
 		touched: "止まりません",
-		mark: "出ません",
+		mark: "表示されません",
 	},
 	{
 		id: "x11",
@@ -60,13 +60,13 @@ const systems = [
 		needs: "x86_64・glibc 2.35 以降",
 		keys: usual,
 		touched: "止まります",
-		mark: "画面の右上に出ます",
+		mark: "画面の右上に表示されます",
 	},
 ];
 ---
 
 <div class="stop">
-	<div class="choices" role="radiogroup" aria-label="操作されるパソコン">
+	<div class="choices" role="radiogroup" aria-label="操作対象のパソコン">
 		{systems.map(({ id, name }, i) => (
 			<>
 				{i === 2 && <span>Linux</span>}
@@ -84,9 +84,9 @@ const systems = [
 						{note && <p class="note" set:html={note} />}
 					</div>
 					<dl>
-						<div><dt><Mouse size={17} />人がマウスやキーボードに触れると</dt><dd><b>{touched}</b>{so}</dd></div>
-						<div><dt><Radio size={17} />動いている印</dt><dd><b>{mark}</b></dd></div>
-						<div><dt>使える版</dt><dd>{needs}</dd></div>
+						<div><dt><Mouse size={17} />マウスやキーボードに触れたとき</dt><dd><b>{touched}</b>{so}</dd></div>
+						<div><dt><Radio size={17} />動作中の表示</dt><dd><b>{mark}</b></dd></div>
+						<div><dt>対応環境</dt><dd>{needs}</dd></div>
 					</dl>
 				</div>
 			))

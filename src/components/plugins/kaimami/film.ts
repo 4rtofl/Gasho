@@ -5,14 +5,14 @@
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const question = "なぜテストが落ちている？";
+export const question = "なぜテストが失敗している？";
 const typed = typing(question, 70);
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "作業を止めずに、いまを聞く",
-			about: "横のパネルに、いま・済んだこと・残りが出ます。",
+			name: "今の作業と残りの作業を聞く",
+			about: "「いま」「済んだこと」「次・残り」に分けて、横のパネルに表示されます。",
 			length: 11500,
 			beats: [
 				{ at: 0, moment: "working", look: beside },
@@ -26,8 +26,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "落ちた理由も、作業中に聞ける",
-			about: "質問を書いて「覗く」を押すと、答えが上に足されます。",
+			name: "気になることを質問する",
+			about: "質問を入力して「覗く」を押すと、新しい回答が上に追加されます。",
 			length: 17300 + typed,
 			beats: [
 				{ at: 0, moment: "checking", look: beside },

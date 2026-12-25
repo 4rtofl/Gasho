@@ -13,16 +13,16 @@ const [choice] = first?.choices ?? [];
 {
 	first && choice && (
 		<div class="make">
-			<div class="kinds" role="radiogroup" aria-label="きっかけ">
+			<div class="kinds" role="radiogroup" aria-label="トリガー">
 				{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
 			</div>
 			<div class="words">
 				<div class="choices" role="radiogroup" aria-label="条件">
 					{first.choices.map(({ name }, i) => <label><input type="radio" name="choice" value={i} checked={i === 0} />{name}</label>)}
 				</div>
-				<h3>会話に書く文</h3>
+				<h3>会話で送る指示</h3>
 				<pre data-asking><code>{asking(first, choice)}</code></pre>
-				<h3>同じものを作るコマンド</h3>
+				<h3>同じ内容で作成するコマンド</h3>
 				<pre data-command><code>{command(first, choice)}</code></pre>
 			</div>
 		</div>

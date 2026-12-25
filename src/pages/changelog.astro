@@ -21,33 +21,34 @@ const lineEnd = (author: AuthorName) =>
 
 const words = [
 	["アプリ", "macOS・Linux・Windows のデスクトップアプリ"],
-	["Gasho Canary", "新しい機能を先に入れたアプリ。今配っているのは、こちらです"],
+	["Gasho Canary", "新機能を先に試せるアプリ。現在はこちらを配布しています"],
 	["Web 版", "ブラウザーで開く画面"],
-	["サーバー", "アプリや Web 版と、各マシンの daemon をつなぐプログラム（gasho-hub）"],
-	["daemon", "エージェントを動かすマシンに入れるプログラム（gasho-daemon）"],
-	["Senju", "エージェントがパソコンの画面を見て操作するためのプログラム"],
-	["Reactions", "GitHub の出来事や決まった時刻に、セッションを自動で動かす機能"],
+	["サーバー", "アプリや Web 版と、各マシンの daemon の間の通信を中継するプログラム（gasho-hub）"],
+	["daemon", "エージェントを実行するマシンにインストールするプログラム（gasho-daemon）"],
+	["Senju", "エージェントがパソコンの画面を操作するためのプログラム"],
+	["端末", "Gasho に登録したパソコンやマシン。「端末」の画面に一覧が表示されます"],
+	["Reactions", "GitHub のイベントが起きたときや指定した時刻に、セッションを自動で起動する機能"],
 	["Just Chat", "フォルダーを選ばずに AI とチャットするプラグイン"],
 ];
 ---
 
 <Page
 	title="Change log — Gasho"
-	description="Gasho の全バージョンの変更を、1 バージョン 1 行でまとめています。変更ごとの作成者と、元の Issue や PR も分かります。"
+	description="Gasho のすべてのバージョンの変更を、1 バージョン 1 行でまとめました。変更ごとの作成者と、関連する Issue・PR も見られます。"
 >
 	<div class="page wrap">
 		<div class="intro">
 			<h1>Change log</h1>
-			<p class="lead">Gasho の全バージョンの変更です。行を押すと、変更ごとの作成者と、元の Issue・PR が出ます。</p>
+			<p class="lead">Gasho のすべてのバージョンの変更を、1 行ずつにまとめました。行を押すと、変更ごとの作成者と、関連する Issue・PR が表示されます。</p>
 			<search>
-				<label class="field"><Search size={16} /><input name="search" type="search" placeholder="変更を探す" aria-label="変更を探す" autocomplete="off" spellcheck="false" /></label>
+				<label class="field"><Search size={16} /><input name="search" type="search" placeholder="変更を検索" aria-label="変更を検索" autocomplete="off" spellcheck="false" /></label>
 				<p class="count" role="status"></p>
 			</search>
 			<div class="tools">
 				<button type="button" data-open>すべて開く</button>
-				<button type="button" data-major aria-pressed="false">大きな変化だけを見る</button>
-				<nav aria-label="古い版へ移る">
-					<span aria-hidden="true"><ArrowDown size={14} />古い版へ</span>
+				<button type="button" data-major aria-pressed="false">主な変更だけを表示</button>
+				<nav aria-label="古いバージョンへ移動">
+					<span aria-hidden="true"><ArrowDown size={14} />古いバージョンへ</span>
 					<a href="#v1.100">1.100</a>
 					<a href="#v1.50">1.50</a>
 					<a href="#v1.0">1.0</a>
@@ -56,7 +57,7 @@ const words = [
 			</div>
 			<div class="about">
 			<details class="words">
-				<summary><Plus size={14} />この一覧に出る名前</summary>
+				<summary><Plus size={14} />用語の説明</summary>
 				<dl>{words.map(([word, meaning]) => <><dt>{word}</dt><dd>{meaning}</dd></>)}</dl>
 			</details>
 			<a class="feed" href="/changelog/rss.xml"><Rss size={14} />RSS</a>
@@ -131,7 +132,7 @@ const words = [
 			const typed = input.value.trim() !== "";
 			if (button) button.textContent = typed && changes > 0 ? "すべて閉じる" : "すべて開く";
 			if (!typed) count.textContent = "";
-			else if (versions === 0) count.textContent = "見つかりませんでした。別の言葉で探してください。";
+			else if (versions === 0) count.textContent = "見つかりませんでした。別のキーワードで検索してください。";
 			else count.textContent = `${versions} 個のバージョンで見つかりました`;
 			// The links to versions lead to rows that may be hidden now.
 			page?.setAttribute("data-found", typed ? String(versions) : "all");
@@ -261,7 +262,8 @@ const words = [
 	}
 	nav {
 		display: flex;
-		gap: 22px;
+		flex-wrap: wrap;
+		gap: 0 22px;
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}

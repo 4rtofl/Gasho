@@ -19,22 +19,22 @@ const board = [
 		name: "Todo",
 		color: "#00d492",
 		cards: [
-			{ ...issue, title: "招待の一覧に、期限を出す", number: 48, who: "" },
-			{ ...issue, title: "一覧を CSV で書き出す", number: 50, who: "" },
+			{ ...issue, title: "招待の一覧に期限を表示", number: 48, who: "" },
+			{ ...issue, title: "一覧を CSV で出力", number: 50, who: "" },
 		],
 	},
 	{
 		name: "In Progress",
 		color: "#fdc700",
 		cards: [
-			{ ...pull, title: "登録の画面を作る", number: 46, who: "you" },
-			{ ...issue, title: "パスワードが違うときに何も出ない", number: 40, who: "you" },
+			{ ...pull, title: "登録画面を作る", number: 46, who: "you" },
+			{ ...issue, title: "パスワードを間違えても何も表示されない", number: 40, who: "you" },
 		],
 	},
 	{
 		name: "Done",
 		color: "#a684ff",
-		cards: [{ ...closed, title: "画像を WebP に替える", number: 24, who: "sora" }],
+		cards: [{ ...closed, title: "画像を WebP に変換", number: 24, who: "sora" }],
 	},
 ];
 const versions = [
@@ -44,10 +44,10 @@ const versions = [
 ];
 ---
 
-<More title="Projects と Packages も、同じ所で開きます" text="どちらもセッションのヘッダーにあり、押すと右のパネルに出ます。読むには gh のログインに権限を足すことがあり、そのときは、打つコマンドがパネルに出ます。">
+<More title="Projects と Packages も見られる" text="どちらも、セッションのタイトルの下にあるボタンから右のパネルに表示できます。GitHub CLI のログインに権限が足りないときは、追加するためのコマンドがパネルに表示されます。">
 	<div class="sides">
 		<div>
-			<div class="panel board" role="img" aria-label="Projects のボード。Todo・In Progress・Done の列に、Issue と PR のカードが並ぶ">
+			<div class="panel board" role="img" aria-label="Projects のボード。Todo・In Progress・Done の列に、Issue と PR のカードが表示されている">
 				{
 					board.map(({ name, color, cards }) => (
 						<div class="column">
@@ -60,10 +60,10 @@ const versions = [
 				}
 			</div>
 			<h3>Projects</h3>
-			<p class="about">列の分け方は、Status のほか、イテレーションや、選択肢から選ぶ項目に替えられます。</p>
+			<p class="about">列の分け方は、Status のほか、イテレーションや単一選択のフィールドにも変えられます。</p>
 		</div>
 		<div>
-			<div class="panel package" role="img" aria-label="Packages のパッケージ。入れるコマンドと、版の一覧が出る">
+			<div class="panel package" role="img" aria-label="Packages のパッケージ。インストールのコマンドとバージョンの一覧が表示されている">
 				<p class="name"><Box size={16} color="#00bcff" />@example/sample-kit</p>
 				<small>新しい版を入れる</small>
 				<p class="command"><span>npm install @example/sample-kit@1.9.0 --registry=https://npm.pkg.github.com</span><Copy size={14} /></p>
@@ -71,7 +71,7 @@ const versions = [
 				{versions.map(([version, ago]) => <p class="version">{version}<span>{ago}</span></p>)}
 			</div>
 			<h3>Packages</h3>
-			<p class="about">npm とコンテナーは、いちばん新しい版を入れるコマンドを、そのままコピーできます。</p>
+			<p class="about">npm とコンテナーは、最新バージョンをインストールするコマンドをコピーできます。</p>
 		</div>
 	</div>
 </More>

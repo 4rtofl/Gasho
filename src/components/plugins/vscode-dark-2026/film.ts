@@ -4,13 +4,13 @@
 
 import { film } from "../../film/script.ts";
 
-export const request = "README にも、使い方を書いておいて";
+export const request = "README にも使い方を書いておいて";
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "標準の送信は、白いボタン",
-			about: "隣の VS Code は、「コミット」が青です。",
+			name: "標準の送信ボタンは白",
+			about: "隣の VS Code では、「コミット」ボタンが青色です。",
 			length: 5300,
 			beats: [
 				{ at: 0, moment: "white", look: {} },
@@ -19,8 +19,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "入れると、隣の VS Code とそろう",
-			about: "＋ を押すと、画面の全体が替わります。設定は要りません。",
+			name: "インストールすると VS Code と同じ配色になる",
+			about: "＋（入れる）を押すと、画面全体の配色が切り替わります。設定は不要です。",
 			length: 7600,
 			beats: [
 				{ at: 0, moment: "open" },
@@ -31,8 +31,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "コミットも指示も、同じ青のボタン",
-			about: "背景の灰色も、VS Code と同じ値です。",
+			name: "ボタンも背景も VS Code と同じ色になる",
+			about: "送信ボタンの青と背景のグレーは、VS Code と同じ値です。",
 			length: 8200,
 			beats: [
 				{ at: 0, moment: "blue" },

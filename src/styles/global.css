@@ -192,8 +192,9 @@ summary::-webkit-details-marker,
 .phrase {
 	display: inline-block;
 }
-/* The last word of a text (phrases.ts). */
-.last-word {
+/* The last word of a text, and a word that Chrome would break (phrases.ts). */
+.last-word,
+.one-word {
 	white-space: nowrap;
 }
 

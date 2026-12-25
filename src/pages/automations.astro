@@ -11,27 +11,33 @@ import Page from "../layouts/Page.astro";
 
 const limits = [
 	{
-		name: "push の前、返信の前",
+		name: "push や返信の前の確認",
 		cells: [
-			'確認を出すかは、Claude Code の権限の設定のとおりです。Gasho は、その設定を変えずに起動します。確認が出たセッションは、アプリで答えるまで待ちます。<a href="#ask">push の前に確認を出す設定</a>',
+			'確認を表示するかどうかは、Claude Code の権限の設定で決まります。Gasho がこの設定を変えることはありません。確認が表示されたセッションは、アプリで答えるまで待機します。<a href="#ask">push の前に確認を求める設定</a>',
 		],
 	},
 	{
-		name: "知らない人のコメント",
+		name: "第三者のコメント",
 		cells: [
-			"書いた人を条件にしなければ、だれのコメントでも起動し、エージェントがその文を読みます。公開しているリポジトリでは、書いた人を絞ってください。",
+			"投稿者を条件に指定しないと、誰のコメントでも起動し、エージェントがその内容を読みます。公開リポジトリでは、投稿者を限定してください。",
 		],
 	},
 	{
-		name: "今すぐ止めたい",
+		name: "止め方",
 		cells: [
-			"自動処理ごとのスイッチで、次からの起動が止まります。もう動いているセッションは、開いて「停止」を押します。スイッチを切っているあいだの出来事は、入れ直しても、あとから処理しません。",
+			"自動処理ごとのスイッチをオフにすると、それ以降は起動しません。実行中のセッションは、開いて「停止」を押すと止まります。オフの間に起きたイベントは、オンに戻しても処理されません。",
 		],
 	},
 	{
-		name: "起動しすぎ",
+		name: "起動回数の上限",
 		cells: [
-			"全部の自動処理を合わせて、1 日 20 セッションまでです。同じ出来事では、1 つの自動処理につき 1 回だけ起動します。レビューへの自分の返信も、GitHub ではレビューに数えられます。返事までさせるときは、判定か書いた人で絞ります。",
+			"すべての自動処理を合わせて、1 日 20 セッションまでです。同じイベントに対しては、1 つの自動処理につき 1 回だけ起動します。",
+		],
+	},
+	{
+		name: "自分の返信",
+		cells: [
+			"GitHub では、レビューへの自分の返信もレビューとして扱われるため、その返信でも起動することがあります。返信まで任せる場合は、レビューの判定（承認・変更の要求）か投稿者で条件を絞ってください。",
 		],
 	},
 ];
@@ -39,47 +45,47 @@ const limits = [
 const asks = JSON.stringify({ permissions: { ask: ["Bash(git push *)", "Bash(gh pr create *)"] } }, null, 2);
 ---
 
-<Page title="レビューや CI で始まる自動処理 — Gasho" description="レビュー・CI・コメント・時刻をきっかけに、セッションが始まります。何が起き、どこで止められるかを、1 日の図で見せます。">
+<Page title="自動処理 — Gasho" description="レビュー・CI・コメント・時刻をトリガーに、Claude Code のセッションを自動で起動できます。1 日の動作例を再生しながら、作り方と止め方を確認できます。">
 	<div class="wrap">
 		<div class="intro">
-			<h1><span class="phrase">レビューが付いたら、</span><span class="phrase">直し始める。</span></h1>
-			<p>GitHub の出来事や、決めた時刻をきっかけに、Gasho が Claude Code のセッションを起動して、頼んでおいた文を送ります。アプリでは「Reactions」、コマンドでは <code>automation</code> と呼びます。</p>
+			<h1><span class="phrase">レビューや CI を</span><span class="phrase">トリガーに</span><span class="phrase">Claude&nbsp;Code を起動する</span></h1>
+			<p>GitHub のイベントや指定した時刻をトリガーに、Gasho が Claude Code のセッションを起動し、設定しておいた指示を送ります。この自動処理を、アプリでは「Reactions」、コマンドでは <code>automation</code> と呼びます。</p>
 		</div>
 		<Day />
-		<p class="note">これは 1 日の例です。スイッチを切ると、その自動処理は何も起動しません。</p>
+		<p class="note">1 日の動作例です。スイッチをオフにすると、その自動処理は起動しなくなります。</p>
 
 		<section id="make">
 			<div class="text">
-				<h2>会話で頼んで作る</h2>
-				<p>アプリの「新しい Reaction」を押し、絵文字と名前を決めると、会話が開きます。そこに、いつ何をするかを書くと、書いたときから動き始めます。変えるときも、同じ会話に書きます。</p>
+				<h2>会話で作る</h2>
+				<p>アプリの「新しい Reaction」を押して絵文字と名前を決めると、会話が開きます。何をトリガーに、何をするかを書いて送ると、すぐに有効になります。変更するときも、同じ会話で指示します。</p>
 			</div>
 			<Make />
 		</section>
 
 		<section class="beside" id="limits">
 			<div class="text">
-				<h2><span class="phrase">どこで</span><span class="phrase">止められるか</span></h2>
-				<p>起動したセッションが何をしたかは、アプリの「Reactions」の、その自動処理の会話に出ます。いつ起動し、なぜ見送ったかは、「記録」で見られます。</p>
-				<p>GitHub の出来事は、そのマシンの GitHub CLI（<code>gh</code>）で見ます。先に <code>gh auth login</code> を済ませます。</p>
+				<h2><span class="phrase">記録の見方と</span><span class="phrase">止め方</span></h2>
+				<p>起動したセッションの作業は、アプリの「Reactions」で、それぞれの自動処理の会話に表示されます。起動した日時や、起動しなかった理由は「記録」で確認できます。</p>
+				<p>GitHub のイベントは、エージェントを実行するマシンの GitHub CLI（<code>gh</code>）を使って取得します。先に <code>gh auth login</code> を実行しておいてください。</p>
 			</div>
-			<Table heads={["気になること", "Gasho の動き"]} rows={limits} />
+			<Table heads={["項目", "動作"]} rows={limits} />
 		</section>
 
 		<section class="beside" id="ask">
 			<div class="text">
-				<h2><span class="phrase">push の前に、</span><span class="phrase">確認を出す</span></h2>
-				<p>Claude Code の auto モードでは、作業しているリポジトリへの push と、頼まれた PR の作成に、確認が出ません。エージェントを動かすマシンの設定に次の行を足すと、その前で止まり、アプリに「許可」「拒否」が出ます。</p>
-				<p>アプリで答えるには、先に、そのマシンで <code>gasho-daemon hooks install</code> を流しておきます。</p>
+				<h2><span class="phrase">push の前に</span><span class="phrase">確認を求める</span></h2>
+				<p>Claude Code の auto モードでは、作業中のリポジトリへの push と、指示された PR の作成が、確認なしで実行されます。エージェントを実行するマシンの設定に次の行を追加すると、実行の前に止まり、アプリに「許可」「拒否」が表示されます。</p>
+				<p>アプリで答えるには、先にそのマシンで <code>gasho-daemon hooks install</code> を実行しておく必要があります。</p>
 			</div>
 			<div>
 				<p class="file"><code>~/.claude/settings.json</code></p>
 				<pre tabindex="0"><code>{asks}</code></pre>
-				<p class="note">このファイルがもうあるときは、書いてあるものを残して、<code>permissions</code> を足します。<code>permissions</code> もあれば、その中に <code>ask</code> を足します。</p>
-				<p class="note">止まるのは、この形で始まるコマンドです。<code>git -C . push</code> のように書かれると、止まりません。どの書き方でも止めるなら、コマンドの全文を調べる PreToolUse フックを使います。<a href="https://code.claude.com/docs/ja/auto-mode-config#add-a-human-checkpoint">公式の説明</a></p>
+				<p class="note">このファイルがすでにある場合は、既存の内容を残したまま <code>permissions</code> を追加します。<code>permissions</code> もある場合は、その中に <code>ask</code> を追加します。</p>
+				<p class="note">止まるのは、この形で始まるコマンドだけです。<code class="one-word">git -C . push</code> のような書き方では止まりません。どんな書き方でも止めるには、コマンド全体を調べる PreToolUse フックを使います。<a href="https://code.claude.com/docs/ja/auto-mode-config#add-a-human-checkpoint">公式ドキュメント</a></p>
 			</div>
 		</section>
 
-		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/docs/automations/">きっかけと条件の一覧</a><a href="/how-it-works/">何がどこを通るか</a></div>
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/docs/automations/">トリガーと条件の一覧</a><a href="/how-it-works/">仕組みとデータの流れ</a></div>
 	</div>
 	<Copy />
 </Page>

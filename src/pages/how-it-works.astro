@@ -12,179 +12,183 @@ const code = (repository: string, file: string) => `https://github.com/4rtofl/${
 
 const services = [
 	{
-		what: "指示・回答と、読んだファイル",
-		when: "作業しているとき",
-		to: "そのエージェントの会社",
-		stop: "エージェントが動くのに要る",
+		what: "指示・回答・読み込んだファイル",
+		when: "作業中",
+		to: "エージェントの提供元",
+		stop: "なし（動作に必要）",
 		more: [
-			"どのエージェントも、その会社のサービスで動きます。ターミナルで動かすときも、同じように届きます。Qwen Code と、Claude Code の API 接続では、自分で設定した接続先に届きます。",
+			"エージェントは提供元の AI サービスを使って動くので、ターミナルで使う場合も同じように送信されます。Qwen Code と、Claude Code の API 接続では、自分で設定した接続先に送信されます。",
 		],
 	},
 	{
 		what: "会話の記録",
-		when: "Claude Code のセッションが開いているとき",
+		when: "Claude Code のセッションを開いている間",
 		to: "Anthropic",
 		can: true,
-		stop: "Claude Code の設定で止める",
+		stop: "Claude Code の設定で無効にする",
 		more: [
-			"Gasho は、公式の Remote Control（スマートフォンの Claude アプリから続ける機能）をオンにして、Claude Code を起動します。記録は、そのために Anthropic のサーバーに残ります。API キーで動かしているセッションでは、使われません。",
-			'<a href="https://code.claude.com/docs/ja/data-usage#data-retention">残る期間と消し方</a>は、Anthropic が決めています。止めるには、<a href="https://code.claude.com/docs/ja/remote-control">Claude Code の公式の設定</a> <code>disableRemoteControl</code> を使います。オンにしたマシンで Gasho がどう動くかは、まだ確かめていません。',
+			"Gasho は、公式の Remote Control（スマートフォンの Claude アプリから会話を続ける機能）を有効にして Claude Code を起動します。そのため、会話の記録が Anthropic のサーバーに保存されます。API キーで使っているセッションでは、この機能は使われません。",
+			'<a href="https://code.claude.com/docs/ja/data-usage#data-retention">保存期間と削除方法</a>は Anthropic の規定に従います。無効にするには、<a href="https://code.claude.com/docs/ja/remote-control">Claude Code の公式の設定</a> <code>disableRemoteControl</code> を使います。この設定にしたマシンで Gasho がどう動くかは、まだ確認していません。',
 		],
 	},
 	{
-		what: "見出しを付けるための、指示と回答",
-		when: "やり取りが終わるたび",
+		what: "見出しを作るための指示と回答",
+		when: "回答が終わるたび",
 		to: "Anthropic",
 		can: false,
-		stop: "止める設定は、まだ無い",
+		stop: "無効にする設定はなし",
 		more: [
-			"やり取りの見出しは、Claude Code の Haiku で付けます。送るのは、指示のはじめの 300 文字と、回答の 6,000 文字までです。Codex・Antigravity・Qwen Code のセッションでも送ります。API 接続のセッションでは、その接続先に送ります。Claude Code を使えないマシンでは、送りません。",
-			'回答を ✅・⏳・❓ で始めさせると、その行がそのまま見出しになり、見出しのためには送られません。<a href="/docs/usage/#会話を読む">書かせ方</a>',
+			"会話の見出しは、Claude の Haiku モデルが作ります。送信するのは、指示の先頭 300 文字と、回答の 6,000 文字までです。Codex・Antigravity・Qwen Code のセッションの内容も送信されます。API 接続のセッションでは、その接続先に送信します。Claude Code を使えないマシンでは送信しません。",
+			'回答を ✅・⏳・❓ で始めるように指示しておくと、その行がそのまま見出しになり、この送信は行われません。<a href="/docs/usage/#会話の表示">設定方法</a>',
 		],
 	},
 	{
-		what: "撮った画面の全体",
-		when: "画面の操作（Beta）を許したとき",
-		to: "そのエージェントの会社",
+		what: "画面全体のスクリーンショット",
+		when: "画面操作（Beta）を許可したとき",
+		to: "エージェントの提供元",
 		can: true,
-		stop: "聞かれたときに断る",
+		stop: "確認が表示されたときに断る",
 		more: [
-			'そのパソコンの設定を「使わせない」にすると、聞かれもしません。<a href="/screen/#shots">撮った画面が、どこに残るか</a>',
+			'そのパソコンの設定を「使わせない」にすると、確認も表示されません。<a href="/screen/#shots">スクリーンショットの保存先</a>',
 		],
 	},
 	{
-		what: "画像を読む要求と、IP アドレス",
-		when: "回答に Web の画像や、Issue・PR のカードがあるとき",
-		to: "その画像を置いているサイト",
+		what: "画像の取得リクエストと IP アドレス",
+		when: "回答に Web の画像や Issue・PR のカードが含まれるとき",
+		to: "画像の配信元のサイト",
 		can: false,
-		stop: "止める設定は、まだ無い",
+		stop: "無効にする設定はなし",
 		more: [
-			"回答を開くと、アプリが画像を出すために、そのサイトから読みます。Issue と PR のカードでは、作った人のアイコンを GitHub から読みます。",
+			"回答を開くと、アプリが配信元のサイトから画像を取得します。Issue と PR のカードでは、作成者のアイコンを GitHub から取得します。",
 		],
 	},
 ];
 
 const asked = [
 	{
-		what: "Gasho サーバーの版",
-		when: "30 分おきに、新しい版を調べるとき",
+		what: "Gasho サーバーのバージョン",
+		when: "30 分ごとに更新を確認するとき",
 		to: "<code>gasho.4rtofl.org</code>",
 		can: true,
-		stop: "Gasho サーバーの設定で止める",
+		stop: "Gasho サーバーの設定で無効にする",
 		more: [
-			"<code>~/.config/gasho/hub.env</code> に <code>GASHO_LATEST_CHECK=off</code> を書き、Gasho サーバーを起動し直します。",
+			"<code>~/.config/gasho/hub.env</code> に <code>GASHO_LATEST_CHECK=off</code> を追記し、Gasho サーバーを再起動します。",
 		],
 	},
 	{
-		what: "アプリの新しい版の確認",
-		when: "アプリを開いたときと、1 時間おき",
+		what: "アプリの更新の確認",
+		when: "アプリの起動時と 1 時間ごと",
 		to: "<code>gasho.4rtofl.org</code>",
 		can: false,
-		stop: "止める設定は、まだ無い",
-		more: ["最新の版の番号を読むだけで、いまの版も、マシンの情報も送りません。1.127 からのアプリが確認します。"],
+		stop: "無効にする設定はなし",
+		more: [
+			"最新のバージョン番号を取得するだけで、現在のバージョンやマシンの情報は送信しません。この確認を行うのは、1.127 以降のアプリです。",
+		],
 	},
 	{
-		what: "gasho-web の版",
+		what: "gasho-web のバージョン",
 		when: "ブラウザーで「端末」の画面を開いたとき",
 		to: "<code>gasho.4rtofl.org</code>",
 		can: false,
-		stop: "止める設定は、まだ無い",
-		more: ["新しい版を調べるためのものです。続けて開いても、5 分に 1 回までです。"],
+		stop: "無効にする設定はなし",
+		more: ["更新を確認するために送信します。続けて開いても、5 分に 1 回までです。"],
 	},
 	{
-		what: "いまの版と、マシンの種類",
-		when: "入れるとき・更新するとき",
+		what: "現在のバージョンとマシンの種類",
+		when: "インストール時・更新時",
 		to: "<code>gasho.4rtofl.org</code> と GitHub",
 		can: true,
-		stop: "押したときだけ始まる",
+		stop: "自分で操作したときだけ送信",
 		more: [
-			"プログラムをダウンロードするための要求です。ファイルは GitHub Releases にあります。更新するかは、アプリで選びます。",
+			"プログラムをダウンロードするためのリクエストです。ファイルは GitHub Releases で配布しています。更新するかどうかは、アプリで選べます。",
 		],
 	},
 	{
-		what: "プラグインの一覧を読む要求",
-		when: "6 時間おき",
+		what: "プラグイン一覧の取得リクエスト",
+		when: "6 時間ごと",
 		to: "GitHub",
 		can: true,
 		stop: "<code>gh</code> でログインしない",
 		more: [
-			"<code>gh</code> でリリースを読むのと同じ要求で、開発元のサーバーは通りません。<code>gh</code> でログインしていないマシンでは、読まれません。",
+			"<code>gh</code> がリリースを取得するのと同じリクエストで、開発元のサーバーは通りません。<code>gh</code> でログインしていないマシンでは取得しません。",
 		],
 	},
 ];
 
 const connections = [
 	{
-		name: "接続を受けるマシン",
-		cells: ["<strong>Gasho サーバーの 1 台だけ</strong>ほかのマシンもアプリも、自分からつなぎにいきます。"],
+		name: "接続を受け付けるマシン",
+		cells: ["<strong>Gasho サーバーの 1 台だけ</strong>ほかのマシンとアプリは、自分から Gasho サーバーに接続します。"],
 	},
 	{
-		name: "開くポート",
+		name: "使うポート",
 		cells: [
-			'<strong>7742</strong>ブラウザーでも開くなら、7740 も通します。<a href="/docs/spec/#ポートと外の通信の相手">外の通信の相手の一覧</a>',
+			'<strong>7742</strong>ブラウザーでも開く場合は、7740 も許可します。<a href="/docs/spec/#ポートと通信先">外部の通信先の一覧</a>',
 		],
 	},
 	{
-		name: "LAN の中から",
-		cells: ["<strong>はじめから、つながる</strong><code>http://</code> の通信は、暗号化されません。"],
+		name: "LAN 内からの接続",
+		cells: ["<strong>設定なしで接続できる</strong><code>http://</code> の通信は暗号化されません。"],
 	},
 	{
-		name: "家や会社の外から",
+		name: "LAN の外からの接続",
 		cells: [
-			'<strong>Tailscale か HTTPS でつなぐ</strong>はじめは、受けません。<a href="/docs/hub-setup/#外からもつなぐ">外からもつなぐ手順</a>',
+			'<strong>Tailscale か HTTPS で接続</strong>初期設定では受け付けません。<a href="/docs/hub-setup/#接続に使用する-url">外部から接続する手順</a>',
 		],
 	},
 	{
-		name: "つなぐときに要るもの",
-		cells: ["<strong>登録コード</strong>Gasho サーバーで出します。10 分のあいだ、1 回だけ使えます。"],
+		name: "接続に必要なもの",
+		cells: ["<strong>登録コード</strong>Gasho サーバーで発行します。有効期限は 10 分で、1 回だけ使えます。"],
 	},
 	{
 		name: "登録した端末でできること",
-		cells: ["<strong>すべてのセッションを見て、指示を送る</strong>登録は、あとから取り消せます。"],
+		cells: [
+			"<strong>すべてのセッションの操作</strong>会話を読み、指示やシェルのコマンドを送り、確認に答え、ファイルを編集できます。登録は後から取り消せます。",
+		],
 	},
 ];
 ---
 
-<Page title="仕組みとデータの行き先 — Gasho" description="指示・回答・コードは、自分のマシンのあいだを通ります。何がどこを通り、どこに残り、開発元に何が届くかを図で見せます。">
+<Page title="仕組みとデータの流れ — Gasho" description="指示・回答・読み込んだコードは、自分のマシンと AI サービスの間でやり取りされます。データの経路と保存場所、外部のサービスや開発元に送信される内容を図で説明します。">
 	<div class="wrap">
 		<div class="intro">
-			<h1><span class="phrase">何が、</span><span class="phrase">どこを通るか。</span></h1>
-			<p>Gasho は、自分のマシンどうしをつなぎます。指示と回答は、自分のマシンと、AI のサービスのあいだを通ります。Gasho の開発元には届きません。</p>
+			<h1><span class="phrase">仕組みと</span><span class="phrase">データの流れ</span></h1>
+			<p>Gasho は、アプリを使うパソコンとエージェントを実行するマシンを、Gasho&nbsp;サーバーを通して接続します。指示と回答は自分のマシンと AI サービスの間でやり取りされ、Gasho の開発元には送信されません。</p>
 		</div>
 		<Figure />
 
 		<section class="wide" id="services">
-			<h2><span class="phrase">AI のサービスなどに</span><span class="phrase">届くもの</span></h2>
+			<h2><span class="phrase">AI サービスなどに</span><span class="phrase">送信されるデータ</span></h2>
 			<div class="text">
-				<p>どのエージェントも、その会社のサービスを使って動きます。Gasho から動かすと、ターミナルで動かすときに加えて、3 つが届きます。Remote Control で残る会話の記録、見出しを付けるための文、工程や図をアプリに出すための説明です。</p>
-				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
+				<p>どのエージェントも、提供元の AI サービスを使って動きます。Gasho から使うと、ターミナルで使う場合に加えて、Remote Control で保存される会話の記録と、見出しを作るための指示と回答が送信されます。工程や図をアプリに表示させるための指示文も、セッションの開始時に送信されます。画面操作を使う場合と、回答に画像が含まれる場合の送信先は、次の表のとおりです。</p>
+				<p>該当するソースコード：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
 			</div>
 			<div>
 				<Sent rows={services} />
-				<p class="note">このほか、使用量は公式のコマンドが AI のサービスに、Issue と PR のカードは <code>gh</code> が GitHub に問い合わせて出します。</p>
+				<p class="note">このほかに、使用量は公式の CLI が AI サービスから、Issue と PR のカードの情報は <code>gh</code> が GitHub から取得します。</p>
 			</div>
 		</section>
 
 		<section class="wide" id="developers">
-			<h2><span class="phrase">開発元に</span><span class="phrase">届くもの</span></h2>
+			<h2><span class="phrase">開発元に</span><span class="phrase">送信されるデータ</span></h2>
 			<div class="text">
-				<p>Gasho が自分から開発元に送るのは、版の問い合わせと、ダウンロードの要求だけです。要求には、ほかのサイトを開くときと同じく、IP アドレスが付きます。</p>
-				<p>コードで確かめられます：<a href={code("Gasho.Hub", "go/internal/latest/latest.go")}>版の問い合わせ</a>・<a href={code("Gasho.Hub", "go/internal/catalog/catalog.go")}>カタログ</a>・<a href={code("Gasho.Daemon", "daemon/src/release.rs")}>ダウンロード</a></p>
+				<p>Gasho が開発元に送信するのは、更新の確認とダウンロードのリクエストだけです。Web サイトを開くときと同じように、リクエストには IP アドレスが含まれます。</p>
+				<p>該当するソースコード：<a href={code("Gasho.Hub", "go/internal/latest/latest.go")}>更新の確認</a>・<a href={code("Gasho.Hub", "go/internal/catalog/catalog.go")}>カタログ</a>・<a href={code("Gasho.Daemon", "daemon/src/release.rs")}>ダウンロード</a></p>
 			</div>
 			<div>
 				<Sent rows={asked} />
-				<p class="note">入れたプラグインは、それぞれ外につなぐことがあります。ブラウザーで開く Gasho の通知をオンにすると、通知の文は暗号化されて、ブラウザーの会社の通知サービスを通ります。</p>
+				<p class="note">インストールしたプラグインが、外部と通信することがあります。ブラウザーで開いた Gasho の通知をオンにすると、通知は暗号化され、ブラウザーの提供元の通知サービスを通って届きます。</p>
 			</div>
 		</section>
 
 		<section id="connections">
-			<h2><span class="phrase">マシンどうしの</span><span class="phrase">つなぎ方</span></h2>
+			<h2>マシン同士の接続</h2>
 			<div class="text">
-				<Table heads={["こと", "答え"]} rows={connections} quiet />
+				<Table heads={["項目", "内容"]} rows={connections} quiet />
 			</div>
 		</section>
 
-		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/#stops">止まったときに起きること</a><a href="/docs/spec/">仕組みをくわしく読む</a></div>
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/#stops">マシンが止まったときの影響</a><a href="/docs/spec/">仕組みの詳細</a></div>
 	</div>
 </Page>
 

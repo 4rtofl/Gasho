@@ -9,26 +9,26 @@ import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
 
 const plans = [
-	{ name: "Free", who: "まず試したい人に", has: ["すべての機能", "マシンは何台でも", "プラグインも、自動処理も"] },
-	{ name: "Pro", who: "毎日使う人に", has: ["Free のすべて", "以上です"], recommended: true },
-	{ name: "Enterprise", who: "仕事で使う人に", has: ["Pro のすべて", "見積もりと契約は不要"] },
+	{ name: "Free", who: "まず試してみたい方に", has: ["すべての機能", "マシンの台数は無制限", "プラグインと自動処理"] },
+	{ name: "Pro", who: "毎日使う方に", has: ["Free のすべての機能", "追加機能はありません"], recommended: true },
+	{ name: "Enterprise", who: "仕事で使う方に", has: ["Pro のすべての機能", "見積もりと契約は不要"] },
 ];
 const features = [
 	"worktree ごとのセッションの一覧",
-	"作業工程と、いまの様子の表示",
+	"作業工程と進行状況の表示",
 	"複数のアカウントの切り替え",
-	"レビュー・CI・時刻をきっかけにした自動処理",
-	"カタログのプラグインと、自作のプラグイン",
+	"レビュー・CI・時刻をトリガーにした自動処理",
+	"カタログのプラグインと自作プラグイン",
 	"別のマシンでの実行",
-	"自分で持つ Gasho サーバー",
+	"Gasho サーバーのセルフホスト",
 ];
 ---
 
-<Page title="料金 — Gasho" description="Gasho は、どの機能も無料で使えます。会員登録も、クレジットカードも要りません。かかるのは、使うエージェントのプランか API の料金だけです。">
+<Page title="料金 — Gasho" description="Gasho は、すべての機能を無料で使えます。会員登録もクレジットカードの登録も不要です。別途かかるのは、使うエージェントのプランまたは API の料金と、VPS を使う場合の料金です。">
 	<div class="rails wrap">
 		<div class="intro">
 			<h1>料金</h1>
-			<p class="lead">使い方に合わせて、3 つのプランから選べます。</p>
+			<p class="lead">用途に合わせて 3 つのプランから選べます。</p>
 			<fieldset>
 				<legend>支払い方</legend>
 				<label><input type="radio" name="billing" value="month" checked />月払い</label>
@@ -72,18 +72,18 @@ const features = [
 		<section class="same" id="same">
 			{plans.map((_, i) => <span class="arrival" style={`--plan: ${i}`} aria-hidden="true" />)}
 			<span class="join" aria-hidden="true"></span>
-			<h2><span class="phrase">どれを選んでも、</span><span class="phrase">同じです</span></h2>
-			<p>Gasho は無料です。会員登録も、クレジットカードも要りません。ダウンロードすると、すべての機能が使えます。コードは MPL-2.0 で公開していて、仕事でも使えます。</p>
+			<h2><span class="phrase">どのプランでも</span><span class="phrase">内容は同じです</span></h2>
+			<p>Gasho は無料です。会員登録もクレジットカードの登録も不要で、すべての機能を使えます。ソースコードは MPL-2.0 で公開していて、仕事でも使えます。</p>
 			<a class="button filled" href="/download/">ダウンロード</a>
-			<h3>Gasho のほかに、かかるもの</h3>
+			<h3>Gasho 以外にかかる費用</h3>
 			<dl>
 				<div>
 					<dt>エージェントの料金</dt>
-					<dd>Claude Code や Codex などを動かすには、それぞれの会社のプランか、API の料金がかかります。会話の見出しを付けるなど、<a href="/faq/#tokens">Gasho が使う分</a>も入ります。</dd>
+					<dd>Claude Code や Codex などを使うには、提供元のプランまたは API の料金がかかります。会話の見出しを作るためなど、<a href="/faq/#tokens">Gasho が使う分</a>もここに含まれます。</dd>
 				</div>
 				<div>
 					<dt>マシンの費用</dt>
-					<dd>手元の Mac や Linux のマシンで動かせます。VPS を借りるときは、その料金がかかります。</dd>
+					<dd>手元の Mac や Linux のマシンで動きます。VPS を使う場合は、その料金がかかります。</dd>
 				</div>
 			</dl>
 		</section>

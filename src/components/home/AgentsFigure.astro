@@ -17,7 +17,7 @@ const after = { account: "個人用", used: 8 };
 
 <Once>
 	<div class="both">
-	<div class="card" role="img" aria-label={`新しいセッションを起動する画面。エージェントを、${agents.join("・")} から選ぶ`}>
+	<div class="card" role="img" aria-label={`新しいセッションの起動画面。エージェントを ${agents.join("・")} から選択する`}>
 		<div class="new" aria-hidden="true">
 			<b>新しいセッションを起動する</b>
 			<p>working server でセッションを起動します。Gasho から入力できます。</p>
@@ -29,7 +29,7 @@ const after = { account: "個人用", used: 8 };
 	<div
 		class="card"
 		role="img"
-		aria-label={`会話の途中で、アカウントを切り替える画面。5時間の上限を ${before.used}% 使った${before.account}から、${after.used}% の${after.account}に替えて、同じ会話を続けている`}
+		aria-label={`会話の途中でアカウントを切り替える画面。5 時間の上限を ${before.used}% 使った${before.account}から、${after.used}% の${after.account}に切り替えて、同じ会話を続けている`}
 	>
 		<div class="limit" aria-hidden="true">
 			<p><b>5時間の上限</b>{before.account}<span class="warns">{before.used}%</span></p>

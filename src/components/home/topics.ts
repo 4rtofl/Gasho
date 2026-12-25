@@ -8,12 +8,12 @@
  * the page comes first.
  */
 export const topics = [
-	{ id: "server", name: "Gasho サーバーの置き場所", choice: "自宅の Mac か VPS" },
-	{ id: "machines", name: "動かすマシン", choice: "Mac・Linux、何台でも" },
-	{ id: "board", name: "カンバンの列", choice: "Claude と話して決める" },
-	{ id: "plugins", name: "画面に足すもの", choice: "カタログの 14 個か、自作" },
-	{ id: "agents", name: "使うエージェント", choice: "Claude Code・Codex ほか" },
-	{ id: "triggers", name: "動き出すきっかけ", choice: "レビュー・CI・時刻" },
+	{ id: "server", name: "サーバーの置き場所", choice: "自宅の Mac か VPS" },
+	{ id: "machines", name: "実行するマシン", choice: "Mac・Linux、複数台も可" },
+	{ id: "board", name: "カンバンの列", choice: "Claude に指示して変更" },
+	{ id: "plugins", name: "プラグイン", choice: "カタログの 14 個と自作" },
+	{ id: "agents", name: "エージェント", choice: "Claude Code・Codex ほか" },
+	{ id: "triggers", name: "自動処理のトリガー", choice: "レビュー・CI・時刻" },
 ] as const;
 
 export type Topic = (typeof topics)[number];

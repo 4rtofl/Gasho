@@ -27,7 +27,7 @@ const pulls = [
 	{
 		number: 49,
 		repository: "sample-app",
-		title: "招待のメールを送り直せるようにする",
+		title: "招待メールの再送に対応",
 		by: "sora",
 		ago: "3 時間前",
 		branch: "feat/resend-invite",
@@ -41,7 +41,7 @@ const pulls = [
 	{
 		number: 47,
 		repository: "sample-app",
-		title: "検索の結果を 20 件ずつ出す",
+		title: "検索結果を 20 件ずつ表示",
 		by: "mio",
 		ago: "昨日",
 		branch: "feat/search-pages",
@@ -53,7 +53,7 @@ const pulls = [
 	{
 		number: 32,
 		repository: "sample-site",
-		title: "料金の表を、狭い画面で読めるようにする",
+		title: "料金表をスマートフォン表示に対応",
 		by: "ren",
 		ago: "昨日",
 		branch: "fix/pricing-table",
@@ -64,7 +64,7 @@ const pulls = [
 	{
 		number: 28,
 		repository: "sample-site",
-		title: "使わなくなった画像を消す",
+		title: "使用していない画像を削除",
 		by: "mio",
 		ago: "一昨日",
 		branch: "chore/unused-images",
@@ -87,10 +87,10 @@ const reading = during(["reading", "read"]);
 const findings = [
 	{
 		level: "High",
-		text: "期限の切れた招待も送り直せます。届いたリンクは開けず、招待された人は登録できません。",
+		text: "期限切れの招待も再送できてしまいます。届いたリンクは無効で、招待された人は登録できません。",
 		file: "src/invite/resend.ts",
 	},
-	{ level: "Medium", text: "続けて押すと、同じメールが何通も届きます。", file: "src/invite/Button.tsx" },
+	{ level: "Medium", text: "連続して押すと、同じメールが複数回送信されます。", file: "src/invite/Button.tsx" },
 	{ level: "Low", text: "なし" },
 ];
 ---
@@ -147,7 +147,7 @@ const findings = [
 	</div>
 </div>
 <div class="panel" {...reading}>
-	<PanelHead about="example/sample-app #49">招待のメールを送り直せるようにする</PanelHead>
+	<PanelHead about="example/sample-app #49">招待メールの再送に対応</PanelHead>
 	<div class="content">
 		<div class="card">
 			<small>Open · sora が 3 時間前に開いた · <code>feat/resend-invite</code></small>
@@ -198,7 +198,7 @@ const findings = [
 <div class="shade" {...during(["asking", "asked"])}>
 	<div class="dialog small appears" data-spot="confirm">
 		<b>Agent に差し戻しを頼みますか</b>
-		<p class="soft">#49「招待のメールを送り直せるようにする」の worktree のセッションに指示を送ります。セッションが作業中なら、終わってから入力されます。</p>
+		<p class="soft">#49「招待メールの再送に対応」の worktree のセッションに指示を送ります。セッションが作業中なら、終わってから入力されます。</p>
 		<ol>
 			<li>レビュー結果のコメントを元に、request changes のレビューを付けます</li>
 			<li>自分では直さず、push もしません</li>

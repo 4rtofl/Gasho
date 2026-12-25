@@ -3,39 +3,53 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Which of the two lists fits: five sessions, each in a worktree of its own, or all in one.
+// The sidebar without the plugin and with it, at the same time of the same work, and when which of them fits.
+import FolderGit from "@lucide/astro/icons/folder-git";
+import ListFilter from "@lucide/astro/icons/list-filter";
+import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
-const spread = [
-	["login-error", text("sample-login-error")],
-	["readme", text("sample-readme")],
-	["sign-up", text("sample-sign-up")],
-	["api-types", text("sample-api-types")],
-	["update-deps", text("sample-update-deps")],
-];
-const gathered = [
-	text("sample-sign-up"),
-	text("plugins-session-list-rewind-birthday"),
-	text("plugins-kit-tests"),
-	text("plugins-session-list-rewind-words"),
-	text("plugins-session-list-rewind-width"),
+const worktrees = [
+	{
+		name: "sign-up",
+		branch: "feat/sign-up",
+		sessions: [
+			{ name: text("sample-sign-up"), busy: true, asks: true },
+			{ name: text("plugins-session-list-rewind-birthday"), busy: true },
+			{ name: text("plugins-session-list-rewind-words") },
+		],
+	},
+	{
+		name: "login-error",
+		branch: "fix/login-error",
+		sessions: [{ name: text("sample-login-error") }, { name: text("plugins-kit-tests"), busy: true }],
+	},
+	{ name: "readme", branch: "docs/readme", sessions: [{ name: text("sample-readme") }] },
 ];
 ---
 
 <More title={text("plugins-session-list-rewind-which")} says={text("plugins-session-list-rewind-which-says")}>
 	<div class="sides">
 		<div>
-			<div class="map" aria-hidden="true">
-				<p><span>{text("plugins-session-list-rewind-which-worktree")}</span><span>{text("plugins-session-list-rewind-which-session")}</span></p>
-				{spread.map(([worktree, session]) => <div class="tree"><b>{worktree}</b><div><i>{session}</i></div></div>)}
+			<div class="list">
+				<p class="heading"><span>worktree</span><ListFilter size={15} /></p>
+				<p class="repository">sample-app</p>
+				{worktrees.map(({ name, sessions }) => <p class="row"><i class:list={{ busy: sessions.some(({ busy }) => busy) }} />{name}</p>)}
 			</div>
 			<h3>{text("plugins-session-list-rewind-which-spread")}</h3>
 		</div>
 		<div>
-			<div class="map" aria-hidden="true">
-				<p><span>{text("plugins-session-list-rewind-which-worktree")}</span><span>{text("plugins-session-list-rewind-which-session")}</span></p>
-				<div class="tree many"><b>sign-up</b><div>{gathered.map((name) => <i>{name}</i>)}</div></div>
+			<div class="list">
+				<p class="heading"><span>{text("plugins-session-list-rewind-heading")}</span><FolderGit size={15} /><Plus size={15} /></p>
+				<p class="repository">sample-app</p>
+				{
+					worktrees.map(({ branch, sessions }) =>
+						sessions.map(({ name, busy, asks }) => (
+							<p class="row"><i class:list={{ busy }} /><span>{name}<small>{branch}</small></span>{asks && <em>{text("app-confirm")}</em>}</p>
+						)),
+					)
+				}
 			</div>
 			<h3>{text("plugins-session-list-rewind-which-gathered")}</h3>
 		</div>
@@ -43,67 +57,64 @@ const gathered = [
 </More>
 
 <style>
-	.map {
-		padding: 16px 24px 20px;
-		border: 1px solid var(--rule);
+	.sides > div {
+		display: grid;
+		grid-template-rows: 1fr auto;
+	}
+	.list {
+		padding: 12px 12px 16px;
+		border: 1px solid #ffffff1a;
 		border-radius: 14px;
+		background: #0a0a0a;
+		color: #d4d4d4;
 		font-size: 14px;
+		line-height: 1.4;
 	}
-	.map p,
-	.tree {
-		display: grid;
-		grid-template-columns: 116px minmax(0, 1fr);
+	.heading,
+	.row {
+		display: flex;
 		align-items: center;
-		line-height: 32px;
+		gap: 12px;
+		padding: 0 12px;
 	}
-	.map p {
-		color: var(--ink-soft);
-		font-size: 13px;
+	.heading {
+		height: 34px;
 	}
-	.map p span + span {
-		padding-left: 64px;
+	.heading,
+	.repository,
+	small {
+		color: #a1a1a1;
+		font-size: 12.5px;
 	}
-	b {
-		font: 400 14px / 32px var(--mono);
+	.heading span,
+	.row span {
+		flex: 1;
 	}
-	.tree > div {
-		display: grid;
+	.repository {
+		padding: 8px 12px 6px;
 	}
-	.many > div {
-		border-left: 1px solid var(--rule-strong);
-		/* From the first line to the last. */
-		border-image: linear-gradient(transparent 16px, var(--rule-strong) 16px calc(100% - 16px), transparent 0) 1;
+	.row {
+		min-height: 46px;
+	}
+	small {
+		display: block;
+		font-size: 12px;
 	}
 	i {
-		position: relative;
+		flex: none;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.busy {
+		background: #fe9a00;
+	}
+	em {
+		padding: 1px 7px;
+		border-radius: 6px;
+		background: #262626;
+		font-size: 12px;
 		font-style: normal;
-		padding-left: 64px;
-	}
-	.many i {
-		padding-left: 63px;
-	}
-	i::before {
-		position: absolute;
-		top: 50%;
-		left: 0;
-		width: 50px;
-		height: 1px;
-		background: var(--rule-strong);
-		content: "";
-	}
-	@media (max-width: 480px) {
-		.map {
-			padding-inline: 16px;
-		}
-		.map p span + span,
-		i {
-			padding-left: 44px;
-		}
-		.many i {
-			padding-left: 43px;
-		}
-		i::before {
-			width: 32px;
-		}
 	}
 </style>

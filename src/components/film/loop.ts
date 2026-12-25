@@ -11,6 +11,8 @@ interface Options {
 	/** The scene that is there when the page opens. It starts with this one, unless `first` says otherwise. */
 	still?: number;
 	first?: number;
+	/** How long what is there when the page opens stays before the first scene, in ms, once the figure has its turn. */
+	opening?: number;
 	/** Brings about a scene: `cut` when it does not follow the one before it, also when the last one is over. */
 	begin(scene: number, cut: boolean): void;
 	/** For what depends on the time in the scene, in ms: in every frame, and when it stops. */
@@ -27,7 +29,10 @@ interface Options {
  * On the element: `data-on` while motion is welcome, `data-playing` once a scene has begun, `data-paused` while it stands
  * still, but not while the reader uses it. Animations in CSS depend on the first, and are paused by the other two.
  */
-export function loop(root: HTMLElement, { watched = root, still = 0, first = still, begin, draw, pressed }: Options) {
+export function loop(
+	root: HTMLElement,
+	{ watched = root, still = 0, first = still, opening = 0, begin, draw, pressed }: Options,
+) {
 	const controls = root.querySelector<HTMLElement>(".controls");
 	const bars = [...root.querySelectorAll<HTMLElement>("[data-film-scene]")];
 	const lengths = bars.map(({ dataset }) => Number(dataset.length));
@@ -37,6 +42,8 @@ export function loop(root: HTMLElement, { watched = root, still = 0, first = sti
 	let scene = first;
 	let time = 0;
 	let started = false;
+	/** What is left of the opening. */
+	let opens = opening;
 	let hasTurn = false;
 	/** The reader uses what is in it. After that, the scene is no longer as it was, and begins again. */
 	let held = false;
@@ -62,6 +69,7 @@ export function loop(root: HTMLElement, { watched = root, still = 0, first = sti
 	function go(next: number, cut: boolean) {
 		scene = next;
 		time = 0;
+		opens = 0;
 		started = true;
 		changed = false;
 		begin(scene, cut);
@@ -74,14 +82,18 @@ export function loop(root: HTMLElement, { watched = root, still = 0, first = sti
 	}
 	function step(now: number) {
 		// Not more than this, when the browser has been busy.
-		if (!waits) time += Math.min(now - last, 100);
+		const passed = waits ? 0 : Math.min(now - last, 100);
 		last = now;
+		if (opens > 0) {
+			opens -= passed;
+			if (opens <= 0) go(scene, true);
+		} else time += passed;
 		if (time >= (lengths[scene] ?? 0)) {
 			const next = (scene + 1) % lengths.length;
 			announce(false);
 			go(next, next <= scene);
 		}
-		show();
+		if (started) show();
 		request = requestAnimationFrame(step);
 	}
 	function update() {
@@ -91,11 +103,13 @@ export function loop(root: HTMLElement, { watched = root, still = 0, first = sti
 		if (controls) controls.dataset.moves = String(on);
 		if (!held) controls?.removeAttribute("data-own");
 		cancelAnimationFrame(request);
+		// Whatever scene the still is of: what comes after the opening is the first one.
+		if (opens > 0) mark(on ? scene : still);
 		if (!on) {
 			if (started) show();
 			return;
 		}
-		if (!started || changed) {
+		if ((!started && opens <= 0) || changed) {
 			announce(false);
 			go(scene, true);
 			show();
@@ -120,6 +134,7 @@ export function loop(root: HTMLElement, { watched = root, still = 0, first = sti
 	}
 	function play() {
 		held = sought = false;
+		opens = 0;
 		bring();
 		takeTurn();
 		motion.ask(true);
@@ -164,6 +179,7 @@ export function loop(root: HTMLElement, { watched = root, still = 0, first = sti
 		started = held = changed = sought = false;
 		scene = first;
 		time = 0;
+		opens = opening;
 		root.removeAttribute("data-playing");
 		mark(still);
 		update();

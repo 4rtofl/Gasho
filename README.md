@@ -63,6 +63,7 @@ npm run translations  # 訳のない文と、日本語が変わった文の数�
 - 場面の切り替えは `src/components/film/loop.ts` の `loop()` に任せる。CSS のアニメーションだけで動く図は、`src/components/home/Timeline.astro` で囲む
 - 選択肢がある図は、`<Controls>` の中に選択肢を入れる。選択肢の 1 つずつに進み具合の線が付き、「停止」が同じ段に並ぶ。ラジオボタンは `src/components/film/Choice.astro` を使う
 - 選択肢がある図は、押された場面から続ける（`pick()`）。文字や数を入力する図は、入力している間は自動で切り替えない（`hold()`）
+- プラグインの詳細ページの図は、変わる所に `src/components/plugins/kit/Mark.astro` で名前と枠を付ける。付けた図は、始めに結果の画面を 3 秒表示してから、最初の場面に進む
 - 場面が替わっても図の高さを変えない。文の長さが違う場合は `src/components/film/reserve.ts` で一番高い場面にそろえる
 - JavaScript が動作しない環境でも、静止した状態で内容が伝わるようにする
 - アニメーションの CSS は、`prefers-reduced-motion` ではなく `[data-on]` を条件にする。図は「視差効果を減らす」を設定していても自動で動く。「停止」を押すと、すべてのページの図が止まり、次に開いたときも止まったままになる（`src/components/film/motion.ts`）
@@ -156,6 +157,8 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 - ほかのページへのリンクは `[アプリの基本操作](usage.md#見出し)` のように書きます。リンク切れがあると、ビルドが失敗します
 - ページを追加したら、`src/components/docs/pages.ts` にも追加します
 - `<!-- picture: screen -->` のように書いた箇所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro` など）が表示されます。GitHub では表示されないため、図がなくても読める文章にします
+- 文の中にアプリのボタンのアイコンを出す箇所には、`<!-- icon: folder-plus -->` と書きます。使えるアイコンは `src/components/docs/Html.astro` に追加します。これも、アイコンがなくても読める文章にします
+- クイックスタートの手順の番号と名前は、ダウンロードのページと同じにします。違う場合は、ビルドが失敗します（`src/sentences.ts`）
 - コードは 1 行 70 文字以内にします。コマンドの説明は、行の右側ではなく上の行に `#` で書きます。スマートフォンの幅では、右側の説明が次の行に折り返されるためです
 
 ## Change log にバージョンを追加する
@@ -217,6 +220,7 @@ v1.122:
 | エージェントを実行できる OS                                 | `src/locales/ja/how-it-works.ftl`・`docs/getting-started.md`     | Gasho.Daemon の README                                                                 |
 | インストールのコマンド                                      | `src/install.ts`                                                 | 各リポジトリの `scripts/install.sh`                                                    |
 | 登録コードの使用回数 1 回                                   | `download.astro`・`docs/`                                        | Gasho.Hub の `go/internal/auth/auth.go`                                                |
+| コマンドが成功したときの表示                                | `download.ftl`・`docs/getting-started.md`                        | Gasho.Hub の `install.sh`・`pair.go` と、Gasho.Daemon の `main.rs`・`setup.rs`         |
 | 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                             | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                   | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
 | LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                   | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |

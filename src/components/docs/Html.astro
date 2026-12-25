@@ -1,0 +1,22 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The HTML of a page of docs/, with the app's icons in its sentences: `<!-- icon: folder-plus -->` stands for one, on
+// GitHub for nothing.
+import FolderPlus from "@lucide/astro/icons/folder-plus";
+
+interface Props {
+	html: string;
+}
+const icons = new Map([["folder-plus", FolderPlus]]);
+const pieces = Astro.props.html.split(/<!-- icon: ([\w-]+) -->/).map((piece, i) => {
+	if (i % 2 === 0) return { piece };
+	const Icon = icons.get(piece);
+	if (!Icon) throw new Error(`docs/ の icon: ${piece} が src/components/docs/Html.astro にありません`);
+	return { Icon };
+});
+---
+
+{pieces.map(({ piece, Icon }) => Icon ? <Icon class="glyph" /> : <Fragment set:html={piece} />)}

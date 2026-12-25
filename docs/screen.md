@@ -18,7 +18,8 @@ SPDX-License-Identifier: MPL-2.0
 
 ```sh
 curl -fsSL https://gasho.4rtofl.org/senju/install.sh |
-  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>
+  sh -s -- --server http://<Gasho サーバー>:7742 \
+  --code <登録コード>
 ```
 
 | OS | 追加の手順 |

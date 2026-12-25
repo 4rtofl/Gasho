@@ -15,6 +15,9 @@ declare global {
 	}
 }
 
+/** How long a still with a mark (plugins/kit/Mark.astro) stays before the first scene: to see what there will be in the end, in ms. */
+const OPENING = 3000;
+
 /** Plays the film of a `.film` (Film.astro). */
 export function play(root: HTMLElement) {
 	const frame = root.querySelector<HTMLElement>(".frame");
@@ -62,6 +65,7 @@ export function play(root: HTMLElement) {
 		watched: frame,
 		still: still.scene,
 		first: 0,
+		opening: stage.querySelector("[data-mark]") ? OPENING : 0,
 		begin(_, cut) {
 			if (cut && !seeks) fade();
 			jumps = cut;

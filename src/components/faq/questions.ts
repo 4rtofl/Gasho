@@ -25,7 +25,7 @@ export const groups = [
 				id: "windows",
 				q: "Windows で使えますか？",
 				a: [
-					"Windows で使えるのはアプリだけです。エージェントを実行する Mac か Linux のマシンが、別に必要です。WSL で動くかどうかは、まだ確認していません。",
+					"アプリは Windows でも使えます。ただし、エージェントを実行する gasho-daemon は Windows に対応していないので、Mac か Linux のマシンが別に必要です。WSL で動くかどうかは、まだ確認していません。",
 				],
 			},
 			{

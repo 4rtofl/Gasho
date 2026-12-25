@@ -96,14 +96,14 @@ const boxed = (html: string) =>
 
 /** What is not a sentence, a tag, or a text. */
 const pieces = /<(pre|code|script|style|svg|title)\b.*?<\/\1>|<[^>]*>|[^<]+/gs;
-/** A number stays in the line of what it is of: "6 時間おき", "32 MB", "手順 3". */
+/** A number stays in the line of what it is of: "6 時間おき", "32 MB", "手順 3", "Ubuntu 22.04". And a name in that of its "版": "Web 版". */
 const units =
-	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|番|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)|(?<=手順) (?=\d)/g;
+	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|番|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)|(?<=手順|Ubuntu|Debian) (?=\d)|(?<=[A-Za-z]) (?=版)/g;
 const counted = (html: string) =>
 	html.replace(pieces, (piece) => (piece.startsWith("<") ? piece : piece.replace(units, "\u00a0")));
 /** The words in the middle of which Chrome's phrases end: "バージ" / "ョン", "方" / "法". And our names, which any browser breaks after the hyphen. */
 const split =
-	/gasho-(?:daemon|hub|senju|web)|ssh-agent|4rna-y|バージョン|バックグラウンド|方法|方式|部分|日時|[上下]書き|切り替え|割り当て|問い合わせ|見た目|一昨日|「はい」/g;
+	/gasho-(?:daemon|hub|senju|web)|ssh-agent|4rna-y|バージョン|バックグラウンド|方法|方式|部分|日時|[上下]書き|切り替え|割り当て|問い合わせ|見た目|一昨日|「はい」|（[\d.]+ で公開）/g;
 const whole = (word: string) => `<span class="one-word">${word}</span>`;
 /** What has a hyphen in a line of code, "gasho-daemon", "--resume", which browsers break after it, and what is to be filled in: "<登録コード>". A long path still breaks. */
 const names =

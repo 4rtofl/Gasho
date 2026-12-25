@@ -32,7 +32,7 @@ const plugins = [
 		on: true,
 	},
 	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに状況を確認", short: "状況の確認", on: true },
-	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を ayu の配色にする", short: "ayu の配色" },
+	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を ayu の配色に変更", short: "ayu の配色" },
 	{ id: "ok", name: "OK", does: "次に送る指示の候補を表示", short: "次の指示", on: true },
 	{
 		id: "session-list-rewind",
@@ -144,7 +144,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 				<p>クラッシュを修正して PR を作って</p>
 				<div class="answer">
 					<div class="from"><b>Claude</b><small>完了 11:31 · 22 分</small></div>
-					<strong>クラッシュを修正し、PR&nbsp;#42 を作成しました</strong>
+					<strong>ログインエラーを修正し、PR&nbsp;#42 を作成しました</strong>
 					<p>パスワードを間違えると、LoginForm が <span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>値がまだ代入されていない状態。</span></span></span> を参照してクラッシュしていました。</p>
 					<ul><li>入力欄の下にエラーを表示</li><li>テストを 2 件追加</li></ul>
 					<div class="part suggestions" {...part("ok")}>

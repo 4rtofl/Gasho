@@ -7,59 +7,28 @@
 import Blocks from "@lucide/astro/icons/blocks";
 import Bot from "@lucide/astro/icons/bot";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import Play from "@lucide/astro/icons/circle-play";
-import Question from "@lucide/astro/icons/circle-question-mark";
-import Examples from "@lucide/astro/icons/list-checks";
 import Screen from "@lucide/astro/icons/mouse-pointer-click";
 import Route from "@lucide/astro/icons/route";
-import Server from "@lucide/astro/icons/server";
-import Terminal from "@lucide/astro/icons/square-terminal";
 import Zap from "@lucide/astro/icons/zap";
 import { text } from "../texts.ts";
-import { pages } from "./site.ts";
+import { features } from "./site.ts";
 
-const groups = [
-	{
-		name: text("pages-group-features"),
-		links: [
-			{ ...pages.customize, icon: Blocks, about: text("pages-customize-about") },
-			{ ...pages.agents, icon: Bot, about: text("pages-agents-about") },
-			{ ...pages.machines, icon: Server, about: text("pages-machines-about") },
-			{ ...pages.automations, icon: Zap, about: text("pages-automations-about") },
-			{ ...pages.screen, icon: Screen, about: text("pages-screen-about") },
-			{ ...pages.how, icon: Route, about: text("pages-how-about") },
-		],
-	},
-	{
-		name: text("pages-group-begin"),
-		links: [
-			{ ...pages.start, icon: Play, about: text("pages-start-about") },
-			{ ...pages.examples, icon: Examples, about: text("pages-examples-about") },
-			{ ...pages.terminal, icon: Terminal, about: text("pages-terminal-about") },
-			{ ...pages.faq, icon: Question, about: text("pages-faq-about") },
-		],
-	},
+const links = [
+	{ ...features.customize, icon: Blocks },
+	{ ...features.agents, icon: Bot },
+	{ ...features.automations, icon: Zap },
+	{ ...features.screen, icon: Screen },
+	{ ...features.how, icon: Route },
 ];
 const { pathname } = Astro.url;
-const here = groups.some(({ links }) => links.some(({ href }) => pathname.startsWith(href)));
+const here = links.some(({ href }) => pathname.startsWith(href));
 ---
 
 <details data-menu>
 	<summary class:list={{ here }}>{text("pages-group-features")}<ChevronDown size={14} /></summary>
-	<div class="panel">
-		{
-			groups.map(({ name, links }) => (
-				<div>
-					<p>{name}</p>
-					<ul>
-						{links.map(({ label, href, icon: Icon, about }) => (
-							<li><a href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}><Icon size={18} stroke-width={1.6} /><span>{label}<small>{about}</small></span></a></li>
-						))}
-					</ul>
-				</div>
-			))
-		}
-	</div>
+	<ul>
+		{links.map(({ label, href, icon: Icon }) => <li><a href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}><Icon size={18} stroke-width={1.6} />{label}</a></li>)}
+	</ul>
 </details>
 
 <script>
@@ -137,44 +106,36 @@ const here = groups.some(({ links }) => links.some(({ href }) => pathname.starts
 		position: relative;
 		z-index: 1;
 	}
-	/* The gap over it is its own, so that the pointer gets there. */
-	.panel {
+	/* The first letters of the names are under the button's. */
+	ul {
 		position: absolute;
 		top: 100%;
-		left: -25px;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 4px;
-		width: 660px;
-		padding: 16px 12px 14px;
+		left: -52px;
+		width: 208px;
+		max-height: calc(100dvh - var(--tall) - 8px);
+		margin: 0;
+		padding: 8px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		border: 1px solid var(--rule-strong);
 		border-radius: 15px;
 		background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
 		box-shadow: 0 24px 60px -12px #00000059;
 		color: var(--ink);
-	}
-	.panel p {
-		padding: 0 12px 6px;
-		color: var(--ink-soft);
-		font-size: 12.5px;
-	}
-	ul {
-		margin: 0;
-		padding: 0;
 		list-style: none;
 	}
 	a {
-		display: grid;
-		grid-template-columns: 18px minmax(0, 1fr);
+		display: flex;
 		gap: 13px;
-		padding: 9px 12px 10px;
+		align-items: center;
+		height: 44px;
+		padding: 0 12px;
 		border-radius: 9px;
 		font-size: 14.5px;
 		font-weight: 560;
-		line-height: 1.5;
+		white-space: nowrap;
 	}
 	a :global(svg) {
-		margin-top: 2px;
 		color: var(--ink-soft);
 	}
 	a:hover,
@@ -184,14 +145,8 @@ const here = groups.some(({ links }) => links.some(({ href }) => pathname.starts
 	a:hover :global(svg) {
 		color: var(--ink);
 	}
-	small {
-		display: block;
-		color: var(--ink-soft);
-		font-size: 12.5px;
-		font-weight: 400;
-	}
 	@media (prefers-reduced-motion: no-preference) {
-		[open] > .panel {
+		[open] > ul {
 			animation: menu-come 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
 		}
 	}
@@ -201,21 +156,10 @@ const here = groups.some(({ links }) => links.some(({ href }) => pathname.starts
 			transform: translateY(-6px);
 		}
 	}
-	/* The whole width of the window's page, in one column. */
+	/* The button is at the edge of the page. */
 	@media (max-width: 860px) {
-		details {
-			position: static;
-		}
-		.panel {
-			top: var(--tall);
-			right: 20px;
-			left: 20px;
-			grid-template-columns: minmax(0, 1fr);
-			gap: 12px;
-			width: auto;
-			max-height: calc(100dvh - var(--tall) - 16px);
-			overflow-y: auto;
-			overscroll-behavior: contain;
+		ul {
+			left: -8px;
 		}
 	}
 	@media (max-width: 400px) {

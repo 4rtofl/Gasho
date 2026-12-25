@@ -3,11 +3,11 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// A conversation of the terminal goes on in the app: the buttons to press are the app's own. What a step shows names
-// the steps it is on (`on`). It is drawn at its end, where the next request is on its way, and played from the start, by
-// itself or by pressing the button that is framed.
+// A conversation of the terminal goes on in the app, over the list of docs/terminal.md that says how (the slot): each of
+// its items is a scene. The buttons to press are the app's own. What a step shows names the steps it is on (`on`). It is
+// drawn at its end, where the next request is on its way, and played from the start, by itself or by pressing the button
+// that is framed.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-import Bell from "@lucide/astro/icons/bell";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import Square from "@lucide/astro/icons/square";
@@ -15,48 +15,27 @@ import X from "@lucide/astro/icons/x";
 import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
-import { menu } from "../window/menu.ts";
 
-const steps = [
-	{ name: text("terminal-move-press"), about: text("terminal-move-press-says") },
-	{ name: text("terminal-move-end"), about: text("terminal-move-end-says") },
-	{ name: text("terminal-move-reopen"), about: text("terminal-move-reopen-says") },
-	{ name: text("terminal-move-goes-on"), about: text("terminal-move-goes-on-says") },
-];
-const scenes = steps.map(({ name, about }) => ({ name, about, length: 1500 + reading(about) }));
+const list = await Astro.slots.render("default");
+const scenes = [...list.matchAll(/<li>(.*?)<\/li>/gs)].map(([, item = ""], i) => {
+	const name = item.match(/<strong>(.*?)<\/strong>/s)?.[1];
+	if (!name) throw new Error(`会話を移す図の ${i + 1} 番目の手順に、名前がありません`);
+	return { name, length: reading(item) };
+});
 const last = 5;
 const on = (...at: number[]) => ({ "data-on": at.join(" "), hidden: !at.includes(last) });
-const name = text("terminal-talk");
+const name = text("docs-move-talk");
 const request = text("agents-login-request");
-const next = text("terminal-talk-next");
-const answer = text("terminal-talk-answer");
-// What else goes on in the app, whatever becomes of the terminal's conversation.
-const repositories = [
-	{
-		name: "sample-app",
-		worktrees: [
-			{ name: "fix/login-error", state: "none" },
-			{ name: "docs/readme", state: "bell" },
-			{ name: "feat/sign-up", state: "busy" },
-			{ name: "feat/api-types", state: "idle" },
-		],
-	},
-	{
-		name: "sample-site",
-		worktrees: [
-			{ name: "feat/og-image", state: "idle" },
-			{ name: "feat/top-page", state: "busy" },
-		],
-	},
-];
+const next = text("docs-move-talk-next");
+const answer = text("docs-move-talk-answer");
 const others = [
-	{ name: text("terminal-talk-other"), when: text("app-hours-ago", { count: 2 }) },
-	{ name: text("terminal-talk-older"), when: text("app-yesterday") },
+	{ name: text("docs-move-talk-other"), when: text("app-hours-ago", { count: 2 }) },
+	{ name: text("docs-move-talk-older"), when: text("app-yesterday") },
 ];
 ---
 
 <div class="move" data-at={last}>
-	<div class="progress"><Controls scenes={scenes} now={scenes.length - 1} /></div>
+	<div class="view">
 	<div class="both">
 		<div class="terminal">
 			<div class="bar"><i></i><i></i><i></i><span>login-error — zsh</span></div>
@@ -72,57 +51,43 @@ const others = [
 		</div>
 
 		<div class="app">
-			<div class="sidebar" aria-hidden="true">
-				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-				{Object.values(menu).map(({ icon: Icon, label }) => <div><Icon size={14} />{label}</div>)}
-				<small>worktree</small>
-				{
-					repositories.map(({ name, worktrees }) => (
-						<>
-							<div class="repository">{name}</div>
-							{worktrees.map(({ name, state }) => (
-								<div class={state}>{state === "bell" ? <Bell size={13} /> : <i />}{name}{state === "bell" && <em>{text("app-confirm")}</em>}</div>
-							))}
-						</>
-					))
-				}
-			</div>
-			<div class="main">
-			<div class="banner" {...on(0, 1)}><span>{text("terminal-banner")}</span><button type="button" data-next {...on(0)}>{text("terminal-banner-move")}</button><span class="key" {...on(1)}>{text("terminal-banner-move")}</span><X size={13} /></div>
-			<div class="banner" {...on(2, 3, 4)}><span>{text("terminal-banner-ended")}</span><X size={13} /></div>
+			<div class="banner" {...on(0, 1)}><span>{text("docs-move-banner")}</span><button type="button" data-next {...on(0)}>{text("docs-move-banner-move")}</button><span class="key" {...on(1)}>{text("docs-move-banner-move")}</span><X size={13} /></div>
+			<div class="banner" {...on(2, 3, 4)}><span>{text("docs-move-banner-ended")}</span><X size={13} /></div>
 			<div class="tabs">
-				<button type="button" class="past" data-next aria-label={text("terminal-past")} {...on(2)}><History size={17} /></button>
+				<button type="button" class="past" data-next aria-label={text("docs-move-past")} {...on(2)}><History size={17} /></button>
 				<span class="clock" {...on(0, 1, 3, 4, 5)}><History size={17} /></span>
 				<span class="tab" {...on(4, 5)}><i></i>{name}<X size={13} /></span>
 				<Plus size={16} />
 			</div>
 			<div class="screen">
-				<p class="none" {...on(0, 1, 2, 3)}>{text("terminal-no-session")}</p>
+				<p class="none" {...on(0, 1, 2, 3)}>{text("docs-move-no-session")}</p>
 				<div class="history" {...on(3)}>
-					<small>{text("terminal-past")}</small>
+					<small>{text("docs-move-past")}</small>
 					<button type="button" data-next>{name}<small>{text("app-just-now")}</small></button>
 					{others.map(({ name, when }) => <div>{name}<small>{when}</small></div>)}
 				</div>
 				<div class="session" {...on(4, 5)}>
-					<small>{text("terminal-prompt")}</small>
+					<small>{text("docs-move-prompt")}</small>
 					<p class="request">{request}</p>
 					<div class="answer"><small>Claude</small><p>{answer}</p></div>
 					<p class="request" {...on(5)}>{next}</p>
-					<p class="now" {...on(5)}><i></i>{text("terminal-talk-now")}</p>
+					<p class="now" {...on(5)}><i></i>{text("docs-move-talk-now")}</p>
 					<div class="composer" {...on(4)}><span class="typed">{next}</span><button type="button" data-next aria-label={text("app-send")}><ArrowUp size={15} /></button></div>
 					<div class="composer" {...on(5)}><span>{text("app-interrupt")}</span><i><Square size={11} fill="currentColor" /></i></div>
 				</div>
 			</div>
-			</div>
 			<div class="dialog" {...on(1)}><div>
-				<b>{text("terminal-dialog")}</b>
-				<p>{text("terminal-dialog-ends")}</p>
-				<p>{text("terminal-dialog-stays")}</p>
+				<b>{text("docs-move-dialog")}</b>
+				<p>{text("docs-move-dialog-ends")}</p>
+				<p>{text("docs-move-dialog-stays")}</p>
 				<div class="listed"><i></i>{name}<small>{text("app-just-now")}</small></div>
-				<div class="buttons"><span class="key">{text("app-cancel")}</span><button type="button" class="danger" data-next>{text("terminal-dialog-end")}</button></div>
+				<div class="buttons"><span class="key">{text("app-cancel")}</span><button type="button" class="danger" data-next>{text("docs-move-dialog-end")}</button></div>
 			</div></div>
 		</div>
 	</div>
+	<Controls scenes={scenes} now={scenes.length - 1} />
+	</div>
+	<Fragment set:html={list} />
 </div>
 
 <script>
@@ -147,6 +112,7 @@ const others = [
 			put(root, at);
 		};
 		const player = loop(root, {
+			watched: root.querySelector<HTMLElement>(".view") ?? root,
 			still: scenes.length - 1,
 			first: 0,
 			pressed: "[data-next]",
@@ -161,11 +127,9 @@ const others = [
 			show(at + 1);
 			player.hold(scenes.findIndex((steps) => steps.includes(at)));
 			// Who goes on with the keys finds the next one to press.
-			if (detail === 0)
-				[...root.querySelectorAll<HTMLElement>("[data-next], [data-film-toggle]")]
-					.reverse()
-					.find((next) => next.offsetParent)
-					?.focus({ preventScroll: true });
+			const seen = (selector: string) =>
+				[...root.querySelectorAll<HTMLElement>(selector)].find(({ offsetParent }) => offsetParent);
+			if (detail === 0) (seen("[data-next]") ?? seen("[data-film-toggle]"))?.focus({ preventScroll: true });
 		});
 		for (const window of root.querySelectorAll<HTMLElement>(".terminal, .app"))
 			reserve(window, scenes.flat().map((at) => (copy) => put(copy, at)));
@@ -173,19 +137,20 @@ const others = [
 </script>
 
 <style>
-	.progress {
-		margin: -16px 0 20px;
+	.view {
+		container-type: inline-size;
 	}
-
 	.both {
 		display: grid;
 		grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
-		gap: 22px;
+		gap: 14px;
+	}
+	.both p {
+		margin: 0;
 	}
 	.terminal,
 	.app {
 		position: relative;
-		height: 392px;
 		overflow: clip;
 		border: 1px solid var(--rule-strong);
 		border-radius: 13px;
@@ -216,9 +181,9 @@ const others = [
 	}
 	.lines {
 		display: grid;
-		gap: 15px;
-		padding: 18px 20px;
-		font: 400 13px / 1.75 var(--mono);
+		gap: 11px;
+		padding: 14px 16px;
+		font: 400 12px / 1.75 var(--mono);
 	}
 	.lines p {
 		text-wrap: wrap;
@@ -227,7 +192,7 @@ const others = [
 		color: #a3a3a3;
 		font-style: normal;
 	}
-	.asked {
+	.lines .asked {
 		margin: 0 -8px;
 		padding: 5px 8px;
 		border-radius: 5px;
@@ -247,7 +212,7 @@ const others = [
 		background: #fafafa;
 		content: "";
 	}
-	.prompt {
+	.lines .prompt {
 		margin: 0 -8px;
 		padding: 8px;
 		border-block: 1px solid #ffffff3d;
@@ -261,90 +226,11 @@ const others = [
 	}
 
 	.app {
-		display: grid;
-		grid-template-columns: 184px minmax(0, 1fr);
+		display: flex;
+		flex-direction: column;
 		background: #0a0a0a;
 		forced-color-adjust: none;
 		font: 400 13px / 1.6 var(--app-font);
-	}
-	.sidebar {
-		padding: 9px 8px;
-		border-right: 1px solid #ffffff1f;
-		background: #121212;
-		color: #d4d4d4;
-		font-size: 12px;
-	}
-	.sidebar > * {
-		display: flex;
-		gap: 9px;
-		align-items: center;
-		height: 25px;
-		padding: 0 8px;
-		border-radius: 7px;
-		white-space: nowrap;
-	}
-	.sidebar .brand {
-		height: 28px;
-		margin-bottom: 3px;
-		color: #fafafa;
-		font-size: 13.5px;
-		font-weight: 650;
-	}
-	.brand img {
-		width: 17px;
-		height: 17px;
-	}
-	.sidebar small,
-	.repository {
-		font-size: 11px;
-	}
-	.sidebar small {
-		height: 27px;
-		padding-top: 7px;
-	}
-	.repository {
-		color: #a3a3a3;
-	}
-	/* The worktree on the screen: without a session until the conversation is there. */
-	.none:not(p) {
-		background: #ffffff1a;
-		color: #fafafa;
-	}
-	.sidebar i {
-		flex: none;
-		width: 8px;
-		height: 8px;
-		margin: 0 2.5px;
-		border-radius: 50%;
-		background: #00bc7d;
-	}
-	.none:not(p) i {
-		background: #737373;
-	}
-	.move[data-at="4"] .none i {
-		background: #00bc7d;
-	}
-	.busy i,
-	.move[data-at="5"] :is(.none, .tab) i {
-		background: #fe9a00;
-	}
-	.bell :global(svg) {
-		color: #fe9a00;
-	}
-	.sidebar em {
-		margin-left: auto;
-		padding: 0 5px;
-		border-radius: 5px;
-		background: #fe9a0033;
-		color: #ffb900;
-		font-style: normal;
-		font-size: 10.5px;
-		line-height: 17px;
-	}
-	.main {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
 	}
 	.app small {
 		color: #a3a3a3;
@@ -429,6 +315,9 @@ const others = [
 		height: 9px;
 		border-radius: 50%;
 		background: #00bc7d;
+	}
+	.move[data-at="5"] .tab i {
+		background: #fe9a00;
 	}
 	.screen {
 		position: relative;
@@ -596,29 +485,9 @@ const others = [
 		}
 	}
 
-	@media (max-width: 860px) {
+	@container (max-width: 560px) {
 		.both {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 14px;
-		}
-		.terminal {
-			height: auto;
-			min-height: 268px;
-		}
-		.lines {
-			gap: 11px;
-			padding: 14px 16px;
-			font-size: 12px;
-		}
-	}
-	@media (max-width: 560px) {
-		.app {
-			grid-template-columns: minmax(0, 1fr);
-			height: auto;
-			min-height: 356px;
-		}
-		.sidebar {
-			display: none;
 		}
 	}
 </style>

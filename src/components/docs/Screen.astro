@@ -29,16 +29,9 @@ import { reading } from "../film/script.ts";
 import { reactions } from "../home/sample.ts";
 import { menu } from "../window/menu.ts";
 
-interface Props {
-	/** Without the numbers: the items of the list say in `data-about` which part they are about. */
-	bare?: boolean;
-	/** What the items of the list are called, where they do not begin with a name of their own. */
-	names?: readonly string[];
-}
-const { bare, names } = Astro.props;
 const list = await Astro.slots.render("default");
 const scenes = [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(([, item = ""], i) => {
-	const name = names?.[i] ?? item.match(/<strong>(.*?)<\/strong>/s)?.[1];
+	const name = item.match(/<strong>(.*?)<\/strong>/s)?.[1];
 	if (!name) throw new Error(`画面の図の ${i + 1} 番目の項目に、名前がありません`);
 	return { name, length: reading(item) };
 });
@@ -62,7 +55,7 @@ const limits = [
 ];
 ---
 
-<div class:list={["screen", { bare }]}>
+<div class="screen">
 	<div class="view">
 	<div class="window" aria-hidden="true">
 		<div class="sidebar">
@@ -482,7 +475,7 @@ const limits = [
 		translate: -50% -50%;
 	}
 	.number,
-	.screen:not(.bare) :global(li)::before {
+	.screen :global(li)::before {
 		display: grid;
 		place-items: center;
 		width: var(--number, 19px);
@@ -548,10 +541,7 @@ const limits = [
 		line-height: 1.75;
 		counter-increment: part;
 	}
-	.bare .number {
-		display: none;
-	}
-	.screen:not(.bare) :global(li)::before {
+	.screen :global(li)::before {
 		position: absolute;
 		top: 17px;
 		left: 0;
@@ -565,7 +555,7 @@ const limits = [
 	.screen :global(li.lit) {
 		color: var(--ink);
 	}
-	.screen:not(.bare) :global(ol:has(.lit) li:not(.lit))::before {
+	.screen :global(ol:has(.lit) li:not(.lit))::before {
 		background: none;
 		box-shadow: inset 0 0 0 1px var(--rule-strong);
 		color: var(--ink-soft);

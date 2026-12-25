@@ -106,6 +106,7 @@ const also: Record<string, string[]> = {
 	プライバシー: ["開発元"],
 	体験: ["試す"],
 	お試し: ["試す"],
+	活用例: ["指示の例"],
 	変更履歴: ["change log"],
 	リリースノート: ["change log"],
 	新機能: ["change log"],

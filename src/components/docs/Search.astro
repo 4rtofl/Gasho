@@ -6,21 +6,26 @@
 // Finds a part of the Docs. What it looks in (/docs/search.json) stays on the site: nothing that is typed leaves the page.
 import SearchIcon from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
+import { html, text } from "../../texts.ts";
 import { docs } from "./pages.ts";
 
 const all = (await docs()).flatMap((group) => group.docs);
+/** For screen readers, by how many are found. There are not more of them than it has words for. */
+const said = Array.from({ length: 9 }, (_, count) =>
+	count === 0 ? text("docs-search-found-none") : text("docs-search-found", { count }),
+);
 ---
 
-<dialog class="search" aria-label="Docs を検索" data-parts="/docs/search.json">
+<dialog class="search" aria-label={text("docs-search")} data-parts="/docs/search.json" data-said={JSON.stringify(said)}>
 	<div class="field">
 		<SearchIcon size={17} />
-		<input name="search" type="text" role="combobox" aria-label="検索キーワード" aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder="アカウント、通知、Tailscale…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
-		<button type="button" class="close" aria-label="閉じる"><X size={17} /></button>
+		<input name="search" type="text" role="combobox" aria-label={text("docs-search-words")} aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder={text("docs-search-examples")} autocomplete="off" spellcheck="false" enterkeyhint="go" />
+		<button type="button" class="close" aria-label={text("docs-search-close")}><X size={17} /></button>
 	</div>
-	<div id="found" role="listbox" aria-label="検索結果">
+	<div id="found" role="listbox" aria-label={text("docs-search-list")}>
 		{all.map(({ title, about, href }) => <a role="option" tabindex="-1" href={href}><b>{title}</b><span>{about}</span></a>)}
 	</div>
-	<p class="none" hidden>見つかりませんでした。別のキーワードで検索するか、<a href="/faq/">よくある質問</a>をご覧ください。</p>
+	<p class="none" hidden set:html={html("docs-search-none")} />
 	<p class="says" aria-live="polite"></p>
 	<template><a role="option" tabindex="-1"><small></small><b></b><span></span></a></template>
 </dialog>
@@ -37,6 +42,7 @@ const all = (await docs()).flatMap((group) => group.docs);
 	const template = dialog?.querySelector("template");
 	if (dialog && input && list && none && says && template) {
 		const pages = [...list.children];
+		const said: string[] = JSON.parse(dialog.dataset["said"] ?? "[]");
 		let parts: Promise<Part[]> | undefined;
 		let at = 0;
 
@@ -69,7 +75,7 @@ const all = (await docs()).flatMap((group) => group.docs);
 			} else {
 				const url = dialog.dataset["parts"] ?? "";
 				parts ??= fetch(url).then((response) => response.json());
-				const found = search(await parts, typed);
+				const found = search(await parts, typed, said.length - 1);
 				if (input.value !== typed) return;
 				list.replaceChildren(
 					...found.map(({ part, heading, excerpt }) => {
@@ -83,7 +89,7 @@ const all = (await docs()).flatMap((group) => group.docs);
 					}),
 				);
 				none.hidden = found.length > 0;
-				says.textContent = found.length > 0 ? `${found.length} 件` : "見つかりませんでした";
+				says.textContent = said[found.length] ?? "";
 			}
 			list.scrollTop = 0;
 			choose(0);
@@ -237,7 +243,7 @@ const all = (await docs()).flatMap((group) => group.docs);
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
-	.none a {
+	.none :global(a) {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;

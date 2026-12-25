@@ -3,12 +3,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../texts.ts";
 import { docs } from "./pages.ts";
 
 const groups = await docs();
 ---
 
-<nav aria-label="Docs のページ">
+<nav aria-label={text("docs-pages")}>
 	{
 		groups.map(({ name, docs }) => (
 			<>

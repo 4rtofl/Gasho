@@ -4,6 +4,7 @@
 
 import type { APIRoute, GetStaticPaths } from "astro";
 import { docs } from "../../components/docs/pages.ts";
+import { text } from "../../texts.ts";
 
 export const getStaticPaths = (async () =>
 	(await docs()).flatMap((group) =>
@@ -11,7 +12,7 @@ export const getStaticPaths = (async () =>
 			params: { file: entry.id },
 			props: {
 				body: (entry.body ?? "")
-					.replace(/<!-- picture: .+? -->/g, `（ここには図があります：https://gasho.app${href}）`)
+					.replace(/<!-- picture: .+? -->/g, text("docs-picture", { href: `https://gasho.app${href}` }))
 					.replace(/<!--.*?-->\n*/gs, ""),
 			},
 		})),

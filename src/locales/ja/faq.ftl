@@ -90,7 +90,7 @@ faq-push-more = <a href="/automations/#ask">push の前に確認する設定を�
 
 faq-closing-question = アプリを閉じると、エージェントは止まりますか？
 faq-closing-answer = 止まりません。ただし、エージェントを実行するマシンがスリープすると止まります。
-faq-closing-more = <a href="/machines/#stops">マシンが止まったときの影響を見る</a>
+faq-closing-more = <a href="/how-it-works/#stops">マシンが止まったときの影響を見る</a>
 
 faq-terminal-question = ターミナルで起動した Claude Code も操作できますか？
 faq-terminal-answer = 操作できるのは、Gasho から起動したセッションだけです。ターミナルの会話は、いったん終了すると Gasho で続けられます。

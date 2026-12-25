@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+plugins-not-in-app = Not in the app yet
+
 plugins-may-input = Send messages to sessions
 plugins-may-launch = Start sessions
 plugins-may-remove-session = Delete sessions

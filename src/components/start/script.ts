@@ -6,6 +6,9 @@ import { loop } from "../film/loop.ts";
 import { motion } from "../film/motion.ts";
 import { screens, times } from "./steps.ts";
 
+/** How long before the figure goes on by itself its button is seen to be pressed, in ms. */
+const PRESS = 420;
+
 const firstOf = (step: number) => screens.findIndex((screen) => screen.step === step);
 
 export function run(root: HTMLElement) {
@@ -22,6 +25,7 @@ export function run(root: HTMLElement) {
 		if (!screen) return;
 		root.dataset.screen = screen.id;
 		root.dataset.moved = "";
+		root.removeAttribute("data-presses");
 		root.toggleAttribute("data-waits", "goesOn" in screen);
 		for (const part of parts) part.toggleAttribute("hidden", !part.dataset.on?.split(" ").includes(screen.id));
 		items.forEach((item, i) => {
@@ -42,6 +46,7 @@ export function run(root: HTMLElement) {
 			let end = times[screen] ?? 0;
 			while (time >= end && screens[screen + 1]?.step === scene) end += times[++screen] ?? 0;
 			if (screen !== at) show(screen);
+			root.toggleAttribute("data-presses", end - time < PRESS);
 		},
 	});
 
@@ -54,8 +59,9 @@ export function run(root: HTMLElement) {
 		if ("goesOn" in screen) waiting = window.setTimeout(() => goTo(next + 1, focus), screen.goesOn);
 		const item = items[screen.step];
 		const button = [...root.querySelectorAll<HTMLElement>("[data-next]")].find((button) => button.offsetParent);
+		const onward = [...(item?.querySelectorAll<HTMLElement>(".next a") ?? [])];
 		// Who goes on with the keys finds the next one to press, and at the end where to go from here.
-		if (focus) (button ?? item?.querySelector<HTMLElement>(".next a"))?.focus({ preventScroll: true });
+		if (focus) (button ?? onward.find((link) => link.offsetParent))?.focus({ preventScroll: true });
 		if ([button, item].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
 			root.scrollIntoView({ behavior: motion.welcome ? "auto" : "instant" });
 	}

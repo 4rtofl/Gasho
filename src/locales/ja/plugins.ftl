@@ -13,9 +13,12 @@ plugins-group-beside = 会話しながら使う
 plugins-group-ask = AI に相談する
 plugins-group-looks = サイドバーと配色を変える
 
-# At those that also work in the app, until all of them do.
+# The marks at those that also work in the app, until all of them do, and at what does not yet: a plugin, and on other pages
+# a section, too.
 # @until 4rtofl/Gasho.Epic#1678
 plugins-in-app = アプリ対応
+# @until 4rtofl/Gasho.Epic#1678
+plugins-not-in-app = アプリ未対応
 
 plugins-own = プラグインを自作する
 # { $lines }: how long its code is.

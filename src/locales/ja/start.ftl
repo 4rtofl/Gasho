@@ -2,11 +2,10 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-### ブラウザーで試す (/start/): the app in the browser, with a step for each button to press.
+### 操作を体験する (/start/): a sample of the app's screen, with a step for each button to press.
 
-start-about = Gasho をインストールせずに、ブラウザーで操作を体験できます。不具合の修正を指示し、2 つの作業を並行して進め、エージェントの質問に答えるまでの流れを試せます。
-start-heading = <span class="phrase">ブラウザーで</span><span class="phrase">操作を試す</span>
-start-says = 白い枠で示したボタンを順に押すと、指示を送ってから PR ができるまでを体験できます。
+start-about = Gasho をインストールせずに、操作を体験できます。不具合の修正を指示し、2 つの作業を並行して進め、エージェントの質問に答えるまでの流れを試せます。
+start-says = 見本の画面のボタンを順に押すと、指示を送ってから PR ができるまでを体験できます。
 
 ## The steps: what to press (-press), what it says instead while the agent works (-wait), and what is good to know (-more)
 
@@ -29,11 +28,12 @@ start-home = ホームに戻る
 start-home-press = 左上の「ホーム」を押します。
 start-done = 3 つの PR ができました
 start-done-more = 会話は残っているので、続けて指示を送れます。
-start-again = 最初から試す
+start-again = 最初から体験する
 # For screen readers, a step and what to press in it.
 start-now = { $title }。{ $press }
-# Beside the button to press first, on a phone.
+# At the button to press next, and at the two options of the question.
 start-press-here = ここを押します
+start-pick-here = どちらかを押します
 
 ## The screens of the app
 

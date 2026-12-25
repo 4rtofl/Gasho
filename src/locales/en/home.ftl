@@ -48,11 +48,9 @@ home-agents-own = Personal
 
 home-plugins = Add plugins
 home-plugins-link = See all plugins
-home-plugins-says = For now, { $inApp } of them work in the app, and all { $all } in the browser.
 home-plugins-some = For now, { $inApp } of them work in the app, and all { $all } in <a href="/faq/#browser">Gasho in the browser</a>.
 home-plugins-all = There are { $all } in the catalog.
-home-plugins-away = For now, it works only in <a href="/faq/#browser">Gasho in the browser</a>.
-home-browser-only = Browser only
+home-plugins-away = It doesn’t work in the app yet. Use it in <a href="/faq/#browser">Gasho in the browser</a>.
 home-plugins-switch = { $short }: { $does } ({ $name })
 home-plugins-meaning = Word meanings
 home-plugins-meaning-does = Shows the meaning of a word you select in a reply

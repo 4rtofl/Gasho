@@ -24,7 +24,7 @@ customize-code = 本体のコードを書き換える
 customize-code-says = 作業中を示すオレンジ色など、プラグインでは変えられない部分も変えられます。
 customize-code-link = リポジトリの一覧を見る
 
-# A mark, next to those for "works in the app" and "browser only": some of the plugins work in the app.
+# A mark, next to those for "works in the app" and "not in the app yet": some of the plugins work in the app.
 # @until 4rtofl/Gasho.Epic#1678
 customize-parts-some = 一部アプリ対応
 

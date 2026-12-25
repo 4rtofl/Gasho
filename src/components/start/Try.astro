@@ -4,9 +4,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-// The first work with the app. It goes on by itself, or by pressing its buttons. What a screen shows is in elements that
-// name the screens they are on (`on`), and the script hides the others. Without scripts, the first screen is there with
-// all the steps.
+// The first work with the app. The visitor goes on by pressing the button that has a note at it (`.here`), or it goes on by
+// itself. What a screen shows is in elements that name the screens they are on (`on`), and the script hides the others.
+// Without scripts, the first screen is there with all the steps, and nothing to press.
 import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
@@ -51,14 +51,12 @@ const steps: { title: string; press?: string; wait?: string; more?: string }[] =
 
 const first: Screen = "write";
 const on = (...ids: Screen[]) => ({ "data-on": ids.join(" "), hidden: !ids.includes(first) });
-const scenes = steps.map(({ title }, i) => ({
-	name: title,
-	length: times.reduce((sum, time, at) => sum + (screens[at]?.step === i ? time : 0), 0),
-}));
+const lengthOf = (step: number) => times.reduce((sum, time, at) => sum + (screens[at]?.step === step ? time : 0), 0);
 /** The session of the first work, and that of the one that asks. */
 const login: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel", "waits"];
 const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
 const next: Screen[] = ["started", "parallel", "waits"];
+const here = text("start-press-here");
 const request = text("start-login-request");
 const both = text("start-both-request");
 const lengths = [
@@ -84,6 +82,7 @@ const sessions = [
 			steps.map(({ title, press, wait, more }, i) => (
 				<li aria-current={i === 0 ? "step" : undefined} data-now={text("start-now", { title, press: press ?? "" })} data-wait={wait}>
 					<button type="button" data-step={i}><span class="number">{i + 1}</span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
+					<p class="step"><small><b>{i + 1}</b> / {steps.length}</small>{title}</p>
 					<div class="about"><div>
 						<p>{press && <b class="press">{press}</b>}{wait && <b class="wait">{wait}</b>}{more}</p>
 						{i === steps.length - 1 && (
@@ -94,6 +93,7 @@ const sessions = [
 							</div>
 						)}
 					</div></div>
+					<i class="time" data-film-scene data-length={lengthOf(i)} aria-hidden="true"></i>
 				</li>
 			))
 		}
@@ -104,7 +104,7 @@ const sessions = [
 			<div class="sidebar">
 				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
 				<div class="menu" {...on(...login, "question", "picked", "building", "built")}><House />{text("app-home")}</div>
-				<button type="button" class="menu" data-next {...on("done")}><House />{text("app-home")}<em>1</em></button>
+				<button type="button" class="menu" data-next {...on("done")}><House />{text("app-home")}<em>1</em><span class="here beside" aria-hidden="true">{here}</span></button>
 				<div class="menu chosen" {...on("home")}><House />{text("app-home")}<em>1</em></div>
 				<div class="menu"><KeyRound />{text("app-terminals")}</div>
 				<div class="menu"><Puzzle />{text("app-plugins")}</div>
@@ -121,7 +121,7 @@ const sessions = [
 				<div class="worktree comes" {...on(...next, "question", "picked", "building", "built")}><i class="state busy"></i>docs/readme</div>
 				<div class="worktree" {...on("done", "home")}><Bell class="bell" />docs/readme</div>
 				<div class="worktree comes second" {...on("started", "parallel")}><i class="state busy"></i>feat/sign-up</div>
-				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>{text("app-confirm")}</em></button>
+				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>{text("app-confirm")}</em><span class="here beside" aria-hidden="true">{here}</span></button>
 				<div class="worktree chosen" {...on("question", "picked")}><i class="state busy"></i>feat/sign-up<em>{text("app-confirm")}</em></div>
 				<div class="worktree chosen" {...on("building")}><i class="state busy"></i>feat/sign-up</div>
 				<div class="worktree chosen" {...on("built", "done")}><i class="state"></i>feat/sign-up</div>
@@ -165,18 +165,17 @@ const sessions = [
 					</div>
 				</div>
 				<div class="composer">
-					<span class="here" aria-hidden="true" {...on("write")}>{text("start-press-here")}</span>
 					<div {...on("working", "ask", "testing", "answer")}><Pages /></div>
 					<div {...on(...next)}><Pages>2 / 2</Pages></div>
 					<Asks kind="permission" tool="Bash" on="npm test" {...on("ask")}>
-						<Fragment slot="answers"><button type="button" class="primary" data-next>{text("app-allow")}</button><span class="always">{text("agents-claude-always")}</span><span class="deny">{text("app-deny")}</span></Fragment>
+						<Fragment slot="answers"><button type="button" class="primary" data-next>{text("app-allow")}<span class="here under" aria-hidden="true">{here}</span></button><span class="always">{text("agents-claude-always")}</span><span class="deny">{text("app-deny")}</span></Fragment>
 					</Asks>
 					<div class="line">
 						<p {...on("write")}>{request}</p>
 						<p {...on("answer")}>{both}</p>
 						<p class="soft" {...on("working", "ask", "testing")}>{text("app-interrupt")}</p>
 						<p class="soft" {...on(...next)}>{text("app-continue")}</p>
-						<button type="button" class="send" data-next aria-label={text("app-send")} {...on("write", "answer")}><ArrowUp /></button>
+						<button type="button" class="send" data-next aria-label={text("app-send")} {...on("write", "answer")}><ArrowUp /><span class="here" aria-hidden="true">{here}</span></button>
 						<span class="send" {...on("working", "ask", "testing", ...next)}><ArrowUp /></span>
 					</div>
 				</div>
@@ -211,7 +210,7 @@ const sessions = [
 					<Asks kind="question" about={text("start-question-about")} question={text("start-question")} {...on("question", "picked")}>
 						{lengths.map(({ id, name, about }, i) => (
 							<>
-								<button type="button" class="option" data-next data-pick={id} {...on("question")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></button>
+								<button type="button" class="option" data-next data-pick={id} {...on("question")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span>{i === 0 && <span class="here either" aria-hidden="true">{text("start-pick-here")}</span>}</button>
 								<div class:list={["option", i === 0 ? "eight-row" : "twelve-row"]} {...on("picked")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></div>
 							</>
 						))}
@@ -220,7 +219,7 @@ const sessions = [
 							<span class="count" {...on("picked")}>{text("start-answered", { count: 1 })}</span>
 							<span class="quiet">{text("start-question-stop")}</span>
 							<span class="primary off" {...on("question")}>{text("app-answer")}</span>
-							<button type="button" class="primary" data-next {...on("picked")}>{text("app-answer")}</button>
+							<button type="button" class="primary" data-next {...on("picked")}>{text("app-answer")}<span class="here" aria-hidden="true">{here}</span></button>
 						</Fragment>
 					</Asks>
 					<div class="line">
@@ -252,7 +251,7 @@ const sessions = [
 			</div>
 		</div>
 	</div>
-	<div class="progress"><Controls choices scenes={scenes} /></div>
+	<div class="progress"><Controls quiet /></div>
 	<p class="says" aria-live="polite"></p>
 </div>
 
@@ -293,6 +292,7 @@ const sessions = [
 		grid-column: 2;
 	}
 	.steps li {
+		position: relative;
 		border-bottom: 1px solid var(--rule);
 	}
 	.steps li:first-child {
@@ -316,6 +316,20 @@ const sessions = [
 	}
 	.steps [aria-current] button {
 		font-weight: 620;
+	}
+	.step {
+		display: none;
+	}
+	/* Fills until the figure goes on by itself: along the line under the step. */
+	.time {
+		position: absolute;
+		inset: auto auto -1px 0;
+		width: calc(var(--progress, 0) * 100%);
+		height: 2px;
+		background: var(--ink-soft);
+	}
+	li:not([aria-current]) .time {
+		display: none;
 	}
 	.says {
 		position: absolute;
@@ -493,6 +507,9 @@ const sessions = [
 		.window :global(.spinner) {
 			animation: turn 0.9s linear infinite;
 		}
+		&[data-moved]:not([data-screen="write"]) .here {
+			animation: try-come 0.35s 0.25s ease-out backwards;
+		}
 		&[data-moved] :is(.answer, .now, .request, .activity .tool, .comes, .lists .one) {
 			animation: try-come 0.35s ease-out backwards;
 		}
@@ -505,6 +522,12 @@ const sessions = [
 		.comes.second {
 			animation-delay: 0.5s !important;
 		}
+	}
+	/* It goes on by itself, and looks as if somebody had pressed. Of the two options, only the one that it chooses does. */
+	.try[data-presses] .window button:not([data-pick="12"])::after {
+		inset: 0;
+		background: #ffffff59;
+		animation: none;
 	}
 	.try[data-playing][data-paused] .window :global(*),
 	.try[data-playing][data-paused] .window button::after {
@@ -909,24 +932,68 @@ const sessions = [
 	.line p {
 		align-self: center;
 	}
-	/* Of the page, not of the app: what to press first, while the screen is empty. */
+	/* Of the page, not of the app: a note at what to press next, over it unless there is something to read. */
 	.here {
+		--off: calc(20 * var(--u));
 		position: absolute;
-		right: calc(10 * var(--u));
-		bottom: calc(100% + 22 * var(--u));
+		z-index: 3;
+		right: calc(-6 * var(--u));
+		bottom: calc(100% + var(--off));
 		padding: calc(5 * var(--u)) calc(14 * var(--u));
 		border-radius: calc(16 * var(--u));
 		background: #fafafa;
 		color: #0a0a0a;
-		font-weight: 600;
+		font: 600 calc(13 * var(--u)) / 1.6 var(--app-font);
+		white-space: nowrap;
+		pointer-events: none;
 	}
 	.here::after {
 		position: absolute;
 		top: 100%;
-		right: calc(17 * var(--u));
-		height: calc(28 * var(--u));
+		right: calc(21 * var(--u));
+		height: calc(var(--off) - 5 * var(--u));
 		border-left: 1.5px solid #fafafa;
 		content: "";
+	}
+	.under {
+		inset: calc(100% + var(--off)) auto auto calc(-6 * var(--u));
+	}
+	.under::after {
+		inset: auto auto 100% calc(26 * var(--u));
+	}
+	.beside {
+		inset: 50% auto auto calc(100% + var(--off));
+		translate: 0 -50%;
+	}
+	.beside::after {
+		inset: 50% 100% auto auto;
+		width: calc(var(--off) - 1 * var(--u));
+		height: 0;
+		border: 0;
+		border-top: 1.5px solid #fafafa;
+	}
+	/* Over what is asked, on the right of it. */
+	.either {
+		--off: calc(28 * var(--u));
+		right: calc(6 * var(--u));
+	}
+	/* It covers all of the row of the pages, and not a half of it. */
+	[data-screen="answer"] .send .here {
+		--off: calc(25 * var(--u));
+	}
+	/* What would look out from under the note. */
+	[data-screen="ask"] .line p {
+		visibility: hidden;
+	}
+	@media (scripting: none) {
+		.here,
+		.steps .again,
+		.window button::after {
+			display: none;
+		}
+		.window button {
+			cursor: default;
+		}
 	}
 	.window .send {
 		display: grid;
@@ -944,28 +1011,17 @@ const sessions = [
 		color: #a3a3a3;
 	}
 
-	/* The name of the step is in the list beside it. */
-	@media (min-width: 1150.02px) {
-		.progress :global(.now strong) {
-			display: none;
-		}
-	}
 	/* Beside the steps, the window would be too small to read. The text of the step is above it. */
 	@media (max-width: 1150px) {
 		.try {
-			/* From the top of the figure, which is where the page scrolls to. */
-			--above: 200px;
+			position: relative;
 			grid-template-rows: none;
 			grid-template-columns: minmax(0, 1fr);
-			gap: 12px;
+			gap: 14px;
 		}
-		/* The button and the name of the step first. What it says is as high for all of them. */
 		.progress,
 		.steps {
 			grid-area: auto;
-		}
-		.progress {
-			order: -1;
 		}
 	}
 	/* One step at a time. Without scripts, all of them stay over the window. */
@@ -973,9 +1029,9 @@ const sessions = [
 		.steps {
 			display: grid;
 			align-items: end;
-			min-height: 84px;
 		}
 		.steps li {
+			position: static;
 			grid-area: 1 / 1;
 			border: 0 !important;
 		}
@@ -984,6 +1040,24 @@ const sessions = [
 		}
 		.steps button[data-step] {
 			display: none;
+		}
+		.step {
+			display: flex;
+			gap: 12px;
+			align-items: baseline;
+			font-size: 17px;
+			font-weight: 680;
+			line-height: 1.6;
+		}
+		.step small {
+			color: var(--ink-soft);
+			font-size: 14px;
+			font-weight: 400;
+			font-variant-numeric: tabular-nums;
+		}
+		.step b {
+			color: var(--ink);
+			font-weight: 700;
 		}
 		.about,
 		[aria-current] .about {
@@ -995,6 +1069,23 @@ const sessions = [
 		}
 		.steps li:not([aria-current]) .about {
 			grid-template-rows: 1fr;
+		}
+		/* It holds its place in the others, too: the window stays where it is. */
+		.steps li .time {
+			position: static;
+			display: block;
+			margin-top: 8px;
+		}
+		/* Under the figure: over it, they would hold a place that stays empty until the last step. */
+		.next {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			margin-top: 8px;
+		}
+		/* The one of the next section is right below. */
+		.next .button {
+			display: none;
 		}
 	}
 	@media (max-width: 1150px) and (scripting: none) {
@@ -1022,8 +1113,11 @@ const sessions = [
 			display: none;
 		}
 		/* The request is three lines long here, and the button beside the last one. */
-		.here::after {
-			height: calc(60 * var(--u));
+		.send .here {
+			--off: calc(56 * var(--u));
+		}
+		[data-screen="answer"] .send .here {
+			--off: calc(68 * var(--u));
 		}
 		.sidebar {
 			position: absolute;

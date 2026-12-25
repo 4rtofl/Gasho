@@ -62,6 +62,7 @@ npm run translations  # 訳のない文と、日本語が変わった文の数�
 
 - 場面の切り替えは `src/components/film/loop.ts` の `loop()` に任せる。CSS のアニメーションだけで動く図は、`src/components/home/Timeline.astro` で囲む
 - 選択肢がある図は、`<Controls>` の中に選択肢を入れる。選択肢の 1 つずつに進み具合の線が付き、「停止」が同じ段に並ぶ。ラジオボタンは `src/components/film/Choice.astro` を使う
+- 読む人がボタンを押して進める図（`/start/`）は、`<Controls quiet>` を使う。「自動で進むのを止める」の小さいボタンだけになるので、場面ごとの線（`data-film-scene`）は図の中に置く
 - 選択肢がある図は、押された場面から続ける（`pick()`）。文字や数を入力する図は、入力している間は自動で切り替えない（`hold()`）
 - プラグインの詳細ページの図は、変わる所に `src/components/plugins/kit/Mark.astro` で名前と枠を付ける。付けた図は、始めに結果の画面を 3 秒表示してから、最初の場面に進む
 - 場面が替わっても図の高さを変えない。文の長さが違う場合は `src/components/film/reserve.ts` で一番高い場面にそろえる

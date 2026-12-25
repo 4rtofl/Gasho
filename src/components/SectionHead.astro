@@ -5,18 +5,22 @@
 
 // The top of a section, over its figure: the heading in the default slot, where to read on at the end of its row, and in
 // `says` at most one sentence, of what neither the heading nor the figure says.
+import Works from "./Works.astro";
+
 interface Props {
 	/** What is there, and its address. */
 	links?: readonly (readonly [label: string, href: string])[];
 	/** Marks next to the heading: "Beta". */
 	tags?: readonly string[];
+	/** That the app does not have it yet. */
+	where?: "browser" | undefined;
 }
-const { links = [], tags = [] } = Astro.props;
+const { links = [], tags = [], where } = Astro.props;
 const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim() : "";
 ---
 
 <div class="section-head">
-	<h2><slot />{tags.map((tag) => <span class="tag">{tag}</span>)}</h2>
+	<h2><slot />{tags.map((tag) => <span class="tag">{tag}</span>)}{where && <Works where={where} />}</h2>
 	{says && <p set:html={says} />}
 	{links.length > 0 && <div class="links">{links.map(([label, href]) => <a href={href}>{label}</a>)}</div>}
 </div>
@@ -29,6 +33,7 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		align-items: baseline;
 	}
 	h2 {
+		--mark: 14px;
 		font-size: var(--heading);
 		font-weight: 700;
 		font-feature-settings: "palt";
@@ -41,14 +46,16 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		padding: 0 10px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 7px;
-		font-size: 14px;
+		font-size: var(--mark);
 		font-weight: 560;
-		line-height: 26px;
+		line-height: 1.76;
 		letter-spacing: 0;
 		vertical-align: middle;
 	}
-	.tag + .tag {
+	h2 :global(.works) {
+		display: inline-block;
 		margin-left: 6px;
+		vertical-align: middle;
 	}
 	p {
 		grid-column: 1 / -1;
@@ -91,9 +98,8 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		.tag:first-of-type {
 			margin-left: 10px;
 		}
-		.tag {
-			font-size: 12.5px;
-			line-height: 22px;
+		h2 {
+			--mark: 12.5px;
 		}
 	}
 </style>

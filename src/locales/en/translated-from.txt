@@ -119,6 +119,8 @@ film-play d25e1490 436e6101
 film-stop ca4d973c cae7d57b
 film-play-figure 08924cbf e10015b9
 film-stop-figure 96548fda bbfda519
+film-play-itself 313e3787 b422ae1f
+film-stop-itself 4f20f1bb 62fd4fa2
 film-own 99e0a1ff d62b14df
 home-title ae46b8c7 0d82c853
 home-about 4fc188c6 659377c5
@@ -161,11 +163,9 @@ home-agents-work ba0a0e9c 104ab921
 home-agents-own 9a0aad53 845f9286
 home-plugins 84793c30 aedbf5f2
 home-plugins-link 4d693781 45dffe9f
-home-plugins-says 24f0fe09 dbe18e81
 home-plugins-some 1df54dcf c7b8b0d0
 home-plugins-all 4b372ade a43aad88
-home-plugins-away 5a2350dd f360af68
-home-browser-only 78c78194 e9cc82ab
+home-plugins-away 729c289e 2ec993d2
 home-plugins-switch c67f28f3 7426cf89
 home-plugins-meaning 2e7f1f9e f561e021
 home-plugins-meaning-does 2b51257d c8bed49f
@@ -244,7 +244,7 @@ pages-automations 41cd1dc6 ad1fb9ec
 pages-screen b10f7364 400456fe
 pages-how a91d7678 aa3a41b8
 pages-how-short 04f89470 9c870aa6
-pages-start 504b7b3f a8e50d72
+pages-start 4eadf257 97c2faee
 pages-download b85d7a94 d6eafe82
 pages-pricing 3a19040b dfe95783
 pages-faq aac36ecc dbc468a1
@@ -274,6 +274,7 @@ plugins-ok-card-others aa7035e1 b4dfcc45
 plugins-word-meaning-ask 57cb55f6 3793eda2
 plugins-word-meaning-asking c59eb058 29195617
 plugins-word-meaning-again 671a4a95 912928d8
+plugins-not-in-app 6ca41cbf f42a9be9
 plugins-may-input 75c89e6f 68b565dc
 plugins-may-launch 0cdc0413 45279cf0
 plugins-may-remove-session b05d9b86 b54f122d

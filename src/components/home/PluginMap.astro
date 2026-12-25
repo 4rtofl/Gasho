@@ -17,6 +17,7 @@ import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { browserOnly, type PluginId } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
+import Works from "../Works.astro";
 import { menu } from "../window/menu.ts";
 import { repositories } from "./sample.ts";
 
@@ -65,7 +66,7 @@ const { settings } = menu();
 					<label>
 						<i class="line" data-film-scene data-length={length} aria-hidden="true" />
 						<input type="checkbox" role="switch" name={id} checked aria-label={text("home-plugins-switch", { short, does, name })} aria-describedby={away.includes(id) ? `${id}-where` : undefined} />
-						<span class="short">{short}{away.includes(id) && <small id={`${id}-where`}>{text("home-browser-only")}</small>}</span>
+						<span class="short">{short}{away.includes(id) && <Works where="browser" id={`${id}-where`} />}</span>
 						<span class="switch" aria-hidden="true" />
 					</label>
 				))
@@ -312,14 +313,9 @@ const { settings } = menu();
 		line-height: 1.6;
 		white-space: nowrap;
 	}
-	.short small {
+	.short :global(.works) {
+		display: inline-block;
 		margin-left: 8px;
-		padding: 2px 8px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 6px;
-		color: var(--ink-soft);
-		font-size: 12px;
-		vertical-align: 1px;
 	}
 	.switch {
 		width: 34px;
@@ -682,12 +678,14 @@ const { settings } = menu();
 			text-wrap: balance;
 			white-space: normal;
 		}
-		.short small {
+		/* Its frame is the one of the button here. */
+		.short :global(.works) {
+			--mark: 10.5px;
 			margin: 0;
 			padding: 0;
 			border: 0;
-			font-size: 10.5px;
 			font-weight: 450;
+			line-height: 1.3;
 		}
 		:checked ~ .short {
 			box-shadow: inset 0 0 0 1.5px var(--ink);

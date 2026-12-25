@@ -7,7 +7,7 @@ import SectionHead from "../../components/SectionHead.astro";
 import Try from "../../components/start/Try.astro";
 import { everyLanguage } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
-import { html, text } from "../../texts.ts";
+import { text } from "../../texts.ts";
 
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 ---
@@ -15,7 +15,7 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 <Page title={`${text("pages-start")} — Gasho`} description={text("start-about")}>
 	<div class="wrap">
 		<div class="intro">
-			<h1 set:html={html("start-heading")} />
+			<h1>{text("pages-start")}</h1>
 			<p>{text("start-says")}</p>
 		</div>
 		<Try />
@@ -62,7 +62,7 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 	}
 	@media (max-width: 1000px) {
 		.intro {
-			padding: 32px 0 26px;
+			padding: 18px 0 20px;
 		}
 		h1 {
 			font-size: 34px;

@@ -28,7 +28,6 @@ og-automations-review-does = 指摘を修正して返信
 og-automations-failed = CI が失敗
 og-automations-failed-does = 原因を修正して push
 
-og-start = ブラウザーで<br>操作を試す
 og-start-request = ログインエラーを修正して
 og-start-looks = 原因を調査
 og-start-changes = コードを修正

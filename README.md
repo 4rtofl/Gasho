@@ -60,6 +60,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 動く図は、場面を順に見せて、最後まで進んだら最初に戻ります。どの図にも `src/components/film/Controls.astro` を付けて、今の場面・進み具合・「停止」と「再生」のボタンを表示します。
 
 - 場面の切り替えは `src/components/film/loop.ts` の `loop()` に任せる。CSS のアニメーションだけで動く図は、`src/components/home/Timeline.astro` で囲む
+- 選択肢がある図は、`<Controls>` の中に選択肢を入れる。選択肢の 1 つずつに進み具合の線が付き、「停止」が同じ段に並ぶ。ラジオボタンは `src/components/film/Choice.astro` を使う
 - 選択肢がある図は、押された場面から続ける（`pick()`）。文字や数を入力する図は、入力している間は自動で切り替えない（`hold()`）
 - 場面が替わっても図の高さを変えない。文の長さが違う場合は `src/components/film/reserve.ts` で一番高い場面にそろえる
 - JavaScript が動作しない環境でも、静止した状態で内容が伝わるようにする

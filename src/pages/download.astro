@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import Copy from "../components/Copy.astro";
+import Choice from "../components/film/Choice.astro";
 import SectionHead from "../components/SectionHead.astro";
 import { downloads, edition } from "../facts.ts";
 import { alone, block, code, commands, startOnLinux } from "../install.ts";
@@ -121,11 +122,11 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 			<div class="choices">
 				<div role="radiogroup" aria-label={text("download-system")}>
 					<span>{text("download-system")}</span>
-					{systems.map(({ id, name }) => <label><input type="radio" name="system" value={id} checked={id === "macos"} autocomplete="off" />{name}</label>)}
+					{systems.map(({ id, name }) => <Choice name="system" value={id} checked={id === "macos"}>{name}</Choice>)}
 				</div>
 				<div role="radiogroup" aria-label={text("download-place")}>
 					<span>{text("download-place")}</span>
-					{places.map(({ id, name }) => <label><input type="radio" name="place" value={id} checked={id === "here"} autocomplete="off" />{name}</label>)}
+					{places.map(({ id, name }) => <Choice name="place" value={id} checked={id === "here"}>{name}</Choice>)}
 				</div>
 			</div>
 			<div class="machines">
@@ -360,35 +361,6 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		margin-right: 8px;
 		color: var(--ink-soft);
 		font-size: 13.5px;
-	}
-	.choices label {
-		padding: 6px 14px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 8px;
-		font-size: 14px;
-		cursor: pointer;
-	}
-	.choices label:hover {
-		border-color: var(--ink-soft);
-	}
-	.choices label:has(:checked) {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-		font-weight: 600;
-	}
-	.choices label:has(:focus-visible) {
-		outline: 2px solid var(--ink);
-		outline-offset: 2px;
-	}
-	.choices label:has(:disabled) {
-		opacity: 0.4;
-		cursor: not-allowed;
-	}
-	.choices input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
 	}
 
 	.machines {

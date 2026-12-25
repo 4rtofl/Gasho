@@ -11,6 +11,7 @@ import ChevronRight from "@lucide/astro/icons/chevron-right";
 import List from "@lucide/astro/icons/list";
 import MonitorSmartphone from "@lucide/astro/icons/monitor-smartphone";
 import { text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { ANSWERED, type Call, calls, decide, policies, type Said, type State, TAKES } from "./rules.ts";
 
@@ -70,20 +71,17 @@ const scenes = policies.map((policy) => {
 		}
 		length += TAKES;
 	}
-	return { name: names[policy], length };
+	return { id: policy, length };
 });
 ---
 
 <div class="check" data-stage="done" data-doing={calls.length - 1} data-said={JSON.stringify(said)}>
 	<fieldset>
 		<legend>{text("screen-policy")}</legend>
-		<div class="policies">
-			{policies.map((id) => (
-				<label><input type="radio" name="policy" value={id} checked={id === "ask"} autocomplete="off" /><b>{names[id]}{id === "ask" && <small>{text("app-default")}</small>}</b><span>{abouts[id]}</span></label>
-			))}
-		</div>
+		<Controls>
+			{scenes.map(({ id, length }) => <Choice name="policy" value={id} checked={id === "ask"} length={length} about={abouts[id]}>{names[id]}{id === "ask" && " "}{id === "ask" && <small class="usual">{text("app-default")}</small>}</Choice>)}
+		</Controls>
 	</fieldset>
-	<div class="progress"><Controls choices scenes={scenes} now={policies.indexOf("ask")} /></div>
 
 	<div class="result">
 		<output aria-live="polite" data-says>{text("screen-checked", { calls: calls.length })}</output>
@@ -159,71 +157,29 @@ const scenes = policies.map((policy) => {
 	}
 	fieldset {
 		margin: 0;
-		padding: 14px 24px 0;
+		padding: 14px 24px 20px;
 		border: 0;
+		border-bottom: 1px solid var(--rule);
 	}
 	legend {
 		float: left;
+		width: 100%;
 		padding: 0;
 		color: var(--ink-soft);
 		font-size: 13.5px;
 	}
-	.policies {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0 24px;
+	legend + :global(.controls) {
 		clear: both;
-		padding-top: 2px;
+		padding-top: 4px;
 	}
-	.progress {
-		padding: 0 24px 14px;
-		border-block: 1px solid var(--rule);
-	}
-	.progress :global(.controls) {
-		padding-top: 14px;
-	}
-	label {
-		padding: 7px 0 12px;
-		border-bottom: 2px solid transparent;
-		color: var(--ink-soft);
-		cursor: pointer;
-	}
-	label:hover,
-	label:has(:checked) {
-		color: var(--ink);
-	}
-	label:has(:checked) {
-		border-color: var(--ink);
-	}
-	label:has(:focus-visible) {
-		outline: 2px solid currentColor;
-		outline-offset: 2px;
-	}
-	input {
-		position: absolute;
-		clip-path: inset(50%);
-	}
-	/* These labels are taller than the others (global.css). */
-	.policies input {
-		scroll-margin-bottom: 100px;
-	}
-	label b {
-		display: block;
-		font-size: 15px;
-		font-weight: 620;
-	}
-	label b small {
-		margin-left: 8px;
+	.usual {
+		margin-left: 4px;
 		padding: 1px 6px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 5px;
 		font-size: 11px;
 		font-weight: 500;
-	}
-	label > span {
-		display: block;
-		color: var(--ink-soft);
-		font-size: 13px;
+		white-space: nowrap;
 	}
 	.both {
 		display: grid;
@@ -697,14 +653,7 @@ const scenes = policies.map((policy) => {
 	}
 	@media (max-width: 860px) {
 		fieldset {
-			padding: 16px 16px 0;
-		}
-		.policies {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0 18px;
-		}
-		.progress {
-			padding: 0 16px 14px;
+			padding: 16px 16px 20px;
 		}
 		.result {
 			min-height: 72px;
@@ -776,7 +725,6 @@ const scenes = policies.map((policy) => {
 	}
 	@media (scripting: none) {
 		fieldset,
-		.progress,
 		[data-stop] {
 			display: none;
 		}

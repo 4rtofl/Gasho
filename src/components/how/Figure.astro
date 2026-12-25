@@ -7,6 +7,7 @@
 // of machines moves the machines around the parts (script.ts) and says how to install Gasho on so many. Without scripts,
 // the first thing's way is lit.
 import { text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import {
@@ -125,7 +126,7 @@ const shapes: Shape[] = ["wide", "slim"];
 const [first] = things;
 const scenes = things.map(({ id }) => {
 	const { name, goes, kept, outside } = said[id];
-	return { name, length: 2000 + reading(goes[0], kept[0], outside[0]) };
+	return { id, name, length: 2000 + reading(goes[0], kept[0], outside[0]) };
 });
 const lit = first?.ways.few.flat() ?? [];
 const away = unreached(lit);
@@ -133,20 +134,17 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 ---
 
 <div class="how" id="choose" data-setup={setup} data-kept={JSON.stringify(kept)}>
-	<div class="choices">
-		<div class="group" role="radiogroup" aria-label={text("how-it-works-choose-data")}>
-			<span class="label">{text("how-it-works-choices-data")}</span>
-			{things.map(({ id }) => <label><input type="radio" name="thing" value={id} checked={id === first?.id} />{said[id].name}</label>)}
-		</div>
-		<div class="group" role="radiogroup" aria-label={text("how-it-works-choose-machines")}>
-			<span class="label">{text("how-it-works-choices-machines")}</span>
-			{setups.map(({ id, name }) => <label><input type="radio" name="setup" value={id} checked={id === setup} />{name}</label>)}
-		</div>
+	<div class="choose">
+		<Controls label={text("how-it-works-choose-data")}>
+			{scenes.map(({ id, name, length }) => <Choice name="thing" value={id} checked={id === first?.id} length={length}>{name}</Choice>)}
+		</Controls>
 	</div>
 
-	<div class="progress"><Controls choices scenes={scenes} /></div>
-
 	<div class="figure">
+		<div class="group" role="radiogroup" aria-label={text("how-it-works-choose-machines")}>
+			<span class="label">{text("how-it-works-choices-machines")}</span>
+			{setups.map(({ id, name }) => <Choice name="setup" value={id} checked={id === setup}>{name}</Choice>)}
+		</div>
 		{
 			shapes.map((shape) => {
 				const boxes = arrange(shape, setup);
@@ -267,20 +265,15 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		border-radius: 16px;
 		background: var(--inset);
 	}
-	.choices {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 10px 32px;
-		padding: 16px 24px 0;
-	}
-	.progress {
-		padding: 0 24px 16px;
+	.choose {
+		padding: 0 24px 18px;
 		border-bottom: 1px solid var(--rule);
 	}
 	.group {
+		position: absolute;
+		top: 18px;
+		left: 24px;
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: 6px;
 	}
@@ -289,41 +282,15 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		color: var(--ink-soft);
 		font-size: 13px;
 	}
-	label {
-		position: relative;
-		padding: 5px 13px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 8px;
-		font-size: 14px;
-		line-height: 1.6;
-		cursor: pointer;
-	}
-	label:hover {
-		border-color: var(--ink-soft);
-	}
-	label:has(:checked) {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-		font-weight: 560;
-	}
-	label:has(:focus-visible) {
-		outline: 1.5px solid var(--ink);
-		outline-offset: 3px;
-	}
-	input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
-	}
 	@media (scripting: none) {
-		.choices,
-		.progress {
+		.choose,
+		.group {
 			display: none;
 		}
 	}
 
 	.figure {
+		position: relative;
 		padding: 22px 0 14px;
 	}
 	svg {
@@ -514,23 +481,15 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 			max-width: 440px;
 			margin-inline: auto;
 		}
-		.choices {
-			flex-direction: column;
-			padding: 14px 16px 0;
-		}
-		.progress {
-			padding: 0 16px 14px;
-		}
-		.label {
-			width: 62px;
-			margin: 0;
+		.choose {
+			padding-inline: 16px;
 		}
 		.group {
-			gap: 6px 5px;
+			position: static;
+			margin-bottom: 18px;
 		}
-		label {
-			padding: 4px 10px;
-			font-size: 13.5px;
+		.group :global(.choice) {
+			padding-block: 9px;
 		}
 		.figure {
 			padding: 18px 14px 14px;

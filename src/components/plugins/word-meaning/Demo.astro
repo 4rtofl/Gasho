@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { text } from "../../../texts.ts";
+import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Answer from "../kit/Answer.astro";
 import { WINDOW } from "../kit/look.ts";
@@ -11,6 +11,10 @@ import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
 import Word from "./Word.astro";
+
+/** The sentences, each cut where its word is. */
+const same = text("plugins-word-meaning-same", { word: "|" }).split("|");
+const conflict = html("plugins-word-meaning-conflict", { word: "|" }).split("|");
 ---
 
 <Film
@@ -21,35 +25,35 @@ import Word from "./Word.astro";
 	label={text("plugins-word-meaning-film")}
 >
 	<Window worktree="contact-form">
-		<Session name="お問い合わせフォーム" worktree="contact-form" repository="sample-site">
+		<Session name={text("sample-contact-form")} worktree="contact-form" repository="sample-site">
 			<i class="near" data-spot="text"></i><i class="near standing" data-spot="standing"></i>
-			<Answer at="11:02" request="送信に失敗したら再送するようにして" took="11:09 · 7 分">
-				<strong class="title">失敗時は 2 回まで再送するようにしました</strong>
+			<Answer at="11:02" request={text("plugins-kit-resend-request")} took={text("plugins-kit-took-minutes", { time: "11:09", count: 7 })}>
+				<strong class="title">{text("plugins-kit-resend-answer")}</strong>
 				<p>
-					再送時も同じ番号を付けるため、この処理は<Word
+					{same[0]}<Word
 						spot="first"
-						word="冪等"
-						meaning="ここでは、同じ問い合わせが何度届いても、受け付けるのは 1 回だけになること。"
+						word={text("plugins-word-meaning-same-word")}
+						meaning={text("plugins-word-meaning-same-means")}
 						back={216}
 						selected={during(["selecting", "closed"])}
 						offer={during(["selected", "asking"])}
 						asking={during(["asking", "told"])}
 						told={during(["told", "closed"])}
-					/>です。
+					/>{same[1]}
 				</p>
 				<p>
-					main を取り込んだ際に <code>form.ts</code> で<Word
+					<Fragment set:html={conflict[0]} /><Word
 						spot="second"
-						word="衝突"
-						meaning="ここでは、main とこの worktree で同じ行が別々に変更され、どちらを残すか決める必要があること。"
+						word={text("plugins-word-meaning-conflict-word")}
+						meaning={text("plugins-word-meaning-conflict-means")}
 						back={122}
 						selected={during(["choosing"])}
 						offer={during(["chosen", "wondering"])}
 						asking={during(["wondering", "answered"])}
 						told={during(["answered"])}
-					/>したため、新しい書き方に合わせて修正しました。
+					/><Fragment set:html={conflict[1]} />
 				</p>
-				<p>テストを 3 件追加し、すべて成功しています。</p>
+				<p>{text("plugins-kit-resend-tests")}</p>
 			</Answer>
 		</Session>
 	</Window>

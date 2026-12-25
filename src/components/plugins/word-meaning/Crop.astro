@@ -6,18 +6,23 @@
 import Copy from "@lucide/astro/icons/copy";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
+
+const word = text("plugins-word-meaning-same-word");
+/** What is before the word, and what is after it. */
+const [before, after] = text("plugins-word-meaning-card", { word: "|" }).split("|");
 ---
 
 <div class="text">
-	<p>同じリクエストが二度届いても結果は変わりません。この処理は<span class="word"><i></i><span>冪等</span></span>です。通信が途切れても、そのまま再送できます。</p>
+	<p>{before}<span class="word"><i></i><span>{word}</span></span>{after}</p>
 	<div class="popup">
-		<small>意味を調べる<X /></small>
-		<small>冪等</small>
+		<small>{text("plugins-word-meaning-ask")}<X /></small>
+		<small>{word}</small>
 		<div class="swap">
-			<p class="soft out" style="--at: 1.8s">意味を調べています…</p>
-			<p class="in" style="--at: 1.8s">同じ操作を何度実行しても、結果が変わらないこと。ここでは、二重に送信しても注文が増えないこと</p>
+			<p class="soft out" style="--at: 1.8s">{text("plugins-word-meaning-asking")}</p>
+			<p class="in" style="--at: 1.8s">{text("plugins-word-meaning-card-means")}</p>
 		</div>
-		<p class="acts in" style="--at: 1.8s"><span>もう一度調べる<RefreshCw /></span><span>コピー<Copy /></span></p>
+		<p class="acts in" style="--at: 1.8s"><span>{text("plugins-word-meaning-again")}<RefreshCw /></span><span>{text("app-copy")}<Copy /></span></p>
 	</div>
 </div>
 

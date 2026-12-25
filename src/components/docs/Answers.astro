@@ -5,21 +5,16 @@
 
 // The three ways in which the agent waits for an answer, as they are in the app, one after another. An answer, by itself
 // or by the reader, says what comes of it.
-import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
-import ClipboardList from "@lucide/astro/icons/clipboard-list";
-import List from "@lucide/astro/icons/list";
-import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
-import PencilLine from "@lucide/astro/icons/pencil-line";
-import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
 import { html, text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
+import Asks from "../window/Asks.astro";
+import Prompt from "../window/Prompt.astro";
 
 const kinds = [
 	{ id: "permission", name: text("app-permission"), length: 8000 },
 	{ id: "question", name: text("docs-answers-question"), length: 10_000 },
-	{ id: "plan", name: text("docs-answers-plan"), length: 11_000 },
+	{ id: "plan", name: text("app-plan"), length: 11_000 },
 ];
 const options = [
 	{ name: text("docs-answers-under"), about: text("docs-answers-under-about") },
@@ -38,50 +33,41 @@ const options = [
 			kinds.map(({ id }) => (
 				<div class={`stage ${id}`}>
 					<div class="turn"><small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{text("agents-login-request")}</div>
-					<div class="composer">
-						<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />{text("app-list")}</div>
+					<Prompt written={id === "permission" ? text("docs-screen-request") : undefined}>
 						{id === "permission" && (
-							<div class="card">
-								<b class="kind"><ShieldAlert />{text("app-permission")}</b>
-								<p class="command"><strong>Bash</strong> npm test</p>
-								<div class="buttons">
+							<Asks kind="permission" tool="Bash" on="npm test">
+								<Fragment slot="answers">
 									<button type="button" class="primary" data-main data-says={text("docs-answers-allow-says")}>{text("app-allow")}</button>
-									<button type="button" data-says={text("docs-answers-always-says")}>{text("agents-claude-always")}</button>
-									<button type="button" class="stop" data-says={text("docs-answers-deny-says")}>{text("app-deny")}</button>
-								</div>
-							</div>
+									<button type="button" class="always" data-says={text("docs-answers-always-says")}>{text("agents-claude-always")}</button>
+									<button type="button" class="deny" data-says={text("docs-answers-deny-says")}>{text("app-deny")}</button>
+								</Fragment>
+							</Asks>
 						)}
 						{id === "question" && (
-							<div class="card">
-								<b class="kind"><MessageCircleQuestion /><span>{text("app-question")}</span></b>
-								<span class="chip">{text("docs-answers-error")}</span>
-								<p class="asks">{text("docs-answers-asks")}</p>
+							<Asks kind="question" about={text("docs-answers-error")} question={text("docs-answers-asks")}>
 								{options.map(({ name, about }, i) => (
-									<label class="option"><input type="radio" name="option" /><span class="key">{i + 1}</span><span><b>{name}</b><small>{about}</small></span></label>
+									<label class="option"><input type="radio" name="option" /><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></label>
 								))}
-								<div class="option"><span class="key"><PencilLine /></span><span class="own">{text("docs-answers-other")}</span></div>
-								<div class="buttons">
-									<small set:html={html("docs-answers-count")} />
+								<Fragment slot="answers">
+									<span class="count" set:html={html("docs-answers-count")} />
 									<button type="button" class="quiet" data-says={text("docs-answers-stop-says")}>{text("docs-answers-stop")}</button>
 									<button type="button" class="primary" data-main data-send data-says={text("docs-answers-send-says")}>{text("app-answer")}</button>
-								</div>
-							</div>
+								</Fragment>
+							</Asks>
 						)}
 						{id === "plan" && (
-							<div class="card">
-								<b class="kind"><ClipboardList />{text("docs-answers-plan")}</b>
-								<small>{text("docs-answers-plan-asks")}</small>
+							<Asks kind="plan">
+								<small slot="what">{text("docs-answers-plan-asks")}</small>
 								<div class="steps"><b>{text("docs-answers-plan-name")}</b><ol><li>{text("docs-answers-plan-first")}</li><li>{text("docs-answers-plan-second")}</li><li>{text("docs-answers-plan-third")}</li></ol></div>
-								<div class="buttons">
+								<Fragment slot="answers">
 									<button type="button" class="primary" data-main data-says={text("docs-answers-auto-says")}>{text("docs-answers-auto")}</button>
 									<button type="button" data-says={text("docs-answers-each-says")}>{text("docs-answers-each")}</button>
 									<button type="button" data-says={text("docs-answers-change-says")}>{text("docs-answers-change")}</button>
 									<button type="button" class="quiet" data-says={text("docs-answers-end-says")}>{text("docs-answers-end")}</button>
-								</div>
-							</div>
+								</Fragment>
+							</Asks>
 						)}
-						<span class="write" aria-hidden="true">{text("docs-answers-write")}</span>
-					</div>
+					</Prompt>
 				</div>
 			))
 		}
@@ -108,6 +94,8 @@ const options = [
 	}
 	.window {
 		--soft: #a3a3a3;
+		--u: 1.06px;
+		container-type: inline-size;
 		display: grid;
 		overflow: clip;
 		border-radius: 12px;
@@ -116,11 +104,6 @@ const options = [
 		box-shadow: 0 0 0 1px var(--rule-strong);
 		color: #fafafa;
 		font: 400 13.5px / 1.6 var(--app-font);
-	}
-	.window :global(svg) {
-		flex: none;
-		width: 16px;
-		height: 16px;
 	}
 	.stage {
 		display: flex;
@@ -141,191 +124,10 @@ const options = [
 		color: var(--soft);
 		font-size: 12.5px;
 	}
-	.composer {
-		--edge: #4d3a0c;
-		padding: 0 9px 12px;
-		border: 1px solid var(--edge);
-		border-radius: 20px;
-		background: #131313;
-	}
-	.question .composer {
-		--edge: #0b4763;
-	}
-	.pager {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		margin: 0 -9px 9px;
-		padding: 9px 18px;
-		border-bottom: 1px solid #ffffff14;
-		color: #d4d4d4;
-	}
-	.pager :global(svg:first-child) {
-		margin-right: auto;
-	}
-	.pager :global(svg:not(:nth-last-child(1))) {
-		color: #737373;
-	}
-	.pager i {
-		width: 7px;
-		height: 21px;
-		border-radius: 3px;
-		background: #79b8ff;
-		box-shadow:
-			0 0 0 2px #131313,
-			0 0 0 3px #fafafa;
-	}
-	.card {
-		padding: 13px 14px 14px;
-		border: 1px solid #fe9a0059;
-		border-radius: 14px;
-		background: #1a1508;
-	}
-	.question .card {
-		border-color: #ffffff1f;
-		background: #191919;
-	}
-	.plan .card {
-		border-color: #55389b;
-		background: #171717;
-	}
-	.kind {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin-bottom: 4px;
-		color: #ffb900;
-		font-size: 13px;
-		font-weight: 560;
-	}
-	.question .kind {
-		color: #00bcff;
-	}
-	.question .kind span {
-		color: #d4d4d4;
-	}
-	.plan .kind {
-		color: #a684ff;
-	}
-	.window p {
-		margin: 0;
-	}
-	.command {
-		padding-left: 24px;
-		color: #d4d4d4;
-		font: 400 13.5px / 1.6 var(--mono);
-	}
-	.command strong {
-		margin-right: 6px;
-		color: #fafafa;
-	}
-	.buttons {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px;
-		margin-top: 13px;
-	}
-	button {
-		padding: 6px 13px;
-		border: 0;
-		border-radius: 10px;
-		background: #2a2a2a;
-		color: #fafafa;
-		font: 560 12.5px / 1.6 var(--app-font);
-		cursor: pointer;
-	}
-	button:hover {
-		background: #383838;
-	}
-	button:focus-visible {
-		outline: 2px solid #fafafa;
-		outline-offset: 2px;
-	}
-	.primary {
-		background: #e5e5e5;
-		color: #171717;
-	}
-	.primary:hover {
-		background: #fff;
-	}
-	.primary:disabled {
-		opacity: 0.4;
-		cursor: default;
-	}
-	.stop,
-	.quiet {
-		background: none;
-		color: #ff6467;
-	}
-	.quiet {
-		color: var(--soft);
-	}
-	.chosen {
+	.window .chosen {
 		box-shadow:
 			0 0 0 2px #131313,
 			0 0 0 3.5px #fafafa;
-	}
-	.question .buttons {
-		margin: 12px -14px -8px;
-		padding: 8px 8px 0 14px;
-		border-top: 1px solid #ffffff14;
-	}
-	.question .buttons small {
-		margin-right: auto;
-	}
-	.chip {
-		display: inline-block;
-		margin-top: 6px;
-		padding: 1px 8px;
-		border-radius: 7px;
-		background: #052f4a;
-		color: #74d4ff;
-		font-size: 12px;
-		font-weight: 600;
-	}
-	.window .asks {
-		margin: 5px 0 4px;
-		font-weight: 600;
-	}
-	.option {
-		display: flex;
-		align-items: center;
-		gap: 13px;
-		padding: 6px 0;
-	}
-	label.option {
-		cursor: pointer;
-	}
-	.option b {
-		font-weight: 560;
-	}
-	.key {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 31px;
-		height: 31px;
-		border: 1px solid #ffffff1a;
-		border-radius: 50%;
-		background: #242424;
-		color: #d4d4d4;
-		font-size: 12.5px;
-	}
-	label.option:hover .key {
-		background: #333;
-	}
-	.option:has(:checked) .key {
-		background: #fafafa;
-		color: #171717;
-	}
-	.own {
-		flex: 1;
-		padding: 5px 12px;
-		border: 1px solid #ffffff1a;
-		border-radius: 10px;
-		background: #0f0f0f;
-		color: #8f8f8f;
 	}
 	.steps {
 		margin-top: 9px;
@@ -340,13 +142,6 @@ const options = [
 	}
 	.steps li {
 		margin: 2px 0 0;
-	}
-	.write {
-		display: block;
-		margin: 11px 11px 0 0;
-		color: var(--soft);
-		font-size: 12.5px;
-		text-align: right;
 	}
 	output {
 		display: block;
@@ -363,20 +158,11 @@ const options = [
 		color: var(--ink);
 	}
 	@media (max-width: 560px) {
+		.window {
+			--u: 0.94px;
+		}
 		.stage {
 			padding: 16px 10px 12px;
-		}
-		.question .buttons {
-			gap: 0;
-		}
-		.question button {
-			padding-inline: 10px;
-		}
-		.question .buttons small {
-			font-size: 11.5px;
-		}
-		.question .quiet {
-			padding-inline: 6px;
 		}
 	}
 </style>

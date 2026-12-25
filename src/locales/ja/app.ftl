@@ -33,7 +33,12 @@ app-confirm = 確認
 app-permission = 権限の確認
 app-allow = 許可
 app-deny = 拒否
+# What the tool is given that waits for a permission.
+app-permission-input = 入力
 app-question = Claude からの質問
+app-question-other = その他（自分の言葉で答える）
+app-plan = 計画の承認
+app-screen-permission = 画面の許可
 app-answer = 回答する
 app-continue = 続けて指示する
 app-interrupt = 割り込んで指示する

@@ -182,8 +182,7 @@ export function run(root: HTMLElement) {
 	// Its highest is with the longer question.
 	reserve(find(".app"), [
 		(copy) => {
-			copy.querySelector("[data-card]")?.setAttribute("style", "display: grid");
-			copy.querySelector(".field")?.setAttribute("style", "display: none");
+			copy.querySelector("[data-card]")?.setAttribute("style", "display: block");
 			copy.querySelector("[data-note]")?.removeAttribute("hidden");
 		},
 	]);

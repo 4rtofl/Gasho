@@ -1,0 +1,284 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What an agent waits for an answer to, as the app shows it: between the pages of the conversation and the field, in the
+// one frame around them, so that the next request can be written meanwhile. Only its heading tells its kind by its color.
+// Its buttons, and the options of a question, come from the figure, which knows what they do. --u is a pixel of the app,
+// and the window around it a container, by which it is narrow.
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import ClipboardList from "@lucide/astro/icons/clipboard-list";
+import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import MonitorSmartphone from "@lucide/astro/icons/monitor-smartphone";
+import PencilLine from "@lucide/astro/icons/pencil-line";
+import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import type { HTMLAttributes } from "astro/types";
+import { text } from "../../texts.ts";
+
+interface Props extends HTMLAttributes<"div"> {
+	kind: "permission" | "question" | "plan" | "screen";
+	/** Of a permission: the tool, and what it is to work on. */
+	tool?: string;
+	on?: string;
+	/** Of a question: what it is about, and what it asks. */
+	about?: string;
+	question?: string;
+}
+const { kind, tool, on, about, question, ...rest } = Astro.props;
+const { icon: Icon, name } = {
+	permission: { icon: ShieldAlert, name: text("app-permission") },
+	question: { icon: MessageCircleQuestion, name: text("app-question") },
+	plan: { icon: ClipboardList, name: text("app-plan") },
+	screen: { icon: MonitorSmartphone, name: text("app-screen-permission") },
+}[kind];
+---
+
+<div class="asks" data-kind={kind} {...rest}>
+	<div class="head">
+		<Icon />
+		<div>
+			<div class="kind">{name}{question && <i>1</i>}</div>
+			{tool && <div class="tool"><b>{tool}</b><span>{on}</span></div>}
+			<slot name="what" />
+		</div>
+	</div>
+	{tool && <div class="input"><ChevronRight />{text("app-permission-input")}</div>}
+	{question && <><span class="about">{about}</span><div class="asked">{question}</div></>}
+	<slot />
+	{question && <div class="option"><i><PencilLine /></i><span class="own">{text("app-question-other")}</span></div>}
+	<div class="answers"><slot name="answers" /></div>
+</div>
+
+<style>
+	.asks {
+		--icon: 16;
+		padding: calc(13 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u));
+		border-bottom: 1px solid var(--edge, #ffffff1f);
+		color: var(--text, #fafafa);
+		font-size: calc(14 * var(--u));
+		line-height: 1.5;
+		text-align: left;
+	}
+	.asks :global(svg) {
+		flex: none;
+		width: calc(var(--icon) * var(--u));
+		height: calc(var(--icon) * var(--u));
+	}
+	.head {
+		display: flex;
+		gap: calc(8 * var(--u));
+	}
+	.head > :global(svg) {
+		margin-top: calc(1 * var(--u));
+		color: #ffb900;
+	}
+	.head > div {
+		min-width: 0;
+	}
+	.kind {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		color: #ffd230;
+		font-size: calc(12 * var(--u));
+	}
+	[data-kind="plan"] .kind {
+		color: #c4b4ff;
+	}
+	[data-kind="plan"] .head > :global(svg) {
+		color: #a684ff;
+	}
+	[data-kind="question"] .kind {
+		color: var(--soft);
+		font-weight: 500;
+	}
+	[data-kind="question"] .head > :global(svg) {
+		color: #00bcff;
+	}
+	.kind i {
+		display: grid;
+		place-items: center;
+		min-width: calc(18 * var(--u));
+		height: calc(18 * var(--u));
+		border-radius: calc(9 * var(--u));
+		background: color-mix(in srgb, var(--text, #fafafa) 8%, transparent);
+		font-size: calc(10.5 * var(--u));
+		font-style: normal;
+	}
+	.tool {
+		display: flex;
+		gap: calc(8 * var(--u));
+		align-items: baseline;
+		margin-top: calc(2 * var(--u));
+		font-family: var(--mono);
+	}
+	.tool b {
+		font-weight: 500;
+	}
+	.tool span {
+		overflow: hidden;
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.input {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+		margin-top: calc(4 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+
+	.about {
+		display: inline-block;
+		margin-top: calc(9 * var(--u));
+		padding: calc(1 * var(--u)) calc(7 * var(--u));
+		border-radius: calc(8 * var(--u));
+		background: #00a6f426;
+		color: #74d4ff;
+		font-size: calc(11.5 * var(--u));
+		font-weight: 500;
+	}
+	.asked {
+		margin: calc(3 * var(--u)) 0 calc(4 * var(--u));
+		font-weight: 500;
+	}
+	/* The rows are the figure's, but for the last. */
+	.asks :global(.option) {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+		width: calc(100% + 16 * var(--u));
+		margin: 0 calc(-8 * var(--u));
+		padding: calc(5 * var(--u)) calc(8 * var(--u));
+		border: 0;
+		border-radius: calc(14 * var(--u));
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		white-space: normal;
+	}
+	.asks :global(.option b) {
+		display: block;
+		font-weight: 500;
+	}
+	.asks :global(.option small) {
+		display: block;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.asks :global(.option > i) {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(32 * var(--u));
+		height: calc(32 * var(--u));
+		border: 1px solid #ffffff0f;
+		border-radius: 50%;
+		background: #ffffff0d;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+		font-style: normal;
+		font-weight: 500;
+	}
+	.asks :global(:is(button, label).option:hover) {
+		background: #ffffff0a;
+	}
+	.asks :global(:is(.option.on, .option:has(:checked))) {
+		background: #ffffff0f;
+	}
+	.asks :global(:is(.option.on, .option:has(:checked)) > i) {
+		border-color: #00bcff4d;
+		background: #00a6f426;
+		color: #74d4ff;
+	}
+	.own {
+		flex: 1;
+		padding: calc(5 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge, #ffffff1f);
+		border-radius: calc(10 * var(--u));
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+
+	.answers {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		margin-top: calc(9 * var(--u));
+	}
+	.answers > :global(*) {
+		padding: calc(6 * var(--u)) calc(12 * var(--u));
+		border: 0;
+		border-radius: calc(10 * var(--u));
+		background: color-mix(in srgb, var(--text, #fafafa) 8%, transparent);
+		color: inherit;
+		font: 500 calc(12 * var(--u)) / 1.5 var(--app-font);
+		white-space: nowrap;
+	}
+	.answers > :global(.always) {
+		overflow: hidden;
+		max-width: 100%;
+		text-overflow: ellipsis;
+	}
+	.answers > :global(.primary) {
+		background: var(--primary, #e5e5e5);
+		color: var(--on-primary, #171717);
+	}
+	.answers > :global(:is(.deny, .quiet)) {
+		background: none;
+		color: #ff6467;
+	}
+	.answers > :global(.quiet) {
+		color: var(--soft);
+	}
+	.answers > :global(:is(.off, :disabled)) {
+		opacity: 0.4;
+	}
+	.answers > :global(button:not(:disabled)) {
+		cursor: pointer;
+	}
+	.answers > :global(button:not(:disabled):hover) {
+		background: color-mix(in srgb, var(--text, #fafafa) 15%, transparent);
+	}
+	.answers > :global(.primary:not(:disabled):hover) {
+		background: #fff;
+	}
+	.answers > :global(button:focus-visible) {
+		outline: 2px solid #fafafa;
+		outline-offset: 2px;
+	}
+	/* How many are answered comes first, on a line of its own under the options. */
+	[data-kind="question"] .answers {
+		margin: calc(8 * var(--u)) calc(-12 * var(--u)) calc(-7 * var(--u));
+		padding: calc(7 * var(--u)) 0 0 calc(12 * var(--u));
+		border-top: 1px solid #ffffff0f;
+	}
+	[data-kind="question"] .answers > :global(.count) {
+		margin-right: auto;
+		padding: 0;
+		background: none;
+		color: var(--soft);
+		font-weight: 400;
+	}
+
+	/* As narrow as on a phone, the buttons still have to be in one line. */
+	@container (max-width: 400px) {
+		.input {
+			display: none;
+		}
+		.answers {
+			gap: calc(4 * var(--u));
+			margin-right: calc(-12 * var(--u));
+		}
+		.answers > :global(*) {
+			padding-inline: calc(8 * var(--u));
+		}
+	}
+</style>

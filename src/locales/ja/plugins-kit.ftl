@@ -41,8 +41,6 @@ plugins-kit-took-minutes = { $time } · { $count } 分
 plugins-kit-took-seconds = { $time } · { $count } 秒
 # app-prompt, as the small pictures of the cards have it.
 plugins-kit-prompt = { $count } 件目・あなた・{ $time }
-# What the tool is given that waits for a permission.
-plugins-kit-permission-input = 入力
 
 ## The pages and panels of the plugins
 

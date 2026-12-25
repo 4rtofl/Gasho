@@ -8,20 +8,18 @@
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Bell from "@lucide/astro/icons/bell";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
 import CircleUser from "@lucide/astro/icons/circle-user";
 import FolderOpen from "@lucide/astro/icons/folder-open";
-import List from "@lucide/astro/icons/list";
 import Plus from "@lucide/astro/icons/plus";
-import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
 import { text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import { repositories } from "../home/sample.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
+import Asks from "../window/Asks.astro";
 import { menu } from "../window/menu.ts";
+import Prompt from "../window/Prompt.astro";
 import { agents } from "./agents.ts";
 
 const [repository] = repositories;
@@ -58,12 +56,11 @@ const [repository] = repositories;
 					</div>
 					<div class="talk"><small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{agent.asked}</div>
 					<div class="composer">
-						<div class="pager"><ChevronLeft /><span><i />1 / 1<ChevronRight /><List />{text("app-list")}</span></div>
-						<div class="card">
-							<b class="kind"><ShieldAlert />{text("app-permission")}</b>
-							<div class="command"><b>Bash</b> {agent.command}</div>
-							<div class="buttons"><span class="allow">{text("app-allow")}</span>{"always" in agent && <span class="always">{agent.always}</span>}<span class="deny">{text("app-deny")}</span></div>
-						</div>
+						<Prompt>
+							<Asks kind="permission" tool="Bash" on={agent.command}>
+								<Fragment slot="answers"><span class="primary">{text("app-allow")}</span>{"always" in agent && <span class="always">{agent.always}</span>}<span class="deny">{text("app-deny")}</span></Fragment>
+							</Asks>
+						</Prompt>
 					</div>
 					<div class="limits">{[{ name: text("agents-context"), percent: 38 }, ...agent.limits].map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
 				</div>
@@ -107,7 +104,7 @@ const [repository] = repositories;
 
 	.window {
 		--across: 1080;
-		--down: 480;
+		--down: 512;
 		--side: 214;
 		--gutter: 120;
 		--soft: #a3a3a3;
@@ -148,10 +145,6 @@ const [repository] = repositories;
 	.about small,
 	.place,
 	.place span,
-	.pager,
-	.pager span,
-	.kind,
-	.buttons,
 	.limits,
 	.limits span {
 		display: flex;
@@ -289,71 +282,6 @@ const [repository] = repositories;
 		right: calc(var(--gutter) * var(--u));
 		bottom: calc(52 * var(--u));
 		left: calc(var(--gutter) * var(--u));
-		padding: 0 calc(8 * var(--u)) calc(8 * var(--u));
-		border: 1px solid #ffffff38;
-		border-radius: calc(18 * var(--u));
-		background: #141414;
-	}
-	.pager {
-		--icon: 14;
-		justify-content: space-between;
-		height: calc(38 * var(--u));
-		padding: 0 calc(8 * var(--u));
-		color: var(--soft);
-	}
-	.pager span {
-		gap: calc(11 * var(--u));
-		font-size: calc(12 * var(--u));
-	}
-	.pager i {
-		width: calc(6 * var(--u));
-		height: calc(18 * var(--u));
-		border-radius: calc(2.5 * var(--u));
-		background: #79c0ff;
-		box-shadow:
-			0 0 0 calc(2 * var(--u)) #141414,
-			0 0 0 calc(3 * var(--u)) #fafafa;
-	}
-	.card {
-		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
-		border: 1px solid #fe9a0059;
-		border-radius: calc(13 * var(--u));
-		background: #1a1508;
-	}
-	.kind {
-		gap: calc(8 * var(--u));
-		color: #ffb900;
-		font-weight: 560;
-	}
-	.command {
-		margin: calc(5 * var(--u)) 0 calc(13 * var(--u));
-		padding-left: calc(23 * var(--u));
-		color: #d4d4d4;
-		font-family: var(--mono);
-	}
-	.command b {
-		margin-right: calc(6 * var(--u));
-		color: #fafafa;
-	}
-	.buttons {
-		gap: calc(8 * var(--u));
-	}
-	.buttons span {
-		padding: calc(5 * var(--u)) calc(13 * var(--u));
-		border-radius: calc(10 * var(--u));
-		font-weight: 560;
-	}
-	.allow {
-		background: #e5e5e5;
-		color: #171717;
-	}
-	.always {
-		overflow: hidden;
-		background: #2a2a2a;
-		text-overflow: ellipsis;
-	}
-	.deny {
-		color: #ff6467;
 	}
 	.limits {
 		position: absolute;
@@ -402,7 +330,7 @@ const [repository] = repositories;
 	@media (max-width: 640px) {
 		.window {
 			--across: 560;
-			--down: 480;
+			--down: 512;
 			--side: 0;
 			--gutter: 20;
 		}
@@ -424,13 +352,6 @@ const [repository] = repositories;
 		}
 		.limits i {
 			width: calc(26 * var(--u));
-		}
-		.buttons {
-			flex-wrap: wrap;
-			gap: calc(6 * var(--u));
-		}
-		.buttons span {
-			padding-inline: calc(10 * var(--u));
 		}
 		.composer {
 			--gutter: 12;

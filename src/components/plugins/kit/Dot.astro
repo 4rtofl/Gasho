@@ -3,12 +3,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The state of a session in the sidebar, in the tabs and in its header: each of them from when until when.
+// The state of a session in the sidebar, in the tabs and in its header: each of them from when until when. One that
+// waits for an answer has a bell until it is opened (`waiting`), and then `asks`.
 import Bell from "@lucide/astro/icons/bell";
 import type { When } from "../../film/script.ts";
 
 export interface Is {
-	is: "busy" | "idle" | "waiting";
+	is: "busy" | "idle" | "waiting" | "asks";
 	when?: When;
 }
 interface Props {
@@ -41,7 +42,8 @@ const { states } = Astro.props;
 		place-items: center;
 		background: none;
 	}
-	.busy {
+	.busy,
+	.asks {
 		background: #fe9a00;
 	}
 	:global([data-playing]) .busy {

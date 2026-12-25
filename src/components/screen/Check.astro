@@ -6,13 +6,11 @@
 // An agent checks the app on another computer's screen. What the reader lets it do decides where it is asked about and
 // how far it gets (rules.ts). It is drawn at its end, with what the agent found, and played from the first question for
 // one choice after another. The reader can answer the questions, too.
-import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
-import List from "@lucide/astro/icons/list";
-import MonitorSmartphone from "@lucide/astro/icons/monitor-smartphone";
 import { text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
+import Asks from "../window/Asks.astro";
+import Prompt from "../window/Prompt.astro";
 import { ANSWERED, type Call, calls, decide, policies, type Said, type State, TAKES } from "./rules.ts";
 
 const names = {
@@ -95,21 +93,20 @@ const scenes = policies.map((policy) => {
 				<div class="turn"><small>{text("app-prompt", { count: 1, time: "14:02" })}</small>{text("screen-check-request")}</div>
 				<div class="reply"><small>{text("screen-check-answered", { time: "14:03" })}</small>{text("screen-check-answer")}</div>
 				<div class="composer">
-					<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />{text("app-list")}</div>
-					<div class="card" data-card>
-						<MonitorSmartphone />
-						<div>
-							<small class="kind">{text("screen-permission")}</small>
-							<b data-asks>{wants.view}</b>
-							<small class="note" data-note hidden>{text("screen-permission-note")}</small>
-						</div>
-						<div class="buttons">
-							<button type="button" class="primary" data-answer="once">{text("screen-answer-once")}</button>
-							<button type="button" data-answer="always">{text("screen-answer-always")}</button>
-							<button type="button" class="deny" data-answer="deny">{text("screen-answer-deny")}</button>
-						</div>
-					</div>
-					<span class="field" aria-hidden="true"><span class="while">{text("app-interrupt")}</span><span class="after">{text("app-continue")}</span></span>
+					<Prompt>
+						<Asks kind="screen" data-card>
+							<Fragment slot="what">
+								<b data-asks>{wants.view}</b>
+								<small data-note hidden>{text("screen-permission-note")}</small>
+							</Fragment>
+							<Fragment slot="answers">
+								<button type="button" class="primary" data-answer="once">{text("screen-answer-once")}</button>
+								<button type="button" data-answer="always">{text("screen-answer-always")}</button>
+								<button type="button" class="deny" data-answer="deny">{text("screen-answer-deny")}</button>
+							</Fragment>
+						</Asks>
+						<Fragment slot="says"><span class="while">{text("app-interrupt")}</span><span class="after">{text("app-continue")}</span></Fragment>
+					</Prompt>
 				</div>
 			</div>
 		</div>
@@ -183,7 +180,7 @@ const scenes = policies.map((policy) => {
 	}
 	.both {
 		display: grid;
-		grid-template-columns: minmax(0, 10fr) minmax(0, 13fr);
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 		gap: 24px;
 		padding: 0 24px 22px;
 	}
@@ -204,6 +201,8 @@ const scenes = policies.map((policy) => {
 	}
 	.app {
 		--soft: #a3a3a3;
+		--u: 0.94px;
+		container-type: inline-size;
 		display: flex;
 		flex: 1;
 		flex-direction: column;
@@ -229,125 +228,31 @@ const scenes = policies.map((policy) => {
 		visibility: hidden;
 	}
 	.composer {
+		--tick: #e3b341;
 		margin-top: auto;
-		padding: 0 9px 11px;
-		border: 1px solid #ffffff24;
-		border-radius: 20px;
-		background: #131313;
 	}
-	.pager {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		margin: 0 -9px 9px;
-		padding: 8px 16px;
-		border-bottom: 1px solid #ffffff14;
-		color: #d4d4d4;
-		font-size: 12.5px;
-	}
-	.pager :global(svg) {
-		flex: none;
-		width: 15px;
-		height: 15px;
-	}
-	.pager :global(svg:first-child) {
-		margin-right: auto;
-	}
-	.pager i {
-		width: 7px;
-		height: 19px;
-		border-radius: 3px;
-		background: #e3b341;
-		box-shadow:
-			0 0 0 2px #131313,
-			0 0 0 3px #fafafa;
-	}
-	.card {
-		display: grid;
-		grid-template-columns: 17px minmax(0, 1fr);
-		gap: 0 9px;
-		align-content: start;
-		padding: 11px 13px 12px;
-		border: 1px solid #fe9a0080;
-		border-radius: 14px;
-		background: #191610;
-	}
-	.card > :global(svg) {
-		width: 17px;
-		height: 17px;
-		margin-top: 3px;
-		color: #ffb900;
-	}
-	.card b {
-		font-size: 14px;
-		font-weight: 560;
-	}
-	.card .kind {
-		color: #ffd230;
-	}
-	.buttons {
-		display: flex;
-		flex-wrap: wrap;
-		grid-column: 1 / -1;
-		gap: 8px;
-		margin-top: 10px;
-	}
-	.buttons button {
-		padding: 6px 13px;
-		border: 0;
-		border-radius: 10px;
-		background: #2a2a2a;
-		color: #fafafa;
-		font: 560 12.5px / 1.6 var(--app-font);
-		white-space: nowrap;
-		cursor: pointer;
-	}
-	.buttons button:hover {
-		background: #383838;
-	}
-	.buttons button:focus-visible {
-		outline: 2px solid #fafafa;
-		outline-offset: 2px;
+	.composer b {
+		font-weight: 500;
 	}
 	/* It answers by itself. */
-	.buttons [data-pressed] {
+	.composer [data-pressed] {
 		outline: 2px solid #fafafa;
 		outline-offset: 2px;
 	}
-	.buttons .primary {
-		background: #e5e5e5;
-		color: #171717;
-	}
-	.buttons .primary:hover {
-		background: #fff;
-	}
-	.buttons .deny {
-		padding-inline: 8px;
-		background: none;
-		color: #ff6467;
-	}
-	.field {
-		padding: 2px 8px 34px;
-		color: #7d7d7d;
-	}
-	[data-stage="asks"] .composer {
-		border-color: #6b4a08;
-	}
-	.check:not([data-stage="asks"]) .card,
-	[data-stage="asks"] .field {
+	.check:not([data-stage="asks"]) [data-card] {
 		display: none;
 	}
-	[data-stage="asks"] .pager i {
-		background: #79b8ff;
+	[data-stage="asks"] .composer {
+		--tick: #79b8ff;
 	}
-	[data-stage="done"] .pager i {
-		background: #56d364;
+	[data-stage="done"] .composer {
+		--tick: #56d364;
 	}
 	[data-stage="done"] .reply {
 		visibility: visible;
 	}
-	[data-stage="works"] .after,
-	.check:not([data-stage="works"]) .while {
+	:is([data-stage="asks"], [data-stage="works"]) .after,
+	.check:not([data-stage="asks"], [data-stage="works"]) .while {
 		display: none;
 	}
 
@@ -701,26 +606,8 @@ const scenes = policies.map((policy) => {
 			--across: 540;
 		}
 		.app {
+			--u: 0.9px;
 			padding: 14px 10px 10px;
-		}
-		.card {
-			padding-inline: 10px;
-		}
-		.pager {
-			margin-inline: -6px;
-		}
-		.buttons {
-			gap: 5px;
-		}
-		.buttons button {
-			padding-inline: 10px;
-			font-size: 12px;
-		}
-		.buttons .deny {
-			padding-inline: 3px;
-		}
-		.composer {
-			padding-inline: 6px;
 		}
 	}
 	@media (scripting: none) {

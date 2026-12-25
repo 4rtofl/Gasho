@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The first screen's drawing: what the reader can decide, each with a line that goes into the app.
-import { type DialShape, drawDial } from "./dial.ts";
+import { choices, type DialShape, drawDial } from "./dial.ts";
 
 const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: DialShape }[] = [
 	{
@@ -123,7 +123,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 					<path class="ring" d={drawing.ring} stroke={`url(#ring-${fit})`} />
 					<path class="ticks" d={drawing.ticks} />
 					{drawing.lines.map(({ topic, path, lead, dot, name, choice }, line) => (
-						<a href={`#${topic.id}`} data-line={line} aria-label={`${topic.name}：${topic.choice}`}>
+						<a href={`#${topic.id}`} data-line={line} aria-label={`${topic.name}：${choices[topic.id]}`}>
 							<path class="line" d={path} pathLength="1" style={`--nth: ${line}`} />
 							<path class="lead" d={lead} />
 							<path class="pulse" d={path} style={delay(line)} />
@@ -133,7 +133,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 							</text>
 							{shape.choiceSize > 0 && (
 								<text class="choice" x={choice[0].toFixed(1)} y={choice[1].toFixed(1)} font-size={shape.choiceSize}>
-									{topic.choice}
+									{choices[topic.id]}
 								</text>
 							)}
 						</a>

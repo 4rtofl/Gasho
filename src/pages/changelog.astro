@@ -11,6 +11,7 @@ import { type Author as AuthorName, authors } from "../authors.ts";
 import Author from "../components/Author.astro";
 import ReleaseRow from "../components/changelog/ReleaseRow.astro";
 import { changelog } from "../components/changelog/releases.ts";
+import { edition } from "../facts.ts";
 import Page from "../layouts/Page.astro";
 
 const rows = await changelog();
@@ -21,7 +22,7 @@ const lineEnd = (author: AuthorName) =>
 
 const words = [
 	["アプリ", "macOS・Linux・Windows のデスクトップアプリ"],
-	["Gasho Canary", "新機能を先に試せるアプリ。現在はこちらを配布しています"],
+	["Gasho Canary", edition.word],
 	["Web 版", "ブラウザーで開く画面"],
 	["サーバー", "アプリや Web 版と、各マシンの daemon の間の通信を中継するプログラム（gasho-hub）"],
 	["daemon", "エージェントを実行するマシンにインストールするプログラム（gasho-daemon）"],

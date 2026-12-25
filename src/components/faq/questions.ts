@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { edition, grouped, titleAnswerLetters, titlePromptLetters, webPort } from "../../facts.ts";
 import { browserOnly } from "../plugins/catalog.ts";
 
 const plugins =
@@ -60,7 +61,7 @@ export const groups = [
 				id: "browser",
 				q: "ブラウザーでも使えますか？",
 				a: [
-					"使えます。Gasho サーバーと一緒にブラウザー用の画面もインストールされ、<code>http://&lt;Gasho サーバー&gt;:7740</code> で開けます。初回は登録コードの入力が必要です。",
+					`使えます。Gasho サーバーと一緒にブラウザー用の画面もインストールされ、<code>http://&lt;Gasho サーバー&gt;:${webPort}</code> で開けます。初回は登録コードの入力が必要です。`,
 					`ふだんは、アプリを使うことをおすすめします。Gasho 本体の新機能は、アプリにだけ追加しています。${plugins}どちらで開いても、表示されるセッションは同じです。`,
 				],
 			},
@@ -73,7 +74,7 @@ export const groups = [
 				id: "canary",
 				q: "Gasho Canary とは何ですか？",
 				a: [
-					"新機能を先に試せるアプリで、現在配布しているのはこの Gasho Canary です。試験中の機能（Beta）も入っています。更新したバージョンが起動しないときは、自動で前のバージョンに戻ります。正式版の Gasho は、これから公開する予定です。",
+					`${edition.answer}試験中の機能（Beta）も入っています。更新したバージョンが起動しないときは、自動で前のバージョンに戻ります。${edition.later}`,
 				],
 			},
 		],
@@ -94,7 +95,7 @@ export const groups = [
 				id: "tokens",
 				q: "Gasho を使うと、エージェントの使用量は増えますか？",
 				a: [
-					"増えます。増えるのは、次の 2 つの分です。セッションの開始時に、工程や図をアプリに表示させるための指示文をエージェントに渡します。回答が終わるたびに、指示の先頭 300 文字と回答の 6,000 文字までを Claude の Haiku モデルに渡し、見出しを作ります。Codex などのセッションの見出しも、同じマシンの Claude Code で作ります。見出しを作らない設定は、まだありません。",
+					`増えます。増えるのは、次の 2 つの分です。セッションの開始時に、工程や図をアプリに表示させるための指示文をエージェントに渡します。回答が終わるたびに、指示の先頭 ${titlePromptLetters} 文字と回答の ${grouped(titleAnswerLetters)} 文字までを Claude の Haiku モデルに渡し、見出しを作ります。Codex などのセッションの見出しも、同じマシンの Claude Code で作ります。見出しを作らない設定は、まだありません。`,
 					'<a href="/docs/usage/#会話の表示">回答の 1 行目を見出しとして使う方法</a>',
 				],
 			},

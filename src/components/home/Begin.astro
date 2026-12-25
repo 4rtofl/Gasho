@@ -9,39 +9,27 @@ import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Copy from "@lucide/astro/icons/copy";
 import KeyRound from "@lucide/astro/icons/key-round";
+import { alone, commands } from "../../install.ts";
 import { requests } from "../window/scenes.ts";
 
 const code = [..."ABCD-2345"];
-/** All that is pasted for a single machine, as in docs/getting-started.md. In the parts between which a line may end. */
-const commands = [
-	{
-		does: "Gasho サーバー（gasho-hub）をインストール",
-		parts: ["curl -fsSL", "https://gasho.4rtofl.org/hub/install.sh | sh"],
-	},
-	{ does: "登録コードを発行", parts: ["gasho-hub pair"] },
-	{
-		does: "gasho-daemon をインストールしてサーバーに接続",
-		parts: [
-			"curl -fsSL",
-			"https://gasho.4rtofl.org/daemon/install.sh |",
-			"sh -s -- --server http://127.0.0.1:7742",
-			"--code <登録コード>",
-		],
-	},
-	{
-		does: "Claude Code の確認と通知を受け取る hooks を追加",
-		parts: ["gasho-daemon hooks install"],
-	},
-];
+/** What each command for a single machine does. */
+const about: Record<(typeof alone)[number], string> = {
+	hub: "Gasho サーバー（gasho-hub）をインストール",
+	pair: "登録コードを発行",
+	daemon: "gasho-daemon をインストールしてサーバーに接続",
+	hooks: "Claude Code の確認と通知を受け取る hooks を追加",
+};
+const steps = alone.map((name) => ({ does: about[name], parts: commands[name] }));
 const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---
 
 <ol>
 	<li>
 		<b>マシンにインストールする</b>
-		<p>Claude&nbsp;Code か Codex にログイン済みの Mac または Linux で、次の {commands.length}&nbsp;つのコマンドを順に実行します。</p>
+		<p>Claude&nbsp;Code か Codex にログイン済みの Mac または Linux で、次の {steps.length}&nbsp;つのコマンドを順に実行します。</p>
 		<div class="seen commands">
-			{commands.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={`コピー：${parts.join(" ")}`} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
+			{steps.map(({ does, parts }) => <div><small>{does}</small><code>{parts.map((part) => <><span>{part}</span>{" "}</>)}</code><button type="button" aria-label={`コピー：${parts.join(" ")}`} data-copies={parts.join(" ")} hidden><Copy size={14} /><Check size={14} /></button></div>)}
 		</div>
 	</li>
 	<li>

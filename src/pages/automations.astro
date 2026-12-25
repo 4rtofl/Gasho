@@ -7,6 +7,7 @@ import Day from "../components/automations/Day.astro";
 import Make from "../components/automations/Make.astro";
 import Copy from "../components/Copy.astro";
 import Table from "../components/Table.astro";
+import { reactionSessions } from "../facts.ts";
 import Page from "../layouts/Page.astro";
 
 const limits = [
@@ -31,7 +32,7 @@ const limits = [
 	{
 		name: "起動回数の上限",
 		cells: [
-			"すべての自動処理を合わせて、1 日 20 セッションまでです。同じイベントに対しては、1 つの自動処理につき 1 回だけ起動します。",
+			`すべての自動処理を合わせて、1 日 ${reactionSessions} セッションまでです。同じイベントに対しては、1 つの自動処理につき 1 回だけ起動します。`,
 		],
 	},
 	{

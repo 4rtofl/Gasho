@@ -6,6 +6,7 @@
 // Where a picture of the screen goes, and where a typed text comes from: what each place keeps is in its frame, in the
 // form that it is kept in. Where a picture only passes, it is faint.
 import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { eventDays, recordMegabytes, typedLetters } from "../../facts.ts";
 
 const things = [
 	{ id: "shot", name: "スクリーンショット" },
@@ -19,14 +20,18 @@ const places = [
 		typed: {
 			kept: '{"type":"type_text",\n "text":"wrong"}',
 			word: "全文が残る",
-			about: "<code>senju.jsonl</code> に記録されます。16 MB を超えると、古いものから削除されます。",
+			about: `<code>senju.jsonl</code> に記録されます。${recordMegabytes} MB を超えると、古いものから削除されます。`,
 		},
 	},
 	{
 		name: "Gasho サーバー",
 		program: "gasho-hub",
 		shot: { kept: false, word: "残らない", about: "エージェントのマシンに中継するだけです。" },
-		typed: { kept: "打つ「wrong」", word: "80 文字まで残る", about: "操作の記録に 7 日間残ります。" },
+		typed: {
+			kept: "打つ「wrong」",
+			word: `${typedLetters} 文字まで残る`,
+			about: `操作の記録に ${eventDays} 日間残ります。`,
+		},
 	},
 	{
 		name: "エージェントのマシン",

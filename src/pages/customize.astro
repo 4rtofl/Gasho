@@ -7,15 +7,24 @@ import MoveHorizontal from "@lucide/astro/icons/move-horizontal";
 import Copy from "../components/Copy.astro";
 import App from "../components/customize/App.astro";
 import Lines from "../components/customize/Lines.astro";
-import { requests, themes } from "../components/customize/values.ts";
+import { plugins as parts, requests, themes } from "../components/customize/values.ts";
 import Written from "../components/customize/Written.astro";
 import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
 import Table from "../components/Table.astro";
+import { pluginPlaces } from "../facts.ts";
 import Page from "../layouts/Page.astro";
 
 const both = "アプリとブラウザー";
-/** Whether some of these plugins show in the browser only, for now. */
-const away = (...ids: string[]) => browserOnly.some(({ id }) => ids.includes(id));
+/** The plugins that the second way shows, and those of them that show in the browser only, for now. */
+const shown = parts.map(({ id }) => id);
+const away = browserOnly.filter(({ id }) => shown.includes(id));
+const these =
+	away.length === shown.length
+		? `この ${shown.length} つ`
+		: away
+				.map(({ name }) => name)
+				.join("・")
+				.replace(/[a-z]$/i, "$& ");
 const depths = [
 	{ id: "color", name: "配色を変える", written: "JSON ファイル 1 つ", works: both },
 	{
@@ -28,7 +37,7 @@ const depths = [
 		id: "rules",
 		name: "プラグインの動作を変える",
 		written: "Claude が書き換える短いコード",
-		works: away("kanban") ? "ブラウザー" : both,
+		works: away.some(({ id }) => id === "kanban") ? "ブラウザー" : both,
 	},
 	{
 		id: "own-parts",
@@ -89,7 +98,7 @@ const table = [
 				<h2>プラグインを追加する</h2>
 				<p>プラグインを使うと、タブ・ボタン・パネル・ページを追加できます。カタログには {plugins.length} 個あり、インストールすると、再起動しなくても画面に反映されます。スイッチを切り替えて、画面がどう変わるかを確認できます。</p>
 				<div class="inline"><Written depth={2} /></div>
-				{away("github-implement", "remote-control-shell", "ok", "kanban") && <p class="note">この 4 つは、今のところブラウザーで開いた Gasho でだけ動きます。アプリへの対応は<a href={issue}>こちらの Issue</a> で進めています。</p>}
+				{away.length > 0 && <p class="note">{these}は、今のところブラウザーで開いた Gasho でだけ動きます。アプリへの対応は<a href={issue}>こちらの Issue</a> で進めています。</p>}
 				<p class="more"><a href="/plugins/">プラグインの一覧を見る</a></p>
 			</section>
 
@@ -107,7 +116,7 @@ const table = [
 			<section id="own-parts" data-depth="4">
 				<Lines depth={4} />
 				<h2>プラグインを作る</h2>
-				<p>カタログにない機能は、プラグインとして自作できます。画面は React と TypeScript、エージェントを実行するマシンで動く処理は Node.js か Rust で書きます。ボタンや画面は、サイドバーや入力欄の下など <a href="/docs/plugins/#画面に追加できる場所">18 か所</a>に追加できます。</p>
+				<p>カタログにない機能は、プラグインとして自作できます。画面は React と TypeScript、エージェントを実行するマシンで動く処理は Node.js か Rust で書きます。ボタンや画面は、サイドバーや入力欄の下など <a href="/docs/plugins/#画面に追加できる場所">{pluginPlaces} か所</a>に追加できます。</p>
 				<p>コードの中のボタンの名前を書き換えると、画面の見本も変わります。実際に作るときも、作業中のフォルダーを Gasho に読み込ませておけば、保存するたびに画面が更新されます。</p>
 				<div class="inline"><Written depth={4} /></div>
 				{!typescriptInApp && <p class="note">TypeScript で作ったプラグインは、今のところブラウザーで開いた Gasho でだけ動きます。アプリで動かすには Rust で書きますが、現時点で追加できるのは、回答の文を選んだときに表示されるポップアップだけです。</p>}

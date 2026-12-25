@@ -9,6 +9,7 @@ import Check from "../components/screen/Check.astro";
 import Left from "../components/screen/Left.astro";
 import Stop from "../components/screen/Stop.astro";
 import Table from "../components/Table.astro";
+import { block, commands } from "../install.ts";
 import Page from "../layouts/Page.astro";
 
 /** What is different from the one line. */
@@ -141,7 +142,7 @@ const waits = [
 			<h2><span class="phrase">Gasho Senju を</span><span class="phrase">インストールする</span></h2>
 			<div class="text">
 				<p>アプリの「端末」の「＋」から登録コードを発行します。操作対象のパソコンが macOS か Linux なら、そのパソコンで次のコマンドを実行します。</p>
-				<pre><code>{"curl -fsSL https://gasho.4rtofl.org/senju/install.sh |\n  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>"}</code></pre>
+				<pre><code>{block(commands.senju)}</code></pre>
 				<div class="table"><Table heads={["OS", "追加の手順"]} rows={systems} quiet /></div>
 				<p>画面を操作できるのは、インストール後に起動した Claude Code・Codex・Antigravity のセッションです。Qwen Code には対応していません。<a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとのインストール方法と要件</a></p>
 			</div>

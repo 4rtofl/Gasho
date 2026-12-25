@@ -6,7 +6,7 @@
 import { Code } from "astro:components";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
-import { typescriptInApp } from "../../components/plugins/catalog.ts";
+import { inBrowser, typescriptInApp } from "../../components/plugins/catalog.ts";
 import Result from "../../components/plugins/make/Result.astro";
 import {
 	borrowed,
@@ -47,7 +47,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			<ol>
 				<li>
 					<h2>{typescriptInApp ? "SDK をインストールする" : "Gasho を開き、SDK をインストールする"}</h2>
-					{!typescriptInApp && <p>ボタンは、ブラウザーで開いた Gasho に表示されます。先に <code>http://&lt;マシン&gt;:7740</code> を開いておきます。<code>&lt;マシン&gt;</code> は、Gasho サーバーをインストールしたマシンの名前か IP アドレスに置き換えます（そのマシンで開く場合は <code>127.0.0.1</code>）。登録コードを求められたら、そのマシンで <code>gasho-hub pair</code> を実行し、発行されたコードを入力します。</p>}
+					{!typescriptInApp && <p>ボタンは、ブラウザーで開いた Gasho に表示されます。先に <code>{inBrowser}</code> を開いておきます。<code>&lt;マシン&gt;</code> は、Gasho サーバーをインストールしたマシンの名前か IP アドレスに置き換えます（そのマシンで開く場合は <code>127.0.0.1</code>）。登録コードを求められたら、そのマシンで <code>gasho-hub pair</code> を実行し、発行されたコードを入力します。</p>}
 					<p>SDK は GitHub Packages で公開しており、取得には GitHub のトークンが必要です。<code>read:packages</code> の権限だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作成し、次のコマンドの <code>&lt;トークン&gt;</code> を置き換えて実行します。</p>
 					<Code code={token} lang="sh" theme="css-variables" />
 					<p>トークンは <code>~/.npmrc</code> に保存されます。GitHub Packages のトークンをすでに設定している場合は、上書きされます。</p>

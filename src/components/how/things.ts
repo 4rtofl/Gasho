@@ -2,6 +2,18 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import {
+	appUpdateHours,
+	askedLetters,
+	catalogHours,
+	eventDays,
+	grouped,
+	keptLetters,
+	notificationDays,
+	serverUpdateMinutes,
+	shownLetters,
+	waitingLetters,
+} from "../../facts.ts";
 import type { Line, Part } from "./figure.ts";
 
 /** A line that something goes along; with a "<" it goes from the second part to the first. */
@@ -22,6 +34,8 @@ export interface Thing {
 	outside: Said;
 }
 
+const kept = `先頭 ${keptLetters}\u00a0文字`;
+
 export const things: Thing[] = [
 	{
 		id: "prompt",
@@ -31,13 +45,13 @@ export const things: Thing[] = [
 			many: [["app2-server"], ["server-daemon2"], ["daemon2-agent2"], ["agent2-ai"]],
 		},
 		stays: {
-			few: { server: "先頭 300 文字", agent: "全文", ai: "会話の記録" },
-			many: { server: "先頭 300 文字", agent2: "全文" },
+			few: { server: kept, agent: "全文", ai: "会話の記録" },
+			many: { server: kept, agent2: "全文" },
 		},
 		goes: ["アプリ → Gasho サーバー → gasho-daemon → エージェント"],
 		kept: [
 			"全文はエージェントを実行するマシン",
-			"先頭の 300 文字までは、Gasho サーバーの操作の記録に 7 日間残ります。送信待ちの間は、500 文字まで（日時を指定した指示は全文）を Gasho サーバーにも保存します。",
+			`先頭の ${keptLetters} 文字までは、Gasho サーバーの操作の記録に ${eventDays} 日間残ります。送信待ちの間は、${waitingLetters} 文字まで（日時を指定した指示は全文）を Gasho サーバーにも保存します。`,
 		],
 		outside: [
 			"エージェントの提供元",
@@ -52,13 +66,13 @@ export const things: Thing[] = [
 			many: [["<agent2-ai"], ["<daemon2-agent2"], ["<server-daemon2"], ["<app-server", "<app2-server"]],
 		},
 		stays: {
-			few: { server: "先頭 300 文字", agent: "全文", ai: "会話の記録" },
-			many: { server: "先頭 300 文字", agent2: "全文" },
+			few: { server: kept, agent: "全文", ai: "会話の記録" },
+			many: { server: kept, agent2: "全文" },
 		},
 		goes: ["エージェント → gasho-daemon → Gasho サーバー → アプリ", "その会話を開いているアプリにだけ届きます。"],
 		kept: [
 			"全文はエージェントを実行するマシン",
-			"先頭の 300 文字までは、Gasho サーバーの通知に 30 日間残ります。計画の承認待ちの間は、その計画を Gasho サーバーにも保存します。",
+			`先頭の ${keptLetters} 文字までは、Gasho サーバーの通知に ${notificationDays} 日間残ります。計画の承認待ちの間は、その計画を Gasho サーバーにも保存します。`,
 		],
 		outside: [
 			"エージェントの提供元と Anthropic",
@@ -75,11 +89,11 @@ export const things: Thing[] = [
 		stays: { few: { agent: "リポジトリ" }, many: { agent: "リポジトリ", agent2: "リポジトリ" } },
 		goes: [
 			"アプリに表示した部分だけ",
-			"開いたファイルと、会話に表示される編集やコマンドの結果（1 件 2,000 文字まで）が、回答と同じ経路で送られます。",
+			`開いたファイルと、会話に表示される編集やコマンドの結果（1 件 ${grouped(shownLetters)} 文字まで）が、回答と同じ経路で送られます。`,
 		],
 		kept: [
 			"エージェントを実行するマシン",
-			"開いたファイルの内容は、Gasho サーバーに保存しません。編集の許可待ちの間は、編集内容の 4,000 文字までを Gasho サーバーにも保存します。",
+			`開いたファイルの内容は、Gasho サーバーに保存しません。編集の許可待ちの間は、編集内容の ${grouped(askedLetters)} 文字までを Gasho サーバーにも保存します。`,
 		],
 		outside: [
 			"エージェントの提供元と GitHub",
@@ -111,7 +125,7 @@ export const things: Thing[] = [
 		stays: { few: {}, many: {} },
 		goes: [
 			"アプリと Gasho サーバーから外部サービスへ",
-			"更新の確認は、アプリが 1 時間ごと、Gasho サーバーが 30 分ごとに行います。プラグインの一覧は 6 時間ごとに取得します。",
+			`更新の確認は、アプリが ${appUpdateHours} 時間ごと、Gasho サーバーが ${serverUpdateMinutes} 分ごとに行います。プラグインの一覧は ${catalogHours} 時間ごとに取得します。`,
 		],
 		kept: ["保存なし"],
 		outside: [

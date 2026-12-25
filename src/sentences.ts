@@ -1,0 +1,149 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { readdirSync, readFileSync } from "node:fs";
+import type { AstroIntegration } from "astro";
+import { browserOnly, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
+import {
+	attachedFiles,
+	attachedMegabytes,
+	codeMinutes,
+	edition,
+	eventDays,
+	hooksPort,
+	hubPort,
+	keptLetters,
+	leastSleepMinutes,
+	notificationDays,
+	pluginPlaces,
+	reactionMinutes,
+	reactionPulls,
+	reactionSessions,
+	sleepMinutes,
+	tokenDays,
+	ubuntu,
+	webPort,
+} from "./facts.ts";
+import { alone, block, commands, startOnLinux } from "./install.ts";
+
+/** A sentence as it has to be, and what finds it with other values in it. */
+interface Sentence {
+	text: string;
+	other?: RegExp;
+}
+const say = (parts: TemplateStringsArray, ...values: (string | number)[]): Sentence => {
+	const others = parts.map((part, i) => {
+		const value = values[i] ?? "";
+		const any = value === "" ? "" : /^[\d.]+$/.test(String(value)) ? "[\\d,.]+" : ".+?";
+		return part.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&") + any;
+	});
+	return { text: parts.map((part, i) => part + (values[i] ?? "")).join(""), other: RegExp(others.join(""), "g") };
+};
+/** A command that has a block of its own. */
+const typed = (command: string): Sentence => ({ text: `\`\`\`sh\n${command}\n\`\`\`` });
+
+/** What docs/ says, with the pages that say it. One that no longer holds has to go from them. */
+const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
+	[say`${codeMinutes} 分間有効で、1 回だけ使用でき`, ["cli", "getting-started", "hub-setup", "troubleshooting"]],
+	[say`${sleepMinutes} 分間使用しなかったセッション`, ["iphone", "spec", "troubleshooting", "usage"]],
+	[say`休止するまでの時間（分）。初期値は ${sleepMinutes} |`, ["daemon-setup"]],
+	[say`で ${leastSleepMinutes} 分まで短縮`, ["troubleshooting"]],
+	[say`GitHub のイベントは ${reactionMinutes} 分ごとに確認`, ["automations"]],
+	[say`起動まで、${reactionMinutes} 分ほど`, ["automations"]],
+	[say`1 日 ${reactionSessions} 件`, ["automations"]],
+	[say`更新された ${reactionPulls} 件まで`, ["automations"]],
+	[say`1 回に ${attachedFiles} 個、合計 ${attachedMegabytes} MB まで`, ["usage"]],
+	[
+		say`先頭 ${keptLetters} 文字まで） | Gasho サーバーの \`~/.local/share/gasho/hub.db\` | ${eventDays} 日 |`,
+		["spec"],
+	],
+	[say`先頭 ${keptLetters} 文字まで） | 同じ \`hub.db\` | ${notificationDays} 日 |`, ["spec"]],
+	[say`トークンの使用量 | 同じ \`hub.db\` | ${tokenDays} 日 |`, ["spec"]],
+	[say`先頭 ${keptLetters} 文字は、Gasho サーバーの操作の記録に ${eventDays} 日間保存`, ["daemon-setup"]],
+	[say`同じように ${eventDays} 日間保存`, ["spec"]],
+	[say`| ${hubPort} | Gasho サーバーの \`gasho-hub\` |`, ["spec"]],
+	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
+	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],
+	[say`Ubuntu ${ubuntu} 以降`, ["getting-started", "troubleshooting"]],
+	[say`展開します。${edition.now}`, ["getting-started"]],
+	[say`Mac：\`${edition.name}.app\` を`, ["getting-started"]],
+	[say`「アプリケーション」の \`${edition.name}.app\` |`, ["uninstall"]],
+	[say`配布しているアプリの名前は、${edition.name} です。`, ["uninstall"]],
+	[say`「${edition.name} のバージョン … が出ています。」`, ["usage"]],
+	[typed(block(commands.hub)), ["hub-setup"]],
+	[typed(block(commands.pair)), ["hub-setup"]],
+	[typed(block(commands.daemonAway)), ["daemon-setup"]],
+	[typed(block(commands.hooks)), ["daemon-setup"]],
+	[typed(startOnLinux), ["getting-started"]],
+	...(["hub", "pair", "daemon", "hooks"] as const).map((name): (typeof said)[number] => [
+		typed(block(commands[name])),
+		["getting-started"],
+		(alone as readonly string[]).includes(name),
+	]),
+	[{ text: "ほかのプラグインの画面は、ブラウザーで開いた Gasho（" }, ["plugins"], browserOnly.length > 0],
+	[{ text: `ブラウザーで \`http://<Gasho サーバー>:${webPort}\` を開いて` }, ["plugins"], !typescriptInApp],
+];
+
+/** Stops the build where docs/ says something else than facts.ts, install.ts and catalog.ts, and names the lines. */
+export const sentences = (): AstroIntegration => ({
+	name: "sentences",
+	hooks: {
+		"astro:build:start": () => {
+			const folder = new URL("../docs/", import.meta.url);
+			const pages = new Map(
+				readdirSync(folder).map((file) => [file.replace(".md", ""), readFileSync(new URL(file, folder), "utf8")]),
+			);
+			const wrong: string[] = [];
+			const tell = (page: string, at: number, what: string) => {
+				const before = (pages.get(page) ?? "").slice(0, at).split("\n");
+				const line = (pages.get(page) ?? "").split("\n")[before.length - 1];
+				wrong.push(`docs/${page}.md:${before.length}  ${line}\n    ${what}`);
+			};
+
+			for (const [{ text, other }, files, holds = true] of said) {
+				const old = other
+					? [...pages].flatMap(([page, body]) =>
+							[...body.matchAll(other)]
+								.filter(({ index }) => !body.startsWith(text, index))
+								.map(({ index }) => ({ page, index })),
+						)
+					: [];
+				for (const { page, index } of old) tell(page, index, `has to say: ${text}`);
+				for (const page of files) {
+					const at = pages.get(page)?.indexOf(text) ?? -1;
+					if (at >= 0 && !holds) tell(page, at, `no longer holds: ${text}`);
+					if (at < 0 && holds && !old.some((found) => found.page === page))
+						wrong.push(`docs/${page}.md does not say what src/sentences.ts looks for: ${text}`);
+				}
+			}
+
+			const ports = [hubPort, webPort, hooksPort].map(String);
+			for (const [page, body] of pages) {
+				for (const { 0: port, index } of body.matchAll(/\b77\d\d\b/g))
+					if (!ports.includes(port)) tell(page, index, `no port of Gasho is ${port}: they are ${ports.join(", ")}`);
+			}
+
+			const about = pages.get("plugins") ?? "";
+			const inApp = /現在アプリで動作するのは.*?。/.exec(about);
+			if (inApp) {
+				// The longer names first: "GitHub Review" has "GitHub" in it, and that has "Git".
+				let rest = inApp[0];
+				const names = plugins.toSorted((a, b) => b.name.length - a.name.length);
+				for (const { name, genre, inApp: shown = false } of names) {
+					const there = rest.includes(name);
+					rest = rest.replaceAll(name, "");
+					if (genre !== "テーマ" && there !== shown)
+						tell("plugins", inApp.index, `${there ? "has" : "leaves out"} ${name}: see inApp in catalog.ts`);
+				}
+			} else if (browserOnly.length > 0) wrong.push("docs/plugins.md does not say which plugins the app shows");
+
+			const table = /^## 画面に追加できる場所$.*?^## /ms.exec(about)?.[0] ?? "";
+			const places = [...table.matchAll(/^\| (`.+?`) \|/gm)].flatMap(([, names = ""]) => names.split("・"));
+			if (places.length !== pluginPlaces)
+				wrong.push(`docs/plugins.md lists ${places.length} places for plugins, and facts.ts has ${pluginPlaces}`);
+
+			if (wrong.length > 0) throw new Error(`docs/ does not agree with the rest of the site:\n${wrong.join("\n")}`);
+		},
+	},
+});

@@ -7,6 +7,7 @@
 // is CSS alone, so that it works without scripts and is printed whole.
 import Mouse from "@lucide/astro/icons/mouse";
 import Radio from "@lucide/astro/icons/radio";
+import { glibc } from "../../facts.ts";
 
 const usual = ["Ctrl", "Alt", "Shift", "S"];
 const systems = [
@@ -48,7 +49,7 @@ const systems = [
 	{
 		id: "hyprland",
 		name: "Hyprland",
-		needs: "x86_64・glibc 2.35 以降",
+		needs: `x86_64・glibc ${glibc} 以降`,
 		keys: usual,
 		note: "先に、Hyprland の設定でこのキーを割り当てておきます。割り当てていない場合は、Gasho のアプリから止めるか、<code>gasho-senju</code> を終了します。",
 		touched: "止まりません",
@@ -57,7 +58,7 @@ const systems = [
 	{
 		id: "x11",
 		name: "X11",
-		needs: "x86_64・glibc 2.35 以降",
+		needs: `x86_64・glibc ${glibc} 以降`,
 		keys: usual,
 		touched: "止まります",
 		mark: "画面の右上に表示されます",

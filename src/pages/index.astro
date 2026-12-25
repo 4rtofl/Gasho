@@ -19,6 +19,7 @@ import { topics } from "../components/home/topics.ts";
 import Waiting from "../components/home/Waiting.astro";
 import { plugins } from "../components/plugins/catalog.ts";
 import Rail from "../components/Rail.astro";
+import { downloads } from "../facts.ts";
 import Page from "../layouts/Page.astro";
 ---
 
@@ -109,7 +110,7 @@ import Page from "../layouts/Page.astro";
 	<section class="part wrap">
 		<div class="about">
 			<h2><span class="phrase">1,000 個の</span><span class="phrase">セッションがあっても</span><span class="phrase">軽快に動く</span></h2>
-			<p>Gasho のアプリは、ブラウザーを内蔵しない Rust 製のネイティブアプリです。描画には、エディターの Zed と同じ GPUI を使っています。macOS&nbsp;版のサイズは約&nbsp;32&nbsp;MB です。コマンドパレットにセッション名やマシン名の一部を入力すると、1&nbsp;文字ごとに候補が絞り込まれます。</p>
+			<p>Gasho のアプリは、ブラウザーを内蔵しない Rust 製のネイティブアプリです。描画には、エディターの Zed と同じ GPUI を使っています。macOS&nbsp;版のサイズは約&nbsp;{downloads.app.macos.megabytes}&nbsp;MB です。コマンドパレットにセッション名やマシン名の一部を入力すると、1&nbsp;文字ごとに候補が絞り込まれます。</p>
 		</div>
 		<div class="figure"><Palette /></div>
 	</section>

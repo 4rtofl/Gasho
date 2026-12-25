@@ -6,17 +6,19 @@
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import { WINDOW } from "../kit/look.ts";
+import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
-import Shelf from "../kit/Shelf.astro";
+import SettingsMenu from "../kit/SettingsMenu.astro";
+import Themes from "../kit/Themes.astro";
 import Types from "../kit/Types.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import Editor from "./Editor.astro";
 import { during, request, scenes, still } from "./film.ts";
 
-const shelf = during(["shelf", "back"]);
+const settings = during(["settings", "back"]);
 const worn = during(["worn"]);
-const talk = during(["white", "shelf"], ["back"]);
+const talk = during(["white", "settings"], ["back"]);
 const write = { text: request, written: true };
 ---
 
@@ -36,8 +38,9 @@ const write = { text: request, written: true };
 					{theme && <i class="flows" {...during(["worn", "back"])} />}
 					{theme && <i class="worn" {...worn} />}
 					<div class="full">
-						<Window worktree="api-types" at={{ [text("app-plugins")]: shelf }} theme={theme}>
-							<div class="fill shelf" {...shelf}><Shelf id="vscode-dark-2026" others={0} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={worn} /></div>
+						<Window worktree="api-types" at={{ [text("app-settings")]: settings }} theme={theme}>
+							<SettingsMenu slot="over" when={settings} />
+							<div class="fill" {...settings}><Themes id="vscode" before={during(["settings", "worn"])} picked={worn} /></div>
 							<div class="fill" {...talk}>
 								<Session name={text("sample-api-types")} worktree="api-types" repository="sample-app" machine="build-server" write={write}>
 									<Types open />
@@ -49,6 +52,7 @@ const write = { text: request, written: true };
 				</div>
 			))
 		}
+		<Mark says={text("plugins-mark-colors")} middle={70} />
 	</div>
 </Film>
 
@@ -110,16 +114,6 @@ const write = { text: request, written: true };
 	.half:has(> .worn:not([hidden])) b {
 		opacity: 0;
 	}
-	/* So the still shows them, too. */
-	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) {
-		transform: translateX(-42%);
-	}
-	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) .full {
-		transform: translateX(42%);
-	}
-	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) b {
-		opacity: 1;
-	}
 	:global([data-playing]) .half:has(> .flows:not([hidden])) {
 		animation: theme-flow 3s cubic-bezier(0.5, 0, 0.1, 1);
 	}
@@ -163,10 +157,6 @@ const write = { text: request, written: true };
 			left: 0;
 			border-top: calc(2 * var(--u)) solid #000;
 			border-left: 0;
-		}
-		/* Scrolled down to the second card. */
-		.shelf {
-			margin-top: calc(-72 * var(--u));
 		}
 		.right :global(.source) {
 			display: none;

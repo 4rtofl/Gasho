@@ -6,6 +6,7 @@
 import GitPullRequestArrow from "@lucide/astro/icons/git-pull-request-arrow";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
+import Mark from "../kit/Mark.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
 import Page from "./Page.astro";
@@ -46,5 +47,6 @@ import Page from "./Page.astro";
 		}}
 	>
 		<Page />
+		<Mark says={text("plugins-mark-screen")} beside />
 	</Window>
 </Film>

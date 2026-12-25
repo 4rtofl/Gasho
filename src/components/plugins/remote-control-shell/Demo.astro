@@ -10,6 +10,7 @@ import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
 import { WINDOW } from "../kit/look.ts";
+import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
@@ -67,7 +68,7 @@ const states: Is[] = [
 					<p set:html={html("plugins-remote-control-shell-answer-repair")} />
 				</Answer>
 			</div></div>
-			<Terminal slot="panel" />
+			<Terminal slot="panel" /><Mark slot="panel" says={text("plugins-mark-panel")} beside />
 		</Session>
 	</Window>
 </Film>

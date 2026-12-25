@@ -80,6 +80,7 @@ const menu: { icon: Icon; label: string }[] = [
 				}
 			</slot>
 			<div class="account"><CircleUser /><span>{text("app-account")}</span></div>
+			<slot name="over" />
 		</div>
 		<div class="main"><i class="beside" data-spot="beside"></i><slot /></div>
 </div>

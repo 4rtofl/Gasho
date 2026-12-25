@@ -6,6 +6,7 @@
 import MessagesSquare from "@lucide/astro/icons/messages-square";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
+import Mark from "../kit/Mark.astro";
 import Window from "../kit/Window.astro";
 import { scenes, still, WIDTH } from "./film.ts";
 import Page from "./Page.astro";
@@ -20,5 +21,6 @@ import Page from "./Page.astro";
 >
 	<Window item={{ icon: MessagesSquare, label: "Conversession" }}>
 		<Page />
+		<Mark says={text("plugins-mark-screen")} beside />
 	</Window>
 </Film>

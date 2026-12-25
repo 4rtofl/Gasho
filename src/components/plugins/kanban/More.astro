@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Some of the rule that puts a card in a column (plugins/AGENTS.md of the kanban), each beside a card that it puts there.
+// Some of the rule that puts a card in a column (plugins/example of the kanban), each beside a card that it puts there: one
+// that is in that column all through the film.
 import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 import { columns } from "./cards.ts";
@@ -16,16 +17,16 @@ const rules = [
 		reason: text("plugins-kanban-why-merged"),
 	},
 	{
-		when: `if (card.sessions.some((s) => s.status === "waiting"))`,
-		to: "mine",
-		card: "readme",
-		reason: text("plugins-kanban-why-asks"),
-	},
-	{
 		when: `if (card.sessions.some((s) => s.status === "busy"))`,
 		to: "agent",
 		card: "top-page",
 		reason: text("plugins-kanban-why-working"),
+	},
+	{
+		when: `if (card.pr && info?.prs[card.pr.number]?.ci === "failure")`,
+		to: "mine",
+		card: "update-deps",
+		reason: text("plugins-kanban-why-ci-failed"),
 	},
 	{
 		when: "if (card.pr && !card.pr.draft)",
@@ -41,7 +42,7 @@ const rules = [
 	[text("plugins-kanban-rules-ask"), "/customize/#rules"],
 ]}>
 	<div class="rules">
-		<p class="edge"><s>export const</s> state: State = (card) =&gt; &#123;</p>
+		<p class="edge"><s>export const</s> state: State&lt;Info&gt; = (card, info) =&gt; &#123;</p>
 		{
 			rules.map(({ when, column, card, reason }) => (
 				<div class="rule">

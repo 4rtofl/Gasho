@@ -13,6 +13,7 @@ import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 import { repositories } from "../../home/sample.ts";
 import Dot from "../kit/Dot.astro";
+import Mark from "../kit/Mark.astro";
 import { during } from "./film.ts";
 
 interface Row {
@@ -108,6 +109,7 @@ const chosen: Record<string, When> = {
 			</>
 		))
 	}
+	<Mark says={text("plugins-mark-list")} name="above" room={0} />
 </div>
 
 <style>
@@ -136,6 +138,11 @@ const chosen: Record<string, When> = {
 		padding: 0 calc(6 * var(--u));
 		font-size: calc(12 * var(--u));
 		font-weight: 500;
+	}
+	/* Below the account, which it goes on behind. */
+	.after {
+		position: relative;
+		z-index: 0;
 	}
 	.arrives {
 		position: absolute;

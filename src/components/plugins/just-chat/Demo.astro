@@ -10,6 +10,7 @@ import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
 import { WINDOW } from "../kit/look.ts";
+import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import Chat from "./Chat.astro";
@@ -33,7 +34,7 @@ const states: Is[] = [
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat" }} at={{ Chat: chat }}>
 		<i class="writing" data-spot="writing"></i><i data-spot="reply"></i>
-		<div class="fill" {...chat}><Chat /></div>
+		<div class="fill" {...chat}><Chat /><Mark says={text("plugins-mark-screen")} /></div>
 		<div class="fill" {...during(["working", "choosing"], ["back"])}>
 			<Session
 				name={text("sample-sign-up")}
@@ -53,7 +54,7 @@ const states: Is[] = [
 				<div {...ordered}>
 					<Answer turn={3} at="16:21" request={order} took="" when={during(["working", "working"])}>
 						<div slot="work">
-							<Working doing={[{ text: text("plugins-just-chat-doing") }]} tools={[{ name: "Edit", on: "api/sign-up.ts", under: {} }]} />
+							<Working doing={[{ text: text("plugins-just-chat-doing") }]} tools={[{ name: "Edit", on: "src/mail.ts", under: {} }]} />
 						</div>
 					</Answer>
 				</div>

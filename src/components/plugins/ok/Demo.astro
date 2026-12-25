@@ -8,6 +8,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
@@ -56,7 +57,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 						offered={during(["suggested", "committing"])}
 						sending={during(["sending", "committing"])}
 						texts={[text("plugins-ok-offer-commit"), text("plugins-ok-offer-changes"), text("plugins-ok-offer-tests-too")]}
-					/>
+					><Mark says={text("plugins-mark-buttons")} name="above" room={-8} /></Suggestions>
 				</Answer>
 			</div>
 			<div {...second}>

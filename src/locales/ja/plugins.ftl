@@ -81,6 +81,9 @@ plugins-github-implement-sweep-says = 初期設定ではオフです。作業中
 plugins-github-implement-sweep-setting = 設定画面で、マージされた worktree を自動で削除するまでの時間を 60 分に設定した状態
 plugins-github-implement-step-tab = サイドバーで worktree を選び、上に並ぶ PR のタブを開く
 plugins-github-implement-may-remove = マージ後の「worktree とセッションを削除」と、自動の削除に使います。
+plugins-github-implement-may-read = Issue と PR の内容、コメント、チェックの結果を読み込みます。
+plugins-github-implement-may-write = コメントの投稿やマージなど、画面で行った操作を GitHub に反映します。
+plugins-github-implement-may-run = git を実行し、worktree のブランチとコミットを調べます。
 
 ## GitHub Review
 
@@ -101,6 +104,9 @@ plugins-github-review-may-launch = PR ごとに、レビュー用のセッショ
 plugins-github-review-may-end = 結果を PR に投稿し終えたセッションを削除します。
 plugins-github-review-may-remove = 「終わったら worktree を片付ける」を選んだときに使います。
 plugins-github-review-may-notify = レビュー完了の通知に、マージできるかどうかの判定を加えます。
+plugins-github-review-may-run = git を実行し、レビュー用の worktree を作成・削除します。
+plugins-github-review-may-read = PR の一覧と内容、レビューの結果を読み込みます。
+plugins-github-review-may-read-files = worktree の有無と、片付けると失われるファイルがないかを調べます。
 
 ## GitHub
 
@@ -165,6 +171,8 @@ plugins-ok-step-send = Claude Code のセッションに、いつもどおり指
 plugins-ok-agents = Claude Code（Gasho から起動したセッションのみ）
 plugins-ok-usage = 回答のたびに、Claude Code を 1 回実行します（モデルは Haiku）。
 plugins-ok-may-send = 押した候補を、そのセッションに送ります。
+plugins-ok-may-read = 候補を作るために、最近の指示と回答を読みます。
+plugins-ok-may-run = 候補を作るために claude を実行します。
 
 ## Word Meaning
 

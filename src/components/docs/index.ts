@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { render } from "astro:content";
-import { groups, plain as html } from "../faq/questions.ts";
+import { questions as faq, plain as html } from "../faq/questions.ts";
 import { pages as site } from "../site.ts";
 import { docs } from "./pages.ts";
 
@@ -59,13 +59,11 @@ export async function parts(): Promise<Part[]> {
 				text: plain(texts[i] ?? ""),
 			}));
 		});
-	const questions = groups.flatMap(({ questions }) =>
-		questions.map(({ id, q, a }) => ({
-			href: `/faq/#${id}`,
-			page: site.faq.label,
-			heading: q,
-			text: html(a.join(" ")),
-		})),
-	);
+	const questions = faq.map(({ id, q, a }) => ({
+		href: `/faq/#${id}`,
+		page: site.faq.label,
+		heading: q,
+		text: html(a.join(" ")),
+	}));
 	return [...(await Promise.all(pages)).flat(), ...questions];
 }

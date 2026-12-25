@@ -5,7 +5,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { changelog } from "../../components/changelog/releases";
 import { docs } from "../../components/docs/pages";
-import { groups } from "../../components/faq/questions";
+import { questions } from "../../components/faq/questions";
 import { plugins } from "../../components/plugins/catalog";
 import { image } from "../../og/image";
 import { type Card, pages, rows } from "../../og/pages";
@@ -32,7 +32,7 @@ const lines = (title: string) => {
 export const getStaticPaths = (async () => {
 	const versions = (await changelog()).flatMap((row) => (row.kind === "release" ? [row.version] : []));
 	const cards: Record<string, Card> = pages(
-		groups.flatMap(({ questions }) => questions.map(({ q }) => q)),
+		questions.map(({ q }) => q),
 		versions,
 		plugins.map(({ name }) => name),
 	);

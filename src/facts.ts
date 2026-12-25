@@ -88,6 +88,11 @@ export const waitingLetters = 500;
  */
 export const askedLetters = 4000;
 /**
+ * The hours that a permission or a plan can be answered in the app. After them, Claude Code asks in its terminal only.
+ * @from Gasho.Daemon/daemon/src/session_args.rs PERMISSION_TIMEOUT_S: u64 = # × 3600
+ */
+export const answerHours = 1;
+/**
  * Those of a text that an agent types on a screen.
  * @from Gasho.Daemon/daemon/src/daemon/screen.rs format!("打つ「{}」", crate::util::clip(text, #))
  */

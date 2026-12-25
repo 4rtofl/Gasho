@@ -94,8 +94,8 @@ const customize = () => {
 
 const how = () => {
 	const stops: [string, string][] = [
-		[text("machines-app"), text("machines-at-hand")],
-		[text("machines-server"), text("og-how-always-on")],
+		[text("common-app"), text("common-at-hand")],
+		[text("common-server"), text("og-how-always-on")],
 		["gasho-daemon", text("og-how-runs")],
 		[text("og-how-agents"), ""],
 	];
@@ -221,29 +221,6 @@ const agents = () =>
 		),
 	);
 
-const machines = () =>
-	[
-		["mac-mini", text("og-machines-sessions", { count: 2 }), busy],
-		["build-server", text("og-machines-sessions", { count: 4 }), busy],
-		["gpu-server", text("og-machines-sessions", { count: 2 }), busy],
-	]
-		.map(([name = "", count = "", color = ""], i) =>
-			row(
-				i * 112,
-				box(0, 0, 500, 92, { r: 16, fill: raised, stroke: edge }),
-				dot(34, 46, 9, color),
-				write(name, 62, 57, { size: 32, weight: 650, fill: ink }),
-				write(count, 474, 56, { size: 24, weight: 400, fill: soft, from: "end" }),
-			),
-		)
-		.join("")
-		.concat(
-			line("M250 312V372M241 361L250 372L259 361", ink, 3),
-			box(0, 380, 500, 120, { r: 16, stroke: edge }),
-			icon("laptop", 52, 440, 40, soft),
-			write(text("og-machines-closed"), 92, 451, { size: 30, weight: 500, fill: soft }),
-		);
-
 const pricing = () =>
 	["Free", "Pro", "Enterprise"]
 		.map((name, i) =>
@@ -300,7 +277,6 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	customize: { title: lines(html("og-customize")), picture: customize() },
 	"how-it-works": { title: lines(html("og-how")), picture: how() },
 	agents: { title: lines(html("og-agents")), picture: agents() },
-	machines: { title: lines(html("og-machines")), picture: machines() },
 	automations: { title: lines(html("og-automations")), picture: automations() },
 	start: { title: lines(html("og-start")), picture: start() },
 	screen: { title: lines(html("og-screen")), picture: screen() },

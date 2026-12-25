@@ -41,7 +41,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 | [Claude Code](https://code.claude.com/docs/ja/overview) | エージェントの実行と、会話の見出しの作成。`claude` を起動して、ログインを済ませておく。Codex のセッションは Claude Code がなくても起動できるが、見出しは付かず、この項目は `✗` のままになる |
 | `git` | ブランチグラフ、worktree の一覧 |
 | [GitHub CLI](https://cli.github.com/)（`gh`） | GitHub からの clone、[自動処理](automations.md)、GitHub 関連のプラグイン |
-| Node.js 24 以上 | プラグインのうち、このマシンで動作する部分 |
+| Node.js 24 以上 | KAIMAMI と、TypeScript で自作したプラグインの、このマシンで動作する部分 |
 | hooks | 通知と、権限の確認・計画の承認への回答（「[確認と通知をアプリで受け取る](#確認と通知をアプリで受け取る)」を参照） |
 
 ## エージェントにログインする
@@ -93,7 +93,7 @@ gasho-daemon update <バージョン>
 ```
 
 - Claude Code のセッションは停止しません。`gasho-daemon` とは別のプログラムで動作しているためです
-- Antigravity と Qwen Code のセッションは、作業中の場合に停止します。Codex も停止することがあります。いずれも、次の指示で続きから再開します
+- Antigravity と Qwen Code のセッションは、作業中の場合に停止します（[停止させない設定](troubleshooting.md#gasho-daemon-を更新するとclaude-code-以外の作業が止まる)もあります）。Codex も停止することがあります。いずれも、次の指示で続きから再開します
 - 承認待ちの計画がある場合は、先に回答してください。再起動した後は、アプリから回答できなくなります
 - 送信待ちの指示がある場合は、送信が終わってから更新されます。5 分経過しても残っている場合は、更新が中止されます
 - 新しいバージョンが起動しない場合は、自動で以前のバージョンに戻ります

@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 const url =
 	"https://raw.githubusercontent.com/google/fonts/295d98a7a0c17c68f1341eaeea354e7960ea70d3/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf";
@@ -19,7 +20,12 @@ export const notoSansJp = async () => {
 		const font = readFileSync(copy);
 		if (digest(font) === sha256) return font;
 	}
-	const response = await fetch(url);
+	let response = await fetch(url);
+	// GitHub answers with a 503 now and then, and that stopped the build of a page that was right.
+	for (let waited = 2; response.status >= 500 && waited <= 16; waited *= 2) {
+		await setTimeout(waited * 1000);
+		response = await fetch(url);
+	}
 	if (!response.ok) throw new Error(`Noto Sans JP: ${response.status} ${url}`);
 	const font = Buffer.from(await response.arrayBuffer());
 	if (digest(font) !== sha256) throw new Error(`Noto Sans JP is not the one expected: ${url}`);

@@ -68,8 +68,10 @@ const catalog = [
 		gh: true,
 		permissions: {
 			"worktree を削除する": text("plugins-github-implement-may-remove"),
+			"GitHub を読む": text("plugins-github-implement-may-read"),
+			"GitHub に書き込む": text("plugins-github-implement-may-write"),
+			コマンドを動かす: text("plugins-github-implement-may-run"),
 		},
-		node: true,
 	},
 	{
 		id: "git",
@@ -125,8 +127,10 @@ const catalog = [
 			セッションを削除する: text("plugins-github-review-may-end"),
 			"worktree を削除する": text("plugins-github-review-may-remove"),
 			セッションの通知を受け取る: text("plugins-github-review-may-notify"),
+			コマンドを動かす: text("plugins-github-review-may-run"),
+			"GitHub を読む": text("plugins-github-review-may-read"),
+			リポジトリのファイルを読む: text("plugins-github-review-may-read-files"),
 		},
-		node: true,
 	},
 	{
 		id: "kaimami",
@@ -176,8 +180,9 @@ const catalog = [
 		usage: text("plugins-ok-usage"),
 		permissions: {
 			セッションに発言を送る: text("plugins-ok-may-send"),
+			セッションの会話を読む: text("plugins-ok-may-read"),
+			コマンドを動かす: text("plugins-ok-may-run"),
 		},
-		node: true,
 	},
 	{
 		id: "word-meaning",

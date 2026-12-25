@@ -3,251 +3,197 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What goes through which part of Gasho, on whose machine. One thing after another lights its way, and pressing a number
-// of machines moves the machines around the parts (script.ts) and says how to install Gasho on so many. Without scripts,
-// the first thing's way is lit.
+// What goes where: all of Gasho is in one frame of the reader's own machines, as in the figure of the server on the top
+// page (home/ServerFigure.astro), and what leaves the frame has its name on the line out of it. One thing after another
+// lights its way (script.ts). Without scripts, the first one's way is lit.
 import { text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import {
-	arrange,
-	border,
+	about,
+	broken,
+	chip,
 	corners,
+	ends,
+	head,
+	layouts,
 	lines,
-	type Machine,
-	machines,
-	outside,
 	type Part,
+	type Point,
 	parts,
 	path,
-	type Setup,
 	type Shape,
-	size,
-	unreached,
+	type Side,
+	services,
 } from "./figure.ts";
-import { type Kept, type Thing, things } from "./things.ts";
+import { type Kept, reached, type Thing, things } from "./things.ts";
 
-type Name = [name: string, does: string, short?: string];
-const app: Name = [text("common-app"), text("how-it-works-app-does")];
-const daemon: Name = ["gasho-daemon", text("how-it-works-daemon-does")];
-const agent = text("how-it-works-agents");
-/** What the parts are, with what the narrow boxes of a slim page say instead. */
-const names: Record<Part, Name> = {
-	app,
-	app2: app,
+const names: Record<Part, [name: string, does: string]> = {
+	app: [text("common-app"), text("how-it-works-app-does")],
 	server: [text("common-server"), text("how-it-works-server-does")],
-	daemon,
-	agent: [agent, text("how-it-works-agents-first")],
-	daemon2: daemon,
-	agent2: [agent, text("how-it-works-agents-second")],
-	ai: [text("how-it-works-ai"), text("how-it-works-ai-names"), text("how-it-works-ai-names-short")],
-	github: ["GitHub", text("how-it-works-github-has"), text("how-it-works-github-has-short")],
-	releases: [text("how-it-works-gasho"), "gasho.4rtofl.org"],
+	daemon: ["gasho-daemon", text("how-it-works-daemon-does")],
+	agent: [text("how-it-works-agents"), text("how-it-works-agents-names")],
+	ai: [text("how-it-works-ai"), text("how-it-works-ai-names")],
+	github: ["GitHub", text("how-it-works-github-has")],
+	maker: [text("home-server-maker"), text("how-it-works-maker-has")],
 };
-/** Whose the machines are, for each number of them that has the machine. On a slim page, only a short name fits beside the line. */
-const owners = (shape: Shape): Record<Machine, Partial<Record<Setup, string>>> => ({
-	first: { one: text("how-it-works-one-machine"), two: text("common-at-hand"), many: text("sample-home-mac") },
-	home: {
-		two: shape === "wide" ? text("how-it-works-always-on") : text("how-it-works-always-on-short"),
-		many: "mac-mini",
-	},
-	second: { many: text("sample-work-windows") },
-	other: { many: "gpu-server" },
-});
+const owners = { hand: text("common-at-hand"), home: text("how-it-works-always-on") };
 const kept: Record<Kept, string> = {
 	all: text("how-it-works-keeps-all"),
 	first: text("how-it-works-keeps-first"),
-	record: text("how-it-works-keeps-record"),
 	repository: text("how-it-works-keeps-repository"),
 	login: text("how-it-works-keeps-login"),
 };
 
 type Said = [short: string, rest?: string];
 /** Under the figure: where it goes, where it stays, and which services outside get it. In short, and then the rest. */
-const said: Record<Thing["id"], { name: string; goes: Said; kept: Said; outside: Said }> = {
+const said: Record<Thing["id"], { name: string; goes: Said; kept: Said; sent: Said }> = {
 	prompt: {
 		name: text("how-it-works-prompt"),
 		goes: [text("how-it-works-prompt-goes")],
 		kept: [text("how-it-works-prompt-kept"), text("how-it-works-prompt-kept-more")],
-		outside: [text("how-it-works-prompt-to")],
+		sent: [text("how-it-works-prompt-to"), text("how-it-works-record-kept")],
 	},
 	answer: {
 		name: text("how-it-works-answer"),
 		goes: [text("how-it-works-answer-goes")],
 		kept: [text("how-it-works-answer-kept"), text("how-it-works-answer-kept-more")],
-		outside: [text("how-it-works-answer-to")],
+		sent: [text("how-it-works-answer-to"), text("how-it-works-record-kept")],
 	},
 	code: {
 		name: text("how-it-works-files"),
 		goes: [text("how-it-works-files-goes")],
-		kept: [text("how-it-works-files-kept")],
-		outside: [text("how-it-works-files-to")],
+		kept: [text("how-it-works-files-kept"), text("how-it-works-files-kept-more")],
+		sent: [text("how-it-works-files-to")],
 	},
 	login: {
 		name: text("how-it-works-login"),
-		goes: [text("how-it-works-login-goes"), text("how-it-works-login-goes-more")],
-		kept: [text("how-it-works-login-kept")],
-		outside: [text("how-it-works-login-to")],
+		goes: [text("how-it-works-login-goes")],
+		kept: [text("how-it-works-login-kept"), text("how-it-works-login-kept-more")],
+		sent: [text("how-it-works-login-to")],
 	},
 	versions: {
 		name: text("how-it-works-updates"),
 		goes: [text("how-it-works-updates-goes")],
 		kept: [text("how-it-works-updates-kept")],
-		outside: [text("how-it-works-updates-to")],
+		sent: [text("how-it-works-updates-to")],
 	},
 };
 
-const setups: { id: Setup; name: string; says: string; link: string; href: string }[] = [
-	{
-		id: "one",
-		name: text("how-it-works-one"),
-		says: text("how-it-works-one-says"),
-		link: text("how-it-works-one-link"),
-		href: "/docs/",
-	},
-	{
-		id: "two",
-		name: text("how-it-works-two"),
-		says: text("how-it-works-two-says"),
-		link: text("how-it-works-two-link"),
-		href: "/download/#installer",
-	},
-	{
-		id: "many",
-		name: text("how-it-works-many"),
-		says: text("how-it-works-many-says"),
-		link: text("how-it-works-many-link"),
-		href: "/docs/daemon-setup/#インストールする",
-	},
-];
-const setup = "two";
-const shapes: Shape[] = ["wide", "slim"];
 const [first] = things;
 const scenes = things.map(({ id }) => {
-	const { name, goes, kept, outside } = said[id];
-	return { id, name, length: 2000 + reading(goes[0], kept[0], outside[0]) };
+	const { name, kept, sent } = said[id];
+	return { id, name, length: 2400 + reading(kept[0], sent[0]) };
 });
-const lit = first?.ways.few.flat() ?? [];
-const away = unreached(lit);
-const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
+const lit = first?.ways.flat() ?? [];
+const taken = first ? reached(first) : [];
+
+interface Chip {
+	kind: "sent" | "stay" | "never";
+	of?: Thing["id"];
+	at: Point;
+	side: Side;
+	says: string;
+}
+/** What is written on the lines out of the frame, and on the parts that keep something. The script shows what is `of` the thing. */
+function chips(shape: Shape): Chip[] {
+	const { parts } = layouts[shape];
+	const out = (part: Part): { at: Point; side: Side } => {
+		const [x, y, width] = parts[part];
+		return shape === "wide" ? { at: [930, y], side: "middle" } : { at: [x + width / 2 - 10, y], side: "end" };
+	};
+	return [
+		...things.flatMap((thing) => [
+			...reached(thing).map((to): Chip => ({ kind: "sent", of: thing.id, says: said[thing.id].name, ...out(to) })),
+			...Object.entries(thing.stays).map(([part, what]): Chip => {
+				const [x, y, , height] = parts[part as Part];
+				return { kind: "stay", of: thing.id, says: kept[what], at: [x, y + height / 2 + 4], side: "middle" };
+			}),
+		]),
+		{ kind: "never", says: text("how-it-works-never"), ...out("maker") },
+	];
+}
+const shapes: Shape[] = ["wide", "slim"];
+const from = ([x, y]: Point) => `translate(${x} ${y})`;
 ---
 
-<div class="how" id="choose" data-setup={setup} data-kept={JSON.stringify(kept)}>
-	<div class="choose">
-		<Controls label={text("how-it-works-choose-data")}>
-			{scenes.map(({ id, name, length }) => <Choice name="thing" value={id} checked={id === first?.id} length={length}>{name}</Choice>)}
-		</Controls>
-	</div>
+<div class="how">
+	<Controls label={text("how-it-works-choose-data")}>
+		{scenes.map(({ id, name, length }) => <Choice name="thing" value={id} checked={id === first?.id} length={length}>{name}</Choice>)}
+	</Controls>
 
-	<div class="figure">
-		<div class="group" role="radiogroup" aria-label={text("how-it-works-choose-machines")}>
-			<span class="label">{text("how-it-works-choices-machines")}</span>
-			{setups.map(({ id, name }) => <Choice name="setup" value={id} checked={id === setup}>{name}</Choice>)}
-		</div>
-		{
-			shapes.map((shape) => {
-				const boxes = arrange(shape, setup);
-				const [width, height] = size[shape];
-				const edge = border[shape];
-				const owner = owners(shape);
-				return (
-					<svg class={shape} data-shape={shape} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={text("how-it-works-figure")}>
-						{shape === "wide" ? (
-							<>
-								<path class="border" d={`M${edge} 8V${height - 6}`} />
-								<text class="side" x={edge - 14} y="22" text-anchor="end">{text("how-it-works-inside")}</text>
-								<text class="side" x={edge + 14} y="22">{text("how-it-works-outside")}</text>
-								<path class="flow key" d={`M24 ${height - 10}h26`} />
-								<text class="side" x="60" y={height - 5.5}>{text("how-it-works-way")}</text>
-							</>
-						) : (
-							<>
-								<path class="border" d={`M0 ${edge}H${width}`} />
-								<text class="side" x="0" y={edge - 8}>{text("how-it-works-inside")}</text>
-								<text class="side" x="0" y={edge + 18}>{text("how-it-works-outside")}</text>
-							</>
-						)}
-						{machines.map((id) => {
-							const [x, y, w, h, shown] = boxes[id];
-							return (
-								<g data-box={id} transform={at(x, y)} opacity={shown}>
-									<rect class="machine" x={-w / 2} y={-h / 2} width={w} height={h} rx="14" />
-								</g>
-							);
-						})}
-						{lines.map((line) => {
-							const d = path(corners(shape, line, boxes), shape === "wide" ? 16 : 11);
-							const [from, to] = line.split("-") as [Part, Part];
-							return (
-								<g data-line-of={line} class:list={{ lit: lit.includes(line), out: outside(to) }} opacity={Math.min(boxes[from][4], boxes[to][4])}>
-									<path class="line" d={d} />
-									<path class="flow" d={d} pathLength="1" />
-									<path class="head" d="M-9 -4.6L0 0L-9 4.6Z" />
-								</g>
-							);
-						})}
-						{machines.map((id) => {
-							const [x, y, w, h, shown] = boxes[id];
-							return (
-								<g data-box={id} transform={at(x, y)} opacity={shown}>
-									<text class="owner" x={-w / 2 + (shape === "wide" ? 18 : 11)} y={-h / 2 + (shape === "wide" ? 25 : 20)} data-one={owner[id].one} data-two={owner[id].two} data-many={owner[id].many}>{owner[id][setup]}</text>
-								</g>
-							);
-						})}
-						{parts.map((id) => {
-							const [x, y, w, h, shown] = boxes[id];
-							const [name, does, short] = names[id];
-							return (
-								<g data-box={id} class:list={["part", { outside: outside(id), away: away.includes(id) }]} transform={at(x, y)} opacity={shown}>
-									<rect class="body" x={-w / 2} y={-h / 2} width={w} height={h} rx="10" />
-									<text class="name" y="-4" text-anchor="middle">{name}</text>
-									<text class="does" y="15" text-anchor="middle">{(shape === "slim" && short) || does}</text>
-									<g class="stay" data-stay={id}>
-										<rect y={h / 2 - (shape === "wide" ? 11 : 6)} height={shape === "wide" ? 22 : 19} rx="6" />
-										<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle"></text>
-									</g>
-									{id === "releases" && (
-										<g class="never">
-											<rect x="-35" y={h / 2 - (shape === "wide" ? 11 : 6)} width="70" height={shape === "wide" ? 22 : 19} rx="6" />
-											<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle">{text("how-it-works-never")}</text>
-										</g>
-									)}
-								</g>
-							);
-						})}
-					</svg>
-				);
-			})
-		}
-	</div>
+	{
+		shapes.map((shape) => {
+			const { size, own, machines, parts: boxes, inside, outside, corner } = layouts[shape];
+			const wide = shape === "wide";
+			const [small, high] = wide ? [12, 22] : [11, 19];
+			return (
+				<svg class={shape} data-shape={shape} viewBox={`0 0 ${size.join(" ")}`} role="img" aria-label={text("how-it-works-figure")}>
+					<rect class="own" x={own[0] - own[2] / 2} y={own[1] - own[3] / 2} width={own[2]} height={own[3]} rx="16" />
+					<text class="side" x={inside[0]} y={inside[1]}>{text("home-server-own")}</text>
+					<text class="side" x={outside[0]} y={outside[1]}>{text("how-it-works-outside")}</text>
+					{Object.entries(machines).map(([id, [x, y, width, height]]) => (
+						<>
+							<rect class="machine" x={x - width / 2} y={y - height / 2} width={width} height={height} rx="13" />
+							<text class="owner" x={x - width / 2 + (wide ? 16 : 14)} y={y - height / 2 + (wide ? 25 : 19)}>{owners[id as keyof typeof owners]}</text>
+						</>
+					))}
+					<path class:list={["broken", { away: !taken.includes("maker") }]} data-service="maker" d={path(broken(shape), corner)} />
+					{lines.map((line) => {
+						const points = corners(shape, line);
+						const d = path(points, corner);
+						const [tip, before] = points.slice(-2).reverse() as [Point, Point];
+						return (
+							<g data-line-of={line} class:list={{ lit: lit.includes(line), out: !(parts as readonly Part[]).includes(ends(line)[1]) }}>
+								<path class="line" d={d} />
+								<path class="flow" d={d} pathLength="1" />
+								<path class="head" d="M-9 -4.6L0 0L-9 4.6Z" transform={head(tip, before)} />
+							</g>
+						);
+					})}
+					{[...parts, ...services].map((id) => {
+						const [x, y, width, height] = boxes[id];
+						const [name, does] = names[id];
+						const service = (services as readonly Part[]).includes(id);
+						const listed = service && !wide;
+						const start = listed ? { x: 14 - width / 2 } : { "text-anchor": "middle" };
+						return (
+							<g class:list={["part", id, { service, away: service && !(taken as Part[]).includes(id) }]} data-service={service ? id : undefined} transform={from([x, y])}>
+								<rect class="body" x={-width / 2} y={-height / 2} width={width} height={height} rx="10" />
+								<text class="name" y="-4" {...start}>{name}</text>
+								<text class="does" y={wide ? 16 : 14} {...start}>{does}</text>
+							</g>
+						);
+					})}
+					{chips(shape).map(({ kind, of, at, side, says }) => {
+						const { x, width, text } = chip(side, about(kind === "never" ? `× ${says}` : says, small));
+						return (
+							<g class:list={["chip", kind, { on: of === first?.id, away: kind === "never" && !taken.includes("maker") }]} data-chip={side} data-of-thing={of} data-service={kind === "never" ? "maker" : undefined} transform={from(at)}>
+								<rect x={x} y={-high / 2} width={width} height={high} rx="6" />
+								<text x={text} y={wide ? 4.3 : 4} text-anchor={side}>{kind === "never" && <tspan class="cross">×{" "}</tspan>}{says}</text>
+							</g>
+						);
+					})}
+				</svg>
+			);
+		})
+	}
 
 	<div class="rows" aria-live="polite">
 		{
 			things.map(({ id }) => {
-				const { name, goes, kept, outside } = said[id];
-				const rows: [where: string, said: Said][] = [[text("how-it-works-goes"), goes], [text("how-it-works-kept"), kept], [text("how-it-works-sent"), outside]];
+				const { name, goes, kept, sent } = said[id];
+				const rows: [where: string, said: Said, way?: boolean][] = [[text("how-it-works-goes"), goes, true], [text("how-it-works-kept"), kept], [text("how-it-works-sent"), sent]];
 				return <section class:list={["row", { chosen: id === first?.id }]} data-row={id}>
 					<h2>{name}</h2>
 					<dl>
-						{rows.map(([where, [short, rest]]) => (
-							<div><dt>{where}</dt><dd><b data-phrases>{short.split(/(?<= →) /).map((stop, i) => <>{i > 0 && " "}<span>{stop}</span></>)}</b>{rest && <p>{rest}</p>}</dd></div>
+						{rows.map(([where, [short, rest], way]) => (
+							<div class:list={{ way }}><dt>{where}</dt><dd><b data-phrases>{short.split(/(?<= →) /).map((stop, i) => <>{i > 0 && " "}<span>{stop}</span></>)}</b>{rest && <p>{rest}</p>}</dd></div>
 						))}
 					</dl>
 				</section>;
 			})
-		}
-	</div>
-
-	<div class="rows" aria-live="polite">
-		{
-			setups.map(({ id, name, says, link, href }) => (
-				<section class:list={["row", "install", { chosen: id === setup }]} data-install={id}>
-					<h2>{name}</h2>
-					<p>{says}</p>
-					<a href={href}>{link}</a>
-				</section>
-			))
 		}
 	</div>
 </div>
@@ -258,64 +204,30 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 </script>
 
 <style>
-	.how {
-		overflow: clip;
-		scroll-margin-top: 14px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 16px;
-		background: var(--inset);
-	}
-	.choose {
-		padding: 0 24px 18px;
-		border-bottom: 1px solid var(--rule);
-	}
-	.group {
-		position: absolute;
-		top: 18px;
-		left: 24px;
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-	.label {
-		margin-right: 8px;
-		color: var(--ink-soft);
-		font-size: 13px;
-	}
-	@media (scripting: none) {
-		.choose,
-		.group {
-			display: none;
-		}
-	}
-
-	.figure {
-		position: relative;
-		padding: 22px 0 14px;
-	}
 	svg {
+		display: block;
 		width: 100%;
 		height: auto;
+		margin-top: 30px;
+		overflow: visible;
 	}
 	.slim {
 		display: none;
 	}
-	.border {
-		stroke: var(--ink-soft);
-		stroke-width: 1.1;
-		stroke-dasharray: 2 5;
+	/* As the frame of the figure on the top page. */
+	.own {
+		fill: color-mix(in srgb, var(--ink) 3.5%, transparent);
+		stroke: var(--rule-strong);
 	}
-	.side,
+	.side {
+		fill: var(--ink);
+		font-size: 16px;
+		font-weight: 560;
+	}
 	.owner,
 	.does {
 		fill: var(--ink-soft);
 		font-size: 13px;
-	}
-	/* A line that comes in from above goes behind the name. */
-	.owner {
-		stroke: var(--paper);
-		stroke-width: 7px;
-		paint-order: stroke;
 	}
 	.machine {
 		fill: var(--paper);
@@ -324,11 +236,6 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 	.body {
 		fill: var(--inset);
 		stroke: var(--ink-soft);
-		transition: stroke 0.25s;
-	}
-	.outside .body {
-		fill: none;
-		stroke-dasharray: 4 4;
 	}
 	.name {
 		fill: var(--ink);
@@ -336,8 +243,21 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		font-weight: 600;
 		letter-spacing: -0.01em;
 	}
-	.part {
-		transition: fill-opacity 0.25s;
+	.server .body {
+		fill: var(--ink);
+		stroke: var(--ink);
+	}
+	.server .name {
+		fill: var(--paper);
+		font-weight: 680;
+	}
+	.server .does {
+		fill: color-mix(in srgb, var(--paper) 80%, var(--ink));
+	}
+	.service .body {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 1.5;
 	}
 	.line,
 	.flow {
@@ -357,26 +277,8 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		visibility: hidden;
 		fill: var(--ink);
 	}
-	.key,
-	.lit .flow {
+	.lit :is(.flow, .head) {
 		visibility: visible;
-	}
-	.lit .head {
-		visibility: visible;
-	}
-	.stay {
-		visibility: hidden;
-	}
-	.stay.kept {
-		visibility: visible;
-	}
-	.stay rect {
-		fill: var(--ink);
-	}
-	.stay text {
-		fill: var(--paper);
-		font-size: 12px;
-		font-weight: 560;
 	}
 	/* What is chosen does not go there: neither the service nor a line to it stands out. */
 	.out:not(.lit) .line {
@@ -384,30 +286,51 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 	}
 	.away .body {
 		stroke: var(--rule-strong);
+		stroke-width: 1;
 	}
-	.away .name {
+	.away:not(.maker) .name {
 		fill: var(--ink-soft);
 	}
-	.never {
+	.broken {
+		visibility: hidden;
+		fill: none;
+		stroke: var(--ink-soft);
+		stroke-dasharray: 4 4;
+	}
+	.chip {
 		visibility: hidden;
 	}
-	.away .never {
+	.chip.on,
+	.chip.away,
+	.broken.away {
 		visibility: visible;
 	}
-	.never rect {
-		fill: var(--inset);
-		stroke: var(--ink-soft);
-	}
-	.never text {
+	.chip text {
 		fill: var(--ink);
 		font-size: 12px;
 		font-weight: 560;
+	}
+	.chip rect {
+		fill: var(--paper);
+		stroke: var(--ink-soft);
+	}
+	.cross {
+		font-size: 1.35em;
+		font-weight: 700;
+	}
+	.sent rect {
+		fill: var(--ink);
+		stroke: var(--ink);
+	}
+	.sent text {
+		fill: var(--paper);
+		font-weight: 650;
 	}
 
 	/* What is said of each is in one place, so that the height stays as the choice changes. */
 	.rows {
 		display: grid;
-		border-top: 1px solid var(--rule);
+		margin-top: 28px;
 	}
 	.row {
 		grid-area: 1 / 1;
@@ -416,28 +339,27 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 	.chosen {
 		visibility: visible;
 	}
-	.row h2 {
+	.row h2,
+	.way {
 		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
 		clip-path: inset(50%);
 	}
+	/* Under the frame, and under the services next to it. */
 	dl {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		height: 100%;
+		grid-template-columns: minmax(0, 1fr) 16.9%;
+		gap: 0 12.35%;
 		margin: 0;
-	}
-	dl div {
-		padding: 22px 26px 26px;
-	}
-	dl div + div {
-		border-left: 1px solid var(--rule);
 	}
 	dt {
 		color: var(--ink-soft);
 		font-size: 13px;
 	}
 	dd {
-		margin: 8px 0 0;
+		margin: 6px 0 0;
 	}
 	dd b {
 		font-size: 17px;
@@ -449,28 +371,9 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		white-space: nowrap;
 	}
 	dd p {
-		margin-top: 8px;
-		color: var(--ink-soft);
+		margin-top: 5px;
 		font-size: 14.5px;
 		line-height: 1.8;
-		text-wrap: wrap;
-		word-break: normal;
-	}
-	.install {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 4px 32px;
-		padding: 16px 26px 18px;
-	}
-	.install a {
-		font-size: 15px;
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.install a:hover {
-		text-decoration-color: currentColor;
 	}
 	@media (max-width: 1000px) {
 		.wide {
@@ -479,90 +382,66 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		.slim {
 			display: block;
 			max-width: 440px;
-			margin-inline: auto;
+			margin-top: 24px;
 		}
-		.choose {
-			padding-inline: 16px;
-		}
-		.group {
-			position: static;
-			margin-bottom: 18px;
-		}
-		.group :global(.choice) {
-			padding-block: 9px;
-		}
-		.figure {
-			padding: 18px 14px 14px;
+		.side {
+			font-size: 14px;
 		}
 		.name {
 			font-size: 13.5px;
 		}
 		.does,
-		.owner,
-		.side {
+		.owner {
 			font-size: 11.5px;
 		}
-		.outside .name {
-			font-size: 12.5px;
-		}
-		.stay text,
-		.never text {
+		.chip text {
 			font-size: 11px;
 		}
-		.outside .does {
-			display: none;
-		}
-		.outside .name {
-			transform: translateY(8.5px);
+		.rows {
+			margin-top: 22px;
 		}
 		dl {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 18px;
 			align-content: start;
 		}
-		dl div {
-			padding: 16px;
-		}
-		dl div + div {
-			border-top: 1px solid var(--rule);
-			border-left: 0;
-		}
 		dd {
-			margin-top: 5px;
+			margin-top: 4px;
 		}
 		dd b {
 			font-size: 16px;
 		}
 		dd p {
-			margin-top: 5px;
 			font-size: 14px;
-		}
-		.install {
-			align-content: start;
-			padding: 14px 16px 16px;
 		}
 	}
 	/* Nothing can be chosen there: all of them, one under the other. */
 	@media (scripting: none), print {
-		.rows .row {
+		.how :global(.controls) {
+			display: none;
+		}
+		.row {
 			display: block;
 			grid-area: auto;
+			padding: 18px 0 22px;
+			border-top: 1px solid var(--rule);
 			visibility: visible;
 		}
-		.row + .row {
-			border-top: 1px solid var(--rule-strong);
-		}
-		dl {
+		.row h2,
+		.way {
+			position: static;
+			width: auto;
 			height: auto;
+			clip-path: none;
 		}
 		.row h2 {
-			position: static;
-			padding: 18px 26px 0;
-			clip-path: none;
+			margin-bottom: 12px;
 			font-size: 17px;
 			font-weight: 620;
 		}
-		.install h2 {
-			padding: 0;
+		dl {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+			gap: 16px 40px;
 		}
 	}
 </style>

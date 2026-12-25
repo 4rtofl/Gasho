@@ -11,6 +11,7 @@
 		"preview": "astro preview",
 		"check": "biome check . && astro check",
 		"compare": "node src/compare.ts",
+		"unlisted": "node src/unlisted.ts",
 		"translations": "node src/translations.ts"
 	},
 	"dependencies": {

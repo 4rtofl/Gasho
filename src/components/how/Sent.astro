@@ -3,19 +3,18 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What goes to someone else's service, a thing a line: what, to whom, and whether it can be stopped.
-import Check from "@lucide/astro/icons/check";
-import Minus from "@lucide/astro/icons/minus";
-import Triangle from "@lucide/astro/icons/triangle";
-import X from "@lucide/astro/icons/x";
+// What goes to someone else's service, a thing a line: what, to whom, and whether it can be stopped, in words.
 import { text } from "../../texts.ts";
 
 interface Props {
-	/** `can` is whether the reader can stop it, or some of it (left out for what the agent cannot do without), and `stop`
-	 * how, in a few words. `what`, `to` and `stop` are HTML. */
-	rows: readonly { what: string; when: string; to: string; can?: boolean | "partly"; stop: string }[];
+	/** `can` is whether the reader can stop it, and `stop` how, or why not. `stop` is HTML. */
+	rows: readonly { what: string; when: string; to: string; can: boolean | "partly"; stop: string }[];
 }
 const { rows } = Astro.props;
+const answer = (can: boolean | "partly") => {
+	if (can === "partly") return text("how-it-works-can-partly");
+	return can ? text("how-it-works-can") : text("how-it-works-cannot");
+};
 ---
 
 <div class="sent">
@@ -24,9 +23,9 @@ const { rows } = Astro.props;
 		{
 			rows.map(({ what, when, to, can, stop }) => (
 				<li>
-					<span class="what"><b set:html={what} /><small>{when}</small></span>
-					<span><span class="says">{text("common-label", { name: text("how-it-works-to") })}</span><span set:html={to} /></span>
-					<span class="stop">{can === "partly" ? <Triangle size={16} /> : can ? <Check size={16} /> : can === false ? <X size={16} /> : <Minus size={16} />}<span set:html={stop} /></span>
+					<span><b>{what}</b><small>{when}</small></span>
+					<span class="to"><span class="says">{text("common-label", { name: text("how-it-works-to") })}</span>{to}</span>
+					<span class="stop"><b>{answer(can)}</b><span set:html={stop} /></span>
 				</li>
 			))
 		}
@@ -55,12 +54,12 @@ const { rows } = Astro.props;
 		font-size: 15px;
 		line-height: 1.6;
 	}
-	.what b {
+	b {
 		display: block;
 		font-size: 16.5px;
 		font-weight: 620;
 	}
-	.what small {
+	small {
 		color: var(--ink-soft);
 		font-size: 13.5px;
 	}
@@ -68,13 +67,7 @@ const { rows } = Astro.props;
 		display: none;
 	}
 	.stop {
-		position: relative;
-		padding-left: 25px;
-	}
-	.stop :global(svg) {
-		position: absolute;
-		top: 4px;
-		left: 0;
+		font-size: 14px;
 	}
 	.stop :global(a) {
 		text-decoration: underline 1px var(--rule-strong);
@@ -92,17 +85,25 @@ const { rows } = Astro.props;
 			gap: 4px;
 			font-size: 14.5px;
 		}
-		.what b {
+		b {
 			font-size: 16px;
 		}
-		.what + span {
+		.to {
 			margin-top: 4px;
+		}
+		/* The answer, and how, in one line where there is room. */
+		.stop {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 10px;
+			align-items: baseline;
+			font-size: inherit;
+		}
+		.stop b {
+			font-size: inherit;
 		}
 		.says {
 			display: inline;
-		}
-		.stop :global(svg) {
-			top: 3px;
 		}
 	}
 </style>

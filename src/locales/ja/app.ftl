@@ -10,6 +10,7 @@ app-plugins = プラグイン
 app-settings = 設定
 app-account = アカウント
 app-files = ファイル
+app-shell = シェル
 app-list = 一覧
 app-cancel = キャンセル
 app-search = 探す

@@ -4,7 +4,7 @@
 
 import { loop } from "../film/loop.ts";
 import { motion } from "../film/motion.ts";
-import { ambers, colorNames, label, plugins, requests, shows, splits, themes, working } from "./values.ts";
+import { ambers, colorNames, plugins, requests, splits, stills, themes, working } from "./values.ts";
 
 /** What can be changed in the window. */
 interface State {
@@ -46,6 +46,8 @@ export function customize(walk: HTMLElement) {
 	const after = changed(app);
 	app.after(after);
 	const all = <T extends HTMLElement = HTMLElement>(selector: string) => [...walk.querySelectorAll<T>(selector)];
+	const labels: string[] = JSON.parse(app.querySelector<HTMLElement>("[data-labels]")?.dataset.labels ?? "[]");
+	const [label = ""] = labels;
 
 	let depth = 0;
 	let chosen: State = {
@@ -72,7 +74,7 @@ export function customize(walk: HTMLElement) {
 		for (const input of all<HTMLInputElement>("[data-color]")) input.value = colors[input.dataset.color ?? ""] ?? "";
 		for (const text of all("[data-shows]")) text.textContent = colors[text.dataset.shows ?? ""] ?? "";
 		for (const button of all("[data-theme-of]")) {
-			const theme = themes.find(({ name }) => name === button.dataset.themeOf)?.colors;
+			const theme = themes.find(({ id }) => id === button.dataset.themeOf)?.colors;
 			button.ariaPressed = String(theme !== undefined && colorNames.every((name) => theme[name] === colors[name]));
 		}
 
@@ -115,7 +117,7 @@ export function customize(walk: HTMLElement) {
 			card.style.setProperty("--row", String(counts[column]));
 			counts[column] = (counts[column] ?? 0) + 1;
 			const why = card.querySelector<HTMLElement>("[data-why]");
-			if (why) why.textContent = request?.why ?? why.dataset.why ?? "";
+			if (why) why.textContent = (request ? why.dataset.whyMoved : why.dataset.why) ?? "";
 		}
 		for (const count of all("[data-count]")) count.textContent = String(counts[Number(count.dataset.count)]);
 		for (const talk of all("[data-request-in]")) talk.hidden = !asked.includes(talk.dataset.requestIn ?? "");
@@ -128,7 +130,7 @@ export function customize(walk: HTMLElement) {
 	const split = (at = Number(line.value)) => {
 		line.value = String(at);
 		window.style.setProperty("--split", line.value);
-		line.ariaValueText = `元の画面が ${line.value}%`;
+		line.ariaValueText = line.dataset.says?.replace("{percent}", line.value) ?? "";
 	};
 	split();
 
@@ -145,12 +147,12 @@ export function customize(walk: HTMLElement) {
 			return { taken: plugins.slice(scene + 1).map(({ id }) => id) };
 		},
 		(scene) => ({ asked: requests.slice(0, scene).map(({ id }) => id) }),
-		(scene) => ({ own: shows[4]?.scenes[scene]?.name ?? label }),
+		(scene) => ({ own: labels[scene] ?? label }),
 		(scene) => ({ amber: ambers[scene] ?? working }),
 	];
 	const players = all(".plays > *").map((root, at) =>
 		loop(root, {
-			still: shows[at]?.now ?? 0,
+			still: stills[at] ?? 0,
 			first: 0,
 			begin(scene) {
 				shown = begins[at]?.(scene) ?? {};
@@ -195,7 +197,7 @@ export function customize(walk: HTMLElement) {
 	});
 	walk.addEventListener("click", ({ target }) => {
 		const button = target instanceof Element ? target.closest<HTMLElement>("button") : null;
-		const theme = themes.findIndex(({ name }) => name === button?.dataset.themeOf);
+		const theme = themes.findIndex(({ id }) => id === button?.dataset.themeOf);
 		const request = button?.dataset.request;
 		if (theme >= 0) {
 			chosen.colors = { ...themes[theme]?.colors };
@@ -215,10 +217,12 @@ export function customize(walk: HTMLElement) {
 
 	for (const button of all("[data-copy]")) {
 		const says = button.querySelector("span");
+		const before = says?.textContent ?? "";
+		const { name = "", copied: yes = "", failed = "" } = button.dataset;
 		button.addEventListener("click", async () => {
 			const theme = {
 				id: "my-theme",
-				name: "自分の配色",
+				name,
 				version: "1.0.0",
 				api: "1.6",
 				theme: { ...chosen, ...shown }.colors,
@@ -228,9 +232,9 @@ export function customize(walk: HTMLElement) {
 				() => true,
 				() => false,
 			);
-			if (says) says.textContent = done ? "コピーしました" : "コピーできません";
+			if (says) says.textContent = done ? yes : failed;
 			setTimeout(() => {
-				if (says) says.textContent = "コピー";
+				if (says) says.textContent = before;
 			}, 1800);
 		});
 	}

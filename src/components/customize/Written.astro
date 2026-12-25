@@ -6,7 +6,9 @@
 // What is written to change the app this deep: a file, whose marked values the visitor can change, or switches.
 // It is there twice: under the window, and on a phone in the text.
 import CopyIcon from "@lucide/astro/icons/copy";
-import { colorNames, label, plugins, requests, themes, working } from "./values.ts";
+import { text } from "../../texts.ts";
+import { labels, plugins, requests, themes } from "./names.ts";
+import { colorNames, working } from "./values.ts";
 
 interface Props {
 	depth: 1 | 2 | 3 | 4 | 5;
@@ -15,30 +17,38 @@ const { depth } = Astro.props;
 const colors = themes[1]?.colors;
 const files = [
 	"my-theme/gasho-plugin.json",
-	"カタログ",
+	text("customize-parts-file"),
 	"my-board/index.ts",
 	"src/web/index.tsx",
 	"Gasho.GPUI/src/ui/theme.rs",
 ];
-const notes = ["", "コード不要", "Claude が書き換え", "画面部分", "作業中の色"];
+const notes = [
+	"",
+	text("customize-parts-note"),
+	text("customize-rules-note"),
+	text("customize-own-note"),
+	text("customize-code-note"),
+];
+/** What the rule says when it puts a card into a column, in the code as on the cards (App.astro). */
+const [failed, draft] = requests.map(({ why }) => why);
 ---
 
 <div class:list={["written", { file: depth !== 2 }]}>
 	<div class="name">
 		<span>{files[depth - 1]}</span>
-		{depth === 1 ? <button type="button" data-copy><CopyIcon size={14} /><span>コピー</span></button> : <span>{notes[depth - 1]}</span>}
+		{depth === 1 ? <button type="button" data-copy data-name={text("customize-color-name")} data-copied={text("common-copied")} data-failed={text("customize-color-copy-failed")}><CopyIcon size={14} /><span>{text("common-copy")}</span></button> : <span>{notes[depth - 1]}</span>}
 	</div>
 	{
 		depth === 1 && (
 			<div class="code">
-				<div>{'{ "id": "my-theme", "name": "自分の配色", "version": "1.0.0", "api": "1.6",'}</div>
+				<div>{`{ "id": "my-theme", "name": "${text("customize-color-name")}", "version": "1.0.0", "api": "1.6",`}</div>
 				<div>{'  "theme": {'}</div>
 				<div class="colors">
 					{colorNames.map((name, i) => (
 						<label>
 							<span>"{name}": </span>
 							<span class="value">
-								<input type="color" value={colors?.[name]} name={name} data-color={name} aria-label={`${name} の色`} />
+								<input type="color" value={colors?.[name]} name={name} data-color={name} aria-label={text("customize-color-of", { name })} />
 								"<span data-shows={name}>{colors?.[name]}</span>"
 							</span>
 							{i < colorNames.length - 1 && ","}
@@ -69,12 +79,12 @@ const notes = ["", "コード不要", "Claude が書き換え", "画面部分", 
 			<div class="code">
 				<div>export const state: State&lt;Info&gt; = (card, info) =&gt; {"{"}</div>
 				<div>{"  if (card.sessions.some((s) => s.status === \"busy\"))"}</div>
-				<div>{'    return { column: "agent", reason: "Claude が作業している" };'}</div>
-				<div class="rule" data-rule={requests[0].id}>{'  if (card.pr && info?.failed.includes(card.pr.number))'}</div>
-				<div class="rule" data-rule={requests[0].id}>{'    return { column: "mine", reason: "CI が落ちた" };'}</div>
-				<div class="rule" data-rule={requests[1].id}>{'  if (card.pr?.draft) return { column: "mine", reason: "PR が Draft" };'}</div>
-				<div>{'  if (card.pr) return { column: "github", reason: "PR を作成済み" };'}</div>
-				<div>{'  return { column: "mine", reason: "PR がまだない" };'}</div>
+				<div>{`    return { column: "agent", reason: "${text("home-board-agent-works")}" };`}</div>
+				<div class="rule" data-rule={requests[0]?.id}>{'  if (card.pr && info?.failed.includes(card.pr.number))'}</div>
+				<div class="rule" data-rule={requests[0]?.id}>{`    return { column: "mine", reason: "${failed}" };`}</div>
+				<div class="rule" data-rule={requests[1]?.id}>{`  if (card.pr?.draft) return { column: "mine", reason: "${draft}" };`}</div>
+				<div>{`  if (card.pr) return { column: "github", reason: "${text("customize-rules-pull")}" };`}</div>
+				<div>{`  return { column: "mine", reason: "${text("home-board-no-pull")}" };`}</div>
 				<div>{"};"}</div>
 			</div>
 		)
@@ -86,7 +96,7 @@ const notes = ["", "コード不要", "Claude が書き換え", "画面部分", 
 				<div>{"  sessionHeader: [{"}</div>
 				<div>{'    id: "changes",'}</div>
 				<div>
-					{'    label: "'}<input class="text" name="label" value={label} maxlength="8" size="8" data-label aria-label="ボタンの名前" spellcheck="false" autocomplete="off" />{'",'}
+					{'    label: "'}<input class="text" name="label" value={labels[0]} maxlength="8" size="8" data-label aria-label={text("customize-own-label-name")} spellcheck="false" autocomplete="off" />{'",'}
 				</div>
 				<div>{"    icon: FileDiff,"}</div>
 				<div>{'    panel: { id: "changes" },'}</div>
@@ -102,7 +112,7 @@ const notes = ["", "コード不要", "Claude が書き換え", "画面部分", 
 				<div class="faint">/// amber-500: working, waiting for an answer.</div>
 				<div class="removed">pub const AMBER: u32 = 0xfe9a00;</div>
 				<div class="added">
-					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" name="working" value={working} data-working aria-label="作業中の色" /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
+					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" name="working" value={working} data-working aria-label={text("customize-code-note")} /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
 				</div>
 				<div class="faint">/// emerald-500: idle, online.</div>
 				<div>pub const EMERALD: u32 = 0x00bc7d;</div>

@@ -7,7 +7,7 @@ import MoveHorizontal from "@lucide/astro/icons/move-horizontal";
 import Copy from "../components/Copy.astro";
 import App from "../components/customize/App.astro";
 import Lines from "../components/customize/Lines.astro";
-import { plugins as parts, requests, shows, themes } from "../components/customize/values.ts";
+import { plugins as parts, requests, shows, themes } from "../components/customize/names.ts";
 import Written from "../components/customize/Written.astro";
 import Controls from "../components/film/Controls.astro";
 import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
@@ -16,14 +16,14 @@ import Page from "../layouts/Page.astro";
 import { html, text } from "../texts.ts";
 
 /** The plugins that the second way shows, and those of them that show in the browser only, for now. */
-const shown = parts.map(({ id }) => id);
+const shown: string[] = parts.map(({ id }) => id);
 const away = browserOnly.filter(({ id }) => shown.includes(id));
 const these =
 	away.length === shown.length
 		? text("customize-parts-all", { count: shown.length })
 		: away
 				.map(({ name }) => name)
-				.join("・")
+				.join(text("common-between"))
 				.replace(/[a-z]$/i, "$& ");
 const kanbanAway = away.some(({ id }) => id === "kanban");
 const depths = [
@@ -79,7 +79,7 @@ const depths = [
 					<Fragment slot="says">{text("customize-color-says")}</Fragment>
 				</SectionHead>
 				<div class="choices" role="group" aria-label={text("customize-color-choices")}>
-					{themes.map(({ name }) => <button type="button" data-theme-of={name}>{name}</button>)}
+					{themes.map(({ id, name }) => <button type="button" data-theme-of={id}>{name}</button>)}
 				</div>
 				<div class="inline"><Written depth={1} /></div>
 				<p set:html={html("customize-color-how")} />
@@ -140,7 +140,7 @@ const depths = [
 				<div class="seen" role="img" aria-label={text("customize-window")}><div aria-hidden="true"><App /></div></div>
 				<div class="split">
 					<div class="line" aria-hidden="true"><span>{text("customize-window-before")}</span><i><MoveHorizontal size={16} /></i><span>{text("customize-window-after")}</span></div>
-					<input type="range" min="0" max="100" value="47" step="1" aria-label={text("customize-window-split")} />
+					<input type="range" min="0" max="100" value="47" step="1" aria-label={text("customize-window-split")} data-says={text("customize-window-split-at", { percent: "{percent}" })} />
 				</div>
 			</div>
 			<div class="plays">

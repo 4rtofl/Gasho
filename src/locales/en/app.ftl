@@ -59,3 +59,13 @@ app-board-github = Waiting for GitHub
 app-board-review = In review
 app-board-repositories = Repositories to show
 app-board-refresh = Check again now
+
+app-code = Registration code
+app-register = Register
+app-connect = Connect
+app-install = Install
+app-add-repository = Add repository
+app-trust = Trust and start
+app-browse = Browse
+app-put-in = Install
+app-chat = Chat with Claude

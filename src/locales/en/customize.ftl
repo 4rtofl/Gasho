@@ -7,7 +7,7 @@ customize-heading = Make Gasho yours,<br>from colors to code
 customize-ways = Here are four ways, starting with the easiest.
 
 customize-color = Change the colors
-customize-color-says = Pick a theme in “Settings”, and the whole screen changes right away.
+customize-color-says = Pick a theme in “{ $appSettings }”, and the whole screen changes right away.
 customize-parts = Add plugins
 customize-parts-says = Install any of the { $count } in the catalog. They’re added to the screen without a restart.
 customize-parts-link = See all plugins
@@ -53,4 +53,4 @@ customize-app-took = { $minutes } min { $seconds } sec
 customize-app-changes = Uncommitted changes
 
 customize-back = You can always go back.
-customize-back-says = Pick another theme in “Settings”, and disable plugins in “Plugins”. For the app itself, install the released version again.
+customize-back-says = Pick another theme in “{ $appSettings }”, and disable plugins in “{ $appPlugins }”. For the app itself, install the released version again.

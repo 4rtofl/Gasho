@@ -19,9 +19,9 @@ automations-runs-morning-asked = Summarize the PRs
 automations-runs-morning-result = 2 PRs need a reply from you
 
 automations-make = Make an automation in a conversation
-automations-make-says = Click “New Reaction” in “Reactions” in the app, and send something like this.
+automations-make-says = Click “{ $windowReactionNew }” in “Reactions” in the app, and send something like this.
 automations-make-link = See triggers and conditions
-automations-make-before = To use events on GitHub, first run <code>gh auth login</code> on the machine that runs the agents.<br>If the trigger is a comment or a review, add a condition for who wrote it. Otherwise, comments from anyone start it, and so do your own replies.
+automations-make-before = To use events on GitHub, first run <code>gh auth login</code> on the machine that runs the agents.<br>If you don’t say whose reviews or comments to react to, other people’s posts and your own replies start it, too.
 
 automations-make-kinds = Trigger
 automations-make-choices = Condition
@@ -29,11 +29,11 @@ automations-make-command = Make it with a command instead
 
 automations-review = Review on a PR
 automations-review-changes = Changes requested
-automations-review-changes-text = When a PR in { $repository } gets a review that requests changes,<br>open the PR’s worktree, read the comments, fix what needs fixing, and reply
+automations-review-changes-text = When { $author } requests changes on a PR in { $repository },<br>open the PR’s worktree, read the comments, fix what needs fixing, and reply
 automations-review-approved = Approved
-automations-review-approved-text = When a PR in { $repository } is approved,<br>open the PR’s worktree, read the comments, fix what needs fixing, and reply
-automations-review-author = From the team lead
-automations-review-author-text = When the team lead ({ $author }) reviews a PR in { $repository },<br>open the PR’s worktree, read the comments, fix what needs fixing, and reply
+automations-review-approved-text = When { $author } approves a PR in { $repository },<br>open the PR’s worktree, read the comments, fix what needs fixing, and reply
+automations-review-any = Any review
+automations-review-any-text = When { $author } reviews a PR in { $repository },<br>open the PR’s worktree, read the comments, fix what needs fixing, and reply
 automations-review-prompt = Read the review on PR #{ $number }, fix what needs fixing, and reply
 automations-asked = Review request
 automations-asked-me = For you
@@ -49,8 +49,8 @@ automations-checks-success-text = When CI passes on a PR in { $repository },<br>
 automations-checks-title = CI result
 automations-checks-prompt = Check the CI result of PR #{ $number }, and fix any problems
 automations-comment = New comment
-automations-comment-issue-text = When an issue in { $repository } gets a comment,<br>read it in ~/my-app, and draft a reply
-automations-comment-pull-text = When a PR in { $repository } gets a comment,<br>read it in ~/my-app, and draft a reply
+automations-comment-issue-text = When { $author } comments on an issue in { $repository },<br>read the comment in ~/my-app, and draft a reply
+automations-comment-pull-text = When { $author } comments on a PR in { $repository },<br>read the comment in ~/my-app, and draft a reply
 automations-comment-title = Reply to comments
 automations-comment-prompt = Read the comment by { $author } on #{ $number }, and draft a reply: { $url }
 automations-time = Time
@@ -69,6 +69,6 @@ automations-session-title = Answer questions
 automations-session-prompt = Session { $session } has stopped at a question. Read it with gasho-daemon session answer { $session }, decide on an answer, and send it
 
 automations-ask = Make it ask before pushing
-automations-ask-says = In Claude Code’s auto mode, it pushes and opens PRs without asking you. Add this setting to make it ask first.
+automations-ask-says = In auto mode, Claude Code pushes and opens PRs without asking you. With this setting, it stops before <code>git push</code> and <code>gh pr create</code>.
 automations-ask-link = See how to set it up
-automations-ask-hooks = To answer these requests in the app, first run <code>gasho-daemon hooks install</code> on the same machine.<br>It doesn’t ask about commands written like <code>git -C . push</code>.
+automations-ask-hooks = To answer in the app, first run <code>gasho-daemon hooks install</code>.

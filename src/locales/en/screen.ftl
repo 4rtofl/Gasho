@@ -85,7 +85,7 @@ screen-left-provider-shot = The AI model reads the screen.
 screen-left-provider-typed = The AI model writes the text to type.
 
 screen-install = Install Gasho Senju
-screen-install-says = Get a registration code with “+” on the “Devices” screen of the app, and run this command on the computer the agent controls.
+screen-install-says = Get a registration code with “+” on the “{ $appTerminals }” screen of the app, and run this command on the computer the agent controls.
 screen-install-link = See the steps for each OS
 screen-install-differs = On a Mac, allow Screen Recording and Accessibility, and then reopen Gasho Senju.<br>On Windows, instead of running the command, open the <a href="https://github.com/4rtofl/Gasho.Senju/releases">zip file</a> and enter the URL of the Gasho server and the registration code.<br>It works with Claude Code, Codex, and Antigravity, in sessions you start after installing it.
 screen-download = Download Gasho

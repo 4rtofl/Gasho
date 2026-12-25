@@ -28,7 +28,42 @@ const values: Record<string, Value> = Object.fromEntries(
 	),
 );
 const editions = { editionNow: "edition-now", editionLater: "edition-later", editionAnswer: "edition-answer" };
-export const known = new Set([...Object.keys(values), ...Object.keys(editions)]);
+/**
+ * What a step tells the reader to press or to look for: `{ $appRegister }` is the text `app-register`. The screens of the
+ * app are in Japanese alone, so the other languages get what is on the screen as well: "Register (登録する)".
+ */
+const pressed = Object.fromEntries(
+	[
+		"app-home",
+		"app-code",
+		"app-register",
+		"window-online",
+		"app-connect",
+		"app-install",
+		"app-done",
+		"app-add-repository",
+		"app-trust",
+		"app-terminals",
+		"app-settings",
+		"app-plugins",
+		"app-browse",
+		"app-put-in",
+		"plugins-kit-settings-display",
+		"plugins-kit-settings-theme",
+		"window-reaction-new",
+		"app-board",
+		"app-board-repositories",
+		"app-shell",
+		"app-chat",
+		"plugins-github-review-name",
+		"plugins-github-review-make",
+		"plugins-github-review-template",
+		"plugins-kaimami-peek",
+		"plugins-word-meaning-ask",
+		"plugins-conversession-start",
+	].map((id) => [id.replace(/-(\w)/g, (_, letter) => letter.toUpperCase()), id]),
+);
+export const known = new Set([...Object.keys(values), ...Object.keys(editions), ...Object.keys(pressed)]);
 
 /** The texts of a language. */
 const bundle = perLanguage(() => {
@@ -42,7 +77,14 @@ const bundle = perLanguage(() => {
 const knownNow = perLanguage(() => ({
 	...values,
 	...Object.fromEntries(Object.entries(editions).map(([name, id]) => [name, format(id, values)])),
+	...Object.fromEntries(Object.entries(pressed).map(([name, id]) => [name, onScreen(id)])),
 }));
+
+// @until 4rtofl/Gasho.Epic#1290
+function onScreen(id: string) {
+	const [here, there] = [format(id, values), inLanguage(written, () => format(id, values))];
+	return here === there ? here : `${here} (${there})`;
+}
 
 function format(id: string, given: Record<string, Value>): string {
 	const own = bundle();

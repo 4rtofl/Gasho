@@ -212,6 +212,8 @@ Claude Code に必要な環境変数は、`~/.claude/settings.json` か、リポ
 }
 ```
 
+ターミナルで付けていた `--add-dir` などのオプションも引き継がれません。`--add-dir` のフォルダーは、同じファイルの `permissions` の `additionalDirectories` に記述します。
+
 リポジトリの `.claude/settings.json` はコミットの対象になるため、キーやトークンは `~/.claude/settings.json` か `.claude/settings.local.json` に記述してください。
 
 ## セッションが一覧に表示されない

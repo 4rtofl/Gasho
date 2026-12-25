@@ -6,11 +6,15 @@ import { readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import { browserOnly, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
 import {
+	appUpdateHours,
+	askedLetters,
 	attachedFiles,
 	attachedMegabytes,
+	catalogHours,
 	codeMinutes,
 	edition,
 	eventDays,
+	grouped,
 	hooksPort,
 	hubPort,
 	keptLetters,
@@ -20,10 +24,16 @@ import {
 	reactionMinutes,
 	reactionPulls,
 	reactionSessions,
+	serverUpdateMinutes,
+	shownLetters,
 	sleepMinutes,
+	titleAnswerLetters,
+	titlePromptLetters,
 	tokenDays,
 	ubuntu,
+	waitingLetters,
 	webPort,
+	webUpdateMinutes,
 } from "./facts.ts";
 import { alone, block, commands, startOnLinux } from "./install.ts";
 import { files, languages } from "./texts.ts";
@@ -63,6 +73,17 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[say`トークンの使用量 | 同じ \`hub.db\` | ${tokenDays} 日 |`, ["spec"]],
 	[say`先頭 ${keptLetters} 文字は、Gasho サーバーの操作の記録に ${eventDays} 日間保存`, ["daemon-setup"]],
 	[say`同じように ${eventDays} 日間保存`, ["spec"]],
+	[say`送信待ちの指示は ${waitingLetters} 文字まで`, ["spec"]],
+	[say`許可待ちの編集は ${grouped(askedLetters)} 文字まで`, ["spec"]],
+	[say`コマンドの結果は、1 件 ${grouped(shownLetters)} 文字まで`, ["spec"]],
+	[
+		say`指示の先頭 ${titlePromptLetters} 文字と、回答の ${grouped(titleAnswerLetters)} 文字までを Claude の Haiku`,
+		["spec"],
+	],
+	[say`**Gasho サーバーの更新の確認**：${serverUpdateMinutes} 分ごと`, ["spec"]],
+	[say`**アプリの更新の確認**：起動時と ${appUpdateHours} 時間ごと`, ["spec"]],
+	[say`続けて開いても、${webUpdateMinutes} 分に 1 回まで`, ["spec"]],
+	[say`**プラグインの一覧**：${catalogHours} 時間ごと`, ["spec"]],
 	[say`| ${hubPort} | Gasho サーバーの \`gasho-hub\` |`, ["spec"]],
 	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
 	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],

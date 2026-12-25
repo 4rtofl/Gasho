@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Gasho のソースコードは、すべて GitHub の [4rtofl](https://github.com/4rtofl) で公開しています。ライセンスは、どのリポジトリも MPL-2.0 です。
 
+改変した Gasho を配布する場合は、改変したファイルのソースコードも、受け取る人が入手できるようにする必要があります。Gasho は 4rtofl の 3 人で開発しており、有償サポートはありません。
+
 ## 不具合の報告と変更の提案
 
 不具合の報告と変更の提案は、どのリポジトリに関するものでも、[4rtofl/Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) で受け付けています。「不具合」または「変更の提案」のテンプレートを選択してください。このサイトと Docs の誤りも、同じ場所でお知らせください。使い方に関する質問は、[Q&A](https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a) で受け付けています。

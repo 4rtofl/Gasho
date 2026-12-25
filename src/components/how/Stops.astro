@@ -76,7 +76,7 @@ const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-whil
 							<div class:list={["line", { work }]}>
 								<b>{of}</b>
 								{[on(), during, after].map((part, i) => (
-									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? text("how-it-works-stops-goes-on") : text("how-it-works-stops-stopped"))}</span>{part.text}</div>
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{text("common-label", { name: phases[i] ?? "" })}{!part.text && (part.on ? text("how-it-works-stops-goes-on") : text("how-it-works-stops-stopped"))}</span>{part.text}</div>
 								))}
 							</div>
 						))}

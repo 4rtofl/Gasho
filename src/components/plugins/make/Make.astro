@@ -15,9 +15,10 @@ import { asStyle, themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import Buttons from "./Buttons.astro";
 import Editor from "./Editor.astro";
-import { during, scenes, still } from "./film.ts";
+import { story } from "./film.ts";
 import { requests } from "./sample.ts";
 
+const { scenes, still, during } = story();
 const first = during(["empty", "sent"]);
 const second = during(["sent"]);
 const states: Is[] = [
@@ -47,7 +48,7 @@ const states: Is[] = [
 						<div class="below arrives" {...during(["shown", "sent"])}><Buttons more={during(["grown"])} /></div>
 					</div>
 					<div {...second}>
-						<Answer turn={2} at="14:05" request={requests[0] ?? ""} took={text("plugins-kit-took-seconds", { time: "14:06", count: 24 })} when={during(["tested"])}>
+						<Answer turn={2} at="14:05" request={requests()[0] ?? ""} took={text("plugins-kit-took-seconds", { time: "14:06", count: 24 })} when={during(["tested"])}>
 							<div slot="work" {...during(["sent", "tested"])}>
 								<Working doing={[{ text: text("plugins-make-testing") }]} tools={[{ name: "Bash", on: "npm test", under: {} }]} />
 							</div>

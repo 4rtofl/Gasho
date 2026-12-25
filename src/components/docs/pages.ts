@@ -6,7 +6,7 @@ import { type CollectionEntry, getEntry } from "astro:content";
 import { text } from "../../texts.ts";
 
 /** The files of docs/, in the order of the list. The first is at /docs/. */
-const groups = [
+const groups = () => [
 	{ name: text("docs-group-begin"), files: ["getting-started", "terminal"] },
 	{ name: text("docs-group-use"), files: ["usage", "automations", "plugins", "published-plugins", "screen", "iphone"] },
 	{ name: text("docs-group-manage"), files: ["hub-setup", "daemon-setup", "troubleshooting", "cli", "uninstall"] },
@@ -27,7 +27,7 @@ async function read(file: string): Promise<Doc> {
 	const entry = await getEntry("docs", file);
 	const [, title, about] = /^# (.+)\n\n(.+)$/m.exec(entry?.body ?? "") ?? [];
 	if (!entry || !title || !about) throw new Error(`docs/${file}.md has no heading with a paragraph under it`);
-	const path = file === groups[0]?.files[0] ? undefined : file;
+	const path = file === groups()[0]?.files[0] ? undefined : file;
 	return {
 		entry,
 		title,
@@ -38,4 +38,4 @@ async function read(file: string): Promise<Doc> {
 }
 
 export const docs = () =>
-	Promise.all(groups.map(async ({ name, files }) => ({ name, docs: await Promise.all(files.map(read)) })));
+	Promise.all(groups().map(async ({ name, files }) => ({ name, docs: await Promise.all(files.map(read)) })));

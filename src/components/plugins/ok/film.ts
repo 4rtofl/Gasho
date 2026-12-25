@@ -12,8 +12,8 @@ export const HOLD = 2500;
 /** High, so that what was sent fits in between the answer and the field. */
 const beside = besideIn(1400);
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	() => [
 		{
 			name: text("plugins-ok-film-press"),
 			length: 11900,

@@ -5,12 +5,12 @@
 import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
-export const request = text("plugins-ayu-dark-draft");
+export const request = () => text("plugins-ayu-dark-draft");
 /** In the menu of the app (kit/Window.astro). */
-const shelf = `menu-${text("app-plugins")}`;
+const inMenu = () => `menu-${text("app-plugins")}`;
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	(shelf: string = inMenu()) => [
 		{
 			name: text("plugins-ayu-dark-film-change"),
 			length: 9400,

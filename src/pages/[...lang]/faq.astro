@@ -5,13 +5,16 @@
 
 // The questions of a developer who has not used it yet. The answers are all open: they are short, and are searched with
 // the browser's own search.
-import { plain, questions } from "../components/faq/questions.ts";
-import Page from "../layouts/Page.astro";
-import { html, text } from "../texts.ts";
+import { plain, questions } from "../../components/faq/questions.ts";
+import { everyLanguage } from "../../languages.ts";
+import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
+
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 const data = {
 	"@type": "FAQPage",
-	mainEntity: questions.map(({ q, a: [answer = ""] }) => ({
+	mainEntity: questions().map(({ q, a: [answer = ""] }) => ({
 		"@type": "Question",
 		name: q,
 		acceptedAnswer: { "@type": "Answer", text: plain(answer) },
@@ -23,11 +26,11 @@ const data = {
 	<div class="faq wrap">
 		<h1>{text("pages-faq")}</h1>
 		{
-			questions.map(({ id, q, a: [answer, ...more] }) => (
+			questions().map(({ id, q, a: [answer, ...more] }) => (
 				<section class="question" id={id}>
 					<h2>{q}</h2>
 					<div>
-						<p set:html={answer?.replace(/^.+?。/, "<strong data-phrases>$&</strong>")} />
+						<p set:html={answer?.replace(/^.+?(?:。|[.!?।؟](?= |$))/, "<strong data-phrases>$&</strong>")} />
 						{more.map((text) => <p class="more" set:html={text} />)}
 					</div>
 				</section>

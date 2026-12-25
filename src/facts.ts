@@ -173,18 +173,11 @@ export const downloads = {
 };
 
 /**
- * The app that `downloads` has. Until 4rtofl/Gasho.Epic#1017 that is Gasho Canary alone: then change its name and what
- * the pages say of it here, and the folder above, since the latest release stays Gasho Canary's. The build names the
- * sentences of docs/ that are left.
+ * The app that `downloads` has. Until 4rtofl/Gasho.Epic#1017 that is Gasho Canary alone: then change its name here, what
+ * the pages say of it in src/locales/ja/edition.ftl, and the folder above, since the latest release stays Gasho Canary's.
+ * The build names the sentences of docs/ that are left.
  */
-export const edition = {
-	name: "Gasho Canary",
-	now: "現在配布しているのは、新機能を先に試せる Gasho Canary です。",
-	later: "正式版の Gasho は、これから公開する予定です。",
-	/** The start of the answer to "Gasho Canary とは何ですか？", and what the Change log explains the name with. */
-	answer: "新機能を先に試せるアプリで、現在配布しているのはこの Gasho Canary です。",
-	word: "新機能を先に試せるアプリ。現在はこちらを配布しています",
-};
+export const editionName = "Gasho Canary";
 
 /** "2,000". */
 export const grouped = (value: number) => value.toLocaleString("en");

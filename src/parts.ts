@@ -5,6 +5,7 @@
 import { globSync, readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import type { Look, Scene } from "./components/film/script.ts";
+import { fileOf as at } from "./languages.ts";
 import {
 	type Block,
 	blocks,
@@ -196,7 +197,7 @@ export const parts = (): AstroIntegration => {
 					.filter(({ pathname }) => pathname !== "gasho/")
 					.map(({ pathname }): Page => {
 						const path = `/${pathname}`;
-						const html = file(pathname === "404/" ? "/404.html" : `${path}index.html`);
+						const html = file(`/${at(pathname)}`);
 						scripts.push(...inside(html, "script|template"));
 						const linked = [...html.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map(([, path = ""]) => file(path));
 						return { path, all: elements(html), css: [...linked, ...inside(html, "style")].join("\n") };

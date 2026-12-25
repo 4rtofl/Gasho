@@ -24,9 +24,10 @@ import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Trash from "@lucide/astro/icons/trash";
 import { html, text } from "../../../texts.ts";
-import { during } from "./film.ts";
+import { story } from "./film.ts";
 import Review from "./Review.astro";
 
+const { during } = story();
 const asked = during(["talking", "approved"]);
 const approved = during(["approved"]);
 const tabs = [

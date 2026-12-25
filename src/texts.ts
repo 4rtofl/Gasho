@@ -3,18 +3,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { globSync, readFileSync } from "node:fs";
-import { basename } from "node:path";
 // Node takes the main file of the package for CommonJS, without the names in it.
 import { FluentBundle, FluentResource } from "@fluent/bundle/esm/index.js";
 import * as facts from "./facts.ts";
-
-/** The language that the site is written in. The others are translated from it. */
-export const written = "ja";
-
-/** Each has a folder. The paths are from the root of the repository, where npm runs everything. */
-export const languages = globSync("src/locales/*/")
-	.map((folder) => basename(folder))
-	.sort();
+import { inLanguage, language, perLanguage, written } from "./languages.ts";
 
 /** The files of a language. */
 export const files = (language: string) =>
@@ -25,33 +17,45 @@ export const files = (language: string) =>
 type Value = string | number;
 
 /**
- * What every text may name without being given it: `{ $sleepMinutes }` of facts.ts, and `{ $editionLater }` of its
- * `edition`. Numbers get their commas from Fluent. A port has none, so it goes as a text.
+ * What every text may name without being given it: `{ $sleepMinutes }` of facts.ts, and `{ $editionLater }`, which is the
+ * text `edition-later`. Numbers get their commas from Fluent. A port has none, so it goes as a text.
  */
-export const known: Record<string, Value> = Object.fromEntries([
-	...Object.entries(facts).flatMap(([name, value]) =>
+const values: Record<string, Value> = Object.fromEntries(
+	Object.entries(facts).flatMap(([name, value]) =>
 		typeof value === "number" || typeof value === "string"
 			? [[name, name.endsWith("Port") ? String(value) : value]]
 			: [],
 	),
-	...Object.entries(facts.edition).map(([name, value]) => [
-		`edition${name.charAt(0).toUpperCase()}${name.slice(1)}`,
-		value,
-	]),
-]);
+);
+const editions = { editionNow: "edition-now", editionLater: "edition-later", editionAnswer: "edition-answer" };
+export const known = new Set([...Object.keys(values), ...Object.keys(editions)]);
 
-// Not isolating: Fluent would put invisible marks around every value, for languages written from right to left.
-const bundle = new FluentBundle(written, { useIsolating: false });
-for (const { source } of files(written)) bundle.addResource(new FluentResource(source));
+/** The texts of a language. */
+const bundle = perLanguage(() => {
+	const { id } = language();
+	// Not isolating: Fluent would put invisible marks around every value, for languages written from right to left. The
+	// numbers and plurals are those of English where the build does not know the language, such as Toki Pona.
+	const bundle = new FluentBundle([id, "en"], { useIsolating: false });
+	for (const { source } of files(id)) bundle.addResource(new FluentResource(source));
+	return bundle;
+});
+const knownNow = perLanguage(() => ({
+	...values,
+	...Object.fromEntries(Object.entries(editions).map(([name, id]) => [name, format(id, values)])),
+}));
 
-function say(id: string, values: Record<string, Value> = {}) {
-	const pattern = bundle.getMessage(id)?.value;
+function format(id: string, given: Record<string, Value>): string {
+	const own = bundle();
+	// Only in a language that is not published yet: the text is there in Japanese until it is translated.
+	const from = own.hasMessage(id) ? own : inLanguage(written, bundle);
+	const pattern = from.getMessage(id)?.value;
 	if (!pattern) throw new Error(`識別子 ${id} の文が src/locales/${written}/ にありません`);
 	const errors: Error[] = [];
-	const said = bundle.formatPattern(pattern, { ...known, ...values }, errors);
+	const said = from.formatPattern(pattern, given, errors);
 	if (errors.length > 0) throw new Error(`${id} を表示できません：${errors.map(({ message }) => message).join("、")}`);
 	return said;
 }
+const say = (id: string, given: Record<string, Value> = {}) => format(id, { ...knownNow(), ...given });
 
 /** `Texts` has the identifiers, each with what it has to be given. locales.ts writes it from the files. */
 type Given<Id extends keyof Texts> = [Texts[Id]] extends [never] ? [] : [values: Record<Texts[Id], Value>];
@@ -63,6 +67,12 @@ export function text<Id extends keyof Texts>(id: Id, ...given: Given<Id>) {
 		throw new Error(`${id} には HTML があります。html() で読み、set:html に渡します`);
 	return said;
 }
+
+/** After a link to a page that is in another language: "(Japanese)". */
+export const inOther = (id: string) =>
+	text("common-in-language", {
+		language: new Intl.DisplayNames([language().id, "en"], { type: "language" }).of(id) ?? id,
+	});
 
 const letters: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 

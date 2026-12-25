@@ -6,7 +6,7 @@ import { text } from "../../texts.ts";
 import type { PluginId } from "./catalog.ts";
 
 /** The plugins by what they are for, in the order that the page lists them. */
-export const groups: { id: string; name: string; ids: PluginId[] }[] = [
+export const groups = (): { id: string; name: string; ids: PluginId[] }[] => [
 	{
 		id: "pulls",
 		name: text("plugins-group-pulls"),
@@ -18,5 +18,8 @@ export const groups: { id: string; name: string; ids: PluginId[] }[] = [
 ];
 
 /** The place of a plugin among all of them. */
-const order = groups.flatMap(({ ids }) => ids);
-export const byOrder = (a: { id: PluginId }, b: { id: PluginId }) => order.indexOf(a.id) - order.indexOf(b.id);
+const order = (id: PluginId) =>
+	groups()
+		.flatMap(({ ids }) => ids)
+		.indexOf(id);
+export const byOrder = (a: { id: PluginId }, b: { id: PluginId }) => order(a.id) - order(b.id);

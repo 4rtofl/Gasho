@@ -20,7 +20,7 @@ const { ink, soft, rule, app, raised, edge, text: letters, dim, busy, idle, good
 /** A part of the app's window. */
 export const panel = (...parts: string[]) => box(0, 0, 700, 700, { r: 26, fill: app, stroke: edge }) + parts.join("");
 
-const worktrees: [string, string, string?][] = [
+const worktrees = (): [string, string, string?][] => [
 	["login-error", busy, text("app-confirm")],
 	["readme", busy],
 	["sign-up", busy],
@@ -31,7 +31,7 @@ const worktrees: [string, string, string?][] = [
 ];
 const list = (x: number, wide: number, paper: Record<"raised" | "text" | "soft" | "chip", string>) =>
 	write("sample-app", x, 58, { size: 27, weight: 500, fill: paper.soft }) +
-	worktrees
+	worktrees()
 		.map(([name, color, mark], i) => {
 			const y = 84 + i * 72;
 			return (
@@ -47,7 +47,7 @@ const row = (y: number, ...parts: string[]) => at(0, y, ...parts);
 
 const window = () =>
 	panel(
-		...worktrees.map(([name, color], i) =>
+		...worktrees().map(([name, color], i) =>
 			at(
 				0,
 				24 + i * 66,
@@ -228,7 +228,7 @@ const pricing = () =>
 				i * 170,
 				line("M0 0H640", rule),
 				write(name, 0, 92, { size: 38, weight: 650, fill: ink }),
-				write("¥0", 520, 112, { size: 104, weight: 700, fill: ink, from: "end", tight: true }),
+				write(text("pricing-zero"), 520, 112, { size: 104, weight: 700, fill: ink, from: "end", tight: true }),
 			),
 		)
 		.join("");

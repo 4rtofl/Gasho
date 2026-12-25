@@ -15,8 +15,9 @@ import Trash from "@lucide/astro/icons/trash";
 import Wrench from "@lucide/astro/icons/wrench";
 import { html, text } from "../../../texts.ts";
 import AgentMark from "../kit/AgentMark.astro";
-import { during, question } from "./film.ts";
+import { question, story } from "./film.ts";
 
+const { during } = story();
 const agents = [
 	{ agent: "claude", name: "Claude" },
 	{ agent: "codex", name: "GPT" },
@@ -40,7 +41,7 @@ const title = text("plugins-just-chat-title");
 			<div class="row appears" data-spot="chat">
 				<i class="open"></i>
 				<AgentMark agent="claude" />
-				<span {...untitled}>{text("plugins-just-chat-new")}</span><span class="first" {...answering}>{question}</span><span class="appears" {...titled}>{title}</span>
+				<span {...untitled}>{text("plugins-just-chat-new")}</span><span class="first" {...answering}>{question()}</span><span class="appears" {...titled}>{title}</span>
 			</div>
 		</div>
 	</div>
@@ -67,14 +68,14 @@ const title = text("plugins-just-chat-title");
 	<div class="chat" {...started}>
 		<div class="heading">
 			<div>
-				<b {...untitled}>{text("plugins-just-chat-new")}</b><b {...answering}>{question}</b><b class="appears" {...titled}>{title}</b>
+				<b {...untitled}>{text("plugins-just-chat-new")}</b><b {...answering}>{question()}</b><b class="appears" {...titled}>{title}</b>
 				<small><AgentMark agent="claude" />mac-mini · Claude Code</small>
 			</div>
 			<Pencil /><Trash />
 		</div>
 		<div class="talk">
 			<p class="none" {...during(["started", "sent"])}>{text("app-no-talk")}</p>
-			<div class="mine appears" {...during(["sent"])}>{question}<time>16:20</time></div>
+			<div class="mine appears" {...during(["sent"])}>{question()}<time>16:20</time></div>
 			<div class="answer appears" {...titled}>
 				<div class="tools"><ChevronRight /><Wrench />{text("plugins-just-chat-tools", { count: 2 })}</div>
 				<p set:html={html("plugins-just-chat-answer-409")} />
@@ -85,7 +86,7 @@ const title = text("plugins-just-chat-title");
 			<i class="glow" {...answering}></i>
 			<div class="text">
 				<span {...during(["started", "typing"], ["sent"])}>{text("plugins-kit-message")}</span>
-				<span class="typed" data-typed="60" {...during(["typing", "sent"])}>{question}</span>
+				<span class="typed" data-typed="60" {...during(["typing", "sent"])}>{question()}</span>
 			</div>
 			<div class="row2">
 				<Paperclip />

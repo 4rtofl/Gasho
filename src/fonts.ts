@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import subset from "subset-font";
+import { apart, fileOf, written as japanese } from "./languages";
 import { digest, notoSansJp } from "./noto";
 
 /** The fonts of the site's Latin letters, whose packages' names are those of their files. */
@@ -25,6 +26,20 @@ const written = (html: string) =>
 /** What can be typed, and the marks of the packages' files for Latin letters. */
 const isLatin = (letter: string) => letter < "\u0100" || /[\u2000-\u206f€™↑↓−]/.test(letter);
 const typed = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
+
+const inPackage = (name: string, file: string) =>
+	readFileSync(new URL(`../node_modules/@fontsource-variable/${name}/${file}`, import.meta.url));
+/** The files of a font for more than those, "cyrillic", each with whether it has a letter. */
+const wider = (name: string) =>
+	Object.entries<string>(JSON.parse(inPackage(name, "unicode.json").toString())).flatMap(([subset, range]) => {
+		const parts = range.split(",").map((part) => part.replace("U+", "").split("-"));
+		const spans = parts.map(([from = "", to = from]) => [Number.parseInt(from, 16), Number.parseInt(to, 16)] as const);
+		const has = (letter: string) => {
+			const code = letter.codePointAt(0) ?? 0;
+			return spans.some(([from, to]) => from <= code && code <= to);
+		};
+		return subset === "latin" ? [] : [{ file: `files/${name}-${subset}-wght-normal.woff2`, has }];
+	});
 
 const face = (family: string, path: string, range?: string[]) =>
 	`@font-face{font-family:"${family}";font-weight:${weights.min} ${weights.max};font-display:swap;src:url(${path}) format("woff2")${
@@ -56,9 +71,9 @@ export const fonts = (): AstroIntegration => ({
 			});
 		},
 		"astro:build:done": async ({ dir, pages, logger }) => {
-			const built = pages
+			const all = pages
 				.map(({ pathname }) => {
-					const file = new URL(pathname === "404/" ? "404.html" : `${pathname}index.html`, dir);
+					const file = new URL(fileOf(pathname), dir);
 					const html = readFileSync(file, "utf8");
 					// Its scripts and style sheets write letters too.
 					const others = [...html.matchAll(/(?:src|href)="(\/_astro\/[^"]+\.(?:js|css))"/g)].map(([, path]) =>
@@ -68,15 +83,17 @@ export const fonts = (): AstroIntegration => ({
 					const later = [...html.matchAll(/data-parts="(\/[^"]+)"/g)].map(([, path]) =>
 						readFileSync(new URL(`.${path}`, dir), "utf8"),
 					);
-					return { file, html, has: new Set([written(html), ...others].join("")), later: new Set(later.join("")) };
+					const { id } = apart(`/${pathname}`);
+					return { id, file, html, has: new Set([written(html), ...others].join("")), later: new Set(later.join("")) };
 				})
 				// 🙏 Gasho has fonts of its own.
 				.filter(({ html }) => html.includes("<header"));
+			const built = all.filter(({ id }) => id === japanese);
 
 			const count = new Map<string, number>();
 			for (const { has } of built) for (const letter of has) count.set(letter, (count.get(letter) ?? 0) + 1);
 			for (const letter of built.flatMap(({ later }) => [...later])) if (!count.has(letter)) count.set(letter, 1);
-			const all = [...count].filter(([letter]) => letter >= " ");
+			const counted = [...count].filter(([letter]) => letter >= " ");
 
 			const write = async (name: string, font: Buffer, has: string[]) => {
 				// Apart from the call, since the package's types do not have keepFeatures.
@@ -86,17 +103,17 @@ export const fonts = (): AstroIntegration => ({
 				writeFileSync(new URL(`.${path}`, dir), data);
 				return { path, size: data.length };
 			};
-			const letters = [...new Set([...typed, ...all.map(([letter]) => letter).filter(isLatin)])];
+			const letters = [...new Set([...typed, ...counted.map(([letter]) => letter).filter(isLatin)])];
 			const latinFiles = await Promise.all(
 				Object.entries(latin).map(async ([name, family]) => {
-					const file = `../node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`;
-					return { family, ...(await write(name, readFileSync(new URL(file, import.meta.url)), letters)) };
+					const file = inPackage(name, `files/${name}-latin-wght-normal.woff2`);
+					return { family, ...(await write(name, file, letters)) };
 				}),
 			);
 
-			const japanese = all.filter(([letter]) => letter >= "\u2000");
+			const others = counted.filter(([letter]) => letter >= "\u2000");
 			// Kana and marks are always shared, so that two of them side by side are from one file.
-			const shared = japanese
+			const shared = others
 				.filter(([letter, pages]) => letter < "\u4e00" || pages * 3 >= built.length)
 				.map(([letter]) => letter);
 			const font = await notoSansJp();
@@ -124,6 +141,33 @@ export const fonts = (): AstroIntegration => ({
 					file,
 					html.replace("</head>", () => `${soon.join("")}<style>${faces.join("")}</style></head>`),
 				);
+			}
+
+			// The other languages share theirs: of the files for more than Latin letters, a browser asks only for what a page
+			// has. What none of them has comes from the fonts of the system (Page.astro).
+			const translated = all.filter(({ id }) => id !== japanese);
+			const spoken = [...new Set(translated.flatMap(({ has }) => [...has]))].filter((letter) => letter >= " ");
+			if (translated.length > 0) {
+				const latinLetters = [...new Set([...typed, ...spoken.filter(isLatin)])];
+				const faces = await Promise.all(
+					Object.entries(latin).map(async ([name, family]) => {
+						const file = inPackage(name, `files/${name}-latin-wght-normal.woff2`);
+						const { path } = await write(name, file, latinLetters);
+						const more = wider(name).map(async ({ file, has }) => {
+							const letters = spoken.filter((letter) => !isLatin(letter) && has(letter));
+							if (letters.length === 0) return "";
+							const { path } = await write(name, inPackage(name, file), letters);
+							return face(family, path, letters);
+						});
+						return { path, css: [face(family, path), ...(await Promise.all(more))].join("") };
+					}),
+				);
+				const head = `${preload(faces[0]?.path ?? "")}<style>${faces.map(({ css }) => css).join("")}</style></head>`;
+				for (const { file, html } of translated)
+					writeFileSync(
+						file,
+						html.replace("</head>", () => head),
+					);
 			}
 			const size = (bytes: number) => `${Math.round(bytes / 1024)} kB`;
 			logger.info(

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as hb from "harfbuzzjs";
 import subset from "subset-font";
+import { language, shown, written } from "../languages";
 import { notoSansJp } from "../noto";
 import { phrases } from "../phrases";
 
@@ -47,15 +48,53 @@ const latin = (name: string) =>
 			.concat("·×…“”"),
 		{ targetFormat: "truetype", variationAxes: { wght: { min: 400, max: 700 } } },
 	);
-const faces = Object.fromEntries(
-	Object.entries({ geist: await latin("geist"), mono: await latin("geist-mono"), noto: await notoSansJp() }).map(
-		([name, data]) => [name, new hb.Face(new hb.Blob(new Uint8Array(data).buffer))],
-	),
-) as Record<"geist" | "mono" | "noto", hb.Face>;
+/** The files that have the letters of the other languages. */
+const wider = async (as: string, name: string) => {
+	const options = { targetFormat: "truetype" as const, keepAllGlyphs: true };
+	const all = ["latin", "latin-ext", "vietnamese", "cyrillic", "cyrillic-ext"].map(async (part) => {
+		const file = resolve(`node_modules/@fontsource-variable/${name}/files/${name}-${part}-wght-normal.woff2`);
+		return [`${as}-${part}`, await subset(readFileSync(file), "", options)] as const;
+	});
+	return Object.fromEntries(await Promise.all(all));
+};
+const faces = new Map(
+	Object.entries({
+		geist: await latin("geist"),
+		mono: await latin("geist-mono"),
+		noto: await notoSansJp(),
+		...(shown().length > 1 && { ...(await wider("geist", "geist")), ...(await wider("mono", "geist-mono")) }),
+	}).map(([name, data]) => {
+		const face = new hb.Face(new hb.Blob(new Uint8Array(data).buffer));
+		return [name, { face, has: new Set(face.collectUnicodes()) }];
+	}),
+);
+/** The font of a letter. Japanese has the marks of Noto Sans JP. */
+const faceOf = (letter: string, mono = false) => {
+	const own = mono ? "mono" : "geist";
+	if (/[ -~·×…“”]/.test(letter)) return own;
+	const code = letter.codePointAt(0) ?? 0;
+	const others = language().id === written ? [] : [...faces.keys()].filter((name) => name.startsWith(`${own}-`));
+	const name = [...others, "noto"].find((name) => faces.get(name)?.has.has(code));
+	if (!name) throw new Error(`OGP 画像のフォントに「${letter}」がありません（languages.json の fonts を見る）`);
+	return name;
+};
+/** The text in parts, each of one font. */
+const runs = (value: string, mono?: boolean) => {
+	const all: { name: string; text: string }[] = [];
+	for (const letter of value) {
+		const name = faceOf(letter, mono);
+		const last = all.at(-1);
+		if (last?.name === name) last.text += letter;
+		else all.push({ name, text: letter });
+	}
+	return all;
+};
 const fonts = new Map<string, hb.Font>();
-const fontOf = (name: keyof typeof faces, weight: number) => {
+const fontOf = (name: string, weight: number) => {
 	const key = `${name} ${weight}`;
-	const font = fonts.get(key) ?? new hb.Font(faces[name]);
+	const { face } = faces.get(name) ?? {};
+	if (!face) throw new Error(`${name} is no font`);
+	const font = fonts.get(key) ?? new hb.Font(face);
 	if (!fonts.has(key)) {
 		font.setVariations([new hb.Variation("wght", weight)]);
 		fonts.set(key, font);
@@ -67,13 +106,12 @@ const fontOf = (name: keyof typeof faces, weight: number) => {
 function set(value: string, { size = 30, weight = 500, mono, tight }: Written) {
 	const parts: string[] = [];
 	let x = 0;
-	for (const run of value.match(/[ -~·×…“”]+|[^ -~·×…“”]+/g) ?? []) {
-		const isLatin = /^[ -~·×…“”]/.test(run);
-		const name = isLatin ? (mono ? "mono" : "geist") : "noto";
+	for (const { name, text } of runs(value, mono)) {
+		const isLatin = name !== "noto";
 		const font = fontOf(name, weight);
-		const scale = size / faces[name].upem;
+		const scale = size / (faces.get(name)?.face.upem ?? 1000);
 		const buffer = new hb.Buffer();
-		buffer.addText(run);
+		buffer.addText(text);
 		buffer.guessSegmentProperties();
 		hb.shape(font, buffer, tight && !isLatin ? [new hb.Feature("palt", 1)] : []);
 		const places = buffer.getGlyphPositions();

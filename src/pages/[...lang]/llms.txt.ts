@@ -3,15 +3,20 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import type { APIRoute } from "astro";
-import { docs } from "../components/docs/pages.ts";
-import { pages } from "../components/site.ts";
-import { text } from "../texts.ts";
+import { docs } from "../../components/docs/pages.ts";
+import { pages } from "../../components/site.ts";
+import { addressOf, everyLanguage, language, nearest } from "../../languages.ts";
+import { inOther, text } from "../../texts.ts";
+
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 /** What an agent asked about Gasho reads first (https://llmstxt.org). */
 export const GET: APIRoute = async ({ site }) => {
-	const at = (path: string) => new URL(path, site).href;
+	const at = (path: string) => new URL(addressOf(nearest(path), path), site).href;
+	/** Where a page is not in the language of the others. */
+	const other = (path: string) => (nearest(path) === language().id ? "" : inOther(nearest(path)));
 	const groups = (await docs()).map((group) => [
-		`## ${group.name}`,
+		`## ${group.name}${other("/docs/")}`,
 		group.docs.map(({ entry, title, about }) => `- [${title}](${at(`/docs/${entry.id}.md`)}): ${about}`).join("\n"),
 	]);
 	return new Response(
@@ -23,11 +28,11 @@ export const GET: APIRoute = async ({ site }) => {
 			`## ${text("llms-pages")}`,
 			[
 				{ label: text("pages-download"), href: "/download/" },
-				...Object.values(pages),
+				...Object.values(pages()),
 				{ label: text("pages-plugins"), href: "/plugins/" },
 				{ label: text("pages-changelog"), href: "/changelog/" },
 			]
-				.map(({ label, href }) => `- [${label}](${at(href)})`)
+				.map(({ label, href }) => `- [${label}](${at(href)})${other(href)}`)
 				.join("\n"),
 			`## ${text("llms-links")}`,
 			[

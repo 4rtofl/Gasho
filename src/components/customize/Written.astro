@@ -14,7 +14,7 @@ interface Props {
 	depth: 1 | 2 | 3 | 4 | 5;
 }
 const { depth } = Astro.props;
-const colors = themes[1]?.colors;
+const colors = themes()[1]?.colors;
 const files = [
 	"my-theme/gasho-plugin.json",
 	text("customize-parts-file"),
@@ -30,7 +30,7 @@ const notes = [
 	text("customize-code-note"),
 ];
 /** What the rule says when it puts a card into a column, in the code as on the cards (App.astro). */
-const [failed, draft] = requests.map(({ why }) => why);
+const [failed, draft] = requests().map(({ why }) => why);
 ---
 
 <div class:list={["written", { file: depth !== 2 }]}>
@@ -63,7 +63,7 @@ const [failed, draft] = requests.map(({ why }) => why);
 	{
 		depth === 2 && (
 			<div class="switches">
-				{plugins.map(({ id, name, does }) => (
+				{plugins().map(({ id, name, does }) => (
 					<label>
 						<span class="plugin">{name}</span>
 						<span class="does">{does}</span>
@@ -80,9 +80,9 @@ const [failed, draft] = requests.map(({ why }) => why);
 				<div>export const state: State&lt;Info&gt; = (card, info) =&gt; {"{"}</div>
 				<div>{"  if (card.sessions.some((s) => s.status === \"busy\"))"}</div>
 				<div>{`    return { column: "agent", reason: "${text("home-board-agent-works")}" };`}</div>
-				<div class="rule" data-rule={requests[0]?.id}>{'  if (card.pr && info?.failed.includes(card.pr.number))'}</div>
-				<div class="rule" data-rule={requests[0]?.id}>{`    return { column: "mine", reason: "${failed}" };`}</div>
-				<div class="rule" data-rule={requests[1]?.id}>{`  if (card.pr?.draft) return { column: "mine", reason: "${draft}" };`}</div>
+				<div class="rule" data-rule={requests()[0]?.id}>{'  if (card.pr && info?.failed.includes(card.pr.number))'}</div>
+				<div class="rule" data-rule={requests()[0]?.id}>{`    return { column: "mine", reason: "${failed}" };`}</div>
+				<div class="rule" data-rule={requests()[1]?.id}>{`  if (card.pr?.draft) return { column: "mine", reason: "${draft}" };`}</div>
 				<div>{`  if (card.pr) return { column: "github", reason: "${text("customize-rules-pull")}" };`}</div>
 				<div>{`  return { column: "mine", reason: "${text("home-board-no-pull")}" };`}</div>
 				<div>{"};"}</div>
@@ -96,7 +96,7 @@ const [failed, draft] = requests.map(({ why }) => why);
 				<div>{"  sessionHeader: [{"}</div>
 				<div>{'    id: "changes",'}</div>
 				<div>
-					{'    label: "'}<input class="text" name="label" value={labels[0]} maxlength="8" size="8" data-label aria-label={text("customize-own-label-name")} spellcheck="false" autocomplete="off" />{'",'}
+					{'    label: "'}<input class="text" name="label" value={labels()[0]} maxlength="8" size="8" data-label aria-label={text("customize-own-label-name")} spellcheck="false" autocomplete="off" />{'",'}
 				</div>
 				<div>{"    icon: FileDiff,"}</div>
 				<div>{'    panel: { id: "changes" },'}</div>

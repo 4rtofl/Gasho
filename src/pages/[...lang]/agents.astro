@@ -3,13 +3,16 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import Accounts from "../components/agents/Accounts.astro";
-import Differences from "../components/agents/Differences.astro";
-import Pace from "../components/agents/Pace.astro";
-import Same from "../components/agents/Same.astro";
-import SectionHead from "../components/SectionHead.astro";
-import Page from "../layouts/Page.astro";
-import { html, text } from "../texts.ts";
+import Accounts from "../../components/agents/Accounts.astro";
+import Differences from "../../components/agents/Differences.astro";
+import Pace from "../../components/agents/Pace.astro";
+import Same from "../../components/agents/Same.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import { everyLanguage } from "../../languages.ts";
+import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
+
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 ---
 
 <Page title={`${text("pages-agents")} — Gasho`} description={text("agents-about")}>

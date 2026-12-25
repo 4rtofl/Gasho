@@ -39,7 +39,7 @@ export interface Column {
 }
 
 /** The card that is handed to its agent: before, while the agent works, and with its pull request. */
-export const handed: [before: Card, during: Card, after: Card] = [
+export const handed = (): [before: Card, during: Card, after: Card] => [
 	{
 		pull: none,
 		name: "og-image",
@@ -70,7 +70,7 @@ export const handed: [before: Card, during: Card, after: Card] = [
 	},
 ];
 /** The card whose agent comes back with a question, before and after. */
-export const returned: [before: Card, after: Card] = [
+export const returned = (): [before: Card, after: Card] => [
 	{
 		pull: draft,
 		name: "readme",
@@ -93,7 +93,7 @@ export const returned: [before: Card, after: Card] = [
 	},
 ];
 
-export const columns: Column[] = [
+export const columns = (): Column[] => [
 	{
 		id: "mine",
 		name: text("app-board-mine"),

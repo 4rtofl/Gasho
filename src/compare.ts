@@ -10,10 +10,10 @@
  */
 
 import { readFileSync } from "node:fs";
-import { plugins } from "./components/plugins/catalog.ts";
+import { genres, permissionNames, plugins } from "./components/plugins/catalog.ts";
 import * as facts from "./facts.ts";
+import { inLanguage, written } from "./languages.ts";
 import { read as readTexts } from "./locales.ts";
-import { written } from "./texts.ts";
 
 let offline = false;
 async function get(url: string, method = "GET") {
@@ -94,7 +94,7 @@ const saying = (name: string) => {
 
 const code = readFileSync(new URL("facts.ts", import.meta.url), "utf8");
 for (const [name, ours] of Object.entries(facts)) {
-	if ((typeof ours !== "number" && typeof ours !== "string") || name === "pluginPlaces") continue;
+	if ((typeof ours !== "number" && typeof ours !== "string") || /^(?:pluginPlaces|editionName)$/.test(name)) continue;
 	const [comment = ""] = RegExp(`/\\*\\*(?:(?!\\*/).)*\\*/\nexport const ${name} =`, "s").exec(code) ?? [];
 	const lines = [...comment.matchAll(/@from (\S+) (.+?)(?: \*\/)?$/gm)];
 	if (lines.length === 0) checks.push(compare(name, ours, "facts.ts に @from がありません", async () => []));
@@ -141,23 +141,25 @@ const ids = (all: { id: string }[]) =>
 		.map(({ id }) => id)
 		.sort()
 		.join("・");
-checks.push(compare("catalog.ts のプラグイン", ids(plugins), url, async () => [ids((await catalog(url)).plugins)]));
+const [listed, genresOf, may] = inLanguage(written, () => [plugins(), genres(), permissionNames()] as const);
+checks.push(compare("catalog.ts のプラグイン", ids([...listed]), url, async () => [ids((await catalog(url)).plugins)]));
 const names = "Gasho.GPUI/src/plugin.rs";
-for (const { id, name, version, does, genre, permissions = {}, node = false } of plugins) {
+for (const { id, name, version, does, genre, permissions = {}, node = false } of listed) {
 	const theirs = async () => {
 		const { genres, plugins } = await catalog(url);
 		const plugin = plugins.find((plugin) => plugin.id === id);
 		if (!plugin) throw new Error("カタログにありません");
 		return { ...plugin, genre: genres.find(({ id }) => id === plugin.genre)?.name ?? plugin.genre };
 	};
+	const asked = Object.entries(may).flatMap(([id, name]) => (id in permissions ? [name] : []));
 	const needs = (labels: string[]) => labels.sort().join("・") || "なし";
 	checks.push(
 		compare(`${id} の name`, name, url, async () => [(await theirs()).name]),
 		compare(`${id} の version`, version, url, async () => [(await theirs()).version]),
 		compare(`${id} の does`, does, url, async () => [(await theirs()).description]),
-		compare(`${id} の genre`, genre, url, async () => [(await theirs()).genre]),
+		compare(`${id} の genre`, genresOf[genre], url, async () => [(await theirs()).genre]),
 		// The app names the permissions, and its daemon part needs Node.js where it is not wasm.
-		compare(`${id} の permissions`, needs(Object.keys(permissions)), `${url} と ${names}`, async () => {
+		compare(`${id} の permissions`, needs(asked), `${url} と ${names}`, async () => {
 			const { permissions, wasm } = await theirs();
 			const labels = new Map(
 				[...(await read(names)).matchAll(/"([\w.]+)" => "(.+?)"/g)].map(([, id, name]) => [id, name]),

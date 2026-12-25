@@ -10,9 +10,10 @@ import Composer from "./Composer.astro";
 import Progress from "./Progress.astro";
 import Session from "./Session.astro";
 import Steps from "./Steps.astro";
-import { during, requests } from "./scenes.ts";
+import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 
+const { during } = story();
 const steps = [
 	{
 		name: text("window-login-step-cause"),
@@ -76,12 +77,12 @@ const steps = [
 		</Answer>
 	</div>
 	<div class="working" data-spot="steps" {...during(["asked", "opened"])}>
-		<Turn heading={text("app-prompt", { count: 2, time: "11:09" })}>{requests.fix}</Turn>
+		<Turn heading={text("app-prompt", { count: 2, time: "11:09" })}>{requests().fix}</Turn>
 		<Progress steps={steps} />
 	</div>
 	<div class="end" {...during(["opened"])}>
 		<i class="upper" data-spot="answer"></i>
-		<Turn heading={text("app-prompt", { count: 2, time: "11:09" })}>{requests.fix}</Turn>
+		<Turn heading={text("app-prompt", { count: 2, time: "11:09" })}>{requests().fix}</Turn>
 		<div class="answered">
 			<Answer state={text("window-working-since", { time: "11:22" })} conclusion={text("sample-login-error-answer")}>
 				<p set:html={html("window-login-cause")} />
@@ -101,7 +102,7 @@ const steps = [
 	</div>
 	<Composer
 		slot="composer"
-		text={requests.fix}
+		text={requests().fix}
 		empty={during(["empty", "asking"])}
 		typing={during(["asking", "asked"])}
 		working={during(["asked"])}

@@ -10,9 +10,10 @@ import Working from "../../window/Working.astro";
 import { WINDOW } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
-import { during, scenes, still } from "./film.ts";
+import { story } from "./film.ts";
 import Panel from "./Panel.astro";
 
+const { scenes, still, during } = story();
 const opened = during(["opened"]);
 ---
 

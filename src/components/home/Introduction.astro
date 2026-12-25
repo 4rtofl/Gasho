@@ -9,8 +9,10 @@ import Controls from "../film/Controls.astro";
 import Film from "../film/Film.astro";
 import Rail from "../Rail.astro";
 import AppWindow from "../window/AppWindow.astro";
-import { during, scenes, still } from "../window/scenes.ts";
+import { story } from "../window/scenes.ts";
 import { topics } from "./topics.ts";
+
+const { scenes, still, during } = story();
 ---
 
 <div class="rails close introduction">
@@ -23,7 +25,7 @@ import { topics } from "./topics.ts";
 		<AppWindow />
 		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>{text("home-introduction-later")}</span></p>
 		<div slot="controls" class="below">
-			<Rail past={topics.length} />
+			<Rail past={topics().length} />
 			<Controls scenes={scenes} now={still.scene} />
 		</div>
 	</Film>

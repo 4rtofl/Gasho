@@ -1,0 +1,16 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Astro and Cloudflare have the Japanese one at /404 itself. Under /en/, Cloudflare serves the one that is there.
+import { everyLanguage } from "../../languages.ts";
+import NotFound from "../404.astro";
+
+export const getStaticPaths = async () => {
+	const all = await everyLanguage(() => [{ params: {} }])();
+	return all.filter(({ params }) => params.lang);
+};
+---
+
+<NotFound />

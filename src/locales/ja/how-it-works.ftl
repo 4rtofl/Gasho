@@ -125,7 +125,7 @@ how-it-works-stops-stopped = 停止
 how-it-works-stops-work = 作業
 
 # Where it depends on how many machines there are, what is said begins with that.
-how-it-works-stops-computer = 操作しているパソコンを閉じる
+how-it-works-stops-computer = 手元のパソコンを閉じる
 how-it-works-stops-computer-short = 2 台以上なら、作業は続きます
 how-it-works-stops-computer-while = ほかのパソコンで開ける
 how-it-works-stops-computer-after = 閉じている間の回答を読める

@@ -3,107 +3,49 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// How to stop what the agent does, on one kind of computer after another, or on the one that the reader chooses. All of
-// them are in the page, and the choice is CSS alone, so that it works without scripts and is printed whole.
+// How to stop what the agent does, on one system after another, or on the one that the reader chooses. The keys go down
+// together, the computer stands still, and goes on when they are pressed again. It is drawn, and stands still, where they
+// have just been pressed.
+import Hand from "@lucide/astro/icons/hand";
 import Mouse from "@lucide/astro/icons/mouse";
-import Radio from "@lucide/astro/icons/radio";
-import { html, text } from "../../texts.ts";
+import { text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
-import { reading } from "../film/script.ts";
+import Computer from "./Computer.astro";
+import { STAYS } from "./rules.ts";
 
 const usual = ["Ctrl", "Alt", "Shift", "S"];
 const systems = [
-	{
-		id: "macos",
-		name: "macOS",
-		needs: text("screen-macos-needs"),
-		keys: ["Control", "Option", "Shift", "S"],
-		touched: text("screen-touch-stops"),
-		mark: text("screen-macos-mark"),
-	},
-	{
-		id: "windows",
-		name: "Windows",
-		needs: text("screen-windows-needs"),
-		keys: usual,
-		touched: text("screen-touch-stops"),
-		so: text("screen-windows-touch"),
-		mark: text("screen-windows-mark"),
-	},
-	{
-		id: "gnome",
-		name: "GNOME",
-		needs: text("screen-gnome-needs"),
-		keys: usual,
-		note: html("screen-gnome-note"),
-		touched: text("screen-touch-goes-on"),
-		mark: text("screen-gnome-mark"),
-	},
-	{
-		id: "kde",
-		name: "KDE Plasma",
-		needs: text("screen-kde-needs"),
-		keys: usual,
-		note: html("screen-kde-note"),
-		touched: text("screen-touch-goes-on"),
-		mark: text("screen-kde-mark"),
-	},
-	{
-		id: "hyprland",
-		name: "Hyprland",
-		needs: text("screen-linux-needs"),
-		keys: usual,
-		note: html("screen-hyprland-note"),
-		touched: text("screen-touch-goes-on"),
-		mark: text("screen-hyprland-mark"),
-	},
-	{
-		id: "x11",
-		name: "X11",
-		needs: text("screen-linux-needs"),
-		keys: usual,
-		touched: text("screen-touch-stops"),
-		mark: text("screen-x11-mark"),
-	},
+	{ id: "macos", name: "macOS", keys: ["Control", "Option", "Shift", "S"], touch: text("screen-touch-stops") },
+	{ id: "windows", name: "Windows", keys: usual, touch: text("screen-touch-stops") },
+	{ id: "linux", name: "Linux", keys: usual, touch: text("screen-touch-linux") },
 ];
 ---
 
-<div class="stop">
+<div class="stop" data-pressed>
 	<div class="choose">
-		<Controls label={text("screen-stop-choose")}>
-			{systems.map(({ id, name, note = "", touched, so = "", mark, needs }, i) => (
-				<>
-					{i === 2 && <span class="linux">Linux</span>}
-					<Choice name="computer" value={id} checked={i === 0} length={reading(note, touched, so, mark, needs)}>{name}</Choice>
-				</>
-			))}
+		<Controls says label={text("screen-stop-choose")}>
+			{systems.map(({ id, name }, i) => <Choice framed name="computer" value={id} checked={i === 0} length={STAYS}>{name}</Choice>)}
 		</Controls>
 	</div>
-	<div class="all" aria-live="polite">
-		{
-			systems.map(({ id, name, needs, keys, note, touched, so, mark }) => (
-				<div class="one" data-computer={id}>
-					<h3>{name}</h3>
-					<div class="keys">
-						<p>{keys.map((key) => <kbd class:list={{ letter: key.length === 1 }}>{key}</kbd>)}</p>
-						{note && <p class="note" set:html={note} />}
-					</div>
-					<dl>
-						<div><dt><Mouse size={17} />{text("screen-stop-touch")}</dt><dd><b>{touched}</b>{so}</dd></div>
-						<div><dt><Radio size={17} />{text("screen-stop-mark")}</dt><dd><b>{mark}</b></dd></div>
-						<div><dt>{text("screen-stop-needs")}</dt><dd>{needs}</dd></div>
-					</dl>
-				</div>
-			))
-		}
+	<h3>{text("screen-computer")}</h3>
+	<div class="both">
+		<div class="keys" aria-live="polite">
+			{systems.map(({ id, name, keys }) => <p data-computer={id}><strong>{name}</strong>{keys.map((key, i) => <>{i > 0 && <span>+</span>}<kbd>{key}</kbd></>)}</p>)}
+		</div>
+		<div class="computer">
+			<Computer why={text("screen-stopped")}><Hand size={18} /></Computer>
+		</div>
+		<div class="touch" aria-live="polite">
+			{systems.map(({ id, name, touch }) => <p data-computer={id}><strong>{name}</strong><Mouse size={20} /><span>{touch}</span></p>)}
+		</div>
 	</div>
 </div>
 
 <script>
-	import { loopChoices } from "../film/loop.ts";
+	import { run } from "./stop.ts";
 	// Not the .stop in the button of every figure.
-	for (const root of document.querySelectorAll<HTMLElement>("div.stop")) loopChoices(root);
+	for (const root of document.querySelectorAll<HTMLElement>("div.stop")) run(root);
 </script>
 
 <style>
@@ -112,188 +54,152 @@ const systems = [
 		border-radius: 16px;
 	}
 	.choose {
-		padding: 0 24px 20px;
+		padding: 4px 24px 20px;
 		border-bottom: 1px solid var(--rule);
 	}
-	/* Over the four of it, or before them, beside their names. */
-	.linux {
-		grid-column: 1 / -1;
-		margin-bottom: -10px;
-		color: var(--ink-soft);
-		font-size: 13px;
+	/* One computer: its keys, and its screen. */
+	.both {
+		display: grid;
+		grid-template: "keys computer" 1fr "touch computer" auto / minmax(0, 6fr) minmax(0, 5fr);
+		gap: 24px 40px;
+		margin: 0 24px 24px;
+		padding: 20px 20px 20px 28px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
 	}
-	@container (min-width: 560px) {
-		.choose :global(.choices) {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
+	.keys,
+	.touch {
+		display: grid;
 	}
-	@container (min-width: 960px) {
-		.choose :global(.choices) {
-			grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(4, minmax(0, 1fr)) !important;
-		}
-		.linux {
-			grid-column: auto;
-			margin: 26px 0 0;
-		}
+	.keys {
+		grid-area: keys;
+		align-items: center;
+	}
+	.computer {
+		grid-area: computer;
+	}
+	.touch {
+		grid-area: touch;
+		align-items: start;
 	}
 	/* All in one place, so that the height stays as the choice changes. */
-	.all {
-		display: grid;
-	}
-	.one {
-		display: grid;
+	p {
+		display: flex;
 		grid-area: 1 / 1;
-		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		align-items: center;
+		margin: 0;
 		visibility: hidden;
 	}
 	.stop:has([value="macos"]:checked) [data-computer="macos"],
 	.stop:has([value="windows"]:checked) [data-computer="windows"],
-	.stop:has([value="gnome"]:checked) [data-computer="gnome"],
-	.stop:has([value="kde"]:checked) [data-computer="kde"],
-	.stop:has([value="hyprland"]:checked) [data-computer="hyprland"],
-	.stop:has([value="x11"]:checked) [data-computer="x11"] {
+	.stop:has([value="linux"]:checked) [data-computer="linux"] {
 		visibility: visible;
 	}
-	h3 {
+	strong {
 		position: absolute;
 		clip-path: inset(50%);
 	}
-	.keys {
-		display: flex;
-		flex-direction: column;
-		gap: 24px;
-		padding: 56px 40px 40px;
-	}
-	.keys p:first-child {
-		display: flex;
-		gap: 12px;
-	}
+	/* All of them alike: it takes the four together. */
 	kbd {
-		display: flex;
-		align-items: flex-end;
-		width: 116px;
+		display: grid;
+		flex: 1;
+		place-items: center;
+		max-width: 124px;
 		height: 92px;
-		padding: 0 13px 11px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 12px;
-		box-shadow: inset 0 -4px 0 var(--rule);
-		font: inherit;
-		font-size: 15px;
-		line-height: 1;
+		box-shadow: 0 6px 0 var(--rule-strong);
+		font: 620 17px / 1 var(--font);
+		transition:
+			translate 0.12s,
+			box-shadow 0.12s,
+			background 0.12s,
+			color 0.12s;
 	}
-	.letter {
-		align-items: center;
-		justify-content: center;
-		width: 92px;
-		padding: 0 0 4px;
+	[data-pressed] kbd {
+		translate: 0 6px;
+		border-color: var(--ink);
 		background: var(--ink);
+		box-shadow: none;
 		color: var(--paper);
-		font-size: 30px;
-		font-weight: 620;
 	}
-	.note {
-		max-width: 520px;
-		font-size: 14px;
-		line-height: 1.85;
-		text-wrap: wrap;
-		word-break: normal;
+	.keys span {
+		width: 34px;
+		font-size: 22px;
+		text-align: center;
+		translate: 0 3px;
 	}
-	.note :global(code) {
-		color: var(--ink);
-	}
-	dl {
-		display: flex;
-		flex-direction: column;
-		margin: 0;
-		border-left: 1px solid var(--rule);
-	}
-	dl div {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		justify-content: center;
-		padding: 20px 28px;
-	}
-	dl div + div {
-		border-top: 1px solid var(--rule);
-	}
-	dt {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		color: var(--ink-soft);
-		font-size: 13px;
-	}
-	dd {
-		margin: 6px 0 0;
-		font-size: 14.5px;
+	.touch p {
+		gap: 12px;
+		font-size: 15px;
 		line-height: 1.7;
 	}
-	dd b {
-		margin-right: 12px;
-		font-size: 19px;
+	.touch :global(svg) {
+		flex: none;
+	}
+	h3 {
+		margin: 20px 24px 8px;
+		font-size: 14px;
 		font-weight: 620;
+		line-height: 1.6;
 	}
 	@media (max-width: 860px) {
-		.one {
-			grid-template-columns: minmax(0, 1fr);
-			align-content: start;
-		}
 		.choose {
 			padding-inline: 16px;
 		}
-		.keys {
-			gap: 18px;
-			padding: 28px 16px;
+		h3 {
+			margin-inline: 16px;
 		}
-		.keys p:first-child {
-			gap: 7px;
+		.both {
+			grid-template: "keys" "computer" "touch" / minmax(0, 1fr);
+			gap: 24px;
+			margin: 0 16px 16px;
+			padding: 16px 12px;
 		}
 		kbd {
-			flex: 1.35;
-			width: auto;
-			height: 62px;
-			padding: 0 9px 9px;
+			max-width: none;
+			height: 60px;
 			border-radius: 10px;
+			font-size: 14px;
+		}
+		.keys span {
+			width: 20px;
+			font-size: 17px;
+		}
+	}
+	/* Each as wide as its name needs it. */
+	@media (max-width: 560px) {
+		.stop .choose :global(.choices) {
+			grid-template-columns: repeat(3, auto);
+		}
+		kbd {
 			font-size: 13px;
 		}
-		.letter {
-			flex: 1;
-			padding: 0 0 4px;
-			font-size: 23px;
+		.keys span {
+			width: 16px;
 		}
-		dl {
-			border-top: 1px solid var(--rule);
-			border-left: 0;
+	}
+	@media (max-width: 359.98px) {
+		kbd {
+			font-size: 11.5px;
 		}
-		dl div {
-			flex: none;
-			padding: 15px 16px;
-		}
-		dd b {
-			font-size: 17px;
+		.keys span {
+			width: 11px;
+			font-size: 14px;
 		}
 	}
 	@media print {
 		.choose {
 			display: none;
 		}
-		.stop .one[data-computer] {
-			display: grid;
+		.stop p[data-computer] {
 			grid-area: auto;
 			visibility: visible;
 		}
-		h3 {
+		strong {
 			position: static;
-			grid-column: 1 / -1;
-			padding: 18px 16px 0;
+			width: 90px;
 			clip-path: none;
-		}
-		.one + .one {
-			border-top: 1px solid var(--rule-strong);
-		}
-		.stop .keys {
-			padding: 16px;
 		}
 	}
 </style>

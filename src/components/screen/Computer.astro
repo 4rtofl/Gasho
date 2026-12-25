@@ -1,0 +1,321 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The screen of the computer that an agent operates, with the app that it checks. `data-doing` on it is the call that has
+// come to it (rules.ts), and `data-locked` that nothing is done there, for the reason that is over it. In
+// `data-wanders`, the pointer goes about by itself.
+import Lock from "@lucide/astro/icons/lock";
+import { text } from "../../texts.ts";
+
+interface Props {
+	/** Why nothing is done there. The icon before it is a lock, or what is put inside. */
+	why: string;
+}
+const { why } = Astro.props;
+---
+
+<div class="computer">
+	<div class="screen" data-screen data-locked>
+		<div class="desk" role="img" aria-label={text("screen-computer-says")}>
+			<div class="window">
+				<div class="title"><i></i><i></i><i></i>sample-app</div>
+				<b>{text("screen-login")}</b>
+				<span class="label">{text("screen-login-mail")}</span>
+				<span class="input">user@example.com</span>
+				<span class="label">{text("screen-login-password")}</span>
+				<span class="input password" data-from="1"><span class="dots" data-from="2">{[..."wrong"].map((_, i) => <i style={`--i: ${i}`}></i>)}</span></span>
+				<span class="wrong" data-from="3">{text("screen-login-wrong")}</span>
+				<span class="login" data-from="3">{text("screen-login")}</span>
+			</div>
+			<svg class="pointer" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.3z" /></svg>
+			<i class="press"></i>
+			<i class="zoom"></i>
+			<i class="flash"></i>
+		</div>
+		<p class="lock"><b><slot><Lock size={18} /></slot><span data-why>{why}</span></b></p>
+	</div>
+</div>
+
+<style>
+	/* In the pixels of the picture that the agent is given: 880 by 436. */
+	.computer {
+		container-type: inline-size;
+	}
+	.screen {
+		--across: 880;
+		--u: calc(100cqw / var(--across));
+		position: relative;
+		overflow: clip;
+		height: calc(436 * var(--u));
+		border-radius: 12px;
+		background: #cfd0d2;
+		forced-color-adjust: none;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #18181b;
+		font: 400 calc(19 * var(--u)) / 1.5 var(--app-font);
+		user-select: none;
+	}
+	.desk {
+		position: relative;
+		width: calc(880 * var(--u));
+		height: 100%;
+		margin-left: calc((var(--across) - 880) / 2 * var(--u));
+	}
+	.window {
+		position: absolute;
+		top: calc(26 * var(--u));
+		left: calc(200 * var(--u));
+		width: calc(480 * var(--u));
+		height: calc(388 * var(--u));
+		border-radius: calc(13 * var(--u));
+		background: #fff;
+		box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) #0000002e;
+	}
+	.window > * {
+		position: absolute;
+		left: calc(40 * var(--u));
+		width: calc(400 * var(--u));
+	}
+	.window .title {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		inset: 0 0 auto;
+		width: auto;
+		height: calc(40 * var(--u));
+		padding-left: calc(16 * var(--u));
+		border-bottom: 1px solid #e4e4e7;
+		color: #71717a;
+		font-size: calc(16 * var(--u));
+	}
+	.title i {
+		width: calc(11 * var(--u));
+		height: calc(11 * var(--u));
+		border-radius: 50%;
+		background: #d4d4d8;
+	}
+	.title i:last-of-type {
+		margin-right: calc(8 * var(--u));
+	}
+	.window > b {
+		top: calc(56 * var(--u));
+		font-size: calc(26 * var(--u));
+	}
+	.label {
+		top: calc(107 * var(--u));
+		color: #52525b;
+		font-size: calc(16 * var(--u));
+	}
+	.input {
+		top: calc(135 * var(--u));
+		display: flex;
+		align-items: center;
+		height: calc(46 * var(--u));
+		padding-left: calc(14 * var(--u));
+		border: 1px solid #d4d4d8;
+		border-radius: calc(9 * var(--u));
+	}
+	.input + .label {
+		top: calc(196 * var(--u));
+	}
+	.password {
+		top: calc(224 * var(--u));
+	}
+	.password.on {
+		border-color: #18181b;
+		box-shadow: 0 0 0 1px #18181b;
+	}
+	.dots {
+		display: flex;
+		gap: calc(7 * var(--u));
+	}
+	.dots i {
+		width: calc(9 * var(--u));
+		height: calc(9 * var(--u));
+		border-radius: 50%;
+		background: #18181b;
+		opacity: 0;
+	}
+	.dots.on i {
+		opacity: 1;
+		transition: opacity 0s calc(var(--i) * 130ms + 100ms);
+	}
+	.wrong {
+		top: calc(277 * var(--u));
+		color: #c1121f;
+		font-size: calc(16 * var(--u));
+		opacity: 0;
+		white-space: nowrap;
+	}
+	.wrong.on {
+		opacity: 1;
+		transition: opacity 0.15s 0.75s;
+	}
+	.login {
+		top: calc(326 * var(--u));
+		display: grid;
+		place-items: center;
+		height: calc(46 * var(--u));
+		border-radius: calc(9 * var(--u));
+		background: #18181b;
+		color: #fff;
+		font-weight: 600;
+	}
+	.login.on {
+		box-shadow:
+			0 0 0 2px #fff,
+			0 0 0 4px #18181b;
+		transition: box-shadow 0s 0.5s;
+	}
+	.pointer {
+		--x: 730;
+		--y: 380;
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: calc(38 * var(--u));
+		height: calc(38 * var(--u));
+		fill: #18181b;
+		stroke: #fff;
+		stroke-width: 1.5;
+		transform: translate(calc((var(--x) - 6) * var(--u)), calc((var(--y) - 4) * var(--u)));
+	}
+	/* Not before a call has come: it would come from the corner as the page opens. */
+	.screen[data-doing] .pointer {
+		transition: transform 0.5s cubic-bezier(0.3, 0, 0.2, 1);
+	}
+	.screen:is([data-doing="1"], [data-doing="2"]) .pointer {
+		--x: 440;
+		--y: 273;
+	}
+	.screen:is([data-doing="3"], [data-doing="4"]) .pointer {
+		--x: 440;
+		--y: 375;
+	}
+	.press,
+	.zoom,
+	.flash {
+		position: absolute;
+		opacity: 0;
+	}
+	.press {
+		top: calc((273 - 55) * var(--u));
+		left: calc((440 - 55) * var(--u));
+		width: calc(110 * var(--u));
+		height: calc(110 * var(--u));
+		border: 4px solid #2563eb;
+		border-radius: 50%;
+	}
+	[data-doing="3"] .press {
+		top: calc((375 - 55) * var(--u));
+	}
+	.flash {
+		inset: 0;
+		background: #fff;
+	}
+	.zoom {
+		top: calc(300 * var(--u));
+		left: calc(234 * var(--u));
+		width: calc(412 * var(--u));
+		height: calc(31 * var(--u));
+		border: 2px solid #18181b;
+		border-radius: 3px;
+	}
+	[data-doing="4"] .zoom {
+		opacity: 1;
+		animation: closes 0.5s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+	}
+	[data-doing="0"] .flash {
+		animation: flash 0.7s ease-out;
+	}
+	:is([data-doing="1"], [data-doing="3"]) .press {
+		animation: press 0.7s 0.5s ease-out;
+	}
+	/* The same name would not start the same animation again. */
+	[data-doing="3"] .press {
+		animation-name: press-again;
+	}
+	@keyframes flash {
+		0% {
+			opacity: 0;
+		}
+		15% {
+			opacity: 0.85;
+		}
+	}
+	@keyframes press {
+		0% {
+			opacity: 1;
+			transform: scale(0.3);
+		}
+	}
+	@keyframes press-again {
+		0% {
+			opacity: 1;
+			transform: scale(0.3);
+		}
+	}
+	@keyframes closes {
+		0% {
+			opacity: 0;
+			transform: scale(1.5, 4);
+		}
+	}
+
+	[data-wanders] .pointer {
+		animation: screen-wanders 2.6s cubic-bezier(0.4, 0, 0.3, 1) infinite alternate;
+	}
+	[data-wanders="paused"] .pointer {
+		animation-play-state: paused;
+	}
+	@keyframes screen-wanders {
+		38%,
+		48% {
+			transform: translate(calc(434 * var(--u)), calc(154 * var(--u)));
+		}
+		90%,
+		100% {
+			transform: translate(calc(520 * var(--u)), calc(269 * var(--u)));
+		}
+	}
+
+	.lock {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		background: #0a0a0a8f;
+		font: 620 15px / 1.5 var(--font);
+		opacity: 0;
+		transition: opacity 0.2s;
+	}
+	.lock b {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		padding: 9px 17px 9px 14px;
+		border-radius: 10px;
+		background: #fff;
+		font-weight: inherit;
+	}
+	[data-locked] .lock {
+		opacity: 1;
+	}
+	.screen:not([data-locked]) .lock {
+		visibility: hidden;
+		transition: none;
+	}
+	@media (max-width: 560px) {
+		.screen {
+			--across: 540;
+		}
+		.pointer {
+			--x: 662;
+			--y: 390;
+		}
+	}
+</style>

@@ -46,7 +46,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 | Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
 | プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-<ID>.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
-| ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` にも追加する                                                                                    |
+| ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` と、`src/data/published.txt` にも追加する                                                       |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
 | リンクを共有したときの画像                | `src/og/pages.ts`。ページのタイトルを変更したら、このファイルのタイトルも変更する。プラグインを追加した場合は `plugins.ts` にも絵を追加する（ないとビルドが失敗する）。Docs の画像は、タイトルと見出しから生成する |
 | サイトのアイコン                          | `public/icon.svg`。左手と右手を別のグループに分けている。iPhone のホーム画面用の PNG は、ビルド時に `src/pages/apple-touch-icon.png.ts` がこのファイルから生成する                                                 |
@@ -74,7 +74,11 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 - `src/locales.ts`：`src/locales/` の識別子が、ない・使われていない・重なっている場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/sentences.ts`：Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/phrases.ts`：見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
-- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる
+- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる
+- `src/parts.ts`：エラーが表示されないまま図や見た目が壊れる、次の書き方を検出し、直すファイルを表示して、ビルドを失敗させる
+  - ほかのコンポーネントの要素に当たる CSS と、どの要素にも当たらない CSS（`src/selectors.ts` が、生成した HTML と照らし合わせる）
+  - 動く図の場面（`press` と `look`）が指す `data-spot` が、図の中にない
+  - 同じページに、中身の違う `@keyframes` や、同じ `id`・選択肢の `name` が 2 つある
 - `src/sections.ts`：各ページのセクションを Docs の検索対象に追加する
 - `src/fonts.ts`：使用する文字だけを含むフォントを生成し、ページごとに埋め込む。太さは 400 から 700 まで使える。`npm run dev` では、npm のフォントをそのまま使う
 
@@ -83,6 +87,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 - セクションの見出し・説明の 1 文・リンクには `src/components/SectionHead.astro` を使う。説明は、見出しと図を見ても分からないことだけを書く
 - 横に長い表には `src/components/Table.astro` を使う。狭い画面では、1 行ごとに分けて表示される
 - コマンドを載せるページには `src/components/Copy.astro` を置く。すべての `pre` にコピーボタンが付く
+- ほかのコンポーネントの要素を `:global()` で選ぶときは、`.card :global(b)` のように、自分のクラスから書く。どのコンポーネントにも当てる CSS は、`<style is:global>` か `src/styles/global.css` に書く
 - 画面に固定する要素（`position: sticky`）は、`top` に `var(--over, 0px)` を加える。上にスクロールしたときに表示されるヘッダー（`src/components/header.ts`）と重ならなくなる
 
 ## Gasho の新しいバージョンが公開されたら

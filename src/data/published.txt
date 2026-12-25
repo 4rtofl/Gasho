@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# Every page that the site has had, and the files that others read by their address. Nothing is taken out of here: where
+# one is gone, public/_redirects says what is there instead (links.ts).
+/
+/agents/
+/automations/
+/changelog/
+/changelog/rss.xml
+/customize/
+/docs/
+/docs/automations/
+/docs/cli/
+/docs/daemon-setup/
+/docs/development/
+/docs/hub-setup/
+/docs/iphone/
+/docs/plugins/
+/docs/published-plugins/
+/docs/screen/
+/docs/spec/
+/docs/terminal/
+/docs/troubleshooting/
+/docs/uninstall/
+/docs/usage/
+/download/
+/examples/
+/faq/
+/gasho/
+/how-it-works/
+/llms.txt
+/machines/
+/plugins/
+/plugins/ayu-dark/
+/plugins/conversession/
+/plugins/git/
+/plugins/github-implement/
+/plugins/github-review/
+/plugins/github/
+/plugins/just-chat/
+/plugins/kaimami/
+/plugins/kanban/
+/plugins/make/
+/plugins/ok/
+/plugins/remote-control-shell/
+/plugins/session-list-rewind/
+/plugins/vscode-dark-2026/
+/plugins/word-meaning/
+/pricing/
+/screen/
+/start/
+/terminal/

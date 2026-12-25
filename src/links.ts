@@ -5,7 +5,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 
-/** Stops the build when a link leads to a page, a file or a heading the site does not have: docs/ is full of them. */
+/** Every page that the site has had. */
+const published: string[] =
+	readFileSync(new URL("data/published.txt", import.meta.url), "utf8").match(/^\/.*$/gm) ?? [];
+
+/**
+ * Stops the build when a link leads to a page, a file or a heading the site does not have: docs/ is full of them. So too
+ * when a page is gone that others may have a link to, and nothing leads on from there.
+ */
 export const links = (): AstroIntegration => ({
 	name: "links",
 	hooks: {
@@ -34,9 +41,29 @@ export const links = (): AstroIntegration => ({
 				[...hrefs].filter((href) => lost(href, path)).map((href) => `${path} → ${decodeURIComponent(href)}`),
 			);
 			// Where pages that are gone lead to.
-			for (const [, from, to = ""] of readFileSync(new URL("_redirects", dir), "utf8").matchAll(/^(\/\S*)\s+(\S+)/gm))
+			const redirects = new Map(
+				[...readFileSync(new URL("_redirects", dir), "utf8").matchAll(/^(\/\S*)\s+(\S+)/gm)].map(
+					([, from = "", to = ""]) => [from, to],
+				),
+			);
+			for (const [from, to] of redirects)
 				if (lost(to)) broken.push(`public/_redirects: ${from} → ${decodeURIComponent(to)}`);
 			if (broken.length > 0) throw new Error(`These links lead nowhere:\n${broken.join("\n")}`);
+
+			// Cloudflare leads on from "/faq" to "/faq/" only while there is a page.
+			const gone = published
+				.filter((path) => lost(path))
+				.flatMap((path) => [...new Set([path.replace(/\/$/, ""), path])])
+				.filter((path) => !redirects.has(path));
+			if (gone.length > 0)
+				throw new Error(
+					`公開していたページがなくなっています。public/_redirects に、代わりのページを書きます：\n${gone
+						.map((path) => `${path} /代わりのページ/ 301`)
+						.join("\n")}`,
+				);
+			const unlisted = [...built.keys()].filter((path) => path !== "/404/" && !published.includes(path));
+			if (unlisted.length > 0)
+				throw new Error(`新しいページがあります。src/data/published.txt に足します：\n${unlisted.join("\n")}`);
 		},
 	},
 });

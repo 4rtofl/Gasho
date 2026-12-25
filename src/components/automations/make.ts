@@ -23,7 +23,12 @@ interface Kind {
 }
 
 const repository = "my-org/my-app";
+/**
+ * Whose reviews and comments start one. By anyone's, a stranger's words would reach the agent, and it would start again on
+ * its own replies: GitHub counts them as reviews.
+ */
 const lead = "team-lead";
+const author = `@${lead}`;
 const tree = "--worktree";
 const home = "--cwd ~/my-app";
 /** What the app fills in when it sends the prompt. */
@@ -36,18 +41,17 @@ const all = (): Kind[] => [
 		choices: [
 			{
 				name: text("automations-review-changes"),
-				asking: html("automations-review-changes-text", { repository }),
-				flags: `--on review --state changes_requested --repo ${repository}`,
+				asking: html("automations-review-changes-text", { repository, author }),
+				flags: `--on review --author ${lead} --state changes_requested --repo ${repository}`,
 			},
 			{
 				name: text("automations-review-approved"),
-				asking: html("automations-review-approved-text", { repository }),
-				flags: `--on review --state approved --repo ${repository}`,
+				asking: html("automations-review-approved-text", { repository, author }),
+				flags: `--on review --author ${lead} --state approved --repo ${repository}`,
 			},
 			{
-				// By anyone, it would start again on its own replies: GitHub counts them as reviews.
-				name: text("automations-review-author"),
-				asking: html("automations-review-author-text", { repository, author: `@${lead}` }),
+				name: text("automations-review-any"),
+				asking: html("automations-review-any-text", { repository, author }),
 				flags: `--on review --author ${lead} --repo ${repository}`,
 			},
 		],
@@ -99,13 +103,13 @@ const all = (): Kind[] => [
 		choices: [
 			{
 				name: "Issue",
-				asking: html("automations-comment-issue-text", { repository }),
-				flags: `--on comment --comment-on issue --repo ${repository}`,
+				asking: html("automations-comment-issue-text", { repository, author }),
+				flags: `--on comment --author ${lead} --comment-on issue --repo ${repository}`,
 			},
 			{
 				name: "PR",
-				asking: html("automations-comment-pull-text", { repository }),
-				flags: `--on comment --comment-on pr --repo ${repository}`,
+				asking: html("automations-comment-pull-text", { repository, author }),
+				flags: `--on comment --author ${lead} --comment-on pr --repo ${repository}`,
 			},
 		],
 		title: text("automations-comment-title"),

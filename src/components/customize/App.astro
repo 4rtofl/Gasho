@@ -65,16 +65,16 @@ const changed = [
 
 	<div class="screen session">
 		<div class="tabs">
-			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab"><i class="state"></i>{text("sample-review")}</span>
+			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab wide"><i class="state"></i>{text("sample-review")}</span>
 			<span class="added" {...part("github-implement")} data-way="2"><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
-			<span class="tab"><Plus /></span>
+			<span class="tab wide"><Plus /></span>
 			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--${color})`} />)}{picked?.name}</b></span>
 		</div>
 		<div class="header">
 			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
 			<div class="buttons">
 				<span class="tool"><FolderOpen />{text("app-files")}</span>
-				<span class="tool added" {...part("remote-control-shell")}><SquareTerminal />{text("app-shell")}</span>
+				<span class="tool added wide" {...part("remote-control-shell")}><SquareTerminal />{text("app-shell")}</span>
 				<span class="tool added" {...part("changes")} data-way="3"><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels())}>{labels()[0]}</span></span>
 				<span class="works" data-way="4"><i class="state busy" /></span>
 			</div>
@@ -84,14 +84,14 @@ const changed = [
 				<p class="turn">{text("app-prompt", { count: 1, time: "11:09" })}</p>
 				<p class="request">{text("customize-app-ask")}</p>
 				<div class="answer">
-					<div class="from"><b>Claude</b><span class="soft">{text("customize-app-took", { minutes: 2, seconds: 14 })}</span></div>
+					<div class="from wide"><b>Claude</b><span class="soft">{text("customize-app-took", { minutes: 2, seconds: 14 })}</span></div>
 					<b class="conclusion">{text("sample-login-error-answer")}</b>
-					<p>{beforeWord}<span class="word">undefined</span>{afterWord}<span class="meaning added" {...part("word-meaning")} data-way="2"><span class="soft">undefined</span>{text("home-plugins-word")}</span></p>
+					<p class="wide">{beforeWord}<span class="word">undefined</span>{afterWord}<span class="meaning added" {...part("word-meaning")} data-way="2"><span class="soft">undefined</span>{text("home-plugins-word")}</span></p>
 					<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
 				</div>
 				<div class="composer"><span class="soft">{text("app-continue")}</span><i><ArrowUp /></i></div>
 			</div>
-			<div class="panel added" {...part("remote-control-shell")} data-way="2">
+			<div class="panel added wide" {...part("remote-control-shell")} data-way="2">
 				<div class="bar"><b>{text("app-shell")}</b><span class="soft">mac-mini</span></div>
 				<div class="terminal"><span><span class="soft">sample-app</span> $ npm test</span><br /><br /><span>✓ LoginForm (6)</span><br /><span>✓ session (4)</span><br /><br /><span>Tests  10 passed</span><br /><br /><span><span class="soft">sample-app</span> $ <i></i></span></div>
 			</div>
@@ -546,6 +546,32 @@ const changed = [
 		.composer,
 		.answer ul {
 			display: none;
+		}
+		/* The two to compare at first are narrow windows instead: nothing is cut off. There is one change of each way, on the
+		   right of the line between the two, and no text where the names of the two are. */
+		:global(:is(.after, .stage:not([data-depth]), .stage[data-depth="0"])) .app {
+			--across: 420;
+			grid-template-columns: minmax(0, 1fr);
+			width: 100%;
+			translate: none;
+		}
+		:global(:is(.after, .stage:not([data-depth]), .stage[data-depth="0"])) :is(.sidebar, .wide) {
+			display: none;
+		}
+		:global(.after) .tabs > .added {
+			margin-right: 0;
+			margin-left: auto;
+		}
+		:global(.after) .theme {
+			position: absolute;
+			top: calc(111 * var(--u));
+			right: calc(20 * var(--u));
+		}
+		/* The names come up to it. */
+		@media (max-height: 760px) {
+			:global(:is(.after, .stage:not([data-depth]), .stage[data-depth="0"])) .answer {
+				display: none;
+			}
 		}
 	}
 

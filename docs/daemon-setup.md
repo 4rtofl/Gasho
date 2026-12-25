@@ -105,7 +105,7 @@ Claude Code の作業は継続しますが、ほかのエージェントは作�
 
 ## 正常に動作しない場合
 
-`gasho-daemon doctor` を実行し、`✗` の項目を確認します。対処法は、その下に表示されます。「登録」の対処法に表示されるコマンドは、URL のポートを 7740 から 7742 に変更して実行してください。ログは、Linux では `journalctl --user -u gasho-daemon -n 100`、macOS では `~/Library/Logs/gasho-daemon.log` で確認できます。
+`gasho-daemon doctor` を実行し、`✗` の項目を確認します。対処法は、その下に表示されます。ログは、Linux では `journalctl --user -u gasho-daemon -n 100`、macOS では `~/Library/Logs/gasho-daemon.log` で確認できます。
 
 エラーメッセージごとの対処法は、[トラブルシューティング](troubleshooting.md)をご覧ください。
 

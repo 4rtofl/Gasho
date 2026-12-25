@@ -134,7 +134,7 @@ working server は、エージェントを実行するマシンを指します�
 
 | 表示された項目 | 対処法 |
 | --- | --- |
-| `✗ 登録` | Gasho サーバーに登録する（[手順](#registration-failed-404-this-is-gasho-web)）。`→` には 7740 と表示されるが、登録に使用するポートは 7742 |
+| `✗ 登録` | Gasho サーバーに登録する（[手順](#registration-failed-404-this-is-gasho-web)） |
 | `✗ Gasho サーバー`（つながりません） | 「[Gasho サーバーにつながりません](#gasho-サーバーにつながりません)」と同じ方法で、アドレスを確認する |
 | `✗ Gasho サーバー`（許可されていません） | Gasho サーバーの `GASHO_ALLOW_NETS` に、そのマシンのネットワークを追加する（[手順](hub-setup.md#tailscale-で接続する)） |
 | `! daemon`（動いていません） | 普段 `claude` を使うターミナルで、`gasho-daemon service install` を実行する（`claude` と `gh` は、実行したターミナルの PATH から検索される） |

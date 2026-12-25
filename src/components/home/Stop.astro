@@ -30,7 +30,7 @@ if (!head.replace(/<[^>]+>/g, "").includes(name))
 	.stop {
 		position: relative;
 		/* The line arrives at the middle of the first line of the heading. */
-		padding: calc(var(--arrival) - 0.68 * var(--heading)) 0 104px var(--indent);
+		padding: calc(var(--arrival) - 0.68 * var(--heading)) 0 72px var(--indent);
 	}
 	/* The figures change their shape by their own width. */
 	.figure {
@@ -39,7 +39,7 @@ if (!head.replace(/<[^>]+>/g, "").includes(name))
 	}
 	@media (max-width: 860px) {
 		.stop {
-			padding-bottom: 76px;
+			padding-bottom: 64px;
 		}
 		.figure {
 			margin-top: 24px;

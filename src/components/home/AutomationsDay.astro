@@ -15,21 +15,18 @@ const runs = [
 		at: "9:00",
 		reaction: morning,
 		asked: html("home-day-morning-asked"),
-		minutes: 2,
 		result: text("home-day-morning-result"),
 	},
 	{
 		at: "11:52",
 		reaction: ci,
 		asked: html("home-day-ci-asked"),
-		minutes: 7,
 		result: text("home-day-ci-result"),
 	},
 	{
 		at: "16:20",
 		reaction: { emoji: "📖", name: text("sample-review-notes") },
 		asked: html("home-day-review-asked"),
-		minutes: 4,
 		result: text("home-day-review-result"),
 	},
 ];
@@ -43,12 +40,12 @@ const scenes = [
 <Timeline scenes={scenes}>
 	<div class="day" role="img" aria-label={text("home-day")}>
 		{
-			runs.map(({ at, reaction, asked, minutes, result }, i) => (
+			runs.map(({ at, reaction, asked, result }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
 					<p class="asked" set:html={asked} />
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
-						<p class="state"><span class="emoji">{reaction.emoji}</span><span>{reaction.name}</span><span class="works"><LoaderCircle size={13} />{text("app-working")}</span><span class="done">{text("home-day-took", { minutes })}</span></p>
+						<p class="state"><span class="emoji">{reaction.emoji}</span><span>{reaction.name}</span><span class="works"><LoaderCircle size={13} />{text("app-working")}</span></p>
 						<b class="done">{result}</b>
 					</div>
 				</div>
@@ -163,14 +160,12 @@ const scenes = [
 		align-items: center;
 		gap: 10px;
 	}
-	.state > :is(.works, .done) {
-		display: flex;
+	.works {
+		position: absolute;
+		right: 0;
+		display: none;
 		align-items: center;
 		gap: 6px;
-		margin-left: auto;
-	}
-	.works {
-		display: none !important;
 		color: #ffb900;
 	}
 
@@ -181,16 +176,14 @@ const scenes = [
 	:global([data-moves]) .when i {
 		animation: day-strikes 1.1s var(--then) ease-out backwards;
 	}
-	:global([data-moves]) .state > span:not(.works, .done) {
+	:global([data-moves]) .state > span:not(.works) {
 		animation: day-comes 0.5s var(--then) ease-out backwards;
 	}
 	:global([data-moves]) .card .done {
 		animation: day-done 0.35s calc(var(--then) + 2s) ease-out backwards;
 	}
 	:global([data-moves]) .works {
-		position: absolute;
-		right: 0;
-		display: flex !important;
+		display: flex;
 		animation: day-works 2s var(--then) step-end both;
 	}
 	:global([data-moves]) .works :global(svg) {

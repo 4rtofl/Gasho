@@ -127,7 +127,6 @@ screen-left-made = ここで生成される
 screen-left-computer = 操作対象のパソコン
 screen-left-computer-shot = 撮影して送るだけです。
 screen-left-computer-typed = <code>senju.jsonl</code> に記録されます。{ $recordMegabytes } MB を超えると、古いものから削除されます。
-screen-left-server = Gasho サーバー
 screen-left-server-shot = エージェントのマシンに中継するだけです。
 screen-left-server-typed = 操作の記録に { $eventDays } 日間残ります。
 screen-left-machine = エージェントのマシン

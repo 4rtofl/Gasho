@@ -17,3 +17,4 @@ sample-morning = 朝のまとめ
 sample-review-notes = レビューの下読み
 sample-own-macbook = 自分の MacBook
 sample-work-windows = 会社の Windows
+sample-home-mac = 自宅の Mac

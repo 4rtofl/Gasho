@@ -60,20 +60,22 @@ Gasho・Gasho Canary・Gasho Senju・gasho-hub・gasho-daemon・Just Chat・Reac
 
 ## サイトの文に出る語
 
-| 日本語                             | 英語                                        | 何を指すか                                 |
-| ---------------------------------- | ------------------------------------------- | ------------------------------------------ |
-| 自分で作り変えられる、次世代の ADE | The next-gen ADE you make your own          | トップページの見出し                       |
-| カスタマイズ                       | customization                               |                                            |
-| トリガー                           | trigger                                     | 自動処理が始まるきっかけ                   |
-| 実行するマシン                     | the machines agents run on                  |                                            |
-| サーバーの置き場所                 | server location                             |                                            |
-| カンバン・列                       | Kanban, column                              | 狭い所では board                           |
-| 自分の番・レビュー待ち             | Your turn, In review                        | カンバンの列の名前                         |
-| 画面操作                           | screen control                              | エージェントが、アプリの画面を見て操作する |
-| データの流れ                       | where data goes                             |                                            |
-| Gasho の開発元                     | Gasho’s developers                          |                                            |
-| 更新の確認                         | update check                                |                                            |
-| 正式版                             | the stable version                          | Gasho Canary のあとに公開するもの          |
-| 試験中の機能（Beta）               | features that are still being tested (Beta) |                                            |
-| クイックスタート                   | Quickstart                                  | Docs の最初のページ                        |
-| よくある質問・料金・ダウンロード   | FAQ, Pricing, Download                      | メニューの名前                             |
+| 日本語                             | 英語                                        | 何を指すか                                                               |
+| ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------ |
+| 自分で作り変えられる、次世代の ADE | The next-gen ADE you make your own          | トップページの見出し                                                     |
+| カスタマイズ                       | customization                               |                                                                          |
+| トリガー                           | trigger                                     | 自動処理が始まるきっかけ                                                 |
+| 実行するマシン                     | the machines agents run on                  |                                                                          |
+| 手元のパソコン                     | your computer                               | Gasho のアプリを開いているパソコン。手順の中では「このパソコン」とも書く |
+| エージェントが操作するパソコン     | the computer the agent controls             | Gasho Senju を入れたパソコン。エージェントが画面を見て操作する           |
+| サーバーの置き場所                 | server location                             |                                                                          |
+| カンバン・列                       | Kanban, column                              | 狭い所では board                                                         |
+| 自分の番・レビュー待ち             | Your turn, In review                        | カンバンの列の名前                                                       |
+| 画面操作                           | screen control                              | エージェントが、アプリの画面を見て操作する                               |
+| データの流れ                       | where data goes                             |                                                                          |
+| Gasho の開発元                     | Gasho’s developers                          |                                                                          |
+| 更新の確認                         | update check                                |                                                                          |
+| 正式版                             | the stable version                          | Gasho Canary のあとに公開するもの                                        |
+| 試験中の機能（Beta）               | features that are still being tested (Beta) |                                                                          |
+| クイックスタート                   | Quickstart                                  | Docs の最初のページ                                                      |
+| よくある質問・料金・ダウンロード   | FAQ, Pricing, Download                      | メニューの名前                                                           |

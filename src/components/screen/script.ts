@@ -12,7 +12,6 @@ const PRESSED = 500;
 
 export function run(root: HTMLElement) {
 	const said: Said = JSON.parse(root.dataset.said ?? "{}");
-	const rows = [...root.querySelectorAll<HTMLElement>("[data-call]")];
 	const shown = [...root.querySelectorAll<HTMLElement>("[data-from]")];
 	const find = (selector: string) => root.querySelector<HTMLElement>(selector) as HTMLElement;
 	const pictures = find(".both");
@@ -20,13 +19,14 @@ export function run(root: HTMLElement) {
 	const asks = find("[data-asks]");
 	const note = find("[data-note]");
 	const says = find("[data-says]");
-	const stop = find("[data-stop]");
-	const again = find("[data-again]");
+	const screen = find("[data-screen]");
+	const why = find("[data-why]");
 	const always = find('[data-answer="always"]');
 	const radios = [...root.querySelectorAll<HTMLInputElement>("[name=policy]")];
-	let state: State = { policy: "ask", refused: false, stopped: false };
-	let at = calls.length;
-	let asked = 0;
+	/** As it is drawn: it has been asked about the picture, and now it is about the first press. */
+	let state: State = { policy: "ask", granted: "view", refused: false };
+	let at = 1;
+	let asked = 2;
 	let once = false;
 	let waiting = 0;
 	/** It goes on by the time of the scene. Once the reader has answered, it goes on as they do. */
@@ -43,23 +43,16 @@ export function run(root: HTMLElement) {
 		if (byItself) due = { at: (due?.at ?? now) + ms, does };
 		else waiting = window.setTimeout(does, ms);
 	};
-	const put = (stage: "asks" | "works" | "done" | "refused" | "stopped", text: string) => {
+	const put = (stage: "asks" | "works" | "done" | "refused", text: string) => {
 		root.dataset.stage = stage;
 		says.textContent = text;
-		const ended = stage !== "asks" && stage !== "works";
-		again.hidden = !ended;
-		stop.hidden = ended;
-	};
-	const mark = (i: number, does: "waits" | "works" | "done" | "refused", text: string) => {
-		const row = rows[i];
-		const result = row?.querySelector("[data-result]");
-		if (!row || !result) return;
-		row.dataset.call = does;
-		result.textContent = text;
+		const locked = stage === "asks" || stage === "refused";
+		screen.toggleAttribute("data-locked", locked);
+		if (locked) why.textContent = said.locked[stage];
 	};
 	/** The computer's screen, once the call `i` has come to it. */
 	const draw = (i: number) => {
-		root.dataset.doing = String(i);
+		screen.dataset.doing = String(i);
 		for (const part of shown) part.classList.toggle("on", i >= Number(part.dataset.from));
 	};
 
@@ -71,18 +64,15 @@ export function run(root: HTMLElement) {
 			const free = !once && !state.granted;
 			put("works", free ? said.free : said.granted);
 			once = false;
-			mark(at, "works", "");
 			draw(at);
 			later(TAKES, () => {
-				mark(at, "done", said.done);
 				at++;
 				next(focus);
 			});
 		} else if (answer === "asks") {
 			asked++;
 			const repeats = asked > 1 && !state.granted && state.policy === "ask";
-			put("asks", repeats ? said.again : `${said.asks[call.level]}${at || byItself ? "" : said.answer}`);
-			mark(at, "waits", said.waits);
+			put("asks", repeats ? said.again : said.asks[call.level]);
 			asks.textContent = said.wants[call.level];
 			note.hidden = call.level === "view";
 			if (byItself)
@@ -95,23 +85,15 @@ export function run(root: HTMLElement) {
 					});
 				});
 			if (focus) card.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-		} else {
-			mark(at, "refused", said.refused[answer]);
-			if (answer === "stopped") put("stopped", said.stopped);
-			else put("refused", answer === "off" ? said.off : said.denied[call.level]);
-		}
+		} else put("refused", answer === "off" ? said.off : said.denied[call.level]);
 	}
 
 	function start(policy = state.policy) {
 		stopWaiting();
-		state = { policy, refused: false, stopped: false };
+		state = { policy, refused: false };
 		at = asked = 0;
 		once = false;
 		draw(-1);
-		for (const row of rows) {
-			row.dataset.call = "";
-			row.querySelector("[data-result]")?.replaceChildren();
-		}
 		next();
 	}
 
@@ -160,25 +142,23 @@ export function run(root: HTMLElement) {
 
 	for (const [i, radio] of radios.entries()) {
 		radio.addEventListener("change", () => choose(i));
-		// The choice that is made already changes nothing, but it is one to begin with.
+		// The choice that is made already changes nothing, but it begins again once it is over.
 		radio.addEventListener("click", () => {
-			if (!calls[at] && scene() === i) choose(i);
+			if (/done|refused/.test(root.dataset.stage ?? "") && scene() === i) choose(i);
 		});
 	}
 	root.addEventListener("click", ({ target, detail }) => {
-		const button =
-			target instanceof Element ? target.closest<HTMLElement>("[data-answer], [data-stop], [data-again]") : null;
+		const button = target instanceof Element ? target.closest<HTMLElement>("[data-answer]") : null;
 		if (!button) return;
 		take();
 		const level = calls[at]?.level;
-		if (button === again) return start();
-		if (button === stop) state = { ...state, granted: undefined, stopped: true };
-		else if (button.dataset.answer === "once") once = true;
+		if (button.dataset.answer === "once") once = true;
 		else if (button.dataset.answer === "always") state.granted = level;
 		else if (button.dataset.answer === "deny") state.refused = true;
 		next(detail === 0);
 	});
-	again.hidden = false;
+	// What is said without the reader. An answer of theirs may take a line more.
+	reserve(says, [said.free, said.granted, said.off, ...Object.values(said.asks), ...said.through]);
 	// Its highest is with the longer question.
 	reserve(find(".app"), [
 		(copy) => {

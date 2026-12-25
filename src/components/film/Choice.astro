@@ -12,14 +12,16 @@ interface Props {
 	length?: number;
 	/** What it is about, under its name. */
 	about?: string;
+	/** A box with the line along its edge, for a scene. The one that is chosen is filled, so that no line of another looks like its own. */
+	framed?: boolean;
 }
-const { name, value, checked, length, about } = Astro.props;
+const { name, value, checked, length, about, framed = false } = Astro.props;
 ---
 
-<label class:list={["choice", { box: length === undefined }]}>
+<label class:list={["choice", { box: length === undefined, framed }]}>
 	<input type="radio" name={name} value={value} checked={checked} autocomplete="off" />
 	{length !== undefined && <i class="line" data-film-scene data-length={length} aria-hidden="true" />}
-	<b>{length !== undefined && <slot name="mark"><i class="number" /></slot>}<span><slot /></span></b>
+	<b>{length !== undefined && !framed && <slot name="mark"><i class="number" /></slot>}<span><slot /></span></b>
 	{about && <span class="about">{about}</span>}
 </label>
 
@@ -91,6 +93,44 @@ const { name, value, checked, length, about } = Astro.props;
 		line-height: 1.7;
 	}
 
+	.choice.framed {
+		display: grid;
+		align-content: center;
+		overflow: clip;
+		height: 100%;
+		padding: 10px 14px 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 10px;
+		color: var(--ink);
+	}
+	.framed:hover {
+		border-color: var(--ink-soft);
+	}
+	.choice.framed:has(:checked) {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.choice.framed b {
+		display: block;
+		margin: 0;
+	}
+	.framed .about {
+		margin: 2px 0 0;
+	}
+	.choice.framed .line {
+		position: absolute;
+		inset: auto 0 0;
+		height: 5px;
+		border-radius: 0;
+		background:
+			linear-gradient(currentColor 0 0) 0 0 / calc(var(--progress, 0) * 100%) 100% no-repeat,
+			color-mix(in srgb, currentColor 22%, transparent);
+	}
+	.framed :not(:checked) ~ .line {
+		visibility: hidden;
+	}
+
 	@container (max-width: 559.98px) {
 		.choice:not(.box) b {
 			gap: 6px;
@@ -105,6 +145,9 @@ const { name, value, checked, length, about } = Astro.props;
 			margin-left: 0;
 			font-size: 13px;
 			line-height: 1.6;
+		}
+		.choice.framed {
+			padding-inline: 10px;
 		}
 	}
 

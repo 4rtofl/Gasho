@@ -4,14 +4,15 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // An agent checks the app on another computer's screen. What the reader lets it do decides where it is asked about and
-// how far it gets (rules.ts). It is drawn at its end, with what the agent found, and played from the first question for
-// one choice after another. The reader can answer the questions, too.
+// how far it gets (rules.ts). It is drawn where the app asks before the agent operates it, and played from the first
+// question for one choice after another. The reader can answer the questions, too.
 import { text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import Asks from "../window/Asks.astro";
 import Prompt from "../window/Prompt.astro";
-import { ANSWERED, type Call, calls, decide, policies, type Said, type State, TAKES } from "./rules.ts";
+import Computer from "./Computer.astro";
+import { ANSWERED, calls, decide, policies, type Said, type State, TAKES } from "./rules.ts";
 
 const names = {
 	off: text("screen-policy-off"),
@@ -25,40 +26,22 @@ const abouts = {
 	view: text("screen-policy-view-says"),
 	operate: text("screen-policy-operate-says"),
 };
-const levels = { view: text("screen-level-view"), operate: text("screen-level-operate") };
-const does: Record<Call, [does: string, about: string]> = {
-	look: [text("screen-call-look"), text("screen-call-look-says")],
-	field: [text("screen-call-field"), text("screen-call-field-says")],
-	type: [text("screen-call-type"), text("screen-call-type-says")],
-	press: [text("screen-call-press"), text("screen-call-press-says")],
-	zoom: [text("screen-call-zoom"), text("screen-call-zoom-says")],
-};
 const wants = { view: text("screen-wants-view"), operate: text("screen-wants-operate") };
 const said: Said = {
-	waits: text("screen-waits"),
-	done: text("app-done"),
-	refused: {
-		stopped: text("screen-refused-stopped"),
-		off: text("screen-refused-off"),
-		denied: text("screen-refused"),
-	},
 	wants,
 	free: text("screen-goes-free"),
 	granted: text("screen-goes-granted"),
 	asks: { view: text("screen-asks-view"), operate: text("screen-asks-operate") },
-	answer: text("screen-asks-answer"),
 	again: text("screen-asks-again"),
-	through: Array.from({ length: calls.length + 1 }, (_, asked) =>
-		text("screen-through", { calls: calls.length, asked }),
-	),
-	stopped: text("screen-stopped"),
+	through: Array.from({ length: calls.length + 1 }, (_, asked) => text("screen-through", { asked })),
 	off: text("screen-off"),
 	denied: { view: text("screen-denied-view"), operate: text("screen-denied-operate") },
+	locked: { asks: text("screen-locked-asks"), refused: text("screen-locked-refused") },
 };
 
 /** How long it is there with each choice: until it is through, and then for its end to be read. */
 const scenes = policies.map((policy) => {
-	const state: State = { policy, refused: false, stopped: false };
+	const state: State = { policy, refused: false };
 	let length = 4500;
 	for (const { level } of calls) {
 		const answer = decide(state, level);
@@ -73,22 +56,19 @@ const scenes = policies.map((policy) => {
 });
 ---
 
-<div class="check" data-stage="done" data-doing={calls.length - 1} data-said={JSON.stringify(said)}>
+<div class="check" data-stage="asks" data-said={JSON.stringify(said)}>
 	<fieldset>
 		<legend>{text("screen-policy")}</legend>
-		<Controls>
-			{scenes.map(({ id, length }) => <Choice name="policy" value={id} checked={id === "ask"} length={length} about={abouts[id]}>{names[id]}{id === "ask" && " "}{id === "ask" && <small class="usual">{text("app-default")}</small>}</Choice>)}
+		<Controls says>
+			{scenes.map(({ id, length }) => <Choice framed name="policy" value={id} checked={id === "ask"} length={length} about={abouts[id]}>{names[id]}{id === "ask" && " "}{id === "ask" && <small class="usual">{text("app-default")}</small>}</Choice>)}
 		</Controls>
 	</fieldset>
 
-	<div class="result">
-		<output aria-live="polite" data-says>{text("screen-checked", { calls: calls.length })}</output>
-		<button type="button" data-again hidden>{text("screen-try-again")}</button>
-	</div>
+	<output aria-live="polite" data-says>{said.asks.operate}</output>
 
 	<div class="both">
 		<div class="gasho">
-			<div class="head"><h2>{text("screen-own-gasho")}</h2></div>
+			<div class="head"><h2>{text("common-at-hand")}</h2></div>
 			<div class="app">
 				<div class="turn"><small>{text("app-prompt", { count: 1, time: "14:02" })}</small>{text("screen-check-request")}</div>
 				<div class="reply"><small>{text("screen-check-answered", { time: "14:03" })}</small>{text("screen-check-answer")}</div>
@@ -96,8 +76,8 @@ const scenes = policies.map((policy) => {
 					<Prompt>
 						<Asks kind="screen" data-card>
 							<Fragment slot="what">
-								<b data-asks>{wants.view}</b>
-								<small data-note hidden>{text("screen-permission-note")}</small>
+								<b data-asks>{wants.operate}</b>
+								<small data-note>{text("screen-permission-note")}</small>
 							</Fragment>
 							<Fragment slot="answers">
 								<button type="button" class="primary" data-answer="once">{text("screen-answer-once")}</button>
@@ -112,32 +92,10 @@ const scenes = policies.map((policy) => {
 		</div>
 
 		<div class="computer">
-			<div class="head"><h2>{text("screen-computer")}</h2><span class="mark" aria-hidden="true"></span><button type="button" data-stop hidden>{text("app-stop")}</button></div>
-			<div class="screen" role="img" aria-label={text("screen-computer-says")}><div class="desk">
-				<div class="window">
-					<div class="title"><i></i><i></i><i></i>sample-app</div>
-					<b>{text("screen-login")}</b>
-					<span class="label">{text("screen-login-mail")}</span>
-					<span class="input">user@example.com</span>
-					<span class="label">{text("screen-login-password")}</span>
-					<span class="input password on" data-from="1"><span class="dots on" data-from="2">{[..."wrong"].map((_, i) => <i style={`--i: ${i}`}></i>)}</span></span>
-					<span class="wrong on" data-from="3">{text("screen-login-wrong")}</span>
-					<span class="login on" data-from="3">{text("screen-login")}</span>
-				</div>
-				<svg class="pointer" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.3z" /></svg>
-				<i class="press"></i>
-				<i class="zoom"></i>
-				<i class="flash"></i>
-			</div></div>
+			<div class="head"><h2>{text("screen-computer")}</h2><span>test-pc</span></div>
+			<Computer why={said.locked.asks} />
 		</div>
 	</div>
-
-	<div class="heads" aria-hidden="true"><span>{text("screen-calls-does")}</span><span>{text("screen-calls-about")}</span><span>{text("screen-calls-needs")}</span><span>{text("screen-calls-result")}</span></div>
-	<ol>
-		{calls.map(({ id, level }) => (
-			<li data-call="done"><span class="does">{does[id][0]}</span><span class="about">{does[id][1]}</span><span class="level">{levels[level]}</span><span class="end" data-result>{said.done}</span></li>
-		))}
-	</ol>
 </div>
 
 <script>
@@ -172,7 +130,7 @@ const scenes = policies.map((policy) => {
 	.usual {
 		margin-left: 4px;
 		padding: 1px 6px;
-		border: 1px solid var(--rule-strong);
+		border: 1px solid;
 		border-radius: 5px;
 		font-size: 11px;
 		font-weight: 500;
@@ -186,14 +144,17 @@ const scenes = policies.map((policy) => {
 	}
 	.head {
 		display: flex;
-		align-items: center;
-		gap: 10px;
-		height: 30px;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 10px;
 		margin-bottom: 8px;
+		font-size: 14px;
+		line-height: 1.6;
 	}
 	h2 {
-		font-size: 14px;
+		font-size: inherit;
 		font-weight: 620;
+		line-height: inherit;
 	}
 	.gasho {
 		display: flex;
@@ -256,319 +217,24 @@ const scenes = policies.map((policy) => {
 		display: none;
 	}
 
-	/* The other computer, in the pixels of the picture that the agent is given: 880 by 436. */
-	.computer {
-		container-type: inline-size;
-	}
-	.mark {
-		width: 11px;
-		height: 11px;
-		border-radius: 3px;
-		background: #22c55e;
-	}
-	.screen {
-		--across: 880;
-		--u: calc(100cqw / var(--across));
-		overflow: clip;
-		height: calc(436 * var(--u));
-		border-radius: 12px;
-		background: #cfd0d2;
-		forced-color-adjust: none;
-		box-shadow: 0 0 0 1px var(--rule-strong);
-		color: #18181b;
-		font: 400 calc(19 * var(--u)) / 1.5 var(--app-font);
-		user-select: none;
-	}
-	.desk {
-		position: relative;
-		width: calc(880 * var(--u));
-		height: 100%;
-		margin-left: calc((var(--across) - 880) / 2 * var(--u));
-	}
-	.window {
-		position: absolute;
-		top: calc(26 * var(--u));
-		left: calc(200 * var(--u));
-		width: calc(480 * var(--u));
-		height: calc(388 * var(--u));
-		border-radius: calc(13 * var(--u));
-		background: #fff;
-		box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) #0000002e;
-	}
-	.window > * {
-		position: absolute;
-		left: calc(40 * var(--u));
-		width: calc(400 * var(--u));
-	}
-	.window .title {
-		display: flex;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		inset: 0 0 auto;
-		width: auto;
-		height: calc(40 * var(--u));
-		padding-left: calc(16 * var(--u));
-		border-bottom: 1px solid #e4e4e7;
-		color: #71717a;
-		font-size: calc(16 * var(--u));
-	}
-	.title i {
-		width: calc(11 * var(--u));
-		height: calc(11 * var(--u));
-		border-radius: 50%;
-		background: #d4d4d8;
-	}
-	.title i:last-of-type {
-		margin-right: calc(8 * var(--u));
-	}
-	.window > b {
-		top: calc(56 * var(--u));
-		font-size: calc(26 * var(--u));
-	}
-	.label {
-		top: calc(107 * var(--u));
-		color: #52525b;
-		font-size: calc(16 * var(--u));
-	}
-	.input {
-		top: calc(135 * var(--u));
-		display: flex;
-		align-items: center;
-		height: calc(46 * var(--u));
-		padding-left: calc(14 * var(--u));
-		border: 1px solid #d4d4d8;
-		border-radius: calc(9 * var(--u));
-	}
-	.input + .label {
-		top: calc(196 * var(--u));
-	}
-	.password {
-		top: calc(224 * var(--u));
-	}
-	.password.on {
-		border-color: #18181b;
-		box-shadow: 0 0 0 1px #18181b;
-	}
-	.dots {
-		display: flex;
-		gap: calc(7 * var(--u));
-	}
-	.dots i {
-		width: calc(9 * var(--u));
-		height: calc(9 * var(--u));
-		border-radius: 50%;
-		background: #18181b;
-		opacity: 0;
-	}
-	.dots.on i {
-		opacity: 1;
-		transition: opacity 0s calc(var(--i) * 130ms + 100ms);
-	}
-	.wrong {
-		top: calc(277 * var(--u));
-		color: #c1121f;
-		font-size: calc(16 * var(--u));
-		opacity: 0;
-		white-space: nowrap;
-	}
-	.wrong.on {
-		opacity: 1;
-		transition: opacity 0.15s 0.75s;
-	}
-	.login {
-		top: calc(326 * var(--u));
-		display: grid;
-		place-items: center;
-		height: calc(46 * var(--u));
-		border-radius: calc(9 * var(--u));
-		background: #18181b;
-		color: #fff;
-		font-weight: 600;
-	}
-	.pointer {
-		--x: 730;
-		--y: 380;
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: calc(30 * var(--u));
-		height: calc(30 * var(--u));
-		fill: #18181b;
-		stroke: #fff;
-		stroke-width: 1.5;
-		transform: translate(calc((var(--x) - 5) * var(--u)), calc((var(--y) - 3) * var(--u)));
-		transition: transform 0.5s cubic-bezier(0.3, 0, 0.2, 1);
-	}
-	.check:is([data-doing="1"], [data-doing="2"]) .pointer {
-		--x: 440;
-		--y: 273;
-	}
-	.check:is([data-doing="3"], [data-doing="4"]) .pointer {
-		--x: 440;
-		--y: 375;
-	}
-	.press,
-	.zoom,
-	.flash {
-		position: absolute;
-		opacity: 0;
-	}
-	.press {
-		top: calc((273 - 27) * var(--u));
-		left: calc((440 - 27) * var(--u));
-		width: calc(54 * var(--u));
-		height: calc(54 * var(--u));
-		border: 2px solid #18181b;
-		border-radius: 50%;
-	}
-	[data-doing="3"] .press {
-		top: calc((375 - 27) * var(--u));
-	}
-	.flash {
-		inset: 0;
-		background: #fff;
-	}
-	.zoom {
-		top: calc(300 * var(--u));
-		left: calc(234 * var(--u));
-		width: calc(412 * var(--u));
-		height: calc(31 * var(--u));
-		border: 2px solid #18181b;
-		border-radius: 3px;
-	}
-	[data-doing="4"] .zoom {
-		opacity: 1;
-		animation: closes 0.5s cubic-bezier(0.3, 0, 0.2, 1) backwards;
-	}
-	[data-doing="0"] .flash {
-		animation: flash 0.7s ease-out;
-	}
-	:is([data-doing="1"], [data-doing="3"]) .press {
-		animation: press 0.5s 0.5s ease-out backwards;
-	}
-	/* The same name would not start the same animation again. */
-	[data-doing="3"] .press {
-		animation-name: press-again;
-	}
-	@keyframes flash {
-		0% {
-			opacity: 0;
-		}
-		15% {
-			opacity: 0.85;
-		}
-	}
-	@keyframes press {
-		0% {
-			opacity: 0.9;
-			transform: scale(0.3);
-		}
-	}
-	@keyframes press-again {
-		0% {
-			opacity: 0.9;
-			transform: scale(0.3);
-		}
-	}
-	@keyframes closes {
-		0% {
-			opacity: 0;
-			transform: scale(1.5, 4);
-		}
-	}
-
-	.result {
-		display: flex;
-		align-items: center;
-		gap: 10px 14px;
-		min-height: 52px;
-		padding: 0 24px;
-	}
 	output {
-		margin-right: auto;
-		font-size: 17px;
-		font-weight: 620;
-	}
-	[data-again],
-	[data-stop] {
-		flex: none;
-		padding: 4px 13px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 8px;
-		background: none;
-		color: var(--ink);
-		font: 560 13.5px / 1.5 var(--font);
-		cursor: pointer;
-	}
-	[data-stop] {
-		margin-left: auto;
-	}
-	:is([data-again], [data-stop]):hover {
-		border-color: var(--ink);
+		display: block;
+		padding: 20px 24px 14px;
+		font-size: 19px;
+		font-weight: 650;
+		line-height: 1.5;
 	}
 	[hidden] {
 		display: none !important;
-	}
-	ol {
-		margin: 0;
-		padding: 0 24px 10px;
-		list-style: none;
-	}
-	.heads,
-	li {
-		display: grid;
-		grid-template-columns: 210px 250px 130px minmax(0, 1fr);
-		gap: 16px;
-		align-items: baseline;
-		padding: 9px 0;
-		border-top: 1px solid var(--rule);
-		color: var(--ink-soft);
-		font-size: 14px;
-	}
-	.heads {
-		margin: 0 24px;
-		font-size: 13px;
-	}
-	.does {
-		font: 400 13px / 1.6 var(--mono);
-	}
-	/* The row is as high without a result. */
-	.end::before {
-		content: "\200b";
-	}
-	li:not([data-call=""]) {
-		color: var(--ink);
-	}
-	li[data-call="works"] .end::after {
-		display: inline-block;
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background: #f59e0b;
-		content: "";
-	}
-	li[data-call="refused"] :is(.does, .about) {
-		text-decoration: line-through;
-	}
-	[data-stage="works"] .mark {
-		background: #3b82f6;
-	}
-	[data-stage="stopped"] .mark {
-		background: #ef4444;
 	}
 	@media (max-width: 860px) {
 		fieldset {
 			padding: 16px 16px 20px;
 		}
-		.result {
-			min-height: 72px;
-			padding: 0 16px;
-		}
 		output {
-			font-size: 15px;
-			line-height: 1.6;
+			padding: 16px 16px 10px;
+			font-size: 16px;
 			text-wrap: wrap;
-			word-break: normal;
 		}
 		.both {
 			grid-template-columns: minmax(0, 1fr);
@@ -578,41 +244,19 @@ const scenes = policies.map((policy) => {
 		.app {
 			min-height: 304px;
 		}
-		.heads {
-			display: none;
-		}
-		ol {
-			padding: 0 16px 8px;
-		}
-		li {
-			grid-template-columns: minmax(0, 1fr) auto;
-			gap: 0 12px;
-		}
-		.about {
-			grid-row: 2;
-			font-size: 13px;
-		}
-		.end {
-			text-align: right;
-		}
-		.level {
-			grid-area: 2 / 2;
-			font-size: 13px;
-			text-align: right;
-		}
 	}
 	@media (max-width: 560px) {
-		.screen {
-			--across: 540;
-		}
 		.app {
 			--u: 0.9px;
 			padding: 14px 10px 10px;
 		}
 	}
+	/* Only to be read then. */
 	@media (scripting: none) {
-		fieldset,
-		[data-stop] {
+		fieldset {
+			pointer-events: none;
+		}
+		fieldset :global(input) {
 			display: none;
 		}
 	}

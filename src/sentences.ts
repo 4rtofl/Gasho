@@ -60,13 +60,12 @@ const say = (parts: TemplateStringsArray, ...values: (string | number)[]): Sente
 /** A command that has a block of its own. */
 const typed = (command: string): Sentence => ({ text: `\`\`\`sh\n${command}\n\`\`\`` });
 
-/** The plugins of a line of a table, in the order of catalog.ts. */
-const listed = (which: (plugin: Plugin) => boolean | undefined): Sentence => ({
-	text: ` | ${plugins()
+/** The plugins of a sentence, in the order of catalog.ts. */
+const listed = (which: (plugin: Plugin) => boolean | undefined) =>
+	plugins()
 		.filter(which)
 		.map(({ name }) => name)
-		.join("・")} |`,
-});
+		.join("・");
 
 /** The steps of /download/ on a single machine, which the quick start has with the same numbers and names. */
 const steps = () => [
@@ -138,8 +137,7 @@ const said = (): Said[] => [
 	),
 	[{ text: "ほかのプラグインの画面は、ブラウザーで開いた Gasho（" }, ["plugins"], browserOnly().length > 0],
 	[{ text: `ブラウザーで \`http://<Gasho サーバー>:${webPort}\` を開いて` }, ["plugins"], !typescriptInApp],
-	[listed(({ gh }) => gh), ["published-plugins"]],
-	[listed(({ node }) => node), ["published-plugins"]],
+	[{ text: `\n${listed(({ gh }) => gh)} を使うには` }, ["published-plugins"]],
 ];
 
 /**

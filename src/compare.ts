@@ -130,7 +130,6 @@ interface Catalog {
 		description: string;
 		genre: string;
 		permissions: string[];
-		daemon: boolean;
 		wasm?: { permissions?: string[] };
 	}[];
 }
@@ -144,7 +143,7 @@ const ids = (all: { id: string }[]) =>
 const [listed, genresOf, may] = inLanguage(written, () => [plugins(), genres(), permissionNames()] as const);
 checks.push(compare("catalog.ts のプラグイン", ids([...listed]), url, async () => [ids((await catalog(url)).plugins)]));
 const names = "Gasho.GPUI/src/plugin.rs";
-for (const { id, name, version, does, genre, permissions = {}, node = false } of listed) {
+for (const { id, name, version, does, genre, permissions = {} } of listed) {
 	const theirs = async () => {
 		const { genres, plugins } = await catalog(url);
 		const plugin = plugins.find((plugin) => plugin.id === id);
@@ -158,17 +157,13 @@ for (const { id, name, version, does, genre, permissions = {}, node = false } of
 		compare(`${id} の version`, version, url, async () => [(await theirs()).version]),
 		compare(`${id} の does`, does, url, async () => [(await theirs()).description]),
 		compare(`${id} の genre`, genresOf[genre], url, async () => [(await theirs()).genre]),
-		// The app names the permissions, and its daemon part needs Node.js where it is not wasm.
+		// The app names the permissions.
 		compare(`${id} の permissions`, needs(asked), `${url} と ${names}`, async () => {
 			const { permissions, wasm } = await theirs();
 			const labels = new Map(
 				[...(await read(names)).matchAll(/"([\w.]+)" => "(.+?)"/g)].map(([, id, name]) => [id, name]),
 			);
 			return [needs([...permissions, ...(wasm?.permissions ?? [])].map((id) => labels.get(id) ?? id))];
-		}),
-		compare(`${id} の node`, node ? "必要" : "不要", url, async () => {
-			const { daemon, wasm } = await theirs();
-			return [daemon && !wasm ? "必要" : "不要"];
 		}),
 	);
 }

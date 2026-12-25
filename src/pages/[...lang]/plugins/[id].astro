@@ -38,12 +38,11 @@ interface Props {
 	next: Plugin;
 }
 const { plugin, previous, next } = Astro.props;
-const { id, name, lead, gh, agents, needs, notice, begin = [], permissions = {}, node, inApp, builtIn } = plugin;
+const { id, name, lead, gh, agents, needs, notice, begin = [], permissions = {}, inApp, builtIn } = plugin;
 
 const required = [
 	html("plugins-need-gasho"),
 	gh ? html("plugins-need-gh-everywhere") : html("plugins-need-gh"),
-	...(node ? [html("plugins-need-node")] : []),
 	...(needs ? [needs] : []),
 ];
 const steps = [

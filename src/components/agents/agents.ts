@@ -5,12 +5,11 @@
 import { perLanguage } from "../../languages.ts";
 import { text } from "../../texts.ts";
 
-/** The agents, each at work on its own of the made-up worktrees (home/sample.ts), waiting for the same kind of answer. */
+/** The agents, each with a session in the same of the made-up worktrees (home/sample.ts), waiting for the same kind of answer. */
 export const agents = perLanguage(() => [
 	{
 		id: "claude",
 		name: "Claude Code",
-		worktree: "login-error",
 		session: text("sample-login-error"),
 		asked: text("agents-login-request"),
 		command: "npm test",
@@ -24,10 +23,9 @@ export const agents = perLanguage(() => [
 	{
 		id: "codex",
 		name: "Codex",
-		worktree: "readme",
 		session: text("agents-codex-session"),
 		asked: text("agents-codex-request"),
-		command: "npm run build",
+		command: "git fetch origin main",
 		always: text("agents-codex-always"),
 		limits: [
 			{ name: text("agents-five-hours"), percent: 12 },
@@ -38,10 +36,9 @@ export const agents = perLanguage(() => [
 	{
 		id: "antigravity",
 		name: "Antigravity",
-		worktree: "sign-up",
-		session: text("sample-sign-up"),
+		session: text("agents-antigravity-session"),
 		asked: text("agents-antigravity-request"),
-		command: "git push -u origin feat/sign-up",
+		command: "git push -u origin fix/login-error",
 		limits: [
 			{ name: text("agents-five-hours"), percent: 12 },
 			{ name: text("agents-week"), percent: 40 },
@@ -51,10 +48,9 @@ export const agents = perLanguage(() => [
 	{
 		id: "qwen",
 		name: "Qwen Code",
-		worktree: "update-deps",
-		session: text("sample-update-deps"),
+		session: text("agents-qwen-session"),
 		asked: text("agents-qwen-request"),
-		command: "npm install",
+		command: "npm install -D vitest",
 		limits: [],
 		differs: [text("agents-qwen-differs")],
 	},

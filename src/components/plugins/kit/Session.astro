@@ -12,7 +12,6 @@ import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import FolderOpen from "@lucide/astro/icons/folder-open";
 import List from "@lucide/astro/icons/list";
-import Paperclip from "@lucide/astro/icons/paperclip";
 import Plus from "@lucide/astro/icons/plus";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
@@ -112,7 +111,7 @@ const {
 				{(!write?.written || write.empty) && <span {...write?.empty}>{placeholder}</span>}
 				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
 			</div>
-			<div class="send"><Paperclip /><span>{text("app-default")}<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
+			<div class="send"><Plus /><span>{text("app-default")}<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
 		</div>
 	</div>
 	{aside && <i class="aside" {...aside}></i>}

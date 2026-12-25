@@ -3,82 +3,69 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import SectionHead from "../components/SectionHead.astro";
 import Try from "../components/start/Try.astro";
 import Page from "../layouts/Page.astro";
+import { html, text } from "../texts.ts";
 ---
 
-<Page title="ブラウザーで試す — Gasho" description="Gasho をインストールせずに、ブラウザーで操作を体験できます。不具合の修正を指示し、2 つの作業を並行して進め、エージェントの質問に答えるまでの流れを試せます。">
+<Page title={`${text("pages-start")} — Gasho`} description={text("start-about")}>
 	<div class="wrap">
 		<div class="intro">
-			<h1><span class="phrase">ブラウザーで</span><span class="phrase">操作を試す</span></h1>
-			<p>インストールしなくても、このページで操作を体験できます。枠で囲まれた部分を順に 7 回押すと、指示した作業が終わり、3 つの PR が作成されます。</p>
+			<h1 set:html={html("start-heading")} />
+			<p>{text("start-says")}</p>
 		</div>
 		<Try />
 
 		<section>
-			<h2>自分のマシンで始める</h2>
-			<p>先に Claude Code をインストールして、ログインしておきます。ダウンロードのページで、使うパソコンと、エージェントを実行する場所を選ぶと、必要なものと手順が表示されます。</p>
-			<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/">マシン構成の選び方</a><a href="/examples/">活用例</a></div>
+			<SectionHead links={[[text("start-own-machines"), "/machines/"], [text("start-own-examples"), "/examples/"]]}>
+				{text("start-own")}
+			</SectionHead>
+			<a class="button" href="/download/">{text("pages-download")}</a>
 		</section>
 	</div>
 </Page>
 
 <style>
 	.intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		gap: 20px 60px;
-		align-items: end;
-		padding: 40px 0 34px;
+		padding: 36px 0 28px;
 	}
 	h1 {
 		font-size: 46px;
 		line-height: 1.25;
 	}
-	.intro p,
-	section p {
-		color: var(--ink-soft);
-		font-size: 16px;
-		line-height: 1.9;
-		text-wrap: wrap;
-		word-break: normal;
+	.intro p {
+		margin-top: 8px;
+		font-size: 18px;
+		line-height: 1.7;
 	}
 	section {
 		margin: 110px 0 130px;
 	}
-	h2 {
-		margin-bottom: 14px;
-		font-size: 30px;
-		font-weight: 700;
-		font-feature-settings: "palt";
-		line-height: 1.4;
-		letter-spacing: -0.035em;
-	}
-	.action {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 18px 28px;
-		align-items: center;
+	.button {
 		margin-top: 28px;
-	}
-	.action a:not(.button) {
-		border-bottom: 1px solid var(--rule-strong);
 	}
 	@media (min-width: 1001px) and (max-height: 860px) {
 		.intro {
-			padding: 20px 0 24px;
+			padding: 16px 0 20px;
 		}
 		h1 {
 			font-size: 40px;
 		}
+		.intro p {
+			margin-top: 4px;
+			font-size: 17px;
+		}
 	}
 	@media (max-width: 1000px) {
 		.intro {
-			grid-template-columns: minmax(0, 1fr);
 			padding: 32px 0 26px;
 		}
 		h1 {
 			font-size: 34px;
+		}
+		.intro p {
+			font-size: 16px;
 		}
 		section {
 			margin: 80px 0 90px;

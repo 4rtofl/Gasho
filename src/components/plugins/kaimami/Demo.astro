@@ -26,16 +26,16 @@ const opened = during(["opened"]);
 	<Window worktree="readme">
 		<i class="near" data-spot="answers"></i><i class="near steps" data-spot="steps"></i>
 		<Session
-			name="README の書き直し"
+			name={text("sample-readme")}
 			worktree="readme"
 			repository="sample-app"
 			states={[{ is: "busy" }]}
-			links={[{ icon: Eye, label: "覗く", spot: "peek", open: opened }]}
+			links={[{ icon: Eye, label: text("plugins-kaimami-peek"), spot: "peek", open: opened }]}
 			panel={opened}
 			aside={during(["tested", "wondering"], ["fixing"])}
 		>
-			<div class="turn">1 件目 · あなた · 10:19</div>
-			<div class="request">README を初心者向けに書き直して</div>
+			<div class="turn">{text("app-prompt", { count: 1, time: "10:19" })}</div>
+			<div class="request">{text("plugins-kit-readme-request")}</div>
 			<Working
 				doing={[]}
 				tools={[

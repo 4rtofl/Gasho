@@ -60,5 +60,7 @@ plugins-kit-login-answer = 入力欄の下にエラーを表示するように�
 # The Issue that it is about.
 plugins-kit-login-issue = パスワードを間違えても何も表示されない
 
+plugins-kit-readme-request = README を初心者向けに書き直して
+
 # The name of a session.
 plugins-kit-tests = テストの追加

@@ -6,7 +6,7 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const question = "なぜテストが失敗している？";
+export const question = text("plugins-kaimami-question");
 const typed = typing(question, 70);
 
 export const { scenes, still, during } = film(

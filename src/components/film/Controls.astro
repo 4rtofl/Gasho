@@ -10,8 +10,8 @@ import Play from "@lucide/astro/icons/play";
 import { text } from "../../texts.ts";
 
 interface Props {
-	/** The length is in ms. */
-	scenes: readonly Readonly<{ name: string; about?: string; length: number }>[];
+	/** The length is in ms. The bar of one that `joins` goes on from the one before it: a line for some of them together. */
+	scenes: readonly Readonly<{ name: string; about?: string; length: number; joins?: boolean }>[];
 	/** The scene that is there before anything moves. */
 	now?: number;
 	/** The figure has its own buttons for the scenes, so the bars are only to look at. */
@@ -35,9 +35,9 @@ const columns = several && !choices;
 		</div>
 		<div class="scenes" aria-hidden={columns ? undefined : "true"}>
 			{
-				scenes.map(({ name, about, length }, i) => (
+				scenes.map(({ name, about, length, joins }, i) => (
 					<>
-						<Bar class="scene" type={columns ? "button" : undefined} style={`--at: ${i + 1}`} data-film-scene={i} data-length={length} aria-current={i === now ? "true" : undefined}><i />{columns && <b>{name}</b>}</Bar>
+						<Bar class="scene" type={columns ? "button" : undefined} style={`--at: ${i + 1}`} data-film-scene={i} data-length={length} data-joins={joins ? "" : undefined} aria-current={i === now ? "true" : undefined}><i />{columns && <b>{name}</b>}</Bar>
 						{about && <p class="about" style={`--at: ${i + 1}`} data-of={i} data-here={i === now ? "" : undefined}>{about}</p>}
 					</>
 				))
@@ -153,6 +153,17 @@ const columns = several && !choices;
 		background:
 			linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--progress, 0) * 100%) 100% no-repeat,
 			var(--rule-strong);
+	}
+	[data-joins] {
+		margin-left: -6px;
+	}
+	[data-joins] i {
+		border-start-start-radius: 0;
+		border-end-start-radius: 0;
+	}
+	.scene:has(+ [data-joins]) i {
+		border-start-end-radius: 0;
+		border-end-end-radius: 0;
 	}
 	@container (min-width: 620px) {
 		.inner:not(.columns) {

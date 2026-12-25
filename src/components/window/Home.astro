@@ -64,7 +64,8 @@ interface Session {
 	busy?: boolean;
 	/** The minutes since it did something. */
 	since: number;
-	waits?: string;
+	/** It waits for an answer. */
+	asks?: boolean;
 }
 const sessions: Record<string, Session> = {
 	signUp: {
@@ -156,7 +157,7 @@ const lists = orders.map((ids, i) => ({
 		const from = asked ? beforeQuestion.indexOf(id) : to;
 		return {
 			...(sessions[id] as Session),
-			...(asked && id === "signUp" ? { since: 0, waits: text("window-home-waits") } : {}),
+			...(asked && id === "signUp" ? { since: 0, asks: true } : {}),
 			isNew: i === 1 && id === "contact",
 			moves: from !== to,
 			from: `--right: ${(from % 3) - (to % 3)}; --below: ${Math.floor(from / 3) - Math.floor(to / 3)}; --down: ${from - to}`,
@@ -243,12 +244,11 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		{
 			lists.map(({ when, cards }) => (
 				<div class="sessions" {...when}>
-					{cards.map(({ name, place, model, effort, busy, waits, since, isNew, moves, from }) => (
-						<div class:list={["session", { started: isNew, asking: waits, moves }]} style={moves && from}>
-							<span class="state">{waits ? <span class="waiting-badge"><State busy />{text("app-waiting")}</span> : <State busy={busy} />}{ago(since)}</span>
+					{cards.map(({ name, place, model, effort, busy, asks, since, isNew, moves, from }) => (
+						<div class:list={["session", { started: isNew, asks, moves }]} style={moves && from}>
+							<span class="state">{asks ? <span class="waiting-badge"><State busy />{text("app-waiting")}</span> : <State busy={busy} />}{ago(since)}</span>
 							<b>{name}</b>
 							<span class="place">{place}</span>
-							{waits && <span class="waits">{waits}</span>}
 							<span class="chips"><span>{model}</span>{effort && <span>{effort}</span>}</span>
 						</div>
 					))}
@@ -362,7 +362,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 	.tile .upper {
 		position: absolute;
 		inset: 0 0 auto;
-		height: calc(230 * var(--u));
+		height: calc(204 * var(--u));
 		margin: 0;
 	}
 	.label {
@@ -425,7 +425,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		flex-direction: column;
 		align-items: start;
 		gap: calc(2.5 * var(--u));
-		height: calc(150 * var(--u));
+		height: calc(124 * var(--u));
 		padding: calc(12 * var(--u)) calc(15 * var(--u)) calc(12.5 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(14 * var(--u));
@@ -434,19 +434,17 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		white-space: nowrap;
 	}
 	.session b {
-		margin-top: calc(9 * var(--u));
+		margin-top: calc(5 * var(--u));
 		font-size: calc(14 * var(--u));
 	}
 	.started {
 		border-color: #ffffff40;
 	}
-	.asking {
+	/* It asks where it is, and then goes before the others. */
+	.asks {
 		position: relative;
 		z-index: 1;
-		border-color: #fe9a0066;
-		background: color-mix(in srgb, var(--paper), #fe9a00 7%);
 	}
-	/* It asks where it is, and then goes before the others. */
 	:global([data-playing]) .moves {
 		animation: goes-first 2s cubic-bezier(0.5, 0, 0.1, 1);
 	}
@@ -593,7 +591,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 			display: none;
 		}
 		.tile .upper {
-			height: calc(258 * var(--u));
+			height: calc(226 * var(--u));
 		}
 		.counts > :nth-child(n + 3) {
 			display: none;
@@ -604,7 +602,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		.session {
 			--x: 0;
 			--y: var(--down);
-			height: calc(158 * var(--u));
+			height: calc(126 * var(--u));
 		}
 	}
 	@keyframes goes-first {

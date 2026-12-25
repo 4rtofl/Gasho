@@ -56,18 +56,16 @@ window-login-step-fix = エラーを修正する
 window-login-step-tests = テストを追加する
 window-login-step-pull = PR を作成する
 window-login-step-ci = CI を待つ
-window-login-cause = パスワードを間違えると、<code>LoginForm</code> が <code>undefined</code> を参照してクラッシュしていました。
+# { $word }: "undefined", which a plugin explains in the second scene, in the words of home-plugins-word.
+window-login-cause = パスワードを間違えると、<code>LoginForm</code> が { $word } を参照してクラッシュしていました。
 window-login-fix-shows = 入力欄の下にエラーメッセージを表示
 window-login-fix-tests = パスワードを間違えた場合のテストを 2 件追加
 window-login-reports = CI が終わったら結果を報告します。
 window-login-waits = PR #42 の CI の終了
 window-login-then = CI の結果を報告する
 
-## The page of the plugins
+## The kinds of plugins, as the app names them (catalog.ts)
 
-window-plugins-search = 名前・できることで探す
-window-plugins-installed = 入れているもの
-window-plugins-updates = 更新
 window-plugins-links = 連携
 window-plugins-work = 作業の管理
 window-plugins-watch = 監視
@@ -75,8 +73,6 @@ window-plugins-look = 見た目
 window-plugins-tools = 開発ツール
 window-plugins-themes = テーマ
 window-plugins-others = その他
-# { $count }: what the plugin may do.
-window-plugins-permissions = 操作 { $count }
 
 
 ## A Reaction: what the conversation about it settles, and what comes of it
@@ -119,7 +115,6 @@ window-home-none = なし
 window-home-sessions = セッション
 # One more session, beside those of sample.ftl.
 window-home-form = フォームの文言
-window-home-waits = 質問への回答を待っています
 window-home-machine = { $system } • 接続中 • セッション { $sessions }
 
 ## The session that the last scene starts

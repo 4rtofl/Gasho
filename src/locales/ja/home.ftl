@@ -86,10 +86,10 @@ home-browser-only = ブラウザーのみ
 home-plugins-switch = { $short }：{ $does }（{ $name }）
 home-plugins-meaning = 語の意味
 home-plugins-meaning-does = 回答で選んだ語の意味を表示
-home-plugins-theme = 画面の配色
-home-plugins-theme-does = 画面全体を ayu の配色に変更
 home-plugins-pulls = Issue と PR
 home-plugins-pulls-does = Issue と PR をタブで表示
+home-plugins-next = 次の指示
+home-plugins-next-does = 次に送る指示の候補をボタンで表示
 
 # The screen of a session that they put their parts in.
 home-plugins-picture = Gasho のセッション画面の図。インストールしたプラグインの部品を枠で囲んでいる

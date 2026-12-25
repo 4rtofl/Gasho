@@ -13,21 +13,26 @@ plugins-kit-home-sessions = セッション
 plugins-kit-home-others = { $name } ほか { $count } 件
 plugins-kit-home-none = なし
 
-## 「設定」 of the app, with 「テーマ」
+## 「設定」 of the app, with 「テーマ」. The introduction of the top page has it, too
 
 plugins-kit-settings-back = 戻る
 plugins-kit-settings-find = 設定を探す
+# The entries, and under each (-is) what it is set to.
 plugins-kit-settings-general = 一般
+plugins-kit-settings-general-is = Ctrl+Enter で送信 オフ
 plugins-kit-settings-display = 表示
+plugins-kit-settings-display-is = 会話の文字 14px
 plugins-kit-settings-notices = 通知
-# Over the agents: what a new session begins with.
+plugins-kit-settings-notices-is = オフ
+# Over the entries of the agents.
 plugins-kit-settings-agents = 新しいセッションの既定
+plugins-kit-settings-agent-is = { $agent } の既定
 plugins-kit-settings-sidebar = サイドバー
+plugins-kit-settings-sidebar-is = 項目 4 個・隠した 0 個
 plugins-kit-settings-version = バージョン
-# The settings of 「表示」 are kept on the device.
-plugins-kit-settings-device = この端末だけ
 plugins-kit-settings-theme = テーマ
-plugins-kit-settings-theme-says = 画面全体の配色です。選ぶまでは、有効にしているテーマのプラグインの配色になります。
+# The colors that the app has by itself.
+plugins-kit-settings-theme-own = Gasho（標準）
 
 ## A session
 

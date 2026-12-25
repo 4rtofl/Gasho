@@ -69,10 +69,7 @@ export const plugins: Plugin[] = [
 		begin: ["サイドバーで worktree を選び、上に並ぶ PR のタブを開きます。"],
 		gh: true,
 		permissions: {
-			"GitHub を読む": "Issue と PR の内容を表示します。",
-			"GitHub に書き込む": "コメントの投稿、ラベルの変更、マージなどを行います。",
 			"worktree を削除する": "マージ後の「worktree とセッションを削除」と、worktree の自動削除に使います。",
-			コマンドを動かす: "git で worktree の一覧を調べます。",
 		},
 		instead: {
 			"github-review": "ほかの人の PR のレビューをエージェントに任せたい場合",
@@ -96,9 +93,6 @@ export const plugins: Plugin[] = [
 		more: "これから任せる Issue を読みながら、指示を書けます。",
 		begin: ["セッションを開き、タイトルの下の「Issues」か「Pull requests」を押します。"],
 		gh: true,
-		permissions: {
-			"GitHub を読む": "Issue と PR を取得します。",
-		},
 		instead: {
 			github: "CI のログや Projects を見たい場合",
 			"github-implement": "コメントを書いたり、マージしたりしたい場合",
@@ -116,9 +110,6 @@ export const plugins: Plugin[] = [
 		more: "原因を読んで、そのまま会話で修正を指示できます。",
 		begin: ["セッションを開き、タイトルの下の「Actions」を押します。"],
 		gh: true,
-		permissions: {
-			"GitHub を読む": "Actions・Projects・Packages の情報を取得します。",
-		},
 		instead: {
 			git: "Issue と PR の本文やコメントを読みたい場合",
 			"github-implement": "失敗したチェックを再実行して、マージしたい場合",
@@ -141,7 +132,6 @@ export const plugins: Plugin[] = [
 		setup: "インストールしたら、列のルールを選びます。",
 		gh: true,
 		permissions: {
-			"GitHub を読む": "PR・Issue・CI の状態を取得します。",
 			セッションに発言を送る: "カードのメニューで選んだ指示を、その worktree のセッションに送ります。",
 			セッションを起動する: "セッションがない worktree に指示を送るときと、列のルールを会話で作るときに使います。",
 			コマンドを動かす: "列のルールに書かれたコマンド（git・gasho-daemon・ps・lsof）を実行します。",
@@ -164,14 +154,11 @@ export const plugins: Plugin[] = [
 		begin: ["サイドバーの「レビュー」を開き、PR の「worktree を作る」から「レビューする」を選びます。"],
 		gh: true,
 		permissions: {
-			"GitHub を読む": "PR の一覧と内容を取得します。",
-			セッションを起動する: "PR ごとに、レビュー用のセッションを起動します。",
 			セッションに発言を送る: "レビュー・マージ・差し戻しの指示を送ります。",
-			セッションの通知を受け取る: "レビュー完了の通知に、マージできるかどうかの判定を加えます。",
+			セッションを起動する: "PR ごとに、レビュー用のセッションを起動します。",
 			セッションを削除する: "レビューの結果を PR に投稿し終えたセッションを削除します。",
 			"worktree を削除する": "マージや差し戻しを頼むときに「終わったら worktree を片付ける」を選んだ場合に使います。",
-			コマンドを動かす: "git で worktree を作成します。",
-			リポジトリのファイルを読む: "作成済みの worktree があるかどうかを調べます。",
+			セッションの通知を受け取る: "レビュー完了の通知に、マージできるかどうかの判定を加えます。",
 		},
 		instead: {
 			"github-implement": "自分の PR の指摘を読んで、マージまで進めたい場合",
@@ -254,8 +241,6 @@ export const plugins: Plugin[] = [
 		agents: "Claude Code（Gasho から起動したセッションのみ）",
 		usage: "回答のたびに、Claude Code を 1 回実行します。モデルは軽量な Haiku で、設定から Sonnet に変えられます。",
 		permissions: {
-			セッションの会話を読む: "次の指示を予測するために、会話の最後のほうを読みます。",
-			コマンドを動かす: "予測のために claude を実行します。",
 			セッションに発言を送る: "押した候補を、そのセッションに送ります。",
 		},
 		also: [

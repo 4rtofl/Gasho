@@ -24,7 +24,6 @@ const runs = [
 	},
 	{
 		icon: CircleX,
-		failed: true,
 		event: text("home-day-ci"),
 		on: "PR #44",
 		at: "11:52",
@@ -46,10 +45,10 @@ const scenes = runs.map(({ event }, i) => ({ name: event, length: i < runs.lengt
 <Timeline scenes={scenes} named={false}>
 	<div class="day" role="img" aria-label={text("home-day")}>
 		{
-			runs.map(({ icon: Icon, failed, event, on, at, reaction, result }, i) => (
+			runs.map(({ icon: Icon, event, on, at, reaction, result }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
 					<div class="event">
-						<span class:list={["sign", { failed }]}><Icon /></span>
+						<span class="sign"><Icon /></span>
 						{at && <small>{on}<time>{at}</time></small>}
 						<b>{event}</b>
 					</div>
@@ -102,9 +101,6 @@ const scenes = runs.map(({ event }, i) => ({ name: event, length: i < runs.lengt
 	.sign :global(svg) {
 		width: 32px;
 		height: 32px;
-	}
-	.failed {
-		color: #ef4444;
 	}
 	small {
 		display: flex;

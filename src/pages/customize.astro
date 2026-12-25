@@ -10,146 +10,140 @@ import Lines from "../components/customize/Lines.astro";
 import { plugins as parts, requests, themes } from "../components/customize/values.ts";
 import Written from "../components/customize/Written.astro";
 import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
-import Table from "../components/Table.astro";
-import { pluginPlaces } from "../facts.ts";
+import SectionHead from "../components/SectionHead.astro";
 import Page from "../layouts/Page.astro";
+import { html, text } from "../texts.ts";
 
-const both = "アプリとブラウザー";
 /** The plugins that the second way shows, and those of them that show in the browser only, for now. */
 const shown = parts.map(({ id }) => id);
 const away = browserOnly.filter(({ id }) => shown.includes(id));
 const these =
 	away.length === shown.length
-		? `この ${shown.length} つ`
+		? text("customize-parts-all", { count: shown.length })
 		: away
 				.map(({ name }) => name)
 				.join("・")
 				.replace(/[a-z]$/i, "$& ");
+const kanbanAway = away.some(({ id }) => id === "kanban");
 const depths = [
-	{ id: "color", name: "配色を変える", written: "JSON ファイル 1 つ", works: both },
+	{
+		id: "color",
+		name: text("customize-color"),
+		written: text("customize-color-code"),
+		works: text("customize-both"),
+	},
 	{
 		id: "parts",
-		name: "プラグインを追加する",
-		written: "なし（カタログから選ぶ）",
-		works: browserOnly.length > 0 ? `ブラウザー（${plugins.length - browserOnly.length} 個はアプリでも動作）` : both,
+		name: text("customize-parts"),
+		written: text("customize-parts-code"),
+		works:
+			browserOnly.length > 0
+				? text("customize-parts-where", { inApp: plugins.length - browserOnly.length })
+				: text("customize-both"),
 	},
 	{
 		id: "rules",
-		name: "プラグインの動作を変える",
-		written: "Claude が書き換える短いコード",
-		works: away.some(({ id }) => id === "kanban") ? "ブラウザー" : both,
+		name: text("customize-rules"),
+		written: text("customize-rules-code"),
+		works: kanbanAway ? text("customize-rules-where") : text("customize-both"),
 	},
 	{
 		id: "own-parts",
-		name: "プラグインを作る",
-		written: "TypeScript または Rust",
-		works: typescriptInApp ? both : "ブラウザー（Rust の場合はアプリ）",
+		name: text("customize-own"),
+		written: text("customize-own-code"),
+		works: typescriptInApp ? text("customize-both") : text("customize-own-where"),
 	},
 	{
 		id: "code",
-		name: "本体のコードを書き換える",
-		written: "公開リポジトリのソースコード",
-		works: "自分でビルドしたアプリ",
+		name: text("customize-code"),
+		written: text("customize-code-code"),
+		works: text("customize-code-where"),
 	},
-];
-const issue = "https://github.com/4rtofl/Gasho.Epic/issues/1678";
-const repositories = [
-	{ name: "Gasho.GPUI", does: "アプリ", language: "Rust" },
-	{ name: "Gasho.Hub", does: "Gasho サーバー", language: "Go" },
-	{ name: "Gasho.Daemon", does: "セッションを管理する gasho-daemon", language: "Rust" },
-];
-const heads = ["必要なもの", "元に戻す方法"];
-const table = [
-	["Gasho サーバーのマシンで実行するコマンド 1 つ", "プラグインの画面で無効にする"],
-	["GitHub CLI へのログイン", "プラグインの画面で無効にするか、外す"],
-	["カンバンのプラグインと Claude Code", "もう一度 Claude に指示するか、別のルールを選ぶ"],
-	["プラグインの SDK と Node.js 24（Rust で書く場合は Rust の開発環境）", "プラグインの画面で外す"],
-	["Rust または Go の開発環境", "配布版のアプリをインストールし直す"],
 ];
 ---
 
-<Page
-	title="カスタマイズ — Gasho"
-	description="Gasho をカスタマイズする 5 つの方法を、手軽なものから順に紹介します。必要なコードと、画面がどう変わるかを、操作しながら確認できます。"
->
+<Page title={`${text("pages-customize")} — Gasho`} description={text("customize-about")}>
 	<div class="walk wrap">
 		<div class="text">
 			<section class="opening" data-depth="0">
-				<h1>配色からアプリ本体まで<br />自分で変えられる</h1>
-				<p class="lead">Gasho をカスタマイズする 5 つの方法を、手軽なものから順に紹介します。必要なコードと、画面がどう変わるかを、操作しながら確認できます。{browserOnly.length > 0 && "プラグインの多くは、今のところブラウザーで開いた Gasho でだけ動きます。"}</p>
+				<h1 set:html={html("customize-heading")} />
+				<p class="lead">{text("customize-ways")}</p>
 				<ul class="phone">{depths.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
 			</section>
 
 			<section id="color" data-depth="1">
 				<Lines depth={1} />
-				<h2>配色を変える</h2>
-				<p>配色は、色の名前と値を書いた JSON ファイルで決まります。コードの中の色の四角を押して値を変えると、画面の見本も変わります。</p>
-				<div class="choices" role="group" aria-label="ベースにする配色">
+				<SectionHead>
+					{text("customize-color")}
+					<Fragment slot="says">{text("customize-color-says")}</Fragment>
+				</SectionHead>
+				<div class="choices" role="group" aria-label={text("customize-color-choices")}>
 					{themes.map(({ name }) => <button type="button" data-theme-of={name}>{name}</button>)}
 				</div>
 				<div class="inline"><Written depth={1} /></div>
-				<p>コードの上に書かれているファイル名で保存し、Gasho サーバーのマシンで次のコマンドを実行すると、アプリとブラウザーの画面がこの配色になります。</p>
+				<p set:html={html("customize-color-how")} />
 				<pre><code>gasho-hub plugin add my-theme</code></pre>
-				<p class="note">ほかのテーマをインストールしている場合は、先にアプリの「プラグイン」で無効にしてください。コマンドでインストールしたときは、前のテーマが自動では無効になりません。文字や線の一部にはダークテーマ用の色が残るので、今のところは暗い配色をおすすめします。</p>
+				<p>{text("customize-color-before")}</p>
 			</section>
 
 			<section id="parts" data-depth="2">
 				<Lines depth={2} />
-				<h2>プラグインを追加する</h2>
-				<p>プラグインを使うと、タブ・ボタン・パネル・ページを追加できます。カタログには {plugins.length} 個あり、インストールすると、再起動しなくても画面に反映されます。スイッチを切り替えて、画面がどう変わるかを確認できます。</p>
+				<SectionHead>
+					{text("customize-parts")}
+					<Fragment slot="says">{text("customize-parts-says", { count: plugins.length })}</Fragment>
+				</SectionHead>
 				<div class="inline"><Written depth={2} /></div>
-				{away.length > 0 && <p class="note">{these}は、今のところブラウザーで開いた Gasho でだけ動きます。アプリへの対応は<a href={issue}>こちらの Issue</a> で進めています。</p>}
-				<p class="more"><a href="/plugins/">プラグインの一覧を見る</a></p>
+				{away.length > 0 && <p set:html={html("customize-parts-browser", { these })} />}
+				<p><a href="/plugins/">{text("customize-parts-link")}</a></p>
 			</section>
 
 			<section id="rules" data-depth="3">
 				<Lines depth={3} />
-				<h2>プラグインの動作を変える</h2>
-				<p>追加したプラグインの動作も変えられます。たとえばカンバンでは、どのカードをどの列に置くかを、短い TypeScript のファイルで決めています。画面の横のチャット欄で指示すると、Claude がこのファイルを書き換え、書き終えるとカードの配置が変わります。</p>
-				<div class="choices requests" role="group" aria-label="Claude への指示">
+				<SectionHead>
+					{text("customize-rules")}
+					<Fragment slot="says">{text("customize-rules-says")}</Fragment>
+				</SectionHead>
+				<p class="tags"><span>{text("customize-beta")}</span>{kanbanAway && <span>{text("customize-browser-only")}</span>}</p>
+				<div class="choices requests" role="group" aria-label={text("customize-rules-choices")}>
 					{requests.map(({ id, text }) => <button type="button" data-request={id} data-phrases>{text}</button>)}
 				</div>
 				<div class="inline"><Written depth={3} /></div>
-				<p class="note">Claude に指示するチャット欄は Beta 機能です。ファイルを自分で書き換えても、同じように変えられます。</p>
+				<p><a href="/plugins/kanban/">{text("customize-rules-link")}</a></p>
 			</section>
 
 			<section id="own-parts" data-depth="4">
 				<Lines depth={4} />
-				<h2>プラグインを作る</h2>
-				<p>カタログにない機能は、プラグインとして自作できます。画面は React と TypeScript、エージェントを実行するマシンで動く処理は Node.js か Rust で書きます。ボタンや画面は、サイドバーや入力欄の下など <a href="/docs/plugins/#画面に追加できる場所">{pluginPlaces} か所</a>に追加できます。</p>
-				<p>コードの中のボタンの名前を書き換えると、画面の見本も変わります。実際に作るときも、作業中のフォルダーを Gasho に読み込ませておけば、保存するたびに画面が更新されます。</p>
+				<SectionHead>
+					{text("customize-own")}
+					<Fragment slot="says">{text("customize-own-says")}</Fragment>
+				</SectionHead>
+				{!typescriptInApp && <p class="tags"><span>{text("customize-browser-only")}</span></p>}
 				<div class="inline"><Written depth={4} /></div>
-				{!typescriptInApp && <p class="note">TypeScript で作ったプラグインは、今のところブラウザーで開いた Gasho でだけ動きます。アプリで動かすには Rust で書きますが、現時点で追加できるのは、回答の文を選んだときに表示されるポップアップだけです。</p>}
-				<p class="more"><a href="/docs/plugins/">この「変更」ボタンの作り方を見る</a></p>
+				<p><a href="/docs/plugins/#プラグインを作る">{text("customize-own-link")}</a></p>
 			</section>
 
 			<section id="code" data-depth="5">
 				<Lines depth={5} />
-				<h2>本体のコードを書き換える</h2>
-				<p>プラグインで変えられない部分は、本体のソースコードを書き換えます。たとえば、作業中を示すオレンジ色はテーマでは変えられず、アプリのコードの 1 行で決まっています。</p>
+				<SectionHead>
+					{text("customize-code")}
+					<Fragment slot="says">{text("customize-code-says")}</Fragment>
+				</SectionHead>
 				<div class="inline"><Written depth={5} /></div>
-				<ul class="repositories">
-					{
-						repositories.map(({ name, does, language }) => (
-							<li><a href={`https://github.com/4rtofl/${name}`}>{name}</a><span>{does}</span><span>{language}</span></li>
-						))
-					}
-				</ul>
-				<p class="note">ライセンスは MPL-2.0 です。変更したものを配布する場合は、変更したファイルのソースコードを、受け取る人が入手できるようにする必要があります。自分で使うだけなら、その必要はありません。</p>
+				<p><a href="/docs/development/#リポジトリ">{text("customize-code-link")}</a></p>
 			</section>
 		</div>
 
 		<div class="stage">
 			<div class="window">
-				<div class="seen" role="img" aria-label="Gasho の画面の見本。最初は、元の画面と、配色を変えてタブ・ボタン・パネルを追加した画面を左右に半分ずつ表示する。その後は、読んでいる説明に合わせて、配色・プラグイン・カンバンの配置・ボタンの名前・作業中の色が変わる"><div aria-hidden="true"><App /></div></div>
+				<div class="seen" role="img" aria-label={text("customize-window")}><div aria-hidden="true"><App /></div></div>
 				<div class="split">
-					<div class="line" aria-hidden="true"><span>元の画面</span><i><MoveHorizontal size={16} /></i><span>カスタマイズ後の画面</span></div>
-					<input type="range" min="0" max="100" value="47" step="1" aria-label="元の画面とカスタマイズ後の画面の境界" />
+					<div class="line" aria-hidden="true"><span>{text("customize-window-before")}</span><i><MoveHorizontal size={16} /></i><span>{text("customize-window-after")}</span></div>
+					<input type="range" min="0" max="100" value="47" step="1" aria-label={text("customize-window-split")} />
 				</div>
 			</div>
 			<div class="under">
 				<ol data-of="0">
-					<li class="names" aria-hidden="true"><span>方法</span><span>必要なコード</span><span>使える画面</span></li>
+					<li class="names" aria-hidden="true"><span>{text("customize-list-way")}</span><span>{text("customize-list-code")}</span><span>{text("customize-list-where")}</span></li>
 					{depths.map(({ id, name, written, works }) => <li><a href={`#${id}`}><b>{name}</b><span>{written}</span><span class="works">{works}</span></a></li>)}
 				</ol>
 				{([1, 2, 3, 4, 5] as const).map((depth) => <div data-of={depth} hidden><Written depth={depth} /></div>)}
@@ -159,9 +153,11 @@ const table = [
 
 	<section class="back wrap" id="back">
 		{depths.map((_, i) => <span class="end" style={`--number: ${i}`} aria-hidden="true" />)}<span class="ends" aria-hidden="true"></span>
-		<h2><span class="phrase">必要なものと</span><span class="phrase">元に戻す方法</span></h2>
-		<div class="table"><Table heads={["方法", ...heads]} rows={depths.map(({ id, name }, i) => ({ name, href: `#${id}`, cells: table[i] ?? [] }))} /></div>
-		<div class="action"><a class="button" href="/download/">ダウンロード</a><a class="quiet" href="/plugins/">カタログを見る</a><a class="quiet" href="/docs/plugins/">プラグインを作る</a></div>
+		<SectionHead>
+			{text("customize-back")}
+			<Fragment slot="says">{text("customize-back-says")}</Fragment>
+		</SectionHead>
+		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a></div>
 	</section>
 	<Copy />
 </Page>
@@ -185,6 +181,8 @@ const table = [
 		/* Where the text of a depth starts, and with it the depth's line (Lines.astro). */
 		--head: 17vh;
 		--indent: 54px;
+		/* The column is narrow: the longest heading fits on one line, which the line of the depth meets. */
+		--heading: 30px;
 		display: grid;
 		grid-template-columns: minmax(0, 392px) minmax(0, 1fr);
 		gap: 40px;
@@ -202,48 +200,40 @@ const table = [
 		font-size: 42px;
 		line-height: 1.3;
 	}
-	h2 {
-		font-size: 30px;
-		font-weight: 700;
-		font-feature-settings: "palt";
-		line-height: 1.4;
-		letter-spacing: -0.035em;
+	.text :global(.section-head) {
+		grid-template-columns: minmax(0, 1fr);
 	}
-	.text p {
-		margin-top: 16px;
-		color: var(--ink-soft);
+	.text section > p {
+		margin-top: 20px;
 		font-size: 15.5px;
-		line-height: 1.9;
-		/* The column is too narrow to break only between phrases. */
-		text-wrap: wrap;
-		word-break: normal;
+		line-height: 1.8;
 	}
 	.text .lead {
 		margin-top: 24px;
-		font-size: 16.5px;
-	}
-	.text .note {
-		font-size: 13.5px;
-		line-height: 1.8;
-	}
-	.text code {
-		color: var(--ink);
+		font-size: 18px;
 	}
 	.text section > :global(.code) {
 		margin-top: 14px;
 	}
-	.text a,
-	.quiet {
-		color: var(--ink);
+	.text section > p :global(a) {
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	.text .phone a {
-		text-decoration: none;
-	}
-	.text a:hover,
-	.quiet:hover {
+	.text section > p :global(a:hover) {
 		text-decoration-color: currentColor;
+	}
+	.text .tags {
+		display: flex;
+		gap: 6px;
+		margin-top: 14px;
+	}
+	.tags span {
+		padding: 0 10px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 7px;
+		font-size: 13px;
+		font-weight: 560;
+		line-height: 24px;
 	}
 	.choices {
 		display: flex;
@@ -256,36 +246,18 @@ const table = [
 		border: 1px solid var(--rule-strong);
 		border-radius: 8px;
 		background: none;
-		color: var(--ink-soft);
-		font: 500 13.5px / 1.6 var(--font);
+		color: var(--ink);
+		font: 500 14px / 1.6 var(--font);
 		text-align: left;
 		cursor: pointer;
 	}
 	.choices button:hover {
 		border-color: var(--ink-soft);
-		color: var(--ink);
 	}
 	.choices [aria-pressed="true"] {
 		border-color: var(--ink);
-		color: var(--ink);
 		box-shadow: inset 0 0 0 1px var(--ink);
 	}
-	.repositories {
-		margin-top: 20px;
-		border-top: 1px solid var(--rule);
-	}
-	.repositories li {
-		display: flex;
-		gap: 12px;
-		padding: 10px 0;
-		border-bottom: 1px solid var(--rule);
-		color: var(--ink-soft);
-		font-size: 13.5px;
-	}
-	.repositories span:last-child {
-		margin-left: auto;
-	}
-
 	.stage {
 		--tall: min(100vh - 100px, 800px);
 		position: sticky;
@@ -417,7 +389,7 @@ const table = [
 	ol a,
 	.names {
 		display: grid;
-		grid-template-columns: 188px minmax(0, 1fr) 210px;
+		grid-template-columns: 188px minmax(0, 1fr) 252px;
 		gap: 0 16px;
 		padding: 8px 4px;
 		border-bottom: 1px solid var(--rule);
@@ -425,13 +397,11 @@ const table = [
 	}
 	.names {
 		padding: 5px 4px;
+		color: var(--ink-soft);
 		font-size: 13px;
 	}
 	ol b {
 		font-weight: 620;
-	}
-	ol span {
-		color: var(--ink-soft);
 	}
 	/* The same as under the window: for a phone, and where no script puts it there. */
 	.inline {
@@ -446,12 +416,13 @@ const table = [
 
 	.back {
 		--indent: 54px;
+		/* The middle of the heading's one line. */
+		--middle: calc(100px + 0.68 * var(--heading));
 		padding-top: 100px;
 		padding-bottom: 140px;
 	}
-	.back h2 {
+	.back > :global(.section-head) {
 		padding-left: var(--indent);
-		font-size: clamp(28px, 3.4vw, 44px);
 	}
 	/* The lines of the depths end at this heading: the left one the lowest, so that none crosses another. */
 	.end {
@@ -459,30 +430,27 @@ const table = [
 		top: 0;
 		left: calc(32px + var(--number) * 7px);
 		width: calc(var(--indent) - 22px - var(--number) * 7px);
-		height: calc(144px - var(--number) * 7px);
+		height: calc(var(--middle) + 14px - var(--number) * 7px);
 		border-bottom: 1.25px solid var(--line);
 		border-left: 1.25px solid var(--line);
 		border-bottom-left-radius: 26px;
 	}
 	.ends {
 		position: absolute;
-		top: 111px;
+		top: calc(var(--middle) - 19px);
 		left: calc(32px + var(--indent) - 24px);
 		width: 9px;
 		height: 38px;
 		border-radius: 5px;
 		background: var(--ink);
 	}
-	.table {
-		margin-top: 44px;
-	}
 	.action {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 14px 26px;
-		margin-top: 44px;
-		font-size: 15px;
+		margin-top: 36px;
+		padding-left: var(--indent);
 	}
 	.phone {
 		display: none;
@@ -492,6 +460,7 @@ const table = [
 		.walk {
 			--head: 44px;
 			--indent: 44px;
+			--heading: 25px;
 			--window: min(36vh, 300px);
 			display: flex;
 			flex-direction: column;

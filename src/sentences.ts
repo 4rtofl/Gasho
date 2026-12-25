@@ -4,7 +4,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
-import { browserOnly, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
+import { browserOnly, type Plugin, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
 import {
 	attachedFiles,
 	attachedMegabytes,
@@ -43,6 +43,14 @@ const say = (parts: TemplateStringsArray, ...values: (string | number)[]): Sente
 };
 /** A command that has a block of its own. */
 const typed = (command: string): Sentence => ({ text: `\`\`\`sh\n${command}\n\`\`\`` });
+
+/** The plugins of a line of a table, in the order of catalog.ts. */
+const listed = (which: (plugin: Plugin) => boolean | undefined): Sentence => ({
+	text: ` | ${plugins
+		.filter(which)
+		.map(({ name }) => name)
+		.join("・")} |`,
+});
 
 /** What docs/ says, with the pages that say it. One that no longer holds has to go from them. */
 const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
@@ -84,6 +92,8 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	]),
 	[{ text: "ほかのプラグインの画面は、ブラウザーで開いた Gasho（" }, ["plugins"], browserOnly.length > 0],
 	[{ text: `ブラウザーで \`http://<Gasho サーバー>:${webPort}\` を開いて` }, ["plugins"], !typescriptInApp],
+	[listed(({ gh }) => gh), ["published-plugins"]],
+	[listed(({ node }) => node), ["published-plugins"]],
 ];
 
 /**

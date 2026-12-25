@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Which of the two lists fits: five sessions, each in a worktree of its own, or all in one.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const spread = [
@@ -16,23 +17,21 @@ const spread = [
 const gathered = ["登録画面", "生年月日のチェック", "テストの追加", "文言の見直し", "画面幅の調整"];
 ---
 
-<More title="標準の一覧との使い分け" text="インストールすると一覧が切り替わり、アンインストールすると標準の一覧に戻ります。">
+<More title={text("plugins-session-list-rewind-which")} says={text("plugins-session-list-rewind-which-says")}>
 	<div class="sides">
 		<div>
 			<div class="map" aria-hidden="true">
-				<p><span>worktree</span><span>セッション</span></p>
+				<p><span>{text("plugins-session-list-rewind-which-worktree")}</span><span>{text("plugins-session-list-rewind-which-session")}</span></p>
 				{spread.map(([worktree, session]) => <div class="tree"><b>{worktree}</b><div><i>{session}</i></div></div>)}
 			</div>
-			<h3>標準の一覧が向いている場合</h3>
-			<p class="about">worktree が多く、セッションはそれぞれ 1〜2 個の場合です。worktree を選べば、目的の会話がすぐに開きます。</p>
+			<h3>{text("plugins-session-list-rewind-which-spread")}</h3>
 		</div>
 		<div>
 			<div class="map" aria-hidden="true">
-				<p><span>worktree</span><span>セッション</span></p>
+				<p><span>{text("plugins-session-list-rewind-which-worktree")}</span><span>{text("plugins-session-list-rewind-which-session")}</span></p>
 				<div class="tree many"><b>sign-up</b><div>{gathered.map((name) => <i>{name}</i>)}</div></div>
 			</div>
-			<h3>Session List Rewind が向いている場合</h3>
-			<p class="about">1 つの worktree で複数のセッションを進めている場合です。確認待ちのセッションがどれか、開かなくても分かります。</p>
+			<h3>{text("plugins-session-list-rewind-which-gathered")}</h3>
 		</div>
 	</div>
 </More>

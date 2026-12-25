@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
@@ -11,8 +12,7 @@ const typed = typing(question, 70);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "今の作業と残りの作業を聞く",
-			about: "「いま」「済んだこと」「次・残り」に分けて、横のパネルに表示されます。",
+			name: text("plugins-kaimami-film-now"),
 			length: 11500,
 			beats: [
 				{ at: 0, moment: "working", look: beside },
@@ -26,8 +26,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "気になることを質問する",
-			about: "質問を入力して「覗く」を押すと、新しい回答が上に追加されます。",
+			name: text("plugins-kaimami-film-ask"),
 			length: 17300 + typed,
 			beats: [
 				{ at: 0, moment: "checking", look: beside },

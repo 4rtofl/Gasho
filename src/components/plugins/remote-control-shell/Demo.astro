@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -27,7 +28,7 @@ const states: Is[] = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="作業中の会話の横にあるシェルで開発サーバーを起動すると、エージェントがファイルを修正するたびにログが 1 行増える。パネルを閉じても動作は続き、開き直すと、閉じていた間の行も表示されている"
+	label={text("plugins-remote-control-shell-film")}
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
 		<Session

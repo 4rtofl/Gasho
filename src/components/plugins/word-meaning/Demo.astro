@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Answer from "../kit/Answer.astro";
 import { WINDOW } from "../kit/look.ts";
@@ -17,7 +18,7 @@ import Word from "./Word.astro";
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="回答の中の「冪等」を選択して「意味を調べる」を押すと、すぐ下に文脈に合った意味が表示される。続けて「衝突」を選択すると、同じ行が別々に変更されたことだと表示される"
+	label={text("plugins-word-meaning-film")}
 >
 	<Window worktree="contact-form">
 		<Session name="お問い合わせフォーム" worktree="contact-form" repository="sample-site">

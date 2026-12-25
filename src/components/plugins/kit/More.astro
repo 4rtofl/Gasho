@@ -3,67 +3,42 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The one thing about a plugin that its film does not show: a heading, a sentence or two, and a figure of its own.
+// The one thing about a plugin that its film does not show: a heading, a sentence, and a figure of its own.
+import SectionHead from "../../SectionHead.astro";
+
 interface Props {
 	title: string;
-	text: string;
+	/** What neither the heading nor the figure says. */
+	says: string;
+	links?: readonly (readonly [label: string, href: string])[];
 }
-const { title, text } = Astro.props;
+const { title, says, links = [] } = Astro.props;
 ---
 
 <section class="more-of">
-	<div class="words"><h2>{title}</h2><p class="text">{text}</p><slot name="words" /></div>
-	<slot />
+	<SectionHead links={links}>{title}<Fragment slot="says">{says}</Fragment></SectionHead>
+	<div class="figure"><slot /></div>
 </section>
 
 <style>
 	.more-of {
-		margin-top: 104px;
+		margin-top: 112px;
 	}
-	.words {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: 14px 40px;
-		align-items: end;
-		margin-bottom: 36px;
-	}
-	h2 {
-		font-size: clamp(24px, 2.5vw, 32px);
-		font-weight: 660;
-		font-feature-settings: "palt";
-		line-height: 1.4;
-		letter-spacing: -0.03em;
-	}
-	.words :global(p) {
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
-	}
-	.words > :global(p + p) {
-		grid-column: 2;
-	}
-	.words :global(a) {
-		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
+	.figure {
+		margin-top: 36px;
 	}
 
 	/* Two things side by side, each with a heading below its picture. */
 	.more-of :global(.sides) {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 48px 38px;
+		gap: 40px 38px;
 	}
 	.more-of :global(.sides h3) {
-		margin: 18px 0 4px;
+		margin-top: 16px;
 		font-size: 17px;
 		font-weight: 640;
 		letter-spacing: -0.01em;
-	}
-	.more-of :global(.sides .about) {
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
 	}
 
 	@media (max-width: 860px) {
@@ -73,12 +48,8 @@ const { title, text } = Astro.props;
 		.more-of {
 			margin-top: 72px;
 		}
-		.words {
-			grid-template-columns: minmax(0, 1fr);
-			margin-bottom: 26px;
-		}
-		.words > :global(p + p) {
-			grid-column: auto;
+		.figure {
+			margin-top: 26px;
 		}
 	}
 </style>

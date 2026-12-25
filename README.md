@@ -44,7 +44,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 | エージェント向けの一覧                    | `src/pages/llms.txt.ts`。Docs の一覧は `docs/` から生成し、Markdown も `/docs/<ファイル名>.md` で配信する                                                                                                          |
 | 検索で見つからない語                      | `src/components/docs/search.ts` の `also` に言い換えを追加する                                                                                                                                                     |
 | Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
-| プラグインの一覧と個別ページ              | `src/components/plugins/catalog.ts` と、同じフォルダーにあるプラグインごとのフォルダー                                                                                                                             |
+| プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-make.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
 | ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` にも追加する                                                                                    |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
@@ -102,7 +102,7 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 
 ## サイトの文を編集する
 
-「よくある質問」と、ヘッダー・メニュー・フッターの文は、`src/locales/ja/` の `.ftl` ファイル（[Fluent](https://projectfluent.org/)）に、識別子を付けて記述します。ほかのページの文は、まだ各ページのコードにあります。
+「よくある質問」とプラグインのページ、ヘッダー・メニュー・フッターの文は、`src/locales/ja/` の `.ftl` ファイル（[Fluent](https://projectfluent.org/)）に、識別子を付けて記述します。ほかのページの文は、まだ各ページのコードにあります。
 
 ```ftl
 # @until 4rtofl/Gasho.Epic#1565

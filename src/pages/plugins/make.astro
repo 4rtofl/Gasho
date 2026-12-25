@@ -4,95 +4,68 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { Code } from "astro:components";
-import Plus from "@lucide/astro/icons/plus";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Copy from "../../components/Copy.astro";
-import { inBrowser, typescriptInApp } from "../../components/plugins/catalog.ts";
+import { typescriptInApp } from "../../components/plugins/catalog.ts";
 import Result from "../../components/plugins/make/Result.astro";
-import {
-	borrowed,
-	build,
-	changed,
-	link,
-	manifest,
-	prepare,
-	source,
-	token,
-	wish,
-} from "../../components/plugins/make/sample.ts";
+import { build, changed, link, manifest, prepare, source, token, wish } from "../../components/plugins/make/sample.ts";
+import SectionHead from "../../components/SectionHead.astro";
 import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
 
-const code = "https://github.com/4rtofl/Gasho.Plugins";
+const lines = source.split("\n").length;
 /** How many buttons there are on the right: before the steps, and while each of them is being read. */
 const made = [3, 0, 0, 0, 2, 3] as const;
 ---
 
-<Page
-	title="プラグインを作る — Gasho"
-	description="よく使う指示のボタンを会話の下に表示するプラグインを、作るところからインストールするところまで順に説明します。必要なファイルは 2 つ、コードは 36 行です。Claude に作ってもらうときの指示も載せています。"
->
+<Page title={`${text("plugins-make-title")} — Gasho`} description={text("plugins-make-about", { lines })}>
 	<article class="wrap" data-phrases>
 		<div class="intro">
 			<div>
-				<p class="back"><a href="/plugins/">プラグイン</a><span>作り方</span></p>
-				<h1>プラグインを作る</h1>
+				<p class="back"><a href="/plugins/"><ArrowLeft size={15} /><span>{text("plugins-back")}</span></a></p>
+				<h1>{text("plugins-make-title")}</h1>
 			</div>
 			<div>
-				<p class="lead">よく使う指示のボタンを会話の下に表示するプラグインを、順に作っていきます。必要なファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
-				<p><a href="/docs/hub-setup/">Gasho サーバーをインストールした</a>マシンで、上から順に進めてください。Node.js 24 以上と GitHub のアカウントが必要です。</p>
-				<p class="ways"><a href="#write">自分で作る</a><a href="#ask">Claude に作ってもらう</a></p>
+				<p class="lead">{text("plugins-make-lead", { lines })}</p>
+				<p set:html={html("plugins-make-needs")} />
+				<p class="ways"><a href="#write">{text("plugins-make-by-hand")}</a><a href="#ask">{text("plugins-make-ask")}</a></p>
 			</div>
 		</div>
 
 		<div class="making" id="write" data-made="3">
 			<ol>
 				<li>
-					<h2>{typescriptInApp ? "SDK をインストールする" : "Gasho を開き、SDK をインストールする"}</h2>
-					{!typescriptInApp && <p>ボタンは、ブラウザーで開いた Gasho に表示されます。先に <code>{inBrowser}</code> を開いておきます。<code>&lt;マシン&gt;</code> は、Gasho サーバーをインストールしたマシンの名前か IP アドレスに置き換えます（そのマシンで開く場合は <code>127.0.0.1</code>）。登録コードを求められたら、そのマシンで <code>gasho-hub pair</code> を実行し、発行されたコードを入力します。</p>}
-					<p>SDK は GitHub Packages で公開しており、取得には GitHub のトークンが必要です。<code>read:packages</code> の権限だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作成し、次のコマンドの <code>&lt;トークン&gt;</code> を置き換えて実行します。</p>
+					<h2>{text("plugins-make-sdk")}</h2>
+					<p set:html={html("plugins-make-sdk-token")} />
 					<Code code={token} lang="sh" theme="css-variables" />
-					<p>トークンは <code>~/.npmrc</code> に保存されます。GitHub Packages のトークンをすでに設定している場合は、上書きされます。</p>
-					<details>
-						<summary>GitHub CLI のトークンを使う場合<Plus size={16} /></summary>
-						<p>GitHub CLI にログインしていれば、トークンを作成せずに設定できます。ただし、<code>~/.npmrc</code> に保存されるのは GitHub CLI のトークンで、<code>read:packages</code> のほかに、リポジトリの読み書きなど、GitHub CLI に許可したすべての権限を持っています。</p>
-						<Code code={borrowed} lang="sh" theme="css-variables" />
-					</details>
-					<p>フォルダーを作成し、SDK をインストールします。</p>
+					<p set:html={html("plugins-make-sdk-saved")} />
+					<p>{text("plugins-make-sdk-folder")}</p>
 					<Code code={prepare} lang="sh" theme="css-variables" />
-					<p><code>E401</code> または <code>E403</code> のエラーになる場合は、トークンに <code>read:packages</code> の権限があるか確認してください。</p>
-					<p>これから、次の 2 つのファイルを作ります。<code>dist/</code> は、ビルドすると作られます。</p>
-					<dl class="files">
-						<div><dt><code>gasho-plugin.json</code></dt><dd>プラグインの名前と、使う権限</dd></div>
-						<div><dt><code>src/web/index.tsx</code></dt><dd>ボタンのコード</dd></div>
-						<div><dt><code>dist/</code></dt><dd>ビルドしたもの（Gasho が読み込みます）</dd></div>
-					</dl>
 				</li>
 				<li>
-					<h2>名前と使う権限を書く</h2>
-					<p>ボタンから指示を送るので、<code>permissions</code> に <code>session.input</code> を指定します。ほかの人が一覧からインストールするときは、確認画面にこの権限が表示されます。</p>
+					<h2>{text("plugins-make-manifest")}</h2>
+					<p set:html={html("plugins-make-manifest-permission")} />
 					<p class="file"><code>gasho-plugin.json</code></p>
 					<Code code={manifest} lang="json" theme="css-variables" />
-					<p><code>genre</code> は<a href="/docs/plugins/#2-gasho-pluginjson-を作成する">一覧での分類</a>、<code>api</code> は使う機能（ここでは <code>conversationEnd</code> と <code>useSendInput</code>）に対応したプラグイン API のバージョン、<code>web.js</code> はビルドで <code>dist/</code> に作られるファイルです。</p>
 				</li>
 				<li>
-					<h2>ボタンのコードを書く</h2>
-					<p><code>conversationEnd</code> に渡したコンポーネントが、会話の一番下に表示されます。<code>when</code> で、エージェントが待機中のときだけ表示するようにしています。</p>
+					<h2>{text("plugins-make-button")}</h2>
+					<p set:html={html("plugins-make-button-when")} />
 					<p class="file"><code>src/web/index.tsx</code></p>
 					<Code code={source} lang="tsx" theme="css-variables" />
-					<p>ビルドに必要なファイルは、この 2 つだけです。エディターに型エラーが表示される場合は、<code>npm install -D @types/react</code> を実行し、<code>jsx</code> を <code>react-jsx</code> にした <code>tsconfig.json</code> を追加します。</p>
 				</li>
 				<li>
-					<h2>ビルドして Gasho にインストールする</h2>
-					<p>次の 2 行を実行します。<code>built</code> と <code>linked</code> が表示されれば、インストールは完了です。</p>
+					<h2>{text("plugins-make-install")}</h2>
+					<p set:html={html("plugins-make-install-done")} />
 					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
-					<p><code>gasho-hub</code> が見つからない場合は、ターミナルを開き直してください。</p>
-					<p>{!typescriptInApp && "ブラウザーで開いた Gasho で"}セッションを開くと、会話の下にボタンが表示されます。表示されない場合は、エージェントが作業中や回答待ちになっていないか確認してください。</p>
+					<p set:html={typescriptInApp ? text("plugins-make-install-see") : html("plugins-make-install-see-in-browser")} />
 					<div class="here"><Result made={2} /></div>
 				</li>
 				<li>
-					<h2>ボタンを増やしてみる</h2>
-					<p>次のコマンドを実行したままにすると、保存するたびに自動でビルドされます。</p>
+					<h2>{text("plugins-make-more")}</h2>
+					<p>{text("plugins-make-more-watch")}</p>
 					<Code code={`${build} --watch`} lang="sh" theme="css-variables" />
-					<p>別のターミナルかエディターで、指示を 1 つ追加して保存します。開いている画面が更新され、ボタンが 3 つになります。</p>
+					<p>{text("plugins-make-more-save")}</p>
 					<p class="file"><code>src/web/index.tsx</code></p>
 					<Code code={changed} lang="tsx" theme="css-variables" />
 					<div class="here"><Result made={3} /></div>
@@ -100,47 +73,19 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			</ol>
 			<div class="screen">
 				<Result />
-				<p data-at="3">完成</p>
-				<p data-at="0">ボタンはここに表示されます（まだインストールしていません）</p>
-				<p data-at="2">インストールすると、ボタンが 2 つ表示されます</p>
+				<p data-at="3">{text("plugins-make-screen-three")}</p>
+				<p data-at="0">{text("plugins-make-screen-none")}</p>
+				<p data-at="2">{text("plugins-make-screen-two")}</p>
 			</div>
 		</div>
-		<p class="after">アンインストールするには、<code>gasho-hub plugin remove requests</code> を実行します。マシンのファイルやコマンドも使うプラグインの作り方は、<a href="/docs/plugins/#プラグインを作る">Docs</a> で説明しています。</p>
+		<div class="after"><p set:html={html("plugins-make-after")} /><a href="/docs/plugins/#プラグインを作る">{text("plugins-make-next")}</a></div>
 
 		<section id="ask">
-			<div>
-				<h2>Claude に作ってもらう</h2>
-				<p>手順 1 で SDK をインストールしたら、同じフォルダーで Claude Code のセッションを始めて、次の指示を送ります。「作るもの」と「ボタンにする指示」は、作りたいものに合わせて書き換えてください。</p>
-				<pre class="wish">{wish}</pre>
-			</div>
-			<div>
-				<h3>Claude が読む資料</h3>
-				<dl>
-					<div>
-						<dt>SDK の型定義</dt>
-						<dd>SDK と一緒にインストールされます。画面のどこに追加できるかと、どの関数を使えるかが、すべて説明付きで書かれています。</dd>
-					</div>
-					<div>
-						<dt><a href="/docs/plugins/">Docs の「プラグイン」</a></dt>
-						<dd>設定ファイルの書き方と、エージェントを実行するマシンで動く処理の作り方を説明しています。</dd>
-					</div>
-					<div>
-						<dt><a href={code}>公開中のプラグインのソースコード</a></dt>
-						<dd>作りたいものに近いプラグインを 1 つ選びます。右のパネルを作るなら Git、サイドバーから開くページを作るならカンバンが参考になります。</dd>
-					</div>
-				</dl>
-				<h3>AGENTS.md（Claude 用の説明）があるもの</h3>
-				<dl>
-					<div>
-						<dt><a href="/plugins/kanban/">カンバンの列のルール</a></dt>
-						<dd>カンバンの画面から、Claude に書いてもらえます（Beta 機能）。保存先のフォルダーに、書き方の説明と型定義が入っています。</dd>
-					</div>
-					<div>
-						<dt><a href={`${code}/blob/main/AGENTS.md`}>Gasho.Plugins の <code>AGENTS.md</code></a></dt>
-						<dd>公開の一覧に追加するときの、Issue と PR のルールです。自分で使うだけなら、読む必要はありません。</dd>
-					</div>
-				</dl>
-			</div>
+			<SectionHead links={[[text("plugins-make-ask-code"), "https://github.com/4rtofl/Gasho.Plugins"]]}>
+				{text("plugins-make-ask")}
+				<Fragment slot="says">{text("plugins-make-ask-says")}</Fragment>
+			</SectionHead>
+			<div class="wish"><pre>{wish}</pre></div>
 		</section>
 	</article>
 	<Copy />
@@ -152,49 +97,51 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		gap: 16px 40px;
 		align-items: end;
-		padding: 34px 0 64px;
+		padding: 20px 0 64px;
 	}
 	.back {
-		display: flex;
-		gap: 10px;
-		color: var(--ink-soft);
 		font-size: 14px;
 	}
-	.back span::before {
-		margin-right: 10px;
-		content: "/";
+	.back a {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.back a:hover {
+		text-decoration: underline 1px;
+		text-underline-offset: 5px;
 	}
 	.lead {
-		font-size: 19px;
+		font-size: 20px;
 		font-weight: 560;
-		line-height: 1.75;
+		line-height: 1.7;
 		text-wrap: balance;
 	}
-	.intro .lead + p {
-		margin-top: 6px;
-		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.85;
+	.lead + p {
+		margin-top: 8px;
+		font-size: 15.5px;
+		line-height: 1.8;
 	}
 	.ways {
 		display: flex;
 		gap: 26px;
-		margin-top: 12px;
-		font-size: 15px;
+		margin-top: 14px;
+		font-size: 15.5px;
 	}
 	.ways a,
 	.after a,
-	.intro p a,
-	li p a,
-	dt a {
+	.intro :global(p a),
+	li :global(p a) {
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
+	.intro .back a {
+		text-decoration: none;
+	}
 	.ways a:hover,
 	.after a:hover,
-	.intro p a:hover,
-	li p a:hover,
-	dt a:hover {
+	.intro :global(p a:hover),
+	li :global(p a:hover) {
 		text-decoration-color: currentColor;
 	}
 
@@ -211,70 +158,35 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		list-style: none;
 	}
 	ol > li {
-		padding: 26px 0 60px;
+		padding: 26px 0 52px;
 		border-top: 1px solid var(--rule-strong);
 		counter-increment: step;
 	}
-	h2 {
-		font-size: 22px;
-		font-weight: 650;
+	ol h2 {
+		font-size: 24px;
+		font-weight: 660;
 		line-height: 1.5;
 		letter-spacing: -0.03em;
 	}
 	ol h2::before {
 		margin-right: 14px;
-		color: var(--ink-soft);
 		font-variant-numeric: tabular-nums;
 		content: counter(step);
 	}
 	li p {
-		margin: 16px 0 18px;
-		color: var(--ink-soft);
-		font-size: 15.5px;
-		line-height: 1.9;
+		margin: 18px 0 14px;
+		font-size: 16px;
+		line-height: 1.85;
 	}
-	li p a {
-		color: var(--ink);
-	}
-	li p code {
+	li p :global(code) {
 		white-space: nowrap;
 	}
 	li h2 + p {
 		margin-top: 8px;
 	}
-	details {
-		margin-bottom: 26px;
-		border-block: 1px solid var(--rule);
-	}
-	summary {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 12px 0;
-		font-size: 15px;
-	}
-	details p {
-		margin-top: 0;
-	}
-	details :global(pre) {
-		margin-bottom: 18px;
-	}
 	li .file {
 		margin: 0 0 8px;
-		color: var(--ink);
 		font-size: 13.5px;
-	}
-	.files {
-		margin: -4px 0 0;
-	}
-	.files > div {
-		display: grid;
-		grid-template-columns: 178px minmax(0, 1fr);
-		gap: 0 16px;
-		padding: 9px 0;
-	}
-	.files dd {
-		margin: 0;
 	}
 	.here {
 		display: none;
@@ -287,8 +199,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 	.screen p {
 		display: none;
 		margin-top: 14px;
-		color: var(--ink-soft);
-		font-size: 14px;
+		font-size: 15px;
 	}
 	[data-made="0"] [data-at="0"],
 	[data-made="2"] [data-at="2"],
@@ -296,68 +207,34 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		display: block;
 	}
 	.after {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 32px;
 		padding-top: 26px;
 		border-top: 1px solid var(--rule-strong);
-		color: var(--ink-soft);
-		font-size: 15.5px;
-		line-height: 1.9;
-	}
-	.after a {
-		color: var(--ink);
+		font-size: 16px;
+		line-height: 1.85;
 	}
 
 	section {
-		display: grid;
-		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-		gap: 48px;
 		margin: 120px 0 140px;
 		scroll-margin-top: 90px;
 	}
-	section h2 {
-		font-size: clamp(26px, 3vw, 36px);
-		font-weight: 690;
-		line-height: 1.4;
-		letter-spacing: -0.04em;
-	}
-	section h2 + p {
-		margin: 12px 0 24px;
-		color: var(--ink-soft);
-		font-size: 15.5px;
-		line-height: 1.9;
-	}
 	.wish {
-		font-size: 14.5px;
+		max-width: 880px;
+		margin-top: 28px;
+	}
+	.wish pre {
+		font-size: 15px;
 		line-height: 1.95;
 		font-family: inherit;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
-	h3 {
-		margin: 12px 0 14px;
-		font-size: 16px;
-		font-weight: 640;
-	}
-	dl + h3 {
-		margin-top: 44px;
-	}
-	dl > div {
-		padding: 16px 0;
-		border-top: 1px solid var(--rule);
-		font-size: 15px;
-		line-height: 1.85;
-	}
-	dt {
-		font-weight: 560;
-	}
-	dd {
-		margin: 2px 0 0;
-		color: var(--ink-soft);
-	}
 
 	@media (max-width: 860px) {
 		.intro,
-		.making,
-		section {
+		.making {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.intro {
@@ -374,7 +251,13 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			margin-top: 22px;
 		}
 		ol > li {
-			padding-bottom: 44px;
+			padding-bottom: 40px;
+		}
+		ol h2 {
+			font-size: 21px;
+		}
+		li p {
+			font-size: 15.5px;
 		}
 		section {
 			margin: 80px 0 96px;

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
@@ -12,8 +13,7 @@ const typed = typing(serve, LETTER);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "会話の横で開発サーバーを動かす",
-			about: "エージェントがファイルを修正するたびに、ログの行が増えます。",
+			name: text("plugins-remote-control-shell-film-serve"),
 			length: 12900 + typed,
 			beats: [
 				{ at: 0, moment: "working", look: beside },
@@ -31,8 +31,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "パネルを閉じても動き続ける",
-			about: "開き直すと、閉じていた間の出力も表示されます。",
+			name: text("plugins-remote-control-shell-film-close"),
 			length: 11900,
 			beats: [
 				{ at: 0, moment: "ready", look: beside },

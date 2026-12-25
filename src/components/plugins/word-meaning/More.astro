@@ -7,20 +7,19 @@
 import Copy from "@lucide/astro/icons/copy";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const word = "トークン";
 /** `at`: how far to the right the window comes up, which is under the word. */
 const answers = [
 	{
-		name: "ログインに関する回答",
 		at: 168,
 		before: "ログインすると、サーバーが",
 		after: "を返します。画面側でこれを保存し、通信のたびに送信します。",
 		meaning: "ログイン済みであることを示す文字列。ここでは、通信のたびに送って、本人かどうかの確認に使う。",
 	},
 	{
-		name: "AI への指示に関する回答",
 		at: 184,
 		before: "この指示は長く、1 回で 9,000 ",
 		after: "を消費します。例を 2 つに減らすと、半分ほどになります。",
@@ -29,10 +28,10 @@ const answers = [
 ];
 ---
 
-<More title="同じ「トークン」でも、回答によって説明が変わる" text="選んだ語と、その前後の文を Claude Code に送ります。送るのは合わせて 600 文字までで、上限は設定で変えられます。">
+<More title={text("plugins-word-meaning-fits")} says={text("plugins-word-meaning-fits-says")}>
 	<div class="sides">
 		{
-			answers.map(({ name, at, before, after, meaning }) => (
+			answers.map(({ at, before, after, meaning }) => (
 				<div>
 					<div class="answer">
 						<p>{before}<mark>{word}</mark>{after}</p>
@@ -43,7 +42,6 @@ const answers = [
 							<div class="acts"><span>もう一度調べる<RefreshCw size={13} /></span><span>コピー<Copy size={13} /></span></div>
 						</div>
 					</div>
-					<h3>{name}</h3>
 				</div>
 			))
 		}

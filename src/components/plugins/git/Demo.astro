@@ -5,6 +5,7 @@
 
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -28,7 +29,7 @@ const second = during(["asked"]);
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="会話の横に Issue の一覧を開き、#31 の本文とコメントを確認して「sora の案も含めて #31 に対応して」と指示する。作成された PR も、同じパネルでチェックとレビューまで確認できる"
+	label={text("plugins-git-film")}
 >
 	<Window worktree="contact-form" states={{ "contact-form": states }}>
 		<Session

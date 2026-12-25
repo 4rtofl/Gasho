@@ -25,7 +25,7 @@ const { path } = apart(Astro.url.pathname);
 const here = links.some(({ href }) => path.startsWith(href));
 ---
 
-<details data-menu>
+<details data-menu="hover">
 	<summary class:list={{ here }}>{text("pages-group-features")}<ChevronDown size={14} /></summary>
 	<ul>
 		{links.map(({ label, href, icon: Icon }) => <li><a href={href} aria-current={path.startsWith(href) ? "page" : undefined}><Icon size={18} stroke-width={1.6} />{label}</a></li>)}
@@ -33,8 +33,10 @@ const here = links.some(({ href }) => path.startsWith(href));
 </details>
 
 <script>
+	// The list of the languages too (LanguageMenu.astro). That one opens only with a press.
 	for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-menu]")) {
 		const button = menu.querySelector("summary");
+		const points = (pointer: string) => pointer === "mouse" && menu.dataset["menu"] === "hover";
 		let later = 0;
 		/** Whether the pointer opened it: a click right after must not close it. */
 		let hovered = 0;
@@ -43,7 +45,7 @@ const here = links.some(({ href }) => path.startsWith(href));
 			menu.open = false;
 		};
 		menu.addEventListener("pointerenter", ({ pointerType }) => {
-			if (pointerType !== "mouse") return;
+			if (!points(pointerType)) return;
 			clearTimeout(later);
 			if (menu.open) return;
 			later = window.setTimeout(() => {
@@ -52,7 +54,7 @@ const here = links.some(({ href }) => path.startsWith(href));
 			}, 90);
 		});
 		menu.addEventListener("pointerleave", ({ pointerType }) => {
-			if (pointerType !== "mouse") return;
+			if (!points(pointerType)) return;
 			clearTimeout(later);
 			later = window.setTimeout(close, 220);
 		});

@@ -5,7 +5,7 @@
 import { globSync, readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import type { Look, Scene } from "./components/film/script.ts";
-import { fileOf as at } from "./languages.ts";
+import { fileOf as at, shown as languages } from "./languages.ts";
 import {
 	type Block,
 	blocks,
@@ -202,7 +202,11 @@ export const parts = (): AstroIntegration => {
 						const linked = [...html.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map(([, path = ""]) => file(path));
 						return { path, all: elements(html), css: [...linked, ...inside(html, "style")].join("\n") };
 					});
-				const all = [...sheets.values()];
+				// While there is one language, no page has what chooses one.
+				const all = [...sheets.values()].filter(
+					({ scope }) =>
+						!scope || languages().length > 1 || built.some(({ all }) => all.some(({ values }) => values.has(scope))),
+				);
 				const files = new Map(all.map(({ scope = "", file }) => [scope, scope && file]));
 				/** The component of an element, or, where it has no style, the one around it. */
 				const fileOf = ({ tag, values, parent }: Element): string =>

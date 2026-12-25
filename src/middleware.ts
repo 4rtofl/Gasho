@@ -9,10 +9,11 @@ import { inOther } from "./texts.ts";
 /**
  * The links of a page to the others of the site, at their addresses in its language: the code and the texts of every
  * language have the Japanese ones, "/faq/". Where the language has no such page, the link says which one that page is in.
+ * What has an `hreflang` leads to a language by itself (LanguageMenu.astro).
  */
 const linked = (html: string) =>
 	html.replace(
-		/(<a\b[^>]*?\shref=")(\/(?:[^"#?]*\/)?)((?:[#?][^"]*)?"[^>]*)>(.*?)<\/a>/gs,
+		/(<a\b(?![^>]*\shreflang=)[^>]*?\shref=")(\/(?:[^"#?]*\/)?)((?:[#?][^"]*)?"[^>]*)>(.*?)<\/a>/gs,
 		(_, open, path, rest, inside) => {
 			const id = nearest(path);
 			const at = open + addressOf(id, path) + rest;

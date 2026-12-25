@@ -111,6 +111,26 @@ export const fonts = (): AstroIntegration => ({
 				}),
 			);
 
+			const translated = all.filter(({ id }) => id !== japanese);
+			const spoken = [...new Set(translated.flatMap(({ has }) => [...has]))].filter((letter) => letter >= " ");
+			// Of the files for more than Latin letters, those with the letters of the other languages. A browser asks for one
+			// when a page shows a letter of it.
+			const widerFiles = await Promise.all(
+				Object.entries(latin).flatMap(([name, family]) =>
+					wider(name).map(async ({ file, has }) => {
+						const letters = spoken.filter((letter) => !isLatin(letter) && has(letter));
+						if (letters.length === 0) return;
+						return { family, letters, path: (await write(name, inPackage(name, file), letters)).path };
+					}),
+				),
+			);
+			const widerFaces = (of: string, has?: Set<string>) =>
+				widerFiles.flatMap((file) => {
+					if (file?.family !== of) return [];
+					const letters = has ? file.letters.filter((letter) => has.has(letter)) : file.letters;
+					return letters.length > 0 ? face(of, file.path, letters) : [];
+				});
+
 			const others = counted.filter(([letter]) => letter >= "\u2000");
 			// Kana and marks are always shared, so that two of them side by side are from one file.
 			const shared = others
@@ -131,6 +151,8 @@ export const fonts = (): AstroIntegration => ({
 				const noto = "Noto Sans JP Variable";
 				const faces = [
 					...latinFiles.map(({ family, path }) => face(family, path)),
+					// The names of the languages (LanguageMenu.astro) are in the font of the text.
+					...widerFaces(latin.geist, has),
 					face(noto, first.path),
 					second && face(noto, second.path, rest),
 					third && face(noto, third.path, more),
@@ -143,23 +165,13 @@ export const fonts = (): AstroIntegration => ({
 				);
 			}
 
-			// The other languages share theirs: of the files for more than Latin letters, a browser asks only for what a page
-			// has. What none of them has comes from the fonts of the system (Page.astro).
-			const translated = all.filter(({ id }) => id !== japanese);
-			const spoken = [...new Set(translated.flatMap(({ has }) => [...has]))].filter((letter) => letter >= " ");
+			// The other languages share theirs. What none of them has comes from the fonts of the system (Page.astro).
 			if (translated.length > 0) {
 				const latinLetters = [...new Set([...typed, ...spoken.filter(isLatin)])];
 				const faces = await Promise.all(
 					Object.entries(latin).map(async ([name, family]) => {
-						const file = inPackage(name, `files/${name}-latin-wght-normal.woff2`);
-						const { path } = await write(name, file, latinLetters);
-						const more = wider(name).map(async ({ file, has }) => {
-							const letters = spoken.filter((letter) => !isLatin(letter) && has(letter));
-							if (letters.length === 0) return "";
-							const { path } = await write(name, inPackage(name, file), letters);
-							return face(family, path, letters);
-						});
-						return { path, css: [face(family, path), ...(await Promise.all(more))].join("") };
+						const { path } = await write(name, inPackage(name, `files/${name}-latin-wght-normal.woff2`), latinLetters);
+						return { path, css: [face(family, path), ...widerFaces(family)].join("") };
 					}),
 				);
 				const head = `${preload(faces[0]?.path ?? "")}<style>${faces.map(({ css }) => css).join("")}</style></head>`;

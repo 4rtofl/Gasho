@@ -1,0 +1,126 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// One line over the header, for who reads another language than that of the page: it says, in theirs, that they can. It
+// comes until they close it.
+import X from "@lucide/astro/icons/x";
+import { addressOf, having, inLanguage, language, shown, systemFonts } from "../languages.ts";
+import { text } from "../texts.ts";
+
+interface Props {
+	/** The page, without its language. */
+	path: string;
+}
+const { path } = Astro.props;
+const there = new Set(having(path));
+const all = shown().map((language) => {
+	const { id, fonts, direction } = language;
+	const offer = {
+		href: addressOf(id, path),
+		text: inLanguage(id, () => text("language-offer")),
+		close: inLanguage(id, () => text("language-offer-close")),
+		direction,
+		font: fonts && systemFonts(language),
+	};
+	// "pt-Latn-BR", as the languages of the browser are compared with it.
+	return { id, full: new Intl.Locale(id).maximize().toString(), offer: there.has(language) ? offer : undefined };
+});
+---
+
+<aside data-offer data-nosnippet hidden>
+	<div class="wrap"><a></a><button type="button"><X size={16} /></button></div>
+</aside>
+
+{/* Now, and not with the other scripts: what is under it would move. */}
+<script is:inline define:vars={{ all, now: language().id }}>
+	const find = (wanted) => {
+		// The browsers have three names for Norwegian.
+		const { language, script, region } = new Intl.Locale(wanted.replace(/^n[no]\b/, "nb")).maximize();
+		const same = all.filter(({ full }) => full.startsWith(`${language}-${script}-`));
+		// Portuguese is that of Portugal everywhere but in Brazil.
+		return same.find(({ full }) => full.endsWith(`-${region}`)) ?? same.at(-1);
+	};
+	try {
+		const chosen = all.filter(({ id }) => id === localStorage.getItem("language"));
+		const reads = new Set([...chosen, ...navigator.languages.map(find)].filter(Boolean));
+		// The list of the languages has them first (LanguageMenu.astro).
+		document.documentElement.dataset.reads = [...reads].map(({ id }) => id).join(" ");
+		const [{ id, offer } = {}] = reads;
+		if (offer && id !== now && !localStorage.getItem("language-offer")) {
+			const line = document.querySelector("[data-offer]");
+			const link = line.querySelector("a");
+			Object.assign(line, { lang: id, dir: offer.direction, hidden: false });
+			Object.assign(link, { hreflang: id, href: offer.href, textContent: offer.text });
+			line.querySelector("button").setAttribute("aria-label", offer.close);
+			if (offer.font) line.style.fontFamily = offer.font;
+		}
+	} catch {
+		// Storage can be blocked. Then nothing is offered: it could not be closed for good.
+	}
+</script>
+
+<script>
+	const line = document.querySelector<HTMLElement>("[data-offer]");
+	line?.querySelector("button")?.addEventListener("click", () => {
+		line.hidden = true;
+		try {
+			localStorage.setItem("language-offer", "closed");
+		} catch {
+			// Then it is closed on this page.
+		}
+	});
+</script>
+
+<style>
+	aside {
+		border-bottom: 1px solid var(--rule);
+		background: var(--inset);
+		font-size: 14.5px;
+	}
+	.wrap {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 42px;
+		padding-inline: 56px;
+	}
+	a {
+		padding-block: 6px;
+		text-align: center;
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+	button {
+		position: absolute;
+		inset-inline-end: 24px;
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	button:hover {
+		background: var(--rule);
+		color: var(--ink);
+	}
+	@media (max-width: 860px) {
+		button {
+			inset-inline-end: 12px;
+		}
+	}
+	@media print {
+		aside {
+			display: none;
+		}
+	}
+</style>

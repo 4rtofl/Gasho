@@ -143,7 +143,7 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 2. `src/locales/<言語>/` に、`src/locales/ja/` と同じファイル名・同じ識別子で訳を書きます。フォルダーの名前は `src/locales/languages.json` の `id` です。`npm run translations en` で、英語の訳のない文がすべて表示されます
 3. `npm run translations` を実行します。どの日本語から訳したかを `src/locales/<言語>/translated-from.txt` に書き込むので、一緒にコミットします
 4. `LANGUAGES=en npm run dev` か `LANGUAGES=en npm run build` で、公開していない言語のページを表示します。訳のない文は日本語で表示されます。`LANGUAGES=all` にすると、訳のあるすべての言語を表示します
-5. すべての文を訳したら、`languages.json` の `published` を `true` にします
+5. すべての文を訳したら、`languages.json` の `published` を `true` にします。ヘッダーの言語の一覧（`src/components/LanguageMenu.astro`）と、ほかの言語のページを開いた人への案内（`LanguageOffer.astro`。文は `language.ftl`）に、その言語が表示されます
 
 - **日本語の文を変えたとき**：公開しているすべての言語の訳も直します。直すまで、`npm run check` と `npm run build` が、言語・識別子・日本語の文を表示して止まります。誤字の修正のように、訳がそのまま合う場合は、`npm run translations -- --still-fits 識別子` を実行します
 - **リンク**：サイトの中のページへのリンクは、日本語と同じ `/customize/` のまま書きます。その言語のページのアドレスに、自動で変わります。ほかのサイトへのリンクは、その言語のページがあれば、そのアドレスに変えます
@@ -164,6 +164,13 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 ## Change log にバージョンを追加する
 
 `src/data/changelog.yaml` に、系列（x.y）ごとに記述します。x.y.1 以降のリリースに含まれる変更も、同じ系列にまとめます。表示する順番は、バージョン番号から自動で決まります。
+
+公開済みのリリースのうち、Change log にない変更は、次のコマンドで一覧にします。GitHub CLI（`gh`）でログインしておくか、`GH_TOKEN` にトークンを設定してください。
+
+```sh
+npm run unlisted        # 1.129 以降のリリースを調べる
+npm run unlisted 1.120  # 調べ始めるバージョンを指定する
+```
 
 ```yaml
 v1.122:
@@ -188,6 +195,7 @@ v1.122:
 - `summary` は、「〜できるように」「〜を追加」「〜を修正」のように、何が変わったかを普段の言葉で書きます
 - 追加と改善は `added`、修正は `fixed` に書きます
 - Gasho Canary だけに含まれる変更は、`in` を `Gasho Canary` にします
+- `npm run unlisted` は、そのバージョン以降の `refs` に親の Issue か PR の番号がある変更を、記載済みとして扱います。利用者に見える変化がない変更は、`internal` の `refs` に番号を書くと、次から表示されません
 - 使用できる値と文字数は `src/content.config.ts` で定義しています。合わない場合は、ビルドが失敗します
 
 ## デプロイ

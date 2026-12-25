@@ -8,9 +8,10 @@ import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-jp";
 import "../styles/global.css";
+import LanguageOffer from "../components/LanguageOffer.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import { addressOf, apart, has, language, nearest, shown, written } from "../languages.ts";
+import { addressOf, apart, having, language, nearest, shown, systemFonts, written } from "../languages.ts";
 import { text } from "../texts.ts";
 
 interface Props {
@@ -25,11 +26,11 @@ const { path } = apart(Astro.url.pathname);
 const page = path.slice(1, -1);
 const { id, direction, fonts } = language();
 /** The languages that have the page, for search engines, and the one for who reads none of them. */
-const others = shown().filter((language) => has(language.id, path) && page !== "404");
+const others = having(path);
 const all =
 	others.length > 1 ? [...others.map(({ id }) => [id, id] as const), ["x-default", nearest(path, "en")] as const] : [];
 /** Those of the system for its letters, or for a few that the fonts of the site do not have. */
-const system = [...(fonts ?? []).map((name) => `"${name}"`), "system-ui"].join(", ");
+const system = systemFonts(language());
 const style =
 	id === written
 		? undefined
@@ -104,6 +105,7 @@ const inside = page.startsWith("docs");
 	</head>
 	<body>
 		<a class="to-content" href="#content">{text("common-to-content")}</a>
+		{shown().length > 1 && <LanguageOffer path={path} />}
 		<SiteHeader />
 		<main id={inside ? undefined : "content"} tabindex={inside ? undefined : "-1"}><slot /></main>
 		<SiteFooter />

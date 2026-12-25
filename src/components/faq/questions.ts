@@ -75,17 +75,12 @@ export const groups = [
 			{
 				id: "work",
 				q: text("faq-work-question"),
-				a: [
-					html("faq-work-answer"),
-					html("faq-work-support"),
-					html("faq-work-managed-settings"),
-					html("faq-work-more"),
-				],
+				a: [html("faq-work-answer"), html("faq-work-more")],
 			},
 			{
 				id: "team",
 				q: text("faq-team-question"),
-				a: [html("faq-team-answer")],
+				a: [html("faq-team-answer"), html("faq-team-more")],
 			},
 		],
 	},
@@ -101,7 +96,7 @@ export const groups = [
 			{
 				id: "login",
 				q: text("faq-login-question"),
-				a: [html("faq-login-answer")],
+				a: [html("faq-login-answer"), html("faq-login-more")],
 			},
 			{
 				id: "existing",
@@ -122,7 +117,7 @@ export const groups = [
 			{
 				id: "closing",
 				q: text("faq-closing-question"),
-				a: [html("faq-closing-answer")],
+				a: [html("faq-closing-answer"), html("faq-closing-more")],
 			},
 			{
 				id: "terminal",
@@ -148,7 +143,7 @@ export const groups = [
 			{
 				id: "their-server",
 				q: text("faq-their-server-question"),
-				a: [html("faq-their-server-answer"), html("faq-their-server-more")],
+				a: [html("faq-their-server-answer")],
 			},
 			{
 				id: "after",

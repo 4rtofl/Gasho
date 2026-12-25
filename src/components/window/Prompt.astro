@@ -7,7 +7,7 @@
 // answer to (the slot, Asks.astro), and the field. --u is a pixel of the app, and --tick the color of the page.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import Paperclip from "@lucide/astro/icons/paperclip";
+import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../texts.ts";
 import Pages from "./Pages.astro";
 
@@ -27,7 +27,7 @@ const { written, model = "Opus" } = Astro.props;
 		{written ? <span class="written">{written}</span> : <slot name="says">{text("app-interrupt")}</slot>}
 	</div>
 	<div class="send" aria-hidden="true">
-		<Paperclip /><span class="model">{model}<ChevronDown /></span><span class:list={["submit", { ready: written }]}><ArrowUp /></span>
+		<Plus /><span class="model">{model}<ChevronDown /></span><span class:list={["submit", { ready: written }]}><ArrowUp /></span>
 	</div>
 </div>
 

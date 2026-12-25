@@ -10,7 +10,7 @@ import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import Gauge from "@lucide/astro/icons/gauge";
 import List from "@lucide/astro/icons/list";
-import Paperclip from "@lucide/astro/icons/paperclip";
+import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 
@@ -71,7 +71,7 @@ const {
 		{done && <span class="placeholder" {...done}>{text("app-continue")}</span>}
 	</div>
 	<div class="send">
-		<Paperclip /><span class="model"><span>{model}</span><ChevronDown /></span><span class="model"><Gauge /><span>Effort</span><ChevronDown /></span>
+		<Plus /><span class="model"><span>{model}</span><ChevronDown /></span><span class="model"><Gauge /><span>Effort</span><ChevronDown /></span>
 		{empty && <span class="submit" {...empty}><ArrowUp /></span>}
 		{typing && <span class="submit ready" data-spot="send" {...typing}><ArrowUp /></span>}
 		{working && <span class="submit stop" {...working}><i></i></span>}

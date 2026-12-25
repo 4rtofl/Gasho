@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // How a plugin gets made: on the left its code, on the right the Gasho that it is linked to.
+import "../kit/kit.css";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
@@ -30,7 +31,7 @@ const states: Is[] = [
 	still={still}
 	size={[1400, 600]}
 	phone={[668, 920]}
-	label={text("plugins-own-film")}
+	label={text("plugins-make-film")}
 >
 	<div class="editor" style={asStyle(themes.gasho)}><Editor /></div>
 	<div class="app">

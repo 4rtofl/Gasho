@@ -14,22 +14,14 @@ plugins-group-beside = 会話しながら使う
 plugins-group-ask = AI に相談する
 plugins-group-looks = サイドバーと配色を変える
 
-# Where a plugin works, on its card.
-plugins-both = アプリとブラウザー
+# At those that also work in the app, until all of them do.
 # @until 4rtofl/Gasho.Epic#1678
-plugins-browser-only = ブラウザーのみ
+plugins-in-app = アプリ対応
 
 plugins-own = プラグインを自作する
 # { $lines }: how long its code is.
 plugins-own-says = { $lines } 行のコードで、よく使う指示のボタンを会話の下に追加できます。
 plugins-own-how = 作り方を見る
-plugins-own-ask = Claude に作ってもらう
-plugins-own-code = 公開中のプラグインのコードを見る
-# What is to be seen in the film, for those who do not see it.
-plugins-own-film = 左側でプラグインのコードを書いてビルドし、コマンドを 1 つ実行すると、右側の Gasho の会話の下に、指示のボタンが 2 つ表示される。ボタンを押すと、指示がそのまま送信される。コードに 1 つ追加して保存すると、ボタンが 3 つに増える
-plugins-own-film-write = よく使う指示を配列に書く
-plugins-own-film-install = ビルドして Gasho にインストールする
-plugins-own-film-save = 保存するとすぐに反映される
 
 ## The page of a plugin
 

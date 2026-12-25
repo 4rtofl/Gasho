@@ -36,8 +36,9 @@ const waiting = [...(github?.cards ?? []), handed[2]];
 
 <style>
 	.board {
+		--column: 252px;
 		display: grid;
-		grid-template-columns: repeat(6, 252px);
+		grid-template-columns: repeat(6, var(--column));
 		gap: 12px;
 		/* The picture ends between two rows of chips. */
 		padding: 26px 22px;
@@ -76,7 +77,7 @@ const waiting = [...(github?.cards ?? []), handed[2]];
 	}
 	@keyframes lands {
 		from {
-			translate: 264px 0;
+			translate: calc(var(--column) + 12px) 0;
 		}
 		50% {
 			box-shadow: 0 18px 36px #000c;
@@ -96,6 +97,12 @@ const waiting = [...(github?.cards ?? []), handed[2]];
 	@keyframes rises {
 		from {
 			translate: 0 150px;
+		}
+	}
+	/* The card goes from the second column to the first: both are in the picture, and the edge of the next one. */
+	@container (420px < width < 560px) {
+		.board {
+			--column: 226px;
 		}
 	}
 </style>

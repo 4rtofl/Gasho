@@ -5,8 +5,8 @@
 ### プラグイン (/plugins/), and the page of each plugin (/plugins/kanban/). What stands on every one of them comes first.
 ### Of the plugins, the names are in components/plugins/catalog.ts.
 
-plugins-about = Gasho に機能を追加したり、サイドバーの一覧や画面の配色を変えたりするプラグインの一覧です。TypeScript か Rust で自作することもできます。
-plugins-lead = Gasho に画面や機能を追加したり、配色を変えたりできます。
+plugins-about = Gasho に機能を追加したり、サイドバーの一覧を変えたりするプラグインの一覧です。TypeScript か Rust で自作することもできます。
+plugins-lead = Gasho に画面や機能を追加できます。
 
 plugins-group-pulls = Issue と PR を扱う
 plugins-group-beside = 会話しながら使う

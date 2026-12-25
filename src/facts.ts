@@ -173,7 +173,7 @@ export const downloads = {
 };
 
 /**
- * The app that `downloads` has. Until 4rtofl/Gasho.Epic#1017 that is Gasho Canary alone: then change its name here, what
+ * The app that `downloads` has. Until 4rtofl/Gasho.Epic#1022 that is Gasho Canary alone: then change its name here, what
  * the pages say of it in src/locales/ja/edition.ftl, and the folder above, since the latest release stays Gasho Canary's.
  * The build names the sentences of docs/ that are left.
  */

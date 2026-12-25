@@ -5,7 +5,7 @@
 ### ターミナルからの移行 (/terminal/). What is in the first figure is in src/components/terminal/Move.astro.
 
 terminal-about = ターミナルで進めている Claude Code の会話を、Gasho で続けられます。引き継ぎの手順と、ターミナルとの違い、アプリでの操作方法、ターミナルが必要な操作をまとめました。
-terminal-heading = <span class="phrase">ターミナルの会話を</span><span class="phrase">Gasho に引き継ぐ</span>
+terminal-heading = <span class="phrase">ターミナルの会話を</span> <span class="phrase">Gasho に引き継ぐ</span>
 terminal-says = <code>~/.claude</code> の設定とログインを、そのまま使えます。
 
 ## What to do before

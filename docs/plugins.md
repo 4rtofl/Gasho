@@ -231,7 +231,9 @@ gasho-hub plugin add --link dist
 設定画面とテーマは、`gasho-plugin.json` に記述するだけで追加できます。
 
 - **設定**：`settings` に、項目ごとの `type`（`boolean`・`number`・`string`・`select`）・`scope`・`default`・`label` を記述すると、設定画面に入力欄が表示されます。`scope` を `server` にすると、すべての端末で同じ値を使用します
-- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります
+- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります。色を選びながら作る場合は、[カスタマイズのページ](https://gasho.app/customize/#color)で作成したファイルをコピーできます
+
+作成したテーマは、Gasho サーバーのマシンで `gasho-hub plugin add <フォルダー>` を実行するとインストールされます。コマンドでインストールした場合、使用中のテーマは自動では無効になりません。先に、アプリの「プラグイン」で無効にしてください。文字や線の一部にはダークテーマ用の色が残るため、現時点では暗い配色をおすすめします。
 
 ## Rust で作る（API 2.x）
 

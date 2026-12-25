@@ -47,7 +47,6 @@ import { machines, server, tell, viewers } from "./machines.ts";
 			))
 		}
 	</div>
-	<ul class="legend"><li><i class="busy" />作業中・確認待ち</li><li><i class="idle" />待機中</li><li><i class="off" />オフライン</li></ul>
 </div>
 
 <script>
@@ -189,15 +188,6 @@ import { machines, server, tell, viewers } from "./machines.ts";
 		background: var(--idle);
 	}
 
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 22px;
-		justify-content: center;
-		padding: 20px 0 0;
-		color: var(--ink-soft);
-		font-size: 13px;
-	}
 	i.off {
 		background: var(--ink-faint);
 	}

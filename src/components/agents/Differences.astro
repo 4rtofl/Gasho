@@ -3,10 +3,24 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What the agents differ in. On a phone, what it is about has a row of its own, over the four answers.
+// What the agents differ in most: docs/usage.md has all of it. On a phone, what a row is about has a row of its own, over
+// the four answers.
 import Check from "@lucide/astro/icons/check";
+import { html, text } from "../../texts.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
-import { agents, differences } from "./agents.ts";
+import { agents } from "./agents.ts";
+
+type Agent = (typeof agents)[number]["id"];
+
+const rows: { what: string; can: Agent[] }[] = [
+	{ what: text("agents-can-plan"), can: ["claude"] },
+	{ what: text("agents-can-fork"), can: ["claude", "codex"] },
+	{ what: text("agents-can-usage"), can: ["claude", "codex", "antigravity"] },
+	{ what: text("agents-can-accounts"), can: ["claude", "codex", "antigravity"] },
+	{ what: html("agents-can-screen"), can: ["claude", "codex", "antigravity"] },
+	{ what: html("agents-can-start"), can: ["claude"] },
+	{ what: html("agents-can-phone"), can: ["claude"] },
+];
 ---
 
 <table>
@@ -16,17 +30,14 @@ import { agents, differences } from "./agents.ts";
 			{agents.map(({ id, name }) => <th scope="col"><AgentMark agent={id} />{name}</th>)}
 		</tr>
 	</thead>
-	{differences.map(({ name, rows }) => (
-		<tbody>
-			<tr class="group"><th scope="colgroup" colspan="5">{name}</th></tr>
-			{rows.map(({ what, about, can }) => (
-				<tr>
-					<th scope="row"><Fragment set:html={what} />{about && <small set:html={about} />}</th>
-					{can.map((it) => <td class:list={{ no: it === false }}>{it === true ? <><Check size={17} /><span class="said">対応</span></> : it === false ? <><span aria-hidden="true">—</span><span class="said">非対応</span></> : it.split("|").map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</td>)}
-				</tr>
-			))}
-		</tbody>
-	))}
+	<tbody>
+		{rows.map(({ what, can }) => (
+			<tr>
+				<th scope="row" set:html={what} />
+				{agents.map(({ id }) => can.includes(id) ? <td><Check size={17} /><span class="said">{text("agents-can")}</span></td> : <td class="no"><span aria-hidden="true">—</span><span class="said">{text("agents-cannot")}</span></td>)}
+			</tr>
+		))}
+	</tbody>
 </table>
 
 <style>
@@ -34,7 +45,7 @@ import { agents, differences } from "./agents.ts";
 		width: 100%;
 		border-collapse: collapse;
 		table-layout: fixed;
-		font-size: 14.5px;
+		font-size: 15px;
 		line-height: 1.6;
 	}
 	th,
@@ -53,15 +64,6 @@ import { agents, differences } from "./agents.ts";
 		z-index: 1;
 		background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
 		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
-	}
-	.group th {
-		padding: 34px 0 10px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		font-weight: 400;
-	}
-	tbody:first-of-type .group th {
-		padding-top: 18px;
 	}
 	thead th {
 		--u: 1px;
@@ -84,21 +86,6 @@ import { agents, differences } from "./agents.ts";
 	}
 	tbody th :global(a:hover) {
 		border-color: currentColor;
-	}
-	small {
-		display: block;
-		color: var(--ink-soft);
-		font-size: 13px;
-		font-weight: 400;
-	}
-	td {
-		color: var(--ink);
-	}
-	/* A narrow cell breaks where agents.ts has a "|". */
-	td,
-	td :global(.last-word) {
-		white-space: normal;
-		word-break: keep-all;
 	}
 	td :global(svg) {
 		display: block;
@@ -136,8 +123,7 @@ import { agents, differences } from "./agents.ts";
 		}
 		tr {
 			display: grid;
-			/* The answers in words are Codex's. */
-			grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.24fr) minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 			border-bottom: 1px solid var(--rule);
 		}
 		th,
@@ -162,15 +148,8 @@ import { agents, differences } from "./agents.ts";
 			padding: 13px 0 7px;
 			font-size: 14.5px;
 		}
-		.group th {
-			padding: 26px 0 8px;
-			font-size: 13px;
-		}
 	}
 	@media (max-width: 350px) {
-		td {
-			font-size: 12px;
-		}
 		thead th {
 			font-size: 10.5px;
 		}

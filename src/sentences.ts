@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import { browserOnly, type Plugin, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
 import {
+	accounts,
 	attachedFiles,
 	attachedMegabytes,
 	codeMinutes,
@@ -20,8 +21,10 @@ import {
 	reactionMinutes,
 	reactionPulls,
 	reactionSessions,
+	recordMegabytes,
 	sleepMinutes,
 	tokenDays,
+	typedLetters,
 	ubuntu,
 	webPort,
 } from "./facts.ts";
@@ -71,6 +74,9 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[say`トークンの使用量 | 同じ \`hub.db\` | ${tokenDays} 日 |`, ["spec"]],
 	[say`先頭 ${keptLetters} 文字は、Gasho サーバーの操作の記録に ${eventDays} 日間保存`, ["daemon-setup"]],
 	[say`同じように ${eventDays} 日間保存`, ["spec"]],
+	[say`操作の記録に、${typedLetters} 文字まで ${eventDays} 日間残る`, ["screen"]],
+	[say`${recordMegabytes} MB を超えると`, ["screen"]],
+	[say`エージェントごとに ${accounts} 個まで`, ["usage"]],
 	[say`| ${hubPort} | Gasho サーバーの \`gasho-hub\` |`, ["spec"]],
 	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
 	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],
@@ -84,6 +90,7 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[typed(block(commands.pair)), ["hub-setup"]],
 	[typed(block(commands.daemonAway)), ["daemon-setup"]],
 	[typed(block(commands.hooks)), ["daemon-setup"]],
+	[typed(block(commands.senju)), ["screen"]],
 	[typed(startOnLinux), ["getting-started"]],
 	...(["hub", "pair", "daemon", "hooks"] as const).map((name): (typeof said)[number] => [
 		typed(block(commands[name])),

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # 開発
 
-Gasho のソースコードは、すべて GitHub の [4rtofl](https://github.com/4rtofl) で公開しています。ライセンスは、どのリポジトリも MPL-2.0 です。
+Gasho のソースコードは、すべて GitHub の [4rtofl](https://github.com/4rtofl) で公開しています。ライセンスは、どのリポジトリも MPL-2.0 です。変更したものを配布する場合は、変更したファイルのソースコードを、受け取る人が入手できるようにする必要があります。自分で使うだけであれば、その必要はありません。
 
 ## 不具合の報告と変更の提案
 

@@ -23,3 +23,9 @@ common-copy-failed = コピーできないので、文字を選びました
 
 # Between the names of a list: "Claude Code・Codex".
 common-between = ・
+
+## The parts of Gasho, and where the first of them is, as the figures of several pages call them
+
+common-app = アプリ
+common-server = Gasho サーバー
+common-at-hand = 手元のパソコン

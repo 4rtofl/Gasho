@@ -100,7 +100,10 @@ const also: Record<string, string[]> = {
 	デザイン: ["配色"],
 	テーマ: ["配色"],
 	ダークモード: ["配色"],
-	"2台目": ["マシンを追加", "複数台", "複数のマシン"],
+	"2台目": ["マシンを追加", "複数台", "複数のマシン", "マシンの台数"],
+	複数台: ["マシンの台数"],
+	構成: ["マシンの台数"],
+	マシン構成: ["マシンの台数"],
 	乗り換え: ["移行"],
 	セキュリティ: ["経路", "暗号化"],
 	プライバシー: ["開発元"],
@@ -186,8 +189,9 @@ function rank(parts: Part[], words: string[], typed: string, least = words.lengt
 				has += 1;
 				score += 4 + (inHeading ? 8 : 0) + (inPage ? 2 : 0) + Math.min(times, 3);
 			}
-			// The beginning of a page is about all of it.
-			return { part, words, score: has < least ? 0 : score + (part.heading ? 0 : 1) };
+			// The beginning of a page is about all of it. A question answers more than its heading asks.
+			score += part.href.startsWith("/faq/#") ? 4 : part.heading ? 0 : 1;
+			return { part, words, score: has < least ? 0 : score };
 		})
 		.filter(({ score }) => score > 0)
 		.sort((a, b) => b.score - a.score);

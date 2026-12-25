@@ -9,7 +9,6 @@ import { pages } from "./components/site.ts";
 import { text } from "./texts.ts";
 
 const looked = [
-	pages.machines,
 	pages.agents,
 	pages.screen,
 	pages.how,

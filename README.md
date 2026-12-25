@@ -74,7 +74,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 - `src/locales.ts`：`src/locales/` の識別子が、ない・使われていない・重なっている場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/sentences.ts`：Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/phrases.ts`：見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
-- `src/links.ts`：リンク切れを検出し、ビルドを失敗させる
+- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる
 - `src/sections.ts`：各ページのセクションを Docs の検索対象に追加する
 - `src/fonts.ts`：使用する文字だけを含むフォントを生成し、ページごとに埋め込む。太さは 400 から 700 まで使える。`npm run dev` では、npm のフォントをそのまま使う
 
@@ -101,11 +101,11 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 
 次の 3 つは、1 か所を変更すると、ページの文が切り替わるか、直す箇所を `npm run check` と `npm run build` が表示します。
 
-| 変わること                                                                                                                         | 変更する箇所                                                                                        | 残りの箇所                                                                                      |
-| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| プラグインの画面がアプリに表示される（[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678)）                 | `src/components/plugins/catalog.ts` の `inApp`。TypeScript で自作したプラグインは `typescriptInApp` | ページの文は自動で切り替わる。`docs/plugins.md` はビルドが表示する                              |
-| インストーラーを開いたパソコンにもインストールできる（[4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190)） | `src/install.ts` の `alone` から、不要になったコマンドを外す                                        | `download.astro` と `home/Begin.astro` は型の検査、`docs/getting-started.md` はビルドが表示する |
-| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                          | `src/facts.ts` の `edition` と、`downloads` のダウンロード元                                        | ページの文は `edition` から表示する。`docs/` はビルドが表示する                                 |
+| 変わること                                                                                                                         | 変更する箇所                                                                                        | 残りの箇所                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| プラグインの画面がアプリに表示される（[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678)）                 | `src/components/plugins/catalog.ts` の `inApp`。TypeScript で自作したプラグインは `typescriptInApp` | ページの文は自動で切り替わる。`docs/plugins.md` はビルドが表示する        |
+| インストーラーを開いたパソコンにもインストールできる（[4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190)） | `src/install.ts` の `alone` から、不要になったコマンドを外す                                        | `download.astro` は型の検査、`docs/getting-started.md` はビルドが表示する |
+| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                          | `src/facts.ts` の `edition` と、`downloads` のダウンロード元                                        | ページの文は `edition` から表示する。`docs/` はビルドが表示する           |
 
 ## サイトの文を編集する
 
@@ -167,9 +167,10 @@ v1.122:
 
 ## デプロイ
 
-[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) で公開しています。設定は `wrangler.jsonc` と `public/_headers` にあります。
+[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) で公開しています。設定は `wrangler.jsonc`・`public/_headers`・`public/_redirects` にあります。
 
 - main にマージすると、Cloudflare がビルドとデプロイを行います（[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)）
+- ページをなくした場合や URL を変えた場合は、前の URL からの転送を `public/_redirects` に追加します
 - PR ごとに、ブランチの確認用 URL が発行されます。URL は、Cloudflare が PR にコメントします
 - `gasho.app` への割り当ては、`wrangler.jsonc` の `routes` で設定しています。DNS のレコードと証明書は、デプロイ時に Cloudflare が作成します
 
@@ -186,21 +187,21 @@ v1.122:
 
 次の数値と説明は、`npm run compare` では比べられません。参照元が変わったときに手動で更新します。
 
-| 数値・説明                                                  | 記載箇所                                                            | 参照元                                                                                 |
-| ----------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                      | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
-| 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro`    | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
-| エージェントを実行できる OS                                 | `src/locales/ja/machines.ftl`・`docs/getting-started.md`            | Gasho.Daemon の README                                                                 |
-| インストールのコマンド                                      | `src/install.ts`                                                    | 各リポジトリの `scripts/install.sh`                                                    |
-| 登録コードの使用回数 1 回                                   | `download.astro`・`how-it-works.astro`・`home/Begin.astro`・`docs/` | Gasho.Hub の `go/internal/auth/auth.go`                                                |
-| 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                                | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
-| Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                      | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
-| LAN の外にあるマシンへのインストール手順                    | `download.astro`・`docs/troubleshooting.md`                         | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
-| 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`          | Gasho.Senju の `core/src/record.rs`                                                    |
-| エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                         | Gasho.Daemon と Gasho.GPUI のコード                                                    |
-| メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                     | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
+| 数値・説明                                                  | 記載箇所                                                         | 参照元                                                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                   | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
+| 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro` | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
+| エージェントを実行できる OS                                 | `src/locales/ja/machines.ftl`・`docs/getting-started.md`         | Gasho.Daemon の README                                                                 |
+| インストールのコマンド                                      | `src/install.ts`                                                 | 各リポジトリの `scripts/install.sh`                                                    |
+| 登録コードの使用回数 1 回                                   | `download.astro`・`how-it-works.astro`・`docs/`                  | Gasho.Hub の `go/internal/auth/auth.go`                                                |
+| 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                             | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
+| Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                   | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
+| LAN の外にあるマシンへのインストール手順                    | `download.astro`・`docs/troubleshooting.md`                      | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
+| 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`       | Gasho.Senju の `core/src/record.rs`                                                    |
+| エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
 
-「記載箇所」の `home/`・`download/` などは、`src/components/` の中のフォルダーです。
+「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。
 
 ## ライセンス
 

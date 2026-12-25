@@ -186,8 +186,7 @@ const nth = (place: number) => `--nth: ${place}`;
 				))
 			}
 			<rect class="hub" x={wide.hub - 8} y={wide.middle - 62} width="16" height="124" rx="8" />
-			<text class="server" x={wide.hub} y={wide.middle - 94} text-anchor="middle">{text("home-server-hub")}</text>
-			<text class="note" x={wide.hub} y={wide.middle - 75} text-anchor="middle">{text("home-machines-server")}</text>
+			<text class="server" x={wide.hub} y={wide.middle - 78} text-anchor="middle">{text("home-server-hub")}</text>
 		</svg>
 		<svg class="slim" viewBox="0 0 330 200" aria-hidden="true">
 			{slim.machines.map(({ name, os, place }) => <><text class="machine" x={place} y="13" text-anchor="middle">{name}</text><text class="note" x={place} y="31" text-anchor="middle">{os}</text></>)}
@@ -206,7 +205,6 @@ const nth = (place: number) => `--nth: ${place}`;
 			</g>
 			{slim.sessions.map(({ place, at }) => place === finished?.place && <g class="bell"><circle cx={at} cy={slim.dot} r="7" /><BellDot x={at - 7} y={slim.dot - 7} width="14" height="14" /></g>)}
 			<text class="server" x={slim.middle + 64} y={slim.hub + 4.5}>{text("home-server-hub")}</text>
-			<text class="note small" x={slim.middle + 64} y={slim.hub + 21}>{text("home-machines-server")}</text>
 		</svg>
 
 		<div class="screen" aria-hidden="true">
@@ -294,9 +292,6 @@ const nth = (place: number) => `--nth: ${place}`;
 	}
 	.note {
 		font-size: 12.5px;
-	}
-	.small {
-		font-size: 11.5px;
 	}
 	.line {
 		fill: none;

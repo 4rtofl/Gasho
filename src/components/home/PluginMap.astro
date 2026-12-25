@@ -6,85 +6,39 @@
 // Switches for the plugins, and the screen of a session that they put their parts in, each framed and at the end of a
 // line from its switch.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
-import Eye from "@lucide/astro/icons/eye";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
-import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
 import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
-import { plugins as catalog } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
 import { menu } from "../window/menu.ts";
 import { repositories } from "./sample.ts";
 
-/** Those that the app shows first. */
+/** They go on one after another. As drawn, all of them are on. */
 const plugins = [
 	{
 		id: "word-meaning",
 		name: "Word Meaning",
 		does: text("home-plugins-meaning-does"),
 		short: text("home-plugins-meaning"),
-		on: true,
 	},
-	{ id: "ayu-dark", name: "ayu Dark", does: text("home-plugins-theme-does"), short: text("home-plugins-theme") },
 	{
 		id: "github-implement",
 		name: "GitHub Implement",
 		does: text("home-plugins-pulls-does"),
 		short: text("home-plugins-pulls"),
-		on: true,
 	},
-	{
-		id: "kaimami",
-		name: "KAIMAMI",
-		does: text("home-plugins-peek-does"),
-		short: text("home-plugins-peek"),
-		on: true,
-	},
-	{ id: "ok", name: "OK", does: text("home-plugins-next-does"), short: text("home-plugins-next"), on: true },
-	{
-		id: "session-list-rewind",
-		name: "Session List Rewind",
-		does: text("home-plugins-sessions-does"),
-		short: text("home-plugins-sessions"),
-	},
+	{ id: "ayu-dark", name: "ayu Dark", does: text("home-plugins-theme-does"), short: text("home-plugins-theme") },
 ];
-/** The app does not show these yet (catalog.ts). */
-const where = (id: string) =>
-	catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? text("home-browser-only") : "";
-const last = plugins.findLast(({ on }) => on);
-/** The ones that are on at first go on one after another, and then the others. */
-const order = [...plugins.filter(({ on }) => on), ...plugins.filter(({ on }) => !on)];
-const scenes = order.map(({ short }) => ({ name: short, length: 3200 }));
-/** The parts of the plugins that start turned off are hidden until the script below shows them. */
-const part = (id: string) => {
-	const plugin = plugins.find((plugin) => plugin.id === id);
-	return { "data-plugin": id, "data-short": plugin?.short, hidden: !plugin?.on };
-};
-
-const sessions = [
-	{
-		repository: "sample-app",
-		names: [
-			{ name: text("sample-login-error"), branch: "fix/login-error", open: true },
-			{ name: text("sample-review"), branch: "fix/login-error" },
-			{ name: "README", branch: "docs/readme", busy: true },
-			{ name: text("sample-update-deps"), branch: "chore/update-deps", busy: true },
-		],
-	},
-	{ repository: "sample-site", names: [{ name: text("sample-top-page"), branch: "feat/top-page", busy: true }] },
-];
-const peek = {
-	asked: text("home-plugins-looked-question"),
-	at: text("home-plugins-looked-at", { time: "11:20" }),
-	says: text("home-plugins-looked"),
-};
-const suggestions = [text("home-plugins-suggests-ci"), text("home-plugins-suggests-merge")];
+const scenes = plugins.map(({ short }) => ({ name: short, length: 3200 }));
+const part = (id: string) => ({
+	"data-plugin": id,
+	"data-short": plugins.find((plugin) => plugin.id === id)?.short,
+});
 /** The sentence around the word that has its meaning over it. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
 ---
@@ -92,19 +46,16 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 <div class="plugins">
 	<div class="switches">
 		{
-			plugins.map(({ id, name, does, short, on }) => (
+			plugins.map(({ id, name, does, short }) => (
 				<label>
-					<input type="checkbox" role="switch" name={id} data-scene={order.findIndex((plugin) => plugin.id === id)} checked={on} aria-label={text("home-plugins-switch", { short, does, name })} data-does={does} />
+					<input type="checkbox" role="switch" name={id} checked aria-label={text("home-plugins-switch", { short, does, name })} />
 					<span class="short">{short}</span>
 					<span class="switch" aria-hidden="true" />
-					<span class="where">{where(id)}</span>
-					<span class="check"><Check size={14} /></span>
 				</label>
 			))
 		}
 	</div>
 
-	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{where(last.id)}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
 	<div class="app" role="img" aria-label={text("home-plugins-picture")}>
@@ -112,32 +63,18 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 			<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
 			{[menu.home, menu.terminals, menu.plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
 			<span class="menu"><menu.settings.icon size={15} />{menu.settings.label}</span>
-			<div class="lists">
-				<div class="list">
-					<span class="heading">worktree</span>
-					{
-						repositories.map(({ name, worktrees }) => (
-							<>
-								<span class="repository"><ChevronDown size={12} />{name}<Plus size={13} /></span>
-								{worktrees.map(({ name, busy }) => (
-									<span class:list={["row", { chosen: name === "login-error" }]}><i class:list={{ busy: busy && name !== "login-error" }} />{name}</span>
-								))}
-							</>
-						))
-					}
-				</div>
-				<div class="list part" {...part("session-list-rewind")}>
-					{
-						sessions.map(({ repository, names }) => (
-							<>
-								<span class="repository"><ChevronDown size={12} />{repository}<Plus size={13} /></span>
-								{names.map(({ name, branch, busy, open }) => (
-									<span class:list={["row", "session", { chosen: open }]}><i class:list={{ busy }} /><span>{name}<small>{branch}</small></span></span>
-								))}
-							</>
-						))
-					}
-				</div>
+			<div class="list">
+				<span class="heading">worktree</span>
+				{
+					repositories.map(({ name, worktrees }) => (
+						<>
+							<span class="repository"><ChevronDown size={12} />{name}<Plus size={13} /></span>
+							{worktrees.map(({ name, busy }) => (
+								<span class:list={["row", { chosen: name === "login-error" }]}><i class:list={{ busy: busy && name !== "login-error" }} />{name}</span>
+							))}
+						</>
+					))
+				}
 			</div>
 		</div>
 
@@ -151,7 +88,6 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 			</div>
 			<div class="header">
 				<div><b>{text("sample-login-error")}</b><small>mac-mini · /work/login-error</small></div>
-				<span class="part peek" {...part("kaimami")}><Eye size={14} />{text("home-plugins-look")}</span>
 			</div>
 			<div class="page">
 				<small>{text("app-prompt", { count: 2, time: "11:09" })}</small>
@@ -161,40 +97,29 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 					<strong set:html={html("home-plugins-answer")} />
 					<p>{beforeWord}<span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
 					<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
-					<div class="part suggestions" {...part("ok")}>
-						<Sparkles size={14} />
-						{suggestions.map((suggestion, i) => <span class="offer"><span class="suggestion"><b>{i + 1}</b>{suggestion}</span>{i === suggestions.length - 1 && <X size={13} />}</span>)}
-					</div>
 				</div>
 			</div>
 			<div class="composer">{text("app-continue")}<span><ArrowUp size={16} /></span></div>
 		</div>
 
-		<div class="panel part" aria-hidden="true" {...part("kaimami")}>
-			<div class="top"><b>{text("home-plugins-look")}</b><small>mac-mini · {text("sample-login-error")}</small><X size={14} /></div>
-			<div class="question">{text("home-plugins-look-question")}</div>
-			<div class="ask"><span><Eye size={13} />{text("home-plugins-look")}</span></div>
-			<div class="reply"><small><span>{peek.asked}</span><span>{peek.at}</span></small><p>{peek.says}</p></div>
-		</div>
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>
 	</div>
-	<Controls choices scenes={scenes} now={order.findLastIndex(({ on }) => on)} />
+	<Controls choices scenes={scenes} now={scenes.length - 1} />
 </div>
 
 <script>
 	import { loop } from "../film/loop.ts";
-	import { reserve } from "../film/reserve.ts";
 
 	/** The line from a switch to its part, in ms. */
 	const DRAW = 520;
 	const plugins = document.querySelector<HTMLElement>(".plugins");
 	const app = plugins?.querySelector<HTMLElement>(".app");
 	const frame = plugins?.querySelector<HTMLElement>(".frame");
-	const now = plugins?.querySelector<HTMLElement>(".now");
 	const switches = [...document.querySelectorAll<HTMLInputElement>(".switches input")].map((input) => ({
 		input,
-		parts: [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)],
+		/** A theme has none: it is for all of the screen. */
+		part: document.querySelector<HTMLElement>(`[data-plugin="${input.name}"]`),
 	}));
 	type Switch = (typeof switches)[number];
 
@@ -221,28 +146,21 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		const start = from.getBoundingClientRect();
 		const end = to.getBoundingClientRect();
 		const screen = app.getBoundingClientRect();
-		const pane = to.closest(".sidebar, .main")?.getBoundingClientRect() ?? end;
 		const side = start.right + 15;
 		const above = screen.top - 13;
 		const middle = end.top + end.height / 2;
-		// A part at the top is entered from above. One further down is entered from the edge of its part of the screen.
+		// A part at the top is entered from above. One further down is entered from the edge of the screen.
 		const way: [number, number][] =
 			to === app || end.top - screen.top < 40
 				? [
 						[end.left + end.width / 2, above],
 						[end.left + end.width / 2, end.top],
 					]
-				: to.closest(".sidebar")
-					? [
-							[screen.left - 13, above],
-							[screen.left - 13, middle],
-							[end.left, middle],
-						]
-					: [
-							[pane.right - 12, above],
-							[pane.right - 12, middle],
-							[end.right, middle],
-						];
+				: [
+						[screen.right - 12, above],
+						[screen.right - 12, middle],
+						[end.right, middle],
+					];
 		const points: [number, number][] = [
 			[start.right, start.top + start.height / 2],
 			[side, start.top + start.height / 2],
@@ -263,44 +181,32 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 				.finished.then(() => path.remove());
 		}
 	}
-	function show({ input, parts }: Switch) {
-		for (const part of parts) part.hidden = !input.checked;
+	function show({ input, part }: Switch) {
+		if (part) part.hidden = !input.checked;
 	}
-	/** On a narrow screen, one part of the app fills the frame at a time. */
+	/** On a narrow screen, there is no room for the line. */
 	const wide = matchMedia("(min-width: 861px)");
-	function lookAt(part: HTMLElement | undefined, behavior: ScrollBehavior = "smooth") {
-		const pane = part?.closest<HTMLElement>(".sidebar, .main, .panel");
-		if (pane) frame?.scrollTo({ left: pane.offsetLeft, behavior });
-	}
 	function turnOn(plugin: Switch) {
-		const { input, parts } = plugin;
+		const { input, part } = plugin;
 		input.checked = true;
-		now?.querySelector("b")?.replaceChildren(input.dataset.does ?? "");
-		now?.querySelector("span")?.replaceChildren(input.parentElement?.querySelector(".where")?.textContent ?? "");
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
-		if (knob && wide.matches) {
-			// A theme has no part of its own: it is for all of the screen.
-			for (const part of parts.length || !app ? parts : [app]) wire(knob, part);
-			for (const part of parts) part.hidden = true;
-		} else {
-			lookAt(parts.at(-1));
+		const draws = wide.matches && knob && app;
+		if (draws) {
+			wire(knob, part ?? app);
+			if (part) part.hidden = true;
 		}
 		setTimeout(
 			() => {
 				show(plugin);
-				for (const part of input.checked ? parts : []) {
-					part.animate({ opacity: [0, 1], translate: ["0 6px", "none"] }, { duration: 320, easing: "ease-out" });
-					part.animate({ boxShadow: ["0 0 0 7px #ffffff59", "0 0 0 7px #fff0"] }, { duration: 800 });
-				}
+				if (!part || !input.checked) return;
+				part.animate({ opacity: [0, 1], translate: ["0 6px", "none"] }, { duration: 320, easing: "ease-out" });
+				part.animate({ boxShadow: ["0 0 0 7px #ffffff59", "0 0 0 7px #fff0"] }, { duration: 800 });
 			},
-			wide.matches ? DRAW - 60 : 0,
+			draws ? DRAW - 60 : 0,
 		);
 	}
 
-	/** One after another, each on top of those before it. */
-	const inOrder = [...switches].sort((a, b) => Number(a.input.dataset.scene) - Number(b.input.dataset.scene));
-	const first = inOrder.filter(({ input }) => input.defaultChecked);
 	/** How long the screen is without a part before the first comes, in ms. */
 	const EMPTY = 600;
 	let next: Switch | undefined;
@@ -308,12 +214,12 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		plugins && frame
 			? loop(plugins, {
 					watched: frame,
-					still: first.length - 1,
+					still: switches.length - 1,
 					first: 0,
 					begin(scene, cut) {
-						next = inOrder[scene];
+						next = switches[scene];
 						if (!cut) return;
-						for (const [i, plugin] of inOrder.entries()) {
+						for (const [i, plugin] of switches.entries()) {
 							plugin.input.checked = i < scene;
 							show(plugin);
 						}
@@ -331,16 +237,9 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 			plugin.input.checked ? turnOn(plugin) : show(plugin);
 		});
 		// After a reload, some browsers put the switches back to where they were.
-		plugin.input.checked = plugin.input.defaultChecked;
+		plugin.input.checked = true;
 		show(plugin);
 	}
-	if (!wide.matches) lookAt(first.at(-1)?.parts.at(-1), "instant");
-	if (app)
-		reserve(app, [
-			(copy) => {
-				for (const part of copy.querySelectorAll<HTMLElement>("[data-plugin]")) part.hidden = false;
-			},
-		]);
 </script>
 
 <style>
@@ -360,30 +259,18 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		stroke: var(--wire, var(--ink));
 		stroke-width: 1.5;
 	}
-	a {
-		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	a:hover {
-		text-decoration-color: currentColor;
-	}
 	.switches {
-		display: grid;
-		grid-template-columns: repeat(6, auto);
-		justify-content: space-between;
-		gap: 0 16px;
+		display: flex;
+		gap: 0 52px;
 	}
 	label {
 		position: relative;
-		display: grid;
-		grid-template-columns: auto 34px;
-		gap: 0 10px;
-		align-content: start;
+		display: flex;
+		gap: 12px;
 		align-items: center;
+		border-radius: 4px;
 	}
 	label:has(:focus-visible) {
-		border-radius: 4px;
 		outline: 1.5px solid var(--ink);
 		outline-offset: 4px;
 	}
@@ -397,19 +284,10 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		cursor: pointer;
 	}
 	.short {
-		font-size: 15.5px;
+		font-size: 16px;
 		font-weight: 560;
 		line-height: 1.6;
 		white-space: nowrap;
-	}
-	.where {
-		grid-column: 1 / -1;
-		color: var(--ink-soft);
-		font-size: 13px;
-		line-height: 1.6;
-	}
-	.check {
-		display: none;
 	}
 	.switch {
 		width: 34px;
@@ -436,19 +314,15 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		transform: translateX(14px);
 	}
 
-	.now {
-		display: none;
-	}
 	.frame {
-		container-type: inline-size;
-		margin-top: 26px;
+		margin-top: 22px;
 		margin-left: calc(-1 * var(--beyond, 0px));
 	}
 	.app {
 		--wire: #fff;
 		position: relative;
 		display: flex;
-		height: 500px;
+		height: 460px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: var(--paper);
@@ -508,13 +382,8 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		white-space: nowrap;
 		content: attr(data-short);
 	}
-	:is(.items, .peek, .list)::before {
+	.items::before {
 		bottom: -12px;
-	}
-	.peek::before {
-		bottom: -14px;
-		left: 50%;
-		translate: -50%;
 	}
 	.app :is(b, strong) {
 		font-weight: 600;
@@ -565,12 +434,8 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		height: 30px;
 		padding: 0 9px;
 	}
-	.lists {
+	.list {
 		margin-top: 6px;
-	}
-	/* One list in the place of the other. */
-	.list:has(+ .part:not([hidden])) {
-		display: none;
 	}
 	.heading {
 		padding: 0 9px;
@@ -595,14 +460,6 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	.chosen {
 		background: var(--hover);
 		color: var(--text);
-	}
-	.session {
-		height: 43px;
-		color: var(--text);
-		line-height: 1.35;
-	}
-	.session small {
-		display: block;
 	}
 
 	.main {
@@ -632,9 +489,6 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	.tab {
 		height: 100%;
 	}
-	.app:has(.panel:not([hidden])) .other {
-		display: none;
-	}
 	.open {
 		box-shadow: inset 0 -2px var(--text);
 		color: var(--text);
@@ -653,8 +507,6 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	.header {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 14px;
 		height: 62px;
 		padding: 0 20px;
 		border-bottom: 1px solid var(--edge);
@@ -665,24 +517,6 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	}
 	.header small {
 		display: block;
-	}
-	.header > div {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.peek,
-	.ask > span {
-		display: flex;
-		flex: none;
-		align-items: center;
-		gap: 7px;
-		height: 30px;
-		padding: 0 12px;
-		border: 1px solid var(--edge);
-		border-radius: 8px;
-		font-size: 12.5px;
-		font-weight: 500;
 	}
 	.page {
 		flex: 1;
@@ -746,45 +580,6 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		box-shadow: 0 6px 16px #0009;
 		line-height: 1.65;
 	}
-	.suggestions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px;
-		margin: 16px -8px -6px;
-		padding: 9px 10px;
-		border-radius: 12px;
-		color: var(--soft);
-	}
-	/* The last one with the button that closes them. */
-	.offer {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-	.suggestion {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		height: 29px;
-		padding: 0 13px 0 5px;
-		border: 1px solid #ffffff2e;
-		border-radius: 15px;
-		background: var(--paper);
-		color: var(--text);
-		white-space: nowrap;
-	}
-	.suggestion b {
-		display: grid;
-		place-items: center;
-		width: 19px;
-		height: 19px;
-		border: 1.5px solid #a1a1a159;
-		border-radius: 50%;
-		color: var(--soft);
-		font-size: 10.5px;
-		line-height: 1;
-	}
 	.composer {
 		display: flex;
 		align-items: center;
@@ -809,103 +604,9 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		color: var(--on-primary);
 	}
 
-	.panel {
-		flex: none;
-		width: 284px;
-		padding: 0 16px;
-		background: var(--paper);
-		margin: 6px 6px 13px 0;
-		border-radius: 10px;
-		outline-offset: -1.5px;
-	}
-	.top {
-		position: relative;
-		margin: 0 -16px 14px;
-		padding: 10px 16px;
-		border-bottom: 1px solid var(--edge);
-	}
-	.top b,
-	.top small {
-		display: block;
-	}
-	.top b {
-		font-size: 14.5px;
-	}
-	.top > :global(svg) {
-		position: absolute;
-		top: 15px;
-		right: 16px;
-		color: var(--soft);
-	}
-	.question {
-		height: 54px;
-		padding: 7px 11px;
-		border: 1px solid var(--edge);
-		border-radius: 9px;
-		color: var(--soft);
-	}
-	.ask {
-		display: flex;
-		justify-content: flex-end;
-		margin: 9px 0 16px;
-	}
-	.ask > span {
-		border-color: transparent;
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-	.reply {
-		margin-top: 9px;
-		padding: 9px 12px 11px;
-		border: 1px solid var(--edge);
-		border-radius: 9px;
-		line-height: 1.7;
-	}
-	.reply small {
-		display: flex;
-		justify-content: space-between;
-		gap: 10px;
-		margin-bottom: 4px;
-	}
-	.reply small > :last-child {
-		flex: none;
-	}
-
-	@media (max-width: 1260px) {
-		.switches {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 12px 24px;
-		}
-		label {
-			grid-template-columns: minmax(0, 1fr) 34px;
-		}
-		/* Under the text, from its beginning, and in place of the list: there is no room for both. */
-		.answer p {
-			position: relative;
-		}
-		.word {
-			position: static;
-		}
-		.meaning {
-			top: calc(100% + 7px);
-			left: 0;
-		}
-		.answer:has(.meaning:not([hidden])) ul {
-			visibility: hidden;
-		}
-		.suggestions {
-			margin-top: 24px;
-		}
-	}
 	@media (max-width: 1140px) {
 		.sidebar {
 			width: 184px;
-		}
-		.panel {
-			width: 240px;
-		}
-		.other {
-			display: none;
 		}
 		.page {
 			padding-inline: 18px;
@@ -914,115 +615,45 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 			width: calc(100% - 36px);
 		}
 	}
-	@media (min-width: 861px) and (max-width: 1260px) {
-		.suggestions {
-			gap: 5px;
-			padding-inline: 8px;
-		}
-		.suggestion {
-			padding-right: 9px;
-			font-size: 12.5px;
-		}
-		.suggestions > :global(svg:first-child) {
-			display: none;
-		}
-	}
 	/* Over the lines, as there is no other room (--indent, of the figure next to it). */
 	@media (min-width: 861px) and (max-width: 1050px) {
 		.frame {
 			margin-left: calc(-100% * 17.714 / 82.286);
 		}
 	}
-	/* Names to press, and one part of the app at a time, at a size to read. */
+	/* Names to press, and only the conversation, at a size to read. */
 	@media (max-width: 860px) {
-		/* All six in sight, and the screen that changes too. */
 		.switches {
-			grid-template-columns: repeat(auto-fit, minmax(max(110px, 30%), 1fr));
 			gap: 8px;
 		}
-		label:nth-child(n) {
-			grid-template-columns: minmax(0, 1fr) auto;
-			align-content: center;
-			gap: 4px;
+		label {
+			flex: 1 1 auto;
+			justify-content: center;
 			height: 44px;
-			padding: 0 11px 0 13px;
-			border: 0;
 			border-radius: 12px;
 			box-shadow: inset 0 0 0 1px var(--rule-strong);
 			color: var(--ink-soft);
-			font-size: clamp(13px, 3.7vw, 14.5px);
-			font-weight: 560;
-			white-space: nowrap;
 		}
 		label:has(:checked) {
 			box-shadow: inset 0 0 0 1.5px var(--ink);
 			color: var(--ink);
 		}
-		label > span {
+		.short {
+			font-size: clamp(12.5px, 3.7vw, 14.5px);
+		}
+		.switch,
+		.sidebar,
+		.other,
+		.tabs > :global(svg) {
 			display: none;
-		}
-		label .short,
-		:checked ~ .check {
-			display: block;
-		}
-		label .short {
-			font-size: inherit;
-		}
-		.now {
-			display: block;
-			min-height: 44px;
-			margin-top: 16px;
-			color: var(--ink-soft);
-			font-size: 13.5px;
-			line-height: 22px;
-		}
-		/* On one line, or the picture under it would move. */
-		.now span {
-			display: block;
-			font-size: min(13px, 3.3vw);
-			white-space: nowrap;
-		}
-		.now b {
-			display: block;
-			color: var(--ink);
-			font-weight: 640;
 		}
 		.frame {
 			margin-top: 12px;
-			overflow-x: auto;
-			container-type: inline-size;
-			border-radius: 14px;
-			border: 1px solid #ffffff42;
-			scrollbar-width: none;
 		}
 		.app {
-			width: max-content;
 			height: auto;
-			border-radius: 0;
 		}
-		.app::after {
-			display: none;
-		}
-
-		.sidebar {
-			width: 216px;
-		}
-		.main {
-			flex: none;
-			width: 100cqw;
-		}
-		.panel {
-			box-sizing: border-box;
-			width: calc(100cqw - 12px);
-			margin: 6px 6px 13px;
-			border-radius: 8px;
-		}
-		.tabs {
-			padding: 0 15px;
-		}
-		.tabs :global(svg:not(.items svg)) {
-			display: none;
-		}
+		.tabs,
 		.header {
 			padding: 0 15px;
 		}
@@ -1032,31 +663,30 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 		.answer {
 			padding-inline: 16px;
 		}
+		/* Under the text, from its beginning, and in place of the list: there is no room for both. */
+		.answer p {
+			position: relative;
+		}
+		.word {
+			position: static;
+		}
+		.meaning {
+			left: 0;
+		}
+		.answer:has(.meaning:not([hidden])) ul {
+			visibility: hidden;
+		}
 		.composer {
 			width: calc(100% - 24px);
 			margin-bottom: 14px;
 		}
 	}
 	@media (max-width: 374px) {
-		/* The ring alone says which are on: next to the check there is no room for the longest name. */
-		label:nth-child(n) {
-			padding: 0 10px;
-			font-size: 12.5px;
-		}
-		label :checked ~ .check {
-			display: none;
-		}
 		.tabs {
 			gap: 10px;
 			padding-inline: 10px;
 		}
 		.items > span:first-child {
-			display: none;
-		}
-		.suggestions {
-			gap: 6px;
-		}
-		.suggestions > :global(svg) {
 			display: none;
 		}
 	}

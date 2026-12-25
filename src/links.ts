@@ -23,17 +23,19 @@ export const links = (): AstroIntegration => ({
 					];
 				}),
 			);
+			const lost = (href: string, from = "/") => {
+				const url = new URL(href, `https://gasho.app${from}`);
+				if (url.host !== "gasho.app") return false;
+				const page = built.get(url.pathname);
+				if (!page) return !existsSync(new URL(`.${url.pathname}`, dir));
+				return url.hash !== "" && !page.ids.includes(decodeURIComponent(url.hash.slice(1)));
+			};
 			const broken = [...built].flatMap(([path, { hrefs }]) =>
-				[...hrefs]
-					.filter((href) => {
-						const url = new URL(href, `https://gasho.app${path}`);
-						if (url.host !== "gasho.app") return false;
-						const page = built.get(url.pathname);
-						if (!page) return !existsSync(new URL(`.${url.pathname}`, dir));
-						return url.hash !== "" && !page.ids.includes(decodeURIComponent(url.hash.slice(1)));
-					})
-					.map((href) => `${path} → ${decodeURIComponent(href)}`),
+				[...hrefs].filter((href) => lost(href, path)).map((href) => `${path} → ${decodeURIComponent(href)}`),
 			);
+			// Where pages that are gone lead to.
+			for (const [, from, to = ""] of readFileSync(new URL("_redirects", dir), "utf8").matchAll(/^(\/\S*)\s+(\S+)/gm))
+				if (lost(to)) broken.push(`public/_redirects: ${from} → ${decodeURIComponent(to)}`);
 			if (broken.length > 0) throw new Error(`These links lead nowhere:\n${broken.join("\n")}`);
 		},
 	},

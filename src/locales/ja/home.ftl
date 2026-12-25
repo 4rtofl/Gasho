@@ -41,7 +41,6 @@ home-introduction-beta = カンバンの列の変更は Beta 機能です。
 home-triggers = 自動処理のトリガーを選ぶ
 home-triggers-says = レビューの依頼、CI の失敗、時刻をきっかけに、Claude&nbsp;Code が作業を始めます。
 home-triggers-link = トリガーの一覧を見る
-home-triggers-ask = push の前に確認する
 
 # The figure: what was asked for once, in two lines, and what came of it at that time of the day.
 home-day = 自動処理の 1 日。9 時に PR の状況をまとめ、CI が失敗すると修正し、レビューを依頼されると差分の要点をまとめている
@@ -54,7 +53,6 @@ home-day-ci-result = 失敗したテストの原因を修正して push しま�
 home-day-review = レビューの依頼
 home-day-review-asked = <span>「レビューを依頼されたら</span><span>差分を読んで要点をまとめて」</span>
 home-day-review-result = 差分を読み、気になる点を 1 つ見つけました
-home-day-took = { $minutes } 分で完了
 
 ## エージェント
 
@@ -75,8 +73,10 @@ home-agents-own = 個人用
 
 home-plugins = プラグインを追加する
 home-plugins-link = プラグインの一覧を見る
-home-plugins-make = 自作の手順を見る
 # { $inApp }: how many plugins the app shows, of { $all }.
+# @until 4rtofl/Gasho.Epic#1678
+home-plugins-says = アプリでは今のところ { $inApp } 個、ブラウザーでは { $all } 個すべてを使えます。
+# The same on /plugins/, with where to read what the browser is for.
 # @until 4rtofl/Gasho.Epic#1678
 home-plugins-some = アプリでは今のところ { $inApp } 個、<a href="/faq/#browser">ブラウザーで開いた Gasho</a> では { $all } 個すべてを使えます。
 home-plugins-all = カタログに { $all } 個あります。
@@ -88,18 +88,12 @@ home-browser-only = ブラウザーのみ
 
 # The switches of the figure: what a plugin does, and that in short.
 home-plugins-switch = { $short }：{ $does }（{ $name }）
-home-plugins-meaning = 語の意味を表示
+home-plugins-meaning = 語の意味
 home-plugins-meaning-does = 回答で選んだ語の意味を表示
 home-plugins-theme = 画面の配色
 home-plugins-theme-does = 画面全体を ayu の配色に変更
 home-plugins-pulls = Issue と PR
 home-plugins-pulls-does = Issue と PR をタブで表示
-home-plugins-peek = 作業中の状況
-home-plugins-peek-does = 作業を止めずに状況を確認
-home-plugins-next = 次の指示の候補
-home-plugins-next-does = 次に送る指示の候補を表示
-home-plugins-sessions = セッション一覧
-home-plugins-sessions-does = サイドバーにセッションを表示
 
 # The screen of a session that they put their parts in.
 home-plugins-picture = Gasho のセッション画面の図。インストールしたプラグインの部品を枠で囲んでいる
@@ -111,12 +105,6 @@ home-plugins-fix-shows = 入力欄の下にエラーを表示
 home-plugins-fix-tests = テストを 2 件追加
 home-plugins-suggests-ci = CI の結果を教えて
 home-plugins-suggests-merge = PR をマージして
-# The button of KAIMAMI and the title of its panel, and what is in the panel.
-home-plugins-look = 覗く
-home-plugins-look-question = 質問（任意）
-home-plugins-looked-question = 質問: あとどれくらい？
-home-plugins-looked-at = { $time } に覗いた
-home-plugins-looked = テストを 2 件追加し、PR の本文を書いています。
 
 ## カンバンの列
 
@@ -132,10 +120,6 @@ home-board-failed-why = CI 失敗
 home-board-draft = Draft の PR
 home-board-draft-ask = Draft の PR も「自分の番」に入れて
 home-board-draft-answer = Draft の PR も「自分の番」に入れるようにしました
-home-board-still = 更新のない PR
-home-board-still-ask = 1 日以上更新のない PR も「自分の番」に入れて
-home-board-still-answer = 1 日以上更新のない PR も「自分の番」に入れるようにしました
-home-board-still-why = 昨日から
 # In the place that a card has left. { $column }: the name of its new column.
 home-board-to = { $column }へ移動
 # For screen readers, after a request. { $count }: how many cards have gone to another column.
@@ -167,7 +151,6 @@ home-machines-close = MacBook を閉じる
 home-machines-reopen = Windows で開く
 # { $machines }: their names.
 home-machines-picture = { $machines } で動く { $sessions } 個のセッションが、自分の Gasho サーバーを経由してアプリの一覧に表示される図。自分の MacBook を閉じている間も作業は続き、会社の Windows でアプリを開くと完了した回答を読める
-home-machines-server = 自宅か VPS
 home-machines-meanwhile = 閉じている間も作業は続く
 home-machines-closed-at = { $time } に閉じた
 home-machines-opened-at = { $time } に開いた
@@ -181,7 +164,7 @@ home-machines-answer-more = 登録済みのメールアドレスを入力した�
 ## サーバーの置き場所
 
 home-server = サーバーの置き場所を決める
-home-server-says = アプリとエージェントの通信は自分のサーバーが中継し、Gasho の開発元には送信されません。
+home-server-says = Gasho サーバーは、自宅の Mac でも Linux の VPS でも動きます。
 home-server-link = データの流れを見る
 
 home-server-sends = 指示を送る
@@ -197,41 +180,3 @@ home-server-service = AI サービス
 home-server-what = 指示と回答
 home-server-maker = Gasho の開発元
 home-server-maker-gets = <span class="phrase">更新の確認と</span><span class="phrase">ダウンロードのみ</span>
-
-## What waits for an answer
-
-home-waiting = 返事が必要なセッションがすぐに分かる
-home-waiting-says = パソコンへの通知もオンにできます。
-home-waiting-link = 答え方を見る
-
-home-waiting-stops = 質問で止まる
-home-waiting-first = 先頭に表示
-home-waiting-answers = 選んで回答
-home-waiting-picture = ホームの図。質問で止まった「登録画面」が確認待ちになり、一覧の先頭に表示される。開くと、Claude からの質問に選択肢で回答できる
-home-waiting-doing = 入力チェックを追加しています。
-home-waiting-question = 入力エラーはどこに表示しますか？
-home-waiting-below = 入力欄の下（推奨）
-home-waiting-top = 画面の上部
-
-## The three steps to begin
-
-home-begin = 3 つの手順で始める
-home-begin-link = インストール手順を見る
-
-# @until 4rtofl/Gasho.Epic#1565
-home-begin-commands = Mac か Linux でコマンドを実行する
-# What each command does.
-home-begin-hub = Gasho サーバーをインストール
-home-begin-pair = 登録コードを発行
-home-begin-daemon = エージェントを起動する gasho-daemon をインストール
-home-begin-hooks = 確認と通知をアプリで受け取る hooks を追加
-home-begin-copy-failed = コピーできなかったため、コマンドを選択しました
-
-home-begin-app = アプリをダウンロードして接続する
-home-begin-again = 登録コードをもう一度発行して、アプリに入力
-# In the app's own screen.
-home-begin-register-title = この端末を登録する
-home-begin-register-name = この端末の名前
-home-begin-register = 登録する
-
-home-begin-request = リポジトリを選んで指示を送る

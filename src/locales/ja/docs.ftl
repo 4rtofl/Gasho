@@ -32,6 +32,27 @@ docs-search-list = 検索結果
 docs-search-found = { $count } 件
 docs-search-found-none = 見つかりませんでした
 
+## ターミナルからの移行 (/docs/terminal/): a conversation of the terminal, that goes on in the app
+
+# The conversation, and the names of others.
+docs-move-talk = ログインエラーの修正
+docs-move-talk-answer = クラッシュの原因は、LoginForm が undefined を参照していたことでした。エラーメッセージを表示するように修正し、テストも成功しています。
+docs-move-talk-next = テストも追加して PR を作って
+docs-move-talk-now = 追加したテストを実行しています。
+docs-move-talk-other = ログイン画面の調査
+docs-move-talk-older = エラーメッセージの一覧化
+# What the app says around it.
+docs-move-banner = Gasho の外で 1 件の会話が開いています
+docs-move-banner-move = Gasho に移す
+docs-move-banner-ended = 1 件の会話の Claude Code を終了しました。タブの左の過去の会話から、Gasho で開き直せます。
+docs-move-dialog = この worktree の会話を Gasho に移しますか？
+docs-move-dialog-ends = Gasho の外で開いている次の会話の Claude Code を終了します。
+docs-move-dialog-stays = 会話の記録は mac-mini に残ります。タブの左の過去の会話から、続けたい会話を Gasho で開き直せます。
+docs-move-dialog-end = 終了する
+docs-move-past = 過去の会話
+docs-move-no-session = この worktree にセッションはありません。
+docs-move-prompt = 1 件目 · あなた
+
 ## 使い方 (/docs/usage/): the window of the app, with a number on each part
 
 docs-screen-memory = mac-mini メモリ

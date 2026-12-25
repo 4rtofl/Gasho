@@ -12,11 +12,11 @@ interface Props {
 	plugin?: string;
 }
 const { plugin } = Astro.props;
-const missing = browserOnly.some(({ id }) => id === plugin);
-const all = plugins.length;
+const missing = browserOnly().some(({ id }) => id === plugin);
+const all = plugins().length;
 const says =
-	browserOnly.length > 0
-		? html("home-plugins-some", { inApp: all - browserOnly.length, all })
+	browserOnly().length > 0
+		? html("home-plugins-some", { inApp: all - browserOnly().length, all })
 		: html("home-plugins-all", { all });
 ---
 

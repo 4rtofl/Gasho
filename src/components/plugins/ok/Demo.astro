@@ -10,9 +10,10 @@ import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
-import { during, scenes, still } from "./film.ts";
+import { story } from "./film.ts";
 import Suggestions from "./Suggestions.astro";
 
+const { scenes, still, during } = story();
 const states: Is[] = [
 	{ is: "busy", when: during(["working", "answered"], ["committing", "committed"], ["opening", "opened"]) },
 	{ is: "idle", when: during(["answered", "committing"], ["committed", "opening"], ["opened"]) },

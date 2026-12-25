@@ -10,8 +10,8 @@ export const LETTER = 75;
 export const serve = "npm run dev";
 const typed = typing(serve, LETTER);
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	() => [
 		{
 			name: text("plugins-remote-control-shell-film-serve"),
 			length: 12900 + typed,

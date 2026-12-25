@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // One section of the story: its line arrives at the heading in the default slot (SectionHead.astro), with `figure` below.
+import { language, written } from "../../languages.ts";
 import Rail from "../Rail.astro";
 import { lineOf, type TopicId, topics } from "./topics.ts";
 
@@ -13,10 +14,10 @@ interface Props {
 }
 const { topic } = Astro.props;
 const line = lineOf(topic);
-const name = topics[line]?.name ?? "";
+const name = topics()[line]?.name ?? "";
 const head = await Astro.slots.render("default");
-// The reader has followed the line from this name in the dial.
-if (!head.replace(/<[^>]+>/g, "").includes(name))
+// The reader has followed the line from this name in the dial. Other languages may give a word another form there.
+if (language().id === written && !head.replace(/<[^>]+>/g, "").includes(name))
 	throw new Error(`The heading of #${topic} does not have "${name}" in it`);
 ---
 

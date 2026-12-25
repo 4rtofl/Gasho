@@ -24,7 +24,7 @@ const { made } = Astro.props;
 	</div>
 	<div class="place">
 		{!made && <code>conversationEnd</code>}
-		{[...requests, another].map((request) => <span>{request}</span>)}
+		{[...requests(), another()].map((request) => <span>{request}</span>)}
 	</div>
 	<div class="field"><span>{text("app-continue")}</span><i><ArrowUp size={15} /></i></div>
 </div>

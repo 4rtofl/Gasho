@@ -36,7 +36,7 @@ export const oldest = (a: Card, b: Card) => (b.since ?? 0) - (a.since ?? 0);
  * The Kanban plugin's board, with a rule that Claude wrote before. The columns after these are behind the conversation,
  * as in the app.
  */
-export const columns: { name: string; color: string; why?: string; cards: Card[] }[] = [
+export const columns = (): { name: string; color: string; why?: string; cards: Card[] }[] => [
 	{
 		name: text("app-board-mine"),
 		color: "#fe9a00",

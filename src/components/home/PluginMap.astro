@@ -40,6 +40,7 @@ const part = (id: string) => ({
 });
 /** The sentence around the word that has its meaning over it. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
+const { settings } = menu();
 ---
 
 <div class="plugins">
@@ -63,8 +64,8 @@ const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).s
 	<div class="app" role="img" aria-label={text("home-plugins-picture")}>
 		<div class="sidebar" aria-hidden="true">
 			<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
-			{[menu.home, menu.terminals, menu.plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
-			<span class="menu"><menu.settings.icon size={15} />{menu.settings.label}</span>
+			{[menu().home, menu().terminals, menu().plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
+			<span class="menu"><settings.icon size={15} />{settings.label}</span>
 			<div class="list">
 				<span class="heading">worktree</span>
 				{

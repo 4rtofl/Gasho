@@ -106,7 +106,11 @@ const scenes = [
 		position: absolute;
 		top: calc(var(--title) + var(--stop) - 24px);
 		right: var(--out);
+		display: grid;
+		align-content: end;
 		width: var(--apart);
+		/* Of two lines, as in other languages, the first is over it. */
+		height: 1lh;
 		text-align: center;
 	}
 	/* A request goes there, and the answer comes back. */

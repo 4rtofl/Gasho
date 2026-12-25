@@ -4,6 +4,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
+import { apart, fileOf, inWritten, language, written } from "./languages.ts";
 
 const words = new Intl.Segmenter("ja", { granularity: "word" });
 /** What ends a phrase, unless what follows belongs to it too. */
@@ -14,7 +15,9 @@ const closes = /^[、。・」）：！？\s]/;
 /** What a number is of: "1 台". */
 const counters = /^(?:つ|人|個|件|台|枚|行|回|度|本|体|字|秒|分|時間|日|章|種類)/;
 
+/** Marks where a Japanese text may break. In the other languages, the browsers know. */
 export const phrases = (text: string) => {
+	if (language().id !== written) return text;
 	const all = [...words.segment(text)].map(({ segment }) => segment);
 	return all
 		.map((word, i) => {
@@ -134,9 +137,10 @@ const marks = (html: string) =>
 export const breaks = (): AstroIntegration => ({
 	name: "breaks",
 	hooks: {
-		"astro:build:done": ({ dir, pages }) => {
+		"astro:build:done": inWritten(({ dir, pages }) => {
 			for (const { pathname } of pages) {
-				const file = new URL(pathname === "404/" ? "404.html" : `${pathname}index.html`, dir);
+				if (apart(`/${pathname}`).id !== written) continue;
+				const file = new URL(fileOf(pathname), dir);
 				const texts =
 					pathname === ""
 						? /(<(h[1-4]|th|dt|p|li|dd|b|\w+(?=[^>]* data-phrases))\b[^>]*>)(.*?)(<\/\2>)/gs
@@ -152,6 +156,6 @@ export const breaks = (): AstroIntegration => ({
 				const kept = html.replace(lasts, (_, text: string, close) => keep(text) + close);
 				writeFileSync(file, options(unbroken(counted(boxed(kept)))));
 			}
-		},
+		}),
 	},
 });

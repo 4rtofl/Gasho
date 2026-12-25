@@ -11,22 +11,13 @@ import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Search from "@lucide/astro/icons/search";
 import { text } from "../../texts.ts";
-import { monogram, type PluginId, plugins } from "../plugins/catalog.ts";
-import { during } from "./scenes.ts";
+import { genres, monogram, type PluginId, plugins } from "../plugins/catalog.ts";
+import { story } from "./scenes.ts";
 
+const { during } = story();
 const installed: PluginId[] = ["ok", "word-meaning"];
 const fold = (name: string) => name.toLowerCase();
-const found = plugins.toSorted((a, b) => (fold(a.name) < fold(b.name) ? -1 : 1));
-const genres = [
-	text("app-all"),
-	text("window-plugins-links"),
-	text("window-plugins-work"),
-	text("window-plugins-watch"),
-	text("window-plugins-look"),
-	text("window-plugins-tools"),
-	text("window-plugins-themes"),
-	text("window-plugins-others"),
-];
+const found = plugins().toSorted((a, b) => (fold(a.name) < fold(b.name) ? -1 : 1));
 ---
 
 <div class="page">
@@ -42,13 +33,13 @@ const genres = [
 			<span class="open">{text("app-search")}<span class="count">{found.length}</span></span>
 			<span>{text("window-plugins-updates")}<span class="count">0</span></span>
 		</div>
-		<div class="genres">{genres.map((genre, i) => <span class:list={{ picked: i === 0 }}>{genre}</span>)}</div>
+		<div class="genres">{[text("app-all"), ...Object.values(genres())].map((genre, i) => <span class:list={{ picked: i === 0 }}>{genre}</span>)}</div>
 	</div>
 	<div class="cards">
 		{
 			found.map(({ id, name, version, genre, does, permissions }) => (
 				<div class="card">
-					<div class="name"><span class="mark">{monogram(name)}</span><span><b>{name}</b><small>{genre}</small></span></div>
+					<div class="name"><span class="mark">{monogram(name)}</span><span><b>{name}</b><small>{genres()[genre]}</small></span></div>
 					<div class="does">{does}</div>
 					<div class="bottom">
 						<span>v{version}</span>

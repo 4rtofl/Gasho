@@ -10,24 +10,25 @@ import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Screen from "@lucide/astro/icons/mouse-pointer-click";
 import Route from "@lucide/astro/icons/route";
 import Zap from "@lucide/astro/icons/zap";
+import { apart } from "../languages.ts";
 import { text } from "../texts.ts";
 import { features } from "./site.ts";
 
 const links = [
-	{ ...features.customize, icon: Blocks },
-	{ ...features.agents, icon: Bot },
-	{ ...features.automations, icon: Zap },
-	{ ...features.screen, icon: Screen },
-	{ ...features.how, icon: Route },
+	{ ...features().customize, icon: Blocks },
+	{ ...features().agents, icon: Bot },
+	{ ...features().automations, icon: Zap },
+	{ ...features().screen, icon: Screen },
+	{ ...features().how, icon: Route },
 ];
-const { pathname } = Astro.url;
-const here = links.some(({ href }) => pathname.startsWith(href));
+const { path } = apart(Astro.url.pathname);
+const here = links.some(({ href }) => path.startsWith(href));
 ---
 
 <details data-menu>
 	<summary class:list={{ here }}>{text("pages-group-features")}<ChevronDown size={14} /></summary>
 	<ul>
-		{links.map(({ label, href, icon: Icon }) => <li><a href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}><Icon size={18} stroke-width={1.6} />{label}</a></li>)}
+		{links.map(({ label, href, icon: Icon }) => <li><a href={href} aria-current={path.startsWith(href) ? "page" : undefined}><Icon size={18} stroke-width={1.6} />{label}</a></li>)}
 	</ul>
 </details>
 

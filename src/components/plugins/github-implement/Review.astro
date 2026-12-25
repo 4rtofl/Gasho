@@ -10,8 +10,9 @@ import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import ArrowUpRight from "@lucide/astro/icons/external-link";
 import { html, text } from "../../../texts.ts";
-import { during } from "./film.ts";
+import { story } from "./film.ts";
 
+const { during } = story();
 const asked = during(["talking", "approved"]);
 const approved = during(["approved"]);
 const lines: { old?: number; now?: number; text: string }[] = [

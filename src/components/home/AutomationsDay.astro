@@ -9,7 +9,7 @@ import { html, text } from "../../texts.ts";
 import { reactions } from "./sample.ts";
 import Timeline from "./Timeline.astro";
 
-const [, ci, morning] = reactions;
+const [, ci, morning] = reactions();
 const runs = [
 	{
 		at: "9:00",

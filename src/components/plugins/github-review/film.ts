@@ -8,8 +8,8 @@ import { besideIn } from "../kit/look.ts";
 
 const beside = besideIn(1400);
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	() => [
 		{
 			name: text("plugins-github-review-film-start"),
 			length: 14300,

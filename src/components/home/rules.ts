@@ -2,10 +2,11 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { perLanguage } from "../../languages.ts";
 import { text } from "../../texts.ts";
 
 /** What the reader can ask the board for. Each adds to its rule, and moves its card to the first column. */
-export const requests = [
+export const requests = perLanguage(() => [
 	{
 		id: "failed",
 		text: text("home-board-failed-ask"),
@@ -20,8 +21,8 @@ export const requests = [
 		lines: ["  if (card.pr?.draft)", '    return { column: "mine" };'],
 		why: "Draft",
 	},
-] as const;
-export type RequestId = (typeof requests)[number]["id"];
+]);
+export type RequestId = ReturnType<typeof requests>[number]["id"];
 
 /** What Claude wrote before, in the form that a plugin of the board has. The requests add to it after `busy`. */
 export const rule = {

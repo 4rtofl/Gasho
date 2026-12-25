@@ -4,20 +4,23 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import MoveHorizontal from "@lucide/astro/icons/move-horizontal";
-import Copy from "../components/Copy.astro";
-import App from "../components/customize/App.astro";
-import Lines from "../components/customize/Lines.astro";
-import { plugins as parts, requests, shows, themes } from "../components/customize/names.ts";
-import Written from "../components/customize/Written.astro";
-import Controls from "../components/film/Controls.astro";
-import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
-import SectionHead from "../components/SectionHead.astro";
-import Page from "../layouts/Page.astro";
-import { html, text } from "../texts.ts";
+import Copy from "../../components/Copy.astro";
+import App from "../../components/customize/App.astro";
+import Lines from "../../components/customize/Lines.astro";
+import { plugins as parts, requests, shows, themes } from "../../components/customize/names.ts";
+import Written from "../../components/customize/Written.astro";
+import Controls from "../../components/film/Controls.astro";
+import { browserOnly, plugins, typescriptInApp } from "../../components/plugins/catalog.ts";
+import SectionHead from "../../components/SectionHead.astro";
+import { everyLanguage } from "../../languages.ts";
+import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
+
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 /** The plugins that the second way shows, and those of them that show in the browser only, for now. */
-const shown: string[] = parts.map(({ id }) => id);
-const away = browserOnly.filter(({ id }) => shown.includes(id));
+const shown: string[] = parts().map(({ id }) => id);
+const away = browserOnly().filter(({ id }) => shown.includes(id));
 const these =
 	away.length === shown.length
 		? text("customize-parts-all", { count: shown.length })
@@ -38,8 +41,8 @@ const depths = [
 		name: text("customize-parts"),
 		written: text("customize-parts-code"),
 		works:
-			browserOnly.length > 0
-				? text("customize-parts-where", { inApp: plugins.length - browserOnly.length })
+			browserOnly().length > 0
+				? text("customize-parts-where", { inApp: plugins().length - browserOnly().length })
 				: text("customize-both"),
 	},
 	{
@@ -79,7 +82,7 @@ const depths = [
 					<Fragment slot="says">{text("customize-color-says")}</Fragment>
 				</SectionHead>
 				<div class="choices" role="group" aria-label={text("customize-color-choices")}>
-					{themes.map(({ id, name }) => <button type="button" data-theme-of={id}>{name}</button>)}
+					{themes().map(({ id, name }) => <button type="button" data-theme-of={id}>{name}</button>)}
 				</div>
 				<div class="inline"><Written depth={1} /></div>
 				<p set:html={html("customize-color-how")} />
@@ -91,7 +94,7 @@ const depths = [
 				<Lines depth={2} />
 				<SectionHead>
 					{text("customize-parts")}
-					<Fragment slot="says">{text("customize-parts-says", { count: plugins.length })}</Fragment>
+					<Fragment slot="says">{text("customize-parts-says", { count: plugins().length })}</Fragment>
 				</SectionHead>
 				<div class="inline"><Written depth={2} /></div>
 				<p set:html={html("customize-parts-before")} />
@@ -107,7 +110,7 @@ const depths = [
 				</SectionHead>
 				<p class="tags"><span>{text("customize-beta")}</span>{kanbanAway && <span>{text("customize-browser-only")}</span>}</p>
 				<div class="choices requests" role="group" aria-label={text("customize-rules-choices")}>
-					{requests.map(({ id, text }) => <button type="button" data-request={id} data-phrases>{text}</button>)}
+					{requests().map(({ id, text }) => <button type="button" data-request={id} data-phrases>{text}</button>)}
 				</div>
 				<div class="inline"><Written depth={3} /></div>
 				<p><a href="/plugins/kanban/">{text("customize-rules-link")}</a></p>
@@ -144,7 +147,7 @@ const depths = [
 				</div>
 			</div>
 			<div class="plays">
-				{shows.map(({ now, scenes }, depth) => <div data-at-depth={depth} hidden={depth > 0}><Controls choices named={depth === 0 || depth === 5} scenes={scenes} now={now} /></div>)}
+				{shows().map(({ now, scenes }, depth) => <div data-at-depth={depth} hidden={depth > 0}><Controls choices named={depth === 0 || depth === 5} scenes={scenes} now={now} /></div>)}
 			</div>
 			<div class="under">
 				<ol data-at-depth="0">
@@ -168,7 +171,7 @@ const depths = [
 </Page>
 
 <script>
-	import { customize } from "../components/customize/script.ts";
+	import { customize } from "../../components/customize/script.ts";
 
 	const walk = document.querySelector<HTMLElement>(".walk");
 	if (walk) customize(walk);

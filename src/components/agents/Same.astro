@@ -30,25 +30,25 @@ const [repository] = repositories;
 <div class="same">
 	<div class="choose">
 		<Controls label={text("agents-choose")}>
-			{agents.map(({ id, name, session, differs }, i) => <Choice name="agent" value={id} checked={i === 0} length={reading(...differs)} about={session}><AgentMark slot="mark" agent={id} />{name}</Choice>)}
+			{agents().map(({ id, name, session, differs }, i) => <Choice name="agent" value={id} checked={i === 0} length={reading(...differs)} about={session}><AgentMark slot="mark" agent={id} />{name}</Choice>)}
 		</Controls>
 	</div>
 	<div class="window" aria-hidden="true">
 		<div class="sidebar">
 			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-			{Object.values(menu).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
+			{Object.values(menu()).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
 			<div class="heading">worktree</div>
 			<div class="repository"><ChevronDown />{repository?.name}</div>
 			{
 				repository?.worktrees.map(({ name }) => {
-					const agent = agents.find(({ worktree }) => worktree === name);
+					const agent = agents().find(({ worktree }) => worktree === name);
 					return <div class="row" data-agent={agent?.id}>{agent && <Bell />}<i class={agent ? "busy" : "idle"} />{name}{agent && <em>{text("app-confirm")}</em>}</div>;
 				})
 			}
 			<div class="account row"><CircleUser />{text("app-account")}</div>
 		</div>
 		{
-			agents.map((agent) => (
+			agents().map((agent) => (
 				<div class="main" data-agent={agent.id}>
 					<div class="top"><span class="tab"><i class="busy" /><AgentMark agent={agent.id} />{agent.session}</span><Plus /></div>
 					<div class="about">
@@ -70,7 +70,7 @@ const [repository] = repositories;
 			))
 		}
 	</div>
-	<div class="differs" aria-live="polite">{agents.map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}</div>
+	<div class="differs" aria-live="polite">{agents().map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}</div>
 </div>
 
 <script>

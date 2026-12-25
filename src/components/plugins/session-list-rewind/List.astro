@@ -13,8 +13,9 @@ import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 import { repositories } from "../../home/sample.ts";
 import Dot from "../kit/Dot.astro";
-import { during } from "./film.ts";
+import { story } from "./film.ts";
 
+const { during } = story();
 interface Row {
 	name: string;
 	branch: string;

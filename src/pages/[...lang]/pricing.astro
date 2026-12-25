@@ -5,9 +5,12 @@
 
 // An ordinary pricing page, except that every plan is the same and free. The lines of the three plans arrive together.
 import Check from "@lucide/astro/icons/check";
-import Rail from "../components/Rail.astro";
-import Page from "../layouts/Page.astro";
-import { html, text } from "../texts.ts";
+import Rail from "../../components/Rail.astro";
+import { everyLanguage } from "../../languages.ts";
+import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
+
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 const plans = [
 	{
@@ -54,7 +57,7 @@ const features = [
 					<section class="plan" style={`--plan: ${i}`}>
 						<h2>{name}{recommended && <span class="badge">{text("pricing-pro-mark")}</span>}</h2>
 						<p>{who}</p>
-						<p class="price">¥0<span class="month">{text("pricing-per-month")}</span><span class="year">{text("pricing-per-year")}</span></p>
+						<p class="price">{text("pricing-zero")}<span class="month">{text("pricing-per-month")}</span><span class="year">{text("pricing-per-year")}</span></p>
 						<a class:list={["button", { filled: recommended }]} href="/download/">{text("pages-download")}</a>
 						<ul>{has.map((feature) => <li><Check size={16} />{feature}</li>)}</ul>
 					</section>

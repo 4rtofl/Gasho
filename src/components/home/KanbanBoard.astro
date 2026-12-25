@@ -15,9 +15,9 @@ import { columns, oldest } from "./board.ts";
 import { requests, rule } from "./rules.ts";
 import { ago } from "./sample.ts";
 
-const [pressed] = requests;
-const [first, ...others] = columns;
-const cards = columns
+const [pressed] = requests();
+const [first, ...others] = columns();
+const cards = columns()
 	.flatMap(({ cards, why, name }) => cards.map((card) => ({ ...card, why, home: name })))
 	.sort(oldest)
 	.map((card, order) => ({ ...card, order }));
@@ -33,7 +33,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		<div class="requests">
 			<Controls label={text("home-board-choices")} role="group">
 				{
-					requests.map(({ id, text: asks }) => (
+					requests().map(({ id, text: asks }) => (
 						<button type="button" data-request={id} aria-pressed={id === pressed.id ? "true" : "false"}>
 							<i class="line" data-film-scene data-length="6000" aria-hidden="true" />
 							<span class="ask"><span>{asks}</span><i><ArrowUp size={16} /><LoaderCircle size={16} /><Check size={15} stroke-width={2.6} /></i></span>
@@ -59,7 +59,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 												<div class:list={["card", { moved: card.is === pressed.id }]} data-home={card.home} data-is={card.is} data-order={card.order}>
 													<div class="about"><card.pull.icon size={14} color={card.pull.color} /><b>{card.name}</b>{card.session && <i />}<span>{card.since && ago(card.since)}</span></div>
 													<div class:list={["title", { branch: card.title.includes("/") }]}>{card.title}</div>
-													<div class="why"><span class="stays">{card.why}</span><span class="moves">{requests.find(({ id }) => id === card.is)?.why}</span><em>{text("home-board-from", { column: card.home })}</em></div>
+													<div class="why"><span class="stays">{card.why}</span><span class="moves">{requests().find(({ id }) => id === card.is)?.why}</span><em>{text("home-board-from", { column: card.home })}</em></div>
 													<div class="chips">{card.chip && <span>{card.chip}</span>}{card.session && <span><i />{card.session}</span>}</div>
 												</div>
 											)}
@@ -76,16 +76,16 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 				<div class="bar"><b>{text("window-board-make")}</b><span>my-board</span></div>
 				<div class="talk">
 					<div data-turn="" hidden><small>{text("home-board-turn", { count: 1 })}</small>{text("window-board-ask")}</div>
-					{requests.map(({ id, text: asks }) => <div data-turn={id} hidden={id !== pressed.id}><small>{text("home-board-next-turn")}</small>{asks}</div>)}
+					{requests().map(({ id, text: asks }) => <div data-turn={id} hidden={id !== pressed.id}><small>{text("home-board-next-turn")}</small>{asks}</div>)}
 					<div class="working" hidden><LoaderCircle /><span><small>{text("app-happening")}</small>{text("home-board-rewrites")}</span></div>
 					<div class="answer">
 						<small>Claude</small>
 						<b data-turn="" hidden>{text("window-board-answer")}</b>
-						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id} set:html={phrases(answer)} />)}
+						{requests().map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id} set:html={phrases(answer)} />)}
 						<div class="rule">
 							<small>my-board/index.ts</small>
 							{rule.before.slice(-2).map((line) => <span>{line}</span>)}
-							{requests.map(({ id, lines }) => <span class="added" data-line={id} hidden={id !== pressed.id}>{lines.join("\n")}</span>)}
+							{requests().map(({ id, lines }) => <span class="added" data-line={id} hidden={id !== pressed.id}>{lines.join("\n")}</span>)}
 							{rule.after.slice(0, 2).map((line) => <span>{line}</span>)}
 						</div>
 					</div>
@@ -601,10 +601,12 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	}
 	.answer > b {
 		display: block;
-		word-break: keep-all;
 		margin-top: 2px;
 		font-size: calc(14 * var(--u));
 		font-weight: 600;
+	}
+	.answer > b:where(:lang(ja)) {
+		word-break: keep-all;
 	}
 	.rule {
 		margin-top: calc(11 * var(--u));

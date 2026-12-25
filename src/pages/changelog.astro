@@ -10,7 +10,6 @@ import { type Author as AuthorName, authors } from "../authors.ts";
 import Author from "../components/Author.astro";
 import ReleaseRow from "../components/changelog/ReleaseRow.astro";
 import { changelog } from "../components/changelog/releases.ts";
-import { edition } from "../facts.ts";
 import Page from "../layouts/Page.astro";
 import { text } from "../texts.ts";
 
@@ -23,7 +22,7 @@ const lineEnd = (author: AuthorName) =>
 
 const words = [
 	[text("changelog-word-app"), text("changelog-word-app-is")],
-	["Gasho Canary", edition.word],
+	["Gasho Canary", text("edition-word")],
 	[text("changelog-word-web"), text("changelog-word-web-is")],
 	[text("changelog-word-server"), text("changelog-word-server-is")],
 	["daemon", text("changelog-word-daemon-is")],

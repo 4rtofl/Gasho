@@ -7,7 +7,9 @@
 import Eye from "@lucide/astro/icons/eye";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
-import { during, question } from "./film.ts";
+import { question, story } from "./film.ts";
+
+const { during } = story();
 ---
 
 <div class="heading">
@@ -17,14 +19,14 @@ import { during, question } from "./film.ts";
 <div class="content">
 	<div class="field" data-spot="field">
 		<span {...during(["working", "typing"], ["asking"])} class="hint">{text("plugins-kaimami-hint")}</span>
-		<span class="typed" data-typed="70" {...during(["typing", "asking"])}>{question}</span>
+		<span class="typed" data-typed="70" {...during(["typing", "asking"])}>{question()}</span>
 	</div>
 	<div class="ask">
 		<span>{text("plugins-kaimami-leaves-nothing")}</span>
 		<span class="kit-button" data-spot="ask"><Eye />{text("plugins-kaimami-peek")}</span>
 	</div>
 	<div class="card appears" {...during(["asking"])}>
-		<div class="about"><span>{text("plugins-kaimami-asked", { question: question })}</span><span {...during(["told"])}>{text("plugins-kaimami-peeked-at", { time: "10:26:08" })}</span></div>
+		<div class="about"><span>{text("plugins-kaimami-asked", { question: question() })}</span><span {...during(["told"])}>{text("plugins-kaimami-peeked-at", { time: "10:26:08" })}</span></div>
 		<div class="wait" {...during(["asking", "told"])}><Eye class="pulse" />{text("plugins-kaimami-peeking")}<X /></div>
 		<div class="told" {...during(["told"])}>
 			<p>{text("plugins-kaimami-answer")}</p>

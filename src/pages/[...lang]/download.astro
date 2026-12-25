@@ -3,13 +3,16 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import Copy from "../components/Copy.astro";
-import Choice from "../components/film/Choice.astro";
-import SectionHead from "../components/SectionHead.astro";
-import { downloads, edition } from "../facts.ts";
-import { alone, block, code, commands, startOnLinux } from "../install.ts";
-import Page from "../layouts/Page.astro";
-import { html, text } from "../texts.ts";
+import Copy from "../../components/Copy.astro";
+import Choice from "../../components/film/Choice.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import { downloads, editionName } from "../../facts.ts";
+import { alone, block, code, commands, startOnLinux } from "../../install.ts";
+import { everyLanguage, language, written } from "../../languages.ts";
+import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
+
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 const got = (program: keyof typeof downloads, system: "macos" | "windows" | "linux") => {
 	const { file, megabytes } = downloads[program][system];
@@ -24,8 +27,8 @@ const files = {
 	linux: { app: got("app", "linux"), installer: got("installer", "linux") },
 };
 /** The app's name in a sentence, where it does not break. */
-const app = edition.name.replace(" ", "\u00a0");
-const now = edition.now.replace(edition.name, app);
+const app = editionName.replace(" ", "\u00a0");
+const now = text("edition-now").replace(editionName, app);
 
 const systems = [
 	{
@@ -116,6 +119,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		<div class="intro">
 			<h1>{text("pages-download")}</h1>
 			<p>{text("download-says")}</p>
+			{language().id !== written && <p>{text("edition-japanese")}</p>}
 		</div>
 
 		<div class="panel" id="installer">
@@ -192,12 +196,12 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				</li>
 				<li>
 					<h3>{text("download-hub")}</h3>
-					<div><pre tabindex="0"><code>{block(commands.hub)}</code></pre></div>
+					<div><pre tabindex="0"><code>{block(commands().hub)}</code></pre></div>
 				</li>
 				<li>
 					<h3>{text("download-pair")}</h3>
 					<div>
-						<pre tabindex="0"><code>{block(commands.pair)}</code></pre>
+						<pre tabindex="0"><code>{block(commands().pair)}</code></pre>
 						<p set:html={html("download-pair-text")} />
 						<label class="paste"><span>{text("download-pair-paste")}</span><input name="code" type="text" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
 						<p class="wrong" role="status" data-says={text("download-pair-wrong")}></p>
@@ -206,14 +210,14 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				<li>
 					<h3>{text("download-daemon")}</h3>
 					<div>
-						<pre tabindex="0"><code>{block(commands.daemon).replace(code, "")}<span class="pasted">{code}</span></code></pre>
+						<pre tabindex="0"><code>{block(commands().daemon).replace(code(), "")}<span class="pasted">{code()}</span></code></pre>
 						<p set:html={html("download-daemon-text")} />
 					</div>
 				</li>
 				<li>
 					<h3>{text("download-hooks")}</h3>
 					<div>
-						<pre tabindex="0"><code>{block(commands.hooks)}</code></pre>
+						<pre tabindex="0"><code>{block(commands().hooks)}</code></pre>
 						<p set:html={html("download-hooks-text")} />
 					</div>
 				</li>
@@ -259,7 +263,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				<li>
 					<h3>{text("download-hooks")}</h3>
 					<div>
-						<pre tabindex="0"><code>{block(commands.hooks)}</code></pre>
+						<pre tabindex="0"><code>{block(commands().hooks)}</code></pre>
 						<p set:html={html("download-other-hooks-text")} />
 					</div>
 				</li>

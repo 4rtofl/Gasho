@@ -33,7 +33,7 @@ const rules = [
 		card: "api-types",
 		reason: text("plugins-kanban-why-review"),
 	},
-].map(({ to, ...rule }) => ({ ...rule, column: columns.find(({ id }) => id === to) }));
+].map(({ to, ...rule }) => ({ ...rule, column: columns().find(({ id }) => id === to) }));
 ---
 
 <More title={text("plugins-kanban-rules")} says={text("plugins-kanban-rules-says")} links={[

@@ -18,8 +18,9 @@ import Trash from "@lucide/astro/icons/trash";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import { typing, type When } from "../../film/script.ts";
-import { during, topic, word } from "./film.ts";
+import { story, topic, word } from "./film.ts";
 
+const { during } = story();
 const members = [
 	{ mark: "◆", name: "Opus", tool: "Claude Code", effort: "medium", color: "#ffb900", tint: "254, 154, 0" },
 	{ mark: "●", name: "GPT", tool: "Codex", effort: "medium", color: "#00bcff", tint: "0, 166, 244" },
@@ -122,7 +123,7 @@ const turns = [
 		said: during(["held"]),
 		says: text("plugins-conversession-says-plans"),
 	},
-	{ you: word, said: during(["spoke"]) },
+	{ you: word(), said: during(["spoke"]) },
 	{
 		who: 2,
 		waits: during(["spoke", "six"]),
@@ -180,7 +181,7 @@ const raised = during(["raised", "spoke"]);
 	<div class="meetings">
 		<p class="new"><Plus />{text("plugins-conversession-new")}</p>
 		<small {...meeting}>{text("plugins-kit-today")}</small>
-		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span>{topic}</span></p>
+		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span>{topic()}</span></p>
 		<small>{text("app-yesterday")}</small>
 		<p><i class="over"></i><span>{text("plugins-conversession-held-notices")}</span></p>
 		<small>{text("plugins-conversession-before")}</small>
@@ -193,9 +194,9 @@ const raised = during(["raised", "spoke"]);
 		<i class="near lower" data-spot="form-lower"></i>
 		<div class="head"><MessagesSquare /><b>{text("plugins-conversession-new")}</b><small>{text("plugins-kit-runs-on", { machine: "mac-mini" })}　<u>{text("plugins-kit-runs-on-change")}</u></small></div>
 		<div class="form">
-			<p class="label">{text("plugins-conversession-topic")}<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic.length}; --typing: ${typing(topic, 60)}ms; --steps: steps(${topic.length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic.length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
+			<p class="label">{text("plugins-conversession-topic")}<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic().length}; --typing: ${typing(topic(), 60)}ms; --steps: steps(${topic().length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic().length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
 			<div class="field topic" data-spot="topic">
-				<span class="soft" {...during(["blank", "topic"])}>{text("plugins-conversession-topic-hint")}</span><span data-typed="60" {...during(["topic", "open"])}>{topic}</span>
+				<span class="soft" {...during(["blank", "topic"])}>{text("plugins-conversession-topic-hint")}</span><span data-typed="60" {...during(["topic", "open"])}>{topic()}</span>
 			</div>
 			<div class="pair">
 				<div><small>{text("plugins-conversession-minutes-limit")}</small><p class="field">15</p></div>
@@ -222,7 +223,7 @@ const raised = during(["raised", "spoke"]);
 		<i class="near lower" data-spot="talk-lower"></i>
 		<div class="head">
 			<div class="about">
-				<b>{topic}</b>
+				<b>{topic()}</b>
 				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>{text("plugins-conversession-spoken", { count: counted ?? spoken.reduce((sum, n) => sum + n) })}</span><span>mac-mini</span></small>)}
 			</div>
 			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause />{text("plugins-conversession-pause")}</span>
@@ -239,7 +240,7 @@ const raised = during(["raised", "spoke"]);
 		<div class="band" {...during(["raised", "held"])}>{text("plugins-conversession-raised")}</div>
 		<div class="band" {...during(["held", "spoke"])}>{text("plugins-conversession-held")}<span class="kit-button small"><Play />{text("plugins-conversession-resume")}</span></div>
 		<div class="log">
-			<div class="subject"><small>{text("plugins-conversession-topic")}</small><p>{topic}</p></div>
+			<div class="subject"><small>{text("plugins-conversession-topic")}</small><p>{topic()}</p></div>
 			{
 				turns.map(({ who, you, note, waits, said, right, last, says, aside }) =>
 					who === undefined ? (
@@ -268,7 +269,7 @@ const raised = during(["raised", "spoke"]);
 		<div class="speak" {...during(["open", "writing"])}>
 			<span class="hand"><i {...raised}></i><Hand />{text("plugins-conversession-hand")}</span>
 			<span class="field" data-spot="field">
-				<span class="soft" {...during(["open", "raised"], ["spoke", "writing"])}>{text("plugins-kit-message")}</span><span data-typed="60" {...raised}>{word}</span>
+				<span class="soft" {...during(["open", "raised"], ["spoke", "writing"])}>{text("plugins-kit-message")}</span><span data-typed="60" {...raised}>{word()}</span>
 			</span>
 			<span class="send" data-spot="say"><i {...raised}></i><Send />{text("app-send")}</span>
 		</div>

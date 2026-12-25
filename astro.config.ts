@@ -5,19 +5,35 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { cloudflare } from "./src/cloudflare";
 import { finds } from "./src/finds";
 import { fonts } from "./src/fonts";
+import { rootOf, shown, written } from "./src/languages";
 import { links } from "./src/links";
-import { locales } from "./src/locales";
+import { locales as texts } from "./src/locales";
 import { parts } from "./src/parts";
 import { breaks } from "./src/phrases";
 import { searched } from "./src/sections";
 import { sentences } from "./src/sentences";
 
+/** For the sitemap, which then says of each page in which languages it is, too. */
+const locales = Object.fromEntries(shown().map(({ id }) => [rootOf(id).slice(1, -1) || id, id]));
+
 export default defineConfig({
 	site: "https://gasho.app",
 	trailingSlash: "always",
-	integrations: [locales(), sentences(), sitemap(), searched(), finds(), breaks(), links(), parts(), fonts()],
+	integrations: [
+		texts(),
+		sentences(),
+		cloudflare(),
+		sitemap(Object.keys(locales).length > 1 ? { i18n: { defaultLocale: written, locales } } : {}),
+		searched(),
+		finds(),
+		breaks(),
+		links(),
+		parts(),
+		fonts(),
+	],
 	// The pictures of the authors. The build copies them, so that visitors' browsers do not ask GitHub.
 	image: { domains: ["avatars.githubusercontent.com"] },
 	// For docs/, whose links and tables GitHub shows as they are.

@@ -49,7 +49,7 @@ const arc = (radius: number, sweep: 0 | 1, to: Point) => `A${radius} ${radius} 0
 
 export function drawDial(shape: DialShape) {
 	const { dots, fork, ring } = shape;
-	const lastLine = shape.firstLine + (topics.length - 1) * shape.lineGap;
+	const lastLine = shape.firstLine + (topics().length - 1) * shape.lineGap;
 	const center: Point = [(shape.firstLine + lastLine) / 2, shape.height + shape.centerBelow];
 	/** The lines all turn around this one point, so they stay parallel. */
 	const corner: Point = [lastLine + shape.turn - center[0], -shape.centerBelow];
@@ -78,7 +78,7 @@ export function drawDial(shape: DialShape) {
 
 		group.forEach((dotAngle, i) => {
 			const line = numbers[i] as number;
-			const topic = topics[line] as Topic;
+			const topic = topics()[line] as Topic;
 			const right = aside(line, angle);
 			const radius = corner[0] - lineX(line);
 			const side = dotAngle > angle ? 1 : -1;

@@ -14,9 +14,10 @@ import Dot from "../kit/Dot.astro";
 import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
-import { during, scenes, still } from "./film.ts";
+import { story } from "./film.ts";
 import List from "./List.astro";
 
+const { scenes, still, during } = story();
 /** Before the plugin: the sessions of one worktree are tabs. */
 const tabs = [
 	{ name: text("sample-readme"), busy: true, when: during(["other", "login"]), open: during(["other", "login"]) },

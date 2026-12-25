@@ -9,23 +9,23 @@ import type { TopicId } from "../home/topics.ts";
 const about = (topic: TopicId) => topic;
 
 /** What is typed in the introduction. */
-export const requests = {
+export const requests = () => ({
 	fix: text("window-login-ask"),
 	teach: text("window-reaction-ask"),
 	add: text("window-form-ask"),
-} as const;
+});
 /** When a request that is typed from a time on can be sent. */
 const typed = (at: number, request: string) => at + typing(request) + 450;
 
-const send = {
-	fix: typed(1900, requests.fix),
-	teach: typed(2600, requests.teach),
-	add: typed(7950, requests.add),
-};
+const sent = ({ fix, teach, add } = requests()) => ({
+	fix: typed(1900, fix),
+	teach: typed(2600, teach),
+	add: typed(7950, add),
+});
 
 /** The introduction. Each scene goes on from where the one before it ends. A `cue` is the topic whose line is bright. */
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	(send: ReturnType<typeof sent> = sent()) => [
 		{
 			name: text("window-send"),
 			length: send.fix + 9400,
@@ -111,4 +111,4 @@ export const { scenes, still, during } = film(
 	// When it runs and what is asked for, and what has come of it.
 	{ moment: "waiting", look: { at: ["counts", "sessions"], zoom: 1, tablet: 1.25, phone: 1.66 } },
 );
-export type Moment = Parameters<typeof during>[number][0];
+export type Moment = Parameters<ReturnType<typeof story>["during"]>[number][0];

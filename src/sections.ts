@@ -6,17 +6,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import type { Part } from "./components/docs/index.ts";
 import { pages } from "./components/site.ts";
+import { apart, inWritten, written } from "./languages.ts";
 import { text } from "./texts.ts";
 
-const looked = [
-	pages.agents,
-	pages.screen,
-	pages.how,
-	pages.customize,
+const looked = () => [
+	pages().agents,
+	pages().screen,
+	pages().how,
+	pages().customize,
 	{ label: text("pages-download"), href: "/download/" },
 	{ label: text("pages-pricing"), href: "/pricing/" },
 ];
-const names = new Map([...Object.values(pages), ...looked].map(({ label, href }) => [href, label]));
+const names = () => new Map([...Object.values(pages()), ...looked()].map(({ label, href }) => [href, label]));
 
 const alone = /^(?:br|hr|img|input|link|meta|source|wbr)$/;
 /** What is said in one box, and apart from the next. */
@@ -70,24 +71,26 @@ export function sections(html: string) {
 export const searched = (): AstroIntegration => ({
 	name: "searched",
 	hooks: {
-		"astro:build:done": ({ dir, pages }) => {
+		"astro:build:done": inWritten(({ dir, pages }) => {
 			const file = new URL("docs/search.json", dir);
 			const parts: Part[] = JSON.parse(readFileSync(file, "utf8"));
-			for (const { pathname } of pages) {
-				if (/^(?:$|404|gasho|docs)/.test(pathname)) continue;
+			// Of two that fit a search as well, the first one here comes first: by the alphabet, and not by the kind of route.
+			const folder = ({ pathname }: { pathname: string }) => pathname.split("/")[0] ?? "";
+			for (const { pathname } of pages.toSorted((a, b) => folder(a).localeCompare(folder(b), "en"))) {
 				const href = `/${pathname}`;
+				if (/^(?:$|404|gasho|docs)/.test(pathname) || apart(href).id !== written) continue;
 				const html = readFileSync(new URL(`.${href}index.html`, dir), "utf8");
-				const title = names.get(href) ?? /<title>(.*?)(?: — .*)?<\/title>/.exec(html)?.[1];
+				const title = names().get(href) ?? /<title>(.*?)(?: — .*)?<\/title>/.exec(html)?.[1];
 				const about = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
 				if (!title || !about) throw new Error(`${href} has no title or no description`);
 				parts.push({ href, page: plain(title), text: plain(about) });
-				if (!looked.some((page) => page.href === href)) continue;
+				if (!looked().some((page) => page.href === href)) continue;
 				for (const { id, heading, text } of sections(html)) {
 					if (heading === "" || text === "") throw new Error(`${href}#${id} has no heading or no text to search`);
 					parts.push({ href: `${href}#${id}`, page: plain(title), heading, text });
 				}
 			}
 			writeFileSync(file, JSON.stringify(parts));
-		},
+		}),
 	},
 });

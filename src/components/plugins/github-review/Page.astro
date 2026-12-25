@@ -22,8 +22,9 @@ import Undo from "@lucide/astro/icons/undo-2";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import PanelHead from "../kit/PanelHead.astro";
-import { during } from "./film.ts";
+import { story } from "./film.ts";
 
+const { during } = story();
 const pulls = [
 	{
 		number: 49,

@@ -6,11 +6,10 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const question = text("plugins-kaimami-question");
-const typed = typing(question, 70);
+export const question = () => text("plugins-kaimami-question");
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	(typed: number = typing(question(), 70)) => [
 		{
 			name: text("plugins-kaimami-film-now"),
 			length: 11500,

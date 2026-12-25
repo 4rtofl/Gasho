@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { html, text } from "../texts";
-import { at, block, box, chip, chipWidth, colors, dot, icon, line, text as write } from "./draw";
+import { at, block, box, chip, chipWidth, colors, dot, icon, line, width, text as write } from "./draw";
 import { panel } from "./pages";
 
 const { raised, edge, text: letters, dim, busy, idle, good, bad } = colors;
@@ -26,10 +26,13 @@ const theme = (paper: string, side: string, border: string, ink: string, soft: s
 	chip(text("app-allow"), 226, 366, { fill: accent, color: on, h: 66, size: 31, pad: 34 }) +
 	box(0, 0, 700, 700, { r: 26, stroke: edge });
 
-const word = text("plugins-word-meaning-same-word");
-/** The lines of the answer. In the last one, the word and what is after it are apart: the word stands on a color. */
-const [first = "", second = "", last = ""] = html("og-plugins-word-meaning", { word }).split("<br>");
-const rest = last.split("</mark>")[1] ?? "";
+const word = () => text("plugins-word-meaning-same-word");
+/** The lines of the answer. The last one is only what is after the word: the word stands on a color. */
+const answer = () => {
+	const [first = "", second = "", last = ""] = html("og-plugins-word-meaning", { word: word() }).split("<br>");
+	return [first, second, last.split("</mark>")[1]?.trim() ?? ""] as const;
+};
+const wide = () => width(word(), { size: 35, weight: 650 });
 
 /** A part of each plugin's screen, as on its card on the site (components/plugins, `Crop.astro`). */
 export const pictures: Record<string, () => string> = {
@@ -243,11 +246,11 @@ export const pictures: Record<string, () => string> = {
 		),
 	"word-meaning": () =>
 		panel(
-			write(first, 34, 80, { size: 34, weight: 500 }),
-			write(second, 34, 136, { size: 34, weight: 500 }),
-			box(28, 160, 82, 54, { r: 8, fill: "#2f5fa8" }),
-			write(word, 34, 200, { size: 35, weight: 650 }),
-			write(rest, 116, 200, { size: 34, weight: 500 }),
+			write(answer()[0], 34, 80, { size: 34, weight: 500 }),
+			write(answer()[1], 34, 136, { size: 34, weight: 500 }),
+			box(28, 160, wide() + 12, 54, { r: 8, fill: "#2f5fa8" }),
+			write(word(), 34, 200, { size: 35, weight: 650 }),
+			write(answer()[2], 46 + wide(), 200, { size: 34, weight: 500 }),
 			box(34, 240, 700, 400, { r: 20, fill: raised, stroke: edge }),
 			icon("book-open", 80, 290, 30, dim),
 			write(text("plugins-word-meaning-ask"), 108, 300, { ...small, size: 27 }),

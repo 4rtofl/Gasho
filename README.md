@@ -21,7 +21,7 @@ npm run dev           # http://localhost:4321 で開く。保存すると表示�
 npm run build         # dist/ に出力する
 npm run check         # 書式（Biome）と型を検査する
 npm run compare       # サイトの値を、公開中の Gasho のコードやファイルと比べ、Issue が閉じた文を表示する
-npm run translations  # 訳のない文を、言語ごとに表示する
+npm run translations  # 訳のない文と、日本語が変わった文の数を、言語ごとに表示する
 ```
 
 ビルド時に、フッターに表示する作者のアイコンと、日本語のフォント（Noto Sans JP）を GitHub から取得します。フォントは `node_modules/.cache/` に保存し、次回以降のビルドで再利用します。
@@ -32,21 +32,22 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 
 | 編集する内容                              | ファイル                                                                                                                                                                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| トップページ                              | `src/pages/index.astro` と、図の `src/components/home/`                                                                                                                                                            |
+| トップページ                              | `src/pages/[...lang]/index.astro` と、図の `src/components/home/`                                                                                                                                                  |
 | Gasho 本体から来る値                      | `src/facts.ts`。有効期限・上限・ポート・ファイルサイズなどと、その参照元。ページと図はここから読む                                                                                                                 |
 | インストールのコマンド                    | `src/install.ts`                                                                                                                                                                                                   |
 | トップページの 6 つの項目                 | 名前は `home.ftl` の `home-dial-`、線の順番は `src/components/home/topics.ts`。同じ名前をセクションの見出しにも入れる（ないとビルドが失敗する）。並べ替える場合は、`index.astro` のセクションの順番も合わせる      |
 | トップページの動画に表示するアプリの画面  | `src/components/window/`。動作の順番と時間は `scenes.ts`                                                                                                                                                           |
-| その他のページ                            | `src/pages/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）。文は `src/locales/ja/<ページ名>.ftl`                                                                           |
+| その他のページ                            | `src/pages/[...lang]/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）。文は `src/locales/ja/<ページ名>.ftl`                                                                 |
 | 図に表示する架空の worktree・PR・マシン   | `src/components/home/sample.ts`・`board.ts`。すべての図で共通                                                                                                                                                      |
 | よくある質問                              | `src/locales/ja/faq.ftl`。書き方は「[サイトの文を編集する](#サイトの文を編集する)」を参照。質問の順番は `src/components/faq/questions.ts`                                                                          |
 | Docs                                      | `docs/`。書き方は「[Docs を編集する](#docs-を編集する)」を参照                                                                                                                                                     |
-| エージェント向けの一覧                    | `src/pages/llms.txt.ts`。Docs の一覧は `docs/` から生成し、Markdown も `/docs/<ファイル名>.md` で配信する                                                                                                          |
+| エージェント向けの一覧                    | `src/pages/[...lang]/llms.txt.ts`。Docs の一覧は `docs/` から生成し、Markdown も `/docs/<ファイル名>.md` で配信する                                                                                                |
 | 検索で見つからない語                      | `src/components/docs/search.ts` の `also` に言い換えを追加する                                                                                                                                                     |
 | Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
 | プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-<ID>.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
 | ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` と、`src/data/published.txt` にも追加する                                                       |
+| 言語の一覧と訳                            | `src/locales/languages.json` と `src/locales/<言語>/`。書き方は「[訳を足す・直す](#訳を足す直す)」を参照                                                                                                           |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
 | リンクを共有したときの画像                | `src/og/pages.ts`。ページのタイトルを変更したら、このファイルのタイトルも変更する。プラグインを追加した場合は `plugins.ts` にも絵を追加する（ないとビルドが失敗する）。Docs の画像は、タイトルと見出しから生成する |
 | サイトのアイコン                          | `public/icon.svg`。左手と右手を別のグループに分けている。iPhone のホーム画面用の PNG は、ビルド時に `src/pages/apple-touch-icon.png.ts` がこのファイルから生成する                                                 |
@@ -72,17 +73,18 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 
 `astro.config.ts` から次の処理を呼び出し、生成した HTML を加工しています。文章を編集するときに、改行位置やフォントを意識する必要はありません。
 
-- `src/locales.ts`：`src/locales/` の識別子が、ない・使われていない・重なっている場合に、直すファイルと行を表示し、ビルドを失敗させる
+- `src/locales.ts`：`src/locales/` の識別子が、ない・使われていない・重なっている場合に、直すファイルと行を表示し、ビルドを失敗させる。公開している言語では、訳のない文と、日本語が変わったあとに直していない訳も調べる
 - `src/sentences.ts`：Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
-- `src/phrases.ts`：見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
+- `src/phrases.ts`：日本語のページで、見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
+- `src/cloudflare.ts`：`public/_redirects` の転送と、見つからないページ（404）を、ほかの言語にも用意する
 - `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる
 - `src/parts.ts`：エラーが表示されないまま図や見た目が壊れる、次の書き方を検出し、直すファイルを表示して、ビルドを失敗させる
   - ほかのコンポーネントの要素に当たる CSS と、どの要素にも当たらない CSS（`src/selectors.ts` が、生成した HTML と照らし合わせる）
   - 動く図の場面（`press` と `look`）が指す `data-spot` が、図の中にない
   - 同じページに、中身の違う `@keyframes` や、同じ `id`・選択肢の `name` が 2 つある
-- `src/sections.ts`：各ページのセクションを Docs の検索対象に追加する
+- `src/sections.ts`：日本語の各ページのセクションを Docs の検索対象に追加する
 - `src/finds.ts`：Docs とトラブルシューティングの検索で、よく使われる語の結果が 2 件目までに出ない場合に、語と結果を表示し、ビルドを失敗させる
-- `src/fonts.ts`：使用する文字だけを含むフォントを生成し、ページごとに埋め込む。太さは 400 から 700 まで使える。`npm run dev` では、npm のフォントをそのまま使う
+- `src/fonts.ts`：使用する文字だけを含むフォントを生成し、ページごとに埋め込む。日本語のフォントは、日本語のページにだけ入れる。太さは 400 から 700 まで使える。`npm run dev` では、npm のフォントをそのまま使う
 
 ### コンポーネントを使うとき
 
@@ -111,7 +113,7 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | プラグインの画面がアプリに表示される（[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678)）                 | `src/components/plugins/catalog.ts` の `inApp`。TypeScript で自作したプラグインは `typescriptInApp` | ページの文は自動で切り替わる。`docs/plugins.md` はビルドが表示する        |
 | インストーラーを開いたパソコンにもインストールできる（[4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190)） | `src/install.ts` の `alone` から、不要になったコマンドを外す                                        | `download.astro` は型の検査、`docs/getting-started.md` はビルドが表示する |
-| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                          | `src/facts.ts` の `edition` と、`downloads` のダウンロード元                                        | ページの文は `edition` から表示する。`docs/` はビルドが表示する           |
+| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                          | `src/facts.ts` の `editionName` と `downloads`、`edition.ftl` の文                                  | ページの文は自動で切り替わる。`docs/` はビルドが表示する                  |
 
 ## サイトの文を編集する
 
@@ -125,12 +127,26 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 
 - **直す**：`=` の右側を書き換えます。文の途中では改行しません
 - **足す**：`識別子 = 文` の行を追加し、コードから `text("識別子")` で読みます。リンクなどのタグがある文は `html("識別子")` で読み、`set:html` に渡します
+- **読む場所**：`text()` と `html()` は、表示しているページの言語の文を返します。`.ts` ファイルでは、一番外側ではなく関数の中で呼びます。一番外側で呼ぶと、ビルドが失敗します
 - **識別子**：ファイルの名前で始め、文の中身が分かる名前にします。コードには省略せずに書きます。`faq-${id}` のように組み立てると、使われていない文として扱われます
-- **値**：`{ $webPort }` のように書くと、`src/facts.ts` の値が入ります（`edition` の `later` は `{ $editionLater }`）。ほかの値は、`text("識別子", { count: 3 })` のように渡し、`{ $count }` と書きます
+- **値**：`{ $webPort }` のように書くと、`src/facts.ts` の値が入ります。`edition.ftl` の文は `{ $editionLater }` のように書きます。ほかの値は、`text("識別子", { count: 3 })` のように渡し、`{ $count }` と書きます
 - **変わる予定の文**：すぐ上の行に `# @until 4rtofl/Gasho.Epic#1565` のように Issue の番号を書きます。その Issue が閉じると、`npm run compare` が識別子・今の文・Issue のタイトルを表示します
-- **言語を足す**：`src/locales/en/` のようなフォルダーに、同じファイル名と識別子で訳を書きます。`npm run translations` が、訳のない文を表示します。ほかの言語のページは、まだ作れません
 
 `html()` で読んだ文の中のタグには、コンポーネントの `<style>` が当たりません。`.else :global(a)` のように書きます。
+
+### 訳を足す・直す
+
+日本語のページは `/customize/`、英語のページは `/en/customize/` のように、`src/pages/[...lang]/` の 1 つのファイルから、公開している言語の数だけページを生成します。Docs・Change log・`/gasho/` は日本語だけです。ほかの言語のページからリンクすると、リンクに「(Japanese)」のように言語の名前が付きます。
+
+1. [用語集](src/locales/glossary.md)と、その言語の `src/locales/<言語>/glossary.md` があれば、両方を読みます
+2. `src/locales/<言語>/` に、`src/locales/ja/` と同じファイル名・同じ識別子で訳を書きます。フォルダーの名前は `src/locales/languages.json` の `id` です。`npm run translations en` で、英語の訳のない文がすべて表示されます
+3. `npm run translations` を実行します。どの日本語から訳したかを `src/locales/<言語>/translated-from.txt` に書き込むので、一緒にコミットします
+4. `LANGUAGES=en npm run dev` か `LANGUAGES=en npm run build` で、公開していない言語のページを表示します。訳のない文は日本語で表示されます。`LANGUAGES=all` にすると、訳のあるすべての言語を表示します
+5. すべての文を訳したら、`languages.json` の `published` を `true` にします
+
+- **日本語の文を変えたとき**：公開しているすべての言語の訳も直します。直すまで、`npm run check` と `npm run build` が、言語・識別子・日本語の文を表示して止まります。誤字の修正のように、訳がそのまま合う場合は、`npm run translations -- --still-fits 識別子` を実行します
+- **リンク**：サイトの中のページへのリンクは、日本語と同じ `/customize/` のまま書きます。その言語のページのアドレスに、自動で変わります。ほかのサイトへのリンクは、その言語のページがあれば、そのアドレスに変えます
+- **言語を足す**：`languages.json` に、`id`・その言語での名前・日本語と英語の名前・文字の向きを追加します。Geist に文字がない言語は、使う OS のフォントを `fonts` に順番に書きます。その言語では、リンクを共有したときの画像が英語になります
 
 ## Docs を編集する
 

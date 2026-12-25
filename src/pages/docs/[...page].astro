@@ -11,6 +11,7 @@ import Copy from "../../components/Copy.astro";
 import Answers from "../../components/docs/Answers.astro";
 import Doctor from "../../components/docs/Doctor.astro";
 import Messages from "../../components/docs/Messages.astro";
+import Move from "../../components/docs/Move.astro";
 import PageList from "../../components/docs/PageList.astro";
 import { type Doc, docs } from "../../components/docs/pages.ts";
 import Screen from "../../components/docs/Screen.astro";
@@ -36,7 +37,7 @@ const { Content, headings } = await render(doc.entry);
 const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
 const drawn = { answers: Answers, doctor: Doctor, messages: Messages, trouble: Trouble };
 /** These are of the list under them: the numbers on the screen are its numbers. */
-const listed: Record<string, typeof Screen> = { screen: Screen, ways: Ways };
+const listed: Record<string, typeof Screen> = { move: Move, screen: Screen, ways: Ways };
 const pictures = rest.flatMap((name, i) => {
 	if (i % 2) return [];
 	const html = rest[i + 1] ?? "";

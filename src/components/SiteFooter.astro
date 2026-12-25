@@ -6,43 +6,34 @@
 import { authors } from "../authors.ts";
 import { text } from "../texts.ts";
 import Author from "./Author.astro";
-import { pages } from "./site.ts";
+import { features, pages } from "./site.ts";
 
 const groups = [
 	{
 		name: text("pages-group-features"),
 		links: [
-			pages.customize,
+			features.customize,
 			{ label: text("pages-plugins"), href: "/plugins/" },
-			pages.agents,
-			pages.machines,
-			pages.automations,
-			pages.screen,
+			features.agents,
+			features.automations,
+			features.screen,
+			features.how,
 		],
 	},
 	{
 		name: text("pages-group-begin"),
 		links: [
-			pages.start,
-			pages.examples,
-			pages.terminal,
 			{ label: text("pages-download"), href: "/download/" },
+			pages.start,
 			{ label: text("pages-docs"), href: "/docs/" },
-			{ label: text("pages-pricing"), href: "/pricing/" },
-		],
-	},
-	{
-		name: text("pages-group-support"),
-		links: [
 			pages.faq,
-			{ label: text("pages-troubleshooting"), href: "/docs/troubleshooting/" },
-			pages.how,
-			{ label: text("pages-changelog"), href: "/changelog/" },
 		],
 	},
 	{
-		name: text("pages-group-links"),
+		name: "Gasho",
 		links: [
+			{ label: text("pages-pricing"), href: "/pricing/" },
+			{ label: text("pages-changelog"), href: "/changelog/" },
 			{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
 			{ label: text("pages-hands"), href: "/gasho/" },
 		],
@@ -91,7 +82,7 @@ const groups = [
 	}
 	nav {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 32px 24px;
 		margin-top: 60px;
 		padding-bottom: 44px;
@@ -145,12 +136,19 @@ const groups = [
 			font-size: calc((100vw - 40px) * 0.3455);
 		}
 		nav {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 			margin-top: 44px;
-			overflow-wrap: anywhere;
 		}
 		.rights {
 			margin-left: 0;
+		}
+	}
+	/* The two short lists are beside the long one, one under the other. */
+	@media (max-width: 480px) {
+		nav {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		nav div:first-child {
+			grid-row: span 2;
 		}
 	}
 	/* The system paints behind the letters, over what is above them. */

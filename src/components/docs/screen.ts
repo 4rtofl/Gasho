@@ -13,8 +13,7 @@ export function screen(root: HTMLElement) {
 	const window = root.querySelector<HTMLElement>(".window");
 	const light = root.querySelector<HTMLElement>(".light");
 	const items = [...root.querySelectorAll<HTMLElement>("li")];
-	const about = items.map((item, i) => item.dataset.about ?? String(i + 1));
-	const parts = about.map((part) => root.querySelector<HTMLElement>(`[data-part="${part}"]`));
+	const parts = items.map((_, i) => root.querySelector<HTMLElement>(`[data-part="${i + 1}"]`));
 	if (!view || !window || !light) return;
 	let shown = -1;
 
@@ -25,7 +24,7 @@ export function screen(root: HTMLElement) {
 			item.classList.toggle("lit", at === i);
 		});
 		const part = parts[i];
-		for (const other of new Set(parts)) other?.toggleAttribute("data-lit", other === part);
+		for (const other of parts) other?.toggleAttribute("data-lit", other === part);
 		window.toggleAttribute("data-lit", Boolean(part));
 		if (!part) return;
 		const outer = window.getBoundingClientRect();
@@ -48,7 +47,7 @@ export function screen(root: HTMLElement) {
 	root.addEventListener("pointerover", ({ target, pointerType }) => {
 		if (pointerType !== "mouse" || !(target instanceof Element)) return;
 		const item = target.closest("li");
-		be(item ? items.indexOf(item) : about.indexOf(target.closest<HTMLElement>("[data-part]")?.dataset.part ?? ""));
+		be(item ? items.indexOf(item) : Number(target.closest<HTMLElement>("[data-part]")?.dataset.part ?? 0) - 1);
 	});
 	root.addEventListener("pointerleave", () => be(-1));
 

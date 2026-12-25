@@ -10,39 +10,39 @@ import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 import PullCard from "./PullCard.astro";
 
 const answers = [
-	{ name: "送る（推奨）", so: "確認のメールを送るようにする" },
-	{ name: "送らない", so: "登録したら、すぐに使えるようにする" },
+	{ name: "送る（推奨）", so: "確認メールを送信する" },
+	{ name: "送らない", so: "登録後すぐに使えるようにする" },
 ];
 ---
 
 <div class="parallel">
 	<div class="ask">
-		<small>sample-app で開いたセッションに送る文</small>
-		<pre data-phrases>Issue #40 と #35 を、それぞれ worktree を切って別のセッションで進めて。できたら PR を作って</pre>
+		<small>sample-app のセッションに送る指示</small>
+		<pre data-phrases>Issue #40 と #35 を、それぞれ worktree を作って別のセッションで進めて。終わったら PR を作って</pre>
 	</div>
 	<div class="lane">
-		<b class="name"><i></i>login-error<small>#40 パスワードが違うときに何も出ない</small><em>PR ができた</em></b>
+		<b class="name"><i></i>login-error<small>#40 パスワードを間違えても何も表示されない</small><em>PR 作成済み</em></b>
 		<div class="line">
-			<span class="commit">落ちる所を直す</span>
-			<span class="commit">エラーの文を欄の下に出す</span>
-			<span class="commit">テストを 2 件足す</span>
-			<div class="end"><PullCard number={42} title="ログインのエラーを直す" branch="fix/login-error" added={41} deleted={12} files={3} /></div>
+			<span class="commit">クラッシュを修正</span>
+			<span class="commit">入力欄の下にエラーを表示</span>
+			<span class="commit">テストを 2 件追加</span>
+			<div class="end"><PullCard number={42} title="ログインエラーを修正" branch="fix/login-error" added={41} deleted={12} files={3} /></div>
 		</div>
 	</div>
 	<div class="lane sign-up">
-		<b class="name"><i></i>sign-up<small>#35 会員登録の画面が無い</small><em class="before">答えを待っている</em><em class="after">PR ができた</em></b>
+		<b class="name"><i></i>sign-up<small>#35 会員登録画面がない</small><em class="before">回答待ち</em><em class="after">PR 作成済み</em></b>
 		<div class="line">
-			<span class="commit">登録の画面を作る</span>
+			<span class="commit">登録画面を追加</span>
 			<div class="question">
 				<b><MessageCircleQuestion size={15} />Claude からの質問</b>
-				<p data-phrases>登録した人に、確認のメールを送りますか？</p>
+				<p data-phrases>登録したユーザーに確認メールを送信しますか？</p>
 				{answers.map(({ name }, i) => <label class="option"><input type="radio" name="mail" value={i} /><span>{i + 1}</span>{name}</label>)}
 				<label class="send"><input type="checkbox" name="answered" /><span class="first">回答する</span><span class="again"><RotateCcw size={12} />答える前に戻す</span></label>
 			</div>
 			<span class="commit after">{answers.map(({ so }, i) => <span data-so={i}>{so}</span>)}</span>
 			<div class="end">
-				<div class="after"><PullCard number={46} title="登録の画面を作る" branch="feat/sign-up" added={186} deleted={4} files={5} /></div>
-				<p class="before">質問に答えてみてください。続きを進めて、PR を作ります。</p>
+				<div class="after"><PullCard number={46} title="登録画面を追加" branch="feat/sign-up" added={186} deleted={4} files={5} /></div>
+				<p class="before">質問に答えると、続きを進めて PR を作成します。</p>
 			</div>
 		</div>
 	</div>

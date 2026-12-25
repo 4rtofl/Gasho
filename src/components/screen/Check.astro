@@ -14,7 +14,7 @@ import { calls, policies, words } from "./rules.ts";
 
 <div class="check" data-stage="done" data-doing={calls.length - 1}>
 	<fieldset>
-		<legend>test-pc で、セッションに許すこと</legend>
+		<legend>test-pc の操作をどこまで許可するか</legend>
 		<div class="policies">
 			{policies.map(({ id, name, about }) => (
 				<label><input type="radio" name="policy" value={id} checked={id === "ask"} autocomplete="off" /><b>{name}{id === "ask" && <small>既定</small>}</b><span>{about}</span></label>
@@ -23,16 +23,16 @@ import { calls, policies, words } from "./rules.ts";
 	</fieldset>
 
 	<div class="result">
-		<output data-says>5 回の操作で確かめました。</output>
-		<button type="button" data-again hidden>はじめから押してみる</button>
+		<output data-says>Claude が 5 回の操作で動作を確認しました。</output>
+		<button type="button" data-again hidden>最初から試す</button>
 	</div>
 
 	<div class="both">
 		<div class="gasho">
 			<div class="head"><h2>手元の Gasho</h2></div>
 			<div class="app">
-				<div class="turn"><small>1 件目 · あなた · 14:02</small>test-pc で、パスワードが違うときに落ちないか確かめて</div>
-				<div class="reply"><small>Claude の回答 · 14:03</small>パスワードが違っても落ちず、入力欄の下にエラーの文が出ました。</div>
+				<div class="turn"><small>1 件目 · あなた · 14:02</small>test-pc で、パスワードを間違えてもクラッシュしないか確認して</div>
+				<div class="reply"><small>Claude の回答 · 14:03</small>パスワードを間違えてもクラッシュせず、入力欄の下にエラーメッセージが表示されました。</div>
 				<div class="composer">
 					<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />一覧</div>
 					<div class="card" data-card>
@@ -40,7 +40,7 @@ import { calls, policies, words } from "./rules.ts";
 						<div>
 							<small class="kind">画面の許可</small>
 							<b>test-pc の画面を<span data-asks>見る</span></b>
-							<small class="note" data-note hidden>操作するのを許すと、画面を見るのも許します。</small>
+							<small class="note" data-note hidden>操作を許可すると、画面を見ることも許可されます。</small>
 						</div>
 						<div class="buttons">
 							<button type="button" class="primary" data-answer="once">今回だけ</button>
@@ -54,8 +54,8 @@ import { calls, policies, words } from "./rules.ts";
 		</div>
 
 		<div class="computer">
-			<div class="head"><h2>test-pc の画面</h2><span class="mark" aria-hidden="true"></span><button type="button" data-stop hidden>止める</button></div>
-			<div class="screen" role="img" aria-label="test-pc の画面。sample-app のログインの画面が開いている"><div class="desk">
+			<div class="head"><h2>test-pc の画面</h2><span class="mark" aria-hidden="true"></span><button type="button" data-stop hidden>停止</button></div>
+			<div class="screen" role="img" aria-label="test-pc の画面。sample-app のログイン画面が開いている"><div class="desk">
 				<div class="window">
 					<div class="title"><i></i><i></i><i></i>sample-app</div>
 					<b>ログイン</b>
@@ -63,7 +63,7 @@ import { calls, policies, words } from "./rules.ts";
 					<span class="input">user@example.com</span>
 					<span class="label">パスワード</span>
 					<span class="input password on" data-from="1"><span class="dots on" data-from="2">{[..."wrong"].map((_, i) => <i style={`--i: ${i}`}></i>)}</span></span>
-					<span class="wrong on" data-from="3">パスワードが違います。もう一度入れてください。</span>
+					<span class="wrong on" data-from="3">パスワードが違います。もう一度入力してください。</span>
 					<span class="login on" data-from="3">ログイン</span>
 				</div>
 				<svg class="pointer" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.3z" /></svg>
@@ -74,10 +74,10 @@ import { calls, policies, words } from "./rules.ts";
 		</div>
 	</div>
 
-	<div class="heads" aria-hidden="true"><span>エージェントの操作</span><span>すること</span><span>要る許可</span><span>結果</span></div>
+	<div class="heads" aria-hidden="true"><span>エージェントの操作</span><span>内容</span><span>必要な許可</span><span>結果</span></div>
 	<ol>
 		{calls.map(({ level, does, about }) => (
-			<li data-call="done"><span class="does">{does}</span><span class="about">{about}</span><span class="level">{words[level]}</span><span class="end" data-result>済み</span></li>
+			<li data-call="done"><span class="does">{does}</span><span class="about">{about}</span><span class="level">{words[level]}</span><span class="end" data-result>完了</span></li>
 		))}
 	</ol>
 </div>

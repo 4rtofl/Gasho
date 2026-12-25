@@ -22,7 +22,7 @@ import { agents, differences } from "./agents.ts";
 			{rows.map(({ what, about, can }) => (
 				<tr>
 					<th scope="row"><Fragment set:html={what} />{about && <small set:html={about} />}</th>
-					{can.map((it) => <td class:list={{ no: it === false }}>{it === true ? <><Check size={17} /><span class="said">できる</span></> : it === false ? <><span aria-hidden="true">—</span><span class="said">できない</span></> : it.split("|").map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</td>)}
+					{can.map((it) => <td class:list={{ no: it === false }}>{it === true ? <><Check size={17} /><span class="said">対応</span></> : it === false ? <><span aria-hidden="true">—</span><span class="said">非対応</span></> : it.split("|").map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</td>)}
 				</tr>
 			))}
 		</tbody>

@@ -4,13 +4,13 @@
 
 import { film } from "../../film/script.ts";
 
-export const request = "種類も、必須にして";
+export const request = "種類も必須にして";
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "同じ画面が、紺に替わる",
-			about: "＋ を押すと、すぐ替わります。外せば、標準に戻ります。",
+			name: "画面全体の配色が変わる",
+			about: "＋（入れる）を押すとすぐに切り替わり、アンインストールすると標準の配色に戻ります。",
 			length: 9400,
 			beats: [
 				{ at: 0, moment: "plain", look: {} },
@@ -23,8 +23,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "標準の色と、見比べる",
-			about: "左が標準、右が ayu Dark です。押すボタンは、白から黄に変わります。",
+			name: "標準の配色と見比べる",
+			about: "左が標準、右が ayu Dark です。主要なボタンの色が白から黄色に変わります。",
 			length: 8200,
 			beats: [
 				{ at: 0, moment: "side" },

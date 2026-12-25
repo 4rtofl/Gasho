@@ -14,15 +14,15 @@ const own = [
 ---
 
 <Once>
-	<div class="ways" role="img" aria-label="指示と回答は、自分のマシンにあるアプリ・Gasho サーバー・エージェントと、Claude などの AI のサービスのあいだを通る。Gasho の開発元に届くのは、新しい版の確認と、ダウンロードの要求だけ">
+	<div class="ways" role="img" aria-label="指示と回答は、自分のマシンで動くアプリ・Gasho サーバー・エージェントを経由して、Claude などの AI サービスとやり取りされる。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけ">
 		<div class="own" aria-hidden="true">
 			<b>自分のマシン</b>
 			{own.map(({ name, about }) => <div class="end"><i /><strong>{name}</strong><small>{about}</small></div>)}
 		</div>
-		<div class="end service" aria-hidden="true"><i /><strong>AI のサービス</strong><small>Claude など</small></div>
+		<div class="end service" aria-hidden="true"><i /><strong>AI サービス</strong><small>Claude など</small></div>
 		<small class="what" aria-hidden="true">指示と回答</small>
 		<div class="way" aria-hidden="true"><i></i><i></i></div>
-		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong><small><span class="phrase">新しい版の確認と、</span><span class="phrase">ダウンロードだけ</span></small></div>
+		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong><small><span class="phrase">更新の確認と</span><span class="phrase">ダウンロードのみ</span></small></div>
 		<div class="aside" aria-hidden="true"></div>
 	</div>
 </Once>
@@ -184,6 +184,7 @@ const own = [
 			flex-direction: row;
 			align-items: center;
 			justify-content: space-between;
+			gap: 10px;
 			height: 44px;
 			padding: 0 0 0 28px;
 		}

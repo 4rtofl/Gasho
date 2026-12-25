@@ -93,7 +93,7 @@ export function how(root: HTMLElement) {
 				stay.classList.toggle("kept", Boolean(text) && reached);
 				const label = stay.querySelector("text");
 				if (!text || !label) continue;
-				label.textContent = `残る：${text}`;
+				label.textContent = `保存：${text}`;
 				const width = label.getComputedTextLength() + 18;
 				const box = stay.querySelector("rect");
 				box?.setAttribute("x", String(-width / 2));

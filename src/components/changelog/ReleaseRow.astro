@@ -39,7 +39,7 @@ const changes = added.length + fixed.length;
 			<div class="changes">
 				{added.length > 0 && <Changes title="追加・改善" changes={added} />}
 				{fixed.length > 0 && <Changes title="修正" changes={fixed} />}
-				{internal && <p class="internal">{changes > 0 && "ほかに、"}開発の仕組みの変更 {internal.refs.length} 件（{internal.by.join("・")}）</p>}
+				{internal && <p class="internal">{changes > 0 && "ほかに"}開発環境の変更 {internal.refs.length} 件（{internal.by.join("・")}）</p>}
 			</div>
 		</details>
 	)

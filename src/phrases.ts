@@ -96,11 +96,31 @@ const boxed = (html: string) =>
 
 /** What is not a sentence, a tag, or a text. */
 const pieces = /<(pre|code|script|style|svg|title)\b.*?<\/\1>|<[^>]*>|[^<]+/gs;
-/** A number stays in the line of what it is of: "6 時間おき", "32 MB", "手順 3". */
+/** A number stays in the line of what it is of: "6 時間おき", "32 MB", "手順 3", "Ubuntu 22.04". And a name in that of its "版": "Web 版". */
 const units =
-	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)|(?<=手順) (?=\d)/g;
+	/(?<=(?<![\w.])\d+(?:[.,]\d+)*) (?=つ|人|個|件|台|枚|番|行|回|度|本|体|字|文字|秒|分|時間|日|週|か月|月|年|章|種類|段階|か所|ページ|ms|[KMG]B)|(?<=手順|Ubuntu|Debian) (?=\d)|(?<=[A-Za-z]) (?=版)/g;
 const counted = (html: string) =>
 	html.replace(pieces, (piece) => (piece.startsWith("<") ? piece : piece.replace(units, "\u00a0")));
+/** The words in the middle of which Chrome's phrases end: "バージ" / "ョン", "方" / "法". And our names, which any browser breaks after the hyphen. */
+const split =
+	/gasho-(?:daemon|hub|senju|web)|ssh-agent|4rna-y|バージョン|バックグラウンド|方法|方式|部分|日時|[上下]書き|切り替え|割り当て|問い合わせ|見た目|一昨日|「はい」|（[\d.]+ で公開）/g;
+const whole = (word: string) => `<span class="one-word">${word}</span>`;
+/** What has a hyphen in a line of code, "gasho-daemon", "--resume", which browsers break after it, and what is to be filled in: "<登録コード>". A long path still breaks. */
+const names =
+	/(?<![\w.~/&;-])[\w.~/-]*-[\w.~/-]*(?![\w.~/-])|&(?:lt|#x3C);[^&<]{1,14}&(?:gt|#x3E);|&(?:lt|#x3C);[^&<>]{1,14}>/g;
+/** Keeps them in one line. The text stays one box, as in `keep`. */
+const unbroken = (html: string) =>
+	html.replace(pieces, (piece) => {
+		if (/^<code\b/.test(piece))
+			return piece.replace(/(?<=>)[^<]+/g, (code) =>
+				code.replace(names, (name) => (name.length > 1 && name.length <= 28 ? whole(name) : name)),
+			);
+		if (piece.startsWith("<")) return piece;
+		const text = piece.replace(split, (word) => whole(word));
+		return text === piece ? piece : `<span>${text}</span>`;
+	});
+/** A line may start with an option: "、--json を付けると". Browsers do not break before a hyphen. */
+const options = (html: string) => html.replace(/(?<=[、。])(?=<code\b[^>]*>-)/g, "<wbr>");
 
 /**
  * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
@@ -123,7 +143,8 @@ export const breaks = (): AstroIntegration => ({
 						inside.replace(/<svg.*?<\/svg>|<[^>]*>|[^<]+/gs, (part) => (part.startsWith("<") ? part : phrases(part))) +
 						close,
 				);
-				writeFileSync(file, counted(boxed(html.replace(lasts, (_, text: string, close) => keep(text) + close))));
+				const kept = html.replace(lasts, (_, text: string, close) => keep(text) + close);
+				writeFileSync(file, options(unbroken(counted(boxed(kept)))));
 			}
 		},
 	},

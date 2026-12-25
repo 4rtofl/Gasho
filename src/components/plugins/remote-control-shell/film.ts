@@ -12,8 +12,8 @@ const typed = typing(serve, LETTER);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "エージェントが直すと、隣のログに出る",
-			about: "開発サーバーを、作業中の会話の横で動かせます。",
+			name: "会話の横で開発サーバーを動かす",
+			about: "エージェントがファイルを修正するたびに、ログの行が増えます。",
 			length: 12900 + typed,
 			beats: [
 				{ at: 0, moment: "working", look: beside },
@@ -31,8 +31,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "閉じても、動き続ける",
-			about: "開き直すと、閉じていたあいだの出力も残っています。",
+			name: "パネルを閉じても動き続ける",
+			about: "開き直すと、閉じていた間の出力も表示されます。",
 			length: 11900,
 			beats: [
 				{ at: 0, moment: "ready", look: beside },

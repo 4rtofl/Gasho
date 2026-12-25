@@ -18,16 +18,16 @@ const colors = [
 ];
 ---
 
-<More title="中身は、色の名前と値だけです" text="VS Code の Dark 2026（2026-dark.json）の値をもとにした JSON が 1 つあるだけで、コードは入っていません。値を書き換えれば、自分の配色になります。">
-	<p slot="words"><a href="/customize/#color">値を変えて、画面で試す</a></p>
+<More title="中身は JSON ファイル 1 つ" text="VS Code の Dark 2026（2026-dark.json）をもとに、色の名前と値を 1 つの JSON ファイルにまとめたプラグインで、コードは入っていません。値を書き換えれば、自分の配色も作れます。">
+	<p slot="words"><a href="/customize/#color">配色の変更を試す</a></p>
 	<div class="theme">
 		<ul>
 			{colors.map(({ key, value, where }) => <li><code>"{key}": <i style={`background: ${value}`} /><b>"{value}"</b>,</code><span>{where}</span></li>)}
 		</ul>
 		<div class="window" style={asStyle(themes.vscode)} aria-hidden="true">
 			<div class="side"><span>ホーム</span><span class="on">api-types</span><span>sign-up</span><span>readme</span></div>
-			<p class="asked">API の型を 1 か所にまとめて</p>
-			<div class="card"><b>型を api/order.ts にまとめました</b><p>cart.ts と invoice.ts も、これを読み込みます。</p></div>
+			<p class="asked">API の型定義を 1 か所にまとめて</p>
+			<div class="card"><b>型定義を api/order.ts にまとめました</b><p>cart.ts と invoice.ts から参照しています。</p></div>
 			<div class="say"><i><ArrowUp size={17} /></i></div>
 			{colors.map(({ value, x }, i) => <s style={`--row: ${i}; width: ${x}%; --color: ${value}`} />)}
 		</div>

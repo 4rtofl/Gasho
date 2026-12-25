@@ -13,8 +13,8 @@ const { plugin } = Astro.props;
 const missing = browserOnly.find(({ id }) => id === plugin);
 ---
 
-{missing && <>いまは、<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と使えます。</>}
-{!plugin && browserOnly.length > 0 && <><span class="phrase">いまアプリで使えるのは</span> {plugins.length - browserOnly.length}&nbsp;個、<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と {plugins.length}&nbsp;個です。</>}
+{missing && <>今のところ、<a href="/faq/#browser">ブラウザーで開いた Gasho</a> でだけ使えます。</>}
+{!plugin && browserOnly.length > 0 && <>今のところ、アプリで使えるのは {plugins.length - browserOnly.length}&nbsp;個です。<a href="/faq/#browser">ブラウザーで開いた Gasho</a> では、すべて使えます。</>}
 
 <style>
 	a {

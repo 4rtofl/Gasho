@@ -28,7 +28,7 @@ import { things } from "./things.ts";
 const setups: { id: Setup; name: string }[] = [
 	{ id: "one", name: "1 台" },
 	{ id: "two", name: "2 台" },
-	{ id: "many", name: "もっと多く" },
+	{ id: "many", name: "3 台以上" },
 ];
 const setup = "two";
 const shapes: Shape[] = ["wide", "slim"];
@@ -40,8 +40,8 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 
 <div class="how" data-setup={setup} >
 	<div class="choices">
-		<div class="group" role="radiogroup" aria-label="見るもの">
-			<span class="label">見るもの</span>
+		<div class="group" role="radiogroup" aria-label="表示するデータ">
+			<span class="label">データ</span>
 			{things.map(({ id, name }) => <label><input type="radio" name="thing" value={id} checked={id === first?.id} />{name}</label>)}
 		</div>
 		<div class="group" role="radiogroup" aria-label="マシンの数">
@@ -57,20 +57,20 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 				const [width, height] = size[shape];
 				const edge = border[shape];
 				return (
-					<svg class={shape} data-shape={shape} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="アプリ・Gasho サーバー・gasho-daemon・エージェントは自分のマシンにあり、AI のサービス・GitHub・Gasho の配布サーバーはその外にある図">
+					<svg class={shape} data-shape={shape} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="アプリ・Gasho サーバー・gasho-daemon・エージェントは自分のマシンにあり、AI サービス・GitHub・Gasho の配布サーバーは外部にあることを示す図">
 						{shape === "wide" ? (
 							<>
 								<path class="border" d={`M${edge} 8V${height - 6}`} />
 								<text class="side" x={edge - 14} y="22" text-anchor="end">自分のマシン</text>
-								<text class="side" x={edge + 14} y="22">外のサービス</text>
+								<text class="side" x={edge + 14} y="22">外部サービス</text>
 								<path class="flow key" d={`M24 ${height - 10}h26`} />
-								<text class="side" x="60" y={height - 5.5}>選んだものの通り道</text>
+								<text class="side" x="60" y={height - 5.5}>選択したデータの経路</text>
 							</>
 						) : (
 							<>
 								<path class="border" d={`M0 ${edge}H${width}`} />
 								<text class="side" x="0" y={edge - 8}>自分のマシン</text>
-								<text class="side" x="0" y={edge + 18}>外のサービス</text>
+								<text class="side" x="0" y={edge + 18}>外部サービス</text>
 							</>
 						)}
 						{(Object.keys(machines) as Machine[]).map((id) => {
@@ -115,7 +115,7 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 									{id === "releases" && (
 										<g class="never">
 											<rect x="-35" y={h / 2 - (shape === "wide" ? 11 : 6)} width="70" height={shape === "wide" ? 22 : 19} rx="6" />
-											<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle">届かない</text>
+											<text y={h / 2 + (shape === "wide" ? 4.3 : 7.6)} text-anchor="middle">送信なし</text>
 										</g>
 									)}
 								</g>
@@ -133,7 +133,7 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 				<section class:list={["row", { chosen: id === first?.id }]} data-row={id}>
 					<h2>{name}</h2>
 					<dl>
-						{Object.entries({ 通るところ: goes, 残るところ: kept, 外の送り先: outside }).map(([where, [short, rest]]) => (
+						{Object.entries({ 経路: goes, 保存場所: kept, 外部の送信先: outside }).map(([where, [short, rest]]) => (
 							<div><dt>{where}</dt><dd><b data-phrases>{short.split(/(?<= →) /).map((stop, i) => <>{i > 0 && " "}<span>{stop}</span></>)}</b>{rest && <p>{rest}</p>}</dd></div>
 						))}
 					</dl>

@@ -7,8 +7,8 @@ import { film } from "../../film/script.ts";
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "止まったら、自分の番に戻る",
-			about: "エージェントが答えを待つと、カードが左端の「自分の番」に移ります。",
+			name: "回答を待つカードは「自分の番」に移る",
+			about: "エージェントが質問して回答を待っている間、カードは左端の列に表示されます。",
 			length: 5800,
 			beats: [
 				{ at: 0, moment: "board" },
@@ -17,8 +17,9 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "カードから指示する",
-			about: "実装を頼むとエージェントの列へ、PR ができると GitHub 待ちへ移ります。",
+			name: "カードから指示を送る",
+			about:
+				"「Issue を実装する」を送るとカードは「エージェント作業中」に、PR が作成されると「GitHub 待ち」に移ります。",
 			length: 12400,
 			beats: [
 				{ at: 0, moment: "resting", look: { at: "cards", zoom: 1.8, phone: 1 } },

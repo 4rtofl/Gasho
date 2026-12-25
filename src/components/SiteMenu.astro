@@ -19,23 +19,23 @@ import { pages } from "./site.ts";
 
 const groups = [
 	{
-		name: "できること",
+		name: "機能",
 		links: [
-			{ ...pages.customize, icon: Blocks, about: "色から、画面、本体のコードまで" },
-			{ ...pages.agents, icon: Bot, about: "Claude Code・Codex など 4 種類" },
-			{ ...pages.machines, icon: Server, about: "手元を閉じても、作業は続く" },
-			{ ...pages.automations, icon: Zap, about: "レビューや CI、時刻をきっかけに始める" },
-			{ ...pages.screen, icon: Screen, about: "作ったアプリを、開いて確かめさせる" },
-			{ ...pages.how, icon: Route, about: "何が残り、どこを通るか" },
+			{ ...pages.customize, icon: Blocks, about: "配色から UI、本体のコードまで" },
+			{ ...pages.agents, icon: Bot, about: "Claude Code・Codex など 4 種類に対応" },
+			{ ...pages.machines, icon: Server, about: "1 台でも、複数台でも使える" },
+			{ ...pages.automations, icon: Zap, about: "レビューや CI、時刻をトリガーに実行" },
+			{ ...pages.screen, icon: Screen, about: "エージェントにアプリの動作確認を任せる" },
+			{ ...pages.how, icon: Route, about: "データの経路と保存場所" },
 		],
 	},
 	{
-		name: "使い始める",
+		name: "はじめる",
 		links: [
-			{ ...pages.start, icon: Play, about: "このサイトの中で、1 回進めてみる" },
-			{ ...pages.examples, icon: Examples, about: "Issue・レビュー・CI を任せる" },
-			{ ...pages.terminal, icon: Terminal, about: "いまの claude と、何が変わるか" },
-			{ ...pages.faq, icon: Question, about: "料金・データ・対応している OS" },
+			{ ...pages.start, icon: Play, about: "インストールせずに操作を体験" },
+			{ ...pages.examples, icon: Examples, about: "Issue・レビュー・CI 対応の任せ方" },
+			{ ...pages.terminal, icon: Terminal, about: "今の Claude Code との違い" },
+			{ ...pages.faq, icon: Question, about: "料金・データの扱い・対応 OS" },
 		],
 	},
 ];
@@ -44,7 +44,7 @@ const here = groups.some(({ links }) => links.some(({ href }) => pathname.starts
 ---
 
 <details data-menu>
-	<summary class:list={{ here }}>できること<ChevronDown size={14} /></summary>
+	<summary class:list={{ here }}>機能<ChevronDown size={14} /></summary>
 	<div class="panel">
 		{
 			groups.map(({ name, links }) => (

@@ -27,11 +27,11 @@ const states: Is[] = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="作業中の会話の横のシェルで開発サーバーを動かすと、エージェントがファイルを直すたびに、ログが 1 行増える。パネルを閉じても動き続け、開き直すと、閉じていたあいだの行も出ている"
+	label="作業中の会話の横にあるシェルで開発サーバーを起動すると、エージェントがファイルを修正するたびにログが 1 行増える。パネルを閉じても動作は続き、開き直すと、閉じていた間の行も表示されている"
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
 		<Session
-			name="登録の画面"
+			name="登録画面"
 			worktree="sign-up"
 			repository="sample-app"
 			machine="build-server"
@@ -43,14 +43,14 @@ const states: Is[] = [
 		>
 			<div class="log"><div>
 				<i {...during(["repaired", "finished"])}></i>
-				<Answer at="15:18" request="登録の画面に、パスワードの強さを出して" took="15:24 · 6 分" when={finished}>
+				<Answer at="15:18" request="登録画面にパスワードの強度を表示して" took="15:24 · 6 分" when={finished}>
 					<div slot="work" {...during(["working", "finished"])}>
 						<Working
 							doing={[
-								{ text: "入力欄の下に、強さを出しています", when: during(["working", "edited"]) },
-								{ text: "強さの色を付けています", when: during(["edited", "styled"]) },
-								{ text: "テストを流しています", when: during(["styled", "repaired"]) },
-								{ text: "落ちたテストを直しています", when: during(["repaired", "finished"]) },
+								{ text: "入力欄の下に強度を表示しています", when: during(["working", "edited"]) },
+								{ text: "強度に応じて色を付けています", when: during(["edited", "styled"]) },
+								{ text: "テストを実行しています", when: during(["styled", "repaired"]) },
+								{ text: "失敗したテストを修正しています", when: during(["repaired", "finished"]) },
 							]}
 							tools={[
 								{ name: "Read", on: "src/sign-up.tsx", done: {} },
@@ -61,9 +61,9 @@ const states: Is[] = [
 							]}
 						/>
 					</div>
-					<strong class="title">パスワードの強さを、入力欄の下に出しました</strong>
-					<p>3 段階で、弱いときは足りないものも書きます。</p>
-					<p>数字だけのときにテストが落ちたので、<code>src/strength.ts</code> を直しました。</p>
+					<strong class="title">パスワードの強度を入力欄の下に表示しました</strong>
+					<p>3 段階で表示し、弱い場合は不足している条件も示します。</p>
+					<p>数字だけの場合にテストが失敗したため、<code>src/strength.ts</code> を修正しました。</p>
 				</Answer>
 			</div></div>
 			<Terminal slot="panel" />

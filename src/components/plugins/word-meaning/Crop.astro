@@ -9,13 +9,13 @@ import X from "@lucide/astro/icons/x";
 ---
 
 <div class="text">
-	<p>同じリクエストが二度届いても、結果は変わりません。この処理は<span class="word"><i></i><span>冪等</span></span>です。途中で切れても、そのまま送り直せます。</p>
+	<p>同じリクエストが二度届いても結果は変わりません。この処理は<span class="word"><i></i><span>冪等</span></span>です。通信が途切れても、そのまま再送できます。</p>
 	<div class="popup">
 		<small>意味を調べる<X /></small>
 		<small>冪等</small>
 		<div class="swap">
 			<p class="soft out" style="--at: 1.8s">意味を調べています…</p>
-			<p class="in" style="--at: 1.8s">何度やっても、1 回やったときと同じ結果になること。ここでは、二度送っても注文が増えないこと</p>
+			<p class="in" style="--at: 1.8s">同じ操作を何度実行しても、結果が変わらないこと。ここでは、二重に送信しても注文が増えないこと</p>
 		</div>
 		<p class="acts in" style="--at: 1.8s"><span>もう一度調べる<RefreshCw /></span><span>コピー<Copy /></span></p>
 	</div>

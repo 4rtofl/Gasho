@@ -56,9 +56,9 @@ const window = () =>
 			),
 		),
 		line("M214 0V700", edge),
-		text("ログインのエラー", 242, 60, { size: 32, weight: 650 }),
+		text("ログインエラー", 242, 60, { size: 32, weight: 650 }),
 		line("M214 92H700", edge),
-		text("落ちる原因を直しました", 242, 148, { size: 28, weight: 500 }),
+		text("クラッシュを修正しました", 242, 148, { size: 28, weight: 500 }),
 		icon("check", 256, 200, 30, good),
 		text("npm test", 284, 210, { size: 27, mono: true, weight: 400, fill: dim }),
 		box(238, 262, 500, 236, { r: 18, fill: "#1a1508", stroke: "#a86a08" }),
@@ -94,8 +94,8 @@ const customize = () => {
 const how = () => {
 	const stops: [string, string][] = [
 		["アプリ", "手元のパソコン"],
-		["Gasho サーバー", "いつも動くマシン"],
-		["gasho-daemon", "エージェントのマシン"],
+		["Gasho サーバー", "常時稼働のマシン"],
+		["gasho-daemon", "エージェントを実行"],
 		["Claude Code・Codex", ""],
 	];
 	return stops
@@ -113,9 +113,9 @@ const how = () => {
 
 const automations = () => {
 	const all: [string, string, string, string][] = [
-		["9:00", "bell", "平日の朝", "PR の状況をまとめた"],
-		["10:12", "message-square-text", "変更の要求", "指摘を直して、返事をした"],
-		["11:48", "circle-x", "CI が落ちた", "原因を直して、push した"],
+		["9:00", "bell", "平日の朝", "PR の状況を要約"],
+		["10:12", "message-square-text", "変更の要求", "指摘を修正して返信"],
+		["11:48", "circle-x", "CI が失敗", "原因を修正して push"],
 	];
 	return (
 		line("M112 -40V700", rule, 3) +
@@ -152,10 +152,10 @@ const ask = (kind: string, what: string, buttons: [string, string, string][], y 
 	);
 
 const start = () =>
-	text("ログインのエラーを直して", 4, 40, { size: 34, weight: 600 }) +
+	text("ログインエラーを修正して", 4, 40, { size: 34, weight: 600 }) +
 	row(
 		84,
-		...["原因を調べる", "コードを直す", "テストを流す"].map(
+		...["原因を調査", "コードを修正", "テストを実行"].map(
 			(name, i) =>
 				(i < 2 ? icon("check", 20, i * 58 + 16, 34, good) : dot(20, i * 58 + 16, 9, busy)) +
 				text(name, 56, i * 58 + 27, { size: 31, weight: 500, fill: i < 2 ? dim : letters }),
@@ -163,7 +163,7 @@ const start = () =>
 	) +
 	ask(
 		"権限の確認",
-		"npm test を流しますか",
+		"npm test を実行しますか？",
 		[
 			["許可", "#e5e5e5", "#171717"],
 			["拒否", "none", bad],
@@ -205,10 +205,10 @@ const download = () =>
 const agents = () =>
 	panel(
 		...[
-			["Claude Code", "ログインのエラー", busy],
+			["Claude Code", "ログインエラー", busy],
 			["Codex", "README の手順", busy],
-			["Antigravity", "登録の画面", idle],
-			["Qwen Code", "依存の更新", busy],
+			["Antigravity", "登録画面", idle],
+			["Qwen Code", "依存関係の更新", busy],
 		].map(([name = "", session = "", color = ""], i) =>
 			row(
 				i * 134,
@@ -249,14 +249,14 @@ const terminal = () =>
 		line("M0 62H500", edge),
 		text("login-error %", 28, 111, { size: 27, weight: 450, fill: soft, mono: true }),
 		text("claude", 252, 111, { size: 27, weight: 450, fill: ink, mono: true }),
-		text("ログインのエラーを直して", 28, 161, { size: 27, weight: 500, fill: ink }),
+		text("ログインエラーを修正して", 28, 161, { size: 27, weight: 500, fill: ink }),
 		line("M250 214V274M241 263L250 274L259 263", ink, 3),
 		at(
 			0,
 			292,
 			box(0, 0, 500, 208, { r: 18, fill: raised, stroke: edge }),
 			dot(38, 40, 9, idle),
-			text("ログインのエラーを直す", 60, 50, { size: 27, weight: 600, fill: ink }),
+			text("ログインエラーの修正", 60, 50, { size: 27, weight: 600, fill: ink }),
 			line("M24 76H362", ink, 3),
 			line("M0 77H500", edge),
 			box(24, 108, 452, 72, { r: 20, stroke: edge }),
@@ -332,25 +332,25 @@ const make = () =>
 		0,
 		372,
 		box(0, 0, 700, 300, { r: 22, fill: app, stroke: edge }),
-		chip("テストを流して", 34, 40, { fill: "none", stroke: ink, h: 66 }),
-		chip("変えた所を説明して", 34 + chipWidth("テストを流して") + 16, 40, { fill: "none", stroke: ink, h: 66 }),
+		chip("テストを実行して", 34, 40, { fill: "none", stroke: ink, h: 66 }),
+		chip("変更点を説明して", 34 + chipWidth("テストを実行して") + 16, 40, { fill: "none", stroke: ink, h: 66 }),
 	);
 
 export const pages = (questions: string[], versions: string[], plugins: string[]): Record<string, Card> => ({
-	index: { title: ["自分で", "作り変えられる、", "次世代の ADE。"], picture: window() },
-	customize: { title: ["色から本体まで、", "作り変えられる。"], picture: customize() },
-	"how-it-works": { title: ["何が、", "どこを", "通るか。"], picture: how() },
-	agents: { title: ["エージェントが", "違っても、", "同じ画面で。"], picture: agents() },
-	terminal: { title: ["ターミナルの", "会話を、", "続きから。"], picture: terminal() },
-	examples: { title: ["たとえば、", "こう任せる。"], picture: examples() },
-	machines: { title: ["手元を", "閉じても、", "作業は続く。"], picture: machines() },
-	automations: { title: ["レビューが", "付いたら、", "直し始める。"], picture: automations() },
-	start: { title: ["最初の作業を、", "ここで試す。"], picture: start() },
-	screen: { title: ["作ったアプリを、", "動かして", "確かめさせる。"], picture: screen() },
+	index: { title: ["自分で", "作り変えられる、", "次世代の ADE"], picture: window() },
+	customize: { title: ["配色から", "アプリ本体まで", "カスタマイズ"], picture: customize() },
+	"how-it-works": { title: ["仕組みと", "データの流れ"], picture: how() },
+	agents: { title: ["複数の", "エージェントを", "同じ画面で操作"], picture: agents() },
+	terminal: { title: ["ターミナルの", "会話を Gasho に", "引き継ぐ"], picture: terminal() },
+	examples: { title: ["Gasho の", "活用例"], picture: examples() },
+	machines: { title: ["パソコンを", "閉じても", "作業を継続"], picture: machines() },
+	automations: { title: ["レビューや CI を", "トリガーに", "自動実行"], picture: automations() },
+	start: { title: ["ブラウザーで", "操作を試す"], picture: start() },
+	screen: { title: ["アプリの", "動作確認を", "任せる"], picture: screen() },
 	download: { title: ["ダウンロード"], picture: download() },
 	faq: { title: ["よくある質問"], picture: rows(questions, 31) },
 	pricing: { title: ["料金"], picture: pricing() },
 	changelog: { title: ["Change log"], picture: rows(versions, 52) },
 	plugins: { title: ["プラグイン"], picture: rows(plugins) },
-	"plugins/make": { tag: "プラグイン", title: ["36 行で、", "ボタンを", "1 つ足す。"], picture: make() },
+	"plugins/make": { tag: "プラグイン", title: ["36 行で", "ボタンを", "追加"], picture: make() },
 });

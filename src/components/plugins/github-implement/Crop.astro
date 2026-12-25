@@ -10,16 +10,16 @@ import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 ---
 
-<div class="tabs"><span><i></i>ログインのエラー</span><span><i class="busy"></i>テストを足す</span><span class="open"><GitPullRequest />#42</span></div>
+<div class="tabs"><span><i></i>ログインエラー</span><span><i class="busy"></i>テストの追加</span><span class="open"><GitPullRequest />#42</span></div>
 <div class="pull">
-	<p class="title">ログインのエラーを直す</p>
+	<p class="title">ログインエラーを修正</p>
 	<p class="state"><span class="kit-badge success"><GitPullRequest />Open</span><code>fix/login-error → main</code></p>
 	<div class="swap">
 		<div class="merge out" style="--at: 1.8s"><i class="mark"><Ban /></i><div><b>マージできません</b><small>修正の依頼が出ています</small></div></div>
 		<div class="merge can in" style="--at: 1.8s"><i class="mark"><CircleCheck /></i><div><b>マージできます</b><small>Squash・ブランチは残す</small></div><span class="kit-button primary"><GitMerge />マージする…</span></div>
 	</div>
-	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><b>mio</b> がレビュー <span class="kit-badge success">承認</span><small>2 分前</small></p><p>分かれていて、読みやすくなりました。</p></div>
-	<div class="review earlier"><i><CircleAlert /></i><p><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><small>18 分前</small></p><p>通信が切れたときにも、この文が出ます。分けられますか？</p></div>
+	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><b>mio</b> がレビュー <span class="kit-badge success">承認</span><small>2 分前</small></p><p>分かりやすくなりました。</p></div>
+	<div class="review earlier"><i><CircleAlert /></i><p><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><small>18 分前</small></p><p>通信エラーのときも同じ表示になります。分けられますか？</p></div>
 </div>
 
 <style>

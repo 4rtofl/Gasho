@@ -14,13 +14,13 @@ import AgentMark from "../plugins/kit/AgentMark.astro";
 <div class="accounts" data-state="ask">
 	<div class="window">
 		<div class="about">
-			<b>ログインのエラー</b>
+			<b>ログインエラー</b>
 			<span><AgentMark agent="claude" />mac-mini · /work/sample-app<span class="who"><CircleUser />me@example.com</span></span>
 		</div>
 		<div class="talk">
 			<small>1 件目 · あなた · 11:09</small>
-			<p>ログインでパスワードが違うときに落ちるのを直して</p>
-			<div class="reply"><small><AgentMark agent="claude" /><b>Claude</b></small><b>ログインのエラーを直して、PR #42 を出した</b></div>
+			<p>パスワードを間違えるとクラッシュするのを修正して</p>
+			<div class="reply"><small><AgentMark agent="claude" /><b>Claude</b></small><b>ログインエラーを修正し、PR #42 を作成しました</b></div>
 		</div>
 		<div class="ask" role="group" aria-label="アカウントを切り替え">
 			<b><ArrowLeftRight size={15} />アカウントを切り替え</b>
@@ -29,9 +29,9 @@ import AgentMark from "../plugins/kit/AgentMark.astro";
 			<div class="target"><i></i>me@example.com<span>Pro</span></div>
 			<div class="buttons"><button type="button" data-switch>切り替える</button></div>
 		</div>
-		<div class="next"><small>2 件目 · あなた · 11:24</small><p>エラーの文のテストも足して</p><div class="now"><LoaderCircle size={16} /><div><small>いまの様子</small>足すテストを選んでいる</div></div></div>
+		<div class="next"><small>2 件目 · あなた · 11:24</small><p>エラーメッセージのテストも追加して</p><div class="now"><LoaderCircle size={16} /><div><small>いまの様子</small>追加するテストを選んでいます。</div></div></div>
 	</div>
-	<p class="says" aria-live="polite"><span data-says>Claude Code の会話の例です。「切り替える」を押すと、続きがどうなるかが見えます。</span><button type="button" data-again hidden>もう一度</button></p>
+	<p class="says" aria-live="polite"><span data-says>Claude Code の会話の例です。「切り替える」を押すと、切り替え後の会話を確認できます。</span><button type="button" data-again hidden>もう一度</button></p>
 </div>
 
 <script>
@@ -46,7 +46,7 @@ import AgentMark from "../plugins/kit/AgentMark.astro";
 			press.textContent = "切り替え中…";
 			setTimeout(() => {
 				root.dataset["state"] = "done";
-				says.textContent = "同じ会話の続きを、個人用のアカウントで進めています。";
+				says.textContent = "個人用のアカウントで同じ会話を続けています。";
 				again.hidden = false;
 				again.focus({ preventScroll: true });
 			}, 900);

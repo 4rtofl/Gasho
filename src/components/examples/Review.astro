@@ -10,8 +10,8 @@ const file = [
 	{ n: 13, is: "    const result = await login(email, password);" },
 	{ n: 14, is: '    if (!result.ok) setError("ng");', now: "    if (!result.ok) setError(messages.wrongPassword);" },
 	{
-		comment: "エラーの文を、ほかの画面とそろえてください。",
-		reply: "messages.ts に「メールアドレスかパスワードが違います」を足して、それを使うようにしました。",
+		comment: "エラーメッセージをほかの画面とそろえてください。",
+		reply: "messages.ts に「メールアドレスかパスワードが違います」を追加し、それを使うようにしました。",
 	},
 	{ n: 15, is: "  };" },
 	{
@@ -21,8 +21,8 @@ const file = [
 		skips: true,
 	},
 	{
-		comment: "送っているあいだに、もう一度押せてしまいます。",
-		reply: "送り終わるまで、ボタンを押せないようにしました。テストも 1 件足しました。",
+		comment: "送信中にもう一度押せてしまいます。",
+		reply: "送信が終わるまでボタンを無効にしました。テストも 1 件追加しました。",
 	},
 	{ n: 39, is: "        ログイン" },
 ];
@@ -30,12 +30,12 @@ const file = [
 
 <div class="review">
 	<div class="talk">
-		<small>login-error のセッションに送る文</small>
-		<pre data-phrases>PR #42 のレビューの指摘を全部読んで、まとめて直して。push したら、指摘ごとに、どう直したかを返事して</pre>
+		<small>login-error のセッションに送る指示</small>
+		<pre data-phrases>PR #42 のレビューの指摘をすべて読んで、まとめて修正して。push したら、指摘ごとに修正内容を返信して</pre>
 		<div class="answer">
 			<span><b>Claude</b>完了 · 14:09</span>
-			<strong>指摘の 2 件を直して、返事をした</strong>
-			<ul><li>エラーの文を、ほかの画面とそろえた</li><li>送っているあいだは、ボタンを押せないようにした</li></ul>
+			<strong>2 件の指摘を修正して返信しました</strong>
+			<ul><li>エラーメッセージをほかの画面と統一</li><li>送信中はボタンを無効化</li></ul>
 			<p>PR <u>#42</u> に push しました。</p>
 		</div>
 	</div>
@@ -43,8 +43,8 @@ const file = [
 		<div class="head">
 			<span><b>PR #42</b> src/LoginForm.tsx</span>
 			<fieldset>
-				<legend>見る時点</legend>
-				<label><input type="radio" name="review" value="before" />指摘が付いたとき</label><label><input type="radio" name="review" value="after" checked />返事が付いたあと</label>
+				<legend>表示する時点</legend>
+				<label><input type="radio" name="review" value="before" />指摘されたとき</label><label><input type="radio" name="review" value="after" checked />返信したあと</label>
 			</fieldset>
 		</div>
 		{

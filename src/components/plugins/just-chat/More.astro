@@ -8,13 +8,13 @@ import More from "../kit/More.astro";
 import Which from "../kit/Which.astro";
 
 const asked = [
-	["この正規表現は、何に一致する？", 0],
-	["Cookie とトークンは、どう違う？", 0],
-	["ログインのエラーを直して", 1],
-	["テストが落ちる理由を調べて", 1],
+	["この正規表現は何に一致する？", 0],
+	["Cookie とトークンの違いは？", 0],
+	["ログインエラーを修正して", 1],
+	["テストが失敗する原因を調べて", 1],
 ] as const;
 ---
 
-<More title="ファイルを見せなくても済む質問に向いています" text="Just Chat の AI が使えるのは、Web の検索と取得だけです。フォルダーを読んだり、コマンドを動かしたりはできません。コードを読ませたいときは、いつものセッションに聞きます。">
-	<Which lines="聞きたいこと" columns={[{ name: "Just Chat" }, { name: "セッション" }]} rows={asked} />
+<More title="コードを読ませる必要のない質問に使う" text="Just Chat の AI が使えるのは、Web の検索とページの取得だけです。フォルダーの中を読んだり、コマンドを実行したりはできません。コードを読ませたいときは、通常のセッションで質問してください。">
+	<Which lines="質問の例" columns={[{ name: "Just Chat" }, { name: "セッション" }]} rows={asked} />
 </More>

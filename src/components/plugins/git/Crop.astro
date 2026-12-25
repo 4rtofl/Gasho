@@ -10,22 +10,22 @@ const comments = [
 	{
 		by: "mio",
 		ago: "一昨日",
-		text: "送信を押しても画面が変わらず、届いたのかが分からない。送れたら、その場に「受け付けました」と出したい。",
+		text: "送信ボタンを押しても画面が変わらず、送信できたか分からない。「受け付けました」と表示したい。",
 	},
-	{ by: "sora", ago: "2 時間前", text: "二度押しも起きています。送っているあいだは、ボタンを押せなくするとよさそう。" },
+	{ by: "sora", ago: "2 時間前", text: "二重送信も起きています。送信中はボタンを無効にするとよさそうです。" },
 ];
-const request = "#31 をやって";
+const request = "#31 に対応して";
 ---
 
 <div class="session">
 	<p class="links"><span><i class="on in" style="--at: 0.3s"></i><CircleDot />Issues</span><span class="soft"><GitPullRequest />Pull requests</span></p>
-	<div class="answer"><b>失敗したら、2 回までやり直します</b><small>同じ番号を付けて送るので、二度届いても 1 件です。</small></div>
+	<div class="answer"><b>失敗時は 2 回まで再送します</b><small>同じ番号を付けるため、重複して登録されません。</small></div>
 	<div class="say"><span class="type" style={`--n: ${request.length}; --at: 2.2s`}>{request}</span></div>
 </div>
 <div class="panel in" style="--at: 0.45s">
 	<p class="head"><b>Issue #31</b><small>example/sample-site</small></p>
 	<div class="issue">
-		<p class="title">送信したあとに、何も出ない</p>
+		<p class="title">送信後に何も表示されない</p>
 		<p class="state"><span class="kit-badge success"><CircleDot />Open</span><small>mio が 一昨日作成</small></p>
 		{comments.map(({ by, ago, text }, i) => <div class="comment in" style={`--at: ${0.8 + i * 0.5}s`}><p><b>{by}</b><small>{ago}</small></p><p>{text}</p></div>)}
 	</div>

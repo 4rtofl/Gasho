@@ -14,35 +14,35 @@ const runs = [
 	{
 		at: "9:00",
 		reaction: morning,
-		asked: ["毎朝 9 時に、", "開いている PR をまとめて"],
+		asked: ["毎朝 9 時に", "オープン中の PR の状況をまとめて"],
 		event: "時刻 09:00",
 		done: "完了 9:02 · 2 分",
-		result: "開いている PR 4\u00a0件を、まとめた",
-		about: "2\u00a0件はレビュー待ち。#37 は、昨日から止まっている",
+		result: "オープン中の PR 4\u00a0件の状況をまとめました",
+		about: "2\u00a0件はレビュー待ち、#37 は昨日から更新なし",
 	},
 	{
 		at: "11:52",
 		reaction: ci,
-		asked: ["CI が落ちたら、", "原因を調べて直して"],
+		asked: ["CI が失敗したら", "原因を調べて修正して"],
 		event: "CI の終了 #44（失敗）",
 		done: "完了 11:59 · 7 分",
-		result: "落ちたテストの原因を直して、push した",
-		about: "更新したライブラリで、日付の形が変わっていた",
+		result: "失敗したテストの原因を修正して push しました",
+		about: "ライブラリの更新で日付の形式が変わっていました",
 	},
 	{
 		at: "16:20",
 		reaction: { emoji: "📖", name: "レビューの下読み" },
-		asked: ["レビューを頼まれたら、", "差分を読んで要点をまとめて"],
+		asked: ["レビューを依頼されたら", "差分を読んで要点をまとめて"],
 		event: "レビューの依頼 #39",
 		done: "完了 16:24 · 4 分",
-		result: "設定の保存を 1\u00a0か所にまとめた PR。気になる所は 1\u00a0つ",
-		about: "保存に失敗したときに、何も表示されない",
+		result: "設定の保存処理を 1\u00a0か所にまとめる PR。気になる点は 1\u00a0つ",
+		about: "保存に失敗してもエラーが表示されない",
 	},
 ];
 ---
 
 <Once>
-	<div class="day" role="img" aria-label="自動処理の 1 日。9 時に PR をまとめ、CI が落ちたら直し、レビューを頼まれたら差分の要点をまとめている">
+	<div class="day" role="img" aria-label="自動処理の 1 日。9 時に PR の状況をまとめ、CI が失敗すると修正し、レビューを依頼されると差分の要点をまとめている">
 		{
 			runs.map(({ at, reaction, asked, event, done, result, about }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>

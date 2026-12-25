@@ -17,7 +17,7 @@ const links = [
 
 <header class="wrap">
 	<a class="home" href="/"><img src="/icon.svg" alt="" width="26" height="26" />Gasho</a>
-	<nav aria-label="サイトのページ">
+	<nav aria-label="メインメニュー">
 		<SiteMenu />
 		{links.map(({ label, href }) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? "page" : undefined}>{label}</a>)}
 	</nav>

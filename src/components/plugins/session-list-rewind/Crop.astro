@@ -5,9 +5,9 @@
 
 /** The sessions of each worktree: a list of the first has their place in the sidebar. */
 const worktrees: { name: string; busy?: boolean; sessions: { name: string; busy?: boolean; asks?: boolean }[] }[] = [
-	{ name: "login-error", busy: true, sessions: [{ name: "ログインのエラー" }, { name: "テストを足す", busy: true }] },
-	{ name: "sign-up", busy: true, sessions: [{ name: "登録の画面", asks: true, busy: true }, { name: "メールの文面" }] },
-	{ name: "readme", sessions: [{ name: "README を書き直す" }] },
+	{ name: "login-error", busy: true, sessions: [{ name: "ログインエラー" }, { name: "テストの追加", busy: true }] },
+	{ name: "sign-up", busy: true, sessions: [{ name: "登録画面", asks: true, busy: true }, { name: "メールの文面" }] },
+	{ name: "readme", sessions: [{ name: "README の書き直し" }] },
 ];
 const branches: Record<string, string> = {
 	"login-error": "fix/login-error",
@@ -17,8 +17,8 @@ const branches: Record<string, string> = {
 ---
 
 <div class="lists">
-	<p class="heading">いつもの一覧</p>
-	<p class="heading in" style="--at: 0.6s">入れたあとの一覧</p>
+	<p class="heading">標準の一覧</p>
+	<p class="heading in" style="--at: 0.6s">インストール後の一覧</p>
 	{
 		worktrees.map(({ name, busy, sessions }, i) => (
 			<div class="group" style={`--at: ${0.8 + i * 0.35}s`}>

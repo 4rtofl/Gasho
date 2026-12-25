@@ -8,7 +8,7 @@ export const { scenes, still, during } = film(
 	[
 		{
 			name: "分からない語を選ぶ",
-			about: "「意味を調べる」を押すと、すぐ下に答えが出ます。",
+			about: "「意味を調べる」を押すと、すぐ下に意味が表示されます。",
 			length: 10900,
 			beats: [
 				{ at: 0, moment: "reading" },
@@ -20,8 +20,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "知っている語も、この文での意味で",
-			about: "「衝突」なら、同じ行を別々に変えたことだと出ます。",
+			name: "文脈に合った意味を読む",
+			about: "この例の「衝突」は、同じ行が別々に変更されたことだと説明されます。",
 			length: 9400,
 			beats: [
 				{ at: 0, moment: "kept" },

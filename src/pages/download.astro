@@ -16,76 +16,76 @@ const systems = [
 	{
 		id: "macos",
 		name: "Mac",
-		needs: "Apple シリコンの Mac で動きます。",
+		needs: "Apple シリコンの Mac に対応しています。",
 		here: "この Mac",
 		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
 		installer: { file: "gasho-installer-darwin-arm64.zip", size: "zip・7 MB" },
 		app: { file: "gasho-gpui-darwin-arm64.zip", size: "zip・32 MB" },
-		run: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
-		open: "展開して、<code>Gasho\u00a0Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
-		put: "「アプリケーション」フォルダーに入った <code>Gasho\u00a0Canary</code> を開きます。",
+		run: "展開して Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
+		open: "展開し、<code>Gasho\u00a0Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
+		put: "「アプリケーション」フォルダーにある <code>Gasho\u00a0Canary</code> を開きます。",
 	},
 	{
 		id: "windows",
 		name: "Windows",
-		needs: "x64 の Windows で動きます。エージェントは、Mac か Linux のマシンで動かします。",
+		needs: "x64 の Windows に対応しています。エージェントを実行する Mac か Linux のマシンが、別に必要です。",
 		here: "この Windows パソコン",
 		// PowerShell has no ssh-copy-id.
 		key: 'ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub |\n  ssh <ユーザー名>@<アドレス> "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"',
 		installer: { file: "gasho-installer-windows-x64.zip", size: "zip・9 MB" },
 		app: { file: "gasho-gpui-windows-x64.zip", size: "zip・37 MB" },
-		run: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。出たら、「詳細情報」の「実行」を押します。",
-		open: "展開して、<code>gasho-gpui.exe</code> を開きます。SmartScreen の確認が出たら、「詳細情報」の「実行」を押します。",
-		put: "エクスプローラーの上の欄に <code>%LOCALAPPDATA%\\Programs\\gasho-gpui</code> と入れ、<code>gasho-gpui.exe</code> を開きます。スタートメニューには出ないので、タスクバーにピン留めしておきます。",
+		run: "展開して gasho-installer.exe を開きます。署名がまだないため、SmartScreen の警告が表示されることがあります。その場合は、「詳細情報」の「実行」を押します。",
+		open: "展開して <code>gasho-gpui.exe</code> を開きます。SmartScreen の警告が表示された場合は、「詳細情報」の「実行」を押します。",
+		put: "エクスプローラーのアドレスバーに <code>%LOCALAPPDATA%\\Programs\\gasho-gpui</code> と入力し、<code>gasho-gpui.exe</code> を開きます。スタートメニューには登録されないため、タスクバーにピン留めしておくと便利です。",
 	},
 	{
 		id: "linux",
 		name: "Linux",
-		needs: "x86_64 で、glibc 2.35 以降（Ubuntu\u00a022.04・Debian\u00a012 から）の、X11 か Wayland で動きます。",
+		needs: "x86_64・glibc 2.35 以降（Ubuntu\u00a022.04 以降、Debian\u00a012 以降）の X11 と Wayland に対応しています。",
 		here: "この Linux マシン",
 		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
 		installer: { file: "gasho-installer-linux-x64.tar.gz", size: "tar.gz・15 MB" },
 		app: { file: "gasho-gpui-linux-x64.tar.gz", size: "tar.gz・42 MB" },
-		run: "展開して、gasho-installer を開きます。",
-		open: "ダウンロードしたら、次を流すと開きます。1 行めは、画面に要るライブラリーです。",
-		put: "アプリの一覧に入った <code>Gasho</code> を開きます。",
+		run: "展開して gasho-installer を開きます。",
+		open: "ダウンロードしたあと、次のコマンドを実行すると起動します。1 行目は、画面の表示に必要なライブラリをインストールするコマンドです。",
+		put: "アプリの一覧から <code>Gasho</code> を開きます。",
 		command:
 			"sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers\nmkdir -p ~/gasho\ntar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho\n~/gasho/gasho-gpui",
 	},
 ];
 const places = [
 	{ id: "here", name: "このパソコン" },
-	{ id: "there", name: "SSH でつながる別のマシン" },
+	{ id: "there", name: "SSH で接続できる別のマシン" },
 ];
 const programs = [
-	{ name: "アプリ", does: "様子を見て、指示を送る", step: 5 },
-	{ name: "Gasho サーバー", does: "各マシンをまとめて、アプリに渡す", step: 1 },
-	{ name: "gasho-daemon", does: "セッションを動かす", step: 3 },
-	{ name: "Claude Code など", does: "先に入れて、ログインしておく", before: true },
+	{ name: "アプリ", does: "作業の様子を見て、指示を送る", step: 5 },
+	{ name: "Gasho サーバー", does: "アプリとの通信を中継する", step: 1 },
+	{ name: "gasho-daemon", does: "セッションを管理する", step: 3 },
+	{ name: "Claude Code など", does: "先にインストールしておく", before: true },
 ];
 
 /** What has to be on the machine of the agents before. */
 const before = [
 	[
 		"git",
-		"<code>git --version</code> で版が出れば、入っています。Mac では、無ければ、入れるかをその場で聞かれます。Ubuntu では <code>sudo apt install git curl</code> で入れます。",
+		"<code>git --version</code> でバージョンが表示されれば、インストール済みです。Mac では、まだの場合にインストールするかを聞かれます。Ubuntu では <code>sudo apt install git curl</code> でインストールします。",
 	],
 	[
 		"Claude Code",
-		'<code>claude</code> で起動して、ログインしておきます。VS Code の拡張とは別に入れます。Codex だけで使うときは、代わりに <code>codex login</code> でログインしておきます。<a href="/faq/#without-claude">そのとき使えないもの</a>',
+		'<code>claude</code> で起動し、ログインしておきます。VS Code の拡張機能とは別にインストールが必要です。Codex だけを使う場合は、代わりに <code>codex login</code> でログインしておきます。<a href="/faq/#without-claude">Codex だけで使う場合の制限</a>',
 	],
-	["GitHub CLI", "PR も作らせるときに入れて、<code>gh auth login</code> でログインします。"],
+	["GitHub CLI", "PR の作成も任せる場合にインストールし、<code>gh auth login</code> でログインします。"],
 ] as const;
 
 const ssh = [
 	"SSH の鍵",
-	"インストーラーはパスワードを聞かないので、このパソコンから鍵でつながるようにして、一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。",
+	"インストーラーはパスワード認証に対応していないため、このパソコンから鍵で接続できるようにし、一度 <code>ssh</code> で接続しておきます。パスフレーズ付きの鍵は、ssh-agent に登録しておきます。",
 ] as const;
 
 /** The Gasho server takes only what is of its LAN at first, and the installer registers the app at the address ssh goes to. */
 const away = [
-	"VPS のとき",
-	"はじめは、同じ LAN からの接続だけを受けます。VPS など、LAN の外にあるマシンに入れるときは、インストーラーを開く前に、下の手順で Tailscale を入れます。",
+	"VPS を使う場合",
+	"初期設定では、同じ LAN からの接続だけを受け付けます。VPS など LAN の外にあるマシンにインストールする場合は、インストーラーを開く前に、下の手順で Tailscale を設定します。",
 ] as const;
 const awayCode = `mkdir -p ~/.config/gasho
 echo 'GASHO_ALLOW_NETS=lan,tailscale' |
@@ -95,17 +95,17 @@ tailscale ip -4`;
 /** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
 const steps = [
 	{
-		name: "エージェントを動かすマシン",
+		name: "エージェントを実行するマシン",
 		screen: "1　Daemon",
-		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。一覧のマシンで「接続する」「インストール」の順に押します。何台でも選べます。一覧に無いマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れて足します。",
+		text: 'Claude Code や Codex のセッションを管理する gasho-daemon をインストールします。一覧のマシンで「接続する」「インストール」の順に押します。マシンは複数選べます。一覧にないマシンは、「＋」から <code class="one-word">ユーザー名@アドレス</code> を入力して追加します。',
 		what: "gasho-daemon",
-		where: "SSH でつないだことのあるマシン",
+		where: "SSH で接続したことのあるマシン",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
 	},
 	{
 		name: "Gasho サーバー",
 		screen: "2　Hub",
-		text: '各マシンのセッションをまとめて、アプリに渡すプログラムです。1 台に入れます。いま配っているインストーラーでは、入れ終わると「Gasho サーバーに登録できませんでした」と出ます。gasho-daemon の登録だけが済んでいないので、「次へ」で進み、<a href="#after">最後に自分で登録します</a>。',
+		text: "各マシンのセッションをまとめ、アプリとの通信を中継するプログラムです。1 台にだけインストールします。インストールが終わると、gasho-daemon がこのサーバーに登録されます。",
 		what: "gasho-hub・gasho-web",
 		where: "選んだマシンのうちの 1 台",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
@@ -113,18 +113,18 @@ const steps = [
 	{
 		name: "手元のパソコン",
 		screen: "3　Desktop",
-		text: "worktree とセッションを操作するアプリを入れます。アプリの登録は、インストーラーが済ませます。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
+		text: "worktree とセッションを操作するアプリをインストールします。アプリの登録は、インストーラーが自動で行います。現在配布しているのは、新機能を先に試せる Gasho Canary です。正式版の Gasho は、これから公開する予定です。",
 		what: "Gasho Canary",
 		where: "インストーラーを開いたパソコン",
 		on: "macOS（Apple シリコン）・Windows・Linux（x86_64・glibc 2.35 以降）",
 	},
 	{
-		name: "操作されるパソコン",
+		name: "操作対象のパソコン",
 		beta: true,
 		screen: "4　Senju",
-		text: 'エージェントが、画面を見て、マウスとキーボードで<a href="/screen/">操作</a>できるようになります。いまのインストーラーでは登録に失敗するので、ここは入れずに「完了」を押し、使うときに<a href="/screen/#install">コマンドで入れます</a>。',
+		text: 'エージェントが画面を見て、マウスとキーボードで<a href="/screen/">操作</a>できるようになります。使わない場合は、インストールせずに「完了」を押します。Mac では、インストールしたあとに<a href="/screen/#install">画面収録とアクセシビリティの許可</a>が必要です。',
 		what: "Senju",
-		where: "画面のあるパソコン",
+		where: "エージェントに画面を操作させるパソコン",
 		on: "macOS 14 以降（Apple シリコン）・Windows 10 と 11（x64）・Linux（x86_64 の X11、GNOME 45 以降、KDE Plasma 6.1 以降、Hyprland）",
 	},
 ];
@@ -132,12 +132,12 @@ const steps = [
 
 <Page
 	title="ダウンロード — Gasho"
-	description="Gasho を、macOS・Windows・Linux 用に配っています。使うパソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。"
+	description="macOS・Windows・Linux 版の Gasho をダウンロードできます。使うパソコンと、エージェントを実行する場所を選ぶと、必要なものと手順が表示されます。"
 >
 	<div class="rails wrap download">
 		<div class="intro">
 			<h1>ダウンロード</h1>
-			<p>パソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。</p>
+			<p>使うパソコンと、エージェントを実行する場所を選ぶと、必要なものと手順が表示されます。</p>
 		</div>
 
 		<div class="panel" id="installer">
@@ -146,8 +146,8 @@ const steps = [
 					<span>使うパソコン</span>
 					{systems.map(({ id, name }) => <label><input type="radio" name="system" value={id} checked={id === "macos"} autocomplete="off" />{name}</label>)}
 				</div>
-				<div role="radiogroup" aria-label="エージェントを動かす場所">
-					<span>エージェントを動かす場所</span>
+				<div role="radiogroup" aria-label="エージェントを実行する場所">
+					<span>エージェントを実行する場所</span>
 					{places.map(({ id, name }) => <label><input type="radio" name="place" value={id} checked={id === "here"} autocomplete="off" />{name}</label>)}
 				</div>
 			</div>
@@ -163,7 +163,7 @@ const steps = [
 						<div data-system={id}>
 							<a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>
 							<p>{app.size}<br />{needs}</p>
-							<p>アプリを開くのは最後です。ダウンロードしているあいだに、<a href="#command">下のコマンドを 1 から順に</a>流します。</p>
+							<p>アプリを開くのは最後の手順です。ダウンロードしている間に、<a href="#command">下のコマンドを 1 から順に</a>実行してください。</p>
 						</div>
 					))
 				}
@@ -180,7 +180,7 @@ const steps = [
 				}
 			</div>
 		</div>
-		<p class="phone">スマートフォンやタブレットには入れられません。パソコンで、このページを開いてください。</p>
+		<p class="phone">スマートフォンとタブレットには対応していません。パソコンでこのページを開いてください。</p>
 		<script is:inline>
 			// The visitor's own system, before the first paint. There is no gasho-daemon for Windows.
 			{
@@ -201,75 +201,75 @@ const steps = [
 
 		<section class="commands" id="command" data-place="here">
 			<div class="about">
-				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
+				<h2><span class="phrase">ターミナルで</span><span class="phrase">インストールする</span></h2>
 				<div>
-					<p>先に、次のものを入れておきます。あとは上から順に進めると、アプリが開いて、つながります。<a href="/machines/">このパソコンがスリープすると、作業も止まります</a>。</p>
+					<p>先に次のものをインストールし、上から順に進めます。1 台で使う場合は、<a href="/machines/">パソコンがスリープすると作業も止まります</a>。</p>
 					<dl class="first-in">{before.map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 				</div>
 			</div>
 			<ol>
 				<li>
-					<h3>Gasho サーバーを入れる</h3>
-					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>Gasho サーバーのプログラム（<code>gasho-hub</code>）が入り、裏で動き始めます。</p></div>
+					<h3>Gasho サーバーをインストールする</h3>
+					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>Gasho サーバーのプログラム（<code>gasho-hub</code>）がインストールされ、バックグラウンドで起動します。</p></div>
 				</li>
 				<li>
-					<h3>登録コードを出す</h3>
+					<h3>登録コードを発行する</h3>
 					<div>
 						<pre tabindex="0"><code>gasho-hub pair</code></pre>
-						<p>マシンやアプリを Gasho サーバーにつなぐためのコードです。10 分のあいだ、1 回だけ使えます。<code>gasho-hub</code> が見つからないと出たら、ターミナルを開き直します。</p>
-						<label class="paste"><span>出たコードをここに貼ると、次のコマンドに入ります</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+						<p>マシンやアプリを Gasho サーバーに登録するためのコードです。有効期限は 10 分で、1 回だけ使えます。<code>gasho-hub</code> が見つからないと表示された場合は、ターミナルを開き直してください。</p>
+						<label class="paste"><span>発行されたコードをここに貼り付けると、次のコマンドに反映されます</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
 					</div>
 				</li>
 				<li>
-					<h3>gasho-daemon を入れる</h3>
+					<h3>gasho-daemon をインストールする</h3>
 					<div>
 						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre>
-						<p>最後に、足りないものの一覧が出ます。<code>✗</code> の行は、書いてあるとおりに直します。Codex だけを使うなら、Claude Code の行はそのままにします。</p>
-						<p data-system="linux">Linux で、ログアウトしているあいだも動かすには、<code>loginctl enable-linger</code> も流します。</p>
+						<p>最後に、必要なものがそろっているかを確認した結果が表示されます。<code>✗</code> の行は、表示された案内のとおりに直してください。Codex だけを使う場合は、Claude Code の行が <code>✗</code> のままでも問題ありません。</p>
+						<p data-system="linux">Linux でログアウト中も動かすには、<code>loginctl enable-linger</code> も実行します。</p>
 					</div>
 				</li>
 				<li>
-					<h3>アプリから許可できるようにする</h3>
+					<h3>アプリから許可できるようにする（Claude Code）</h3>
 					<div>
 						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
-						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときと、計画の承認を待つときに、アプリで答えられるようになります。作業が終わったことの通知にも使います。Claude Code の設定（<code>~/.claude/settings.json</code>）に行を足し、前の中身は同じフォルダーに写しを残します。Codex などだけを使うときは、要りません。</p>
+						<p>Claude Code がコマンド実行の許可や計画の承認を求めてきたときに、アプリから答えられるようになります。作業が終わったことの通知にも使います。Claude Code の設定（<code>~/.claude/settings.json</code>）に項目を追加し、変更前の内容は同じフォルダーにバックアップします。Claude Code を使わない場合は不要です。</p>
 					</div>
 				</li>
 				<li>
-					<h3>アプリを開いて、つなぐ</h3>
+					<h3>アプリを開いて接続する</h3>
 					<div>
-						{systems.map(({ id, app, open, command }) => <div data-system={id}><p class="first">まだなら、<a href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
+						{systems.map(({ id, app, open, command }) => <div data-system={id}><p class="first"><a href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>していない場合は、ここでダウンロードします。現在配布しているのは、新機能を先に試せる Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を実行し、発行されたコードをアプリの画面に入力して「登録する」を押すと、接続が完了します。</p></div>)}
 						<dl>
-							<div><dt>登録コード</dt><dd>いま出したコード。手順 2 で出したものは、もう使えません</dd></div>
-							<div><dt>この端末の名前</dt><dd>パソコンの名前が入っています。そのままでかまいません</dd></div>
-							<div><dt>接続先サーバー</dt><dd><code>http://localhost:7742</code> が入っています。手順 3 の <code>127.0.0.1</code> と同じ場所なので、そのままでかまいません</dd></div>
+							<div><dt>登録コード</dt><dd>ここで発行したコード（手順 2 で発行したコードは使えません）</dd></div>
+							<div><dt>この端末の名前</dt><dd>パソコンの名前が入力されています。変更は不要です</dd></div>
+							<div><dt>接続先サーバー</dt><dd><code>http://localhost:7742</code> が入力されています。手順 3 の <code>127.0.0.1</code> と同じ接続先なので、変更は不要です</dd></div>
 						</dl>
-						<p>ブラウザーで開くときは、<code>http://127.0.0.1:7740</code> です。はじめに、新しいコードを入れます。</p>
+						<p>ブラウザーで開く場合は、<code>http://127.0.0.1:7740</code> にアクセスし、新しく発行したコードを入力します。</p>
 					</div>
 				</li>
 			</ol>
-			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。ターミナルで開いている Claude Code の会話は、<a href="/terminal/">続きから移せます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+			<p class="next">接続できたら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して最初のセッションを起動します</a>。ターミナルで進めている Claude Code の会話は、<a href="/terminal/">Gasho に引き継げます</a>。うまくいかない場合は、<a href="/docs/troubleshooting/">トラブルシューティング</a>をご覧ください。</p>
 		</section>
 
 		<div data-place="there">
 		<div class="heading">
 			<Rail past={steps.length} />
-			<h2>インストーラーが入れるもの</h2>
-			<p>エージェントを動かすマシンに、先に次のものを用意しておきます。</p>
+			<h2><span class="phrase">インストーラーで</span><span class="phrase">インストールする</span></h2>
+			<p>先に、エージェントを実行するマシンに次のものを用意しておきます。</p>
 			<dl class="first-in">{[...before, ssh, away].map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
 			<details class="key">
-				<summary><Plus size={16} /><span data-phrases>まだ、パスワードを打ってつないでいるとき</span></summary>
-				<p>このパソコンのターミナル（Windows では PowerShell）で流します。1 行めは鍵を作るもので、もう鍵があれば飛ばします。</p>
+				<summary><Plus size={16} /><span data-phrases>SSH をパスワード認証で使っている場合</span></summary>
+				<p>このパソコンのターミナル（Windows では PowerShell）で実行します。1 行目は鍵を作るコマンドなので、すでに鍵がある場合は不要です。</p>
 				{systems.map(({ id, key }) => <div data-system={id}><pre tabindex="0"><code>{key}</code></pre></div>)}
 			</details>
 			<details class="key">
-				<summary><Plus size={16} /><span data-phrases>VPS など、LAN の外にあるマシンに入れるとき</span></summary>
+				<summary><Plus size={16} /><span data-phrases>VPS など、LAN の外にあるマシンにインストールする場合</span></summary>
 				<ol>
-					<li>そのマシンとこのパソコンに <a href="https://tailscale.com/download">Tailscale</a> を入れて、同じアカウントでログインします。</li>
-					<li>そのマシンで、次を流します。Tailscale からの接続も受けるようにして、最後にアドレスを出します。<pre tabindex="0"><code>{awayCode}</code></pre></li>
-					<li>このパソコンから、出たアドレスに <code>ssh ユーザー名@アドレス</code> で一度つなぎます。インストーラーでは、「＋」で同じ <code>ユーザー名@アドレス</code> を足して選びます。</li>
+					<li>そのマシンとこのパソコンに <a href="https://tailscale.com/download">Tailscale</a> をインストールし、同じアカウントでログインします。</li>
+					<li>そのマシンで次のコマンドを実行します。Tailscale からの接続を許可し、最後に接続用のアドレスを表示します。<pre tabindex="0"><code>{awayCode}</code></pre></li>
+					<li>このパソコンから、表示されたアドレスに <code>ssh ユーザー名@アドレス</code> で一度接続します。インストーラーでは、「＋」から同じ <code>ユーザー名@アドレス</code> を追加して選びます。</li>
 				</ol>
-				<p>アプリは、このアドレスで登録されます。会社や外出先からも、そのままつながります。</p>
+				<p>アプリはこのアドレスで登録されるため、会社や外出先からもそのまま接続できます。</p>
 			</details>
 		</div>
 		{
@@ -281,10 +281,10 @@ const steps = [
 						<p set:html={text} />
 					</div>
 					<dl>
-						<div><dt>画面の番号</dt><dd>{screen}</dd></div>
-						<div><dt>入れるもの</dt><dd>{what}</dd></div>
-						<div><dt>入れる先</dt><dd>{where}</dd></div>
-						<div><dt>使える OS</dt><dd>{on}</dd></div>
+						<div><dt>手順の番号</dt><dd>{screen}</dd></div>
+						<div><dt>内容</dt><dd>{what}</dd></div>
+						<div><dt>インストール先</dt><dd>{where}</dd></div>
+						<div><dt>対応 OS</dt><dd>{on}</dd></div>
 					</dl>
 				</section>
 			))
@@ -292,61 +292,50 @@ const steps = [
 
 		<section class="commands" id="after">
 			<div class="about">
-				<h2><span class="phrase">「完了」のあとに、</span><span class="phrase">つなぐ</span></h2>
-				<p>はじめの 2 つは、エージェントを動かすマシンに <code>ssh</code> でつないで流します。アプリは、手元のパソコンで開きます。</p>
+				<h2><span class="phrase">インストールした</span><span class="phrase">あとにすること</span></h2>
+				<p>エージェントを実行するマシンで確認と通知の設定をしてから、手元のパソコンでアプリを開きます。</p>
 			</div>
 			<ol>
 				<li>
-					<h3>gasho-daemon を登録する</h3>
-					<div>
-						<pre tabindex="0"><code>gasho-hub pair</code></pre>
-						<p>Gasho サーバーを入れたマシンで流すと、登録コードが出ます。10 分のあいだ、1 回だけ使えます。</p>
-						<label class="paste"><span>出たコードをここに貼ると、次のコマンドに入ります</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
-						<div class="then"><pre tabindex="0"><code>gasho-daemon register \{"\n"}  --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre></div>
-						<p>Gasho サーバーと別のマシンで流すときは、<code>127.0.0.1</code> を Gasho サーバーのアドレスに変え、マシンごとに新しいコードを使います。</p>
-						<p>インストーラーが登録できるようになると、この手順は要らなくなります（<a href="https://github.com/4rtofl/Gasho.Epic/issues/1496">4rtofl/Gasho.Epic#1496</a>）。</p>
-					</div>
-				</li>
-				<li>
-					<h3>アプリから許可できるようにする</h3>
+					<h3>アプリから許可できるようにする（Claude Code）</h3>
 					<div>
 						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
-						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときと、計画の承認を待つときに、アプリで答えられるようになります。作業が終わったことの通知にも使います。エージェントを動かすマシンごとに流します。</p>
+						<p>エージェントを実行するマシンに <code>ssh</code> で接続し、マシンごとに実行します。Claude Code がコマンド実行の許可や計画の承認を求めてきたときに、アプリから答えられるようになります。作業が終わったことの通知にも使います。Claude Code を使わない場合は不要です。</p>
 					</div>
 				</li>
 				<li>
 					<h3>アプリを開く</h3>
 					<div>
 						{systems.map(({ id, put }) => <p class="first" data-system={id}><Fragment set:html={put} /></p>)}
-						<p>「ホーム」に、そのマシンの名前と「接続中」が出れば、つながっています。</p>
+						<p>「ホーム」にマシンの名前と「接続中」が表示されれば、接続は完了です。</p>
 					</div>
 				</li>
 				<li>
-					<h3>外からもつなぐ</h3>
+					<h3>外出先から接続する</h3>
 					<div>
-						<p class="first">先に Tailscale を入れたときは、もう済んでいます。はじめは、同じ LAN の中からだけつながります。会社や外出先からも使うときは、<a href="/docs/hub-setup/#tailscale-でつなぐ">Tailscale を入れて、アプリの URL を変えます</a>。マシンは、自動でスリープしない設定にしておきます。</p>
+						<p class="first">初期設定では、同じ LAN からだけ接続できます。会社や外出先からも使う場合は、<a href="/docs/hub-setup/#tailscale-で接続する">Tailscale を設定し、アプリに登録した Gasho サーバーの URL を変更します</a>（先に Tailscale を設定した場合は不要です）。マシンは、自動でスリープしない設定にしておいてください。</p>
 					</div>
 				</li>
 			</ol>
-			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。ターミナルで開いている Claude Code の会話は、<a href="/terminal/">続きから移せます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+			<p class="next">接続できたら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して最初のセッションを起動します</a>。ターミナルで進めている Claude Code の会話は、<a href="/terminal/">Gasho に引き継げます</a>。うまくいかない場合は、<a href="/docs/troubleshooting/">トラブルシューティング</a>をご覧ください。</p>
 		</section>
 
 		<section class="part" id="updates">
-			<h2><span class="phrase">入れたあとは、</span><span class="phrase">1 つの表で更新する</span></h2>
-			<p class="lead">もう一度開くと、どのマシンに何が入っているかが表で出ます。足りないものを入れ、古いものをまとめて更新できます。</p>
+			<h2><span class="phrase">インストーラーで</span><span class="phrase">まとめて更新する</span></h2>
+			<p class="lead">インストールしたあとにインストーラーをもう一度開くと、どのマシンに何がインストールされているかが一覧で表示されます。足りないものを追加したり、まとめて更新したりできます。</p>
 			<div class="figure"><Dashboard /></div>
 		</section>
 
-			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。</p>
+			<p class="next aside">SSH を使わない場合は、<a href="/docs/daemon-setup/">各マシンでコマンドを実行してインストールします</a>。</p>
 		</div>
 
 		<section class="files" id="files">
-			<h2>すべてのファイル</h2>
+			<h2><span class="phrase">ダウンロードできる</span><span class="phrase">ファイル</span></h2>
 			<table>
-				<thead><tr><th scope="col">OS</th><th scope="col">アプリ</th><th scope="col">インストーラー<span class="phrase">（別のマシンに入れる）</span></th></tr></thead>
+				<thead><tr><th scope="col">OS</th><th scope="col">アプリ</th><th scope="col">インストーラー<span class="phrase">（別のマシンに</span><span class="phrase">インストールする場合）</span></th></tr></thead>
 				<tbody>{systems.map(({ name, app, installer }) => <tr><th scope="row">{name}</th><td><a href={latest("Gasho.GPUI", app.file)}>ダウンロード</a><span>{app.size}</span></td><td><a href={latest("Gasho.Installer", installer.file)}>ダウンロード</a><span>{installer.size}</span></td></tr>)}</tbody>
 			</table>
-			<p>前の版は、GitHub の Releases にあります：<a href="https://github.com/4rtofl/Gasho.GPUI/releases">アプリ</a>・<a href="https://github.com/4rtofl/Gasho.Installer/releases">インストーラー</a></p>
+			<p>過去のバージョンは GitHub の Releases で公開しています：<a href="https://github.com/4rtofl/Gasho.GPUI/releases">アプリ</a>・<a href="https://github.com/4rtofl/Gasho.Installer/releases">インストーラー</a></p>
 		</section>
 	</div>
 	<Copy />
@@ -742,9 +731,6 @@ const steps = [
 	.commands li .first {
 		margin-top: 0;
 	}
-	.commands .then {
-		margin-top: 18px;
-	}
 	.commands .run {
 		margin: 14px 0;
 	}
@@ -931,7 +917,13 @@ const steps = [
 			font-size: 19px;
 		}
 		dl div {
-			grid-template-columns: 88px minmax(0, 1fr);
+			grid-template-columns: 104px minmax(0, 1fr);
+			gap: 0 10px;
+		}
+		/* These are sentences: beside their names, a line is too short. */
+		.first-in div {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 3px;
 		}
 		.part {
 			padding-top: 48px;
@@ -943,7 +935,7 @@ const steps = [
 		.files {
 			margin: 72px 0 96px;
 		}
-		.commands dl div {
+		.commands dl:not(.first-in) div {
 			grid-template-columns: 98px minmax(0, 1fr);
 		}
 		.files :is(th, td) {

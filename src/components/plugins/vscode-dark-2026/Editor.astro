@@ -34,7 +34,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		<div class="activities"><Files /><Search /><span><GitBranch /></span></div>
 		<div class="changes">
 			<p class="head">ソース管理<Ellipsis /></p>
-			<p class="message"><span>注文の型を、1 か所にまとめる</span></p>
+			<p class="message"><span>注文の型定義を統合</span></p>
 			<p class="commit">コミット<i data-spot="button"></i></p>
 			<p class="head">変更<i>{changes.length}</i></p>
 			{changes.map((name, i) => <p class:list={["file", { open: i === 0 }]}><span>{name}</span><small>api</small><b>M</b></p>)}

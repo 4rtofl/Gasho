@@ -16,7 +16,7 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 
 <div class="editor">
 	<p><b>VS Code</b></p>
-	<p class="message">型を 1 か所に</p>
+	<p class="message">型定義を統合</p>
 	<p class="commit">コミット</p>
 	<p>変更</p>
 	{["order.ts", "cart.ts", "invoice.ts"].map((name) => <p class="file"><span>{name}</span><span>M</span></p>)}
@@ -28,7 +28,7 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 				<div class="screen" style={asStyle(colors)}>
 					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
 					<p class="name">Gasho<i /></p>
-					<div class="answer"><b>型をまとめました</b><div class="source" set:text={source} /></div>
+					<div class="answer"><b>型定義を統合しました</b><div class="source" set:text={source} /></div>
 					<div class="say"><span>続けて指示する</span><i><ArrowUp /></i></div>
 				</div>
 			</div>

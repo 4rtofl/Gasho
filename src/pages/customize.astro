@@ -17,102 +17,107 @@ const both = "アプリとブラウザー";
 /** Whether some of these plugins show in the browser only, for now. */
 const away = (...ids: string[]) => browserOnly.some(({ id }) => ids.includes(id));
 const depths = [
-	{ id: "color", name: "色を変える", written: "JSON 1 つ", works: both },
+	{ id: "color", name: "配色を変える", written: "JSON ファイル 1 つ", works: both },
 	{
 		id: "parts",
-		name: "プラグインを足す",
-		written: "書かずに、カタログから入れる",
-		works: browserOnly.length > 0 ? `ブラウザー（${plugins.length - browserOnly.length} 個はアプリでも）` : both,
+		name: "プラグインを追加する",
+		written: "なし（カタログから選ぶ）",
+		works: browserOnly.length > 0 ? `ブラウザー（${plugins.length - browserOnly.length} 個はアプリでも動作）` : both,
 	},
 	{
 		id: "rules",
-		name: "プラグインの動きを変える",
-		written: "会話で頼むと、Claude が書く",
+		name: "プラグインの動作を変える",
+		written: "Claude が書き換える短いコード",
 		works: away("kanban") ? "ブラウザー" : both,
 	},
 	{
 		id: "own-parts",
 		name: "プラグインを作る",
-		written: "TypeScript か Rust",
-		works: typescriptInApp ? both : "ブラウザー（Rust ならアプリ）",
+		written: "TypeScript または Rust",
+		works: typescriptInApp ? both : "ブラウザー（Rust の場合はアプリ）",
 	},
-	{ id: "code", name: "本体を直す", written: "公開しているコードの、直したい行", works: "自分でビルドしたアプリ" },
+	{
+		id: "code",
+		name: "本体のコードを書き換える",
+		written: "公開リポジトリのソースコード",
+		works: "自分でビルドしたアプリ",
+	},
 ];
 const issue = "https://github.com/4rtofl/Gasho.Epic/issues/1678";
 const repositories = [
 	{ name: "Gasho.GPUI", does: "アプリ", language: "Rust" },
 	{ name: "Gasho.Hub", does: "Gasho サーバー", language: "Go" },
-	{ name: "Gasho.Daemon", does: "セッションを動かす gasho-daemon", language: "Rust" },
+	{ name: "Gasho.Daemon", does: "セッションを管理する gasho-daemon", language: "Rust" },
 ];
-const heads = ["要るもの", "元に戻すには"];
+const heads = ["必要なもの", "元に戻す方法"];
 const table = [
-	["Gasho サーバーのマシンで、コマンドを 1 つ", "プラグインの画面で、無効にする"],
-	["GitHub CLI へのログイン", "プラグインの画面で、無効にするか、外す"],
-	["カンバンのプラグインと、Claude Code", "会話で頼むか、別のプラグインを選ぶ"],
-	["プラグインの SDK と、Node.js 24（Rust で書くなら、Rust の開発環境）", "プラグインの画面で、外す"],
-	["Rust か Go の開発環境", "配っているアプリを入れ直す"],
+	["Gasho サーバーのマシンで実行するコマンド 1 つ", "プラグインの画面で無効にする"],
+	["GitHub CLI へのログイン", "プラグインの画面で無効にするか、外す"],
+	["カンバンのプラグインと Claude Code", "もう一度 Claude に指示するか、別のルールを選ぶ"],
+	["プラグインの SDK と Node.js 24（Rust で書く場合は Rust の開発環境）", "プラグインの画面で外す"],
+	["Rust または Go の開発環境", "配布版のアプリをインストールし直す"],
 ];
 ---
 
 <Page
-	title="色から本体まで作り変えられる — Gasho"
-	description="Gasho は、色を変えることから、アプリの本体を書き換えることまでできます。何を書くと、どこが変わるかを、5 つの段階で、動く画面とコードで見せます。"
+	title="カスタマイズ — Gasho"
+	description="Gasho をカスタマイズする 5 つの方法を、手軽なものから順に紹介します。必要なコードと、画面がどう変わるかを、操作しながら確認できます。"
 >
 	<div class="walk wrap">
 		<div class="text">
 			<section class="opening" data-depth="0">
-				<h1>色から本体まで、<br />作り変えられる。</h1>
-				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。手間の少ないものから 5 段階で、書くものと、変わる所を見せます。{browserOnly.length > 0 && "プラグインの多くは、いまはブラウザーで開く Gasho に出ます。"}</p>
+				<h1>配色からアプリ本体まで<br />自分で変えられる</h1>
+				<p class="lead">Gasho をカスタマイズする 5 つの方法を、手軽なものから順に紹介します。必要なコードと、画面がどう変わるかを、操作しながら確認できます。{browserOnly.length > 0 && "プラグインの多くは、今のところブラウザーで開いた Gasho でだけ動きます。"}</p>
 				<ul class="phone">{depths.map(({ id, name }) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
 			</section>
 
 			<section id="color" data-depth="1">
 				<Lines depth={1} />
-				<h2>色を変える</h2>
-				<p>配色は、色の名前と値を書いた JSON 1 つです。コードの中の色の四角を押して、値を変えてみてください。画面がその色になります。</p>
-				<div class="choices" role="group" aria-label="元にする配色">
+				<h2>配色を変える</h2>
+				<p>配色は、色の名前と値を書いた JSON ファイルで決まります。コードの中の色の四角を押して値を変えると、画面の見本も変わります。</p>
+				<div class="choices" role="group" aria-label="ベースにする配色">
 					{themes.map(({ name }) => <button type="button" data-theme-of={name}>{name}</button>)}
 				</div>
 				<div class="inline"><Written depth={1} /></div>
-				<p>コードを、上に出ている名前で保存します。Gasho サーバーのマシンで次を流すと、アプリとブラウザーの画面が、この色になります。</p>
+				<p>コードの上に書かれているファイル名で保存し、Gasho サーバーのマシンで次のコマンドを実行すると、アプリとブラウザーの画面がこの配色になります。</p>
 				<pre><code>gasho-hub plugin add my-theme</code></pre>
-				<p class="note">ほかのテーマを入れていたら、先にアプリの「プラグイン」で無効にします。このコマンドで入れたときは、前のテーマが自動では外れません。文字や線の一部は、暗い地に合わせた色のまま残るので、いまは、暗い配色が向いています。</p>
+				<p class="note">ほかのテーマをインストールしている場合は、先にアプリの「プラグイン」で無効にしてください。コマンドでインストールしたときは、前のテーマが自動では無効になりません。文字や線の一部にはダークテーマ用の色が残るので、今のところは暗い配色をおすすめします。</p>
 			</section>
 
 			<section id="parts" data-depth="2">
 				<Lines depth={2} />
-				<h2>プラグインを足す</h2>
-				<p>タブ・ボタン・パネル・ページは、プラグインで足します。カタログに 14 個あり、入れると、起動し直さずに画面に出ます。スイッチで、入れたり外したりしてみてください。</p>
+				<h2>プラグインを追加する</h2>
+				<p>プラグインを使うと、タブ・ボタン・パネル・ページを追加できます。カタログには {plugins.length} 個あり、インストールすると、再起動しなくても画面に反映されます。スイッチを切り替えて、画面がどう変わるかを確認できます。</p>
 				<div class="inline"><Written depth={2} /></div>
-				{away("github-implement", "remote-control-shell", "ok", "kanban") && <p class="note">この 4 つは、いまはブラウザーで開く Gasho に出ます。アプリに出す作業は、<a href={issue}>この Issue</a> で進めています。</p>}
-				<p class="more"><a href="/plugins/">14 個のプラグインを見る</a></p>
+				{away("github-implement", "remote-control-shell", "ok", "kanban") && <p class="note">この 4 つは、今のところブラウザーで開いた Gasho でだけ動きます。アプリへの対応は<a href={issue}>こちらの Issue</a> で進めています。</p>}
+				<p class="more"><a href="/plugins/">プラグインの一覧を見る</a></p>
 			</section>
 
 			<section id="rules" data-depth="3">
 				<Lines depth={3} />
-				<h2>プラグインの動きを変える</h2>
-				<p>足したプラグインの動き方も、変えられます。たとえばカンバンは、どのカードをどの列に置くかを、短い TypeScript のファイルで決めています。画面の横の欄で頼むと、Claude がそのファイルを書き直し、カードがその場で動きます。</p>
-				<div class="choices requests" role="group" aria-label="頼むこと">
+				<h2>プラグインの動作を変える</h2>
+				<p>追加したプラグインの動作も変えられます。たとえばカンバンでは、どのカードをどの列に置くかを、短い TypeScript のファイルで決めています。画面の横のチャット欄で指示すると、Claude がこのファイルを書き換え、書き終えるとカードの配置が変わります。</p>
+				<div class="choices requests" role="group" aria-label="Claude への指示">
 					{requests.map(({ id, text }) => <button type="button" data-request={id} data-phrases>{text}</button>)}
 				</div>
 				<div class="inline"><Written depth={3} /></div>
-				<p class="note">{away("kanban") && "カンバンは、いまはブラウザーで開く Gasho に出ます。"}Claude に頼んで書き直させる欄は、Beta 機能です。自分でファイルを書き直しても、同じように変わります。</p>
+				<p class="note">Claude に指示するチャット欄は Beta 機能です。ファイルを自分で書き換えても、同じように変えられます。</p>
 			</section>
 
 			<section id="own-parts" data-depth="4">
 				<Lines depth={4} />
 				<h2>プラグインを作る</h2>
-				<p>カタログに無いものは、自分で作れます。画面は React と TypeScript、マシンで動く処理は Node.js で書きます。ボタンや画面は、サイドバーや入力欄の下など、<a href="/docs/plugins/#画面に足せる場所">18 か所</a>に出せます。</p>
-				<p>コードの中のボタンの名前を、書き換えてみてください。作っているフォルダーを Gasho につないでおくと、このように、保存するたびに画面が入れ替わります。</p>
+				<p>カタログにない機能は、プラグインとして自作できます。画面は React と TypeScript、エージェントを実行するマシンで動く処理は Node.js か Rust で書きます。ボタンや画面は、サイドバーや入力欄の下など <a href="/docs/plugins/#画面に追加できる場所">18 か所</a>に追加できます。</p>
+				<p>コードの中のボタンの名前を書き換えると、画面の見本も変わります。実際に作るときも、作業中のフォルダーを Gasho に読み込ませておけば、保存するたびに画面が更新されます。</p>
 				<div class="inline"><Written depth={4} /></div>
-				{!typescriptInApp && <p class="note">TypeScript で書いたものは、いまはブラウザーで開く Gasho に出ます。アプリに出すには、Rust で書きます。いま Rust で足せるのは、回答の文を選んだときに、すぐそばに開く小さな画面だけです。</p>}
-				<p class="more"><a href="/docs/plugins/">この「変更」のボタンを作る手順</a></p>
+				{!typescriptInApp && <p class="note">TypeScript で作ったプラグインは、今のところブラウザーで開いた Gasho でだけ動きます。アプリで動かすには Rust で書きますが、現時点で追加できるのは、回答の文を選んだときに表示されるポップアップだけです。</p>}
+				<p class="more"><a href="/docs/plugins/">この「変更」ボタンの作り方を見る</a></p>
 			</section>
 
 			<section id="code" data-depth="5">
 				<Lines depth={5} />
-				<h2>本体を直す</h2>
-				<p>プラグインで変えられない所は、本体のコードを直します。たとえば、作業中を示す橙はテーマでは変えられず、アプリのコードの 1 行で決まっています。</p>
+				<h2>本体のコードを書き換える</h2>
+				<p>プラグインで変えられない部分は、本体のソースコードを書き換えます。たとえば、作業中を示すオレンジ色はテーマでは変えられず、アプリのコードの 1 行で決まっています。</p>
 				<div class="inline"><Written depth={5} /></div>
 				<ul class="repositories">
 					{
@@ -121,21 +126,21 @@ const table = [
 						))
 					}
 				</ul>
-				<p class="note">ライセンスは MPL-2.0 です。直したものを人に配るときは、直したファイルのコードも公開します。自分で使うだけなら、要りません。</p>
+				<p class="note">ライセンスは MPL-2.0 です。変更したものを配布する場合は、変更したファイルのソースコードを、受け取る人が入手できるようにする必要があります。自分で使うだけなら、その必要はありません。</p>
 			</section>
 		</div>
 
 		<div class="stage">
 			<div class="window">
-				<div class="seen" role="img" aria-label="Gasho の画面。はじめは、もとの画面と、色を変えてタブ・ボタン・パネルを足した画面を、左右に半分ずつ見せる。そのあとは、左の説明の段階に合わせて、色・プラグイン・カンバンの並び・ボタンの名前・作業中の色が変わる"><div aria-hidden="true"><App /></div></div>
+				<div class="seen" role="img" aria-label="Gasho の画面の見本。最初は、元の画面と、配色を変えてタブ・ボタン・パネルを追加した画面を左右に半分ずつ表示する。その後は、読んでいる説明に合わせて、配色・プラグイン・カンバンの配置・ボタンの名前・作業中の色が変わる"><div aria-hidden="true"><App /></div></div>
 				<div class="split">
-					<div class="line" aria-hidden="true"><span>もとの画面</span><i><MoveHorizontal size={16} /></i><span>作り変えた画面</span></div>
-					<input type="range" min="0" max="100" value="47" step="1" aria-label="もとの画面と、作り変えた画面の境" />
+					<div class="line" aria-hidden="true"><span>元の画面</span><i><MoveHorizontal size={16} /></i><span>カスタマイズ後の画面</span></div>
+					<input type="range" min="0" max="100" value="47" step="1" aria-label="元の画面とカスタマイズ後の画面の境界" />
 				</div>
 			</div>
 			<div class="under">
 				<ol data-of="0">
-					<li class="names" aria-hidden="true"><span>段階</span><span>書くもの</span><span>いま動くところ</span></li>
+					<li class="names" aria-hidden="true"><span>方法</span><span>必要なコード</span><span>使える画面</span></li>
 					{depths.map(({ id, name, written, works }) => <li><a href={`#${id}`}><b>{name}</b><span>{written}</span><span class="works">{works}</span></a></li>)}
 				</ol>
 				{([1, 2, 3, 4, 5] as const).map((depth) => <div data-of={depth} hidden><Written depth={depth} /></div>)}
@@ -145,8 +150,8 @@ const table = [
 
 	<section class="back wrap" id="back">
 		{depths.map((_, i) => <span class="end" style={`--number: ${i}`} aria-hidden="true" />)}<span class="ends" aria-hidden="true"></span>
-		<h2><span class="phrase">どの段階からでも、</span><span class="phrase">元に戻せる</span></h2>
-		<div class="table"><Table heads={["段階", ...heads]} rows={depths.map(({ id, name }, i) => ({ name, href: `#${id}`, cells: table[i] ?? [] }))} /></div>
+		<h2><span class="phrase">必要なものと</span><span class="phrase">元に戻す方法</span></h2>
+		<div class="table"><Table heads={["方法", ...heads]} rows={depths.map(({ id, name }, i) => ({ name, href: `#${id}`, cells: table[i] ?? [] }))} /></div>
 		<div class="action"><a class="button" href="/download/">ダウンロード</a><a class="quiet" href="/plugins/">カタログを見る</a><a class="quiet" href="/docs/plugins/">プラグインを作る</a></div>
 	</section>
 	<Copy />

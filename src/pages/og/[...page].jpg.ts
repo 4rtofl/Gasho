@@ -35,10 +35,10 @@ export const getStaticPaths = (async () => {
 		versions,
 		plugins.map(({ name }) => name),
 	);
-	for (const { id, name, does } of plugins) {
+	for (const { id, name, use } of plugins) {
 		const picture = pictures[id];
-		if (!picture) throw new Error(`プラグイン ${id} の、共有したときの絵がありません（src/og/plugins.ts）`);
-		cards[`plugins/${id}`] = { tag: "プラグイン", title: lines(name), about: does, picture: picture() };
+		if (!picture) throw new Error(`プラグイン ${id} の OGP 画像がありません（src/og/plugins.ts）`);
+		cards[`plugins/${id}`] = { tag: "プラグイン", title: lines(name), about: use, picture: picture() };
 	}
 	for (const { entry, title, path } of (await docs()).flatMap(({ docs }) => docs)) {
 		const heads = [...(entry.body ?? "").matchAll(/^## (.+)$/gm)].map(([, head = ""]) => head.replaceAll("`", ""));

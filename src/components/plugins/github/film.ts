@@ -5,14 +5,14 @@
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const request = "日付がタイムゾーンで 1 日ずれている。直して";
+export const request = "日付がタイムゾーンで 1 日ずれているので修正して";
 const typed = typing(request, 60);
 
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "落ちた理由を、ログの末尾で読む",
-			about: "落ちたジョブは、開いた状態で出ます。",
+			name: "失敗した原因をログの末尾で見つける",
+			about: "失敗したジョブは、最初から開いた状態で表示されます。",
 			length: 7200,
 			beats: [
 				{ at: 0, moment: "runs", look: beside },
@@ -21,8 +21,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "直させて、通るまで見る",
-			about: "会話で頼むと、次の実行がパネルに出て、結果まで替わります。",
+			name: "修正を指示して、成功するまで見届ける",
+			about: "新しい実行もパネルに表示され、終わると結果に変わります。",
 			length: 15600 + typed,
 			beats: [
 				{ at: 0, moment: "read", look: { at: "log", zoom: 2.5, phone: 1 } },

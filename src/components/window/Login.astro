@@ -14,7 +14,7 @@ import Turn from "./Turn.astro";
 
 const steps = [
 	{
-		name: "落ちる原因を調べる",
+		name: "クラッシュの原因を調べる",
 		now: during(["asked", "found"]),
 		done: during(["found"]),
 		tools: [
@@ -24,14 +24,14 @@ const steps = [
 		],
 	},
 	{
-		name: "エラーを直す",
+		name: "エラーを修正する",
 		later: during(["empty", "found"]),
 		now: during(["found", "fixed"]),
 		done: during(["fixed"]),
 		tools: [{ name: "Edit", on: "src/LoginForm.tsx" }],
 	},
 	{
-		name: "テストを足す",
+		name: "テストを追加する",
 		later: during(["empty", "fixed"]),
 		now: during(["fixed", "tested"]),
 		done: during(["tested"]),
@@ -41,7 +41,7 @@ const steps = [
 		],
 	},
 	{
-		name: "PR を出す",
+		name: "PR を作成する",
 		later: during(["empty", "tested"]),
 		now: during(["tested", "created"]),
 		done: during(["created"]),
@@ -59,17 +59,17 @@ const steps = [
 ];
 ---
 
-<Session name="ログインのエラー" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" folder="login-error" idle={during(["empty", "asked"])} busy={during(["asked"])}>
+<Session name="ログインエラー" others={["レビュー対応"]} machine="mac-mini" repository="sample-app" folder="login-error" idle={during(["empty", "asked"])} busy={during(["asked"])}>
 	<div {...during(["empty", "asked"])}>
-		<Turn heading="1 件目 · あなた · 11:02">ログインの画面を試して</Turn>
-		<Answer state="完了 11:06 · 4 分" conclusion="パスワードが違うと、画面が落ちます">
-			<p>ログインの画面を、3 とおり試しました。</p>
+		<Turn heading="1 件目 · あなた · 11:02">ログイン画面の動作を確認して</Turn>
+		<Answer state="完了 11:06 · 4 分" conclusion="パスワードを間違えると画面がクラッシュします">
+			<p>ログイン画面で 3 つのケースを試しました。</p>
 			<table>
 				<tbody>
-					<tr><th>試したこと</th><th>結果</th></tr>
-					<tr><td>正しいパスワードを入れる</td><td>ログインできた</td></tr>
-					<tr><td>何も入れずに送る</td><td>欄の下にエラーが出た</td></tr>
-					<tr><td>違うパスワードを入れる</td><td><b>画面が落ちた</b></td></tr>
+					<tr><th>操作</th><th>結果</th></tr>
+					<tr><td>正しいパスワードを入力</td><td>ログイン成功</td></tr>
+					<tr><td>未入力のまま送信</td><td>入力欄の下にエラーを表示</td></tr>
+					<tr><td>誤ったパスワードを入力</td><td><b>画面がクラッシュ</b></td></tr>
 				</tbody>
 			</table>
 		</Answer>
@@ -82,18 +82,18 @@ const steps = [
 		<i class="upper" data-spot="answer"></i>
 		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
 		<div class="answered">
-			<Answer state="作業中 · 11:22 から" conclusion="落ちるのを直して、PR #42 を出した">
-				<p>パスワードが違うときに、<code>LoginForm</code> が <code>undefined</code> を読んで落ちていました。</p>
+			<Answer state="作業中 · 11:22 から" conclusion="ログインエラーを修正し、PR #42 を作成しました">
+				<p>パスワードを間違えると、<code>LoginForm</code> が <code>undefined</code> を参照してクラッシュしていました。</p>
 				<ul>
-					<li>エラーの文を、欄の下に出すようにした</li>
-					<li>パスワードが違うときのテストを 2 件足した</li>
+					<li>入力欄の下にエラーメッセージを表示</li>
+					<li>パスワードを間違えた場合のテストを 2 件追加</li>
 				</ul>
-				<p>CI が終わったら、結果を報告します。</p>
+				<p>CI が終わったら結果を報告します。</p>
 			</Answer>
 			<div class="beside">
 				<Steps
 					steps={steps.map(({ name }) => name)}
-					waits={{ on: "PR #42 の CI が終わる", then: "CI の結果を報告する" }}
+					waits={{ on: "PR #42 の CI の終了", then: "CI の結果を報告する" }}
 				/>
 			</div>
 		</div>

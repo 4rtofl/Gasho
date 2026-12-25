@@ -13,17 +13,17 @@ import Once from "./Once.astro";
 /** In the order they are drawn in. */
 const sessions = [
 	{
-		name: "登録の画面",
+		name: "登録画面",
 		place: "feat/sign-up · build-server",
 		model: "claude-opus-5-6",
 		ago: "いま",
 		asks: "質問への回答を待っています",
 	},
-	{ name: "ログインのエラー", place: "fix/login-error · mac-mini", model: "claude-opus-5-6", ago: "いま" },
+	{ name: "ログインエラー", place: "fix/login-error · mac-mini", model: "claude-opus-5-6", ago: "いま" },
 	{ name: "README", place: "docs/readme · mac-mini", model: "claude-sonnet-5-6", ago: "4 分前" },
-	{ name: "依存の更新", place: "chore/update-deps · build-server", model: "gpt-6.2", ago: "9 分前" },
-	{ name: "トップ", place: "feat/top-page · gpu-server", model: "gemini-4-neon", ago: "12 分前" },
-	{ name: "API の型", place: "feat/api-types · build-server", model: "gpt-6.2", ago: "3 時間前", idle: true },
+	{ name: "依存関係の更新", place: "chore/update-deps · build-server", model: "gpt-6.2", ago: "9 分前" },
+	{ name: "トップページ", place: "feat/top-page · gpu-server", model: "gemini-4-neon", ago: "12 分前" },
+	{ name: "API の型定義", place: "feat/api-types · build-server", model: "gpt-6.2", ago: "3 時間前", idle: true },
 ];
 /** Before it asks, that one is after those that have done something since. */
 const LAST = 4;
@@ -33,8 +33,8 @@ const from = (i: number) => {
 	return `--x: ${(was % 2) - (i % 2)}; --y: ${Math.floor(was / 2) - Math.floor(i / 2)}; --below: ${i === 0 ? 2 : -1}`;
 };
 const choices = [
-	{ name: "入力欄の下（推奨）", about: "直す欄が、すぐに分かります。" },
-	{ name: "画面の上", about: "まとめて読めます。" },
+	{ name: "入力欄の下（推奨）", about: "修正する欄がすぐに分かります。" },
+	{ name: "画面の上部", about: "まとめて確認できます。" },
 ];
 ---
 
@@ -61,15 +61,15 @@ const choices = [
 		<div class="crop opened">
 			<div class="header">
 				<small><ArrowLeft size={12} />ホーム</small>
-				<div><b>登録の画面</b><span class="badge"><i />確認待ち</span></div>
+				<div><b>登録画面</b><span class="badge"><i />確認待ち</span></div>
 				<small>build-server · /work/sign-up</small>
 			</div>
-			<div class="turn"><small>3 件目 · あなた · 13:58</small>入力を確かめて、間違いを知らせて</div>
-			<div class="now"><LoaderCircle size={15} /><span><small>いまの様子</small>登録の画面に、入力の確認を足しています。</span></div>
+			<div class="turn"><small>3 件目 · あなた · 13:58</small>入力チェックを追加して</div>
+			<div class="now"><LoaderCircle size={15} /><span><small>いまの様子</small>登録画面に入力チェックを追加しています。</span></div>
 			<div class="question">
 				<div class="kind"><MessageCircleQuestion size={15} />Claude からの質問</div>
-				<span class="chip">エラーの文</span>
-				<b>入力の間違いは、どこに出しますか？</b>
+				<span class="chip">エラー表示</span>
+				<b>入力エラーはどこに表示しますか？</b>
 				{
 					choices.map(({ name, about }, i) => (
 						<div class:list={["choice", { chosen: i === 0 }]}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></div>

@@ -6,9 +6,9 @@
 /** What Gasho goes through, and between which two of them each trouble is. */
 const stops = [
 	{ name: "アプリ", where: "手元のパソコン" },
-	{ name: "Gasho サーバー", where: "いつも動くマシン" },
-	{ name: "gasho-daemon", where: "エージェントのマシン" },
-	{ name: "Claude Code", where: "エージェントのマシン" },
+	{ name: "Gasho サーバー", where: "常時稼働のマシン" },
+	{ name: "gasho-daemon", where: "エージェントを実行" },
+	{ name: "Claude Code", where: "gasho-daemon と同じマシン" },
 ];
 const troubles: {
 	id: string;
@@ -23,27 +23,27 @@ const troubles: {
 }[] = [
 	{
 		id: "app",
-		name: "アプリがつながらない",
+		name: "アプリが接続できない",
 		cut: 0,
-		first: "アプリを入れたパソコンの、ブラウザーで開く",
+		first: "アプリを使うパソコンのブラウザーで開く",
 		run: "http://<Gasho サーバー>:7742/api/health",
 		look: [
-			{ bad: '{"ok":true,…}', so: "つながる。アプリで「再接続」を押す" },
+			{ bad: '{"ok":true,…}', so: "接続できる状態。アプリで「再接続」を押す" },
 			{ bad: "forbidden", so: "このパソコンのネットワークを許可する" },
-			{ bad: "つながらない", so: "アドレスと、サーバーが動いているかを見る" },
+			{ bad: "接続できない", so: "アドレスとサーバーの状態を確認する" },
 		],
-		href: "#アプリがつながらない",
+		href: "#アプリが接続できない",
 	},
 	{
 		id: "machine",
 		name: "マシンがオフラインのまま",
 		cut: 1,
-		first: "エージェントのマシンで流す",
+		first: "gasho-daemon をインストールしたマシンで実行する",
 		run: "gasho-daemon doctor",
 		look: [
-			{ bad: "✗ 登録", so: "登録コードで登録し直す" },
-			{ bad: "✗ Gasho サーバー", so: "アドレスと、許可したネットワークを見る" },
-			{ bad: "! daemon", so: "止まっているので、動かす" },
+			{ bad: "✗ 登録", so: "新しい登録コードで登録し直す" },
+			{ bad: "✗ Gasho サーバー", so: "アドレスと許可したネットワークを確認する" },
+			{ bad: "! daemon", so: "gasho-daemon service install で起動する" },
 		],
 		href: "#マシンがオフラインのまま",
 	},
@@ -51,38 +51,38 @@ const troubles: {
 		id: "session",
 		name: "セッションが起動しない",
 		cut: 2,
-		first: "エージェントのマシンで流す",
+		first: "gasho-daemon をインストールしたマシンで実行する",
 		run: "gasho-daemon doctor",
 		look: [
-			{ bad: "✗ Claude Code", so: "入れて、ログインする" },
-			{ bad: "! 端末", so: "起動できない。その下の → の直し方を見る" },
-			{ bad: "✗ も ! も無い", so: "もう一度起動して、出た文を上の欄で探す" },
+			{ bad: "✗ Claude Code", so: "インストールしてログインする" },
+			{ bad: "! 端末", so: "起動できない状態。→ の対処法を確認する" },
+			{ bad: "✗ も ! もない", so: "もう一度起動し、メッセージを上の欄で検索する" },
 		],
 		href: "#セッションが起動しない",
 	},
 	{
 		id: "notice",
-		name: "確認や通知が来ない",
+		name: "確認や通知が届かない",
 		cut: 2,
-		first: "エージェントのマシンで流す",
+		first: "gasho-daemon をインストールしたマシンで実行する",
 		run: "gasho-daemon doctor",
 		look: [
-			{ bad: "! hooks", so: "gasho-daemon hooks install を流す" },
-			{ bad: "✗ hooks", so: "同じコマンドで、入れ直す" },
-			{ bad: "✓ hooks", so: "アプリの設定の「通知」を見る" },
+			{ bad: "! hooks", so: "gasho-daemon hooks install を実行する" },
+			{ bad: "✗ hooks", so: "同じコマンドで設定し直す" },
+			{ bad: "✓ hooks", so: "アプリの設定の「通知」を確認する" },
 		],
-		href: "#確認や通知が来ない",
+		href: "#確認や通知が届かない",
 	},
 	{
 		id: "update",
 		name: "更新できない",
 		stops: [1, 2],
-		first: "アプリの「端末」の画面か、上の帯で、理由を読む",
+		first: "アプリの「端末」画面か上部のバナーで、理由を確認する",
 		run: "… への更新に失敗しました（…）。何も変えていません。",
 		look: [
-			{ bad: "残っている", so: "指示が送られてから、もう一度" },
-			{ bad: "読めない", so: "マシンのネットワークを見る" },
-			{ bad: "自動で戻した", so: "前の版で動いている。ログを見る" },
+			{ bad: "残っているので", so: "指示の送信が終わってから、再度更新する" },
+			{ bad: "読めませんでした", so: "マシンのネットワークを確認する" },
+			{ bad: "自動で戻しました", so: "以前のバージョンで動作中。ログを確認する" },
 		],
 		href: "#更新できない",
 	},
@@ -90,7 +90,7 @@ const troubles: {
 ---
 
 <figure class="trouble">
-	<div class="choices" role="radiogroup" aria-label="起きていること">
+	<div class="choices" role="radiogroup" aria-label="症状">
 		{troubles.map(({ id, name }, i) => <label><input type="radio" name="trouble" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
 	</div>
 	<div class="panels" aria-live="polite">
@@ -101,17 +101,17 @@ const troubles: {
 						{stops.map(({ name, where }, i) => (
 							<li class:list={{ own: own.includes(i), cut: cut === i, beyond: cut !== undefined && i > cut }}>
 								<b>{name}</b><span>{where}</span>
-								{own.includes(i) && <span class="hidden">（ここで止まっている）</span>}
-								{cut === i && <span class="hidden">（この先が切れている）</span>}
+								{own.includes(i) && <span class="hidden">（ここで停止しています）</span>}
+								{cut === i && <span class="hidden">（この先の接続が切れています）</span>}
 							</li>
 						))}
 					</ol>
 					<div class="first">
 						<p>{first}</p>
 						<code class="run">{run}</code>
-						<p class="heads" aria-hidden="true"><span>出たもの</span><span>すること</span></p>
+						<p class="heads" aria-hidden="true"><span>表示</span><span>対処法</span></p>
 						<dl>{look.map(({ bad, so }) => <div><dt>{bad}</dt><dd>{so}</dd></div>)}</dl>
-						<a href={href}>くわしい直し方</a>
+						<a href={href}>詳しい対処法</a>
 					</div>
 				</div>
 			))

@@ -30,11 +30,11 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 
 <Once>
 	<div class="trial">
-		<div class="requests" role="group" aria-label="Claude に頼むこと">
+		<div class="requests" role="group" aria-label="Claude への指示">
 			{
 				requests.map(({ id, text, card, now }) => (
 					<button type="button" data-request={id} aria-pressed={id === pressed.id ? "true" : "false"}>
-						<span>{text}<small class="now">{now}</small><small class="then">{card} が、自分の番へ移った</small></span>
+						<span>{text}<small class="now">{now}</small><small class="then">{card} を「自分の番」に移動</small></span>
 						<i><ArrowUp size={16} /><LoaderCircle size={16} /><Check size={15} stroke-width={2.6} /></i>
 					</button>
 				))
@@ -61,7 +61,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 													<div class="chips">{card.chip && <span>{card.chip}</span>}{card.session && <span><i />{card.session}</span>}</div>
 												</div>
 											)}
-											{card.is && card.home === name && <div class="place" data-place={card.is} hidden={!gone(card, name)}>{first?.name}へ移った</div>}
+											{card.is && card.home === name && <div class="place" data-place={card.is} hidden={!gone(card, name)}>{first?.name}へ移動</div>}
 										</>
 									))}
 								</div>
@@ -73,12 +73,12 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			<div class="chat" aria-hidden="true">
 				<div class="bar"><b>プラグインを作る</b><span>my-board</span></div>
 				<div class="talk">
-					<div data-turn="" hidden><small>1 件目 · あなた</small>全部「自分の番」にあるので、進み具合で列に分けて</div>
+					<div data-turn="" hidden><small>1 件目 · あなた</small>全部「自分の番」に入っているので、進捗ごとに列を分けて</div>
 					{requests.map(({ id, text }) => <div data-turn={id} hidden={id !== pressed.id}><small>続き · あなた</small>{text}</div>)}
-					<div class="working" hidden><LoaderCircle /><span><small>いまの様子</small>列の決め方を書き直しています。</span></div>
+					<div class="working" hidden><LoaderCircle /><span><small>いまの様子</small>列を決めるルールを書き換えています。</span></div>
 					<div class="answer">
 						<small>Claude</small>
-						<b data-turn="" hidden>カードを、進み具合に合う列に置くようにした</b>
+						<b data-turn="" hidden>進捗に応じてカードを列に分けるようにしました</b>
 						{requests.map(({ id, answer }) => <b data-turn={id} hidden={id !== pressed.id} set:html={phrases(answer)} />)}
 						<div class="rule">
 							<small>my-board/index.ts</small>
@@ -90,7 +90,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 				</div>
 			</div>
 		</div>
-		<p class="note">実際は、Claude が書き終わるまで待ちます。</p>
+		<p class="note">実際には、Claude がコードを書き終えるまで時間がかかります。</p>
 		<p class="said" aria-live="polite"></p>
 	</div>
 </Once>

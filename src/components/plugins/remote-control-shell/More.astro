@@ -7,24 +7,24 @@
 import More from "../kit/More.astro";
 ---
 
-<More title="入力欄の「!」とは、こう使い分けます" text="Gasho では、入力欄に「!」から始まる文を送っても、コマンドを動かせます。Claude に結果を見せたいかどうかで選びます。">
+<More title="入力欄の「!」との使い分け" text="Gasho の入力欄では、「!」で始まる文を送ってコマンドを実行することもできます。結果を Claude にも読ませたいときは「!」、自分だけで確認したいときはこのシェルを使います。">
 	<div class="sides">
 		<div>
 			<div class="talk"><div class="card"><p><s>!</s> npm test</p><p class="out">148 passed</p></div></div>
-			<h3>Claude に読ませたい</h3>
+			<h3>「!」で実行した場合</h3>
 			<ul>
-				<li>コマンドと出力が、会話に入ります。</li>
-				<li>作業中に送ると、Claude の作業が終わってから動きます。</li>
-				<li>出力は、終わってからまとめて出ます。</li>
+				<li>コマンドと出力が会話に追加され、Claude も読みます。</li>
+				<li>作業中に送った場合は、Claude の作業が終わってから実行されます。</li>
+				<li>出力は、実行が終わってからまとめて表示されます。</li>
 			</ul>
 		</div>
 		<div>
 			<div class="shell"><p><u>you@build-server</u>:<b>/work/sign-up</b>$ npm test</p><p>148 passed</p><p><u>you@build-server</u>:<b>/work/sign-up</b>$ <i></i></p></div>
-			<h3>自分だけで確かめたい</h3>
+			<h3>Remote Control Shell で実行した場合</h3>
 			<ul>
-				<li>打った文字も出力も、会話には入りません。</li>
-				<li>Claude が作業していても、すぐ動きます。</li>
-				<li>vim のほか、パスワードや y/n を聞くコマンドも使えます。</li>
+				<li>入力したコマンドと出力は、会話に追加されません。</li>
+				<li>Claude の作業中でも、すぐに実行されます。</li>
+				<li>vim や、パスワードや y/n の入力を求めるコマンドも使えます。</li>
 			</ul>
 		</div>
 	</div>

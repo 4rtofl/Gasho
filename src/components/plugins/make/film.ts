@@ -18,8 +18,8 @@ const linked = typing(link, COMMAND);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "1 行に、よく送る指示を書く",
-			about: "この配列に書いた数だけ、ボタンができます。",
+			name: "よく使う指示を配列に書く",
+			about: "配列に書いた数だけ、ボタンが作られます。",
 			length: 5000 + typed + built,
 			beats: [
 				{ at: 0, moment: "empty" },
@@ -32,8 +32,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "ビルドして、Gasho につなぐ",
-			about: "会話の下に、そのまま出ます。押すと送ります。",
+			name: "ビルドして Gasho にインストールする",
+			about: "会話の下にボタンが表示され、押すと指示が送信されます。",
 			length: 9400 + linked,
 			beats: [
 				{ at: 0, moment: "linking" },
@@ -45,8 +45,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "書き足して保存すると、すぐ増える",
-			about: "開いている画面が、読み直さなくても入れ替わります。",
+			name: "保存するとすぐに反映される",
+			about: "ページを再読み込みしなくても、表示が更新されます。",
 			length: 7300 + more,
 			beats: [
 				{ at: 0, moment: "ready" },

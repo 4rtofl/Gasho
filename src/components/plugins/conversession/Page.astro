@@ -50,33 +50,33 @@ const turns = [
 		who: 1,
 		waits: during(["open", "one"]),
 		said: during(["one"]),
-		text: "トークンですね。あとでアプリを作るなら、同じ API をそのまま呼べます。",
+		text: "トークンがよいと思います。将来アプリを作る場合も、同じ API をそのまま使えます。",
 	},
 	{
 		who: 0,
 		waits: during(["open", "two"]),
 		said: during(["two"]),
 		right: true,
-		text: "Cookie に HttpOnly を付けます。画面に混ざったスクリプトから、読まれないので。",
+		text: "HttpOnly の Cookie を推します。スクリプトから読み取れないので、盗まれにくいです。",
 	},
 	{
 		who: 2,
 		waits: during(["open", "three"]),
 		said: during(["three"]),
-		text: "先に、どこから使うのかを決めませんか。それで答えが変わります。",
+		text: "先に、どこで使うかを決めませんか。それで結論が変わります。",
 	},
 	{
 		who: 0,
 		said: during(["floor"]),
 		right: true,
-		text: "確かに。ブラウザーだけなら Cookie、アプリもあるならトークンを足す形です。",
-		aside: "CSRF の対策が要ることは、まだ誰も言っていない。",
+		text: "確かに。ブラウザーだけなら Cookie、アプリもあるならトークンを追加する形ですね。",
+		aside: "CSRF 対策の必要性には、まだ誰も触れていない。",
 	},
 	{
 		who: 1,
 		waits: during(["floor", "held"]),
 		said: during(["held"]),
-		text: "アプリの予定しだいですね。いつ作るのかが分かれば、決められます。",
+		text: "アプリの予定次第ですね。時期が分かれば決められます。",
 	},
 	{ you: word, said: during(["spoke"]) },
 	{
@@ -84,13 +84,13 @@ const turns = [
 		waits: during(["spoke", "six"]),
 		said: during(["six"]),
 		right: true,
-		text: "それなら Cookie だけで足ります。残りは、期限をどうするかです。",
+		text: "それなら Cookie だけで十分です。残る論点は有効期限です。",
 	},
 	{
 		who: 0,
 		waits: during(["turn-two", "seven"]),
 		said: during(["seven"]),
-		text: "14 日で切れて、使うたびに延びる形でどうですか。",
+		text: "有効期限は 14 日で、使うたびに延長する形でどうでしょうか。",
 	},
 	{ note: "まとめに入ります（ラスト1周）。", said: during(["last"]) },
 	{
@@ -99,14 +99,14 @@ const turns = [
 		waits: during(["last", "last-one"]),
 		said: during(["last-one"]),
 		right: true,
-		text: "Cookie で、異論はありません。",
+		text: "Cookie で異論ありません。",
 	},
 	{
 		who: 2,
 		last: true,
 		waits: during(["last-one", "last-two"]),
 		said: during(["last-two"]),
-		text: "CSRF の対策だけ、確かめたいです。",
+		text: "CSRF 対策だけ確認したいです。",
 	},
 	{
 		who: 0,
@@ -114,14 +114,17 @@ const turns = [
 		waits: during(["last-two", "last-three"]),
 		said: during(["last-three"]),
 		right: true,
-		text: "期限は 14 日。これでまとめます。",
+		text: "有効期限は 14 日。これでまとめます。",
 	},
 ];
 const minutes = [
-	{ name: "合意点", items: ["ログインの状態は、HttpOnly を付けた Cookie で持つ", "14 日で切れ、使うたびに延びる"] },
-	{ name: "対立点・懸念点", items: ["CSRF の対策を、どう入れるか"] },
-	{ name: "未解決の論点", items: ["来年アプリを作るときの、トークンの渡し方"] },
-	{ name: "ネクストアクション", items: ["Cookie を返す処理を書き、CSRF のテストを足す"] },
+	{
+		name: "合意点",
+		items: ["ログイン状態は、HttpOnly を付けた Cookie で保持する", "有効期限は 14 日で、使うたびに延長する"],
+	},
+	{ name: "対立点・懸念点", items: ["CSRF 対策の実装方法"] },
+	{ name: "未解決の論点", items: ["アプリを作る場合のトークンの受け渡し方法"] },
+	{ name: "ネクストアクション", items: ["Cookie を発行する処理を実装し、CSRF のテストを追加する"] },
 ];
 const form = during(["blank", "open"]);
 const meeting = during(["open"]);
@@ -135,10 +138,10 @@ const raised = during(["raised", "spoke"]);
 		<small {...meeting}>今日</small>
 		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span>{topic}</span></p>
 		<small>昨日</small>
-		<p><i class="over"></i><span>通知を、まとめて送る間隔</span></p>
+		<p><i class="over"></i><span>通知をまとめて送る間隔</span></p>
 		<small>それより前</small>
-		<p><i class="over"></i><span>検索を自分たちで作るか</span></p>
-		<p><i class="over"></i><span>料金の表に、年払いを足すか</span></p>
+		<p><i class="over"></i><span>検索機能を自作するか</span></p>
+		<p><i class="over"></i><span>料金表に年払いを追加するか</span></p>
 	</div>
 
 	<div class="main" {...form}>

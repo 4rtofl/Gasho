@@ -9,7 +9,7 @@ import { pages } from "./site.ts";
 
 const groups = [
 	{
-		name: "Gasho でできること",
+		name: "機能",
 		links: [
 			pages.customize,
 			{ label: "プラグイン", href: "/plugins/" },
@@ -20,7 +20,7 @@ const groups = [
 		],
 	},
 	{
-		name: "使い始める",
+		name: "はじめる",
 		links: [
 			pages.start,
 			pages.examples,
@@ -31,19 +31,19 @@ const groups = [
 		],
 	},
 	{
-		name: "確かめる",
+		name: "サポート",
 		links: [
 			pages.faq,
-			{ label: "うまく動かないとき", href: "/docs/troubleshooting/" },
+			{ label: "トラブルシューティング", href: "/docs/troubleshooting/" },
 			pages.how,
 			{ label: "Change log", href: "/changelog/" },
 		],
 	},
 	{
-		name: "ほかの場所",
+		name: "リンク",
 		links: [
 			{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
-			{ label: "🙏 手を合わせるサイト", href: "/gasho/" },
+			{ label: "🙏 合掌", href: "/gasho/" },
 		],
 	},
 ];
@@ -51,7 +51,7 @@ const groups = [
 
 <footer class="wrap">
 	<div class="wordmark" aria-hidden="true">Gasho</div>
-	<nav aria-label="すべてのページ">
+	<nav aria-label="サイトマップ">
 		{
 			groups.map(({ name, links }) => (
 				<div>
@@ -133,6 +133,7 @@ const groups = [
 		nav {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			margin-top: 44px;
+			overflow-wrap: anywhere;
 		}
 		.rights {
 			margin-left: 0;

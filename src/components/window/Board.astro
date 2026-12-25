@@ -26,15 +26,15 @@ import Working from "./Working.astro";
 const { open, draft, none, merged } = pulls;
 /** One for each worktree, and a pull request without one, in the order in which they are piled up. */
 const cards: Card[] = [
-	{ pull: open, name: "login-error", ago: "26 分前", title: "ログインのエラーを直す", chip: "PR #42" },
+	{ pull: open, name: "login-error", ago: "26 分前", title: "ログインエラーを修正", chip: "PR #42" },
 	{ pull: draft, name: "readme", ago: "4 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
 	{ pull: none, name: "og-image", title: "feat/og-image" },
-	{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文を直す", chip: "PR #37" },
-	{ pull: none, name: "top-page", title: "feat/top-page", session: "トップ" },
-	{ pull: open, name: "update-deps", ago: "2 分前", title: "依存を更新する", chip: "PR #44" },
-	{ pull: merged, name: "api-types", title: "API の型を足す", chip: "PR #38" },
-	{ pull: none, name: "sign-up", title: "feat/sign-up", session: "登録" },
-	{ pull: open, name: "PR #45", ago: "昨日", title: "手順に図を足す", chip: "worktree なし" },
+	{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文言を修正", chip: "PR #37" },
+	{ pull: none, name: "top-page", title: "feat/top-page", session: "トップページ" },
+	{ pull: open, name: "update-deps", ago: "2 分前", title: "依存関係を更新", chip: "PR #44" },
+	{ pull: merged, name: "api-types", title: "API の型定義を追加", chip: "PR #38" },
+	{ pull: none, name: "sign-up", title: "feat/sign-up", session: "登録画面" },
+	{ pull: open, name: "PR #45", ago: "昨日", title: "手順に図を追加", chip: "worktree なし" },
 ];
 const pile = cards.sort(oldest);
 const columns = [
@@ -165,7 +165,7 @@ const ideas = [
 					<Working
 						doing={[
 							{ text: "カードの情報を調べています。", when: during(["arranged", "rewriting"]) },
-							{ text: "列の決め方を書いています。", when: during(["rewriting"]) },
+							{ text: "列を決めるルールを書いています。", when: during(["rewriting"]) },
 						]}
 						tools={[
 							{ name: "Read", on: "types.ts", under: during(["arranged", "rewriting"]), done: during(["rewriting"]) },
@@ -174,7 +174,7 @@ const ideas = [
 					/>
 				</div>
 				<div {...during(["arrangement"])}>
-					<Answer state="完了 11:32 · 1 分" conclusion="カードを、進み具合に合う列に置くようにした">
+					<Answer state="完了 11:32 · 1 分" conclusion="進捗に応じてカードを列に分けるようにしました">
 						<div class="rule">
 							<i data-spot="code"></i>
 							<small>my-board/index.ts</small>

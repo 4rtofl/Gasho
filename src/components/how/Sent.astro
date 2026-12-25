@@ -19,13 +19,13 @@ const { rows } = Astro.props;
 ---
 
 <div class="sent">
-	<div class="heads" aria-hidden="true"><span>何が、いつ</span><span>どこへ</span><span>止めるには</span></div>
+	<div class="heads" aria-hidden="true"><span>データとタイミング</span><span>送信先</span><span>無効にする方法</span></div>
 	{
 		rows.map(({ what, when, to, can, stop, more }) => (
 			<details>
 				<summary>
 					<span class="what"><b>{what}</b><small>{when}</small></span>
-					<span class="to"><span class="says">どこへ：</span><span set:html={to} /></span>
+					<span class="to"><span class="says">送信先：</span><span set:html={to} /></span>
 					<span class:list={["stop", { can }]}>{can ? <Check size={16} /> : can === false ? <X size={16} /> : <Minus size={16} />}<span set:html={stop} /></span>
 					<Plus class="opens" size={18} />
 				</summary>

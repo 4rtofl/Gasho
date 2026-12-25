@@ -15,15 +15,15 @@ import { during } from "./film.ts";
 const bug = { name: "bug", color: "#d73a4a" };
 const wish = { name: "enhancement", color: "#a2eeef" };
 const issues = [
-	{ number: 31, title: "送信したあとに、何も出ない", by: "mio", ago: "2 時間前", label: bug, spot: "issue-31" },
-	{ number: 29, title: "ページごとに、共有の画像を出す", by: "sora", ago: "昨日", label: wish },
-	{ number: 26, title: "トップページの最初の文が長い", by: "ren", ago: "3 日前", label: wish },
-	{ number: 22, title: "返信のメールに、受付番号を入れる", by: "mio", ago: "7 日前", label: wish },
+	{ number: 31, title: "送信後に何も表示されない", by: "mio", ago: "2 時間前", label: bug, spot: "issue-31" },
+	{ number: 29, title: "ページごとに OGP 画像を設定", by: "sora", ago: "昨日", label: wish },
+	{ number: 26, title: "トップページの冒頭の文が長い", by: "ren", ago: "3 日前", label: wish },
+	{ number: 22, title: "返信メールに受付番号を入れる", by: "mio", ago: "7 日前", label: wish },
 ];
 const pulls = [
 	{
 		number: 33,
-		title: "送れたことを、その場に出す",
+		title: "送信完了のメッセージを表示",
 		by: "you",
 		ago: "3 分前",
 		review: "承認済み",
@@ -40,7 +40,7 @@ const pulls = [
 	},
 	{
 		number: 27,
-		title: "返信のメールに受付番号を入れる",
+		title: "返信メールに受付番号を追加",
 		by: "ren",
 		ago: "昨日",
 		review: "レビュー待ち",
@@ -92,17 +92,17 @@ const pulls = [
 	<div class="content item">
 		<p class="soft back"><ArrowLeft />Issues の一覧</p>
 		<div data-spot="issue-title">
-			<strong class="title">送信したあとに、何も出ない</strong>
+			<strong class="title">送信後に何も表示されない</strong>
 			<p class="soft state"><span class="kit-badge success"><CircleDot />Open</span>mio が 一昨日作成<span>更新 2 時間前</span></p>
 			<p class="state"><span class="label soft"><i style={`background: ${bug.color}`}></i>{bug.name}</span></p>
 		</div>
 		<div class="card">
 			<p><b>mio</b>一昨日</p>
-			<p>送信しても、届いたか分からない。「受け付けました」と出したい。</p>
+			<p>送信できたか分からない。「受け付けました」と表示したい。</p>
 		</div>
 		<div class="card">
 			<p><b>sora</b>2 時間前</p>
-			<p data-spot="comment">二度押しも起きています。送っているあいだは、押せなくしませんか。</p>
+			<p data-spot="comment">二重送信も起きています。送信中はボタンを無効にしませんか？</p>
 		</div>
 	</div>
 </div>
@@ -111,7 +111,7 @@ const pulls = [
 	<div class="content item">
 		<p class="soft back"><ArrowLeft />Pull requests の一覧</p>
 		<div>
-			<strong class="title">送れたことを、その場に出す</strong>
+			<strong class="title">送信完了のメッセージを表示</strong>
 			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 6 分前に作成<span>更新 3 分前</span></p>
 		</div>
 		<div class="summary soft" data-spot="summary">
@@ -122,11 +122,11 @@ const pulls = [
 		</div>
 		<div class="card">
 			<p><b>you</b>6 分前</p>
-			<p>送れたら、ボタンの下に受付番号を出す。</p>
+			<p>送信後、ボタンの下に受付番号を表示する。</p>
 		</div>
 		<div class="card" data-spot="pull-end">
 			<p><b>mio</b>3 分前<span class="kit-badge success">承認</span></p>
-			<p>手元でも、二度押しできないことを確かめました。</p>
+			<p>ローカルでも、二重送信されないことを確認しました。</p>
 		</div>
 	</div>
 </div>

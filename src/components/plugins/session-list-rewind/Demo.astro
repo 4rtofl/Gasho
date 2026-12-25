@@ -18,17 +18,17 @@ import List from "./List.astro";
 
 /** Before the plugin: the sessions of one worktree are tabs. */
 const tabs = [
-	{ name: "README を書き直す", busy: true, when: during(["other", "login"]), open: during(["other", "login"]) },
-	{ name: "英語版を足す", busy: false, when: during(["other", "login"]) },
+	{ name: "README の書き直し", busy: true, when: during(["other", "login"]), open: during(["other", "login"]) },
+	{ name: "英語版の追加", busy: false, when: during(["other", "login"]) },
 	{
-		name: "テストを足す",
+		name: "テストの追加",
 		busy: true,
 		when: during(["login", "sessions"]),
 		open: during(["tabbed", "sessions"]),
 		spot: "tab-test",
 	},
-	{ name: "ログインのエラー", busy: false, when: during(["login", "sessions"]), open: during(["login", "tabbed"]) },
-	{ name: "言い回しを直す", busy: false, when: during(["login", "sessions"]) },
+	{ name: "ログインエラー", busy: false, when: during(["login", "sessions"]), open: during(["login", "tabbed"]) },
+	{ name: "言い回しの修正", busy: false, when: during(["login", "sessions"]) },
 ];
 const asked = during(["asked", "allowed"]);
 const allowed = during(["allowed", "resumed"]);
@@ -40,7 +40,7 @@ const resumed = during(["resumed"]);
 	still={still}
 	size={[1400, 720]}
 	phone={[520, 720]}
-	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。返事を待つ会話には「確認」が出て、開いて許可すると消える"
+	label="worktree とタブを順に選択して開いていた会話が、サイドバーにリポジトリごとに表示され、1 回で開けるようになる。確認待ちのセッションには「確認」と表示され、開いて許可すると消える"
 >
 	<Window narrow>
 		<Fragment slot="list"><List /></Fragment>
@@ -55,10 +55,10 @@ const resumed = during(["resumed"]);
 			<b {...during(["other", "sessions"])}><Plus /></b>
 		</div>
 		<div class="screen" {...during(["other", "login"])}>
-			<Session name="README を書き直す" worktree="readme" repository="sample-app" states={[{ is: "busy" }]}>
+			<Session name="README の書き直し" worktree="readme" repository="sample-app" states={[{ is: "busy" }]}>
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">1 件目 · あなた · 14:40</p>
-				<p class="request">README を、初めての人向けに書き直して</p>
+				<p class="request">README を初心者向けに書き直して</p>
 				<Working
 					doing={[{ text: "「使い方」の例を書き直しています" }]}
 					tools={[
@@ -69,21 +69,21 @@ const resumed = during(["resumed"]);
 			</Session>
 		</div>
 		<div class="screen" {...during(["one", "asked"])}>
-			<Session name="英語版を足す" worktree="readme" repository="sample-app">
+			<Session name="英語版の追加" worktree="readme" repository="sample-app">
 				<Fragment slot="tabs"></Fragment>
 				<Answer at="14:52" request="README の英語版も作って" took="14:58 · 6 分">
-					<strong class="title">英語版を足しました</strong>
-					<p>README.en.md に置き、日本語版の先頭からリンクしました。</p>
+					<strong class="title">英語版を追加しました</strong>
+					<p>README.en.md を作成し、README からリンクしました。</p>
 				</Answer>
 			</Session>
 		</div>
 		<div class="screen" {...during(["tabbed", "one"])}>
-			<Session name="テストを足す" worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>
+			<Session name="テストの追加" worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">1 件目 · あなた · 15:12</p>
-				<p class="request">ログインの画面のテストを足して</p>
+				<p class="request">ログイン画面のテストを追加して</p>
 				<Working
-					doing={[{ text: "パスワードが違うときのテストを書いています" }]}
+					doing={[{ text: "パスワードを間違えた場合のテストを作成しています" }]}
 					tools={[
 						{ name: "Read", on: "src/login.tsx", done: {} },
 						{ name: "Edit", on: "src/login.test.ts", under: {} },
@@ -92,22 +92,22 @@ const resumed = during(["resumed"]);
 			</Session>
 		</div>
 		<div class="screen" {...during(["login", "tabbed"])}>
-			<Session name="ログインのエラー" worktree="login-error" repository="sample-app">
+			<Session name="ログインエラー" worktree="login-error" repository="sample-app">
 				<Fragment slot="tabs"></Fragment>
-				<Answer at="14:05" request="ログインの画面で、パスワードが違うときのエラーを出して" took="14:12 · 7 分">
-					<strong class="title">入力欄の下にエラーを出しました</strong>
-					<p>パスワードが違うと、入力欄の下に赤い字で出ます。</p>
+				<Answer at="14:05" request="ログイン画面で、パスワードを間違えたときにエラーを表示して" took="14:12 · 7 分">
+					<strong class="title">入力欄の下にエラーを表示するようにしました</strong>
+					<p>パスワードを間違えると、入力欄の下に赤い文字で表示されます。</p>
 				</Answer>
 			</Session>
 		</div>
 		<div class="screen" {...during(["asked"])}>
-			<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "busy" }]}>
+			<Session name="登録画面" worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "busy" }]}>
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">1 件目 · あなた · 15:18</p>
-				<p class="request">登録の画面に、パスワードの強さを出して</p>
+				<p class="request">登録画面にパスワードの強度を表示して</p>
 				<i class="up" {...asked}></i>
 				<Working
-					doing={[{ text: "強さを測る部品を入れようとしています", when: asked }, { text: "強さを測る部品を入れています", when: allowed }, { text: "入力欄の下に、強さを出しています", when: resumed }]}
+					doing={[{ text: "強度を判定するライブラリをインストールしようとしています", when: asked }, { text: "強度を判定するライブラリをインストールしています", when: allowed }, { text: "入力欄の下に強度を表示しています", when: resumed }]}
 					tools={[
 						{ name: "Read", on: "src/sign-up.tsx", done: {} },
 						{ name: "Bash", on: "npm install zxcvbn", under: during(["asked", "resumed"]), done: resumed },
@@ -118,7 +118,7 @@ const resumed = during(["resumed"]);
 			</Session>
 		</div>
 	</Window>
-	<p slot="titles" class="installed" {...during(["installed", "sessions"])}>「プラグイン」で入れる<b>Session List Rewind</b></p>
+	<p slot="titles" class="installed" {...during(["installed", "sessions"])}>「プラグイン」からインストール<b>Session List Rewind</b></p>
 </Film>
 
 <style>

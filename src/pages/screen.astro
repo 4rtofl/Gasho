@@ -16,34 +16,38 @@ const systems = [
 	{
 		name: "macOS",
 		cells: [
-			"入れたあとに、画面収録とアクセシビリティを許します。メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。",
+			"インストールしたあと、画面収録とアクセシビリティを許可します。そのあと、メニューバーのアイコンから Gasho Senju を終了し、もう一度開きます。",
 		],
 	},
 	{
 		name: "Linux",
 		cells: [
-			"先に、PipeWire のライブラリーを入れておきます。GNOME や KDE Plasma には、たいてい入っています。Hyprland でログインのときに始めるには、<code>~/.config/hypr/<wbr>hyprland.conf</code> に <code>exec-once = ~/.local/bin/<wbr>gasho-senju run</code> を足します。",
+			"先に PipeWire のライブラリをインストールしておきます（GNOME や KDE Plasma には、たいてい含まれています）。Hyprland でログイン時に自動で起動するには、<code>~/.config/hypr/<wbr>hyprland.conf</code> に <code>exec-once = ~/.local/bin/<wbr>gasho-senju run</code> を追加します。",
 		],
 	},
 	{
 		name: "Windows",
 		cells: [
-			'上の行の代わりに、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に Gasho サーバーの URL と登録コードを入れます。',
+			'上のコマンドの代わりに、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip ファイルをダウンロード</a>して開き、表示された画面に Gasho サーバーの URL と登録コードを入力します。',
 		],
 	},
 ];
 const ends = [
 	{
-		name: "そのセッションの許可",
-		cells: ["セッションが終わると消えます。ホームで「やめさせる」を押しても消え、次に使うときは、また聞かれます。"],
+		name: "1 つのセッションの許可",
+		cells: [
+			"セッションが終了したとき、またはホームで「やめさせる」を押したとき。次に使うときは、もう一度確認が表示されます。",
+		],
 	},
 	{
-		name: "そのパソコンの許可のすべて",
-		cells: ["操作されるパソコンで止めるか、設定を「使わせない」に変えると消えます。"],
+		name: "操作対象のパソコンへの許可すべて",
+		cells: ["そのパソコンで操作を止めたとき、または設定を「使わせない」に変えたとき。"],
 	},
 	{
-		name: "エージェントのマシンの、全部のセッションの許可",
-		cells: ["そのマシンとの接続が切れると消えます。つながったあとに使うと、また聞かれます。"],
+		name: "同じマシンで動いているセッションの許可すべて",
+		cells: [
+			"エージェントを実行するマシンとの接続が切れたとき。再接続したあとに使うときは、もう一度確認が表示されます。",
+		],
 	},
 ];
 
@@ -52,91 +56,94 @@ const files = [
 		name: "macOS",
 		cells: [
 			"<code>~/.local/state/gasho/</code>",
-			'メニューバーの印から終わらせて、<code>open -a "Gasho Senju" --args run --no-log</code> で開きます。ログインのときに自動で開いたものは、記録を書きます。',
+			'メニューバーのアイコンから終了し、<code>open -a "Gasho Senju" --args run --no-log</code> で起動します。ログイン時に自動で起動したときは記録されます。',
 		],
 	},
 	{
 		name: "Windows",
 		cells: [
 			"<code>%LOCALAPPDATA%\\gasho\\</code>",
-			"通知領域のアイコンのメニューで、「ログを書く」をオフにします。次に起動したときも、書きません。",
+			"通知領域のアイコンのメニューで「ログを書く」をオフにします。次に起動したときも記録されません。",
 		],
 	},
 	{
 		name: "Linux",
 		cells: [
 			"<code>~/.local/state/gasho/</code>",
-			"<code>gasho-senju run --no-log</code> で起動します。ログインのときにも書かないようにするには、<code>~/.config/<wbr>autostart/<wbr>local.gasho.senju.desktop</code> の <code>Exec</code> の行にも <code>--no-log</code> を足します。",
+			"<code>gasho-senju run --no-log</code> で起動します。ログイン時に自動で起動したときも記録しないようにするには、<code>~/.config/<wbr>autostart/<wbr>local.gasho.senju.desktop</code> の <code>Exec</code> の行にも <code>--no-log</code> を追加します。",
 		],
 	},
 ];
 
 const waits = [
-	{ name: "画面がロックされている（macOS・Windows）", cells: ["ロックは解きません。人が解くのを待ちます。"] },
-	{ name: "OS が許可を聞いている", cells: ["画面収録・アクセシビリティ・UAC などの確認は、人が答えます。"] },
 	{
-		name: "管理者の権限で動く窓がある（Windows）",
+		name: "画面がロックされている（macOS・Windows）",
+		cells: ["Gasho Senju はロックを解除しないため、人が解除するまで待ちます。"],
+	},
+	{ name: "OS が許可を求めている", cells: ["画面収録・アクセシビリティ・UAC などの確認には、人が答えます。"] },
+	{
+		name: "管理者権限のウィンドウがある（Windows）",
 		cells: [
-			"その窓がいちばん前にあるあいだは、人が済ませるのを待ちます。後ろにあっても、押したい所がその窓に重なるなら、その操作だけを断ります。",
+			"そのウィンドウがいちばん手前にある間は、人が操作を終えるまで待ちます。後ろに隠れている場合も、クリックする位置がそのウィンドウと重なるときは、そのクリックだけを拒否します。",
 		],
 	},
 ];
 ---
 
-<Page title="エージェントによる画面の操作 — Gasho" description="エージェントが、別のパソコンの画面を見て、押し、文字を打って、作ったアプリを確かめます。どこで聞かれ、どう止めるかを、その場で試せます。">
+<Page title="画面操作 — Gasho" description="エージェントがパソコンの画面を見て操作し、開発中のアプリの動作を確認します。操作を許可する方法と止める方法を、このページで試せます。">
 	<div class="wrap">
 		<div class="intro">
-			<h1><span class="phrase">作ったアプリを、</span><span class="phrase">動かして</span><span class="phrase">確かめさせる。</span></h1>
-			<p>画面のあるパソコンに、Gasho Senju というプログラムを入れると、エージェントがその画面を見て、押し、文字を打てます。どこまで許すかは、あなたが決めます。いまは Beta です。</p>
+			<h1><span class="phrase">アプリの動作確認を</span><span class="phrase">エージェントに任せる</span></h1>
+			<p>操作対象のパソコンに、画面操作用のプログラム「Gasho Senju」をインストールすると、エージェントがその画面を見て、クリックしたり文字を入力したりできます。どこまで許可するかは、パソコンごとに設定できます。現在は Beta 機能です。</p>
 		</div>
 		<Check />
 
 		<section class="wide" id="stop">
-			<h2><span class="phrase">操作を</span><span class="phrase">止めるには</span></h2>
-			<div class="text"><p>操作されるパソコンの前で、止めるキーを押します。止まっているあいだは、どの命令も断られます。もう一度押すと、また動きます。</p></div>
+			<h2>操作を止める</h2>
+			<div class="text"><p>操作対象のパソコンで停止キーを押すと、操作が止まります。止まっている間はエージェントの操作がすべて拒否され、もう一度押すと再開します。</p></div>
 			<Stop />
 		</section>
 
 		<section id="permissions">
-			<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
+			<h2>操作を許可する</h2>
 			<div class="text">
-				<p>あなたの答えのとおりに、Gasho サーバーが操作を通します。許していない操作は、エージェントのマシンから頼まれても、操作されるパソコンに届きません。</p>
-				<p>操作を「このセッションのあいだ」許すと、そのパソコンを操作できるのは、そのセッションだけになります。ほかのセッションが操作しようとすると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
-				<div class="table"><Table heads={["許可", "消えるとき"]} rows={ends} /></div>
+				<p>エージェントの操作は、必ず Gasho サーバーを通ります。許可していない操作は Gasho サーバーが止めるので、操作対象のパソコンには届きません。</p>
+				<p>操作を「このセッションのあいだ」許可すると、そのパソコンを操作できるのはそのセッションだけになります。ほかのセッションが操作しようとすると確認が表示されるので、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、複数のセッションから同時に操作できます。</p>
+				<div class="table"><Table heads={["取り消される許可", "取り消されるとき"]} rows={ends} /></div>
 			</div>
 		</section>
 
 		<section class="wide" id="shots">
-			<h2><span class="phrase">撮った画面と</span><span class="phrase">打った文字の</span><span class="phrase">行き先</span></h2>
+			<h2><span class="phrase">スクリーンショットと</span><span class="phrase">入力した文字の</span><span class="phrase">保存先</span></h2>
 			<div class="text">
-				<p>撮るのは、画面の全体です。アプリや窓を選んで許すことはできないので、見せたくないものは閉じておいてください。打った文字も記録に残るので、確かめるときのパスワードは、試すためのものを使ってください。</p>
+				<p>撮影されるのは画面全体です。特定のアプリやウィンドウだけを見せることはできないので、見せたくないものは閉じておいてください。入力した文字も記録に残るので、動作確認にはテスト用のパスワードを使ってください。</p>
 			</div>
 			<div>
 				<Left />
 				<details>
-					<summary><Plus size={16} /><span><code>senju.jsonl</code> の置き場と、書かないようにする方法</span></summary>
-					<Table heads={["パソコン", "置き場", "書かないようにするには"]} rows={files} />
-					<p>消すときは、Gasho Senju を終わらせてから、<code>senju.jsonl</code> と、あれば <code>senju.jsonl.1</code> を消します。</p>
+					<summary><Plus size={16} /><span><code>senju.jsonl</code> の保存場所と、記録しないようにする方法</span></summary>
+					<Table heads={["OS", "保存場所", "記録しないようにする方法"]} rows={files} />
+					<p>記録を削除するときは、Gasho Senju を終了してから <code>senju.jsonl</code> を削除します。<code>senju.jsonl.1</code> がある場合は、それも削除します。</p>
 				</details>
-				<p class="more"><a href="/how-it-works/">ほかのデータが、どこを通るか</a></p>
+				<p class="more"><a href="/how-it-works/">仕組みとデータの流れ</a></p>
 			</div>
 		</section>
 
 		<section id="people">
-			<h2><span class="phrase">人にしか</span><span class="phrase">できないこと</span></h2>
+			<h2><span class="phrase">人の操作が</span><span class="phrase">必要なとき</span></h2>
 			<div class="text">
-				<p>次のところでは、エージェントの命令を断って、アプリの「端末」の画面に「人の操作が要ります」と出します。済ませると、また動きます。</p>
-				<div class="table"><Table heads={["起きること", "Gasho Senju の動き"]} rows={waits} /></div>
+				<p>次の場合、エージェントの操作は拒否され、アプリの「端末」の画面に「人の操作が要ります」と表示されます。人が操作を終えると再開します。</p>
+				<div class="table"><Table heads={["状況", "Gasho Senju の動作"]} rows={waits} /></div>
 			</div>
 		</section>
 
 		<section id="install">
-			<h2>入れる</h2>
+			<h2><span class="phrase">Gasho Senju を</span><span class="phrase">インストールする</span></h2>
 			<div class="text">
-				<p>登録コードを、アプリの「端末」の「＋」で出します。操作されるパソコンが macOS か Linux なら、次を流します。</p>
+				<p>アプリの「端末」の「＋」から登録コードを発行します。操作対象のパソコンが macOS か Linux なら、そのパソコンで次のコマンドを実行します。</p>
 				<pre><code>{"curl -fsSL https://gasho.4rtofl.org/senju/install.sh |\n  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>"}</code></pre>
-				<div class="table"><Table heads={["OS", "すること"]} rows={systems} quiet /></div>
-				<p>使えるのは、入れたあとに起動した、Claude Code・Codex・Antigravity のセッションです。Qwen Code では使えません。<a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとの入れ方と、要るもの</a></p>
+				<div class="table"><Table heads={["OS", "追加の手順"]} rows={systems} quiet /></div>
+				<p>画面を操作できるのは、インストール後に起動した Claude Code・Codex・Antigravity のセッションです。Qwen Code には対応していません。<a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとのインストール方法と要件</a></p>
 			</div>
 		</section>
 

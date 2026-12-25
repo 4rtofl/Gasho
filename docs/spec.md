@@ -6,98 +6,98 @@ SPDX-License-Identifier: MPL-2.0
 
 # 仕組み
 
-Gasho は、アプリ・Gasho サーバー・`gasho-daemon` に分かれています。セッションはエージェントを動かすマシンで動き、アプリはその様子を見て、指示を送ります。
+Gasho は、アプリ・Gasho サーバー・`gasho-daemon` の 3 つで構成されています。セッションはエージェントを実行するマシンで動作し、アプリで状況を見たり、指示を送ったりします。
 
-指示・回答・コード・ログインが、それぞれどこを通ってどこに残るかは、[図で見られます](https://gasho.app/how-it-works/)。指示も回答も、自分で入れた Gasho サーバーを通り、Gasho の開発元には届きません。
+指示・回答・コード・ログイン情報の経路と保存先は、[仕組みとデータの流れ](https://gasho.app/how-it-works/)のページに図で掲載しています。指示と回答は、自分でインストールした Gasho サーバーを経由し、Gasho の開発元には送信されません。
 
-## それぞれがすること
+## 各プログラムの役割
 
-| 名前 | 動くところ | すること |
+| 名前 | 実行場所 | 役割 |
 | --- | --- | --- |
-| アプリ | 手元のパソコン | 画面を出し、押したことや書いた指示を Gasho サーバーに送る |
-| `gasho-hub` | Gasho サーバー（ポート 7742） | アプリと `gasho-daemon` のあいだでやり取りを渡す。登録・通知・設定を保存する |
-| `gasho-web` | Gasho サーバー（ポート 7740） | ブラウザーで開く画面を配る |
-| `gasho-daemon` | エージェントを動かすマシン | セッションを起動し、会話・Git・ファイルを読んで送る |
-| `gasho-terminal-host` | エージェントを動かすマシン | ターミナルの代わりに Claude Code を動かす。`gasho-daemon` とは別に動くので、`gasho-daemon` を更新してもセッションは止まらない |
-| `gasho-senju` | 画面のあるパソコン | 画面を撮り、マウスとキーボードの操作を送る（Beta） |
+| アプリ | 手元のパソコン | 画面を表示し、操作と指示を Gasho サーバーに送る |
+| `gasho-hub` | Gasho サーバー（ポート 7742） | アプリと `gasho-daemon` の通信を中継し、登録・通知・設定を保存する |
+| `gasho-web` | Gasho サーバー（ポート 7740） | ブラウザーで開く画面を配信する |
+| `gasho-daemon` | エージェントを実行するマシン | セッションを起動し、会話・Git・ファイルの内容を読み取って送る |
+| `gasho-terminal-host` | エージェントを実行するマシン | ターミナルの代わりに Claude Code を実行する。`gasho-daemon` とは独立して動作するため、`gasho-daemon` を更新してもセッションは停止しない |
+| `gasho-senju` | 操作対象のパソコン | エージェントの指示に従って画面を撮影し、マウスとキーボードを操作する（Beta） |
 
-アプリも `gasho-daemon` も、自分から Gasho サーバーにつなぎます。外からの接続を受けるのは、Gasho サーバーのマシンだけです。
+アプリと `gasho-daemon` は、どちらも自分から Gasho サーバーに接続します。外部からの接続を受け付けるのは、Gasho サーバーのマシンだけです。
 
-## 指示を送ってから、回答が出るまで
+## 指示の送信から回答の表示まで
 
 1. アプリが、指示を Gasho サーバーに送る
-2. Gasho サーバーが、そのセッションのあるマシンの `gasho-daemon` に渡す
-3. `gasho-daemon` が、エージェントに送る。Claude Code には、ターミナルに打つのと同じように入れる。Codex・Antigravity・Qwen Code には、公式のコマンドがほかのプログラム向けに用意している方法（Codex は app-server、ほかの 2 つは ACP）で送る
-4. エージェントが会話の記録に書き足した分を、`gasho-daemon` が読んで Gasho サーバーに送る
-5. Gasho サーバーが、その会話を開いている画面に渡す
+2. Gasho サーバーが、対象のセッションがあるマシンの `gasho-daemon` に指示を渡す
+3. `gasho-daemon` が、エージェントに指示を送る。Claude Code には、ターミナルでの入力と同じ方法で送る。Codex・Antigravity・Qwen Code には、公式コマンドが外部プログラム向けに提供している方法（Codex は app-server、ほかの 2 つは ACP）を使用する
+4. エージェントが会話の記録に追記した内容を `gasho-daemon` が読み取り、Gasho サーバーに送る
+5. Gasho サーバーが、その会話を開いている画面に内容を送る
 
-Claude Code も Codex も、公式のコマンドをそのまま動かします。使えるモデルや使用量の上限は、いつもの使い方と同じです。
+Gasho は、Claude Code や Codex の公式コマンドをそのまま実行します。使用できるモデルと使用量の上限は、ターミナルで使う場合と同じです。
 
-## どこに何が残るか
+## データの保存先と保存期間
 
-| もの | 残るところ | 残るあいだ |
+| データ | 保存先 | 保存期間 |
 | --- | --- | --- |
-| コードと worktree | エージェントを動かすマシン | 自分で消すまで |
-| Claude Code の会話の記録 | そのマシンの `~/.claude/projects/` | [Claude Code の設定](https://code.claude.com/docs/ja/data-usage)のとおり。はじめは 30 日 |
-| その記録の、セッションが開いているあいだの分 | [Anthropic のサーバー](iphone.md#会話の記録が残る場所) | Anthropic が決めている |
-| 指示に添えたファイル | そのマシンの `~/.local/share/gasho/attachments/` | セッションを終わらせるまで。休止しても残る |
-| エージェントのログイン | そのマシン。それぞれの公式のコマンドが保存する | ログアウトするまで |
-| 操作の記録（指示と回答の、はじめの 300 文字まで） | Gasho サーバーの `~/.local/share/gasho/hub.db` | 7 日 |
-| 通知（回答は、はじめの 300 文字まで） | 同じ `hub.db` | 30 日 |
+| コードと worktree | エージェントを実行するマシン | 自分で削除するまで |
+| Claude Code の会話の記録 | 同じマシンの `~/.claude/projects/` | [Claude Code の設定](https://code.claude.com/docs/ja/data-usage)に従う。初期設定は 30 日 |
+| 上記の記録（Remote Control の接続中の分） | [Anthropic のサーバー](iphone.md#会話の記録の保存先) | Anthropic の規定に従う |
+| 指示に添付したファイル | 同じマシンの `~/.local/share/gasho/attachments/` | セッションを終了するまで。休止しても残る |
+| エージェントのログイン情報 | 同じマシン（各エージェントの公式コマンドが保存） | ログアウトするまで |
+| 操作の記録（指示と回答は先頭 300 文字まで） | Gasho サーバーの `~/.local/share/gasho/hub.db` | 7 日 |
+| 通知（回答は先頭 300 文字まで） | 同じ `hub.db` | 30 日 |
 | 日ごとのトークンの使用量 | 同じ `hub.db` | 370 日 |
-| いまのセッションの一覧（名前、フォルダー、送信や確認を待つ内容） | 同じ `hub.db` | 変わるたびに書き直す |
-| 登録、worktree に付けた名前 | 同じ `hub.db` | 自分で消すまで。登録は、取り消した時刻も残る |
-| 更新する前の `hub.db` の写し | 同じフォルダーの `hub.db.before-<版>` | 次に更新するまで |
-| 文字の大きさや、送信のキーなどの設定 | アプリを使うパソコン | 自分で消すまで |
+| 現在のセッションの一覧（名前、フォルダー、送信待ち・確認待ちの内容） | 同じ `hub.db` | 変更のたびに上書き |
+| 登録情報、worktree に付けた名前 | 同じ `hub.db` | 自分で削除するまで。登録は、取り消した時刻も残る |
+| 更新前の `hub.db` のバックアップ | 同じフォルダーの `hub.db.before-<バージョン>` | 次に更新するまで |
+| 文字の大きさや送信のキーなどの設定 | アプリを使うパソコン | 自分で削除するまで |
 
-`gasho-daemon hooks install` を流したマシンでは、ターミナルで起動した `claude` の操作の記録も、同じように 7 日残ります。
+`gasho-daemon hooks install` を実行したマシンでは、ターミナルで起動した `claude` の操作の記録も、同じように 7 日間保存されます。
 
-## ポートと、外の通信の相手
+## ポートと通信先
 
-ファイアウォールを設定するときや、会社に申請するときに使う一覧です。
+ファイアウォールの設定や、社内での利用申請に使える一覧です。
 
-| ポート | 受けるもの | 通すとき |
+| ポート | 用途 | 許可が必要な場合 |
 | --- | --- | --- |
-| 7742 | Gasho サーバーの `gasho-hub` | アプリ・ブラウザー・`gasho-daemon`・Senju が、別のマシンにある |
-| 7740 | Gasho サーバーの `gasho-web` | 別のパソコンのブラウザーで開く |
-| 7741 | エージェントを動かすマシンの `gasho-daemon` | 通さない。同じマシンの中からだけつながる |
+| 7742 | Gasho サーバーの `gasho-hub` | アプリ・ブラウザー・`gasho-daemon`・Gasho Senju が別のマシンにある場合 |
+| 7740 | Gasho サーバーの `gasho-web` | 別のパソコンのブラウザーで開く場合 |
+| 7741 | エージェントを実行するマシンの `gasho-daemon` | 不要（同じマシン内からのみ接続できる） |
 
-外へは、HTTPS（443）でつなぎます。インストーラーは、入れる先のマシンに SSH（ふつうは 22）でもつなぎます。
+外部との通信には HTTPS（443）を使用します。インストーラーは、インストール先のマシンに SSH（通常は 22）でも接続します。
 
-| 相手 | つなぐもの | 使いみち |
+| 通信先 | 接続元 | 用途 |
 | --- | --- | --- |
-| `gasho.4rtofl.org` | アプリ・インストーラー・Gasho サーバー・`gasho-daemon` | 新しい版の確認とダウンロード |
-| `github.com`・`release-assets.githubusercontent.com` | 同じ 4 つ | ダウンロードするファイルの置き場所 |
-| `github.com` | エージェントを動かすマシンの `gh` と `git` | リポジトリの clone と push |
-| `claude.ai` | エージェントを動かすマシン | インストーラーで Claude Code を入れる |
-| `api.github.com` | Gasho サーバーと、エージェントを動かすマシンの `gh` | プラグインの一覧、Issue と PR のカード、自動処理 |
-| `avatars.githubusercontent.com` | アプリ | Issue と PR のカードに出す、作った人のアイコン |
-| 回答の中の画像を置いているサイト | アプリ | 画像を出す |
-| エージェントの会社のサービス（Qwen Code と API 接続では、設定した接続先） | エージェントを動かすマシン | エージェントが動くのに要る。Claude Code の相手は、[公式の一覧](https://code.claude.com/docs/ja/network-config)にある |
+| `gasho.4rtofl.org` | アプリ・インストーラー・Gasho サーバー・`gasho-daemon` | 新しいバージョンの確認とダウンロード |
+| `github.com`・`release-assets.githubusercontent.com` | 上と同じ 4 つ | 配布ファイルのダウンロード |
+| `github.com` | エージェントを実行するマシンの `gh` と `git` | リポジトリの clone と push |
+| `claude.ai` | エージェントを実行するマシン | インストーラーによる Claude Code のインストール |
+| `api.github.com` | Gasho サーバーと、エージェントを実行するマシンの `gh` | プラグインの一覧、Issue と PR のカード、自動処理 |
+| `avatars.githubusercontent.com` | アプリ | Issue と PR のカードに表示する作成者のアイコン |
+| 回答に含まれる画像の配信元 | アプリ | 画像の表示 |
+| エージェントの提供元のサービス（Qwen Code と API 接続では、設定した接続先） | エージェントを実行するマシン | エージェントの動作に必要。Claude Code の通信先は、[公式の一覧](https://code.claude.com/docs/ja/network-config)を参照 |
 
-入れたプラグインと、エージェントが流すコマンドは、このほかの相手にもつなぎます。ブラウザーで開く Gasho の通知をオンにすると、Gasho サーバーが、ブラウザーの会社の通知サービスにもつなぎます。
+インストールしたプラグインや、エージェントが実行するコマンドは、上記以外にも接続することがあります。ブラウザーで開いた Gasho の通知をオンにすると、Gasho サーバーは、ブラウザーの提供元の通知サービスにも接続します。
 
-## Gasho から起動したセッションに付くもの
+## Gasho から起動したセッションに追加されるもの
 
-Gasho から起動した Claude Code には、次のものが付きます。起動するときに渡すもので、`~/.claude/settings.json` には書きません。
+Gasho から起動した Claude Code には、次のものが追加されます。Gasho が起動時に指定するため、`~/.claude/settings.json` は変更されません。
 
-- **Remote Control**：[スマートフォンの Claude アプリから続ける](iphone.md)ための、Claude Code の公式の機能
-- **スキル**：worktree を作ってセッションを起動する、自動処理を作る、worktree を片付ける、Chrome で動きを確かめる、の 4 つ
-- **MCP のツール**：作業の工程を「作業工程」に出す、回答の中に図を出す、Senju のあるパソコンの画面を使う
-- **ステータスライン**：会話の長さと使用量をアプリに送る。自分のステータスラインも、ターミナルではそのまま出る
-- **決まりを伝える文**：worktree での作業のしかたと、上のツールの使い方
-- **hook**：質問をアプリに出す。また、Claude が別の worktree でサブエージェント（Claude Code の中から動かす別の Claude）を動かそうとしたら止めて、代わりに Gasho のセッションを起動させる。どの作業も、アプリの一覧に並ぶ
+- **Remote Control**：[スマートフォンの Claude アプリから操作する](iphone.md)ための、Claude Code の公式機能
+- **スキル**：worktree を作成してセッションを起動する、自動処理を作成する、worktree を削除する、Chrome で動作を確認する、の 4 つ
+- **MCP のツール**：「作業工程」に工程を表示するツール、回答に図を表示するツール、Gasho Senju をインストールしたパソコンの画面を操作するツール
+- **ステータスライン**：コンテキストと使用量をアプリに送る。自分で設定したステータスラインも、ターミナルではこれまでどおり表示される
+- **追加の指示**：worktree での作業方法と、上記のツールの使い方
+- **hook**：質問をアプリに表示する。Claude が別の worktree でサブエージェント（Claude Code の内部で実行される別の Claude）を起動しようとしたときは、その作業もアプリの一覧に表示されるように、代わりに Gasho のセッションを起動させる
 
-権限の確認と計画の承認をアプリに出し、通知を届ける hooks は、これとは別に、[`gasho-daemon hooks install`](daemon-setup.md#確認と通知をアプリで受ける) で `~/.claude/settings.json` に足します。
+権限の確認と計画の承認をアプリに表示し、通知を届ける hooks は、これとは別に [`gasho-daemon hooks install`](daemon-setup.md#確認と通知をアプリで受け取る) で `~/.claude/settings.json` に追加します。
 
-Codex・Antigravity・Qwen Code にも、同じツールを渡し（画面を使うツールは、Qwen Code には渡しません）、worktree で作業するときは Gasho のセッションを起動するよう伝えます。
+Codex・Antigravity・Qwen Code にも同じツールを提供し（画面操作のツールは Qwen Code を除く）、worktree で作業する場合は Gasho のセッションを起動するように指示します。
 
-## 休止
+## セッションの休止
 
-90 分使わなかったセッションは、メモリーを空けるために終わらせます。会話は残っていて、次に指示を送ると、続きから起動し直します。作業中のセッションや、確認を待っているセッションは休止しません。
+90 分間使用しなかったセッションは、メモリを解放するために自動で休止します。会話は保存されているため、次に指示を送ると続きから再開します。作業中と確認待ちのセッションは休止しません。
 
-## もっとくわしく
+## 関連資料
 
-- [Gasho.Hub の docs](https://github.com/4rtofl/Gasho.Hub/tree/main/docs)：入れ方、更新の流れ、アプリや `gasho-daemon` とやり取りするメッセージ
-- [Gasho.Daemon の docs](https://github.com/4rtofl/Gasho.Daemon/tree/main/docs)：入れ方、アカウントの守り方、エージェントごとの動かし方
-- [Gasho.Legacy の docs](https://github.com/4rtofl/Gasho.Legacy/tree/main/docs)：今の形に分ける前の設計と調査の記録
+- [Gasho.Hub の docs](https://github.com/4rtofl/Gasho.Hub/tree/main/docs)：インストール、更新の流れ、アプリや `gasho-daemon` との通信メッセージ
+- [Gasho.Daemon の docs](https://github.com/4rtofl/Gasho.Daemon/tree/main/docs)：インストール、アカウントの保護、エージェントごとの実行方法
+- [Gasho.Legacy の docs](https://github.com/4rtofl/Gasho.Legacy/tree/main/docs)：現在の構成に分割する前の設計と調査の記録

@@ -14,8 +14,8 @@ const beside = besideIn(1400);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "次の指示が、先に並ぶ",
-			about: "返答が終わると候補が出て、押すとそのまま送ります。",
+			name: "候補から選んで送る",
+			about: "この例では、1 番の「はい、コミットして」を押しています。",
 			length: 11900,
 			beats: [
 				{ at: 0, moment: "working", look: beside },
@@ -29,8 +29,8 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "数字のキーを押し続けて送る",
-			about: "入力欄にカーソルが無いときに使えます。途中で離せば、送りません。",
+			name: "数字キーの長押しで送る",
+			about: "入力欄にカーソルがないときに使えます。途中で離すと送信されません。",
 			length: 10700 + HOLD,
 			beats: [
 				{ at: 0, moment: "ready", look: { at: "page", zoom: 1.6, phone: 1 } },

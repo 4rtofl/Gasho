@@ -53,24 +53,24 @@ export const columns: { name: string; color: string; why?: string; cards: Card[]
 		why: "Claude が作業している",
 		cards: [
 			{ pull: draft, name: "readme", ago: "18 分前", title: "README を書き直す", chip: "PR #41", session: "README" },
-			{ pull: none, name: "top-page", title: "feat/top-page", session: "トップ" },
+			{ pull: none, name: "top-page", title: "feat/top-page", session: "トップページ" },
 		],
 	},
 	{
 		name: "GitHub 待ち",
 		color: "#00a6f4",
 		why: "CI が動いている",
-		cards: [{ pull: open, name: "login-error", ago: "5 分前", title: "ログインのエラーを直す", chip: "PR #42" }],
+		cards: [{ pull: open, name: "login-error", ago: "5 分前", title: "ログインエラーを修正", chip: "PR #42" }],
 	},
 	{
 		name: "レビュー待ち",
 		color: "#a684ff",
 		why: "PR がレビュー待ち",
 		cards: [
-			{ pull: open, name: "update-deps", ago: "34 分前", title: "依存を更新する", chip: "PR #44", is: "failed" },
-			{ pull: draft, name: "sign-up", ago: "21 分前", title: "登録の画面を作る", chip: "PR #46", is: "draft" },
-			{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文を直す", chip: "PR #37", is: "still" },
-			{ pull: open, name: "PR #45", ago: "1 時間前", title: "手順に図を足す", chip: "worktree なし" },
+			{ pull: open, name: "update-deps", ago: "34 分前", title: "依存関係を更新", chip: "PR #44", is: "failed" },
+			{ pull: draft, name: "sign-up", ago: "21 分前", title: "登録画面を追加", chip: "PR #46", is: "draft" },
+			{ pull: open, name: "contact-form", ago: "昨日", title: "フォームの文言を修正", chip: "PR #37", is: "still" },
+			{ pull: open, name: "PR #45", ago: "1 時間前", title: "手順に図を追加", chip: "worktree なし" },
 		],
 	},
 ];

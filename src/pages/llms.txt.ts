@@ -16,10 +16,10 @@ export const GET: APIRoute = async ({ site }) => {
 	return new Response(
 		[
 			"# Gasho",
-			"> Claude Code・Codex・Antigravity・Qwen Code のセッションを、何台のマシンでも、1 つのアプリに並べて動かします。無料で、コードも公開しています。",
-			"アプリは macOS・Windows・Linux で動きます。Gasho サーバー（gasho-hub）と、エージェントを動かす gasho-daemon は、macOS（Apple シリコン）と Linux（x86_64）で動きます。",
+			"> Claude Code・Codex・Antigravity・Qwen Code の複数のセッションを、1 つのアプリで並行して動かせます。複数のマシンのセッションもまとめて操作できます。無料のオープンソースソフトウェアです。",
+			"アプリは macOS・Windows・Linux に対応しています。Gasho サーバー（gasho-hub）と、セッションを管理する gasho-daemon は、macOS（Apple シリコン）と Linux（x86_64）に対応しています。",
 			...groups.flat(),
-			"## サイトのページ",
+			"## サイトの主なページ",
 			[
 				{ label: "ダウンロード", href: "/download/" },
 				...Object.values(pages),
@@ -28,8 +28,8 @@ export const GET: APIRoute = async ({ site }) => {
 			]
 				.map(({ label, href }) => `- [${label}](${at(href)})`)
 				.join("\n"),
-			"## コード",
-			"- [4rtofl](https://github.com/4rtofl): それぞれのプログラムのリポジトリ\n- [Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose): 不具合と、変更の提案\n- [Q&A](https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a): 質問",
+			"## リポジトリと問い合わせ先",
+			"- [4rtofl](https://github.com/4rtofl): 各プログラムのリポジトリ\n- [Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose): 不具合の報告と変更の提案\n- [Q&A](https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a): 使い方の質問",
 		]
 			.join("\n\n")
 			.concat("\n"),

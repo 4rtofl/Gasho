@@ -32,7 +32,7 @@ const states = {
 	still={still}
 	size={WINDOW}
 	phone={[520, 660]}
-	label="カンバン。readme のエージェントが答えを待つと、カードが「自分の番」に戻る。og-image のカードから「Issue を実装する」を送ると、「エージェント作業中」の列へ移り、PR ができると「GitHub 待ち」へ移る"
+	label="カンバン。readme のエージェントが回答待ちになると、カードが「自分の番」に戻る。og-image のカードから「Issue を実装する」を送ると「エージェント作業中」の列に移動し、PR が作成されると「GitHub 待ち」に移動する"
 >
 	<Window item={{ icon: SquareKanban, label: "カンバン" }} states={states}><Screen /></Window>
 </Film>

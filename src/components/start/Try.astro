@@ -34,21 +34,21 @@ const login: Screen[] = ["write", "working", "ask", "testing", "answer", "starte
 const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
 const next: Screen[] = ["started", "parallel", "waits"];
 const more =
-	"README を書き直す作業と、会員登録の画面を作る作業を、worktree を分けて、別のセッションで進めて。できたら PR を作って";
+	"README の書き直しと会員登録画面の作成を、worktree を分けて別々のセッションで進めて。終わったら PR を作って";
 const lengths = [
 	{ id: "8", name: "8 文字以上（推奨）", about: "入力しやすい長さです。" },
-	{ id: "12", name: "12 文字以上", about: "長いぶん、推測されにくくなります。" },
+	{ id: "12", name: "12 文字以上", about: "推測されにくくなります。" },
 ];
 const tiles = [
 	{ icon: Zap, name: "作業中", count: 0, about: "なし" },
 	{ icon: Hand, name: "確認待ち", count: 0, about: "なし" },
-	{ icon: Moon, name: "待機中", count: 3, about: "会員登録の画面 ほか 2 件", all: true },
+	{ icon: Moon, name: "待機中", count: 3, about: "会員登録画面 ほか 2 件", all: true },
 	{ icon: Send, name: "送った指示", count: 4, about: "過去24時間" },
 ];
 const sessions = [
-	{ name: "会員登録の画面", branch: "feat/sign-up", ago: "たった今" },
+	{ name: "会員登録画面", branch: "feat/sign-up", ago: "たった今" },
 	{ name: "README の書き直し", branch: "docs/readme", ago: "2 分前" },
-	{ name: "ログインのエラー", branch: "fix/login-error", ago: "8 分前" },
+	{ name: "ログインエラー", branch: "fix/login-error", ago: "8 分前" },
 ];
 ---
 
@@ -63,8 +63,8 @@ const sessions = [
 						{i === steps.length - 1 && (
 							<div class="next">
 								<a class="button" href="/download/">ダウンロード</a>
-								<a href="/customize/">どこまで作り変えられるか</a>
-								<button type="button" class="again" data-again>はじめから試す</button>
+								<a href="/customize/">カスタマイズ</a>
+								<button type="button" class="again" data-again>最初から試す</button>
 							</div>
 						)}
 					</div></div>
@@ -104,18 +104,18 @@ const sessions = [
 
 			<div class="session" {...on(...login)}>
 				<div class="tabs">
-					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>ログインのエラー</span></span>
-					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>ログインのエラー</span>
+					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>ログインエラー</span></span>
+					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>ログインエラー</span>
 					<Plus />
 				</div>
 				<p class="nothing soft" {...on("write")}>まだ会話がありません</p>
 				<div class="talk">
 					<p class="turn soft" {...on("working", "ask", "testing", "answer")}>1 件目 · あなた · 11:09</p>
 					<p class="turn soft" {...on(...next)}>2 件目 · あなた · 11:14</p>
-					<p class="request" {...on("working", "ask", "testing", "answer")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+					<p class="request" {...on("working", "ask", "testing", "answer")}>パスワードを間違えるとクラッシュするのを修正して、PR を作って</p>
 					<div class="now" {...on("working", "ask", "testing")}>
 						<LoaderCircle class="spinner" />
-						<div><small class="soft">いまの様子</small><b {...on("working")}>落ちる場所を探している</b><b {...on("ask", "testing")}>直したので、テストを流して確かめる</b></div>
+						<div><small class="soft">いまの様子</small><b {...on("working")}>クラッシュの原因を調べています。</b><b {...on("ask", "testing")}>修正したので、テストを実行しています。</b></div>
 					</div>
 					<div class="activity" {...on("working", "ask", "testing")}>
 						<b>Activity</b>
@@ -125,15 +125,15 @@ const sessions = [
 					</div>
 					<div class="answer" {...on("answer")}>
 						<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
-						<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
-						<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
-						<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
+						<b class="conclusion">ログインエラーを修正し、PR #42 を作成しました</b>
+						<p>パスワードを間違えると、LoginForm が undefined を参照してクラッシュしていました。</p>
+						<ul><li>undefined の場合はエラーメッセージを表示</li><li>同じ入力のテストを 2 件追加</li></ul>
 					</div>
 					<p class="request" {...on(...next)}>{more}</p>
 					<div class="answer" {...on(...next)}>
 						<div class="from"><b>Claude</b><span class="soft">41 秒</span></div>
-						<b class="conclusion">2 つの worktree を作り、それぞれで始めた</b>
-						<ul><li>docs/readme：README を書き直す</li><li>feat/sign-up：会員登録の画面を作る</li></ul>
+						<b class="conclusion">2 つの worktree を作成し、それぞれで作業を開始しました</b>
+						<ul><li>docs/readme：README の書き直し</li><li>feat/sign-up：会員登録画面の作成</li></ul>
 					</div>
 				</div>
 				<div class="permission" {...on("ask")}>
@@ -142,27 +142,27 @@ const sessions = [
 					<div><button type="button" class="primary" data-next>許可</button><span class="secondary">今後も許可（Bash(npm test:*)）</span><span class="refuse">拒否</span></div>
 				</div>
 				<div class="composer">
-					<span class="here" aria-hidden="true" {...on("write")}>ここを押すと、始まります</span>
-					<p {...on("write")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+					<span class="here" aria-hidden="true" {...on("write")}>ここを押すと始まります</span>
+					<p {...on("write")}>パスワードを間違えるとクラッシュするのを修正して、PR を作って</p>
 					<p {...on("answer")}>{more}</p>
 					<p class="soft" {...on("working", "ask", "testing")}>割り込んで指示する</p>
 					<p class="soft" {...on(...next)}>続けて指示する</p>
-					<button type="button" class="send" data-next aria-label="送る" {...on("write", "answer")}><ArrowUp /></button>
+					<button type="button" class="send" data-next aria-label="送信" {...on("write", "answer")}><ArrowUp /></button>
 					<span class="send" {...on("working", "ask", "testing", ...next)}><ArrowUp /></span>
 				</div>
 			</div>
 
 			<div class="session" {...on(...signUp)}>
 				<div class="tabs">
-					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>会員登録の画面</span>
+					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>会員登録画面</span>
 					<Plus />
 				</div>
 				<div class="talk">
 					<p class="turn soft">1 件目 · あなた · 11:15</p>
-					<p class="request">会員登録の画面を作って、PR を出して</p>
+					<p class="request">会員登録画面を追加して、PR を作って</p>
 					<div class="now" {...on("building")}>
 						<LoaderCircle class="spinner" />
-						<div><small class="soft">いまの様子</small><b><span class="eight">8</span><span class="twelve">12</span> 文字より短いと、登録できないようにしている</b></div>
+						<div><small class="soft">いまの様子</small><b><span class="eight">8</span><span class="twelve">12</span> 文字未満では登録できないようにしています。</b></div>
 					</div>
 					<div class="activity" {...on("building")}>
 						<b>Activity</b>
@@ -171,15 +171,15 @@ const sessions = [
 					</div>
 					<div class="answer" {...on("built", "done")}>
 						<div class="from"><b>Claude</b><span class="soft">4 分 37 秒</span></div>
-						<b class="conclusion">会員登録の画面を作って、PR #46 を出した</b>
-						<p>メールアドレスとパスワードで登録すると、ログインした状態でホームに移ります。</p>
-						<ul><li>パスワードは <span class="eight">8</span><span class="twelve">12</span> 文字以上。短いときは、入力欄の下で知らせる</li><li>短いパスワードと、使われているアドレスのテストを足した</li></ul>
+						<b class="conclusion">会員登録画面を追加し、PR #46 を作成しました</b>
+						<p>メールアドレスとパスワードで登録すると、ログインした状態でホームに移動します。</p>
+						<ul><li>パスワードは <span class="eight">8</span><span class="twelve">12</span> 文字以上。短い場合は入力欄の下にエラーを表示</li><li>短いパスワードと登録済みのアドレスのテストを追加</li></ul>
 					</div>
 				</div>
 				<div class="asking" {...on("question", "picked")}>
 					<b class="kind"><MessageCircleQuestion /><span>Claude からの質問</span></b>
 					<span class="chip">パスワード</span>
-					<b class="asks">パスワードは、何文字以上にしますか？</b>
+					<b class="asks">パスワードは何文字以上にしますか？</b>
 					{lengths.map(({ id, name, about }, i) => (
 						<>
 							<button type="button" class="option" data-next data-pick={id} {...on("question")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></button>
@@ -215,7 +215,7 @@ const sessions = [
 					</div>
 					<div class="tile">
 						<b class="list"><Bell />通知（1）</b>
-						<div class="one told"><CircleCheck /><span><b>README の書き直し</b><small>README を書き直して、PR #41 を出した</small></span></div>
+						<div class="one told"><CircleCheck /><span><b>README の書き直し</b><small>README を書き直し、PR #41 を作成しました</small></span></div>
 					</div>
 				</div>
 			</div>
@@ -1063,8 +1063,13 @@ const sessions = [
 		[data-screen="write"] .app {
 			--down: 230;
 		}
+		/* What to press first takes its place. */
 		.window .nothing {
-			top: calc(54 * var(--u));
+			display: none;
+		}
+		/* The request is three lines long here, and the button beside the last one. */
+		.here::after {
+			height: calc(60 * var(--u));
 		}
 		.end {
 			gap: calc(12 * var(--u));

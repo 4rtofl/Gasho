@@ -15,22 +15,25 @@ import X from "@lucide/astro/icons/x";
 import { menu } from "../window/menu.ts";
 
 const steps = [
-	{ title: "「Gasho に移す」を押す", text: "会話をしているフォルダー（worktree）をアプリで開くと、画面の上に出ます。" },
 	{
-		title: "ターミナルのほうを終える",
-		text: "この worktree の会話が全部終わります。途中の作業と、裏のコマンドも止まります。",
+		title: "「Gasho に移す」を押す",
+		text: "会話中のフォルダー（worktree）をアプリで開くと、画面の上部に表示されます。",
 	},
 	{
-		title: "過去の会話から、同じ会話を開く",
-		text: "記録は残っていて、時計のボタンに並びます。Claude は、ここまでの会話を覚えたまま続けます。",
+		title: "ターミナルの会話を終了する",
+		text: "この worktree の会話がすべて終了します。実行中の作業と、バックグラウンドのコマンドも止まります。",
+	},
+	{
+		title: "過去の会話から同じ会話を開く",
+		text: "会話の記録は残っているので、時計のボタンから開けます。Claude は、それまでの内容を引き継いで続けます。",
 	},
 ];
 const last = 5;
 const on = (...at: number[]) => ({ "data-on": at.join(" "), hidden: !at.includes(last) });
-const name = "ログインのエラーを直す";
-const next = "テストも足して、PR を出して";
+const name = "ログインエラーの修正";
+const next = "テストも追加して PR を作って";
 const answer =
-	"落ちていたのは、LoginForm が undefined を読んでいたためです。エラーの文を出すようにしました。テストも通っています。";
+	"クラッシュの原因は、LoginForm が undefined を参照していたことでした。エラーメッセージを表示するように修正し、テストも成功しています。";
 // What else goes on in the app, whatever becomes of the terminal's conversation.
 const repositories = [
 	{
@@ -51,8 +54,8 @@ const repositories = [
 	},
 ];
 const others = [
-	{ name: "ログインの画面の下調べ", when: "2 時間前" },
-	{ name: "エラーの文を一覧にする", when: "昨日" },
+	{ name: "ログイン画面の調査", when: "2 時間前" },
+	{ name: "エラーメッセージの一覧化", when: "昨日" },
 ];
 ---
 
@@ -65,15 +68,15 @@ const others = [
 		}
 	</ol>
 	<div class="says">
-		<p aria-live="polite" data-says>同じ会話が Gasho で開き、次の指示で動いています。</p>
-		<button type="button" data-again hidden>はじめから押してみる</button>
+		<p aria-live="polite" data-says>同じ会話を Gasho で開き、次の指示を実行しています。</p>
+		<button type="button" data-again hidden>最初から試す</button>
 	</div>
 	<div class="both">
 		<div class="terminal">
 			<div class="bar"><i></i><i></i><i></i><span>login-error — zsh</span></div>
 			<div class="lines">
 				<p><em>login-error %</em> claude</p>
-				<p class="asked">&gt; ログインでパスワードが違うときに落ちるのを直して</p>
+				<p class="asked">&gt; パスワードを間違えるとクラッシュするのを修正して</p>
 				<p class="said">Update(src/LoginForm.tsx)</p>
 				<p class="said">Bash(npm test)</p>
 				<p class="said">{answer}</p>
@@ -116,11 +119,11 @@ const others = [
 				</div>
 				<div class="session" {...on(4, 5)}>
 					<small>1 件目 · あなた</small>
-					<p class="request">ログインでパスワードが違うときに落ちるのを直して</p>
+					<p class="request">パスワードを間違えるとクラッシュするのを修正して</p>
 					<div class="answer"><small>Claude</small><p>{answer}</p></div>
 					<p class="request" {...on(5)}>{next}</p>
-					<p class="now" {...on(5)}><i></i>テストを足したので、流して確かめる</p>
-					<div class="composer" {...on(4)}><span class="typed">{next}</span><button type="button" data-next aria-label="送る"><ArrowUp size={15} /></button></div>
+					<p class="now" {...on(5)}><i></i>追加したテストを実行しています。</p>
+					<div class="composer" {...on(4)}><span class="typed">{next}</span><button type="button" data-next aria-label="送信"><ArrowUp size={15} /></button></div>
 					<div class="composer" {...on(5)}><span>割り込んで指示する</span><i><Square size={11} fill="currentColor" /></i></div>
 				</div>
 			</div>
@@ -164,8 +167,8 @@ const others = [
 					at === last
 						? said
 						: at === last - 1
-							? "同じ会話が開きました。続きの指示を、送るボタンで送ります。"
-							: "枠の付いたボタンを押すと、次に進みます。";
+							? "同じ会話が開きました。送信ボタンを押すと、続きの指示が送られます。"
+							: "枠で囲まれたボタンを押すと次に進みます。";
 			if (again) again.hidden = at === 0;
 			// Who goes on with the keys finds the next one to press.
 			if (detail === 0)

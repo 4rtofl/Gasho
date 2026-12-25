@@ -12,81 +12,84 @@ import Page from "../layouts/Page.astro";
 const ways = [
 	{
 		name: "1 台で使う",
-		on: "手元の Mac か Linux に、全部入れる",
-		good: "5 つの手順で、始められます。",
-		but: "パソコンを閉じると、作業も止まります。",
-		link: ["1 台で始める手順", "/docs/"],
+		on: "手元の Mac か Linux にすべてをインストール",
+		good: "用意するものが少なく、すぐに始められます。",
+		but: "パソコンを閉じると作業も止まります。",
+		link: ["インストール手順", "/docs/"],
 	},
 	{
-		name: "いつも動くマシンに任せる",
-		on: "Mac mini・自宅の Linux・VPS に、Gasho サーバーと gasho-daemon を入れる",
-		good: "手元は、アプリだけです。閉じても進み、Windows からも使えます。",
-		but: "スリープすると作業も止まるので、しない設定にしておきます。VPS に入れるときと外から見るときは、Tailscale か HTTPS でつなぎます。",
-		link: ["インストーラーで入れる", "/download/#installer"],
+		name: "常時稼働のマシンで実行する",
+		on: "Mac mini・自宅の Linux・VPS に、Gasho サーバーと gasho-daemon をインストール",
+		good: "手元のパソコンに必要なのはアプリだけなので、Windows からも操作できます。パソコンを閉じても作業は続きます。",
+		but: "このマシンがスリープすると作業も止まるため、スリープしない設定にしておきます。VPS に置く場合や外出先から操作する場合は、Tailscale か HTTPS で接続します。",
+		link: ["インストーラーの使い方", "/download/#installer"],
 	},
 	{
-		name: "何台も並べる",
-		on: "マシンを足すたびに、gasho-daemon を入れる",
-		good: "重いビルドや、GPU の要る作業を、合うマシンに任せます。",
-		but: "リポジトリとログインは、マシンごとに用意します。",
-		link: ["マシンを足す手順", "/docs/daemon-setup/"],
+		name: "複数のマシンを使う",
+		on: "追加するマシンごとに gasho-daemon をインストール",
+		good: "負荷の高いビルドや GPU が必要な作業を、それに合ったマシンで実行できます。",
+		but: "リポジトリの用意とエージェントへのログインは、マシンごとに必要です。",
+		link: ["マシンを追加する手順", "/docs/daemon-setup/"],
 	},
 ] as const;
 
 const shared = [
 	{
-		name: "どのパソコンで開いても同じ",
-		cells: ["セッションの一覧と会話、確認への答え、通知を読んだか、worktree とセッションに付けた名前"],
+		name: "すべてのパソコンで共有",
+		cells: ["セッションの一覧と会話、確認への回答、通知の既読状態、worktree とセッションに付けた名前"],
 	},
-	{ name: "パソコンごと", cells: ["書きかけの指示（アプリを閉じると消えます）、worktree とタブの並び順"] },
 	{
-		name: "エージェントのマシンごと",
-		cells: ["リポジトリと worktree、エージェントのログインとアカウント、Claude Code の設定とスキル"],
+		name: "パソコンごとに別々（共有されません）",
+		cells: ["書きかけの指示（アプリを閉じると消えます）、worktree とタブの並び順"],
+	},
+	{
+		name: "エージェントを実行するマシンごとに別々",
+		cells: ["リポジトリと worktree、エージェントのログイン情報とアカウント、Claude Code の設定とスキル"],
 	},
 ];
 ---
 
-<Page title="エージェントを動かすマシン — Gasho" description="エージェントを動かすマシンと、それを見るパソコンを、別々に選べます。どれかを止めたときに、何が続き、何が見えなくなるかを、図で試せます。">
+<Page title="マシン構成 — Gasho" description="エージェントを実行するマシンと、操作に使うパソコンは別々に選べます。マシン構成の選び方と、マシンが止まったときに作業がどうなるかを説明します。">
 	<div class="wrap">
 		<div class="intro">
-			<h1><span class="phrase">手元を閉じても、</span><span class="phrase">作業は続く。</span></h1>
-			<p>エージェントを動かすマシンと、それを見るパソコンは、別々に選べます。いつも動くマシンに任せておけば、手元のパソコンは閉じてかまいません。どうなるかは、下のスイッチで試せます。</p>
+			<h1><span class="phrase">パソコンを閉じても</span><span class="phrase">作業は続く</span></h1>
+			<p>エージェントを実行するマシンと、操作に使うパソコンは別々に選べます。常時稼働のマシンで実行すれば、手元のパソコンを閉じても作業は続きます。下のスイッチで、マシンやパソコンを止めたときにどうなるかを確認できます。</p>
 		</div>
 		<Stops />
 
 		<section class="wide" id="choose">
-			<h2><span class="phrase">マシンの</span><span class="phrase">選び方</span></h2>
-			<div class="text"><p>1 台で始めて、あとから足せます。どの形でも、アプリの使い方は同じです。ノート PC に入れた Gasho サーバーは、<a href="/docs/hub-setup/#別のマシンに移す">いつも動くマシンに移せます</a>。</p></div>
+			<h2><span class="phrase">マシン構成の</span><span class="phrase">選び方</span></h2>
+			<div class="text"><p>1 台で始めて、後からマシンを追加できます。どの構成でも、アプリの使い方は同じです。ノート PC にインストールした Gasho サーバーを、<a href="/docs/hub-setup/#別のマシンに移行する">常時稼働のマシンに移す</a>こともできます。</p></div>
 			<ol>
 				{ways.map(({ name, on, good, but, link }) => <li><h3>{name}</h3><p class="on">{on}</p><p>{good}</p><p>{but}</p><a href={link[1]}>{link[0]}</a></li>)}
 			</ol>
 		</section>
 
 		<section class="wide" id="stops">
-			<h2><span class="phrase">止まったときに</span><span class="phrase">起きること</span></h2>
-			<div class="text"><p>止まるものと、続くものがあります。線が点になっているところが、止まっているあいだです。</p></div>
+			<h2><span class="phrase">マシンが止まると、</span><span class="phrase">作業はどうなるか</span></h2>
+			<div class="text"><p>次の 5 つの場合に、作業とアプリがどうなるかをまとめました。点線は、止まっている期間を表します。</p></div>
 			<Happens />
 		</section>
 
 		<section id="shared">
 			<div class="text">
-				<h2><span class="phrase">どこで開いても、</span><span class="phrase">同じ一覧</span></h2>
-				<p>新しいセッションを始めるときに、動かすマシンを選びます。同じリポジトリが 2 台にあれば、一覧には、マシンごとに分かれて並びます。</p>
+				<h2><span class="phrase">どのパソコンでも</span><span class="phrase">同じ一覧が開く</span></h2>
+				<p>アプリをどのパソコンで開いても、セッションの一覧と会話は同じです。エージェントを実行するマシンは、新しいセッションを起動するときに選びます。同じリポジトリが 2 台のマシンにある場合、一覧にはマシンごとに分かれて表示されます。</p>
 			</div>
-			<Table heads={["どこまで同じか", "もの"]} rows={shared} />
+			<Table heads={["共有の範囲", "対象"]} rows={shared} />
 		</section>
 
 		<section id="before">
-			<div class="text"><h2><span class="phrase">先に知って</span><span class="phrase">おくこと</span></h2></div>
+			<div class="text"><h2>知っておきたいこと</h2></div>
 			<dl>
-				<div><dt>動いている会話は、別のマシンに移せません</dt><dd>別のマシンで続けるときは、そのマシンに GitHub からリポジトリを clone して、新しく始めます。アプリからできます。</dd></div>
-				<div><dt>エージェントを動かすのは、Mac か Linux です</dt><dd>Mac は Apple シリコン、Linux は x86_64 です。Windows で動くのは、アプリです。</dd></div>
-				<div><dt>接続を受けるのは、Gasho サーバーのマシンだけです</dt><dd>ほかのマシンは、自分から Gasho サーバーにつなぎます。外からの接続を受けるポートは要りません。<a href="/how-it-works/">何がどこを通るか</a></dd></div>
-				<div><dt>更新は、アプリからまとめてできます</dt><dd>「端末」の「すべて更新」を押すと、1 台ずつ新しくなります。SSH は使いません。アプリは、上の帯の「更新して開き直す」で新しくなります。</dd></div>
+				<div><dt>進行中の会話は、別のマシンに移せません</dt><dd>別のマシンで作業したいときは、そのマシンに GitHub からリポジトリを clone して、新しい会話を始めます。clone はアプリからできます。</dd></div>
+				<div><dt>エージェントを実行できるのは Mac と Linux です</dt><dd>Mac は Apple シリコン、Linux は x86_64 に対応しています。Windows のパソコンでは、アプリから別のマシンのエージェントを操作します。</dd></div>
+				<div><dt>接続を受け付けるのは Gasho サーバーのマシンだけです</dt><dd>ほかのマシンは自分から Gasho サーバーに接続するので、ポートを開ける必要はありません。<a href="/how-it-works/">仕組みとデータの流れ</a></dd></div>
+				<div><dt>サーバーもマシンも、アプリから更新できます</dt><dd>「端末」の「すべて更新」を押すと、Gasho サーバーと gasho-daemon が、マシン 1 台ずつ順に更新されます。SSH で接続する必要はありません。アプリ本体は、画面の上部に表示される「更新して開き直す」で更新します。</dd></div>
 			</dl>
 		</section>
 
-		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/how-it-works/">仕組みとデータの行き先</a><a href="/docs/hub-setup/">外からもつなぐ手順</a></div>
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/how-it-works/">仕組みとデータの流れ</a><a href="/docs/hub-setup/">外部から接続する手順</a></div>
 	</div>
 	<Copy />
 </Page>

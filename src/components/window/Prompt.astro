@@ -14,8 +14,10 @@ import Pages from "./Pages.astro";
 interface Props {
 	/** What is written in the field already. Without it, the field says what it is for (`says`). */
 	written?: string | undefined;
+	/** The model that the session has. */
+	model?: string | undefined;
 }
-const { written } = Astro.props;
+const { written, model = "Opus" } = Astro.props;
 ---
 
 <div class="prompt">
@@ -25,7 +27,7 @@ const { written } = Astro.props;
 		{written ? <span class="written">{written}</span> : <slot name="says">{text("app-interrupt")}</slot>}
 	</div>
 	<div class="send" aria-hidden="true">
-		<Paperclip /><span class="model">Opus<ChevronDown /></span><span class:list={["submit", { ready: written }]}><ArrowUp /></span>
+		<Paperclip /><span class="model">{model}<ChevronDown /></span><span class:list={["submit", { ready: written }]}><ArrowUp /></span>
 	</div>
 </div>
 

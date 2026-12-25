@@ -56,7 +56,7 @@ const [repository] = repositories;
 					</div>
 					<div class="talk"><small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{agent.asked}</div>
 					<div class="composer">
-						<Prompt>
+						<Prompt model={agent.id === "claude" ? undefined : text("app-default")}>
 							<Asks kind="permission" tool="Bash" on={agent.command}>
 								<Fragment slot="answers"><span class="primary">{text("app-allow")}</span>{"always" in agent && <span class="always">{agent.always}</span>}<span class="deny">{text("app-deny")}</span></Fragment>
 							</Asks>

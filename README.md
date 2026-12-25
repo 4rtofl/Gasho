@@ -192,7 +192,7 @@ v1.122:
 | 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro` | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
 | エージェントを実行できる OS                                 | `src/locales/ja/how-it-works.ftl`・`docs/getting-started.md`     | Gasho.Daemon の README                                                                 |
 | インストールのコマンド                                      | `src/install.ts`                                                 | 各リポジトリの `scripts/install.sh`                                                    |
-| 登録コードの使用回数 1 回                                   | `download.astro`・`docs/`                                         | Gasho.Hub の `go/internal/auth/auth.go`                                                |
+| 登録コードの使用回数 1 回                                   | `download.astro`・`docs/`                                        | Gasho.Hub の `go/internal/auth/auth.go`                                                |
 | 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                             | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                   | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
 | LAN の外にあるマシンへのインストール手順                    | `download.astro`・`docs/troubleshooting.md`                      | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |

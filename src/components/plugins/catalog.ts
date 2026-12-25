@@ -7,6 +7,8 @@ import { text } from "../../texts.ts";
 export interface Plugin {
 	id: string;
 	name: string;
+	/** Of its latest release. The app shows it with the name. */
+	version: string;
 	genre: string;
 	/** What the app says it does. Only the pictures of the app show it. */
 	does: string;
@@ -23,7 +25,7 @@ export interface Plugin {
 	/** What it uses up of the plan of the agent. */
 	usage?: string;
 	/** What one does once it is in, up to the first use. None, if it leaves nothing to do. */
-	begin?: string[];
+	begin?: readonly string[];
 	/** What the app asks before it goes in, each with what the plugin does with it. */
 	permissions?: Record<string, string>;
 	/** Its part on the machines is one for Node.js, until 4rtofl/Gasho.Epic#1674. The others are wasm, which needs none. */
@@ -50,13 +52,14 @@ export const headingOf = ({ name, genre }: Plugin) =>
 export const genres = ["連携", "作業の管理", "監視", "見た目", "開発ツール", "テーマ", "その他"];
 
 /**
- * The catalog of 4rtofl/Gasho.Plugins, by genre. The names, the genres and the permissions are the app's, and
- * `npm run compare` finds them there. What this site says about the plugins is in src/locales/.
+ * The catalog of 4rtofl/Gasho.Plugins, by genre. The names, the versions, the genres and the permissions are the
+ * app's, and `npm run compare` finds them there. What this site says about the plugins is in src/locales/.
  */
-export const plugins: Plugin[] = [
+const catalog = [
 	{
 		id: "github-implement",
 		name: "GitHub Implement",
+		version: "1.13.1",
 		genre: "連携",
 		does: "worktree の Issue と Pull request を読み、操作する",
 		use: text("plugins-github-implement-use"),
@@ -71,6 +74,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "git",
 		name: "Git",
+		version: "1.2.0",
 		genre: "連携",
 		does: "リポジトリの開いている Issue と Pull request を読む",
 		use: text("plugins-git-use"),
@@ -81,6 +85,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "github",
 		name: "GitHub",
+		version: "2.2.0",
 		genre: "連携",
 		does: "リポジトリの Actions・Projects・Packages を読む",
 		use: text("plugins-github-use"),
@@ -91,6 +96,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "kanban",
 		name: "カンバン",
+		version: "1.4.0",
 		genre: "作業の管理",
 		does: "worktree と自分の Pull request を、列のボードに並べる",
 		use: text("plugins-kanban-use"),
@@ -106,6 +112,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "github-review",
 		name: "GitHub Review",
+		version: "1.43.0",
 		genre: "作業の管理",
 		does: "レビューする Pull request の worktree とセッションを作る",
 		use: text("plugins-github-review-use"),
@@ -124,6 +131,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "kaimami",
 		name: "KAIMAMI",
+		version: "1.2.0",
 		genre: "監視",
 		does: "作業中のセッションをフォークして、いまの様子を、会話に何も残さずに右のパネルに出す",
 		use: text("plugins-kaimami-use"),
@@ -136,6 +144,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "session-list-rewind",
 		name: "Session List Rewind",
+		version: "1.1.0",
 		genre: "見た目",
 		does: "サイドバーにセッションを、リポジトリごとに分けて並べる",
 		use: text("plugins-session-list-rewind-use"),
@@ -144,6 +153,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "remote-control-shell",
 		name: "Remote Control Shell",
+		version: "1.1.3",
 		genre: "開発ツール",
 		does: "セッションのフォルダーのターミナルを、パネルで開く",
 		use: text("plugins-remote-control-shell-use"),
@@ -156,6 +166,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "ok",
 		name: "OK",
+		version: "1.4.0",
 		genre: "その他",
 		does: "次に送りそうな指示をボタンで出し、押すだけで送る",
 		use: text("plugins-ok-use"),
@@ -171,6 +182,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "word-meaning",
 		name: "Word Meaning",
+		version: "1.2.1",
 		genre: "その他",
 		does: "回答で選んだ語の意味を、前後の文に合わせて一言で出す",
 		use: text("plugins-word-meaning-use"),
@@ -186,6 +198,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "just-chat",
 		name: "Just Chat",
+		version: "1.3.0",
 		genre: "その他",
 		does: "フォルダーを選ばずに、Claude・GPT・Gemini とチャットする",
 		use: text("plugins-just-chat-use"),
@@ -202,6 +215,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "conversession",
 		name: "Conversession",
+		version: "1.1.1",
 		genre: "その他",
 		does: "複数の AI と人間が、制限時間つきで会議のように議論し、議事録まで作る",
 		use: text("plugins-conversession-use"),
@@ -216,6 +230,7 @@ export const plugins: Plugin[] = [
 	{
 		id: "ayu-dark",
 		name: "ayu Dark",
+		version: "1.0.4",
 		genre: "テーマ",
 		does: "画面を ayu の暗い配色にする",
 		use: text("plugins-ayu-dark-use"),
@@ -225,13 +240,16 @@ export const plugins: Plugin[] = [
 	{
 		id: "vscode-dark-2026",
 		name: "VS Code Dark 2026",
+		version: "1.0.4",
 		genre: "テーマ",
 		does: "画面を VS Code の Dark 2026 の配色にする",
 		use: text("plugins-vscode-dark-2026-use"),
 		lead: text("plugins-vscode-dark-2026-lead"),
 		inApp: true,
 	},
-];
+] as const satisfies readonly Plugin[];
+export type PluginId = (typeof catalog)[number]["id"];
+export const plugins: (Plugin & { id: PluginId })[] = [...catalog];
 
 /** The ones that show in the browser only, until 4rtofl/Gasho.Epic#1678. Without any, no page says where a plugin works. */
 export const browserOnly = plugins.filter(({ inApp }) => !inApp);

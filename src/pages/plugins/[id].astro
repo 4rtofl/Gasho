@@ -29,7 +29,7 @@ export function getStaticPaths() {
 	}));
 }
 interface Props {
-	plugin: Plugin;
+	plugin: (typeof plugins)[number];
 	previous: Plugin;
 	next: Plugin;
 }
@@ -52,7 +52,10 @@ const links = [
 
 const Demo = demos.get(id);
 const More = mores.get(id);
-const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
+const {
+	wide: [down, right = 50],
+	phone,
+} = buttons[id];
 ---
 
 <Page title={text("plugins-title", { name })} description={lead}>

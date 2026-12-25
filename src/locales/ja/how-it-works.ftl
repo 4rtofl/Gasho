@@ -136,7 +136,7 @@ how-it-works-stops-work = 作業
 how-it-works-stops-claude = Claude Code
 how-it-works-stops-others = ほかのエージェント
 
-how-it-works-stops-computer = 操作しているパソコンを閉じる
+how-it-works-stops-computer = 手元のパソコンを閉じる
 how-it-works-stops-computer-short = 作業は続きます
 how-it-works-stops-computer-while = ほかのパソコンで開ける
 how-it-works-stops-computer-after = 閉じている間の回答を読める

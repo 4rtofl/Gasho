@@ -17,7 +17,6 @@ app-copy 70f7ae4a e21f935f
 app-close f6c244f9 7d9eb7ac
 app-cancel bca84ea5 19766ed6
 app-send a6c1ceaf f6f4688f
-app-stop ca4d973c cae7d57b
 app-detailed 9652e7b5 6d46fcd5
 app-brief 73875fb2 ac40ae1e
 app-working da90c790 a92f0449
@@ -118,6 +117,8 @@ faq-install-answer 348ed3cb e3dd271f
 faq-install-more 03760055 8de91801
 film-play d25e1490 436e6101
 film-stop ca4d973c cae7d57b
+film-play-figure 08924cbf e10015b9
+film-stop-figure 96548fda bbfda519
 film-own 99e0a1ff d62b14df
 home-title ae46b8c7 0d82c853
 home-about 4fc188c6 659377c5

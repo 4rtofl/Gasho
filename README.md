@@ -220,23 +220,23 @@ v1.122:
 
 次の数値と説明は、`npm run compare` では比べられません。参照元が変わったときに手動で更新します。
 
-| 数値・説明                                                  | 記載箇所                                                         | 参照元                                                                                 |
-| ----------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                   | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
-| 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro` | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
-| 画面操作の対応 OS                                           | `docs/screen.md`                                                 | Gasho.Senju の README                                                                  |
-| エージェントを実行できる OS                                 | `src/locales/ja/how-it-works.ftl`・`docs/getting-started.md`     | Gasho.Daemon の README                                                                 |
-| インストールのコマンド                                      | `src/install.ts`                                                 | 各リポジトリの `scripts/install.sh`                                                    |
-| 登録コードの使用回数 1 回                                   | `download.astro`・`docs/`                                        | Gasho.Hub の `go/internal/auth/auth.go`                                                |
-| コマンドが成功したときの表示                                | `download.ftl`・`docs/getting-started.md`                        | Gasho.Hub の `install.sh`・`pair.go` と、Gasho.Daemon の `main.rs`・`setup.rs`         |
-| 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                             | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
-| Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                   | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
-| LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                   | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
-| 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`       | Gasho.Senju の `core/src/record.rs`                                                    |
-| エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
-| アプリを更新する手順                                        | `docs/usage.md`                                                  | [Gasho.Epic#1752](https://github.com/4rtofl/Gasho.Epic/issues/1752) が閉じたら見直す   |
-| メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
-| 最初の映像で配色を変える操作（1.130）                       | `window/scenes.ts`・`plugins/kit/{SettingsMenu,Themes}.astro`    | Gasho.GPUI の「設定」の「表示」の画面                                                  |
+| 数値・説明                                                  | 記載箇所                                                      | 参照元                                                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
+| 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`                   | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
+| 画面操作の対応 OS                                           | `docs/screen.md`                                              | Gasho.Senju の README                                                                  |
+| エージェントを実行できる OS                                 | `src/locales/ja/how-it-works.ftl`・`docs/getting-started.md`  | Gasho.Daemon の README                                                                 |
+| インストールのコマンド                                      | `src/install.ts`                                              | 各リポジトリの `scripts/install.sh`                                                    |
+| 登録コードの使用回数 1 回                                   | `download.astro`・`docs/`                                     | Gasho.Hub の `go/internal/auth/auth.go`                                                |
+| コマンドが成功したときの表示                                | `download.ftl`・`docs/getting-started.md`                     | Gasho.Hub の `install.sh`・`pair.go` と、Gasho.Daemon の `main.rs`・`setup.rs`         |
+| 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                          | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
+| Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
+| LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
+| 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`    | Gasho.Senju の `core/src/record.rs`                                                    |
+| エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                   | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| アプリを更新する手順                                        | `docs/usage.md`                                               | [Gasho.Epic#1752](https://github.com/4rtofl/Gasho.Epic/issues/1752) が閉じたら見直す   |
+| メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`               | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
+| 最初の映像で配色を変える操作（1.130）                       | `window/scenes.ts`・`plugins/kit/{SettingsMenu,Themes}.astro` | Gasho.GPUI の「設定」の「表示」の画面                                                  |
 
 「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。
 

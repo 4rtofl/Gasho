@@ -16,7 +16,6 @@ app-copy = コピー
 app-close = 閉じる
 app-cancel = キャンセル
 app-send = 送信
-app-stop = 停止
 app-detailed = 詳細
 app-brief = 簡潔
 app-working = 作業中

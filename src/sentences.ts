@@ -17,6 +17,7 @@ import {
 	downloads,
 	editionName,
 	eventDays,
+	glibc,
 	grouped,
 	hooksPort,
 	hubPort,
@@ -118,6 +119,7 @@ const said = (): Said[] => [
 	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
 	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],
 	[say`Ubuntu ${ubuntu} 以降`, ["getting-started", "troubleshooting"]],
+	[say`glibc ${glibc} 以降`, ["screen"]],
 	...(["macos", "windows", "linux"] as const).map(
 		(system): Said => [{ text: `](${downloads.app.folder}${downloads.app[system].file})` }, ["getting-started"]],
 	),

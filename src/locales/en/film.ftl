@@ -4,4 +4,6 @@
 
 film-play = Play
 film-stop = Stop
+film-play-figure = Play figure
+film-stop-figure = Stop figure
 film-own = You’re in control

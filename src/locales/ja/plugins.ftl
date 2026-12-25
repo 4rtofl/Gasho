@@ -46,8 +46,28 @@ plugins-step-add = サイドバーの「プラグイン」の「探す」で「{
 plugins-permissions = 権限
 plugins-no-permissions = ありません。
 plugins-agents = 対応するエージェント
-plugins-usage = AI の使用量
+
+# Of the themes that the app has, too: there, one picks it in 「設定」. Gasho in the browser needs the plugin.
+plugins-theme-wear = この配色にする
+plugins-theme-app-says = アプリでは、「設定」で選ぶだけです。
+plugins-theme-browser-says = ブラウザーでは、プラグインをインストールします。
+plugins-theme-app = アプリ
+plugins-theme-app-open = サイドバーの「設定」を開き、「表示」を選ぶ
+plugins-theme-app-pick = 「テーマ」で「{ $name }」を選ぶ
+plugins-theme-app-device = 選んだ端末だけが変わります。
+plugins-theme-browser = ブラウザーで開いた Gasho
+
 plugins-neighbors = 前後のプラグイン
+
+# The names on the frames in the first picture of a film, around what the plugin adds to the app or changes. A frame is
+# as narrow as a panel: keep them short.
+plugins-mark-panel = 追加されるパネル
+plugins-mark-screen = 追加される画面
+plugins-mark-tab = 追加されるタブ
+plugins-mark-buttons = 追加されるボタン
+plugins-mark-meaning = 追加される説明
+plugins-mark-list = 入れ替わる一覧
+plugins-mark-colors = 変わる配色
 
 ## What a plugin may ask for, as the app says it (`npm run compare`)
 
@@ -72,13 +92,14 @@ plugins-kanban-does = worktree と自分の Pull request を、列のボード�
 plugins-kanban-film = カンバン。readme のエージェントが確認待ちになると、カードが「自分の番」に戻る。og-image のカードから「Issue を実装する」を送ると「エージェント作業中」の列に移動し、PR が作成されると「GitHub 待ち」に移動する
 plugins-kanban-film-waits = 確認待ちのカードは「自分の番」に移る
 plugins-kanban-film-send = カードから指示を送る
+plugins-kanban-notice = ルールを選ぶまで、カードはすべて「自分の番」に入ります。
 plugins-kanban-rules = 列のルールを書き換える
 plugins-kanban-rules-says = カードを入れる列は、短いコードで決まります。書き換えて保存すると、開いているボードに反映されます。
 # @until 4rtofl/Gasho.Epic#1678
 plugins-kanban-rules-ask = Claude に書いてもらう（Beta）
 plugins-kanban-rules-where = ルールの場所と選び方を見る
 plugins-kanban-step-repositories = サイドバーの「カンバン」を開き、「表示するリポジトリ」で追加する（選べるのは、Claude Code で一度開いた GitHub のリポジトリ）
-plugins-kanban-step-rules = リポジトリごとのルールを、見本の「example」に変える（変えないと、カードはすべて「自分の番」に入る）
+plugins-kanban-step-rules = リポジトリごとのルールを、見本の「example」に変える
 plugins-kanban-may-send = カードのメニューで選んだ指示を送ります。
 plugins-kanban-may-launch = セッションのない worktree に指示を送るときと、列のルールを会話で作るときに使います。
 plugins-kanban-may-run = 列のルールに書かれたコマンド（git・gasho-daemon・ps・lsof）を実行します。
@@ -92,11 +113,8 @@ plugins-github-implement-film = セッションの隣のタブ #42 で PR を開
 plugins-github-implement-film-fix = 指摘を読んで、隣の会話で修正を指示する
 plugins-github-implement-film-merge = 承認されたら、そのままマージする
 plugins-github-implement-film-remove = 不要になった worktree を削除する
-plugins-github-implement-sweep = マージ済みの worktree を自動で削除する
-plugins-github-implement-sweep-says = 初期設定ではオフです。作業中のものと、コミットや push をしていない変更があるものは残ります。
-plugins-github-implement-sweep-setting = 設定画面で、マージされた worktree を自動で削除するまでの時間を 60 分に設定した状態
 plugins-github-implement-step-tab = サイドバーで worktree を選び、上に並ぶ PR のタブを開く
-plugins-github-implement-may-remove = マージ後の「worktree とセッションを削除」と、自動の削除に使います。
+plugins-github-implement-may-remove = マージ後の「worktree とセッションを削除」と、自動の削除（初期設定ではオフ）に使います。
 plugins-github-implement-may-read = Issue と PR の内容、コメント、チェックの結果を読み込みます。
 plugins-github-implement-may-write = コメントの投稿やマージなど、画面で行った操作を GitHub に反映します。
 plugins-github-implement-may-run = git を実行し、worktree のブランチとコミットを調べます。
@@ -110,20 +128,16 @@ plugins-github-review-film = 複数の PR のレビューをまとめて始め�
 plugins-github-review-film-start = 複数の PR のレビューをまとめて始める
 plugins-github-review-film-read = 判定と、その理由を読む
 plugins-github-review-film-return = 差し戻しもその場で頼む
+plugins-github-review-notice = コメントは、自分の GitHub アカウントで投稿されます。
 plugins-github-review-prompts = レビューの指示を登録する
 plugins-github-review-prompts-says = Gasho の設定画面で登録し、worktree を作るときに選びます。
 plugins-github-review-prompts-saved = 登録する指示
 plugins-github-review-prompts-sent = セッションに送られる指示
 plugins-github-review-prompts-default = 初期設定
 plugins-github-review-step-start = サイドバーの「レビュー」を開き、PR の「worktree を作る」から「レビューする」を選ぶ
-plugins-github-review-may-send = レビュー・マージ・差し戻しの指示を送ります。PR へのコメントは、ログイン中の GitHub アカウントで投稿されます。
-plugins-github-review-may-launch = PR ごとに、レビュー用のセッションを起動します。
-plugins-github-review-may-end = 結果を PR に投稿し終えたセッションを削除します。
-plugins-github-review-may-remove = 「終わったら worktree を片付ける」を選んだときに使います。
-plugins-github-review-may-notify = レビュー完了の通知に、マージできるかどうかの判定を加えます。
-plugins-github-review-may-run = git を実行し、レビュー用の worktree を作成・削除します。
+plugins-github-review-may-sessions = レビュー用のセッションを起動して指示を送り、結果を PR に投稿し終えたら削除します。完了の通知には判定を加えます。
+plugins-github-review-may-worktrees = レビュー用の worktree を git で作り、「終わったら worktree を片付ける」を選んだときは削除します。
 plugins-github-review-may-read = PR の一覧と内容、レビューの結果を読み込みます。
-plugins-github-review-may-read-files = worktree の有無と、片付けると失われるファイルがないかを調べます。
 
 ## GitHub
 
@@ -173,7 +187,7 @@ plugins-kaimami-fork-gone = 削除
 plugins-kaimami-step-open = 作業中のセッションを開き、タイトルの下の「覗く」を押す
 plugins-kaimami-step-ask = 右に開いたパネルの「覗く」を押す（質問は入力しなくてもよい）
 plugins-kaimami-agents = Claude Code・Codex・Antigravity
-plugins-kaimami-usage = 覗くたびに、会話全体を読み込む分だけ増えます。
+plugins-kaimami-notice = 覗くたびに、会話全体を読み込む分だけ AI の使用量が増えます。
 
 ## OK
 
@@ -190,7 +204,7 @@ plugins-ok-learn-sent = 自分で入力して送った指示
 plugins-ok-learn-later = その後の候補
 plugins-ok-step-send = Claude Code のセッションに、いつもどおり指示を送る
 plugins-ok-agents = Claude Code（Gasho から起動したセッションのみ）
-plugins-ok-usage = 回答のたびに、Claude Code を 1 回実行します（モデルは Haiku）。
+plugins-ok-notice = 回答のたびに、Claude Code を 1 回実行します（モデルは Haiku）。
 plugins-ok-may-send = 押した候補を、そのセッションに送ります。
 plugins-ok-may-read = 候補を作るために、最近の指示と回答を読みます。
 plugins-ok-may-run = 候補を作るために claude を実行します。
@@ -207,7 +221,7 @@ plugins-word-meaning-fits = 同じ「トークン」でも、回答によって�
 plugins-word-meaning-fits-says = 選んだ語と前後の文を、合わせて 600 文字まで Claude Code に送ります。
 plugins-word-meaning-step-select = 回答の中の語を選び、すぐ下に出る「意味を調べる」を押す
 plugins-word-meaning-need-claude = Claude Code のログイン（エージェントを実行するマシン）
-plugins-word-meaning-usage = 調べるたびに、Claude Code を 1 回実行します（モデルは Haiku）。
+plugins-word-meaning-notice = 調べるたびに、Claude Code を 1 回実行します（モデルは Haiku）。
 plugins-word-meaning-may-run = 意味を調べるために claude を実行します。
 
 ## Remote Control Shell
@@ -218,10 +232,6 @@ plugins-remote-control-shell-does = セッションのフォルダーのター�
 plugins-remote-control-shell-film = 作業中の会話の横にあるシェルで開発サーバーを起動すると、エージェントがファイルを修正するたびにログが 1 行増える。パネルを閉じても動作は続き、開き直すと、閉じていた間の行も表示されている
 plugins-remote-control-shell-film-serve = 会話の横で開発サーバーを動かす
 plugins-remote-control-shell-film-close = パネルを閉じても動き続ける
-plugins-remote-control-shell-bang = 入力欄の「!」との使い分け
-plugins-remote-control-shell-bang-says = 結果を Claude にも読ませたいときは「!」、自分だけで確認したいときはシェルを使います。
-plugins-remote-control-shell-bang-chat = 「!」：会話に追加される
-plugins-remote-control-shell-bang-shell = シェル：会話に追加されない
 plugins-remote-control-shell-step-open = セッションを開き、タイトルの下の「シェル」を押す
 plugins-remote-control-shell-may-open = セッションと同じマシンの同じフォルダーで、ふだんのログインシェルを起動します。
 
@@ -249,7 +259,7 @@ plugins-conversession-minutes-does = 合意点と、残った論点を書き出�
 plugins-conversession-after = 時間終了後
 plugins-conversession-step-start = サイドバーの「Conversession」を開き、議題を入力して「会議を始める」を押す
 plugins-conversession-need-login = 会議に参加させる Claude Code か Codex のログイン（エージェントを実行するマシン）
-plugins-conversession-usage = AI の発言 1 回につき、発言と、次に話す AI を選ぶ処理で、claude か codex を 2 回実行します。発言数の上限は、会議を始める前に決められます。
+plugins-conversession-notice = AI の発言 1 回につき、Claude Code か Codex を 2 回実行します。
 plugins-conversession-may-run = 発言と議事録の作成のために、選んだ AI のコマンド（claude・codex・agy）を実行します。
 
 ## Just Chat
@@ -257,7 +267,7 @@ plugins-conversession-may-run = 発言と議事録の作成のために、選ん
 plugins-just-chat-use = フォルダーを選ばずに AI とチャットする
 plugins-just-chat-lead = フォルダーを選ばずに、Claude・GPT・Gemini とのチャットを始められます。
 plugins-just-chat-does = フォルダーを選ばずに、Claude・GPT・Gemini とチャットする
-plugins-just-chat-film = Claude にどちらを返すか質問され、「Chat」を開いて「Claude でチャットを始める」を押して質問する。回答を読んで元の会話に戻り、決めたことだけを送る
+plugins-just-chat-film = Claude に日付の書き方を質問され、「Chat」を開いて「Claude でチャットを始める」を押して質問する。回答を読んで元の会話に戻り、決めたことだけを送る
 plugins-just-chat-film-ask = 作業の会話とは別に質問する
 plugins-just-chat-film-send = 決めたことだけを作業の会話に送る
 plugins-just-chat-which = コードを読ませる必要のない質問に使う
@@ -284,8 +294,6 @@ plugins-session-list-rewind-film-open = 会話をサイドバーから直接開�
 plugins-session-list-rewind-film-waits = 確認待ちのセッションを一覧で見つける
 plugins-session-list-rewind-which = 標準の一覧との使い分け
 plugins-session-list-rewind-which-says = セッションの上に並ぶタブは表示されなくなります。アンインストールすると、元に戻ります。
-plugins-session-list-rewind-which-worktree = worktree
-plugins-session-list-rewind-which-session = セッション
 plugins-session-list-rewind-which-spread = worktree が多いときは標準の一覧
 plugins-session-list-rewind-which-gathered = 1 つの worktree に会話が多いときは Session List Rewind
 
@@ -294,28 +302,21 @@ plugins-session-list-rewind-which-gathered = 1 つの worktree に会話が多�
 plugins-ayu-dark-use = 画面を ayu の配色にする
 plugins-ayu-dark-lead = Gasho の画面全体を、紺色の背景に黄色いボタンの ayu Dark の配色に変えます。
 plugins-ayu-dark-does = 画面を ayu の暗い配色にする
-plugins-ayu-dark-film = 「プラグイン」で ayu Dark をインストールすると、黒い画面が紺色に変わる。左に標準の配色、右に ayu Dark を並べると、許可と送信のボタンが白から黄色に変わっている
-plugins-ayu-dark-film-change = 画面全体の配色が変わる
+plugins-ayu-dark-film = 「設定」の「テーマ」で ayu Dark を選ぶと、黒い画面が紺色に変わる。左に標準の配色、右に ayu Dark を並べると、許可と送信のボタンが白から黄色に変わっている
+plugins-ayu-dark-film-change = 「設定」で選ぶと、画面全体の配色が変わる
 plugins-ayu-dark-film-compare = 標準の配色と見比べる
-plugins-ayu-dark-differs = エディターの ayu Dark と違うのは 2 か所
-plugins-ayu-dark-differs-says = 背景とのコントラスト比が低い色だけを、見分けやすい色に変えています。
-plugins-ayu-dark-differs-editor = ayu の値
-plugins-ayu-dark-differs-here = このテーマ
-plugins-ayu-dark-differs-button = ボタンの文字
-plugins-ayu-dark-differs-switch = オフのスイッチ
 
 ## VS Code Dark 2026
 
 plugins-vscode-dark-2026-use = 画面を VS Code の配色にする
 plugins-vscode-dark-2026-lead = Gasho の画面全体を、VS Code の Dark 2026 の配色に変えます。
 plugins-vscode-dark-2026-does = 画面を VS Code の Dark 2026 の配色にする
-plugins-vscode-dark-2026-film = 左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 をインストールすると、背景の色と、コミットや送信のボタンの青色が VS Code と同じになる
-plugins-vscode-dark-2026-film-white = 標準の送信ボタンは白
-plugins-vscode-dark-2026-film-install = インストールすると VS Code と同じ配色になる
+plugins-vscode-dark-2026-film = 左に VS Code、右に Gasho を並べる。Gasho の「設定」の「テーマ」で VS Code Dark 2026 を選ぶと、背景の色と、コミットや送信のボタンの青色が VS Code と同じになる
+plugins-vscode-dark-2026-film-pick = 「設定」で選ぶと、VS Code と同じ配色になる
 plugins-vscode-dark-2026-film-same = ボタンも背景も VS Code と同じ色になる
-plugins-vscode-dark-2026-json = 中身は JSON ファイル 1 つ
-plugins-vscode-dark-2026-json-says = 値を書き換えれば、自分の配色も作れます。
-plugins-vscode-dark-2026-json-try = 配色の変更を試す
+plugins-vscode-dark-2026-json = プラグインの中身は JSON ファイル 1 つ
+plugins-vscode-dark-2026-json-says = ブラウザーで開いた Gasho では、値を書き換えて自分の配色も作れます。
+plugins-vscode-dark-2026-json-make = テーマの作り方を見る
 plugins-vscode-dark-2026-json-sidebar = サイドバー
 plugins-vscode-dark-2026-json-background = 会話の背景
 plugins-vscode-dark-2026-json-card = カード

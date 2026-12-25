@@ -32,7 +32,7 @@ const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props
 	><span class="popup" {...offer}><small>{text("plugins-word-meaning-ask")}<X /></small><span class="act" data-spot={`${spot}-ask`}>{text("plugins-word-meaning-ask")}<BookOpen /></span></span
 	><span class="popup" {...asking}><small>{text("plugins-word-meaning-ask")}<X /></small><small>{text("plugins-word-meaning-asking")}</small><i class="bar"></i></span
 	><span class="popup" {...told}
-		><small>{text("plugins-word-meaning-ask")}<i class="shut" data-spot={`${spot}-close`}><X /></i></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
+		><slot /><small>{text("plugins-word-meaning-ask")}<i class="shut" data-spot={`${spot}-close`}><X /></i></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
 			><span class="act">{text("plugins-word-meaning-again")}<RefreshCw /></span><span class="act">{text("app-copy")}<Copy /></span></span
 		></span
 	></span

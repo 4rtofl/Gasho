@@ -13,12 +13,6 @@ plugins-kit-home-sessions = セッション
 plugins-kit-home-others = { $name } ほか { $count } 件
 plugins-kit-home-none = なし
 
-## 「プラグイン」 of the app
-
-plugins-kit-shelf-installed = 入れているもの
-plugins-kit-shelf-updates = 更新
-plugins-kit-shelf-search = 名前・できることで探す
-
 ## 「設定」 of the app, with 「テーマ」. The introduction of the top page has it, too
 
 plugins-kit-settings-back = 戻る

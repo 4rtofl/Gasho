@@ -66,8 +66,6 @@ home-plugins-cause = With a wrong password, LoginForm read { $word } and crashed
 home-plugins-word = No value has been assigned yet.
 home-plugins-fix-shows = Error shown below the field
 home-plugins-fix-tests = Added 2 tests
-home-plugins-suggests-ci = How did CI go?
-home-plugins-suggests-merge = Merge the PR
 
 home-board = Change the board columns
 home-board-says = Send a prompt, and Claude rewrites the rules that put each worktree and PR in a column.
@@ -79,10 +77,7 @@ home-board-picture = Told where to put PRs with failed CI, Claude rewrites the r
 home-board-failed-ask = Put PRs with failed CI in “Your turn”
 home-board-rewritten = Rewrote the rules
 home-board-failed-why = CI failed
-home-board-no-pull = No PR yet
-home-board-agent-works = Claude is working
 home-board-waits = Awaiting review
-home-board-form = Fix the wording of the form
 
 home-machines = Choose the machines agents run on
 home-machines-says = On another machine, work goes on after you close your own computer.

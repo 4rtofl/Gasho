@@ -63,15 +63,6 @@ window-plugins-tools = Developer tools
 window-plugins-themes = Themes
 window-plugins-others = Other
 
-window-board-reloaded = Reloaded <b>my-board</b>. { $count ->
-    [one] { $count } card has moved to another column.
-   *[other] { $count } cards have moved to other columns.
-}
-window-board-make = Make a plugin
-window-board-idea-failed = Put PRs with failed CI in “Your turn”
-window-board-idea-draft = Put draft PRs in “Your turn”
-window-board-placeholder = Write which cards go in which column
-
 window-reaction-new = New Reaction
 window-reaction-log = History
 window-reaction-draft = Draft

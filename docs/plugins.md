@@ -239,7 +239,7 @@ gasho-hub plugin add --link dist
 設定画面とテーマは、`gasho-plugin.json` に記述するだけで追加できます。
 
 - **設定**：`settings` に、項目ごとの `type`（`boolean`・`number`・`string`・`select`）・`scope`・`default`・`label` を記述すると、設定画面に入力欄が表示されます。`scope` を `server` にすると、すべての端末で同じ値を使用します
-- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります。色を選びながら作る場合は、[カスタマイズのページ](https://gasho.app/customize/#color)で作成したファイルをコピーできます
+- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります
 
 作成したテーマが反映されるのは、ブラウザーで開いた Gasho だけです。アプリの配色は、プラグインではなく、[「設定」の「表示」](usage.md#設定を変更する)で選択します。
 

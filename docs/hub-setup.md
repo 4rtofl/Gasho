@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
 
 ## インストールする
 
-Gasho サーバーにするマシンで、次のコマンドを実行します。インストール済みのマシンで実行すると、最新バージョンに更新されます。
+Gasho サーバーにするマシンで、次のコマンドを実行します。インストール先はホームフォルダーなので、`sudo` は不要です。インストール済みのマシンで実行すると、最新バージョンに更新されます。
 
 ```sh
 curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
@@ -67,7 +67,7 @@ gasho-hub revoke <ID>
 
 | 接続元 | 指定する URL | 必要な設定 |
 | --- | --- | --- |
-| Gasho サーバーと同じマシン | `http://127.0.0.1:7742` | なし |
+| Gasho サーバーと同じマシン | `http://127.0.0.1:7742`（`http://localhost:7742` も同じ） | なし |
 | 自宅など、信頼できる LAN 内 | `http://<LAN のアドレス>:7742` | なし |
 | 外出先や VPS（Tailscale を使用） | `http://<Tailscale のアドレス>:7742` | [Tailscale で接続する](#tailscale-で接続する) |
 | 外出先（HTTPS を使用） | `https://<自分のホスト名>:8443` | [HTTPS で接続する](#https-で接続する) |

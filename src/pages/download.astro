@@ -3,10 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import Plus from "@lucide/astro/icons/plus";
 import Copy from "../components/Copy.astro";
-import Dashboard from "../components/download/Dashboard.astro";
-import Rail from "../components/Rail.astro";
 import SectionHead from "../components/SectionHead.astro";
 import { downloads, edition } from "../facts.ts";
 import { alone, block, code, commands, startOnLinux } from "../install.ts";
@@ -20,12 +17,14 @@ const got = (program: keyof typeof downloads, system: "macos" | "windows" | "lin
 		size: text("download-file", { kind: file.slice(file.indexOf(".") + 1), megabytes }),
 	};
 };
-/** In a command, what is to be filled in. */
-const who = text("download-key-who");
+const files = {
+	macos: { app: got("app", "macos"), installer: got("installer", "macos") },
+	windows: { app: got("app", "windows"), installer: got("installer", "windows") },
+	linux: { app: got("app", "linux"), installer: got("installer", "linux") },
+};
 /** The app's name in a sentence, where it does not break. */
 const app = edition.name.replace(" ", "\u00a0");
-/** The number of a command among those for a single machine, after which the app is opened. */
-const step = (name: (typeof alone)[number]) => alone.indexOf(name) + 1;
+const now = edition.now.replace(edition.name, app);
 
 const systems = [
 	{
@@ -33,11 +32,8 @@ const systems = [
 		name: "Mac",
 		needs: text("download-needs-macos"),
 		here: text("download-here-macos"),
-		key: `ssh-keygen -t ed25519\nssh-copy-id ${who}`,
-		installer: got("installer", "macos"),
-		app: got("app", "macos"),
-		run: text("download-run-macos"),
-		open: html("download-open-macos", { app, href: got("app", "macos").href }),
+		...files.macos,
+		run: html("download-run-macos", { href: files.macos.installer.href }),
 		put: html("download-put-macos", { app }),
 	},
 	{
@@ -45,12 +41,8 @@ const systems = [
 		name: "Windows",
 		needs: text("download-needs-windows"),
 		here: text("download-here-windows"),
-		// PowerShell has no ssh-copy-id.
-		key: `ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub |\n  ssh ${who} "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"`,
-		installer: got("installer", "windows"),
-		app: got("app", "windows"),
-		run: text("download-run-windows"),
-		open: html("download-open-windows", { href: got("app", "windows").href }),
+		...files.windows,
+		run: html("download-run-windows", { href: files.windows.installer.href }),
 		put: html("download-put-windows"),
 	},
 	{
@@ -58,80 +50,68 @@ const systems = [
 		name: "Linux",
 		needs: text("download-needs-linux"),
 		here: text("download-here-linux"),
-		key: `ssh-keygen -t ed25519\nssh-copy-id ${who}`,
-		installer: got("installer", "linux"),
-		app: got("app", "linux"),
-		run: text("download-run-linux"),
-		open: html("download-open-linux", { href: got("app", "linux").href }),
+		...files.linux,
+		run: html("download-run-linux", { href: files.linux.installer.href }),
 		put: html("download-put-linux"),
+	},
+];
+/** Those that agents run on, too. */
+const alike = [
+	{
+		id: "macos",
+		git: html("download-ready-macos"),
+		open: html("download-open-macos", { app, href: files.macos.app.href }),
+	},
+	{
+		id: "linux",
+		git: html("download-ready-linux"),
+		open: html("download-open-linux", { href: files.linux.app.href }),
 		command: startOnLinux,
 	},
 ];
+
+/** The number of a command among the steps on this computer: under what has to be there before. */
+const step = (name: (typeof alone)[number]) => alone.indexOf(name) + 2;
+/** What the button gets, the step that opens it, and where the steps are. */
 const places = [
-	{ id: "here", name: text("download-place-here") },
-	{ id: "there", name: text("download-place-there") },
-];
+	{
+		id: "here",
+		name: text("download-place-here"),
+		button: text("download-app"),
+		file: "app",
+		later: html("download-later", { steps: "#command", step: alone.length + 2 }),
+	},
+	{
+		id: "there",
+		name: text("download-place-there"),
+		button: text("download-installer"),
+		file: "installer",
+		later: html("download-later", { steps: "#remote", step: 3 }),
+	},
+] as const;
 const programs = [
-	{ name: text("download-program-app"), does: text("download-program-app-does"), step: alone.length + 1 },
+	{ name: text("download-program-app"), does: text("download-program-app-does"), step: alone.length + 2 },
 	{ name: text("download-program-server"), does: text("download-program-server-does"), step: step("hub") },
 	{ name: "gasho-daemon", does: text("download-program-daemon-does"), step: step("daemon") },
-	{ name: text("download-program-agent"), does: text("download-program-agent-does"), before: true },
+	{ name: text("download-program-agent"), does: text("download-program-agent-does"), step: 1, before: true },
 ];
 
-/** What has to be on the machine of the agents before. */
-const before = [
-	["git", html("download-git")],
-	["Claude Code", html("download-claude")],
-	["GitHub CLI", html("download-gh")],
+/** The screens of the installer, as it names them. */
+const screens = [
+	["1　Daemon", html("download-run-daemon")],
+	["2　Hub", html("download-run-server")],
+	["3　Desktop", html("download-run-app")],
+	["4　Senju", html("download-run-screen")],
 ] as const;
-/** The Gasho server takes only what is of its LAN at first, and the installer registers the app at the address ssh goes to. */
-const reached = [
-	[text("download-ssh-name"), html("download-ssh")],
-	[text("download-away-name"), html("download-away")],
-] as const;
-const awayCode = `mkdir -p ~/.config/gasho
-echo 'GASHO_ALLOW_NETS=lan,tailscale' |
-  tee -a ~/.config/gasho/hub.env ~/.config/gasho/web.env
-tailscale ip -4`;
-
-/** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
-const steps = [
-	{
-		name: text("download-step-daemon"),
-		screen: "1　Daemon",
-		does: html("download-step-daemon-text"),
-		on: text("download-step-server-on"),
-	},
-	{
-		name: text("download-step-server"),
-		screen: "2　Hub",
-		does: html("download-step-server-text"),
-		on: text("download-step-server-on"),
-	},
-	{
-		name: text("download-step-app"),
-		screen: "3　Desktop",
-		does: html("download-step-app-text"),
-		on: text("download-step-app-on"),
-	},
-	{
-		name: text("download-step-screen"),
-		beta: true,
-		screen: "4　Senju",
-		does: html("download-step-screen-text"),
-		on: text("download-step-screen-on"),
-	},
-];
 const next = [
-	["/docs/#4-リポジトリを登録する", text("download-next-repository")],
-	["/docs/terminal/#ターミナルの会話を引き継ぐ", text("download-next-terminal")],
 	["/docs/troubleshooting/", text("download-next-trouble")],
+	["/docs/terminal/#ターミナルの会話を引き継ぐ", text("download-next-terminal")],
 ] as const;
 const releases = (repository: string) => `https://github.com/4rtofl/${repository}/releases`;
 ---
 
 <Page title={`${text("pages-download")} — Gasho`} description={text("download-about")}>
-	<div class="rails wrap download">
+	<div class="wrap download">
 		<div class="intro">
 			<h1>{text("pages-download")}</h1>
 			<p>{text("download-says")}</p>
@@ -152,30 +132,21 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				<div class="machine all"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
 				<div class="machine mine"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
 				<div class="machine other"><b>{text("download-other")}</b></div>
-				{programs.map(({ name, does, before, step }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}>{step && <small data-place="here">{text("download-program-step", { step })}</small>}<b>{name}</b><span>{does}</span></div>)}
+				{programs.map(({ name, does, before, step }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}><small data-place="here">{text("download-program-step", { step })}</small><b>{name}</b><span>{does}</span></div>)}
 			</div>
-			<div class="get" data-place="here">
-				{
-					systems.map(({ id, needs, app }) => (
-						<div data-system={id}>
-							<a class="button" href={app.href}>{text("download-app")}</a>
-							<p><small>{text("download-app-file", { name: edition.name, file: app.size })}</small>{needs}</p>
-							<p set:html={html("download-app-later")} />
-						</div>
-					))
-				}
-			</div>
-			<div class="get" data-place="there">
-				{
-					systems.map(({ id, needs, installer, run }) => (
-						<div data-system={id}>
-							<a class="button" href={installer.href}>{text("download-installer")}</a>
-							<p><small>{installer.size}</small>{needs}</p>
-							<p>{run}</p>
-						</div>
-					))
-				}
-			</div>
+			{
+				places.map(({ id, button, file, later }) => (
+					<div class="get" data-place={id}>
+						{systems.map((system) => (
+							<div data-system={system.id}>
+								<a class="button" href={system[file].href}>{button}</a>
+								<p>{now}<br />{system.needs}<small>{system[file].size}</small></p>
+								<p set:html={later} />
+							</div>
+						))}
+					</div>
+				))
+			}
 		</div>
 		<p class="phone">{text("download-phone")}</p>
 		<script is:inline>
@@ -189,20 +160,26 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					if (input("here").disabled) input("there").checked = true;
 				};
 				// A link to a part that only one of the places has.
-				if (["#after", "#installer"].includes(location.hash)) input("there").checked = true;
+				if (["#remote", "#installer"].includes(location.hash)) input("there").checked = true;
 				if (location.hash === "#command") input("here").checked = true;
 				place();
 				document.querySelector(".choices").addEventListener("change", place);
 			}
 		</script>
 
-		<section class="commands" id="command" data-place="here">
-			<SectionHead links={[[text("download-command-stops"), "/machines/#stops"]]}>
+		<section id="command" data-place="here">
+			<SectionHead>
 				<Fragment set:html={html("download-command")} />
 				<Fragment slot="says">{text("download-command-says")}</Fragment>
 			</SectionHead>
-			<dl class="first-in">{before.map(([name, how]) => <div><dt>{name}</dt><dd set:html={how} /></div>)}</dl>
 			<ol>
+				<li>
+					<h3>{text("download-ready")}</h3>
+					<div>
+						<p set:html={html("download-ready-claude")} />
+						{alike.map(({ id, git }) => <p data-system={id} set:html={git} />)}
+					</div>
+				</li>
 				<li>
 					<h3>{text("download-hub")}</h3>
 					<div><pre tabindex="0"><code>{block(commands.hub)}</code></pre></div>
@@ -212,7 +189,8 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					<div>
 						<pre tabindex="0"><code>{block(commands.pair)}</code></pre>
 						<p set:html={html("download-pair-text")} />
-						<label class="paste"><span>{text("download-pair-paste")}</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+						<label class="paste"><span>{text("download-pair-paste")}</span><input name="code" type="text" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+						<p class="wrong" role="status" data-says={text("download-pair-wrong")}></p>
 					</div>
 				</li>
 				<li>
@@ -220,7 +198,6 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					<div>
 						<pre tabindex="0"><code>{block(commands.daemon).replace(code, "")}<span class="pasted">{code}</span></code></pre>
 						<p set:html={html("download-daemon-text")} />
-						<p data-system="linux" set:html={html("download-daemon-linux")} />
 					</div>
 				</li>
 				<li>
@@ -233,116 +210,93 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				<li>
 					<h3>{text("download-connect")}</h3>
 					<div>
-						{systems.map(({ id, open, command }) => <div data-system={id}><p class="first" set:html={open} />{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}</div>)}
+						{alike.map(({ id, open, command }) => <div data-system={id}><p set:html={open} />{command && <pre tabindex="0"><code>{command}</code></pre>}</div>)}
 						<p set:html={html("download-connect-code")} />
 					</div>
 				</li>
+				<li>
+					<h3>{text("download-first")}</h3>
+					<div><p set:html={html("download-first-repository")} /><p>{text("download-first-session")}</p></div>
+				</li>
 			</ol>
-			<div class="next">{next.map(([href, label]) => <a href={href}>{label}</a>)}</div>
 		</section>
 
-		<div data-place="there">
-		<div class="heading">
-			<Rail past={steps.length} />
-			<SectionHead links={[[text("download-installer-without"), "/docs/daemon-setup/"]]}>
-				<Fragment set:html={html("download-installer-heading")} />
-				<Fragment slot="says">{text("download-installer-says")}</Fragment>
-			</SectionHead>
-			<dl class="first-in">{[...before, ...reached].map(([name, how]) => <div><dt>{name}</dt><dd set:html={how} /></div>)}</dl>
-			<details class="key">
-				<summary><Plus size={16} /><span data-phrases>{text("download-key")}</span></summary>
-				<p>{text("download-key-text")}</p>
-				{systems.map(({ id, key }) => <div data-system={id}><pre tabindex="0"><code>{key}</code></pre></div>)}
-			</details>
-			<details class="key">
-				<summary><Plus size={16} /><span data-phrases>{text("download-vps")}</span></summary>
-				<ol>
-					<li set:html={html("download-vps-first")} />
-					<li><Fragment set:html={html("download-vps-second")} /><pre tabindex="0"><code>{awayCode}</code></pre></li>
-					<li set:html={html("download-vps-third")} />
-				</ol>
-			</details>
-		</div>
-		{
-			steps.map(({ name, beta, screen, does, on }, i) => (
-				<section class:list={["step", { last: i === steps.length - 1 }]}>
-					<Rail past={steps.length - 1 - i} arrives />
-					<div>
-						<h3>{name}{beta && <span class="beta">Beta</span>}</h3>
-						<p set:html={does} />
-					</div>
-					<dl>
-						<div><dt>{text("download-screen")}</dt><dd>{screen}</dd></div>
-						<div><dt>{text("download-on")}</dt><dd>{on}</dd></div>
-					</dl>
-				</section>
-			))
-		}
-
-		<section class="commands" id="after">
-			<SectionHead><Fragment set:html={html("download-after")} /></SectionHead>
+		<section id="remote" data-place="there">
+			<SectionHead><Fragment set:html={html("download-remote")} /></SectionHead>
 			<ol>
+				<li>
+					<h3>{text("download-other-ready")}</h3>
+					<div>
+						<p set:html={html("download-other-ready-claude")} />
+						<p>{text("download-other-ready-sleep")}</p>
+						<p set:html={html("download-other-ready-vps")} />
+					</div>
+				</li>
+				<li>
+					<h3>{text("download-ssh")}</h3>
+					<div>
+						<pre tabindex="0"><code>{`ssh ${text("download-ssh-who")}`}</code></pre>
+						<p set:html={html("download-ssh-text")} />
+					</div>
+				</li>
+				<li>
+					<h3>{text("download-run")}</h3>
+					<div>
+						{systems.map(({ id, run }) => <p data-system={id} set:html={run} />)}
+						<dl>{screens.map(([name, does]) => <div><dt>{name}</dt><dd set:html={does} /></div>)}</dl>
+					</div>
+				</li>
 				<li>
 					<h3>{text("download-hooks")}</h3>
 					<div>
 						<pre tabindex="0"><code>{block(commands.hooks)}</code></pre>
-						<p set:html={html("download-after-hooks")} />
+						<p set:html={html("download-other-hooks-text")} />
 					</div>
 				</li>
 				<li>
-					<h3>{text("download-after-open")}</h3>
+					<h3>{text("download-put")}</h3>
 					<div>
-						{systems.map(({ id, put }) => <p class="first" data-system={id} set:html={put} />)}
-						<p>{text("download-after-connected")}</p>
+						{systems.map(({ id, put }) => <p data-system={id} set:html={put} />)}
+						<p>{text("download-put-connected")}</p>
 					</div>
 				</li>
 				<li>
-					<h3>{text("download-after-outside")}</h3>
-					<div><p class="first" set:html={html("download-after-outside-text")} /></div>
+					<h3>{text("download-first")}</h3>
+					<div><p set:html={html("download-first-repository")} /><p>{text("download-first-session")}</p></div>
 				</li>
 			</ol>
-			<div class="next">{next.map(([href, label]) => <a href={href}>{label}</a>)}</div>
 		</section>
 
-		<section class="part" id="updates">
-			<SectionHead>
-				<Fragment set:html={html("download-updates")} />
-				<Fragment slot="says">{text("download-updates-says")}</Fragment>
-			</SectionHead>
-			<div class="figure"><Dashboard /></div>
-		</section>
+		<div class="next">
+			{next.map(([href, label]) => <a href={href}>{label}</a>)}
+			<a data-place="there" href="/docs/hub-setup/#tailscale-で接続する">{text("download-next-away")}</a>
 		</div>
-
-		<section class="files" id="files">
-			<SectionHead
-				links={[
-					[text("download-files-old-app"), releases("Gasho.GPUI")],
-					[text("download-files-old-installer"), releases("Gasho.Installer")],
-				]}
-			>
-				{text("download-files")}
-				<Fragment slot="says">{text("download-files-says")}</Fragment>
-			</SectionHead>
-			<table>
-				<thead><tr><th scope="col">OS</th><th scope="col">{text("download-files-app")}</th><th scope="col">{text("download-files-installer")}</th></tr></thead>
-				<tbody>{systems.map(({ name, app, installer }) => <tr><th scope="row">{name}</th><td><a href={app.href}>{text("download-files-get")}</a><span>{app.size}</span></td><td><a href={installer.href}>{text("download-files-get")}</a><span>{installer.size}</span></td></tr>)}</tbody>
-			</table>
-		</section>
+		<div class="older" id="files">
+			<span data-place="there">{systems.map(({ id, app }) => <a data-system={id} href={app.href}>{text("download-only-app")}</a>)}</span>
+			<a href={releases("Gasho.GPUI")}>{text("download-old-app")}</a>
+			<a data-place="there" href={releases("Gasho.Installer")}>{text("download-old-installer")}</a>
+		</div>
 	</div>
 	<Copy />
 </Page>
 
 <script>
-	for (const list of document.querySelectorAll(".commands ol")) {
-		const field = list.querySelector<HTMLInputElement>(".paste input");
-		const pasted = list.querySelector<HTMLElement>(".pasted");
-		const empty = pasted?.textContent ?? "";
-		field?.addEventListener("input", () => {
-			const code = field.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-			if (!pasted) return;
-			pasted.textContent = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : empty;
-			pasted.classList.toggle("filled", code.length === 8);
-		});
+	const field = document.querySelector<HTMLInputElement>(".paste input");
+	const pasted = document.querySelector<HTMLElement>(".pasted");
+	const wrong = document.querySelector<HTMLElement>(".wrong");
+	if (field && pasted && wrong) {
+		const empty = pasted.textContent;
+		const read = (typing: boolean) => {
+			// A Japanese keyboard types letters of full width.
+			const code = field.value.normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
+			const whole = code.length === 8;
+			pasted.textContent = whole ? `${code.slice(0, 4)}-${code.slice(4)}` : empty;
+			pasted.classList.toggle("filled", whole);
+			if (whole || field.value === "") wrong.textContent = "";
+			else if (!typing) wrong.textContent = wrong.dataset.says ?? "";
+		};
+		field.addEventListener("input", (event) => read(!(event instanceof InputEvent && event.inputType === "insertFromPaste")));
+		field.addEventListener("change", () => read(false));
 	}
 </script>
 
@@ -484,13 +438,17 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 	.program span {
 		color: var(--ink-soft);
 	}
+	/* On the edge of the box, so that it is beside no words, however narrow the box is. */
 	.program small {
 		position: absolute;
-		top: 16px;
-		right: 14px;
-		color: var(--ink-soft);
+		top: -11px;
+		left: 11px;
+		padding: 0 7px;
+		border: 1px solid var(--ink-soft);
+		border-radius: 6px;
+		background: var(--paper);
 		font-size: 12px;
-		line-height: 1.6;
+		line-height: 19px;
 	}
 	.before {
 		border-style: dashed;
@@ -510,7 +468,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 	}
 	.get > div {
 		display: grid;
-		grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.1fr);
+		grid-template-columns: max-content minmax(0, 1fr) max-content;
 		align-items: center;
 		gap: 14px 32px;
 	}
@@ -519,9 +477,10 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		line-height: 1.8;
 	}
 	.get small {
-		display: block;
+		margin-left: 12px;
 		color: var(--ink-soft);
 		font-size: 13px;
+		white-space: nowrap;
 	}
 	.phone {
 		display: none;
@@ -541,86 +500,53 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		}
 	}
 
-	.heading {
+	section {
+		padding-top: 92px;
+		scroll-margin-top: 0;
+	}
+	ol {
+		margin: 36px 0 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: step;
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+		gap: 14px 40px;
+		padding: 24px 0 26px;
+		border-top: 1px solid var(--rule);
+		counter-increment: step;
+	}
+	li:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	h3 {
 		position: relative;
-		padding: 64px 0 64px var(--indent);
+		padding-left: 34px;
+		font-size: 17px;
+		font-weight: 680;
+		font-feature-settings: "palt";
+		line-height: 28px;
+		letter-spacing: -0.03em;
 	}
-	.step dl div {
-		grid-template-columns: 156px minmax(0, 1fr);
+	h3::before {
+		position: absolute;
+		left: 0;
+		color: var(--ink-soft);
+		content: counter(step);
 	}
-	.key {
-		max-width: 820px;
-		margin-top: 18px;
-		font-size: 14.5px;
+	li > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+		font-size: 15px;
+		line-height: 1.8;
 	}
-	.key summary {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		padding: 6px 0;
-		font-weight: 560;
-		cursor: pointer;
-	}
-	.key summary :global(svg) {
-		flex: none;
-	}
-	.key ol {
+	li > div > div {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 14px;
-		max-width: 700px;
-		margin: 8px 0 16px;
-		padding-left: 22px;
-		line-height: 1.85;
-		list-style: decimal;
-	}
-	.key li :global(.code) {
-		margin-top: 10px;
-	}
-	.key p {
-		max-width: 700px;
-		margin: 6px 0 14px;
-		font-size: 14.5px;
-	}
-	.step {
-		--arrival: 20px;
-		--bend: 20px;
-		position: relative;
-		display: grid;
-		grid-template-columns: minmax(0, 430px) minmax(0, 531px);
-		justify-content: space-between;
-		gap: 22px 40px;
-		padding: 0 0 56px var(--indent);
-	}
-	h3 {
-		font-size: 22px;
-		font-weight: 680;
-		line-height: 40px;
-		letter-spacing: -0.03em;
-		font-feature-settings: "palt";
-	}
-	.step p {
-		margin-top: 6px;
-		font-size: 15.5px;
-		line-height: 1.9;
-		text-wrap: wrap;
-		word-break: normal;
-	}
-	.beta {
-		display: inline-block;
-		margin-left: 10px;
-		padding: 0 8px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 5px;
-		color: var(--ink-soft);
-		font-size: 12px;
-		font-weight: 560;
-		line-height: 20px;
-		letter-spacing: 0;
-		vertical-align: 4px;
-	}
-	dl {
-		font-size: 14.5px;
 	}
 	dl div {
 		display: grid;
@@ -630,78 +556,17 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		border-top: 1px solid var(--rule);
 	}
 	dl div:last-child {
-		border-bottom: 1px solid var(--rule);
+		padding-bottom: 0;
 	}
 	dt {
-		color: var(--ink-soft);
+		font-weight: 600;
 	}
 
-	.part {
-		padding: 72px 0 48px var(--indent);
-	}
-	.figure {
-		container-type: inline-size;
-		margin-top: 40px;
-	}
-	.commands {
-		padding-top: 92px;
-		scroll-margin-top: 0;
-	}
-	@media (min-width: 1000px) {
-		#after {
-			padding-left: var(--indent);
-		}
-	}
-	ol {
-		margin: 40px 0 0;
-		padding: 0;
-		list-style: none;
-		counter-reset: step;
-	}
-	.first-in {
-		margin-top: 28px;
-	}
-	.first-in div {
-		grid-template-columns: 124px minmax(0, 1fr);
-	}
-	.commands li {
-		display: grid;
-		grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
-		gap: 14px 40px;
-		padding: 24px 0 26px;
-		border-top: 1px solid var(--rule);
-		counter-increment: step;
-	}
-	.commands h3 {
-		position: relative;
-		padding-left: 34px;
-		font-size: 17px;
-		line-height: 28px;
-	}
-	.commands h3::before {
-		position: absolute;
-		left: 0;
-		color: var(--ink-soft);
-		content: counter(step);
-	}
-	.commands li p {
-		margin-top: 12px;
-		font-size: 15px;
-		line-height: 1.8;
-	}
-	.commands li .first {
-		margin-top: 0;
-	}
-	.commands .run {
-		margin: 14px 0;
-	}
 	.paste {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px 14px;
-		margin-top: 12px;
-		font-size: 15px;
 	}
 	.paste input {
 		width: 13ch;
@@ -717,6 +582,9 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		color: var(--ink-soft);
 		opacity: 0.55;
 	}
+	.wrong:empty {
+		position: absolute;
+	}
 	.pasted {
 		color: var(--ink-soft);
 	}
@@ -724,38 +592,17 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		color: var(--ink);
 		font-weight: 650;
 	}
-	.next {
+	.next,
+	.older {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 10px 28px;
 		margin-top: 30px;
 		font-size: 15px;
 	}
-
-	.files {
-		margin: 110px 0 140px;
-	}
-	table {
-		width: 100%;
-		margin-top: 20px;
-		border-collapse: collapse;
-		font-size: 14.5px;
-		text-align: left;
-	}
-	.files :is(th, td) {
-		padding: 13px 24px 13px 0;
-		border-bottom: 1px solid var(--rule);
-	}
-	thead th {
-		color: var(--ink-soft);
-		font-size: 13px;
-		font-weight: 400;
-	}
-	tbody th {
-		font-weight: 620;
-	}
-	td span {
-		margin-left: 14px;
+	.older {
+		gap: 6px 22px;
+		margin: 56px 0 120px;
 		color: var(--ink-soft);
 		font-size: 13px;
 	}
@@ -767,18 +614,11 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		.get p:last-child {
 			grid-column: 1 / -1;
 		}
-		.step {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.commands li {
+		li {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	@media (max-width: 860px) {
-		dd {
-			text-wrap: wrap;
-			word-break: normal;
-		}
 		.intro {
 			padding: 32px 0 28px;
 		}
@@ -818,7 +658,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 			padding: 10px 14px;
 		}
 		.program:nth-of-type(4) {
-			margin-top: 42px;
+			margin-top: 50px;
 		}
 		.download:has([value="there"]:checked) .program:nth-of-type(5) {
 			margin-top: 56px;
@@ -849,41 +689,15 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		.get .button {
 			width: 100%;
 		}
-		.heading {
-			padding: 32px 0 44px var(--indent);
-		}
-		h3 {
-			font-size: 19px;
-		}
-		dl div,
-		.step dl div {
-			grid-template-columns: 104px minmax(0, 1fr);
-			gap: 0 10px;
-		}
-		/* These are sentences: beside their names, a line is too short. */
-		.first-in div {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 3px;
-		}
-		.part {
-			padding-top: 48px;
-			padding-left: 0;
-		}
-		.commands {
+		section {
 			padding-top: 60px;
 		}
-		.files {
-			margin: 72px 0 96px;
+		dl div {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2px;
 		}
-		.files :is(th, td) {
-			padding-right: 14px;
-		}
-		.files :is(th, td):last-child {
-			padding-right: 0;
-		}
-		td span {
-			display: block;
-			margin: 2px 0 0;
+		.older {
+			margin: 44px 0 80px;
 		}
 	}
 </style>

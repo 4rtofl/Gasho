@@ -87,7 +87,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 
 ## Gasho の新しいバージョンが公開されたら
 
-1. `src/data/changelog.yaml` に変更内容を追加する。図の中のバージョンは、Change log の最新のバージョンから自動で設定される
+1. `src/data/changelog.yaml` に変更内容を追加する
 2. `npm run compare` を実行する。各リポジトリの公開中の最新バージョンとプラグインのカタログを読み、サイトと違う値を参照元と一緒に表示する
    - 「違う値」は、`src/facts.ts` か `src/components/plugins/catalog.ts` を直す
    - 「読めなかった値」は、参照元の定数の名前や場所が変わっている。`src/facts.ts` の `@from` を直して、もう一度実行する
@@ -191,12 +191,13 @@ v1.122:
 | ----------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                   | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
 | 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro` | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
+| 画面操作の対応 OS                                           | `docs/screen.md`                                                 | Gasho.Senju の README                                                                  |
 | エージェントを実行できる OS                                 | `src/locales/ja/machines.ftl`・`docs/getting-started.md`         | Gasho.Daemon の README                                                                 |
 | インストールのコマンド                                      | `src/install.ts`                                                 | 各リポジトリの `scripts/install.sh`                                                    |
 | 登録コードの使用回数 1 回                                   | `download.astro`・`how-it-works.astro`・`docs/`                  | Gasho.Hub の `go/internal/auth/auth.go`                                                |
 | 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                             | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                   | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
-| LAN の外にあるマシンへのインストール手順                    | `download.astro`・`docs/troubleshooting.md`                      | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
+| LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                   | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`       | Gasho.Senju の `core/src/record.rs`                                                    |
 | エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |

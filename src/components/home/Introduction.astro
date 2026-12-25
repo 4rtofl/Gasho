@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The app's window with somebody at work in it (window/scenes.ts). The lines of the dial go on behind its buttons.
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import Film from "../film/Film.astro";
 import Rail from "../Rail.astro";
@@ -18,26 +19,26 @@ import { topics } from "./topics.ts";
 		scenes={scenes}
 		still={still}
 		size={[1400, 780]}
-		label="Gasho のホーム画面。3 台のマシンに 10 個のセッションがあり、5 個が作業中、1 個が確認待ち。確認待ちの「登録画面」が一覧の先頭に表示されている"
+		label={text("home-introduction")}
 	>
 		<AppWindow />
-		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>PR #42 のレビューで修正を依頼された</span></p>
+		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>{text("home-introduction-later")}</span></p>
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} now={still.scene} />
-			<p class="where">カンバンの列の変更は Beta 機能です。<InBrowser plugin="kanban" /></p>
+			<p class="where">{text("home-introduction-beta")}<InBrowser plugin="kanban" /></p>
 		</div>
 	</Film>
 </div>
 
 <script>
 	import { trace } from "./lines.ts";
-	import { topics } from "./topics.ts";
 
-	// The line of what a scene is about stays bright until another one, or until the end of the scene.
+	// The line of what a scene is about stays bright until another one, or until the end of the scene. The dial has the
+	// lines: topics.ts is for the build only, since it reads the texts.
 	document.querySelector<HTMLElement>(".introduction .film")?.addEventListener("film-cue", ({ detail }) => {
-		const line = topics.findIndex(({ id }) => id === detail);
-		trace(line < 0 ? undefined : line);
+		const line = document.querySelector<SVGAElement>(`.dial [href="#${detail}"]`)?.dataset.line;
+		trace(line ? Number(line) : undefined);
 	});
 </script>
 

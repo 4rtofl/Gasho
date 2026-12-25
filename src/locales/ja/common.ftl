@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-### What every page says around its own texts, all of it for screen readers.
+### What every page says around its own texts, nearly all of it for screen readers.
 
 # The first link of a page, over the header. It shows when it has the focus.
 common-to-content = 本文へ
@@ -11,3 +11,15 @@ common-main-menu = メインメニュー
 common-site-map = サイトマップ
 # A button that is on or off.
 common-light-colors = 明るい色にする
+
+## The buttons that copy a command
+
+common-copy = コピー
+# { $what }: the start of what it copies.
+common-copy-of = コピー：{ $what }
+common-copied = コピーしました
+# Where the browser does not let a page copy.
+common-copy-failed = コピーできないので、文字を選びました
+
+# Between the names of a list: "Claude Code・Codex".
+common-between = ・

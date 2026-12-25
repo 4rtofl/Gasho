@@ -2,28 +2,30 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../texts.ts";
+
 /** What the reader can ask the board for. Each adds to its rule, and moves its card to the first column. */
 export const requests = [
 	{
 		id: "failed",
-		text: "CI が失敗した PR は「自分の番」に入れて",
-		answer: "CI が失敗した PR を「自分の番」に入れるようにしました",
+		text: text("home-board-failed-ask"),
+		answer: text("home-board-failed-answer"),
 		lines: ['  if (ci(card, info) === "failure")', '    return { column: "mine" };'],
-		why: "CI 失敗",
+		why: text("home-board-failed-why"),
 	},
 	{
 		id: "draft",
-		text: "Draft の PR も「自分の番」に入れて",
-		answer: "Draft の PR も「自分の番」に入れるようにしました",
+		text: text("home-board-draft-ask"),
+		answer: text("home-board-draft-answer"),
 		lines: ["  if (card.pr?.draft)", '    return { column: "mine" };'],
 		why: "Draft",
 	},
 	{
 		id: "still",
-		text: "1 日以上更新のない PR も「自分の番」に入れて",
-		answer: "1 日以上更新のない PR も「自分の番」に入れるようにしました",
+		text: text("home-board-still-ask"),
+		answer: text("home-board-still-answer"),
 		lines: ["  if (days(card.updatedAt) >= 1)", '    return { column: "mine" };'],
-		why: "昨日から",
+		why: text("home-board-still-why"),
 	},
 ] as const;
 export type RequestId = (typeof requests)[number]["id"];

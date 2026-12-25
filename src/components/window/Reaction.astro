@@ -11,6 +11,7 @@ import History from "@lucide/astro/icons/rotate-ccw-clock";
 import SquarePen from "@lucide/astro/icons/square-pen";
 import Trash from "@lucide/astro/icons/trash";
 import Zap from "@lucide/astro/icons/zap";
+import { html, text } from "../../texts.ts";
 import { reactions } from "../home/sample.ts";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
@@ -27,13 +28,13 @@ const [open, ...others] = reactions;
 
 <div class="reaction">
 	<div class="list">
-		<div class="new"><SquarePen /><span>新しい Reaction</span></div>
-		<div class="row"><History /><span>記録</span></div>
+		<div class="new"><SquarePen /><span>{text("window-reaction-new")}</span></div>
+		<div class="row"><History /><span>{text("window-reaction-log")}</span></div>
 		<div {...during(["empty", "registered"])}>
-			<small>作りかけ</small>
+			<small>{text("window-reaction-draft")}</small>
 			<div class="row open"><span>{open.emoji}</span><b>{open.name}</b></div>
 		</div>
-		<small>有効</small>
+		<small>{text("window-reaction-on")}</small>
 		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><State busy /></span></div>
 		{others.map(({ emoji, name }) => <div class="row"><span>{emoji}</span><span>{name}</span></div>)}
 	</div>
@@ -49,37 +50,37 @@ const [open, ...others] = reactions;
 				<Play /><Pencil /><Trash />
 			</div>
 		</div>
-		<div class="facts" {...during(["empty", "registered"])}>いつ何をするかは、まだ決まっていません。下の会話で決めます。</div>
+		<div class="facts" {...during(["empty", "registered"])}>{text("window-reaction-open")}</div>
 		<div class="facts" {...during(["registered"])}>
-			<span>sample-app の PR にレビューが付いたとき</span><span>条件：判定が変更の要求</span><span>フォルダー：PR のブランチの worktree</span><span>送る文：指摘に対応して返信して</span>
+			<span>{text("window-reaction-when")}</span><span>{text("window-reaction-if")}</span><span>{text("window-reaction-where")}</span><span>{text("window-reaction-says")}</span>
 		</div>
 		<div class="intro" {...during(["empty", "taught"])}>
 			<span class="emoji">{open.emoji}</span>
 			<b>{open.name}</b>
-			<p>この会話で、いつ何をするかを決めます。<span class="phrase">たとえば</span>「CI が失敗したら、原因を調べて修正して」と書いてください。</p>
+			<p set:html={html("window-reaction-about")} />
 		</div>
 		<div class="page" {...during(["taught", "reviewed"])}>
-			<Turn heading="1 件目 · あなた · 11:36">{request}</Turn>
+			<Turn heading={text("app-prompt", { count: 1, time: "11:36" })}>{request}</Turn>
 			<div {...during(["taught", "registered"])}>
 				<Working
-					doing={[{ text: "トリガーと送信する指示を設定しています。" }]}
-					tools={[{ name: "Bash", on: "gasho-daemon automation edit レビュー対応 --on review --state changes_requested", under: {} }]}
+					doing={[{ text: text("window-reaction-sets") }]}
+					tools={[{ name: "Bash", on: `gasho-daemon automation edit ${open.name} --on review --state changes_requested`, under: {} }]}
 				/>
 			</div>
 			<div {...during(["registered"])}>
-				<Answer state="完了 11:37 · 1 分" conclusion="レビューで修正を依頼されたら、対応して返信します">
-					<p>sample-app の PR に変更の要求のレビューが付くと、そのブランチの worktree でセッションを起動します。</p>
-					<p>対応した内容と返信は、ここに表示します。</p>
+				<Answer state={text("window-done", { time: "11:37", minutes: 1 })} conclusion={text("window-reaction-answer")}>
+					<p>{text("window-reaction-answer-when")}</p>
+					<p>{text("window-reaction-answer-where")}</p>
 				</Answer>
 			</div>
 		</div>
 		<div class="page" {...during(["reviewed"])}>
-			<Turn heading={`2 件目 · ${open.name} が動いた · 14:05`}><span class="event"><Zap /><span>出来事：<u>レビュー #42 ログインエラーを修正（変更の要求）</u></span></span></Turn>
+			<Turn heading={text("window-reaction-ran", { count: 2, name: open.name, time: "14:05" })}><span class="event"><Zap /><span set:html={html("window-reaction-event", { pull: text("sample-login-error-pull") })} /></span></Turn>
 			<div {...during(["reading", "replied"])}>
 				<Working
 					doing={[
-						{ text: "レビューの指摘を読んでいます。", when: during(["reading", "replying"]) },
-						{ text: "2 件の指摘に対応しています。", when: during(["replying"]) },
+						{ text: text("window-reaction-reads"), when: during(["reading", "replying"]) },
+						{ text: text("window-reaction-works"), when: during(["replying"]) },
 					]}
 					tools={[
 						{ name: "Bash", on: "gh pr view 42 --comments", under: during(["reading", "replying"]), done: during(["replying"]) },
@@ -88,19 +89,19 @@ const [open, ...others] = reactions;
 				/>
 			</div>
 			<div {...during(["replied"])}>
-				<Answer state="完了 14:09 · 4 分" conclusion="2 件の指摘に対応して返信しました">
+				<Answer state={text("window-done", { time: "14:09", minutes: 4 })} conclusion={text("window-reaction-done")}>
 					<ul>
-						<li>「エラーメッセージがほかの画面と違う」<br />ほかの画面と同じ表現にそろえました。</li>
-						<li>「連打すると 2 回送信される」<br />送信中はボタンを無効にしました。</li>
+						<li set:html={html("window-reaction-done-words")} />
+						<li set:html={html("window-reaction-done-twice")} />
 					</ul>
-					<p>テストを 2 件追加し、すべて成功しました。どちらの指摘にも対応内容を返信済みです。</p>
-					<span slot="action" class="jump">セッションを開く<ArrowUpRight /></span>
+					<p>{text("window-reaction-done-tests")}</p>
+					<span slot="action" class="jump">{text("app-open-session")}<ArrowUpRight /></span>
 				</Answer>
 			</div>
 		</div>
 		<Composer
 			text={request}
-			placeholder="いつ何をするかを書く"
+			placeholder={text("window-reaction-placeholder")}
 			spot="teach"
 			empty={during(["empty", "teaching"])}
 			typing={during(["teaching", "taught"])}
@@ -275,7 +276,7 @@ const [open, ...others] = reactions;
 		padding: calc(28 * var(--u)) calc(20 * var(--u)) 0;
 		font-size: calc(13.5 * var(--u));
 	}
-	u {
+	.event :global(u) {
 		text-underline-offset: calc(3 * var(--u));
 	}
 	.jump {

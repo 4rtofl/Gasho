@@ -8,42 +8,43 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import KeyRound from "@lucide/astro/icons/key-round";
 import { alone, commands } from "../../install.ts";
+import { text } from "../../texts.ts";
 import { requests } from "../window/scenes.ts";
 import Commands from "./Commands.astro";
 
 const code = [..."ABCD-2345"];
 /** What each command for a single machine does. */
 const about: Record<(typeof alone)[number], string> = {
-	hub: "Gasho サーバーをインストール",
-	pair: "登録コードを発行",
-	daemon: "エージェントを起動する gasho-daemon をインストール",
-	hooks: "確認と通知をアプリで受け取る hooks を追加",
+	hub: text("home-begin-hub"),
+	pair: text("home-begin-pair"),
+	daemon: text("home-begin-daemon"),
+	hooks: text("home-begin-hooks"),
 };
 const steps = alone.map((name) => ({ does: about[name], parts: commands[name] }));
 /** A code works once, and gasho-daemon has used the first. */
-const again = [{ does: "登録コードをもう一度発行して、アプリに入力", parts: commands.pair }];
+const again = [{ does: text("home-begin-again"), parts: commands.pair }];
 const worktrees = [{ name: "login-error", open: true }, { name: "readme" }, { name: "sign-up" }];
 ---
 
 <ol>
 	<li>
-		<h3>Mac か Linux でコマンドを実行する</h3>
+		<h3>{text("home-begin-commands")}</h3>
 		<div class="seen"><Commands {steps} /></div>
 	</li>
 	<li>
-		<h3>アプリをダウンロードして接続する</h3>
+		<h3>{text("home-begin-app")}</h3>
 		<div class="both">
 			<div class="seen"><Commands steps={again} /></div>
 			<div class="seen pair" aria-hidden="true">
-				<span class="title"><KeyRound size={15} /><span>この端末を登録する</span></span>
+				<span class="title"><KeyRound size={15} /><span>{text("home-begin-register-title")}</span></span>
 				<span class="letters">{code.map((letter) => <i class:list={{ dash: letter === "-" }}>{letter}</i>)}</span>
-				<span class="field"><small>この端末の名前</small>自宅の Mac</span>
-				<span class="register">登録する</span>
+				<span class="field"><small>{text("home-begin-register-name")}</small>{text("sample-home-mac")}</span>
+				<span class="register">{text("home-begin-register")}</span>
 			</div>
 		</div>
 	</li>
 	<li>
-		<h3>リポジトリを選んで指示を送る</h3>
+		<h3>{text("home-begin-request")}</h3>
 		<div class="seen work" aria-hidden="true">
 			<span class="repository"><ChevronDown size={14} />sample-app</span>
 			{worktrees.map(({ name, open }) => <span class:list={["worktree", { open }]}><i />{name}</span>)}

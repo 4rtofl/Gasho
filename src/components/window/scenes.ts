@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../texts.ts";
 import { film, typing } from "../film/script.ts";
 import type { TopicId } from "../home/topics.ts";
 
@@ -9,10 +10,10 @@ const about = (topic: TopicId) => topic;
 
 /** What is typed in the introduction. */
 export const requests = {
-	fix: "クラッシュを修正して PR を作って",
-	arrange: "全部「自分の番」に入っているので、進捗ごとに列を分けて",
-	teach: "レビューで修正を依頼されたら対応して返信して",
-	add: "送信前に確認画面を表示して",
+	fix: text("window-login-ask"),
+	arrange: text("window-board-ask"),
+	teach: text("window-reaction-ask"),
+	add: text("window-form-ask"),
 } as const;
 /** When a request that is typed from a time on can be sent. */
 const typed = (at: number, request: string) => at + typing(request) + 450;
@@ -28,7 +29,7 @@ const send = {
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "指示を送る",
+			name: text("window-send"),
 			length: send.fix + 9400,
 			beats: [
 				{ at: 0, moment: "empty" },
@@ -47,7 +48,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "画面を変更する",
+			name: text("window-change"),
 			length: send.arrange + 10800,
 			beats: [
 				{ at: 0, moment: "start" },
@@ -74,7 +75,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "自動処理を設定する",
+			name: text("window-automate"),
 			length: send.teach + 10600,
 			beats: [
 				{ at: 0, moment: "calm" },
@@ -94,7 +95,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "並行して動かす",
+			name: text("window-parallel"),
 			length: send.add + 8000,
 			beats: [
 				{ at: 0, moment: "pause" },

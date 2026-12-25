@@ -5,6 +5,7 @@
 
 // The app's window in the introduction (scenes.ts), with all of its screens.
 import SquareKanban from "@lucide/astro/icons/square-kanban";
+import { text } from "../../texts.ts";
 import { reactions, repositories } from "../home/sample.ts";
 import Board from "./Board.astro";
 import Form from "./Form.astro";
@@ -37,7 +38,7 @@ const worked: Record<string, object> = {
 		{ ...menu.home, open: home },
 		menu.terminals,
 		{ ...menu.plugins, open: plugins },
-		{ icon: SquareKanban, label: "カンバン", spot: "board", open: board, when: during(["installed"]) },
+		{ icon: SquareKanban, label: text("app-board"), spot: "board", open: board, when: during(["installed"]) },
 		menu.settings,
 	]}
 	reactions={reactions.map(({ emoji }) => emoji)}

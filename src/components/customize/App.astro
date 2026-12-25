@@ -21,8 +21,10 @@ import Settings from "@lucide/astro/icons/settings";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import SquareKanban from "@lucide/astro/icons/square-kanban";
 import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import { html, text } from "../../texts.ts";
 import { reactions, repositories } from "../home/sample.ts";
-import { colorNames, label, requests, themes } from "./values.ts";
+import { labels, requests, themes } from "./names.ts";
+import { colorNames } from "./values.ts";
 
 /** A part of a plugin, hidden until the plugin is in. */
 const part = (id: string) => ({ "data-part": id, hidden: true });
@@ -31,33 +33,24 @@ const part = (id: string) => ({ "data-part": id, hidden: true });
 const colors = colorNames.map((name) => `--${name}: ${themes[0]?.colors[name]}`).join("; ");
 
 const columns = [
-	{ name: "自分の番", color: "#fe9a00" },
-	{ name: "エージェント作業中", color: "#00bc7d" },
-	{ name: "GitHub 待ち", color: "#00a6f4" },
+	{ name: text("app-board-mine"), color: "#fe9a00" },
+	{ name: text("app-board-agent"), color: "#00bc7d" },
+	{ name: text("app-board-github"), color: "#00a6f4" },
 ];
 const [open, draft, none] = [GitPullRequest, GitPullRequestDraft, GitBranch];
+const [noPull, works, hasPull] = [
+	text("home-board-no-pull"),
+	text("home-board-agent-works"),
+	text("customize-rules-pull"),
+];
 /** By column and row, as the rule puts them before any request. */
 const cards = [
-	{ name: "og-image", icon: none, title: "feat/29-og-image", why: "PR がまだない", chip: "Issue #29", at: [0, 0] },
-	{ name: "readme", icon: draft, title: "README を書き直す", why: "Claude が作業している", chip: "PR #41", at: [1, 0] },
-	{
-		name: "top-page",
-		icon: none,
-		title: "feat/26-top-page",
-		why: "Claude が作業している",
-		chip: "Issue #26",
-		at: [1, 1],
-	},
-	{ name: "update-deps", icon: open, title: "依存関係を更新", why: "PR を作成済み", chip: "PR #44", at: [2, 0] },
-	{
-		name: "contact-form",
-		icon: draft,
-		title: "フォームの文言を修正",
-		why: "PR を作成済み",
-		chip: "PR #37",
-		at: [2, 1],
-	},
-	{ name: "login-error", icon: open, title: "ログインエラーを修正", why: "PR を作成済み", chip: "PR #42", at: [2, 2] },
+	{ name: "og-image", icon: none, title: "feat/29-og-image", why: noPull, chip: "Issue #29", at: [0, 0] },
+	{ name: "readme", icon: draft, title: text("sample-readme-pull"), why: works, chip: "PR #41", at: [1, 0] },
+	{ name: "top-page", icon: none, title: "feat/26-top-page", why: works, chip: "Issue #26", at: [1, 1] },
+	{ name: "update-deps", icon: open, title: text("sample-update-deps-pull"), why: hasPull, chip: "PR #44", at: [2, 0] },
+	{ name: "contact-form", icon: draft, title: text("home-board-form"), why: hasPull, chip: "PR #37", at: [2, 1] },
+	{ name: "login-error", icon: open, title: text("sample-login-error-pull"), why: hasPull, chip: "PR #42", at: [2, 2] },
 ];
 const changed = [
 	["M", "src/LoginForm.tsx"],
@@ -69,11 +62,11 @@ const changed = [
 <div class="app" style={colors}>
 	<div class="sidebar">
 		<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-		<div class="menu home"><House />ホーム</div>
-		<div class="menu"><KeyRound />端末</div>
-		<div class="menu"><Puzzle />プラグイン</div>
-		<div class="menu kanban" {...part("kanban")}><SquareKanban />カンバン</div>
-		<div class="menu"><Settings />設定</div>
+		<div class="menu home"><House />{text("app-home")}</div>
+		<div class="menu"><KeyRound />{text("app-terminals")}</div>
+		<div class="menu"><Puzzle />{text("app-plugins")}</div>
+		<div class="menu kanban" {...part("kanban")}><SquareKanban />{text("app-board")}</div>
+		<div class="menu"><Settings />{text("app-settings")}</div>
 		<div class="heading">Reactions<ChevronDown /></div>
 		<div class="reactions">{reactions.map(({ emoji }) => <span>{emoji}</span>)}</div>
 		<div class="heading">worktree</div>
@@ -91,37 +84,37 @@ const changed = [
 
 	<div class="screen session">
 		<div class="tabs">
-			<span class="tab open"><i class="state busy"></i>ログインエラー</span><span class="tab"><i class="state"></i>レビュー対応</span>
+			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab"><i class="state"></i>{text("sample-review")}</span>
 			<span class="added" {...part("github-implement")}><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
 			<span class="tab"><Plus /></span>
 		</div>
 		<div class="header">
-			<div><b>ログインエラー</b><span class="soft">mac-mini · /work/sample-app</span></div>
+			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
 			<div class="buttons">
-				<span class="tool"><FolderOpen />ファイル</span>
-				<span class="tool added" {...part("remote-control-shell")}><SquareTerminal />シェル</span>
-				<span class="tool added" {...part("changes")}><FileDiff /><span data-shows-label>{label}</span></span>
+				<span class="tool"><FolderOpen />{text("app-files")}</span>
+				<span class="tool added" {...part("remote-control-shell")}><SquareTerminal />{text("app-shell")}</span>
+				<span class="tool added" {...part("changes")}><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels)}>{labels[0]}</span></span>
 			</div>
 		</div>
 		<div class="body">
 			<div class="conversation">
-				<p class="turn">1 件目 · あなた · 11:09</p>
-				<p class="request">パスワードを間違えるとクラッシュするのを修正して、PR を作って</p>
+				<p class="turn">{text("app-prompt", { count: 1, time: "11:09" })}</p>
+				<p class="request">{text("customize-app-ask")}</p>
 				<div class="answer">
-					<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
-					<b class="conclusion">ログインエラーを修正し、PR #42 を作成しました</b>
-					<p>パスワードを間違えると、LoginForm が undefined を参照してクラッシュしていました。</p>
-					<ul><li>undefined の場合はエラーメッセージを表示</li><li>同じ入力のテストを 2 件追加</li></ul>
-					<div class="next added" {...part("ok")}><Sparkles /><span>CI の結果を教えて</span><span>PR をマージして</span></div>
+					<div class="from"><b>Claude</b><span class="soft">{text("customize-app-took", { minutes: 2, seconds: 14 })}</span></div>
+					<b class="conclusion">{text("sample-login-error-answer")}</b>
+					<p>{text("customize-app-cause")}</p>
+					<ul><li>{text("customize-app-fix-shows")}</li><li>{text("customize-app-fix-tests")}</li></ul>
+					<div class="next added" {...part("ok")}><Sparkles /><span>{text("home-plugins-suggests-ci")}</span><span>{text("home-plugins-suggests-merge")}</span></div>
 				</div>
-				<div class="composer"><span class="soft">続けて指示する</span><i><ArrowUp /></i></div>
+				<div class="composer"><span class="soft">{text("app-continue")}</span><i><ArrowUp /></i></div>
 			</div>
 			<div class="panel added" {...part("remote-control-shell")}>
-				<div class="bar"><b>シェル</b><span class="soft">mac-mini</span></div>
+				<div class="bar"><b>{text("app-shell")}</b><span class="soft">mac-mini</span></div>
 				<div class="terminal"><span><span class="soft">sample-app</span> $ npm test</span><br /><br /><span>✓ LoginForm (6)</span><br /><span>✓ session (4)</span><br /><br /><span>Tests  10 passed</span><br /><br /><span><span class="soft">sample-app</span> $ <i></i></span></div>
 			</div>
 			<div class="panel added" {...part("changes")}>
-				<div class="bar"><b>未コミットの変更</b></div>
+				<div class="bar"><b>{text("customize-app-changes")}</b></div>
 				{changed.map(([state, file]) => <div class="changed"><span class="soft">{state}</span>{file}</div>)}
 			</div>
 		</div>
@@ -135,26 +128,26 @@ const changed = [
 					<div class="card" data-card={name} data-column={column} style={`--column: ${column}; --row: ${row}`}>
 						<div class="top"><Icon /><b>{name}</b></div>
 						<span class="soft">{title}</span>
-						<span class="why"><span data-why={why}>{why}</span></span>
+						<span class="why"><span data-why={why} data-why-moved={requests.find(({ card }) => card === name)?.why}>{why}</span></span>
 						<span class="chip">{chip}</span>
 					</div>
 				))
 			}
 		</div>
 		<div class="panel">
-			<div class="bar"><b>プラグインを作る</b><span class="soft">my-board</span></div>
+			<div class="bar"><b>{text("window-board-make")}</b><span class="soft">my-board</span></div>
 			<div class="talk">
 				{
-					requests.map(({ id, text, answer }) => (
+					requests.map(({ id, text: asks, answer }) => (
 						<div data-request-in={id} hidden>
-							<p class="asked">{text}</p>
+							<p class="asked">{asks}</p>
 							<p>{answer}</p>
 						</div>
 					))
 				}
-				<p class="reloaded" hidden><RotateCcw /><span><b>my-board</b> を読み込み直しました。1 枚のカードの列が変わりました。</span></p>
+				<p class="reloaded" hidden><RotateCcw /><span set:html={html("window-board-reloaded", { count: 1 })} /></p>
 			</div>
-			<div class="composer"><span class="soft">どのカードを、どの列に置くかを書く</span><i><ArrowUp /></i></div>
+			<div class="composer"><span class="soft">{text("window-board-placeholder")}</span><i><ArrowUp /></i></div>
 		</div>
 	</div>
 </div>
@@ -618,8 +611,9 @@ const changed = [
 		color: var(--muted-foreground);
 		font-size: calc(11.5 * var(--u));
 	}
-	.reloaded b {
+	.reloaded :global(b) {
 		color: var(--foreground);
+		font-weight: 600;
 	}
 	.board .composer {
 		right: calc(12 * var(--u));

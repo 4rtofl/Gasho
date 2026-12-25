@@ -7,6 +7,7 @@
 import Check from "@lucide/astro/icons/check";
 import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 
 interface Props {
@@ -24,13 +25,13 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		<div class="now appears">
 			<span class="spinner"><LoaderCircle /></span>
 			<div>
-				<small>いまの様子</small>
+				<small>{text("app-happening")}</small>
 				{doing.map(({ text, when }) => <b {...when}>{text}</b>)}
 			</div>
 		</div>
 	)
 }
-<div class="activity appears"><b>Activity</b><i></i><span>実行中</span>{errors.map((when, i) => <span class="error" {...when}>エラー {i + 1} 件</span>)}</div>
+<div class="activity appears"><b>Activity</b><i></i><span>{text("app-running")}</span>{errors.map((when, i) => <span class="error" {...when}>{text("window-errors", { count: i + 1 })}</span>)}</div>
 {
 	tools.map(({ name, on, when, under, done, failed }) => (
 		<div class="tool appears" {...when}>

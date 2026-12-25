@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The session that the last scene starts: another agent on another machine, on the same screen.
+import { text } from "../../texts.ts";
 import Composer from "./Composer.astro";
 import Session from "./Session.astro";
 import { during, requests } from "./scenes.ts";
@@ -12,7 +13,7 @@ import Working from "./Working.astro";
 ---
 
 <Session
-	name="お問い合わせフォーム"
+	name={text("sample-contact-form")}
 	untitled={during(["empty", "added"])}
 	titled={during(["added"])}
 	machine="gpu-server"
@@ -21,18 +22,18 @@ import Working from "./Working.astro";
 	idle={during(["empty", "added"])}
 	busy={during(["added"])}
 >
-	<p class="none" {...during(["empty", "added"])}>まだ会話がありません</p>
+	<p class="none" {...during(["empty", "added"])}>{text("app-no-talk")}</p>
 	<div {...during(["added"])}>
-		<Turn heading="1 件目 · あなた · 14:20">{requests.add}</Turn>
+		<Turn heading={text("app-prompt", { count: 1, time: "14:20" })}>{requests.add}</Turn>
 		<Working
-			doing={[{ text: "フォームのコードを読んでいます。" }]}
+			doing={[{ text: text("window-form-reads") }]}
 			tools={[{ name: "Bash", on: "sed -n 1,200p src/pages/contact.tsx", under: {} }]}
 		/>
 	</div>
 	<Composer
 		slot="composer"
-		placeholder="Agent への指示を入力…"
-		model="既定"
+		placeholder={text("window-form-placeholder")}
+		model={text("app-default")}
 		text={requests.add}
 		empty={during(["empty", "adding"])}
 		typing={during(["adding", "added"])}

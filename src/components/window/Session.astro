@@ -9,6 +9,7 @@ import FolderOpen from "@lucide/astro/icons/folder-open";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 import State from "./State.astro";
 
@@ -37,17 +38,17 @@ const { name, untitled, titled, others = [], machine, repository, folder, busy, 
 </div>
 <i class="opening" data-spot="opening"></i>
 <div class="header">
-	<div class="back"><ArrowLeft /><span>ホーム</span></div>
+	<div class="back"><ArrowLeft /><span>{text("app-home")}</span></div>
 	<div class="title">{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span></div>
 	<div>{machine} · /work/{folder}</div>
-	<div class="links"><span>{repository}</span><span class="link"><FolderOpen /><span>ファイル</span></span></div>
+	<div class="links"><span>{repository}</span><span class="link"><FolderOpen /><span>{text("app-files")}</span></span></div>
 	<div class="state"><State busy={busy} idle={idle} /></div>
 </div>
 <div class="session" data-spot="session">
 	<div class="page"><slot /></div>
 </div>
 <slot name="composer" />
-<div class="footer"><State /><span>接続中</span><span>{machine}</span></div>
+<div class="footer"><State /><span>{text("window-online")}</span><span>{machine}</span></div>
 
 <style>
 	.tabs {

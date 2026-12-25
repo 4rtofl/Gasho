@@ -9,6 +9,7 @@ import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleUser from "@lucide/astro/icons/circle-user";
 import ListFilter from "@lucide/astro/icons/list-filter";
 import Plus from "@lucide/astro/icons/plus";
+import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 import type { MenuItem } from "./menu.ts";
 import State from "./State.astro";
@@ -61,13 +62,13 @@ const { menu, reactions = [], repositories } = Astro.props;
 							{open && <i class="chosen" {...(typeof open === "object" && open)} />}
 							<State busy={busy} idle={idle} />
 							<span>{name}</span>
-							{asks && <span class="asks" {...asks}>確認</span>}
+							{asks && <span class="asks" {...asks}>{text("app-confirm")}</span>}
 						</div>
 					))}
 				</>
 			))
 		}
-		<div class="account"><CircleUser /><span>アカウント</span></div>
+		<div class="account"><CircleUser /><span>{text("app-account")}</span></div>
 	</div>
 	<slot />
 </div>

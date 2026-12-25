@@ -6,19 +6,27 @@
 // Puts a copy button on every block of code of the page.
 import Check from "@lucide/astro/icons/check";
 import Copy from "@lucide/astro/icons/copy";
+import { text } from "../texts.ts";
 ---
 
-<template id="copy-button">
-	<button type="button" aria-label="コピー"><Copy size={16} /><Check size={16} /></button>
+<template
+	id="copy-button"
+	data-name={text("common-copy-of", { what: "{what}" })}
+	data-copied={text("common-copied")}
+	data-failed={text("common-copy-failed")}
+>
+	<button type="button" aria-label={text("common-copy")}><Copy size={16} /><Check size={16} /></button>
 </template>
 
 <script>
 	const template = document.querySelector<HTMLTemplateElement>("#copy-button");
+	const { name: says = "", copied = "", failed = "" } = template?.dataset ?? {};
 	for (const pre of document.querySelectorAll("pre")) {
 		const button = template?.content.firstElementChild?.cloneNode(true);
 		if (!(button instanceof HTMLButtonElement)) break;
 		// Named after what it copies, for a list of the buttons of the page.
-		const name = `コピー：${pre.textContent.trim().split("\n")[0]?.slice(0, 40)}`;
+		const what = pre.textContent.trim().split("\n")[0]?.slice(0, 40) ?? "";
+		const name = says.replace("{what}", () => what);
 		button.ariaLabel = name;
 		button.addEventListener("click", async () => {
 			try {
@@ -26,10 +34,10 @@ import Copy from "@lucide/astro/icons/copy";
 			} catch {
 				// Not every browser lets a page write: the text is selected, for the reader to copy.
 				getSelection()?.selectAllChildren(pre);
-				button.ariaLabel = "コピーできないので、文字を選びました";
+				button.ariaLabel = failed;
 				return;
 			}
-			button.ariaLabel = "コピーしました";
+			button.ariaLabel = copied;
 			button.classList.add("copied");
 			setTimeout(() => {
 				button.ariaLabel = name;

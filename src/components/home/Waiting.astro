@@ -6,16 +6,18 @@
 // Two pieces of the app: a session that stops with a question, and the home, where it goes to the first place.
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import { text } from "../../texts.ts";
+import { ago } from "./sample.ts";
 import Timeline from "./Timeline.astro";
 
 /** In the order they are drawn in. */
 const sessions = [
-	{ name: "登録画面", place: "sample-app · build-server", ago: "いま", asks: true },
-	{ name: "ログインエラー", place: "sample-app · mac-mini", ago: "いま" },
-	{ name: "README", place: "sample-app · mac-mini", ago: "4 分前" },
-	{ name: "依存関係の更新", place: "sample-app · build-server", ago: "9 分前" },
-	{ name: "トップページ", place: "sample-site · gpu-server", ago: "12 分前" },
-	{ name: "API の型定義", place: "sample-app · build-server", ago: "3 時間前", idle: true },
+	{ name: text("sample-sign-up"), place: "sample-app · build-server", since: 0, asks: true },
+	{ name: text("sample-login-error"), place: "sample-app · mac-mini", since: 0 },
+	{ name: "README", place: "sample-app · mac-mini", since: 4 },
+	{ name: text("sample-update-deps"), place: "sample-app · build-server", since: 9 },
+	{ name: text("sample-top-page"), place: "sample-site · gpu-server", since: 12 },
+	{ name: text("sample-api-types"), place: "sample-app · build-server", since: 3 * 60, idle: true },
 ];
 /** Before it asks, that one is after those that have done something since. */
 const LAST = 4;
@@ -24,25 +26,25 @@ const from = (i: number) => {
 	const was = i === 0 ? LAST : i <= LAST ? i - 1 : i;
 	return `--x: ${(was % 2) - (i % 2)}; --y: ${Math.floor(was / 2) - Math.floor(i / 2)}; --below: ${i === 0 ? 2 : -1}`;
 };
-const choices = ["入力欄の下（推奨）", "画面の上部"];
+const choices = [text("home-waiting-below"), text("home-waiting-top")];
 const scenes = [
-	{ name: "質問で止まる", length: 3500 },
-	{ name: "先頭に表示", length: 3000 },
-	{ name: "選んで回答", length: 5500 },
+	{ name: text("home-waiting-stops"), length: 3500 },
+	{ name: text("home-waiting-first"), length: 3000 },
+	{ name: text("home-waiting-answers"), length: 5500 },
 ];
 ---
 
 <Timeline scenes={scenes}>
-	<div class="waiting" role="img" aria-label="ホームの図。質問で止まった「登録画面」が確認待ちになり、一覧の先頭に表示される。開くと、Claude からの質問に選択肢で回答できる">
+	<div class="waiting" role="img" aria-label={text("home-waiting-picture")}>
 		<div class="crop home" aria-hidden="true">
 			{
-				sessions.map(({ name, place, ago, asks, idle }, i) => (
+				sessions.map(({ name, place, since, asks, idle }, i) => (
 					<div class:list={["session", { asks }]} style={from(i)}>
 						<div class="state">
-							{asks ? <span class="badge"><i />確認待ち</span> : <i class:list={{ idle }} />}
+							{asks ? <span class="badge"><i />{text("app-waiting")}</span> : <i class:list={{ idle }} />}
 							{asks && <i class="before" />}
-							<small class="ago">{ago}</small>
-							{asks && <small class="before ago">18 分前</small>}
+							<small class="ago">{ago(since)}</small>
+							{asks && <small class="before ago">{ago(18)}</small>}
 						</div>
 						<b>{name}</b>
 						<small>{place}</small>
@@ -51,15 +53,15 @@ const scenes = [
 			}
 		</div>
 		<div class="crop opened" aria-hidden="true">
-			<div class="header"><b>登録画面</b><span class="badge"><i />確認待ち</span></div>
-			<div class="now"><LoaderCircle size={16} />入力チェックを追加しています。</div>
+			<div class="header"><b>{text("sample-sign-up")}</b><span class="badge"><i />{text("app-waiting")}</span></div>
+			<div class="now"><LoaderCircle size={16} />{text("home-waiting-doing")}</div>
 			<div class="question">
-				<div class="kind"><MessageCircleQuestion size={15} />Claude からの質問</div>
-				<b>入力エラーはどこに表示しますか？</b>
+				<div class="kind"><MessageCircleQuestion size={15} />{text("app-question")}</div>
+				<b>{text("home-waiting-question")}</b>
 				{
 					choices.map((name, i) => <div class:list={["choice", { chosen: i === 0 }]}><i>{i + 1}</i>{name}</div>)
 				}
-				<div class="send"><b>回答する</b></div>
+				<div class="send"><b>{text("app-answer")}</b></div>
 				<svg class="pointer" viewBox="0 0 16 22" width="17"><path d="M1.5 1.5v15.2l3.6-3.4 2.6 6 2.7-1.2-2.6-5.8h5z" /></svg>
 			</div>
 		</div>

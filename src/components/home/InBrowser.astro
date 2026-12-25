@@ -5,6 +5,7 @@
 
 // Says that the app does not show this plugin yet, and nothing once it does, or how many of all it shows: catalog.ts
 // decides.
+import { html } from "../../texts.ts";
 import { browserOnly, plugins } from "../plugins/catalog.ts";
 
 interface Props {
@@ -12,7 +13,12 @@ interface Props {
 }
 const { plugin } = Astro.props;
 const missing = browserOnly.some(({ id }) => id === plugin);
+const all = plugins.length;
+const says =
+	browserOnly.length > 0
+		? html("home-plugins-some", { inApp: all - browserOnly.length, all })
+		: html("home-plugins-all", { all });
 ---
 
-{missing && <>今のところ、<a href="/faq/#browser">ブラウザーで開いた Gasho</a> でだけ使えます。</>}
-{!plugin && (browserOnly.length > 0 ? <>アプリでは今のところ {plugins.length - browserOnly.length}&nbsp;個、<a href="/faq/#browser">ブラウザーで開いた Gasho</a> では {plugins.length}&nbsp;個すべてを使えます。</> : <>カタログに {plugins.length}&nbsp;個あります。</>)}
+{missing && <Fragment set:html={html("home-plugins-away")} />}
+{!plugin && <Fragment set:html={says} />}

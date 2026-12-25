@@ -126,7 +126,7 @@ const said = (): Said[] => [
 	...steps().map((name, i): Said => [{ text: `\n## ${i + 1}. ${name}` }, ["getting-started"]]),
 	[say`「アプリケーション」の \`${editionName}.app\` |`, ["uninstall"]],
 	[say`配布しているアプリの名前は、${editionName} です。`, ["uninstall"]],
-	[say`「${editionName} のバージョン … が出ています。」`, ["usage"]],
+	[say`「${editionName}.app をアプリケーションフォルダに移して`, ["troubleshooting"]],
 	[typed(block(commands().hub)), ["hub-setup"]],
 	[typed(block(commands().pair)), ["hub-setup"]],
 	[typed(block(commands().daemonAway)), ["daemon-setup"]],

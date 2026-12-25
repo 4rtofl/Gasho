@@ -59,7 +59,7 @@ const inMessages = {
 	"7742": "port-7742-is-in-use",
 	"404": "registration-failed-404-this-is-gasho-web",
 	"zsh: command not found: gasho-daemon": "command-not-found-gasho-daemon",
-	"バージョン 1.24.0 に更新できませんでした。": "バージョン--に更新できませんでした今のバージョンのまま使えます",
+	"1.131.0 に更新できませんでした。": "-に更新できませんでした",
 };
 
 /** Stops the build when what people look for is no longer at the top of what the search finds. */

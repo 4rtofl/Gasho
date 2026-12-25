@@ -104,7 +104,7 @@ type MomentOf<Scenes extends readonly Scene[]> = Extract<Scenes[number]["beats"]
  * - Sizes are in `--u`: the window is 1400 of them wide, and 668 on a phone (`Film.astro`).
  * - A part with `during` is `hidden` outside of these moments. What moves is a CSS animation of the part, which starts
  *   when the part comes, or when a selector starts to match. It must depend on `[data-playing]`, not on
- *   `prefers-reduced-motion`: the film starts by itself only where motion is welcome.
+ *   `prefers-reduced-motion`: the film plays there, too (motion.ts).
  * - A part with `data-typed` as well is typed, letter by letter. `typing(text)` tells how long that takes.
  * - The spot that the pointer is on has `data-hover`.
  * - The `.film` tells where it is: `data-scene` (from 0) and `data-moment`.

@@ -57,7 +57,7 @@ export function run(root: HTMLElement) {
 		// Who goes on with the keys finds the next one to press, and at the end where to go from here.
 		if (focus) (button ?? item?.querySelector<HTMLElement>(".next a"))?.focus({ preventScroll: true });
 		if ([button, item].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
-			root.scrollIntoView({ behavior: motion.welcome ? "smooth" : "auto" });
+			root.scrollIntoView({ behavior: motion.welcome ? "auto" : "instant" });
 	}
 
 	root.addEventListener("click", ({ target, detail }) => {

@@ -6,6 +6,7 @@
 
 sample-login-error = ログインエラー
 sample-login-error-answer = ログインエラーを修正し、PR #42 を作成しました
+sample-readme = README の書き直し
 sample-sign-up = 登録画面
 sample-update-deps = 依存関係の更新
 sample-review = レビュー対応

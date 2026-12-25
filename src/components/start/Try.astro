@@ -26,8 +26,28 @@ import Send from "@lucide/astro/icons/send";
 import Settings from "@lucide/astro/icons/settings";
 import ShieldEllipsis from "@lucide/astro/icons/shield-ellipsis";
 import Zap from "@lucide/astro/icons/zap";
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
-import { type Screen, screens, steps, times } from "./steps.ts";
+import { type Screen, screens, times } from "./steps.ts";
+
+/**
+ * `press` is what to do, and `wait` what it says instead while the agent works. `more` is only what the screen does not
+ * show.
+ */
+const steps: { title: string; press?: string; wait?: string; more?: string }[] = [
+	{ title: text("start-send"), press: text("start-send-press"), wait: text("start-send-wait") },
+	{ title: text("start-allow"), press: text("start-allow-press"), wait: text("start-allow-wait") },
+	{ title: text("start-both"), press: text("start-both-press"), wait: text("start-both-wait") },
+	{ title: text("start-open"), press: text("start-open-press") },
+	{
+		title: text("start-answer"),
+		press: text("start-answer-press"),
+		wait: text("start-answer-wait"),
+		more: text("start-answer-more"),
+	},
+	{ title: text("start-home"), press: text("start-home-press") },
+	{ title: text("start-done"), more: text("start-done-more") },
+];
 
 const first: Screen = "write";
 const on = (...ids: Screen[]) => ({ "data-on": ids.join(" "), hidden: !ids.includes(first) });
@@ -39,38 +59,38 @@ const scenes = steps.map(({ title }, i) => ({
 const login: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel", "waits"];
 const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
 const next: Screen[] = ["started", "parallel", "waits"];
-const more =
-	"README の書き直しと会員登録画面の作成を、worktree を分けて別々のセッションで進めて。終わったら PR を作って";
+const request = text("start-login-request");
+const both = text("start-both-request");
 const lengths = [
-	{ id: "8", name: "8 文字以上（推奨）", about: "入力しやすい長さです。" },
-	{ id: "12", name: "12 文字以上", about: "推測されにくくなります。" },
+	{ id: "8", name: text("start-eight"), about: text("start-eight-about") },
+	{ id: "12", name: text("start-twelve"), about: text("start-twelve-about") },
 ];
 const tiles = [
-	{ icon: Zap, name: "作業中", count: 0, about: "なし" },
-	{ icon: Hand, name: "確認待ち", count: 0, about: "なし" },
-	{ icon: Moon, name: "待機中", count: 3, about: "会員登録画面 ほか 2 件", all: true },
-	{ icon: Send, name: "送った指示", count: 4, about: "過去24時間" },
+	{ icon: Zap, name: text("app-working"), count: 0, about: text("start-none") },
+	{ icon: Hand, name: text("app-waiting"), count: 0, about: text("start-none") },
+	{ icon: Moon, name: text("app-idle"), count: 3, about: text("start-idle-ones"), all: true },
+	{ icon: Send, name: text("app-sent"), count: 4, about: text("app-past-day") },
 ];
 const sessions = [
-	{ name: "会員登録画面", branch: "feat/sign-up", ago: "たった今" },
-	{ name: "README の書き直し", branch: "docs/readme", ago: "2 分前" },
-	{ name: "ログインエラー", branch: "fix/login-error", ago: "8 分前" },
+	{ name: text("start-sign-up"), branch: "feat/sign-up", ago: text("app-just-now") },
+	{ name: text("sample-readme"), branch: "docs/readme", ago: text("app-minutes-ago", { count: 2 }) },
+	{ name: text("sample-login-error"), branch: "fix/login-error", ago: text("app-minutes-ago", { count: 8 }) },
 ];
 ---
 
 <div class="try" data-screen={first} data-pick="8">
 	<ol class="steps">
 		{
-			steps.map(({ title, press, wait, text }, i) => (
-				<li aria-current={i === 0 ? "step" : undefined}>
+			steps.map(({ title, press, wait, more }, i) => (
+				<li aria-current={i === 0 ? "step" : undefined} data-now={text("start-now", { title, press: press ?? "" })} data-wait={wait}>
 					<button type="button" data-step={i}><span class="number">{i + 1}</span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
 					<div class="about"><div>
-						<p>{press && <b class="press">{press}</b>}{wait && <b class="wait">{wait}</b>}{text}</p>
+						<p>{press && <b class="press">{press}</b>}{wait && <b class="wait">{wait}</b>}{more}</p>
 						{i === steps.length - 1 && (
 							<div class="next">
-								<a class="button" href="/download/">ダウンロード</a>
-								<a href="/customize/">カスタマイズ</a>
-								<button type="button" class="again" data-again>最初から試す</button>
+								<a class="button" href="/download/">{text("pages-download")}</a>
+								<a href="/customize/">{text("pages-customize")}</a>
+								<button type="button" class="again" data-again>{text("start-again")}</button>
 							</div>
 						)}
 					</div></div>
@@ -83,26 +103,26 @@ const sessions = [
 		<div class="app">
 			<div class="sidebar">
 				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-				<div class="menu" {...on(...login, "question", "picked", "building", "built")}><House />ホーム</div>
-				<button type="button" class="menu" data-next {...on("done")}><House />ホーム<em>1</em></button>
-				<div class="menu chosen" {...on("home")}><House />ホーム<em>1</em></div>
-				<div class="menu"><KeyRound />端末</div>
-				<div class="menu"><Puzzle />プラグイン</div>
-				<div class="menu"><Settings />設定</div>
+				<div class="menu" {...on(...login, "question", "picked", "building", "built")}><House />{text("app-home")}</div>
+				<button type="button" class="menu" data-next {...on("done")}><House />{text("app-home")}<em>1</em></button>
+				<div class="menu chosen" {...on("home")}><House />{text("app-home")}<em>1</em></div>
+				<div class="menu"><KeyRound />{text("app-terminals")}</div>
+				<div class="menu"><Puzzle />{text("app-plugins")}</div>
+				<div class="menu"><Settings />{text("app-settings")}</div>
 				<div class="heading"><span>Reactions</span><ChevronDown /></div>
-				<p class="no-reaction soft">Reaction はまだありません</p>
+				<p class="no-reaction soft">{text("start-no-reaction")}</p>
 				<div class="heading"><span>worktree</span><ListFilter /><FolderPlus /></div>
 				<div class="name"><ChevronDown />sample-app<Plus /></div>
 				<div class="worktree chosen" {...on("write")}><i class="state"></i>main</div>
 				<div class="worktree chosen" {...on("working", "testing")}><i class="state busy"></i>main</div>
-				<div class="worktree chosen" {...on("ask")}><i class="state busy"></i>main<em>確認</em></div>
+				<div class="worktree chosen" {...on("ask")}><i class="state busy"></i>main<em>{text("app-confirm")}</em></div>
 				<div class="worktree chosen" {...on("answer", ...next)}><i class="state"></i>fix/login-error</div>
 				<div class="worktree" {...on(...signUp, "home")}><i class="state"></i>fix/login-error</div>
 				<div class="worktree comes" {...on(...next, "question", "picked", "building", "built")}><i class="state busy"></i>docs/readme</div>
 				<div class="worktree" {...on("done", "home")}><Bell class="bell" />docs/readme</div>
 				<div class="worktree comes second" {...on("started", "parallel")}><i class="state busy"></i>feat/sign-up</div>
-				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>確認</em></button>
-				<div class="worktree chosen" {...on("question", "picked")}><i class="state busy"></i>feat/sign-up<em>確認</em></div>
+				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>{text("app-confirm")}</em></button>
+				<div class="worktree chosen" {...on("question", "picked")}><i class="state busy"></i>feat/sign-up<em>{text("app-confirm")}</em></div>
 				<div class="worktree chosen" {...on("building")}><i class="state busy"></i>feat/sign-up</div>
 				<div class="worktree chosen" {...on("built", "done")}><i class="state"></i>feat/sign-up</div>
 				<div class="worktree" {...on("home")}><i class="state"></i>feat/sign-up</div>
@@ -110,18 +130,18 @@ const sessions = [
 
 			<div class="session" {...on(...login)}>
 				<div class="tabs">
-					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>ログインエラー</span></span>
-					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>ログインエラー</span>
+					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>{text("sample-login-error")}</span></span>
+					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>{text("sample-login-error")}</span>
 					<Plus />
 				</div>
-				<p class="nothing soft" {...on("write")}>まだ会話がありません</p>
+				<p class="nothing soft" {...on("write")}>{text("app-no-talk")}</p>
 				<div class="talk">
-					<p class="turn soft" {...on("working", "ask", "testing", "answer")}>1 件目 · あなた · 11:09</p>
-					<p class="turn soft" {...on(...next)}>2 件目 · あなた · 11:14</p>
-					<p class="request" {...on("working", "ask", "testing", "answer")}>パスワードを間違えるとクラッシュするのを修正して、PR を作って</p>
+					<p class="turn soft" {...on("working", "ask", "testing", "answer")}>{text("app-prompt", { count: 1, time: "11:09" })}</p>
+					<p class="turn soft" {...on(...next)}>{text("app-prompt", { count: 2, time: "11:14" })}</p>
+					<p class="request" {...on("working", "ask", "testing", "answer")}>{request}</p>
 					<div class="now" {...on("working", "ask", "testing")}>
 						<LoaderCircle class="spinner" />
-						<div><small class="soft">いまの様子</small><b {...on("working")}>クラッシュの原因を調べています。</b><b {...on("ask", "testing")}>修正したので、テストを実行しています。</b></div>
+						<div><small class="soft">{text("app-happening")}</small><b {...on("working")}>{text("start-login-looking")}</b><b {...on("ask", "testing")}>{text("start-login-testing")}</b></div>
 					</div>
 					<div class="activity" {...on("working", "ask", "testing")}>
 						<b>Activity</b>
@@ -130,45 +150,45 @@ const sessions = [
 						<div class="tool" {...on("testing")}><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
 					</div>
 					<div class="answer" {...on("answer")}>
-						<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
-						<b class="conclusion">ログインエラーを修正し、PR #42 を作成しました</b>
-						<p>パスワードを間違えると、LoginForm が undefined を参照してクラッシュしていました。</p>
-						<ul><li>undefined の場合はエラーメッセージを表示</li><li>同じ入力のテストを 2 件追加</li></ul>
+						<div class="from"><b>Claude</b><span class="soft">{text("start-login-took")}</span></div>
+						<b class="conclusion">{text("sample-login-error-answer")}</b>
+						<p>{text("start-login-why")}</p>
+						<ul><li>{text("start-login-shows")}</li><li>{text("start-login-tests")}</li></ul>
 					</div>
-					<p class="request" {...on(...next)}>{more}</p>
+					<p class="request" {...on(...next)}>{both}</p>
 					<div class="answer" {...on(...next)}>
-						<div class="from"><b>Claude</b><span class="soft">41 秒</span></div>
-						<b class="conclusion">2 つの worktree を作成し、それぞれで作業を開始しました</b>
-						<ul><li>docs/readme：README の書き直し</li><li>feat/sign-up：会員登録画面の作成</li></ul>
+						<div class="from"><b>Claude</b><span class="soft">{text("start-both-took")}</span></div>
+						<b class="conclusion">{text("start-both-done")}</b>
+						<ul><li>{text("start-both-readme")}</li><li>{text("start-both-sign-up")}</li></ul>
 					</div>
 				</div>
 				<div class="permission" {...on("ask")}>
-					<b><ShieldEllipsis />権限の確認</b>
+					<b><ShieldEllipsis />{text("app-permission")}</b>
 					<p><strong>Bash</strong><span>npm test</span></p>
-					<div><button type="button" class="primary" data-next>許可</button><span class="secondary">今後も許可（Bash(npm test:*)）</span><span class="refuse">拒否</span></div>
+					<div><button type="button" class="primary" data-next>{text("app-allow")}</button><span class="secondary">{text("agents-claude-always")}</span><span class="refuse">{text("app-deny")}</span></div>
 				</div>
 				<div class="composer">
-					<span class="here" aria-hidden="true" {...on("write")}>ここを押します</span>
-					<p {...on("write")}>パスワードを間違えるとクラッシュするのを修正して、PR を作って</p>
-					<p {...on("answer")}>{more}</p>
-					<p class="soft" {...on("working", "ask", "testing")}>割り込んで指示する</p>
-					<p class="soft" {...on(...next)}>続けて指示する</p>
-					<button type="button" class="send" data-next aria-label="送信" {...on("write", "answer")}><ArrowUp /></button>
+					<span class="here" aria-hidden="true" {...on("write")}>{text("start-press-here")}</span>
+					<p {...on("write")}>{request}</p>
+					<p {...on("answer")}>{both}</p>
+					<p class="soft" {...on("working", "ask", "testing")}>{text("app-interrupt")}</p>
+					<p class="soft" {...on(...next)}>{text("app-continue")}</p>
+					<button type="button" class="send" data-next aria-label={text("app-send")} {...on("write", "answer")}><ArrowUp /></button>
 					<span class="send" {...on("working", "ask", "testing", ...next)}><ArrowUp /></span>
 				</div>
 			</div>
 
 			<div class="session" {...on(...signUp)}>
 				<div class="tabs">
-					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>会員登録画面</span>
+					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>{text("start-sign-up")}</span>
 					<Plus />
 				</div>
 				<div class="talk">
-					<p class="turn soft">1 件目 · あなた · 11:15</p>
-					<p class="request">会員登録画面を追加して、PR を作って</p>
+					<p class="turn soft">{text("app-prompt", { count: 1, time: "11:15" })}</p>
+					<p class="request">{text("start-sign-up-request")}</p>
 					<div class="now" {...on("building")}>
 						<LoaderCircle class="spinner" />
-						<div><small class="soft">いまの様子</small><b><span class="eight">8</span><span class="twelve">12</span> 文字未満では登録できないようにしています。</b></div>
+						<div><small class="soft">{text("app-happening")}</small><b set:html={html("start-sign-up-now")} /></div>
 					</div>
 					<div class="activity" {...on("building")}>
 						<b>Activity</b>
@@ -176,52 +196,52 @@ const sessions = [
 						<div class="tool second"><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
 					</div>
 					<div class="answer" {...on("built", "done")}>
-						<div class="from"><b>Claude</b><span class="soft">4 分 37 秒</span></div>
-						<b class="conclusion">会員登録画面を追加し、PR #46 を作成しました</b>
-						<p>メールアドレスとパスワードで登録すると、ログインした状態でホームに移動します。</p>
-						<ul><li>パスワードは <span class="eight">8</span><span class="twelve">12</span> 文字以上。短い場合は入力欄の下にエラーを表示</li><li>短いパスワードと登録済みのアドレスのテストを追加</li></ul>
+						<div class="from"><b>Claude</b><span class="soft">{text("start-sign-up-took")}</span></div>
+						<b class="conclusion">{text("start-sign-up-done")}</b>
+						<p>{text("start-sign-up-does")}</p>
+						<ul><li set:html={html("start-sign-up-length")} /><li>{text("start-sign-up-tests")}</li></ul>
 					</div>
 				</div>
 				<div class="asking" {...on("question", "picked")}>
-					<b class="kind"><MessageCircleQuestion /><span>Claude からの質問</span></b>
-					<span class="chip">パスワード</span>
-					<b class="asks">パスワードは何文字以上にしますか？</b>
+					<b class="kind"><MessageCircleQuestion /><span>{text("app-question")}</span></b>
+					<span class="chip">{text("start-question-about")}</span>
+					<b class="asks">{text("start-question")}</b>
 					{lengths.map(({ id, name, about }, i) => (
 						<>
 							<button type="button" class="option" data-next data-pick={id} {...on("question")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></button>
 							<div class:list={["option", i === 0 ? "eight-row" : "twelve-row"]} {...on("picked")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></div>
 						</>
 					))}
-					<div class="option"><i><PencilLine /></i><span class="own">その他（自分の言葉で答える）</span></div>
+					<div class="option"><i><PencilLine /></i><span class="own">{text("start-question-other")}</span></div>
 					<div class="end">
-						<span class="soft"><span {...on("question")}>0</span><span {...on("picked")}>1</span> / 1 問に答えました</span>
-						<span class="soft">答えずに止める</span>
-						<span class="primary off" {...on("question")}>回答する</span>
-						<button type="button" class="primary" data-next {...on("picked")}>回答する</button>
+						<span class="soft"><span {...on("question")}>{text("start-answered", { count: 0 })}</span><span {...on("picked")}>{text("start-answered", { count: 1 })}</span></span>
+						<span class="soft">{text("start-question-stop")}</span>
+						<span class="primary off" {...on("question")}>{text("app-answer")}</span>
+						<button type="button" class="primary" data-next {...on("picked")}>{text("app-answer")}</button>
 					</div>
 				</div>
 				<div class="composer" {...on("building", "built", "done")}>
-					<p class="soft"><span {...on("building")}>割り込んで指示する</span><span {...on("built", "done")}>続けて指示する</span></p>
+					<p class="soft"><span {...on("building")}>{text("app-interrupt")}</span><span {...on("built", "done")}>{text("app-continue")}</span></p>
 					<span class="send"><ArrowUp /></span>
 				</div>
 			</div>
 
 			<div class="home" {...on("home")}>
-				<b class="page">ホーム</b>
-				<span class="soft">1 台の working server・3 セッション</span>
+				<b class="page">{text("app-home")}</b>
+				<span class="soft">{text("start-home-count")}</span>
 				<div class="tiles">
 					{tiles.map(({ icon: Icon, name, count, about, all }) => <div class="tile"><span class="soft"><Icon />{name}</span><b>{count}</b><small>{about}</small><i class:list={["meter", { all }]}></i></div>)}
 				</div>
 				<div class="lists">
 					<div class="tile">
-						<b class="list">セッション</b>
+						<b class="list">{text("start-home-sessions")}</b>
 						<div class="cards">
 							{sessions.map(({ name, branch, ago }) => <div class="one"><span><i class="state"></i><small>{ago}</small></span><b>{name}</b><small>sample-app · {branch}</small></div>)}
 						</div>
 					</div>
 					<div class="tile">
-						<b class="list"><Bell />通知（1）</b>
-						<div class="one told"><CircleCheck /><span><b>README の書き直し</b><small>README を書き直し、PR #41 を作成しました</small></span></div>
+						<b class="list"><Bell />{text("start-home-notices")}</b>
+						<div class="one told"><CircleCheck /><span><b>{text("sample-readme")}</b><small>{text("start-readme-done")}</small></span></div>
 					</div>
 				</div>
 			</div>
@@ -632,8 +652,8 @@ const sessions = [
 	.busy {
 		background: #fe9a00;
 	}
-	[data-pick="8"] .twelve,
-	[data-pick="12"] .eight {
+	[data-pick="8"] :global(.twelve),
+	[data-pick="12"] :global(.eight) {
 		display: none;
 	}
 

@@ -3,8 +3,9 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { apart } from "../languages.ts";
+import { apart, shown } from "../languages.ts";
 import { text } from "../texts.ts";
+import LanguageMenu from "./LanguageMenu.astro";
 import SiteMenu from "./SiteMenu.astro";
 import ThemeButton from "./ThemeButton.astro";
 
@@ -24,6 +25,7 @@ const { path } = apart(Astro.url.pathname);
 		<SiteMenu />
 		{links.map(({ label, href }) => <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>)}
 	</nav>
+	{shown().length > 1 && <LanguageMenu path={path} />}
 	<ThemeButton />
 	<a class="button" href="/download/">{text("pages-download")}</a>
 </header>
@@ -130,6 +132,12 @@ const { path } = apart(Astro.url.pathname);
 		nav {
 			gap: 0 2.8vw;
 			font-size: 13.5px;
+		}
+	}
+	/* The icon alone, so that the buttons stay in one row with that of the languages. */
+	@media (max-width: 359px) {
+		header:has([data-languages]) .home {
+			font-size: 0;
 		}
 	}
 	@media (max-width: 345px) {

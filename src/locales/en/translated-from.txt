@@ -225,6 +225,11 @@ home-server-hub 06e01244 4398a594
 home-server-agents 3ee00757 279b44d2
 home-server-maker 77906fd7 8f35f5af
 home-server-maker-gets 8dc9cf60 62caf9ce
+language-choose 2191b209 f8416d79
+language-find 14971e38 9919cd66
+language-none 879789de 16f42d26
+language-offer 703cd08b a8afd994
+language-offer-close f6c244f9 7d9eb7ac
 not-found-title edd79a58 a469ab4c
 not-found-about 8c103461 dd907e3e
 not-found-heading 563f433c a469ab4c

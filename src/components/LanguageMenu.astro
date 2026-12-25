@@ -1,0 +1,263 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The languages of the site, each by its own name, under a button of the header. Without scripts, they are links to the
+// page in each of them, in the order of the alphabet.
+import Check from "@lucide/astro/icons/check";
+import Languages from "@lucide/astro/icons/languages";
+import Search from "@lucide/astro/icons/search";
+import { addressOf, having, language, shown, systemFonts } from "../languages.ts";
+import { text } from "../texts.ts";
+
+interface Props {
+	/** The page, without its language. */
+	path: string;
+}
+const { path } = Astro.props;
+const now = language().id;
+const there = new Set(having(path));
+const all = shown().map((language) => ({
+	...language,
+	// Where a language does not have the page, its first one.
+	href: addressOf(language.id, there.has(language) ? path : "/"),
+	style: language.fonts && `font-family: ${systemFonts(language)}`,
+}));
+/** So many that they are looked for, and not only looked at. */
+const many = all.length > 9;
+---
+
+<details data-menu data-languages>
+	<summary aria-label={text("language-choose")}><Languages size={17} /></summary>
+	<div class="panel" style={many ? "--columns: 3; --fade: 26px" : "--columns: 1; --fade: 0px"}>
+		<label hidden={!many}><Search size={16} /><input type="text" aria-label={text("language-find")} placeholder={text("language-find")} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" /></label>
+		<p role="status" data-said={text("language-none")}></p>
+		<div class="lists">
+			<ul hidden></ul>
+			<ul>
+				{all.map(({ id, name, japanese, english, href, style }) => (
+					<li><a hreflang={id} lang={id} href={href} style={style} data-names={`${japanese} ${english}`} aria-current={id === now ? "true" : undefined}>{name}{id === now && <Check size={15} />}</a></li>
+				))}
+			</ul>
+		</div>
+	</div>
+</details>
+
+<script>
+	// It closes as the menu beside it (SiteMenu.astro).
+	const menu = document.querySelector<HTMLDetailsElement>("[data-languages]");
+	const label = menu?.querySelector("label");
+	const field = menu?.querySelector("input");
+	const none = menu?.querySelector("p");
+	const lists = [...(menu?.querySelectorAll("ul") ?? [])];
+	if (menu && label && field && none) {
+		/** Without what people leave out: capitals, accents, and what makes a katakana of a hiragana. */
+		const plain = (text: string) =>
+			text
+				.normalize("NFKD")
+				.replace(/\p{M}/gu, "")
+				.toLowerCase()
+				.replace(/[\u30a1-\u30f6]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+		const items = [...menu.querySelectorAll("li")].flatMap((item) => {
+			const link = item.querySelector("a");
+			return link ? [{ item, link, names: plain(`${link.textContent} ${link.dataset["names"]}`) }] : [];
+		});
+
+		// Those of the reader (LanguageOffer.astro) come first.
+		if (!label.hidden) {
+			for (const id of document.documentElement.dataset["reads"]?.split(" ") ?? [])
+				lists[0]?.append(...items.filter(({ link }) => link.hreflang === id).map(({ item }) => item));
+		}
+
+		const find = () => {
+			const words = plain(field.value).split(/\s+/);
+			const found = items.filter(({ names }) => words.every((word) => names.includes(word)));
+			for (const { item } of items) item.hidden = !found.some((other) => other.item === item);
+			for (const list of lists) list.hidden = !list.querySelector("li:not([hidden])");
+			none.textContent = found.length > 0 ? "" : (none.dataset["said"] ?? "");
+			return found.map(({ link }) => link);
+		};
+		find();
+		field.addEventListener("input", find);
+		field.addEventListener("keydown", (event) => {
+			// Enter is the input method's while it is composing.
+			if (event.key !== "Enter" || event.isComposing) return;
+			event.preventDefault();
+			const [first, second] = find();
+			if (second) first?.focus();
+			else first?.click();
+		});
+
+		menu.addEventListener("toggle", () => {
+			if (!menu.open) {
+				field.value = "";
+				find();
+				// On a phone, the keyboard would cover the languages.
+			} else if (matchMedia("(hover: hover)").matches) field.focus({ preventScroll: true });
+		});
+
+		// Also the one that is offered over the header.
+		addEventListener("click", ({ target }) => {
+			const link = target instanceof Element ? target.closest<HTMLAnchorElement>("[data-languages] a, [data-offer] a") : null;
+			if (!link) return;
+			try {
+				localStorage.setItem("language", link.hreflang);
+			} catch {
+				// Storage can be blocked. Then nothing is offered on the next visit.
+			}
+			// It would be open when the reader comes back to this page.
+			menu.open = false;
+		});
+	}
+</script>
+
+<style>
+	/* As the button beside it (ThemeButton.astro). */
+	summary {
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 50%;
+		color: var(--ink-soft);
+	}
+	summary:hover,
+	[open] > summary {
+		color: var(--ink);
+	}
+	summary:focus-visible {
+		border-radius: 50%;
+	}
+	/* As the menu of the header (SiteMenu.astro). */
+	details {
+		position: relative;
+		margin-inline-end: -18px;
+	}
+	.panel {
+		position: absolute;
+		top: calc(100% + 8px);
+		inset-inline-end: 0;
+		display: flex;
+		flex-direction: column;
+		width: calc(var(--columns) * 186px + 18px);
+		/* With room for the line over the header (LanguageOffer.astro). */
+		max-height: calc(100dvh - var(--high, var(--tall)) - 50px);
+		overflow: hidden;
+		border: 1px solid var(--rule-strong);
+		border-radius: 15px;
+		background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
+		box-shadow: 0 24px 60px -12px #00000059;
+		color: var(--ink);
+	}
+	label:not([hidden]) {
+		display: flex;
+		flex: none;
+		gap: 12px;
+		align-items: center;
+		padding: 0 20px;
+		border-bottom: 1px solid var(--rule);
+		color: var(--ink-soft);
+	}
+	@media (scripting: none) {
+		label:not([hidden]) {
+			display: none;
+		}
+	}
+	input {
+		flex: 1;
+		min-width: 0;
+		height: 48px;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		/* Smaller, an iPhone would zoom in on it. */
+		font-size: 16px;
+	}
+	input::placeholder {
+		color: var(--ink-soft);
+		opacity: 1;
+	}
+	p {
+		padding-inline: 20px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	p:not(:empty) {
+		padding-block: 18px;
+	}
+	.lists {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	ul {
+		padding: 6px 8px;
+		columns: 3 130px;
+		column-gap: 0;
+	}
+	/* The last ones fade where more of them follow. */
+	.lists::after {
+		position: sticky;
+		bottom: 0;
+		display: block;
+		height: var(--fade);
+		margin-top: max(-18px, -1 * var(--fade));
+		background: linear-gradient(#0000, var(--paper));
+		content: "";
+		pointer-events: none;
+	}
+	ul:not([hidden]) + ul {
+		border-top: 1px solid var(--rule);
+	}
+	li {
+		break-inside: avoid;
+	}
+	a {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 36px;
+		padding: 4px 12px;
+		border-radius: 9px;
+		font-size: 14.5px;
+		line-height: 1.4;
+	}
+	a:hover,
+	a[aria-current] {
+		background: var(--inset);
+	}
+	a[aria-current] {
+		font-weight: 560;
+	}
+	a:focus-visible {
+		outline-offset: -2px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[open] > .panel {
+			animation: menu-come 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
+	}
+	@keyframes menu-come {
+		from {
+			opacity: 0;
+			transform: translateY(-6px);
+		}
+	}
+	/* As wide as the page: it is placed by the header. */
+	@media (max-width: 860px) {
+		details {
+			position: static;
+			margin-inline-end: -4px;
+		}
+		.panel {
+			top: 60px;
+			inset-inline: 12px;
+			width: auto;
+		}
+	}
+</style>

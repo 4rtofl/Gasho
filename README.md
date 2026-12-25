@@ -142,7 +142,7 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 2. `src/locales/<言語>/` に、`src/locales/ja/` と同じファイル名・同じ識別子で訳を書きます。フォルダーの名前は `src/locales/languages.json` の `id` です。`npm run translations en` で、英語の訳のない文がすべて表示されます
 3. `npm run translations` を実行します。どの日本語から訳したかを `src/locales/<言語>/translated-from.txt` に書き込むので、一緒にコミットします
 4. `LANGUAGES=en npm run dev` か `LANGUAGES=en npm run build` で、公開していない言語のページを表示します。訳のない文は日本語で表示されます。`LANGUAGES=all` にすると、訳のあるすべての言語を表示します
-5. すべての文を訳したら、`languages.json` の `published` を `true` にします
+5. すべての文を訳したら、`languages.json` の `published` を `true` にします。ヘッダーの言語の一覧（`src/components/LanguageMenu.astro`）と、ほかの言語のページを開いた人への案内（`LanguageOffer.astro`。文は `language.ftl`）に、その言語が表示されます
 
 - **日本語の文を変えたとき**：公開しているすべての言語の訳も直します。直すまで、`npm run check` と `npm run build` が、言語・識別子・日本語の文を表示して止まります。誤字の修正のように、訳がそのまま合う場合は、`npm run translations -- --still-fits 識別子` を実行します
 - **リンク**：サイトの中のページへのリンクは、日本語と同じ `/customize/` のまま書きます。その言語のページのアドレスに、自動で変わります。ほかのサイトへのリンクは、その言語のページがあれば、そのアドレスに変えます

@@ -9,6 +9,7 @@ import Hourglass from "@lucide/astro/icons/hourglass";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Send from "@lucide/astro/icons/send";
 import Settings2 from "@lucide/astro/icons/settings-2";
+import { text } from "../../../texts.ts";
 import "../kit/kit.css";
 import Card from "./Card.astro";
 import { columns, handed, returned } from "./cards.ts";
@@ -41,11 +42,11 @@ const counts = (id: string, count: number) => {
 
 <div class="kanban">
 	<div class="top">
-		<div><b>カンバン</b><span>2 個の repo・8 枚のカード</span></div>
+		<div><b>{text("app-board")}</b><span>{text("plugins-kanban-count", { repositories: 2, cards: 8 })}</span></div>
 		<div class="tools">
-			<span class="kit-badge">09:12 更新</span>
-			<span class="kit-button"><Settings2 />表示するリポジトリ</span>
-			<span class="kit-button"><RefreshCw />今すぐ見直す</span>
+			<span class="kit-badge">{text("plugins-kanban-updated", { time: "09:12" })}</span>
+			<span class="kit-button"><Settings2 />{text("app-board-repositories")}</span>
+			<span class="kit-button"><RefreshCw />{text("app-board-refresh")}</span>
 		</div>
 	</div>
 	<i class="along" {...during(["along"])}></i>
@@ -62,7 +63,7 @@ const counts = (id: string, count: number) => {
 					</div>
 					<div class="view">
 						<ArrowUpDown />
-						<span class="switch"><span class:list={[{ on: !brief }]}>詳細</span><span class:list={[{ on: brief }]}>簡潔</span></span>
+						<span class="switch"><span class:list={[{ on: !brief }]}>{text("app-detailed")}</span><span class:list={[{ on: brief }]}>{text("app-brief")}</span></span>
 					</div>
 					<div class="cards">
 						{id === "mine" && (
@@ -83,7 +84,7 @@ const counts = (id: string, count: number) => {
 						)}
 						{id === "github" && <Card card={handed[2]} move="arrives from-agent" wraps {...shipped} />}
 						{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} wraps />)}
-						{cards.length === 0 && <p class="none">なし</p>}
+						{cards.length === 0 && <p class="none">{text("plugins-kanban-empty")}</p>}
 					</div>
 				</div>
 			))
@@ -93,12 +94,12 @@ const counts = (id: string, count: number) => {
 	<i class="near" data-spot="columns"></i>
 	<i class="near lower" data-spot="cards"></i>
 	<div class="menu appears" {...during(["menu", "chosen"])}>
-		<p><b>og-image</b><span>PR がまだない</span></p>
-		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
+		<p><b>og-image</b><span>{text("plugins-kanban-why-no-pull")}</span></p>
+		<div class="item" data-spot="instruct"><Send />{text("plugins-kanban-menu-implement")}</div>
 		<hr />
-		<div class="item"><i class="kit-dot" style="--dot: 7; --color: #737373"></i>OGP 画像 を開く</div>
+		<div class="item"><i class="kit-dot" style="--dot: 7; --color: #737373"></i>{text("plugins-kanban-menu-open", { session: text("sample-og-image") })}</div>
 		<hr />
-		<div class="item"><Hourglass />Blocked にする</div>
+		<div class="item"><Hourglass />{text("plugins-kanban-menu-block")}</div>
 	</div>
 </div>
 

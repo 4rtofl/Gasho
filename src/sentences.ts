@@ -26,6 +26,7 @@ import {
 	webPort,
 } from "./facts.ts";
 import { alone, block, commands, startOnLinux } from "./install.ts";
+import { files, languages } from "./texts.ts";
 
 /** A sentence as it has to be, and what finds it with other values in it. */
 interface Sentence {
@@ -85,23 +86,27 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[{ text: `ブラウザーで \`http://<Gasho サーバー>:${webPort}\` を開いて` }, ["plugins"], !typescriptInApp],
 ];
 
-/** Stops the build where docs/ says something else than facts.ts, install.ts and catalog.ts, and names the lines. */
+/**
+ * Stops the build where docs/ says something else than facts.ts, install.ts and catalog.ts, and names the lines. So too
+ * where a text of src/locales/ has an old value written out, which `{ $name }` would have kept right.
+ */
 export const sentences = (): AstroIntegration => ({
 	name: "sentences",
 	hooks: {
 		"astro:build:start": () => {
 			const folder = new URL("../docs/", import.meta.url);
-			const pages = new Map(
-				readdirSync(folder).map((file) => [file.replace(".md", ""), readFileSync(new URL(file, folder), "utf8")]),
-			);
+			const pages = new Map([
+				...readdirSync(folder).map((file) => [`docs/${file}`, readFileSync(new URL(file, folder), "utf8")] as const),
+				...languages.flatMap(files).map(({ path, source }) => [path, source] as const),
+			]);
 			const wrong: string[] = [];
 			const tell = (page: string, at: number, what: string) => {
 				const before = (pages.get(page) ?? "").slice(0, at).split("\n");
 				const line = (pages.get(page) ?? "").split("\n")[before.length - 1];
-				wrong.push(`docs/${page}.md:${before.length}  ${line}\n    ${what}`);
+				wrong.push(`${page}:${before.length}  ${line}\n    ${what}`);
 			};
 
-			for (const [{ text, other }, files, holds = true] of said) {
+			for (const [{ text, other }, names, holds = true] of said) {
 				const old = other
 					? [...pages].flatMap(([page, body]) =>
 							[...body.matchAll(other)]
@@ -110,11 +115,11 @@ export const sentences = (): AstroIntegration => ({
 						)
 					: [];
 				for (const { page, index } of old) tell(page, index, `has to say: ${text}`);
-				for (const page of files) {
+				for (const page of names.map((name) => `docs/${name}.md`)) {
 					const at = pages.get(page)?.indexOf(text) ?? -1;
 					if (at >= 0 && !holds) tell(page, at, `no longer holds: ${text}`);
 					if (at < 0 && holds && !old.some((found) => found.page === page))
-						wrong.push(`docs/${page}.md does not say what src/sentences.ts looks for: ${text}`);
+						wrong.push(`${page} does not say what src/sentences.ts looks for: ${text}`);
 				}
 			}
 
@@ -124,7 +129,8 @@ export const sentences = (): AstroIntegration => ({
 					if (!ports.includes(port)) tell(page, index, `no port of Gasho is ${port}: they are ${ports.join(", ")}`);
 			}
 
-			const about = pages.get("plugins") ?? "";
+			const plugin = "docs/plugins.md";
+			const about = pages.get(plugin) ?? "";
 			const inApp = /現在アプリで動作するのは.*?。/.exec(about);
 			if (inApp) {
 				// The longer names first: "GitHub Review" has "GitHub" in it, and that has "Git".
@@ -134,7 +140,7 @@ export const sentences = (): AstroIntegration => ({
 					const there = rest.includes(name);
 					rest = rest.replaceAll(name, "");
 					if (genre !== "テーマ" && there !== shown)
-						tell("plugins", inApp.index, `${there ? "has" : "leaves out"} ${name}: see inApp in catalog.ts`);
+						tell(plugin, inApp.index, `${there ? "has" : "leaves out"} ${name}: see inApp in catalog.ts`);
 				}
 			} else if (browserOnly.length > 0) wrong.push("docs/plugins.md does not say which plugins the app shows");
 
@@ -143,7 +149,8 @@ export const sentences = (): AstroIntegration => ({
 			if (places.length !== pluginPlaces)
 				wrong.push(`docs/plugins.md lists ${places.length} places for plugins, and facts.ts has ${pluginPlaces}`);
 
-			if (wrong.length > 0) throw new Error(`docs/ does not agree with the rest of the site:\n${wrong.join("\n")}`);
+			if (wrong.length > 0)
+				throw new Error(`docs/ or src/locales/ does not agree with the rest of the site:\n${wrong.join("\n")}`);
 		},
 	},
 });

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import type { Part } from "./components/docs/index.ts";
 import { pages } from "./components/site.ts";
+import { text } from "./texts.ts";
 
 const looked = [
 	pages.machines,
@@ -15,8 +16,8 @@ const looked = [
 	pages.how,
 	pages.customize,
 	pages.examples,
-	{ label: "ダウンロード", href: "/download/" },
-	{ label: "料金", href: "/pricing/" },
+	{ label: text("pages-download"), href: "/download/" },
+	{ label: text("pages-pricing"), href: "/pricing/" },
 ];
 const names = new Map([...Object.values(pages), ...looked].map(({ label, href }) => [href, label]));
 

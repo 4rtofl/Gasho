@@ -29,6 +29,11 @@ plugins-kit-prompt = { $count } 件目・あなた・{ $time }
 # What the tool is given that waits for a permission.
 plugins-kit-permission-input = 入力
 
+## The pages and panels of the plugins
+
+plugins-kit-day-before-yesterday = 一昨日
+plugins-kit-days-ago = { $count } 日前
+
 ## The conversations, and what they are about
 
 # Its space is one that no line breaks at.
@@ -43,3 +48,7 @@ plugins-kit-types-merged-says = 重複した型を削除しました。
 
 plugins-kit-birthday-request = 登録画面で生年月日もチェックして
 plugins-kit-birthday-answer = 生年月日のチェックを追加しました
+
+plugins-kit-resend-request = 送信に失敗したら再送するようにして
+plugins-kit-resend-answer = 失敗時は 2 回まで再送するようにしました
+plugins-kit-resend-tests = テストを 3 件追加し、すべて成功しています。

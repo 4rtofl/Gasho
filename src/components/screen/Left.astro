@@ -7,6 +7,7 @@
 // form that it is kept in. Where a picture only passes, it is faint.
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import { html, text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 
@@ -57,16 +58,18 @@ const places = [
 	},
 ];
 const scenes = things.map(({ id, name }) => ({
+	id,
 	name,
 	length: reading(...places.flatMap((place) => Object.values(place[id as "shot" | "typed"]).map(String))),
 }));
 ---
 
 <div class="left">
-	<div class="choices" role="radiogroup" aria-label={text("screen-left-choose")}>
-		{things.map(({ id, name }, i) => <label><input type="radio" name="left" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
+	<div class="choose">
+		<Controls label={text("screen-left-choose")}>
+			{scenes.map(({ id, name, length }, i) => <Choice name="left" value={id} checked={i === 0} length={length}>{name}</Choice>)}
+		</Controls>
 	</div>
-	<div class="progress"><Controls choices scenes={scenes} /></div>
 	<ol aria-live="polite">
 		{
 			places.map(({ name, program, ...place }, i) => (
@@ -107,38 +110,9 @@ const scenes = things.map(({ id, name }) => ({
 		border: 1px solid var(--rule-strong);
 		border-radius: 16px;
 	}
-	.choices {
-		display: flex;
-		gap: 6px;
-		padding: 16px 20px 0;
-		font-size: 14px;
-	}
-	.progress {
-		padding: 0 20px 16px;
+	.choose {
+		padding: 0 24px 20px;
 		border-bottom: 1px solid var(--rule);
-	}
-	label {
-		padding: 7px 13px;
-		border: 1px solid var(--rule);
-		border-radius: 8px;
-		cursor: pointer;
-	}
-	label:hover {
-		border-color: var(--rule-strong);
-	}
-	label:has(:checked) {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-		font-weight: 620;
-	}
-	label:has(:focus-visible) {
-		outline: 2px solid currentColor;
-		outline-offset: 2px;
-	}
-	input {
-		position: absolute;
-		clip-path: inset(50%);
 	}
 
 	ol {
@@ -299,6 +273,9 @@ const scenes = things.map(({ id, name }) => ({
 
 	/* From the top to the bottom, each frame beside its words. */
 	@media (max-width: 860px) {
+		.choose {
+			padding-inline: 16px;
+		}
 		ol {
 			--gap: 34px;
 			grid-template-columns: minmax(0, 1fr);

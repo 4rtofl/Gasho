@@ -6,28 +6,26 @@
 // The words to ask for a Reaction with, for one kind of happening after another (make.ts). Without scripts, those for the
 // first are there.
 import { text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import { kinds } from "./make.ts";
 
 const [first] = kinds;
 const [choice] = first?.choices ?? [];
-const scenes = kinds.map(({ name, choices }) => ({
-	name,
-	length: reading(...choices.slice(0, 1).map(({ asking }) => asking)),
-}));
 ---
 
 {
 	first && choice && (
 		<div class="make" data-choices={JSON.stringify(kinds.map(({ choices }) => choices))}>
-			<div class="kinds" role="radiogroup" aria-label={text("automations-make-kinds")}>
-				{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
+			<div class="kinds">
+				<Controls label={text("automations-make-kinds")}>
+					{kinds.map(({ id, name, choices }, i) => <Choice name="kind" value={id} checked={i === 0} length={reading(...choices.slice(0, 1).map(({ asking }) => asking))}>{name}</Choice>)}
+				</Controls>
 			</div>
 			<div class="words">
-				<div class="progress"><Controls choices scenes={scenes} /></div>
-				<div class="choices" role="radiogroup" aria-label={text("automations-make-choices")}>
-					{first.choices.map(({ name }, i) => <label><input type="radio" name="choice" value={i} checked={i === 0} />{name}</label>)}
+				<div class="conditions" role="radiogroup" aria-label={text("automations-make-choices")}>
+					{first.choices.map(({ name }, i) => <Choice name="choice" value={i} checked={i === 0}>{name}</Choice>)}
 				</div>
 				<h3>{text("automations-make-asking")}</h3>
 				<pre data-asking><code>{choice.asking}</code></pre>
@@ -44,10 +42,10 @@ const scenes = kinds.map(({ name, choices }) => ({
 	import type { Choice } from "./make.ts";
 
 	for (const make of document.querySelectorAll<HTMLElement>(".make")) {
-		const choices = make.querySelector<HTMLElement>(".choices");
-		const template = choices?.querySelector("label");
+		const conditions = make.querySelector<HTMLElement>(".conditions");
+		const template = conditions?.querySelector("label");
 		const radios = [...make.querySelectorAll<HTMLInputElement>("[name=kind]")];
-		if (!choices || !template) continue;
+		if (!conditions || !template) continue;
 		const kinds: Choice[][] = JSON.parse(make.dataset.choices ?? "[]");
 		const texts = (["asking", "command"] as const).flatMap((words) => {
 			const code = make.querySelector<HTMLElement>(`[data-${words}] code`);
@@ -61,8 +59,9 @@ const scenes = kinds.map(({ name, choices }) => ({
 					input.value = String(i);
 					input.checked = i === 0;
 					// To measure it.
-					if (row !== choices) input.removeAttribute("name");
-					label.replaceChildren(input, name);
+					if (row !== conditions) input.removeAttribute("name");
+					const said = label.querySelector("b > span");
+					if (said) said.textContent = name;
 					return label;
 				}),
 			);
@@ -75,9 +74,9 @@ const scenes = kinds.map(({ name, choices }) => ({
 				if (!kind || !radio) return;
 				radio.checked = true;
 				// A condition that the reader has chosen stays while its kind does.
-				if (scene !== shown) fill(choices, kind);
+				if (scene !== shown) fill(conditions, kind);
 				shown = scene;
-				const choice = kind[Number(choices.querySelector<HTMLInputElement>(":checked")?.value ?? 0)];
+				const choice = kind[Number(conditions.querySelector<HTMLInputElement>(":checked")?.value ?? 0)];
 				if (!choice) return;
 				for (const { code, words } of texts) code.textContent = choice[words];
 			},
@@ -86,91 +85,25 @@ const scenes = kinds.map(({ name, choices }) => ({
 			const kind = radios.findIndex((radio) => radio === target);
 			player.pick(kind < 0 ? shown : kind);
 		});
-		reserve(choices, kinds.map((kind) => (copy) => fill(copy, kind)));
+		reserve(conditions, kinds.map((kind) => (copy) => fill(copy, kind)));
 		for (const { code, words } of texts)
 			reserve(code, kinds.flat().map((choice) => choice[words]));
 	}
 </script>
 
 <style>
-	.make {
-		display: grid;
-		grid-template-columns: 236px minmax(0, 1fr);
-		gap: 24px 36px;
-	}
 	.kinds {
-		border-top: 1px solid var(--rule);
+		margin: -16px 0 26px;
 	}
-	label {
-		position: relative;
-		cursor: pointer;
-	}
-	input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
-	}
-	.kinds label {
-		display: block;
-		padding: 11px 4px 11px 18px;
-		border-bottom: 1px solid var(--rule);
-		color: var(--ink-soft);
-		font-size: 14.5px;
-	}
-	.kinds label::before {
-		position: absolute;
-		top: 20px;
-		left: 0;
-		width: 7px;
-		height: 7px;
-		border: 1.3px solid var(--ink-soft);
-		border-radius: 50%;
-		content: "";
-	}
-	.kinds label:hover {
-		color: var(--ink);
-	}
-	.kinds label:has(:checked) {
-		color: var(--ink);
-		font-weight: 600;
-	}
-	.kinds label:has(:checked)::before {
-		border-color: var(--ink);
-		background: var(--ink);
-	}
-	.progress {
-		margin: -16px 0 18px;
-	}
-	.choices {
+	.conditions {
 		display: flex;
 		flex-wrap: wrap;
 		align-content: start;
 		gap: 6px;
-		min-height: 34px;
-	}
-	.choices :global(label) {
-		position: relative;
-		padding: 4px 13px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 8px;
-		font-size: 14px;
-		cursor: pointer;
 	}
 	/* The only one there is. */
-	.choices :global(label:only-child) {
+	.conditions > :global(:only-child) {
 		visibility: hidden;
-	}
-	.choices :global(label:has(:checked)) {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-		font-weight: 560;
-	}
-	label:has(:focus-visible),
-	.choices :global(label:has(:focus-visible)) {
-		border-radius: 8px;
-		outline: 1.5px solid var(--ink);
-		outline-offset: 3px;
 	}
 	h3 {
 		margin: 22px 0 8px;
@@ -187,39 +120,17 @@ const scenes = kinds.map(({ name, choices }) => ({
 		display: block;
 	}
 	@media (scripting: none) {
-		.kinds,
-		.progress {
+		.kinds {
 			display: none;
 		}
 	}
 	@media (max-width: 860px) {
+		.conditions :global(.choice) {
+			padding-block: 9px;
+		}
 		pre code {
 			white-space: pre-wrap;
 			overflow-wrap: anywhere;
-		}
-		.make {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.progress {
-			margin-top: -20px;
-		}
-		.kinds {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 6px;
-			border: 0;
-		}
-		.kinds label {
-			padding: 4px 11px;
-			border: 1px solid var(--rule-strong);
-			border-radius: 8px;
-			font-size: 13.5px;
-		}
-		.kinds label::before {
-			content: none;
-		}
-		.kinds label:has(:checked) {
-			border-color: var(--ink);
 		}
 	}
 </style>

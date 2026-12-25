@@ -1,0 +1,135 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A radio button of a figure, the same for all of them. One of the scenes of the figure (loop.ts) has its `length`, in
+// ms: the line of its scene is over its name, and it goes into the `<Controls>`. One that is no scene is a box to press.
+interface Props {
+	name: string;
+	value: string | number;
+	checked?: boolean;
+	length?: number;
+	/** What it is about, under its name. */
+	about?: string;
+}
+const { name, value, checked, length, about } = Astro.props;
+---
+
+<label class:list={["choice", { box: length === undefined }]}>
+	<input type="radio" name={name} value={value} checked={checked} autocomplete="off" />
+	{length !== undefined && <i class="line" data-film-scene data-length={length} aria-hidden="true" />}
+	<b>{length !== undefined && <slot name="mark"><i class="number" /></slot>}<span><slot /></span></b>
+	{about && <span class="about">{about}</span>}
+</label>
+
+<style>
+	.choice {
+		position: relative;
+		display: block;
+		border-radius: 4px;
+		cursor: pointer;
+	}
+	/* As large as what can be pressed, so that the browser scrolls to all of it. */
+	input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: inherit;
+	}
+	.choice:has(:focus-visible) {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 4px;
+	}
+
+	.choice:not(.box) {
+		padding: 8px 0 0;
+		color: var(--ink-soft);
+		counter-increment: choice;
+	}
+	.choice:not(.box):hover,
+	.choice:not(.box):has(:checked) {
+		color: var(--ink);
+	}
+	.choice:not(.box) b {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 9px;
+		margin-top: 13px;
+		font-size: 15.5px;
+		font-weight: 560;
+		line-height: 1.5;
+	}
+	.choice:not(.box):has(:checked) b {
+		font-weight: 700;
+	}
+	.number {
+		display: grid;
+		place-items: center;
+		width: 23px;
+		height: 23px;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		font-size: 12.5px;
+		font-style: normal;
+		font-weight: 650;
+	}
+	.number::before {
+		content: counter(choice);
+	}
+	:checked ~ b .number {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.about {
+		display: block;
+		margin: 5px 0 0 32px;
+		font-size: 13.5px;
+		line-height: 1.7;
+	}
+
+	@container (max-width: 559.98px) {
+		.choice:not(.box) b {
+			gap: 6px;
+			font-size: 14px;
+		}
+		.number {
+			width: 20px;
+			height: 20px;
+			font-size: 11.5px;
+		}
+		.about {
+			margin-left: 0;
+			font-size: 13px;
+			line-height: 1.6;
+		}
+	}
+
+	.box {
+		padding: 6px 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		font-size: 14px;
+	}
+	.box:hover {
+		border-color: var(--ink-soft);
+	}
+	.box:has(:checked) {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.box:has(:disabled) {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+	.box b {
+		font-weight: 400;
+	}
+	.box:has(:checked) b {
+		font-weight: 600;
+	}
+</style>

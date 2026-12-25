@@ -21,7 +21,8 @@ interface Options {
 
 /**
  * Plays the scenes of a figure one after another, and again from the first, while it has its turn (turn.ts) and motion is
- * welcome (motion.ts). The names of the scenes and their lengths are in the `<Controls>` in it, which shows how far it is.
+ * welcome (motion.ts). The names of the scenes and their lengths are in the `<Controls>` in it, or in the choices in that
+ * (`data-film-scene`, `data-length`), which show how far it is.
  *
  * On the element: `data-on` while motion is welcome, `data-playing` once a scene has begun, `data-paused` while it stands
  * still, but not while the reader uses it. Animations in CSS depend on the first, and are paused by the other two.

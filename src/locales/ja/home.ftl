@@ -113,11 +113,9 @@ home-board-says = 指示を送ると、worktree と PR をどの列に置くか�
 home-board-link = プラグインを見る
 
 home-board-choices = Claude への指示
-home-board-failed = CI が失敗した PR
 home-board-failed-ask = CI が失敗した PR は「自分の番」に入れて
 home-board-failed-answer = CI が失敗した PR を「自分の番」に入れるようにしました
 home-board-failed-why = CI 失敗
-home-board-draft = Draft の PR
 home-board-draft-ask = Draft の PR も「自分の番」に入れて
 home-board-draft-answer = Draft の PR も「自分の番」に入れるようにしました
 # In the place that a card has left. { $column }: the name of its new column.

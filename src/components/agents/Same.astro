@@ -16,6 +16,7 @@ import List from "@lucide/astro/icons/list";
 import Plus from "@lucide/astro/icons/plus";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
 import { text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import { repositories } from "../home/sample.ts";
@@ -27,11 +28,11 @@ const [repository] = repositories;
 ---
 
 <div class="same">
-	<fieldset>
-		<legend>{text("agents-choose")}</legend>
-		{agents.map(({ id, name, session }, i) => <label><input type="radio" name="agent" value={id} checked={i === 0} /><AgentMark agent={id} /><span>{name}<small>{session}</small></span></label>)}
-	</fieldset>
-	<div class="progress"><Controls choices scenes={agents.map(({ name, differs }) => ({ name, length: reading(...differs) }))} /></div>
+	<div class="choose">
+		<Controls label={text("agents-choose")}>
+			{agents.map(({ id, name, session, differs }, i) => <Choice name="agent" value={id} checked={i === 0} length={reading(...differs)} about={session}><AgentMark slot="mark" agent={id} />{name}</Choice>)}
+		</Controls>
+	</div>
 	<div class="window" aria-hidden="true">
 		<div class="sidebar">
 			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
@@ -78,60 +79,10 @@ const [repository] = repositories;
 </script>
 
 <style>
-	fieldset {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 10px;
-		margin: 0;
-		padding: 0;
-		border: 0;
-	}
-	.progress {
-		padding-bottom: 16px;
-	}
-	legend {
-		position: absolute;
-		overflow: hidden;
-		width: 1px;
-		height: 1px;
-		clip-path: inset(50%);
-	}
-	label {
+	.choose {
 		--u: 1px;
-		--icon: 20;
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		min-height: 60px;
-		padding: 8px 14px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 10px;
-		font-size: 15px;
-		font-weight: 560;
-		line-height: 1.45;
-		cursor: pointer;
-	}
-	label small {
-		display: block;
-		color: var(--ink-soft);
-		font-size: 12.5px;
-		font-weight: 400;
-	}
-	label:hover {
-		border-color: var(--ink-soft);
-	}
-	label:has(:checked) {
-		border-color: var(--ink);
-		box-shadow: inset 0 0 0 1px var(--ink);
-	}
-	label:has(:focus-visible) {
-		outline: 1.5px solid var(--ink);
-		outline-offset: 3px;
-	}
-	label input {
-		position: absolute;
-		opacity: 0;
+		--icon: 21;
+		padding-bottom: 22px;
 	}
 
 	.main,
@@ -449,10 +400,6 @@ const [repository] = repositories;
 	}
 
 	@media (max-width: 640px) {
-		fieldset {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 8px;
-		}
 		.window {
 			--across: 560;
 			--down: 480;
@@ -484,11 +431,6 @@ const [repository] = repositories;
 		}
 		.buttons span {
 			padding-inline: calc(10 * var(--u));
-		}
-		label {
-			gap: 9px;
-			padding: 8px 10px;
-			font-size: 14px;
 		}
 		.composer {
 			--gutter: 12;

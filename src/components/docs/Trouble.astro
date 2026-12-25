@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 
@@ -94,10 +95,9 @@ const troubles: {
 ---
 
 <figure class="trouble">
-	<div class="choices" role="radiogroup" aria-label={text("docs-trouble-choose")}>
-		{troubles.map(({ id, name }, i) => <label><input type="radio" name="trouble" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
-	</div>
-	<Controls choices scenes={troubles.map(({ name, first, run, look }) => ({ name, length: reading(first, run, ...look.flatMap(Object.values)) }))} />
+	<Controls label={text("docs-trouble-choose")}>
+		{troubles.map(({ id, name, first, run, look }, i) => <Choice name="trouble" value={id} checked={i === 0} length={reading(first, run, ...look.flatMap(Object.values))}>{name}</Choice>)}
+	</Controls>
 	<div class="panels" aria-live="polite">
 		{
 			troubles.map(({ id, cut, stops: own = [], first, run, look, href }) => (
@@ -144,32 +144,6 @@ const troubles: {
 	.trouble {
 		margin: 22px 0 0;
 	}
-	.choices {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-	label {
-		padding: 7px 14px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 99px;
-		font-size: 13.5px;
-		line-height: 1.5;
-		cursor: pointer;
-	}
-	label:hover {
-		border-color: var(--ink);
-	}
-	label:has(:checked) {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-	}
-	label:has(:focus-visible) {
-		outline: 2px solid var(--ink);
-		outline-offset: 3px;
-	}
-	input,
 	.hidden {
 		position: absolute;
 		width: 1px;
@@ -180,7 +154,7 @@ const troubles: {
 	/* Each is in the same place, so that the page under it does not move. */
 	.panels {
 		display: grid;
-		margin-top: 18px;
+		margin-top: 20px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 14px;
 	}

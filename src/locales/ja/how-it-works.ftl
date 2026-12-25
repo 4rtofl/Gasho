@@ -13,7 +13,6 @@ how-it-works-says = 指示・回答・コードは、Gasho の開発元には送
 
 # What there is to choose, and for screen readers what the two lists are called.
 how-it-works-choose-data = 表示するデータ
-how-it-works-choices-data = データ
 how-it-works-choose-machines = マシンの数
 how-it-works-choices-machines = マシン
 how-it-works-one = 1 台

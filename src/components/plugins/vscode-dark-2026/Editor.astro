@@ -10,6 +10,7 @@ import Files from "@lucide/astro/icons/files";
 import GitBranch from "@lucide/astro/icons/git-branch";
 import Search from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 
 const changes = ["order.ts", "cart.ts", "invoice.ts"];
 /** Each line in parts: the words that have a color of their own, and those without. */
@@ -33,10 +34,10 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 	<div class="parts">
 		<div class="activities"><Files /><Search /><span><GitBranch /></span></div>
 		<div class="changes">
-			<p class="head">ソース管理<Ellipsis /></p>
-			<p class="message"><span>注文の型定義を統合</span></p>
-			<p class="commit">コミット<i data-spot="button"></i></p>
-			<p class="head">変更<i>{changes.length}</i></p>
+			<p class="head">{text("plugins-vscode-dark-2026-editor-source")}<Ellipsis /></p>
+			<p class="message"><span>{text("plugins-vscode-dark-2026-editor-message")}</span></p>
+			<p class="commit">{text("plugins-vscode-dark-2026-editor-commit")}<i data-spot="button"></i></p>
+			<p class="head">{text("plugins-vscode-dark-2026-editor-changes")}<i>{changes.length}</i></p>
 			{changes.map((name, i) => <p class:list={["file", { open: i === 0 }]}><span>{name}</span><small>api</small><b>M</b></p>)}
 		</div>
 		<div class="file-view">

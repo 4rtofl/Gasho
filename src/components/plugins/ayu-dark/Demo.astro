@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { text } from "../../../texts.ts";
+import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -24,10 +24,10 @@ const states: Is[] = [
 	{ is: "waiting", when: second },
 ];
 const fields = [
-	["お名前", "name", "必須"],
-	["メール", "email", "必須"],
-	["種類", "kind", "任意"],
-	["内容", "body", "必須"],
+	[text("plugins-ayu-dark-table-name"), "name", text("plugins-ayu-dark-table-required")],
+	[text("plugins-ayu-dark-table-mail"), "email", text("plugins-ayu-dark-table-required")],
+	[text("plugins-ayu-dark-table-kind"), "kind", text("plugins-ayu-dark-table-optional")],
+	[text("plugins-ayu-dark-table-body"), "body", text("plugins-ayu-dark-table-required")],
 ];
 ---
 
@@ -43,11 +43,11 @@ const fields = [
 			<div class:list={["window", { over: theme }]}>
 				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "all"])} /></>}
 				<div class="full">
-					<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={theme}>
+					<Window worktree="contact-form" at={{ [text("app-plugins")]: shelf }} states={{ "contact-form": states }} theme={theme}>
 						<div class="fill" {...shelf}><Shelf id="ayu-dark" others={3} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={during(["worn"])} /></div>
 						<div class="fill talk" {...during(["plain", "shelf"], ["back"])}>
 							<Session
-								name="お問い合わせフォーム"
+								name={text("sample-contact-form")}
 								worktree="contact-form"
 								repository="sample-site"
 								states={states}
@@ -55,20 +55,20 @@ const fields = [
 								write={{ text: request, written: true }}
 							>
 								<div {...first}>
-									<Answer at="16:40" request="フォームの項目を表にまとめて" took="16:42 · 2 分">
-										<strong class="title">項目は 4 つです</strong>
-										<p>送信名は、<code>src/form.ts</code> の型定義と同じです。</p>
+									<Answer at="16:40" request={text("plugins-ayu-dark-table-request")} took={text("plugins-kit-took-minutes", { time: "16:42", count: 2 })}>
+										<strong class="title">{text("plugins-ayu-dark-table-answer")}</strong>
+										<p set:html={html("plugins-ayu-dark-table-says")} />
 										<table>
-											<thead><tr><th>項目</th><th>送信名</th><th>入力</th></tr></thead>
+											<thead><tr><th>{text("plugins-ayu-dark-table-field")}</th><th>{text("plugins-ayu-dark-table-key")}</th><th>{text("plugins-ayu-dark-table-input")}</th></tr></thead>
 											<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
 										</table>
 									</Answer>
 								</div>
 								<div {...second}>
-									<Answer turn={2} at="16:44" request="送信前にメールアドレスの形式をチェックして" took="" when={during(["plain", "plain"])}>
+									<Answer turn={2} at="16:44" request={text("plugins-ayu-dark-mail-request")} took="" when={during(["plain", "plain"])}>
 										<div slot="work" {...second}>
 											<Working
-												doing={[{ text: "修正した箇所をテストで確認しています" }]}
+												doing={[{ text: text("plugins-ayu-dark-mail-doing") }]}
 												tools={[
 													{ name: "Edit", on: "src/form.ts", done: {} },
 													{ name: "Bash", on: "npm test", under: {} },

@@ -36,10 +36,10 @@ const write = { text: request, written: true };
 					{theme && <i class="flows" {...during(["worn", "back"])} />}
 					{theme && <i class="worn" {...worn} />}
 					<div class="full">
-						<Window worktree="api-types" at={{ プラグイン: shelf }} theme={theme}>
+						<Window worktree="api-types" at={{ [text("app-plugins")]: shelf }} theme={theme}>
 							<div class="fill shelf" {...shelf}><Shelf id="vscode-dark-2026" others={0} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={worn} /></div>
 							<div class="fill" {...talk}>
-								<Session name="API の型定義" worktree="api-types" repository="sample-app" machine="build-server" write={write}>
+								<Session name={text("sample-api-types")} worktree="api-types" repository="sample-app" machine="build-server" write={write}>
 									<Types open />
 								</Session>
 							</div>

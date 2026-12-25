@@ -124,6 +124,10 @@ const { menu, reactions = [], repositories } = Astro.props;
 		height: calc(36 * var(--u));
 		padding: 0 calc(11 * var(--u));
 	}
+	/* Before it is played, nobody has put the board in. */
+	:global(:is(.film:not([data-moment]), .stage[data-still])) .menu[data-spot="board"] {
+		display: none;
+	}
 	/* Behind the letters of the item, which it makes white. */
 	.chosen {
 		position: absolute;

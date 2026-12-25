@@ -9,3 +9,11 @@
 # Search engines are to find the site at gasho.app only.
 https://:worker.:account.workers.dev/*
 	X-Robots-Tag: noindex
+
+# Without it, browsers guess the encoding of these, and show the Japanese as other letters.
+/llms.txt
+	Content-Type: text/plain; charset=utf-8
+/licenses.txt
+	Content-Type: text/plain; charset=utf-8
+/docs/*.md
+	Content-Type: text/markdown; charset=utf-8

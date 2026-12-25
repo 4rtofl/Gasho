@@ -9,6 +9,7 @@ import { finds } from "./src/finds";
 import { fonts } from "./src/fonts";
 import { links } from "./src/links";
 import { locales } from "./src/locales";
+import { parts } from "./src/parts";
 import { breaks } from "./src/phrases";
 import { searched } from "./src/sections";
 import { sentences } from "./src/sentences";
@@ -16,7 +17,7 @@ import { sentences } from "./src/sentences";
 export default defineConfig({
 	site: "https://gasho.app",
 	trailingSlash: "always",
-	integrations: [locales(), sentences(), sitemap(), searched(), finds(), breaks(), links(), fonts()],
+	integrations: [locales(), sentences(), sitemap(), searched(), finds(), breaks(), links(), parts(), fonts()],
 	// The pictures of the authors. The build copies them, so that visitors' browsers do not ask GitHub.
 	image: { domains: ["avatars.githubusercontent.com"] },
 	// For docs/, whose links and tables GitHub shows as they are.

@@ -114,7 +114,7 @@ import { during, question } from "./film.ts";
 	.wait > :global(svg:last-child) {
 		margin-left: auto;
 	}
-	:global([data-playing] .pulse) {
+	:global([data-playing]) .wait > :global(.pulse) {
 		animation: kaimami-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 	}
 	@keyframes kaimami-pulse {

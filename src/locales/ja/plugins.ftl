@@ -46,8 +46,8 @@ plugins-source = ソースコードを見る
 # @until 4rtofl/Gasho.Epic#1678
 plugins-app-soon = アプリへの対応状況を見る
 plugins-needs = 必要なもの
-plugins-need-gasho = <a href="/docs/">Gasho のインストール</a>
-plugins-need-gh = <a href="https://cli.github.com/">GitHub CLI</a> のログイン（Gasho サーバーのマシン）
+plugins-need-gasho = <a href="/docs/">Gasho のインストール</a>（マシン 1 台でも使えます）
+plugins-need-gh = <a href="https://cli.github.com/">GitHub CLI</a> のログイン（Gasho サーバーのマシン。プラグインの取得に使います）
 plugins-need-gh-everywhere = <a href="https://cli.github.com/">GitHub CLI</a> のログイン（Gasho サーバーと、エージェントを実行するマシン）
 # @until 4rtofl/Gasho.Epic#1674
 plugins-need-node = <a href="https://nodejs.org/ja/download">Node.js</a> 24 以上（エージェントを実行するマシン）
@@ -69,11 +69,12 @@ plugins-kanban-film = カンバン。readme のエージェントが回答待ち
 plugins-kanban-film-waits = 回答を待つカードは「自分の番」に移る
 plugins-kanban-film-send = カードから指示を送る
 plugins-kanban-rules = 列のルールを書き換える
-plugins-kanban-rules-says = 見本の「example」の一部です。書き換えて保存すると、開いているボードに反映されます。
+plugins-kanban-rules-says = カードを入れる列は、短いコードで決まります。書き換えて保存すると、開いているボードに反映されます。
 # @until 4rtofl/Gasho.Epic#1678
 plugins-kanban-rules-ask = Claude に書いてもらう（Beta）
+plugins-kanban-rules-where = ルールの場所と選び方を見る
 plugins-kanban-step-repositories = サイドバーの「カンバン」を開き、「表示するリポジトリ」で追加する（選べるのは、Claude Code で一度開いた GitHub のリポジトリ）
-plugins-kanban-step-rules = 追加したリポジトリの列のルールを「example」に変える（変えないと、カードはすべて「自分の番」に入る）
+plugins-kanban-step-rules = リポジトリごとのルールを、見本の「example」に変える（変えないと、カードはすべて「自分の番」に入る）
 plugins-kanban-may-send = カードのメニューで選んだ指示を送ります。
 plugins-kanban-may-launch = セッションのない worktree に指示を送るときと、列のルールを会話で作るときに使います。
 plugins-kanban-may-run = 列のルールに書かれたコマンド（git・gasho-daemon・ps・lsof）を実行します。
@@ -95,18 +96,18 @@ plugins-github-implement-may-remove = マージ後の「worktree とセッショ
 ## GitHub Review
 
 plugins-github-review-use = 頼まれた PR のレビューをエージェントに任せる
-plugins-github-review-lead = PR を選ぶと、worktree とセッションが作成され、エージェントがレビューを始めます。
+plugins-github-review-lead = PR を選ぶとエージェントがレビューし、結果を PR にコメントします。
 plugins-github-review-film = 複数の PR のレビューをまとめて始めると、worktree とセッションが 1 件ずつ作成される。完了すると判定と理由を確認でき、差し戻しを依頼すると、その PR は一覧から外れ、worktree も削除される
 plugins-github-review-film-start = 複数の PR のレビューをまとめて始める
 plugins-github-review-film-read = 判定と、その理由を読む
 plugins-github-review-film-return = 差し戻しもその場で頼む
 plugins-github-review-prompts = レビューの指示を登録する
-plugins-github-review-prompts-says = 登録した指示は、worktree を作るときに選べます。
+plugins-github-review-prompts-says = Gasho の設定画面で登録し、worktree を作るときに選びます。
 plugins-github-review-prompts-saved = 登録する指示
 plugins-github-review-prompts-sent = セッションに送られる指示
 plugins-github-review-prompts-default = 初期設定
 plugins-github-review-step-start = サイドバーの「レビュー」を開き、PR の「worktree を作る」から「レビューする」を選ぶ
-plugins-github-review-may-send = レビュー・マージ・差し戻しの指示を送ります。
+plugins-github-review-may-send = レビュー・マージ・差し戻しの指示を送ります。PR へのコメントは、ログイン中の GitHub アカウントで投稿されます。
 plugins-github-review-may-launch = PR ごとに、レビュー用のセッションを起動します。
 plugins-github-review-may-end = 結果を PR に投稿し終えたセッションを削除します。
 plugins-github-review-may-remove = 「終わったら worktree を片付ける」を選んだときに使います。
@@ -167,13 +168,13 @@ plugins-ok-film = 回答が終わると、次に送りそうな指示が 3 つ�
 plugins-ok-film-press = 候補から選んで送る
 plugins-ok-film-hold = 数字キーの長押しで送る
 plugins-ok-learn = 送った指示を手本にする
-plugins-ok-learn-says = 送った指示は、エージェントを実行するマシンに記録されます。設定でオフにできます。
+plugins-ok-learn-says = 送った指示を、エージェントを実行するマシンに記録し、次の候補に使います。設定でオフにできます。
 plugins-ok-learn-first = 使い始めの候補
 plugins-ok-learn-sent = 自分で入力して送った指示
 plugins-ok-learn-later = その後の候補
 plugins-ok-step-send = Claude Code のセッションに、いつもどおり指示を送る
 plugins-ok-agents = Claude Code（Gasho から起動したセッションのみ）
-plugins-ok-usage = 回答のたびに、Claude Code を軽量な Haiku で 1 回実行します。
+plugins-ok-usage = 回答のたびに、Claude Code を 1 回実行します（モデルは Haiku）。
 plugins-ok-may-send = 押した候補を、そのセッションに送ります。
 
 ## Word Meaning
@@ -187,7 +188,7 @@ plugins-word-meaning-fits = 同じ「トークン」でも、回答によって�
 plugins-word-meaning-fits-says = 選んだ語と前後の文を、合わせて 600 文字まで Claude Code に送ります。
 plugins-word-meaning-step-select = 回答の中の語を選び、すぐ下に出る「意味を調べる」を押す
 plugins-word-meaning-need-claude = Claude Code のログイン（エージェントを実行するマシン）
-plugins-word-meaning-usage = 調べるたびに、Claude Code を軽量な Haiku で 1 回実行します。
+plugins-word-meaning-usage = 調べるたびに、Claude Code を 1 回実行します（モデルは Haiku）。
 plugins-word-meaning-may-run = 意味を調べるために claude を実行します。
 
 ## Remote Control Shell
@@ -227,8 +228,8 @@ plugins-conversession-minutes-does = 合意点と、残った論点を書き出�
 plugins-conversession-after = 時間終了後
 plugins-conversession-step-start = サイドバーの「Conversession」を開き、議題を入力して「会議を始める」を押す
 plugins-conversession-need-login = 会議に参加させる Claude Code か Codex のログイン（エージェントを実行するマシン）
-plugins-conversession-usage = AI の発言 1 回につき、claude か codex を 2 回実行します。発言数の上限は、会議を始める前に決められます。
-plugins-conversession-may-run = AI の発言と議事録の作成のために、claude・codex・agy（Antigravity）を実行します。
+plugins-conversession-usage = AI の発言 1 回につき、発言と、次に話す AI を選ぶ処理で、claude か codex を 2 回実行します。発言数の上限は、会議を始める前に決められます。
+plugins-conversession-may-run = 発言と議事録の作成のために、選んだ AI のコマンド（claude・codex・agy）を実行します。
 
 ## Just Chat
 
@@ -259,7 +260,7 @@ plugins-session-list-rewind-film = worktree とタブを順に選択して開い
 plugins-session-list-rewind-film-open = 会話をサイドバーから直接開く
 plugins-session-list-rewind-film-waits = 確認待ちのセッションを一覧で見つける
 plugins-session-list-rewind-which = 標準の一覧との使い分け
-plugins-session-list-rewind-which-says = アンインストールすると、標準の一覧に戻ります。
+plugins-session-list-rewind-which-says = セッションの上に並ぶタブは表示されなくなります。アンインストールすると、元に戻ります。
 plugins-session-list-rewind-which-worktree = worktree
 plugins-session-list-rewind-which-session = セッション
 plugins-session-list-rewind-which-spread = worktree が多いときは標準の一覧

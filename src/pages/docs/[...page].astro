@@ -10,6 +10,7 @@ import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
 import Answers from "../../components/docs/Answers.astro";
 import Doctor from "../../components/docs/Doctor.astro";
+import Html from "../../components/docs/Html.astro";
 import Messages from "../../components/docs/Messages.astro";
 import Move from "../../components/docs/Move.astro";
 import PageList from "../../components/docs/PageList.astro";
@@ -34,7 +35,7 @@ interface Props {
 const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
 /** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
-const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
+const [start = "", ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
 const drawn = { answers: Answers, doctor: Doctor, messages: Messages, trouble: Trouble };
 /** These are of the list under them: the numbers on the screen are its numbers. */
 const listed: Record<string, typeof Screen> = { move: Move, screen: Screen, ways: Ways };
@@ -69,12 +70,12 @@ const trail = {
 		<div>
 			<article class="prose" id="content" tabindex="-1">
 				{pictures.length === 0 && <Content />}
-				{pictures.length > 0 && <Fragment set:html={start} />}
+				{pictures.length > 0 && <Html html={start} />}
 				{
 					pictures.map(({ Listed, Picture, list, after }) => (
 						<>
 							{Listed ? <Listed><Fragment set:html={list} /></Listed> : <Picture headings={headings} html={list} />}
-							<Fragment set:html={after} />
+							<Html html={after} />
 						</>
 					))
 				}

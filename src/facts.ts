@@ -179,7 +179,7 @@ export const downloads = {
  */
 export const edition = {
 	name: "Gasho Canary",
-	now: "現在配布しているのは、新機能を先に試せる Gasho Canary です。",
+	now: "現在配布しているのは、Gasho Canary だけです。正式版は、まだありません。",
 	later: "正式版の Gasho は、これから公開する予定です。",
 	/** The start of the answer to "Gasho Canary とは何ですか？", and what the Change log explains the name with. */
 	answer: "新機能を先に試せるアプリで、現在配布しているのはこの Gasho Canary です。",

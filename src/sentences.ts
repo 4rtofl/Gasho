@@ -41,7 +41,7 @@ import {
 	webUpdateMinutes,
 } from "./facts.ts";
 import { alone, block, commands, startOnLinux } from "./install.ts";
-import { files, languages } from "./texts.ts";
+import { files, languages, text } from "./texts.ts";
 
 /** A sentence as it has to be, and what finds it with other values in it. */
 interface Sentence {
@@ -66,6 +66,17 @@ const listed = (which: (plugin: Plugin) => boolean | undefined): Sentence => ({
 		.map(({ name }) => name)
 		.join("・")} |`,
 });
+
+/** The steps of /download/ on a single machine, which the quick start has with the same numbers and names. */
+const steps = [
+	text("download-app"),
+	text("download-ready"),
+	text("download-hub"),
+	text("download-daemon"),
+	text("download-hooks"),
+	text("download-connect"),
+	text("download-first"),
+];
 
 /** What docs/ says, with the pages that say it. One that no longer holds has to go from them. */
 const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
@@ -109,8 +120,9 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 		{ text: `](${downloads.app.folder}${downloads.app[system].file})` },
 		["getting-started"],
 	]),
-	[say`展開します。${edition.now}`, ["getting-started"]],
-	[say`Mac：\`${edition.name}.app\` を`, ["getting-started"]],
+	[{ text: edition.now }, ["getting-started"]],
+	[say`展開した \`${edition.name}.app\` を`, ["getting-started"]],
+	...steps.map((name, i): (typeof said)[number] => [{ text: `\n## ${i + 1}. ${name}` }, ["getting-started"]]),
 	[say`「アプリケーション」の \`${edition.name}.app\` |`, ["uninstall"]],
 	[say`配布しているアプリの名前は、${edition.name} です。`, ["uninstall"]],
 	[say`「${edition.name} のバージョン … が出ています。」`, ["usage"]],

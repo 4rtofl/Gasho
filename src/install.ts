@@ -22,8 +22,9 @@ export const commands = {
 	daemonAway: joins("daemon", "<Gasho サーバー>"),
 	senju: joins("senju", "<Gasho サーバー>"),
 };
-/** A command in the lines that a block of code shows it in. */
-export const block = (parts: string[]) => parts.join(" ").replace("| sh -s", "|\n  sh -s");
+/** A command in the lines that a block of code shows it in. What is to be filled in is seen on a phone, too. */
+export const block = (parts: string[]) =>
+	parts.join(" ").replace("| sh -s", "|\n  sh -s").replace(" --code", " \\\n  --code");
 /** The app on Linux, from the download to its first start. */
 export const startOnLinux = `sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers
 mkdir -p ~/gasho

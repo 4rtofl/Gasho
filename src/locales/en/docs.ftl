@@ -8,6 +8,7 @@ docs-group-use = How to use it
 docs-group-manage = Setup and management
 docs-group-develop = Internals and development
 docs-parts = On this page
+docs-parts-first = Read first
 docs-previous = Previous page
 docs-next = Next page
 docs-footer = If you notice a mistake or something missing, let us know in an <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">issue</a>. Ask questions in the <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A</a>. <a href="{ $href }">This page in Markdown</a>

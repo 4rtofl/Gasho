@@ -3,37 +3,39 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
+
 const turns = [
 	{
 		mark: "●",
 		name: "GPT",
 		color: "#00bcff",
 		tint: "0, 166, 244",
-		text: "将来アプリを作るなら、トークンです。",
+		says: text("plugins-conversession-card-token"),
 	},
 	{
 		mark: "◆",
 		name: "Opus",
 		color: "#ffb900",
 		tint: "254, 154, 0",
-		text: "Cookie なら、スクリプトから読み取れません。",
+		says: text("plugins-conversession-card-cookie"),
 		right: true,
 	},
-	{ mark: "▲", name: "Sonnet", color: "#00d492", tint: "0, 188, 125", text: "先に、どこで使うかを決めませんか？" },
+	{ mark: "▲", name: "Sonnet", color: "#00d492", tint: "0, 188, 125", says: text("plugins-conversession-card-where") },
 ];
 ---
 
-<div class="head"><b>ログイン状態の保持は Cookie とトークンのどちらがよいか</b><small>序盤・残り 14:51</small></div>
+<div class="head"><b>{text("plugins-conversession-login")}</b><small>{text("plugins-conversession-phase-first", { time: "14:51" })}</small></div>
 <div class="log">
 	{
-		turns.map(({ mark, name, color, tint, text, right }, i) => (
+		turns.map(({ mark, name, color, tint, says, right }, i) => (
 			<div class:list={["turn", { right, in: i > 0 }]} style={`--mark: ${color}; --tint: ${tint}; --at: ${i * 0.9 - 0.3}s`}>
 				<small><i>{mark}</i>{name}</small>
-				<p>{text}</p>
+				<p>{says}</p>
 			</div>
 		))
 	}
-	<div class="you in" style="--at: 2.5s"><b>あなた</b>アプリは作らない前提で決めて</div>
+	<div class="you in" style="--at: 2.5s"><b>{text("plugins-conversession-you")}</b>{text("plugins-conversession-card-you")}</div>
 </div>
 
 <style>

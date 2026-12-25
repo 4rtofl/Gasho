@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import Card from "./Card.astro";
 import { columns, handed, returned } from "./cards.ts";
 
@@ -13,16 +14,16 @@ const waiting = [...(github?.cards ?? []), handed[2]];
 
 <div class="board">
 	<div>
-		<p><i style="background: #fe9a00"></i>自分の番<span class="swap"><small class="out" style="--at: 1s">1</small><small class="in" style="--at: 1s">2</small></span></p>
+		<p><i style="background: #fe9a00"></i>{text("app-board-mine")}<span class="swap"><small class="out" style="--at: 1s">1</small><small class="in" style="--at: 1s">2</small></span></p>
 		<div class="swap lands"><div class="in" style="--at: 1.2s"><Card card={asking} wraps /></div><div class="out" style="--at: 1.2s"><Card card={working} wraps /></div></div>
 		{mine?.cards.map((card) => <div class="sinks"><Card card={card} wraps /></div>)}
 	</div>
 	<div>
-		<p><i style="background: #00bc7d"></i>エージェント作業中<span class="swap"><small class="out" style="--at: 1s">2</small><small class="in" style="--at: 1s">1</small></span></p>
+		<p><i style="background: #00bc7d"></i>{text("app-board-agent")}<span class="swap"><small class="out" style="--at: 1s">2</small><small class="in" style="--at: 1s">1</small></span></p>
 		{agent?.cards.map((card) => <div class="rises"><Card card={card} wraps /></div>)}
 	</div>
 	<div>
-		<p><i style="background: #00a6f4"></i>GitHub 待ち<small>{waiting.length}</small></p>
+		<p><i style="background: #00a6f4"></i>{text("app-board-github")}<small>{waiting.length}</small></p>
 		{waiting.map((card) => <Card card={card} wraps />)}
 	</div>
 	{others.map(({ name, color, cards }) => (

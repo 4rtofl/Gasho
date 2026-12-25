@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import SquareTerminal from "@lucide/astro/icons/square-terminal";
-import { text } from "../../../texts.ts";
+import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -32,26 +32,26 @@ const states: Is[] = [
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
 		<Session
-			name="登録画面"
+			name={text("sample-sign-up")}
 			worktree="sign-up"
 			repository="sample-app"
 			machine="build-server"
 			states={states}
-			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
+			links={[{ icon: SquareTerminal, label: text("app-shell"), spot: "shell", open }]}
 			panel={open}
 			wide
 			aside={during(["watched", "updated"])}
 		>
 			<div class="log"><div>
 				<i {...during(["repaired", "finished"])}></i>
-				<Answer at="15:18" request="登録画面にパスワードの強度を表示して" took="15:24 · 6 分" when={finished}>
+				<Answer at="15:18" request={text("plugins-kit-strength-request")} took={text("plugins-kit-took-minutes", { time: "15:24", count: 6 })} when={finished}>
 					<div slot="work" {...during(["working", "finished"])}>
 						<Working
 							doing={[
-								{ text: "入力欄の下に強度を表示しています", when: during(["working", "edited"]) },
-								{ text: "強度に応じて色を付けています", when: during(["edited", "styled"]) },
-								{ text: "テストを実行しています", when: during(["styled", "repaired"]) },
-								{ text: "失敗したテストを修正しています", when: during(["repaired", "finished"]) },
+								{ text: text("plugins-kit-strength-doing"), when: during(["working", "edited"]) },
+								{ text: text("plugins-remote-control-shell-doing-colors"), when: during(["edited", "styled"]) },
+								{ text: text("plugins-remote-control-shell-doing-tests"), when: during(["styled", "repaired"]) },
+								{ text: text("plugins-remote-control-shell-doing-repair"), when: during(["repaired", "finished"]) },
 							]}
 							tools={[
 								{ name: "Read", on: "src/sign-up.tsx", done: {} },
@@ -62,9 +62,9 @@ const states: Is[] = [
 							]}
 						/>
 					</div>
-					<strong class="title">パスワードの強度を入力欄の下に表示しました</strong>
-					<p>3 段階で表示し、弱い場合は不足している条件も示します。</p>
-					<p>数字だけの場合にテストが失敗したため、<code>src/strength.ts</code> を修正しました。</p>
+					<strong class="title">{text("plugins-remote-control-shell-answer")}</strong>
+					<p>{text("plugins-remote-control-shell-answer-says")}</p>
+					<p set:html={html("plugins-remote-control-shell-answer-repair")} />
 				</Answer>
 			</div></div>
 			<Terminal slot="panel" />

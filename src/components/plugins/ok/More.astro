@@ -7,15 +7,15 @@
 import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
-const first = ["はい、コミットして", "テストを追加して", "差分を見せて"];
-const sent = ["コミットして、PR は Draft で作って", "失敗するケースのテストも追加して", "変更点を 3 行で教えて"];
+const first = [text("plugins-ok-offer-commit"), text("plugins-ok-offer-tests"), text("plugins-ok-offer-changes")];
+const sent = [text("plugins-ok-sent-commit"), text("plugins-ok-sent-tests"), text("plugins-ok-sent-summary")];
 ---
 
 <More title={text("plugins-ok-learn")} says={text("plugins-ok-learn-says")}>
 	<div class="learning">
 		<div>
 			<h3>{text("plugins-ok-learn-first")}</h3>
-			<div class="card"><p>修正しました。テストも成功しています。</p><ul>{first.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
+			<div class="card"><p>{text("plugins-ok-learn-answer")}</p><ul>{first.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
 		</div>
 		<div>
 			<h3>{text("plugins-ok-learn-sent")}</h3>
@@ -23,7 +23,7 @@ const sent = ["コミットして、PR は Draft で作って", "失敗するケ
 		</div>
 		<div>
 			<h3>{text("plugins-ok-learn-later")}</h3>
-			<div class="card"><p>修正しました。テストも成功しています。</p><ul>{sent.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
+			<div class="card"><p>{text("plugins-ok-learn-answer")}</p><ul>{sent.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
 		</div>
 	</div>
 </More>

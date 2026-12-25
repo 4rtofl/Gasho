@@ -9,41 +9,59 @@ import ChevronRight from "@lucide/astro/icons/chevron-right";
 import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import { text } from "../../../texts.ts";
 import PanelHead from "../kit/PanelHead.astro";
 import { during } from "./film.ts";
 
 const bug = { name: "bug", color: "#d73a4a" };
 const wish = { name: "enhancement", color: "#a2eeef" };
 const issues = [
-	{ number: 31, title: "送信後に何も表示されない", by: "mio", ago: "2 時間前", label: bug, spot: "issue-31" },
-	{ number: 29, title: "ページごとに OGP 画像を設定", by: "sora", ago: "昨日", label: wish },
-	{ number: 26, title: "トップページの冒頭の文が長い", by: "ren", ago: "3 日前", label: wish },
-	{ number: 22, title: "返信メールに受付番号を入れる", by: "mio", ago: "7 日前", label: wish },
+	{
+		number: 31,
+		title: text("plugins-git-no-message"),
+		by: "mio",
+		ago: text("app-hours-ago", { count: 2 }),
+		label: bug,
+		spot: "issue-31",
+	},
+	{ number: 29, title: text("plugins-git-og-image"), by: "sora", ago: text("app-yesterday"), label: wish },
+	{
+		number: 26,
+		title: text("plugins-git-long-lead"),
+		by: "ren",
+		ago: text("plugins-kit-days-ago", { count: 3 }),
+		label: wish,
+	},
+	{
+		number: 22,
+		title: text("plugins-git-reply-number"),
+		by: "mio",
+		ago: text("plugins-kit-days-ago", { count: 7 }),
+		label: wish,
+	},
 ];
 const pulls = [
 	{
 		number: 33,
-		title: "送信完了のメッセージを表示",
+		title: text("plugins-git-message-pull"),
 		by: "you",
-		ago: "3 分前",
-		review: "承認済み",
+		ago: text("app-minutes-ago", { count: 3 }),
+		approved: true,
 		branch: "fix/31-sent → main",
 		spot: "pull-33",
 	},
 	{
 		number: 30,
-		title: "入力欄の文字を大きくする",
+		title: text("plugins-git-field-size-pull"),
 		by: "you",
-		ago: "1 時間前",
-		review: "レビュー待ち",
+		ago: text("app-hours-ago", { count: 1 }),
 		branch: "feat/field-size → main",
 	},
 	{
 		number: 27,
-		title: "返信メールに受付番号を追加",
+		title: text("plugins-git-reply-number-pull"),
 		by: "ren",
-		ago: "昨日",
-		review: "レビュー待ち",
+		ago: text("app-yesterday"),
 		branch: "feat/reply-number → main",
 	},
 ];
@@ -54,18 +72,18 @@ const pulls = [
 	<div class="content">
 		<div class="rows">
 			{
-				pulls.map(({ number, title, by, ago, review, branch, spot }) => (
+				pulls.map(({ number, title, by, ago, approved, branch, spot }) => (
 					<div class="row" data-spot={spot}>
 						<GitPullRequest />
 						<div>
 							{title}
-							<small><span>#{number}</span><span>{by}</span><span>更新 {ago}</span><span class:list={{ good: review === "承認済み" }}>{review}</span><code>{branch}</code></small>
+							<small><span>#{number}</span><span>{by}</span><span>{text("plugins-git-updated", { ago: ago })}</span><span class:list={{ good: approved }}>{approved ? text("plugins-git-approved") : text("plugins-git-awaits-review")}</span><code>{branch}</code></small>
 						</div>
 					</div>
 				))
 			}
 		</div>
-		<p class="soft">14:27 に読み込み</p>
+		<p class="soft">{text("plugins-git-read-at", { time: "14:27" })}</p>
 	</div>
 </div>
 <div {...during(["list", "issue"])}>
@@ -78,55 +96,55 @@ const pulls = [
 						<CircleDot />
 						<div>
 							{title}
-							<small><span>#{number}</span><span>{by}</span><span>更新 {ago}</span><span class="label"><i style={`background: ${label.color}`} />{label.name}</span></small>
+							<small><span>#{number}</span><span>{by}</span><span>{text("plugins-git-updated", { ago: ago })}</span><span class="label"><i style={`background: ${label.color}`} />{label.name}</span></small>
 						</div>
 					</div>
 				))
 			}
 		</div>
-		<p class="soft">14:02 に読み込み</p>
+		<p class="soft">{text("plugins-git-read-at", { time: "14:02" })}</p>
 	</div>
 </div>
 <div {...during(["issue", "pulls"])}>
 	<PanelHead about="example/sample-site">Issue #31</PanelHead>
 	<div class="content item">
-		<p class="soft back"><ArrowLeft />Issues の一覧</p>
+		<p class="soft back"><ArrowLeft />{text("plugins-git-back-issues")}</p>
 		<div data-spot="issue-title">
-			<strong class="title">送信後に何も表示されない</strong>
-			<p class="soft state"><span class="kit-badge success"><CircleDot />Open</span>mio が 一昨日作成<span>更新 2 時間前</span></p>
+			<strong class="title">{text("plugins-git-no-message")}</strong>
+			<p class="soft state"><span class="kit-badge success"><CircleDot />Open</span>{text("plugins-git-issue-by")}<span>{text("plugins-git-updated", { ago: text("app-hours-ago", { count: 2 }) })}</span></p>
 			<p class="state"><span class="label soft"><i style={`background: ${bug.color}`}></i>{bug.name}</span></p>
 		</div>
 		<div class="card">
-			<p><b>mio</b>一昨日</p>
-			<p>送信できたか分からない。「受け付けました」と表示したい。</p>
+			<p><b>mio</b>{text("plugins-kit-day-before-yesterday")}</p>
+			<p>{text("plugins-git-no-message-says")}</p>
 		</div>
 		<div class="card">
-			<p><b>sora</b>2 時間前</p>
-			<p data-spot="comment">二重送信も起きています。送信中はボタンを無効にしませんか？</p>
+			<p><b>sora</b>{text("app-hours-ago", { count: 2 })}</p>
+			<p data-spot="comment">{text("plugins-git-no-message-idea")}</p>
 		</div>
 	</div>
 </div>
 <div {...during(["pull"])}>
 	<PanelHead about="example/sample-site">Pull request #33</PanelHead>
 	<div class="content item">
-		<p class="soft back"><ArrowLeft />Pull requests の一覧</p>
+		<p class="soft back"><ArrowLeft />{text("plugins-git-back-pulls")}</p>
 		<div>
-			<strong class="title">送信完了のメッセージを表示</strong>
-			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 6 分前に作成<span>更新 3 分前</span></p>
+			<strong class="title">{text("plugins-git-message-pull")}</strong>
+			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>{text("plugins-git-pull-by")}<span>{text("plugins-git-updated", { ago: text("app-minutes-ago", { count: 3 }) })}</span></p>
 		</div>
 		<div class="summary soft" data-spot="summary">
 			<code>fix/31-sent → main</code>
-			<p><span><b class="good">+62</b> <b class="bad">−8</b></span><span>4 ファイル</span><span>2 コミット</span><span class="good">承認済み</span></p>
-			<p class="checks" data-spot="checks"><i {...during(["checks"])}></i><ChevronRight /><span>チェック： <b class="good">成功 3</b></span></p>
+			<p><span><b class="good">+62</b> <b class="bad">−8</b></span><span>{text("plugins-git-files", { count: 4 })}</span><span>{text("plugins-git-commits", { count: 2 })}</span><span class="good">{text("plugins-git-approved")}</span></p>
+			<p class="checks" data-spot="checks"><i {...during(["checks"])}></i><ChevronRight /><span>{text("plugins-git-checks")} <b class="good">{text("plugins-git-checks-passed", { count: 3 })}</b></span></p>
 			<ul {...during(["checks"])}>{["lint", "test", "build"].map((name) => <li><CircleCheck />{name}</li>)}</ul>
 		</div>
 		<div class="card">
-			<p><b>you</b>6 分前</p>
-			<p>送信後、ボタンの下に受付番号を表示する。</p>
+			<p><b>you</b>{text("app-minutes-ago", { count: 6 })}</p>
+			<p>{text("plugins-git-message-pull-says")}</p>
 		</div>
 		<div class="card" data-spot="pull-end">
-			<p><b>mio</b>3 分前<span class="kit-badge success">承認</span></p>
-			<p>ローカルでも、二重送信されないことを確認しました。</p>
+			<p><b>mio</b>{text("app-minutes-ago", { count: 3 })}<span class="kit-badge success">{text("plugins-git-approval")}</span></p>
+			<p>{text("plugins-git-message-pull-review")}</p>
 		</div>
 	</div>
 </div>

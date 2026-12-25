@@ -6,6 +6,7 @@
 // What could be sent next, at the end of the newest answer. The first one is sent.
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 import { HOLD } from "./film.ts";
 
@@ -22,7 +23,7 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 ---
 
 <div class="suggestions">
-	<span class="predicting" {...predicting}><Sparkles />次の指示を予測しています…</span>
+	<span class="predicting" {...predicting}><Sparkles />{text("plugins-ok-predicting")}</span>
 	<div class="offers" {...offered}>
 		{sending && <i class="sending" {...sending}></i>}
 		<Sparkles />

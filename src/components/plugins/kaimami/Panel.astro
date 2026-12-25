@@ -6,38 +6,39 @@
 // The panel that asks a fork of the session how the work is going. The newest answer is on top.
 import Eye from "@lucide/astro/icons/eye";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import { during, question } from "./film.ts";
 ---
 
 <div class="heading">
-	<div><b>覗く</b><small>mac-mini · README の書き直し</small></div>
+	<div><b>{text("plugins-kaimami-peek")}</b><small>mac-mini · {text("sample-readme")}</small></div>
 	<X />
 </div>
 <div class="content">
 	<div class="field" data-spot="field">
-		<span {...during(["working", "typing"], ["asking"])} class="hint">質問（任意。空なら、いまの様子だけを聞く。⌘ + Enter で覗く）</span>
+		<span {...during(["working", "typing"], ["asking"])} class="hint">{text("plugins-kaimami-hint")}</span>
 		<span class="typed" data-typed="70" {...during(["typing", "asking"])}>{question}</span>
 	</div>
 	<div class="ask">
-		<span>会話には何も残さず、セッションも止めない</span>
-		<span class="kit-button" data-spot="ask"><Eye />覗く</span>
+		<span>{text("plugins-kaimami-leaves-nothing")}</span>
+		<span class="kit-button" data-spot="ask"><Eye />{text("plugins-kaimami-peek")}</span>
 	</div>
 	<div class="card appears" {...during(["asking"])}>
-		<div class="about"><span>質問: {question}</span><span {...during(["told"])}>10:26:08 に覗いた</span></div>
-		<div class="wait" {...during(["asking", "told"])}><Eye class="pulse" />覗いています…<X /></div>
+		<div class="about"><span>{text("plugins-kaimami-asked", { question: question })}</span><span {...during(["told"])}>{text("plugins-kaimami-peeked-at", { time: "10:26:08" })}</span></div>
+		<div class="wait" {...during(["asking", "told"])}><Eye class="pulse" />{text("plugins-kaimami-peeking")}<X /></div>
 		<div class="told" {...during(["told"])}>
-			<p>使用例のコマンド名が古いままになっているため</p>
-			<ul><li><b>次・残り</b>: コマンド名を修正し、テストを再実行する</li></ul>
+			<p>{text("plugins-kaimami-answer")}</p>
+			<ul><li><b>{text("plugins-kaimami-next")}</b>: {text("plugins-kaimami-answer-next")}</li></ul>
 		</div>
 	</div>
 	<div class="card appears" {...during(["peeking"])}>
-		<div class="about"><span>いまの様子</span><span {...during(["answered"])}>10:24:31 に覗いた</span></div>
-		<div class="wait" {...during(["peeking", "answered"])}><Eye class="pulse" />覗いています…<X /></div>
+		<div class="about"><span>{text("app-happening")}</span><span {...during(["answered"])}>{text("plugins-kaimami-peeked-at", { time: "10:24:31" })}</span></div>
+		<div class="wait" {...during(["peeking", "answered"])}><Eye class="pulse" />{text("plugins-kaimami-peeking")}<X /></div>
 		<div class="told" {...during(["answered"])}>
 			<ul>
-				<li><b>いま</b>: 「使い方」の例を書き直している（README.md）</li>
-				<li><b>済んだこと</b>: 「はじめに」と「導入手順」を書き終えた</li>
-				<li><b>次・残り</b>: 使用例をテストで確認する</li>
+				<li><b>{text("plugins-kaimami-now")}</b>: {text("plugins-kaimami-now-says")}</li>
+				<li><b>{text("plugins-kaimami-finished")}</b>: {text("plugins-kaimami-finished-says")}</li>
+				<li><b>{text("plugins-kaimami-next")}</b>: {text("plugins-kaimami-next-says")}</li>
 			</ul>
 		</div>
 	</div>

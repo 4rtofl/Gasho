@@ -8,6 +8,7 @@ import BookOpen from "@lucide/astro/icons/book-open";
 import Copy from "@lucide/astro/icons/copy";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 
 interface Props {
@@ -28,11 +29,11 @@ const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props
 <span class="word" style={`--back: ${back}`}
 	><i class="selection" {...selected}></i><i class="edge" data-spot={`${spot}-start`}></i><i class="edge end" data-spot={`${spot}-end`}></i
 	><span class="text">{word}</span
-	><span class="popup" {...offer}><small>意味を調べる<X /></small><span class="act" data-spot={`${spot}-ask`}>意味を調べる<BookOpen /></span></span
-	><span class="popup" {...asking}><small>意味を調べる<X /></small><small>意味を調べています…</small><i class="bar"></i></span
+	><span class="popup" {...offer}><small>{text("plugins-word-meaning-ask")}<X /></small><span class="act" data-spot={`${spot}-ask`}>{text("plugins-word-meaning-ask")}<BookOpen /></span></span
+	><span class="popup" {...asking}><small>{text("plugins-word-meaning-ask")}<X /></small><small>{text("plugins-word-meaning-asking")}</small><i class="bar"></i></span
 	><span class="popup" {...told}
-		><small>意味を調べる<i class="shut" data-spot={`${spot}-close`}><X /></i></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
-			><span class="act">もう一度調べる<RefreshCw /></span><span class="act">コピー<Copy /></span></span
+		><small>{text("plugins-word-meaning-ask")}<i class="shut" data-spot={`${spot}-close`}><X /></i></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
+			><span class="act">{text("plugins-word-meaning-again")}<RefreshCw /></span><span class="act">{text("app-copy")}<Copy /></span></span
 		></span
 	></span
 >

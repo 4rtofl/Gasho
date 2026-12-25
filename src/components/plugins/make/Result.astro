@@ -18,15 +18,15 @@ const { made } = Astro.props;
 
 <div class="result" style={asStyle(themes.gasho)} data-made={made} role="img" aria-label={text("plugins-make-screen", { count: made ?? 3 })}>
 	<div class="answer">
-		<p class="from"><b>Claude</b><span>完了 13:52 · 12 分</span></p>
-		<b class="title">生年月日のチェックを追加しました</b>
-		<p>未来の日付では登録できないようにしました。</p>
+		<p class="from"><b>Claude</b><span>{text("plugins-make-done", { time: "13:52", count: 12 })}</span></p>
+		<b class="title">{text("plugins-kit-birthday-answer")}</b>
+		<p>{text("plugins-make-birthday-says")}</p>
 	</div>
 	<div class="place">
 		{!made && <code>conversationEnd</code>}
 		{[...requests, another].map((request) => <span>{request}</span>)}
 	</div>
-	<div class="field"><span>続けて指示する</span><i><ArrowUp size={15} /></i></div>
+	<div class="field"><span>{text("app-continue")}</span><i><ArrowUp size={15} /></i></div>
 </div>
 
 <style>

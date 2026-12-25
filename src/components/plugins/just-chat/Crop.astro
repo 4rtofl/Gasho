@@ -3,25 +3,26 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import AgentMark from "../kit/AgentMark.astro";
 
 const chats = [
-	{ agent: "codex", name: "ボタンの英語表記" },
-	{ agent: "claude", name: "cron の書き方" },
-	{ agent: "antigravity", name: "色の命名規則" },
+	{ agent: "codex", name: text("plugins-just-chat-card-label") },
+	{ agent: "claude", name: text("plugins-just-chat-card-cron") },
+	{ agent: "antigravity", name: text("plugins-just-chat-card-colors") },
 ] as const;
 ---
 
 <div class="list">
-	<small>今日</small>
-	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">新しいチャット</span><span class="name in" style="--at: 1.9s">409 と 422 の使い分け</span></span></p>
-	<small>昨日</small>
+	<small>{text("plugins-kit-today")}</small>
+	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">{text("plugins-just-chat-new")}</span><span class="name in" style="--at: 1.9s">{text("plugins-just-chat-title")}</span></span></p>
+	<small>{text("app-yesterday")}</small>
 	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} /><span class="name">{name}</span></p>)}
 </div>
 <div class="chat">
-	<p class="you">409 と 422 はどう使い分ける？</p>
-	<div class="in" style="--at: 0.8s"><AgentMark agent="claude" /><p>現在の状態と競合する場合は 409、内容に不備がある場合は 422 です。</p></div>
-	<div class="in" style="--at: 1.2s"><i></i><p>登録済みのメールなら 409、形式が不正なら 422 を返します。</p></div>
+	<p class="you">{text("plugins-just-chat-card-question")}</p>
+	<div class="in" style="--at: 0.8s"><AgentMark agent="claude" /><p>{text("plugins-just-chat-card-answer")}</p></div>
+	<div class="in" style="--at: 1.2s"><i></i><p>{text("plugins-just-chat-card-example")}</p></div>
 </div>
 
 <style>

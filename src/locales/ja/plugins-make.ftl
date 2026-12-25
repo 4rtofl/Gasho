@@ -42,3 +42,35 @@ plugins-make-screen-three = 手順 5 のあと
 
 plugins-make-ask-says = 手順 1 のフォルダーで Claude Code のセッションを始め、下の指示を作りたいものに合わせて書き換えて送ります。
 plugins-make-ask-code = 公開中のプラグインのコードを見る
+
+## The plugin itself (components/plugins/make/sample.ts): what is Japanese in the code that the steps show
+
+plugins-make-plugin = いつもの指示
+plugins-make-plugin-does = よく使う指示のボタンを会話の下に表示する
+# Its buttons. The last one is added in the end.
+plugins-make-request-test = テストを実行して
+plugins-make-request-changes = 変更点を説明して
+plugins-make-request-commit = コミットして
+# What stands in the command where the token goes.
+plugins-make-token = トークン
+
+## What Claude is asked to make, line by line
+
+plugins-make-wish = Gasho のプラグインを、このフォルダーに作ってください。
+plugins-make-wish-does = 作るもの：よく使う指示のボタンを会話の下に表示する。押すと、開いているセッションに指示を送る。エージェントの作業中は表示しない。
+plugins-make-wish-buttons = ボタンにする指示：「{ $first }」「{ $second }」「{ $third }」
+plugins-make-wish-read = 最初に読む資料：
+plugins-make-wish-read-types = node_modules/@gasho/plugin-sdk/lib/index.d.ts （画面に追加できる場所と、使える関数の型定義）
+plugins-make-wish-read-docs = https://gasho.app/docs/plugins/ （作り方と、gasho-plugin.json の書き方）
+plugins-make-wish-read-code = https://github.com/4rtofl/Gasho.Plugins/tree/main/ok （似た機能を持つプラグインのコード）
+plugins-make-wish-manifest = gasho-plugin.json の api には、使った場所と関数に必要なバージョンのうち、最も新しいものを書いてください。permissions には、使う権限だけを書いてください。
+plugins-make-wish-install = npx gasho-plugin build が成功したら、gasho-hub plugin add --link dist でインストールしてください。
+
+## The conversation that the buttons are below, in the film and beside the steps
+
+plugins-make-birthday-says = 未来の日付では登録できないようにしました。
+# When the answer was there, and how long it took.
+plugins-make-done = 完了 { $time } · { $count } 分
+plugins-make-testing = テストを実行しています。
+plugins-make-tested = 148 件すべて成功しました
+plugins-make-tested-says = 追加したのは、未来の日付を拒否するテスト 1 件です。

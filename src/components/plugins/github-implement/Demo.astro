@@ -38,7 +38,7 @@ const states: Is[] = [
 >
 	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "gone"])}>
 		<div class="kit-tabs" {...during(["talking", "removed"])}>
-			<span data-spot="session"><i class="open" {...talking}></i><Dot states={states} />ログインエラー<X /></span>
+			<span data-spot="session"><i class="open" {...talking}></i><Dot states={states} />{text("sample-login-error")}<X /></span>
 			<span data-spot="tab">
 				<i class="open" {...pull}></i>
 				<b class="green" {...during(["talking", "merged"])}><GitPullRequest /></b>
@@ -51,7 +51,7 @@ const states: Is[] = [
 		<div class="screen" {...talking}>
 			<i class="near" data-spot="tabs"></i>
 			<Session
-				name="ログインエラー"
+				name={text("sample-login-error")}
 				worktree="login-error"
 				repository="sample-app"
 				states={states}
@@ -59,17 +59,17 @@ const states: Is[] = [
 				write={{ text: request, when: during(["writing", "sent"]), empty: during(["talking", "writing"], ["sent"]) }}
 			>
 				<Fragment slot="tabs"></Fragment>
-				<div {...before}><Answer at="14:05" request="ログイン画面で、パスワードを間違えたときにエラーを表示して" took="14:12 · 7 分">
-					<strong class="title">入力欄の下にエラーを表示するようにしました</strong>
-					<p>パスワードを間違えると、入力欄の下に赤い文字で表示されます。テストも追加しました。</p>
-					<p>PR #42 を作成し、レビューを依頼しました。</p>
+				<div {...before}><Answer at="14:05" request={text("plugins-kit-login-request")} took={text("plugins-kit-took-minutes", { time: "14:12", count: 7 })}>
+					<strong class="title">{text("plugins-kit-login-answer")}</strong>
+					<p>{text("plugins-github-implement-first-says")}</p>
+					<p>{text("plugins-github-implement-first-pull")}</p>
 				</Answer></div>
 				<div {...sent}>
-					<Answer turn={2} at="14:35" request={request} took="14:41 · 6 分" when={during(["fixed", "approved"])}>
+					<Answer turn={2} at="14:35" request={request} took={text("plugins-kit-took-minutes", { time: "14:41", count: 6 })} when={during(["fixed", "approved"])}>
 						<div slot="work" {...during(["sent", "fixed"])}><Working doing={[]} tools={[{ name: "Read", on: "src/login.tsx", under: {} }]} /></div>
-						<strong class="title">通信エラーのメッセージを分けました</strong>
-						<p>通信エラーのときは「通信できませんでした」と表示します。</p>
-						<p>mio に再度レビューを依頼しました。</p>
+						<strong class="title">{text("plugins-github-implement-answer")}</strong>
+						<p>{text("plugins-github-implement-answer-says")}</p>
+						<p>{text("plugins-github-implement-answer-review")}</p>
 					</Answer>
 				</div>
 			</Session>

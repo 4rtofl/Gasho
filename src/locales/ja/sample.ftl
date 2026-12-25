@@ -7,6 +7,7 @@
 sample-login-error = ログインエラー
 sample-login-error-pull = ログインエラーを修正
 sample-login-error-answer = ログインエラーを修正し、PR #42 を作成しました
+sample-readme = README の書き直し
 sample-readme-pull = README を書き直す
 sample-sign-up = 登録画面
 sample-sign-up-pull = 登録画面を追加

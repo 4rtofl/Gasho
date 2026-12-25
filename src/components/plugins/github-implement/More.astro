@@ -10,13 +10,13 @@ import More from "../kit/More.astro";
 
 <More title={text("plugins-github-implement-sweep")} says={text("plugins-github-implement-sweep-says")}>
 	<div class="setting" role="img" aria-label={text("plugins-github-implement-sweep-setting")}>
-		<span>マージされた worktree を自動で削除するまでの時間（分）</span><b>60</b>
+		<span>{text("plugins-github-implement-sweep-time")}</span><b>60</b>
 	</div>
 	<ol class="time">
-		<li style="--from: 0"><b>14:20</b><span>PR #42 をマージ</span></li>
-		<li style="--from: 20"><b>14:35</b><span>この worktree を最後に使った時刻</span></li>
-		<li class="gone" style="--from: 100"><b>15:35</b><span>worktree を削除</span></li>
-		<li class="wait" aria-hidden="true">60 分</li>
+		<li style="--from: 0"><b>14:20</b><span>{text("plugins-github-implement-sweep-merged")}</span></li>
+		<li style="--from: 20"><b>14:35</b><span>{text("plugins-github-implement-sweep-used")}</span></li>
+		<li class="gone" style="--from: 100"><b>15:35</b><span>{text("plugins-github-implement-sweep-removed")}</span></li>
+		<li class="wait" aria-hidden="true">{text("plugins-github-implement-sweep-wait", { count: 60 })}</li>
 	</ol>
 </More>
 

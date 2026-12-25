@@ -9,6 +9,7 @@ import House from "@lucide/astro/icons/house";
 import KeyRound from "@lucide/astro/icons/key-round";
 import Puzzle from "@lucide/astro/icons/puzzle";
 import Settings from "@lucide/astro/icons/settings";
+import { text } from "../../../texts.ts";
 import { asStyle, themes } from "../kit/themes.ts";
 
 const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
@@ -16,9 +17,9 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 
 <div class="editor">
 	<p><b>VS Code</b></p>
-	<p class="message">型定義を統合</p>
-	<p class="commit">コミット</p>
-	<p>変更</p>
+	<p class="message">{text("plugins-vscode-dark-2026-card-message")}</p>
+	<p class="commit">{text("plugins-vscode-dark-2026-editor-commit")}</p>
+	<p>{text("plugins-vscode-dark-2026-editor-changes")}</p>
 	{["order.ts", "cart.ts", "invoice.ts"].map((name) => <p class="file"><span>{name}</span><span>M</span></p>)}
 </div>
 <div class="app">
@@ -28,8 +29,8 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 				<div class="screen" style={asStyle(colors)}>
 					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
 					<p class="name">Gasho<i /></p>
-					<div class="answer"><b>型定義を統合しました</b><div class="source" set:text={source} /></div>
-					<div class="say"><span>続けて指示する</span><i><ArrowUp /></i></div>
+					<div class="answer"><b>{text("plugins-kit-types-merged")}</b><div class="source" set:text={source} /></div>
+					<div class="say"><span>{text("app-continue")}</span><i><ArrowUp /></i></div>
 				</div>
 			</div>
 		))

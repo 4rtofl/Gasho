@@ -6,9 +6,9 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { WINDOW } from "../kit/look.ts";
 
-export const question = "登録済みのメールを拒否するときは、409 と 422 のどちら？";
+export const question = text("plugins-just-chat-question");
 const typed = typing(question, 60);
-export const order = "409 を返して";
+export const order = text("plugins-just-chat-order");
 const ordered = typing(order, 60);
 /** The chat, without the list of the chats beside it. */
 const zoom = WINDOW[0] / (WINDOW[0] - 248 - 288);

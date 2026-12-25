@@ -8,11 +8,11 @@ import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const going = [
-	{ at: 0, text: "登録画面を追加して" },
-	{ at: 14, text: "Edit src/sign-up.ts" },
-	{ at: 29.5, text: "Bash npm test" },
-	{ at: 58, text: "Edit src/form.ts" },
-	{ at: 76, text: "Bash npm test" },
+	{ at: 0, does: text("plugins-kaimami-fork-request") },
+	{ at: 14, does: "Edit src/sign-up.ts" },
+	{ at: 29.5, does: "Bash npm test" },
+	{ at: 58, does: "Edit src/form.ts" },
+	{ at: 76, does: "Bash npm test" },
 ];
 ---
 
@@ -20,13 +20,13 @@ const going = [
 	<div class="tracks" role="img" aria-label={text("plugins-kaimami-fork-figure")}>
 		<div class="track">
 			<b>{text("plugins-kaimami-fork-original")}</b>
-			<div class="line">{going.map(({ at, text }) => <span style={`--at: ${at}`}>{text}</span>)}</div>
+			<div class="line">{going.map(({ at, does }) => <span style={`--at: ${at}`}>{does}</span>)}</div>
 		</div>
 		<div class="track copy">
 			<b>{text("plugins-kaimami-fork-copy")}</b>
 			<div class="line">
-				<span class="ask" style="--at: 40">テストは成功しそう？</span>
-				<span style="--at: 60">1 件だけ失敗しています</span>
+				<span class="ask" style="--at: 40">{text("plugins-kaimami-fork-question")}</span>
+				<span style="--at: 60">{text("plugins-kaimami-fork-answer")}</span>
 				<em>{text("plugins-kaimami-fork-gone")}</em>
 			</div>
 		</div>

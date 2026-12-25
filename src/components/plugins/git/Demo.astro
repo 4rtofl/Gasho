@@ -33,7 +33,7 @@ const second = during(["asked"]);
 >
 	<Window worktree="contact-form" states={{ "contact-form": states }}>
 		<Session
-			name="お問い合わせフォーム"
+			name={text("sample-contact-form")}
 			worktree="contact-form"
 			repository="sample-site"
 			states={states}
@@ -48,25 +48,25 @@ const second = during(["asked"]);
 			write={{ text: request, when: during(["writing", "asked"]), empty: during(["talk", "writing"], ["asked"]) }}
 		>
 			<div {...first}>
-				<Answer at="11:02" request="送信に失敗したら再送するようにして" took="11:09 · 7 分">
-					<strong class="title">失敗時は 2 回まで再送するようにしました</strong>
-					<p>テストを 3 件追加し、すべて成功しています。</p>
+				<Answer at="11:02" request={text("plugins-kit-resend-request")} took={text("plugins-kit-took-minutes", { time: "11:09", count: 7 })}>
+					<strong class="title">{text("plugins-kit-resend-answer")}</strong>
+					<p>{text("plugins-kit-resend-tests")}</p>
 				</Answer>
 			</div>
 			<div {...second}>
-				<Answer turn={2} at="14:06" request={request} took="14:21 · 15 分" when={during(["finished"])}>
+				<Answer turn={2} at="14:06" request={request} took={text("plugins-kit-took-minutes", { time: "14:21", count: 15 })} when={during(["finished"])}>
 					<div slot="work" {...during(["asked", "finished"])}>
 						<Working
-							doing={[{ text: "送信後の画面を調べています" }]}
+							doing={[{ text: text("plugins-git-doing") }]}
 							tools={[
 								{ name: "Bash", on: "gh issue view 31", done: {} },
 								{ name: "Read", on: "src/form.ts", under: {} },
 							]}
 						/>
 					</div>
-					<strong class="title">送信完了のメッセージを表示するようにしました</strong>
-					<p>sora の案のとおり、送信中はボタンを無効にしています。</p>
-					<p>PR #33 を作成しました。</p>
+					<strong class="title">{text("plugins-git-answer")}</strong>
+					<p>{text("plugins-git-answer-idea")}</p>
+					<p>{text("plugins-git-answer-pull")}</p>
 				</Answer>
 			</div>
 			<Panel slot="panel" />

@@ -36,7 +36,7 @@ const states: Is[] = [
 		<div class="fill" {...chat}><Chat /></div>
 		<div class="fill" {...during(["working", "choosing"], ["back"])}>
 			<Session
-				name="登録画面"
+				name={text("sample-sign-up")}
 				worktree="sign-up"
 				repository="sample-app"
 				machine="build-server"
@@ -45,15 +45,15 @@ const states: Is[] = [
 				write={{ text: order, when: during(["ordering", "ordered"]), empty: during(["working", "ordering"], ["ordered"]) }}
 			>
 				<div {...asks}>
-					<Answer turn={2} at="16:12" request="登録済みのメールアドレスは登録できないようにして" took="16:18 · 6 分">
-						<strong class="title">409 と 422 のどちらを返しますか？</strong>
-						<p>登録済みのメールアドレスを拒否する処理は実装済みです。</p>
+					<Answer turn={2} at="16:12" request={text("plugins-just-chat-request")} took={text("plugins-kit-took-minutes", { time: "16:18", count: 6 })}>
+						<strong class="title">{text("plugins-just-chat-asks")}</strong>
+						<p>{text("plugins-just-chat-asks-says")}</p>
 					</Answer>
 				</div>
 				<div {...ordered}>
 					<Answer turn={3} at="16:21" request={order} took="" when={during(["working", "working"])}>
 						<div slot="work">
-							<Working doing={[{ text: "409 を返すように修正しています" }]} tools={[{ name: "Edit", on: "api/sign-up.ts", under: {} }]} />
+							<Working doing={[{ text: text("plugins-just-chat-doing") }]} tools={[{ name: "Edit", on: "api/sign-up.ts", under: {} }]} />
 						</div>
 					</Answer>
 				</div>

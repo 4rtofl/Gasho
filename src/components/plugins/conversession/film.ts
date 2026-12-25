@@ -6,8 +6,8 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { besideIn } from "../kit/look.ts";
 
-export const topic = "ログイン状態の保持は Cookie とトークンのどちらがよいか";
-export const word = "アプリは来年以降で、今はブラウザーだけ";
+export const topic = text("plugins-conversession-login");
+export const word = text("plugins-conversession-you-say");
 const asking = typing(topic, 45);
 const saying = typing(word, 60);
 

@@ -6,7 +6,7 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const request = "mio の指摘を修正して";
+export const request = text("plugins-github-implement-request");
 const typed = typing(request);
 
 export const { scenes, still, during } = film(

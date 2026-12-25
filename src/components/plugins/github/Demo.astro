@@ -35,7 +35,7 @@ const opened = {};
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
 		<Session
-			name="登録画面"
+			name={text("sample-sign-up")}
 			worktree="sign-up"
 			repository="sample-app"
 			machine="build-server"
@@ -52,18 +52,18 @@ const opened = {};
 			write={{ text: request, when: during(["writing", "asked"]), empty: during(["runs", "writing"], ["asked"]) }}
 		>
 			<div {...first}>
-				<Answer at="13:40" request="登録画面で生年月日もチェックして" took="13:52 · 12 分">
-					<strong class="title">生年月日のチェックを追加しました</strong>
-					<p>未来の日付では登録できないようにし、PR #46 に追加しました。</p>
+				<Answer at="13:40" request={text("plugins-kit-birthday-request")} took={text("plugins-kit-took-minutes", { time: "13:52", count: 12 })}>
+					<strong class="title">{text("plugins-kit-birthday-answer")}</strong>
+					<p>{text("plugins-github-birthday-says")}</p>
 				</Answer>
 			</div>
 			<div {...second}>
-				<Answer turn={2} at="13:58" request={request} took="14:03 · 5 分" when={during(["answered"])}>
+				<Answer turn={2} at="13:58" request={request} took={text("plugins-kit-took-minutes", { time: "14:03", count: 5 })} when={during(["answered"])}>
 					<div slot="work" {...during(["asked", "answered"])}>
 						<Working
 							doing={[
-								{ text: "日付の比較方法を修正しています", when: during(["asked", "running"]) },
-								{ text: "CI の完了を待っています", when: during(["running", "answered"]) },
+								{ text: text("plugins-github-doing"), when: during(["asked", "running"]) },
+								{ text: text("plugins-github-doing-ci"), when: during(["running", "answered"]) },
 							]}
 							tools={[
 								{ name: "Edit", on: "src/sign-up.ts", under: during(["asked", "list"]), done: during(["list"]) },
@@ -71,8 +71,8 @@ const opened = {};
 							]}
 						/>
 					</div>
-					<strong class="title">UTC で比較するように修正しました</strong>
-					<p>どのタイムゾーンでも、今日が誕生日の人を登録できます。CI も成功しました。</p>
+					<strong class="title">{text("plugins-github-answer")}</strong>
+					<p>{text("plugins-github-answer-says")}</p>
 				</Answer>
 			</div>
 			<Panel slot="panel" />

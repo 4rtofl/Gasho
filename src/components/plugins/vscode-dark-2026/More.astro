@@ -25,9 +25,9 @@ const colors = [
 			{colors.map(({ key, value, where }) => <li><code>"{key}": <i style={`background: ${value}`} /><b>"{value}"</b>,</code><span>{where}</span></li>)}
 		</ul>
 		<div class="window" style={asStyle(themes.vscode)} aria-hidden="true">
-			<div class="side"><span>ホーム</span><span class="on">api-types</span><span>sign-up</span><span>readme</span></div>
-			<p class="asked">API の型定義を 1 か所にまとめて</p>
-			<div class="card"><b>型定義を api/order.ts にまとめました</b><p>cart.ts と invoice.ts から参照しています。</p></div>
+			<div class="side"><span>{text("app-home")}</span><span class="on">api-types</span><span>sign-up</span><span>readme</span></div>
+			<p class="asked">{text("plugins-vscode-dark-2026-json-request")}</p>
+			<div class="card"><b>{text("plugins-kit-types-answer")}</b><p>{text("plugins-vscode-dark-2026-json-answer")}</p></div>
 			<div class="say"><i><ArrowUp size={17} /></i></div>
 			{colors.map(({ value, x }, i) => <s style={`--row: ${i}; width: ${x}%; --color: ${value}`} />)}
 		</div>

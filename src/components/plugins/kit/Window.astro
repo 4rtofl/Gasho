@@ -13,6 +13,7 @@ import ListFilter from "@lucide/astro/icons/list-filter";
 import Plus from "@lucide/astro/icons/plus";
 import Puzzle from "@lucide/astro/icons/puzzle";
 import Settings from "@lucide/astro/icons/settings";
+import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
 import { repositories } from "../../home/sample.ts";
 import Dot, { type Is } from "./Dot.astro";
@@ -39,11 +40,11 @@ interface Props {
 }
 const { item, worktree, states = {}, until, narrow, added = {}, theme, at = {} } = Astro.props;
 const menu: { icon: Icon; label: string }[] = [
-	{ icon: House, label: "ホーム" },
-	{ icon: KeyRound, label: "端末" },
-	{ icon: Puzzle, label: "プラグイン" },
+	{ icon: House, label: text("app-home") },
+	{ icon: KeyRound, label: text("app-terminals") },
+	{ icon: Puzzle, label: text("app-plugins") },
 	...(item ? [item] : []),
-	{ icon: Settings, label: "設定" },
+	{ icon: Settings, label: text("app-settings") },
 ];
 ---
 
@@ -78,7 +79,7 @@ const menu: { icon: Icon; label: string }[] = [
 					))
 				}
 			</slot>
-			<div class="account"><CircleUser /><span>アカウント</span></div>
+			<div class="account"><CircleUser /><span>{text("app-account")}</span></div>
 		</div>
 		<div class="main"><i class="beside" data-spot="beside"></i><slot /></div>
 </div>

@@ -17,7 +17,6 @@ import AgentMark from "../plugins/kit/AgentMark.astro";
 const runs = [
 	{
 		icon: CircleX,
-		failed: true,
 		on: "PR #44",
 		event: text("automations-runs-failed"),
 		asked: text("automations-runs-failed-asked"),
@@ -45,10 +44,10 @@ const [before, each] = [1600, 5200];
 <div class="runs" data-before={before} data-each={each}>
 	<ul>
 		{
-			runs.map(({ icon: Icon, failed, on, event, asked, result }) => (
+			runs.map(({ icon: Icon, on, event, asked, result }) => (
 				<li>
 					<div class="event">
-						<span class:list={["sign", { failed }]}><Icon /></span>
+						<span class="sign"><Icon /></span>
 						<p><small>{on}</small><b>{event}</b></p>
 					</div>
 					<span class="way" aria-hidden="true"><ArrowRight /></span>
@@ -150,9 +149,6 @@ const [before, each] = [1600, 5200];
 	.sign :global(svg) {
 		width: 32px;
 		height: 32px;
-	}
-	.failed {
-		color: #ef4444;
 	}
 	.way {
 		display: grid;

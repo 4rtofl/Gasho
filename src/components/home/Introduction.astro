@@ -104,6 +104,13 @@ import { topics } from "./topics.ts";
 		color: var(--ink-soft);
 		font-size: 13px;
 	}
+	/* It takes more than one line, and the space below has no room for them. Its place is kept in every scene, so that
+	   what follows does not move. */
+	@media (max-width: 860px) {
+		.where {
+			position: static;
+		}
+	}
 	@media (max-width: 560px) {
 		.where {
 			margin-top: 12px;

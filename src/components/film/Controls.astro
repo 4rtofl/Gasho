@@ -249,6 +249,14 @@ const columns = several && !choices;
 			.columns .scene {
 				padding: 20px 0 19px;
 			}
+			/* Around the bar alone: around all that can be pressed, it would be on the text above and below. */
+			.scene:focus-visible {
+				outline: none;
+			}
+			.scene:focus-visible i {
+				outline: 1.5px solid var(--ink);
+				outline-offset: 3px;
+			}
 			.scene b {
 				position: absolute;
 				width: 1px;

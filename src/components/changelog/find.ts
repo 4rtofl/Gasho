@@ -4,7 +4,10 @@
 
 import { finder } from "../docs/search.ts";
 
-/** Leaves the versions, and in them the changes, that have every word of what is typed, and marks the words. */
+/**
+ * Leaves the versions, and in them the changes, that have every word of what is typed, and marks the words.
+ * Returns how many versions are left.
+ */
 export function find(list: HTMLElement, typed: string) {
 	const words = typed.normalize("NFKC").trim().split(/\s+/).filter(Boolean).map(finder);
 	const has = (element: Element | null) => {
@@ -12,7 +15,6 @@ export function find(list: HTMLElement, typed: string) {
 		return words.every((word) => text.search(word) >= 0);
 	};
 	let versions = 0;
-	let changes = 0;
 	// The rows are in the order of the page: a part, its days, and under each day its versions.
 	let part: HTMLElement | undefined;
 	let day: HTMLElement | undefined;
@@ -42,12 +44,11 @@ export function find(list: HTMLElement, typed: string) {
 		if (details) details.open = words.length > 0 && inChanges > 0;
 		if (row.hidden) continue;
 		versions += 1;
-		changes += inChanges;
 		if (day) day.hidden = false;
 		if (part) part.hidden = false;
 	}
 	mark(list, words);
-	return { versions, changes };
+	return versions;
 }
 
 function mark(list: HTMLElement, words: RegExp[]) {

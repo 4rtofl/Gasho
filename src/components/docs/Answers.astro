@@ -13,6 +13,7 @@ import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-m
 import PencilLine from "@lucide/astro/icons/pencil-line";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
 import { html, text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 
 const kinds = [
@@ -27,11 +28,11 @@ const options = [
 ---
 
 <div class="answers">
-	<fieldset>
-		<legend>{text("docs-answers-choose")}</legend>
-		{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
-	</fieldset>
-	<div class="progress"><Controls choices scenes={kinds} /></div>
+	<div class="choose">
+		<Controls label={text("docs-answers-choose")}>
+			{kinds.map(({ id, name, length }, i) => <Choice name="kind" value={id} checked={i === 0} length={length}>{name}</Choice>)}
+		</Controls>
+	</div>
 	<div class="window">
 		{
 			kinds.map(({ id }) => (
@@ -94,49 +95,14 @@ const options = [
 </script>
 
 <style>
-	fieldset {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 26px;
-		margin: 24px 0 0;
-		padding: 0;
-		border: 0;
+	.choose {
+		padding-bottom: 20px;
 	}
-	.progress {
-		padding-bottom: 16px;
-	}
-	.progress :global(.controls) {
-		padding-top: 12px;
-	}
-	@media (scripting: none) {
-		.progress {
-			display: none;
-		}
-	}
-	legend,
-	input {
+	.option input {
 		position: absolute;
 		clip-path: inset(50%);
 	}
-	fieldset label {
-		padding: 6px 0;
-		border-bottom: 1.5px solid transparent;
-		color: var(--ink-soft);
-		font-size: 15px;
-		cursor: pointer;
-	}
-	fieldset label:hover {
-		color: var(--ink);
-	}
-	fieldset :checked {
-		accent-color: var(--ink);
-	}
-	fieldset label:has(:checked) {
-		border-color: var(--ink);
-		color: var(--ink);
-		font-weight: 600;
-	}
-	label:has(:focus-visible) {
+	.option:has(:focus-visible) {
 		outline: 2px solid currentColor;
 		outline-offset: 3px;
 	}

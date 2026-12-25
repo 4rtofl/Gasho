@@ -6,20 +6,13 @@
 ### src/data/changelog.yaml.
 
 changelog-about = Gasho のすべてのバージョンの変更を、1 バージョン 1 行でまとめました。変更ごとの作成者と、関連する Issue・PR も見られます。
-changelog-lead = Gasho のすべてのバージョンの変更を、1 行ずつにまとめました。行を押すと、変更ごとの作成者と、関連する Issue・PR が表示されます。
+changelog-lead = 行を押すと、すべての変更が表示されます。
 
 changelog-search = 変更を検索
-# Under the field. { $count }: how many versions have what is typed.
+# Beside the field. { $count }: how many versions have what is typed.
 changelog-found = { $count } 個のバージョンで見つかりました
 changelog-not-found = 見つかりませんでした。別のキーワードで検索してください。
-# One button, which does the one and then the other.
-changelog-open = すべて開く
-changelog-close = すべて閉じる
 changelog-major = 主な変更だけを表示
-# The links to the first version of a series, and what they are for, for screen readers.
-changelog-older = 古いバージョンへ
-changelog-older-name = 古いバージョンへ移動
-changelog-older-first = 1.0 より前
 
 ## The words of the list
 
@@ -39,6 +32,7 @@ changelog-word-chat-is = フォルダーを選ばずに AI とチャットする
 
 ## The list
 
+# The names above the list, for screen readers.
 changelog-authors = 作成者
 changelog-day = { $year } 年 { $month } 月 { $day } 日
 # Beside the first change of a version: how many more there are.

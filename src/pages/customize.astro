@@ -144,7 +144,7 @@ const depths = [
 				</div>
 			</div>
 			<div class="plays">
-				{shows.map(({ now, scenes }, depth) => <div data-at-depth={depth} hidden={depth > 0}><Controls choices scenes={scenes} now={now} /></div>)}
+				{shows.map(({ now, scenes }, depth) => <div data-at-depth={depth} hidden={depth > 0}><Controls choices named={depth === 0 || depth === 5} scenes={scenes} now={now} /></div>)}
 			</div>
 			<div class="under">
 				<ol data-at-depth="0">

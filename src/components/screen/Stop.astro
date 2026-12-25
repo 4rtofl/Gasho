@@ -8,6 +8,7 @@
 import Mouse from "@lucide/astro/icons/mouse";
 import Radio from "@lucide/astro/icons/radio";
 import { html, text } from "../../texts.ts";
+import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 
@@ -69,15 +70,16 @@ const systems = [
 ---
 
 <div class="stop">
-	<div class="choices" role="radiogroup" aria-label={text("screen-stop-choose")}>
-		{systems.map(({ id, name }, i) => (
-			<>
-				{i === 2 && <span>Linux</span>}
-				<label><input type="radio" name="computer" value={id} checked={i === 0} />{name}</label>
-			</>
-		))}
+	<div class="choose">
+		<Controls label={text("screen-stop-choose")}>
+			{systems.map(({ id, name, note = "", touched, so = "", mark, needs }, i) => (
+				<>
+					{i === 2 && <span class="linux">Linux</span>}
+					<Choice name="computer" value={id} checked={i === 0} length={reading(note, touched, so, mark, needs)}>{name}</Choice>
+				</>
+			))}
+		</Controls>
 	</div>
-	<div class="progress"><Controls choices scenes={systems.map(({ name, note = "", touched, so = "", mark, needs }) => ({ name, length: reading(note, touched, so, mark, needs) }))} /></div>
 	<div class="all" aria-live="polite">
 		{
 			systems.map(({ id, name, needs, keys, note, touched, so, mark }) => (
@@ -100,7 +102,8 @@ const systems = [
 
 <script>
 	import { loopChoices } from "../film/loop.ts";
-	for (const root of document.querySelectorAll<HTMLElement>(".stop")) loopChoices(root);
+	// Not the .stop in the button of every figure.
+	for (const root of document.querySelectorAll<HTMLElement>("div.stop")) loopChoices(root);
 </script>
 
 <style>
@@ -108,45 +111,30 @@ const systems = [
 		border: 1px solid var(--rule-strong);
 		border-radius: 16px;
 	}
-	.choices {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-		padding: 16px 20px 0;
-		font-size: 14px;
-	}
-	.progress {
-		padding: 0 20px 16px;
+	.choose {
+		padding: 0 24px 20px;
 		border-bottom: 1px solid var(--rule);
 	}
-	.choices span {
-		margin: 0 4px 0 14px;
+	/* Over the four of it, or before them, beside their names. */
+	.linux {
+		grid-column: 1 / -1;
+		margin-bottom: -10px;
 		color: var(--ink-soft);
 		font-size: 13px;
 	}
-	label {
-		padding: 7px 13px;
-		border: 1px solid var(--rule);
-		border-radius: 8px;
-		cursor: pointer;
+	@container (min-width: 560px) {
+		.choose :global(.choices) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
-	label:hover {
-		border-color: var(--rule-strong);
-	}
-	label:has(:checked) {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-		font-weight: 620;
-	}
-	label:has(:focus-visible) {
-		outline: 2px solid currentColor;
-		outline-offset: 2px;
-	}
-	input {
-		position: absolute;
-		clip-path: inset(50%);
+	@container (min-width: 960px) {
+		.choose :global(.choices) {
+			grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(4, minmax(0, 1fr)) !important;
+		}
+		.linux {
+			grid-column: auto;
+			margin: 26px 0 0;
+		}
 	}
 	/* All in one place, so that the height stays as the choice changes. */
 	.all {
@@ -251,20 +239,8 @@ const systems = [
 			grid-template-columns: minmax(0, 1fr);
 			align-content: start;
 		}
-		.choices {
-			gap: 6px 5px;
-			padding: 14px 16px 0;
-			font-size: 13.5px;
-		}
-		.progress {
-			padding: 0 16px 14px;
-		}
-		label {
-			padding-inline: 10px;
-		}
-		.choices span {
-			flex-basis: 100%;
-			margin: 6px 0 0;
+		.choose {
+			padding-inline: 16px;
 		}
 		.keys {
 			gap: 18px;
@@ -299,8 +275,7 @@ const systems = [
 		}
 	}
 	@media print {
-		.choices,
-		.progress {
+		.choose {
 			display: none;
 		}
 		.stop .one[data-computer] {

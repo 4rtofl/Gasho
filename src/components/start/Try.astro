@@ -1051,6 +1051,12 @@ const sessions = [
 		color: #a3a3a3;
 	}
 
+	/* The name of the step is in the list beside it. */
+	@media (min-width: 1150.02px) {
+		.progress :global(.now strong) {
+			display: none;
+		}
+	}
 	/* Beside the steps, the window would be too small to read. The text of the step is above it. */
 	@media (max-width: 1150px) {
 		.try {

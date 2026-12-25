@@ -3,7 +3,6 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import ArrowDown from "@lucide/astro/icons/arrow-down";
 import Plus from "@lucide/astro/icons/plus";
 import Rss from "@lucide/astro/icons/rss";
 import Search from "@lucide/astro/icons/search";
@@ -41,35 +40,20 @@ const words = [
 >
 	<div class="page wrap">
 		<div class="intro">
-			<h1>{text("pages-changelog")}</h1>
+			<div class="title">
+				<h1>{text("pages-changelog")}</h1>
+				<a class="feed" href="/changelog/rss.xml"><Rss size={14} />RSS</a>
+			</div>
 			<p class="lead">{text("changelog-lead")}</p>
 			<search>
 				<label class="field"><Search size={16} /><input name="search" type="search" placeholder={text("changelog-search")} aria-label={text("changelog-search")} autocomplete="off" spellcheck="false" /></label>
+				<button type="button" data-major aria-pressed="false">{text("changelog-major")}</button>
 				<p class="count" role="status" data-says={text("changelog-found", { count: "{count}" })} data-says-none={text("changelog-not-found")}></p>
 			</search>
-			<div class="tools">
-				<button type="button" data-open={text("changelog-open")} data-close={text("changelog-close")}>{text("changelog-open")}</button>
-				<button type="button" data-major aria-pressed="false">{text("changelog-major")}</button>
-				<nav aria-label={text("changelog-older-name")}>
-					<span aria-hidden="true"><ArrowDown size={14} />{text("changelog-older")}</span>
-					<a href="#v1.100">1.100</a>
-					<a href="#v1.50">1.50</a>
-					<a href="#v1.0">1.0</a>
-					<a href="#hub">{text("changelog-older-first")}</a>
-				</nav>
-			</div>
-			<div class="about">
-			<details class="words">
-				<summary><Plus size={14} />{text("changelog-words")}</summary>
-				<dl>{words.map(([word, meaning]) => <><dt>{word}</dt><dd>{meaning}</dd></>)}</dl>
-			</details>
-			<a class="feed" href="/changelog/rss.xml"><Rss size={14} />RSS</a>
-			</div>
 		</div>
 
 		<div class="authors">
-			<p>{text("changelog-authors")}</p>
-			<ul>
+			<ul aria-label={text("changelog-authors")}>
 				{
 					authors.map((author, line) => (
 						<li>
@@ -105,20 +89,16 @@ const words = [
 				})
 			}
 		</div>
+
+		<details class="words">
+			<summary><Plus size={14} />{text("changelog-words")}</summary>
+			<dl>{words.map(([word, meaning]) => <><dt>{word}</dt><dd>{meaning}</dd></>)}</dl>
+		</details>
 	</div>
 </Page>
 
 <script>
 	import { find } from "../components/changelog/find.ts";
-
-	const releases = document.querySelectorAll<HTMLDetailsElement>(".release > details");
-	const button = document.querySelector<HTMLButtonElement>("[data-open]");
-	const { open: opens = "", close: closes = "" } = button?.dataset ?? {};
-	button?.addEventListener("click", () => {
-		const open = button.textContent === opens;
-		for (const release of releases) release.open = open;
-		button.textContent = open ? closes : opens;
-	});
 
 	const page = document.querySelector<HTMLElement>(".page");
 	const major = document.querySelector<HTMLButtonElement>("[data-major]");
@@ -133,13 +113,11 @@ const words = [
 	if (list && input && count) {
 		const { says = "", saysNone = "" } = count.dataset;
 		const show = () => {
-			const { versions, changes } = find(list, input.value);
+			const versions = find(list, input.value);
 			const typed = input.value.trim() !== "";
-			if (button) button.textContent = typed && changes > 0 ? closes : opens;
 			if (!typed) count.textContent = "";
 			else if (versions === 0) count.textContent = saysNone;
 			else count.textContent = says.replace("{count}", String(versions));
-			// The links to versions lead to rows that may be hidden now.
 			page?.setAttribute("data-found", typed ? String(versions) : "all");
 			const url = new URL(location.href);
 			if (typed) url.searchParams.set("q", input.value.trim());
@@ -172,9 +150,25 @@ const words = [
 	.intro {
 		padding: 48px 0 30px var(--indent);
 	}
+	.title {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 20px;
+	}
+	.feed {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 8px 0;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.feed:hover {
+		color: var(--ink);
+	}
 	.lead {
 		margin-top: 16px;
-		color: var(--ink-soft);
 		font-size: 16.5px;
 		line-height: 1.9;
 	}
@@ -182,18 +176,18 @@ const words = [
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px 20px;
-		margin-top: 28px;
+		gap: 10px 12px;
+		margin-top: 22px;
 	}
 	@media (scripting: none) {
-		search,
-		button {
+		search {
 			display: none;
 		}
 	}
 	.field {
 		display: flex;
-		flex: 0 1 420px;
+		flex: 1 1 140px;
+		max-width: 420px;
 		align-items: center;
 		gap: 11px;
 		padding: 0 14px;
@@ -222,8 +216,11 @@ const words = [
 		opacity: 1;
 	}
 	.count {
-		color: var(--ink-soft);
 		font-size: 14.5px;
+	}
+	/* It stays for screen readers, and leaves its gap to the field. */
+	.count:empty {
+		margin-left: -12px;
 	}
 	.list :global(::highlight(found)) {
 		text-decoration: underline 2px;
@@ -232,15 +229,8 @@ const words = [
 	.list :global([hidden]) {
 		display: none;
 	}
-	.tools {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 24px;
-		margin-top: 18px;
-	}
 	button {
-		height: 40px;
+		height: 46px;
 		padding: 0 16px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 8px;
@@ -262,64 +252,11 @@ const words = [
 		display: none;
 	}
 	[data-found]:not([data-found="all"]) [data-major],
-	[data-only-major] nav {
-		display: none;
-	}
-	nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 22px;
-		color: var(--ink-soft);
-		font-size: 14.5px;
-	}
-	nav a,
-	nav span {
-		padding: 8px 0;
-	}
-	nav span {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-	}
-	/* Wide enough to press, also "1.0". */
-	nav a {
-		margin-inline: -3px;
-		padding-inline: 3px;
-		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	nav a:hover {
-		text-decoration-color: currentColor;
-	}
-	.words summary:hover {
-		color: var(--ink);
-	}
-	.feed {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		padding: 8px 0;
-		color: var(--ink-soft);
-		font-size: 14.5px;
-	}
-	.feed:hover {
-		color: var(--ink);
-	}
-	.about {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 26px;
-		margin-top: 8px;
-	}
-	.words[open] {
-		width: 100%;
-	}
-	[data-found]:not([data-found="all"]) :is(nav, .about),
-	[data-found="0"] :is(.tools, .authors, .list) {
+	[data-found="0"] :is(.authors, .list, .words) {
 		display: none;
 	}
 	.words {
+		padding: 28px 0 0 var(--indent);
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
@@ -328,6 +265,9 @@ const words = [
 		align-items: center;
 		gap: 7px;
 		padding: 8px 0;
+	}
+	.words summary:hover {
+		color: var(--ink);
 	}
 	dl {
 		display: grid;
@@ -344,11 +284,6 @@ const words = [
 		position: relative;
 		padding: 0 0 22px var(--indent);
 	}
-	.authors p {
-		color: var(--ink-soft);
-		font-size: 13.5px;
-		line-height: 28px;
-	}
 	.authors li {
 		display: flex;
 		align-items: center;
@@ -359,7 +294,7 @@ const words = [
 	/* From the author's picture to the left and down. */
 	.start {
 		position: absolute;
-		top: calc(44px + var(--line-number) * 34px);
+		top: calc(16px + var(--line-number) * 34px);
 		bottom: -1px;
 		left: calc(var(--first-line) + var(--line-number) * var(--line-gap));
 		width: calc(var(--indent) - 8px - var(--first-line) - var(--line-number) * var(--line-gap));
@@ -415,27 +350,6 @@ const words = [
 		font-weight: 400;
 		line-height: 24px;
 	}
-	/* The names and the feed beside the buttons, and under them once they are open. */
-	@media (min-width: 1080px) {
-		.intro {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
-			column-gap: 26px;
-			align-items: end;
-		}
-		.intro > :not(.tools, .about),
-		.about:has([open]) {
-			grid-column: 1 / -1;
-		}
-		.about {
-			height: 40px;
-			align-items: center;
-		}
-		.about:has([open]) {
-			height: auto;
-			align-items: start;
-		}
-	}
 	@media (min-width: 861px) {
 		/* On the line of the larger row beside it. */
 		.day:has(+ .release > :global(.major)) h2,
@@ -451,7 +365,7 @@ const words = [
 			padding-bottom: 96px;
 		}
 		.intro {
-			padding: 36px 0 40px;
+			padding: 32px 0 26px;
 		}
 		.lead {
 			font-size: 15.5px;

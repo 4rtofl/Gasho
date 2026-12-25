@@ -43,7 +43,7 @@ Gasho は ADE（Agentic Development Environment）、つまり AI エージェ�
 
 この手順では、3 つとも同じマシンにインストールします。Gasho サーバーと `gasho-daemon` のインストール先はホームフォルダーなので、`sudo` は不要です。
 
-- エージェントを実行するマシンがスリープすると、[作業も停止します](https://gasho.app/machines/#stops)
+- エージェントを実行するマシンがスリープすると、[作業も停止します](https://gasho.app/how-it-works/#stops)
 - Windows のパソコンから操作する場合は、手順 1 と 2 を Mac か Linux のマシンで、手順 3 を Windows で行います
 - アプリの画面では、`gasho-daemon` をインストールしたマシンは「working server」と表示されます
 
@@ -82,7 +82,7 @@ gasho-daemon hooks install
 
 ## 3. アプリを接続する
 
-[ダウンロードのページの「ダウンロードできるファイル」](https://gasho.app/download/#files)から OS に合ったアプリをダウンロードし、展開します。現在配布しているのは、新機能を先に試せる Gasho Canary です。
+OS に合ったアプリ（[Mac](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-darwin-arm64.zip)・[Windows](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-windows-x64.zip)・[Linux](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-linux-x64.tar.gz)）をダウンロードし、展開します。現在配布しているのは、新機能を先に試せる Gasho Canary です。
 
 - Mac：`Gasho Canary.app` を「アプリケーション」フォルダーに移動して開きます
 - Windows：`gasho-gpui.exe` を開きます。SmartScreen の確認が表示されたら、「詳細情報」の「実行」を押します

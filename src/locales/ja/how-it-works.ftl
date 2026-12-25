@@ -2,9 +2,10 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-### 仕組みとデータの流れ (/how-it-works/): what goes where, what of it stays there, and what leaves the own machines.
+### 仕組みとデータの流れ (/how-it-works/): what goes where for one machine or more, what of it leaves the own machines, and
+### what goes on when one of them stops.
 
-how-it-works-about = 指示・回答・読み込んだコードは、自分のマシンと AI サービスの間でやり取りされます。データの経路と保存場所、外部のサービスや開発元に送信される内容を図で説明します。
+how-it-works-about = 指示・回答・読み込んだコードは、自分のマシンと AI サービスの間でやり取りされます。データの経路と保存場所を、マシンの台数ごとの図で説明します。外部に送信されるデータと、マシンが止まったときの動作も確認できます。
 how-it-works-heading = <span class="phrase">仕組みと</span><span class="phrase">データの流れ</span>
 how-it-works-says = 指示・回答・コードは、Gasho の開発元には送信されません。
 
@@ -57,16 +58,16 @@ how-it-works-prompt = 指示
 how-it-works-prompt-goes = アプリ → Gasho サーバー → gasho-daemon → エージェント
 how-it-works-prompt-kept = 全文はエージェントを実行するマシン
 how-it-works-prompt-kept-more = 先頭の { $keptLetters } 文字は、Gasho サーバーに { $eventDays } 日間残ります。日時を指定した指示は、送信するまで全文を保存します。
-how-it-works-prompt-to = エージェントの提供元
+how-it-works-prompt-to = AI サービス
 how-it-works-answer = 回答
 how-it-works-answer-goes = エージェント → gasho-daemon → Gasho サーバー → アプリ
 how-it-works-answer-kept = 全文はエージェントを実行するマシン
 how-it-works-answer-kept-more = 先頭の { $keptLetters } 文字は、Gasho サーバーの通知に { $notificationDays } 日間残ります。
-how-it-works-answer-to = エージェントの提供元と Anthropic
+how-it-works-answer-to = AI サービスと、見出しを作る Anthropic
 how-it-works-files = コード
 how-it-works-files-goes = アプリに表示した部分だけ
 how-it-works-files-kept = エージェントを実行するマシン
-how-it-works-files-to = エージェントの提供元と、push 先の GitHub
+how-it-works-files-to = AI サービスと、push 先の GitHub
 how-it-works-login = ログイン
 how-it-works-login-goes = ログイン後の認証情報は送信しない
 how-it-works-login-goes-more = アプリで入力したログインコードと API キーは、Gasho サーバーを経由します。
@@ -77,19 +78,23 @@ how-it-works-updates-goes = アプリと Gasho サーバーから外部サービ
 how-it-works-updates-kept = 保存なし
 how-it-works-updates-to = Gasho の配布サーバーと GitHub
 
-## The heads of both tables. The first of -to is also said before each service on a phone.
+# At the bottom of the figure, for the number of machines that is chosen: what it means for the work, and how to get there.
+how-it-works-one-says = パソコンを閉じると、作業も止まります。
+how-it-works-one-link = 1 台にインストールする手順を見る
+how-it-works-two-says = パソコンを閉じても、作業は続きます。
+how-it-works-two-link = 別のマシンにインストールする手順を見る
+how-it-works-many-says = ビルドや GPU の作業を、向いたマシンで実行できます。
+how-it-works-many-link = マシンを追加する手順を見る
 
+## What leaves the own machines. The first of -to is also said before each service on a phone.
+
+how-it-works-services = 外部に送信されるデータ
+how-it-works-services-says = Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけです。
+how-it-works-services-more = 送信される内容の詳細を見る
 how-it-works-data = データとタイミング
 how-it-works-to = 送信先
 how-it-works-stop = 無効にする方法
-how-it-works-cannot = 無効にする設定はなし
-
-## What goes to the services of others
-
-how-it-works-services = <span class="phrase">AI サービスなどに</span><span class="phrase">送信されるデータ</span>
-how-it-works-services-says = Claude Code の会話の記録と、会話の見出しを作るためのデータは、Anthropic に送信されます。
-how-it-works-services-more = 送信される内容の詳細を見る
-how-it-works-agent = エージェントの提供元
+how-it-works-agent = AI サービス
 how-it-works-anthropic = Anthropic
 how-it-works-work = 指示・回答・読み込んだファイル
 how-it-works-work-when = 作業中
@@ -106,46 +111,43 @@ how-it-works-screen-stop = 確認が表示されたときに断る
 how-it-works-image = 画像の取得リクエスト
 how-it-works-image-when = 回答に画像か、Issue・PR のカードがあるとき
 how-it-works-image-to = 画像の配信元
+how-it-works-image-stop = 無効にする設定はなし
 how-it-works-plugin = プラグインが送信するデータ
 how-it-works-plugin-when = 外部と通信するプラグインを使うとき
 how-it-works-plugin-to = プラグインごとに異なる
 how-it-works-plugin-stop = そのプラグインをインストールしない
+# What goes to who makes Gasho, all in one: the app, the page in the browser, the Gasho server and what installs them ask
+# at different times, and only the Gasho server can be told not to. Each of them is in docs/spec.md.
+how-it-works-release = 更新の確認とダウンロード
+how-it-works-release-when = Gasho の起動中と、インストール時・更新時
+how-it-works-release-to = 開発元（<code>gasho.4rtofl.org</code>）と GitHub
+how-it-works-release-stop = <a href="/docs/spec/#外部に送信されるデータ">Gasho サーバーの確認だけ無効にできる</a>
 
-## What goes to who makes Gasho
+## What goes on when a machine stops: a line for the work and one for the app, before, while and after
 
-how-it-works-developers = <span class="phrase">開発元に</span><span class="phrase">送信されるデータ</span>
-how-it-works-developers-says = 更新の確認と、ダウンロードのリクエストだけです。
-how-it-works-developers-more = 該当するソースコードを見る
-how-it-works-releases = <code>gasho.4rtofl.org</code>
-how-it-works-server = Gasho サーバーのバージョン
-how-it-works-server-when = { $serverUpdateMinutes } 分ごと
-how-it-works-server-stop = <a href="/docs/spec/#外部に送信されるデータ">Gasho サーバーの設定で無効にする</a>
-how-it-works-app = アプリの最新バージョンの確認
-how-it-works-app-when = アプリの起動時と { $appUpdateHours } 時間ごと
-how-it-works-web = ブラウザー用の画面のバージョン
-how-it-works-web-when = ブラウザーで「端末」の画面を開いたとき
-how-it-works-install = 現在のバージョンとマシンの種類
-how-it-works-install-when = インストール時・更新時
-how-it-works-install-to = <code>gasho.4rtofl.org</code> と GitHub
-how-it-works-install-stop = 更新しなければ送信されない
+how-it-works-stops = マシンが止まったときの動作
+how-it-works-stops-more = 止まったときの動作をすべて見る
+how-it-works-stops-before = 停止前
+how-it-works-stops-while = 停止中
+how-it-works-stops-after = 復帰後
+# For screen readers, where a line has no words
+how-it-works-stops-goes-on = 動作を継続
+how-it-works-stops-stopped = 停止
+how-it-works-stops-work = 作業
+how-it-works-stops-claude = Claude Code
+how-it-works-stops-others = ほかのエージェント
 
-## The connections between the machines
-
-how-it-works-connections = マシン同士の接続
-how-it-works-connections-outside = 外出先から接続する手順を見る
-how-it-works-connections-ports = 使用するポートを見る
-how-it-works-connections-item = 項目
-how-it-works-connections-text = 内容
-how-it-works-listens = 接続を受け付けるマシン
-how-it-works-listens-text = Gasho サーバーの 1 台だけ
-how-it-works-near = LAN の中での接続
-how-it-works-near-text = 設定なしで接続できる（<code>http://</code> の通信は暗号化されません）
-how-it-works-far = LAN の外からの接続
-how-it-works-far-text = Tailscale か HTTPS の設定が必要
-how-it-works-code = 接続に必要なもの
-how-it-works-code-text = Gasho サーバーで発行する登録コード
-how-it-works-can = 登録した端末でできること
-how-it-works-can-text = すべてのセッションの操作と、シェルのコマンドの実行（登録は後から取り消せます）
-
-how-it-works-stops = マシンが止まったときの影響を見る
-how-it-works-spec = 各プログラムの役割を見る
+how-it-works-stops-computer = 操作しているパソコンを閉じる
+how-it-works-stops-computer-short = 作業は続きます
+how-it-works-stops-computer-while = ほかのパソコンで開ける
+how-it-works-stops-computer-after = 閉じている間の回答を読める
+how-it-works-stops-sleep = エージェントを実行するマシンがスリープする
+how-it-works-stops-sleep-short = そのマシンの作業だけが止まります
+how-it-works-stops-sleep-while = 指示を送れない
+how-it-works-stops-sleep-after = 自動で再接続する
+how-it-works-stops-restart = エージェントを実行するマシンを再起動する
+how-it-works-stops-restart-short = 実行中の作業は中断されます
+how-it-works-stops-restart-claude-while = 送信待ちの指示は消える
+how-it-works-stops-restart-claude-after = 「過去の会話を開き直す」から再開する
+how-it-works-stops-restart-others-while = 送信待ちの指示は残る
+how-it-works-stops-restart-others-after = 送信待ちの指示を自動で送る

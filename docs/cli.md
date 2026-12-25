@@ -61,7 +61,7 @@ gasho-daemon session send issue-40 --text '続きを進めて' \
 | 状態 | 意味 |
 | --- | --- |
 | `busy` | 作業中 |
-| `waiting` | 確認または質問への回答待ち |
+| `waiting` | 確認待ち（質問への回答を待つ場合を含む） |
 | `idle` | 次の指示待ち（休止中を含む） |
 | `unknown` | 状態を取得できない |
 

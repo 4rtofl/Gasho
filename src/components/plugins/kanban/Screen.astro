@@ -214,6 +214,10 @@ const counts = (id: string, count: number) => {
 		gap: calc(8 * var(--u));
 		padding: 0 calc(8 * var(--u)) calc(8 * var(--u));
 	}
+	/* Where a card was that goes to another column. The cards below it close up (Card.astro). */
+	.gone {
+		position: absolute;
+	}
 	.none {
 		padding: calc(20 * var(--u)) calc(12 * var(--u));
 		border: 1px dashed #ffffff0f;

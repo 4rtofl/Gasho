@@ -30,8 +30,8 @@ plugins-make-button = ボタンのコードを書く
 plugins-make-button-when = <code>conversationEnd</code> に渡したコンポーネントが、会話の一番下に表示されます。<code>when</code> で、エージェントの待機中だけ表示するようにしています。
 plugins-make-install = ビルドして Gasho にインストールする
 plugins-make-install-done = <code>built</code> と <code>linked</code> が表示されれば完了です。
-plugins-make-install-see = Gasho でセッションを開くと、会話の下にボタンが表示されます。エージェントの作業中と回答待ちの間は表示されません。
-plugins-make-install-see-in-browser = ブラウザーで <code>http://127.0.0.1:{ $webPort }</code> を開き、セッションを選ぶと、会話の下にボタンが表示されます。登録コードを求められたら、<a href="/docs/hub-setup/#アプリとマシンを登録する">発行して入力します</a>。エージェントの作業中と回答待ちの間は表示されません。アプリには、まだ表示されません。
+plugins-make-install-see = Gasho でセッションを開くと、会話の下にボタンが表示されます。エージェントの作業中と確認待ちの間は表示されません。
+plugins-make-install-see-in-browser = ブラウザーで <code>http://127.0.0.1:{ $webPort }</code> を開き、セッションを選ぶと、会話の下にボタンが表示されます。登録コードを求められたら、<a href="/docs/hub-setup/#アプリとマシンを登録する">発行して入力します</a>。エージェントの作業中と確認待ちの間は表示されません。アプリには、まだ表示されません。
 plugins-make-more = ボタンを増やす
 plugins-make-more-watch = 次のコマンドを実行したままにすると、保存するたびに自動でビルドされます。
 plugins-make-more-save = 指示を 1 つ追加して保存すると、開いている画面のボタンが 3 つに増えます。

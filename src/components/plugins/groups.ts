@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { text } from "../../texts.ts";
+import type { PluginId } from "./catalog.ts";
 
 /** The plugins by what they are for, in the order that the page lists them. */
-export const groups: { id: string; name: string; ids: string[] }[] = [
+export const groups: { id: string; name: string; ids: PluginId[] }[] = [
 	{
 		id: "pulls",
 		name: text("plugins-group-pulls"),
@@ -18,4 +19,4 @@ export const groups: { id: string; name: string; ids: string[] }[] = [
 
 /** The place of a plugin among all of them. */
 const order = groups.flatMap(({ ids }) => ids);
-export const byOrder = (a: { id: string }, b: { id: string }) => order.indexOf(a.id) - order.indexOf(b.id);
+export const byOrder = (a: { id: PluginId }, b: { id: PluginId }) => order.indexOf(a.id) - order.indexOf(b.id);

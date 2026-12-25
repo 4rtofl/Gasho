@@ -19,14 +19,14 @@
 	--font: "Geist Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
 	--app-font: "Inter Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
 	--mono: "Geist Mono Variable", "Noto Sans JP Variable", ui-monospace, "Hiragino Sans", monospace;
-	--grain: url("/grain.png") 0 0 / 256px;
+	--grain: url("./grain.png") 0 0 / 256px;
 	/* The size of the heading of a section (components/SectionHead.astro). */
 	--heading: clamp(24px, max(3.4vw, min(6.2vw, 27px)), 44px);
 	color-scheme: dark;
 }
 @media (min-resolution: 1.5dppx) {
 	:root {
-		--grain: url("/grain.png") 0 0 / 128px;
+		--grain: url("./grain.png") 0 0 / 128px;
 	}
 }
 :root[data-theme="light"] {
@@ -73,7 +73,6 @@ body {
 	h1,
 	h2,
 	h3,
-	h4,
 	th,
 	dt,
 	[data-phrases] {
@@ -290,6 +289,17 @@ pre code {
 		--line-gap: 3px;
 		--indent: 62px;
 		--bend: 12px;
+	}
+}
+/* On a phone, closer to the edge, so that the words have more room, and the figures of the app go over the lines. */
+@media (max-width: 560px) {
+	.rails.close {
+		--first-line: 5px;
+		--line-gap: 3px;
+		--indent: 46px;
+		--bend: 6px;
+		--gap: 20px;
+		--beyond: var(--indent);
 	}
 }
 

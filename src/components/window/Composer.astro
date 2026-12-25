@@ -112,7 +112,7 @@ const {
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
-		background: var(--raised);
+		background: var(--surface);
 		content: "";
 	}
 	.pager {
@@ -138,8 +138,8 @@ const {
 		border-radius: calc(3 * var(--u));
 		background: #e3b341;
 		box-shadow:
-			0 0 0 calc(2 * var(--u)) var(--raised),
-			0 0 0 calc(3 * var(--u)) #fafafa;
+			0 0 0 calc(2 * var(--u)) var(--surface),
+			0 0 0 calc(3 * var(--u)) var(--text);
 	}
 	.done {
 		background: #56d364;
@@ -187,7 +187,7 @@ const {
 		height: calc(39 * var(--u));
 		margin-left: auto;
 		border-radius: 50%;
-		background: #262626;
+		background: var(--hover);
 		color: #8a8a8a;
 	}
 	.ready,

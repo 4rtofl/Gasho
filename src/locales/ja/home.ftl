@@ -34,12 +34,11 @@ home-dial-triggers = 自動処理のトリガー
 # What is to be seen in it, for those who do not see it.
 home-introduction = Gasho のホーム画面。3 台のマシンに 10 個のセッションがあり、5 個が作業中、1 個が確認待ち。確認待ちの「登録画面」が一覧の先頭に表示されている
 home-introduction-later = PR #42 のレビューで修正を依頼された
-home-introduction-beta = カンバンの列の変更は Beta 機能です。
 
 ## 自動処理のトリガー
 
 home-triggers = 自動処理のトリガーを選ぶ
-home-triggers-says = レビューの依頼、CI の失敗、時刻をきっかけに、Claude&nbsp;Code が作業を始めます。
+home-triggers-says = レビューの依頼、CI の失敗、時刻をトリガーに、Claude&nbsp;Code が作業を始めます。
 home-triggers-link = トリガーの一覧を見る
 
 # The figure: what was asked for once, in two lines, and what came of it at that time of the day.
@@ -57,7 +56,7 @@ home-day-review-result = 差分を読み、気になる点を 1 つ見つけま�
 ## エージェント
 
 home-agents = エージェントを使い分ける
-home-agents-says = Claude&nbsp;Code の利用上限に近づいたら、会話の途中で別のアカウントに切り替えられます。
+home-agents-says = Claude&nbsp;Code の使用量が上限に近づいたら、会話の途中で別のアカウントに切り替えられます。
 home-agents-link = エージェントの違いを見る
 
 home-agents-pick = エージェントを選ぶ

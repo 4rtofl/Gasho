@@ -44,7 +44,7 @@ plugins-steps = 手順
 # @until 4rtofl/Gasho.Epic#1678
 plugins-step-browser = <a href="/docs/hub-setup/#アプリとマシンを登録する">ブラウザーで Gasho を開く</a>
 plugins-step-add = サイドバーの「プラグイン」の「探す」で「{ $name }」を選び、「入れる」を押す
-plugins-permissions = 許可する操作
+plugins-permissions = 権限
 plugins-no-permissions = ありません。
 plugins-agents = 対応するエージェント
 plugins-usage = AI の使用量
@@ -54,8 +54,8 @@ plugins-neighbors = 前後のプラグイン
 
 plugins-kanban-use = 自分の対応が必要な worktree を見分ける
 plugins-kanban-lead = worktree と PR を、次に動くのが自分か、エージェントか、GitHub かで列に分けます。
-plugins-kanban-film = カンバン。readme のエージェントが回答待ちになると、カードが「自分の番」に戻る。og-image のカードから「Issue を実装する」を送ると「エージェント作業中」の列に移動し、PR が作成されると「GitHub 待ち」に移動する
-plugins-kanban-film-waits = 回答を待つカードは「自分の番」に移る
+plugins-kanban-film = カンバン。readme のエージェントが確認待ちになると、カードが「自分の番」に戻る。og-image のカードから「Issue を実装する」を送ると「エージェント作業中」の列に移動し、PR が作成されると「GitHub 待ち」に移動する
+plugins-kanban-film-waits = 確認待ちのカードは「自分の番」に移る
 plugins-kanban-film-send = カードから指示を送る
 plugins-kanban-rules = 列のルールを書き換える
 plugins-kanban-rules-says = カードを入れる列は、短いコードで決まります。書き換えて保存すると、開いているボードに反映されます。

@@ -152,15 +152,4 @@ const { past, arrives = false } = Astro.props;
 		background: var(--ink);
 		box-shadow: 0 0 0 4px var(--paper);
 	}
-	/* On a phone, closer to the edge, so that the words have more room, and the figures of the app go over the lines. */
-	@media (max-width: 560px) {
-		:global(.rails.close) {
-			--first-line: 5px;
-			--line-gap: 3px;
-			--indent: 46px;
-			--bend: 6px;
-			--gap: 20px;
-			--beyond: var(--indent);
-		}
-	}
 </style>

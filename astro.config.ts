@@ -5,6 +5,7 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+import { finds } from "./src/finds";
 import { fonts } from "./src/fonts";
 import { links } from "./src/links";
 import { locales } from "./src/locales";
@@ -15,7 +16,7 @@ import { sentences } from "./src/sentences";
 export default defineConfig({
 	site: "https://gasho.app",
 	trailingSlash: "always",
-	integrations: [locales(), sentences(), sitemap(), searched(), breaks(), links(), fonts()],
+	integrations: [locales(), sentences(), sitemap(), searched(), finds(), breaks(), links(), fonts()],
 	// The pictures of the authors. The build copies them, so that visitors' browsers do not ask GitHub.
 	image: { domains: ["avatars.githubusercontent.com"] },
 	// For docs/, whose links and tables GitHub shows as they are.

@@ -12,8 +12,12 @@ const keys = [
 	{ about: 9, keys: ["/model", "/effort"], does: text("terminal-keys-model") },
 	{ about: 3, keys: ["/resume"], does: text("terminal-keys-resume") },
 	{ about: 10, keys: ["/usage", "/context"], does: text("terminal-keys-usage") },
-	{ about: 8, keys: ["/<スキル>", "!<コマンド>", "/clear", "/compact"], does: text("terminal-keys-commands") },
-	{ about: 8, keys: ["@<パス>", text("terminal-keys-image")], does: text("terminal-keys-files") },
+	{
+		about: 8,
+		keys: [text("terminal-keys-skill"), text("terminal-keys-shell"), "/clear", "/compact"],
+		does: text("terminal-keys-commands"),
+	},
+	{ about: 8, keys: [text("terminal-keys-path"), text("terminal-keys-image")], does: text("terminal-keys-files") },
 	{ about: 4, keys: ["claude"], does: text("terminal-keys-start") },
 	{ about: 1, keys: ["cd", "ssh"], does: text("terminal-keys-folder") },
 ];

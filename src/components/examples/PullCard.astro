@@ -5,6 +5,7 @@
 
 // What the app shows of a pull request when the pointer rests on its number in an answer.
 import PullRequest from "@lucide/astro/icons/git-pull-request";
+import { html, text } from "../../texts.ts";
 
 interface Props {
 	number: number;
@@ -22,12 +23,12 @@ const green = Math.min(4, Math.round((added / (added + deleted)) * 5));
 <div class="pull">
 	<small><PullRequest size={14} />example/sample-app <u>#{number}</u></small>
 	<b>{title}</b>
-	<span class="by"><i>Y</i><strong>you</strong>が開きました</span>
+	<span class="by"><i>Y</i><Fragment set:html={html("examples-pull-by", { name: "you" })} /></span>
 	<div>
 		<span class="state"><PullRequest size={12} />Open</span>
 		<span class="added">+{added}</span><span class="deleted">−{deleted}</span>
 		<span class="squares">{[0, 1, 2, 3, 4].map((i) => <i class:list={{ deleted: i >= green }} />)}</span>
-		<span>{files} ファイル</span>
+		<span>{text("examples-pull-files", { count: files })}</span>
 	</div>
 	<code>{branch} → main</code>
 </div>
@@ -79,7 +80,7 @@ const green = Math.min(4, Math.round((added / (added + deleted)) * 5));
 		font-style: normal;
 		font-weight: 600;
 	}
-	strong {
+	.by :global(strong) {
 		color: #e5e5e5;
 		font-weight: 500;
 	}

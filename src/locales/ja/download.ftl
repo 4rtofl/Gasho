@@ -33,6 +33,9 @@ download-needs-macos = Apple シリコンの Mac に対応しています。
 download-needs-windows = x64 の Windows に対応しています。
 download-needs-linux = x86_64・glibc { $glibc } 以降（Ubuntu { $ubuntu } 以降、Debian 12 以降）に対応しています。
 download-app = アプリをダウンロード
+# Under the button: the system and the file, that is of a kind and a size.
+download-app-file = { $name }・{ $file }
+download-file = { $kind }・{ $megabytes } MB
 download-app-later = アプリを開くのは最後です。先に<a href="#command">下の手順</a>を実行してください。
 # @until 4rtofl/Gasho.Epic#1190
 download-installer = インストーラーをダウンロード
@@ -78,12 +81,30 @@ download-installer-heading = <span class="phrase">インストーラーで</span
 download-installer-says = 先に、エージェントを実行するマシンをスリープしない設定にし、次のものを用意します。
 download-installer-without = SSH を使わずにインストールする
 download-key = SSH をパスワード認証で使っている場合
+# In a command: whom to connect as, and where.
+download-key-who = <ユーザー名>@<アドレス>
 download-key-text = このパソコンのターミナル（Windows では PowerShell）で実行します。すでに鍵がある場合、1 行目は不要です。
 download-vps = VPS など、LAN の外にあるマシンにインストールする場合
 download-vps-first = そのマシンとこのパソコンに <a href="https://tailscale.com/download">Tailscale</a> をインストールし、同じアカウントでログインします。
 download-vps-second = そのマシンで次のコマンドを実行します。最後に、接続用のアドレスが表示されます。
 download-vps-third = このパソコンから、<code>ssh ユーザー名@アドレス</code> で一度接続します。インストーラーでは、「＋」から同じ <code>ユーザー名@アドレス</code> を追加します。
 download-screen = インストーラーの画面
+# The picture of the installer. The first is for screen readers.
+download-board = インストーラーのダッシュボード。マシンを行、プログラムを列にした表に、インストール済みのバージョンと「インストール」のボタンが並ぶ
+download-board-name = Gasho インストーラー
+download-board-channel = { $version } · Beta チャネル
+download-board-look = 更新を調べる
+download-board-machines = マシン
+download-board-count = { $count } 台
+download-board-add = マシンを足す
+download-board-newer = { $version } が出ています
+download-board-update = 1 つを更新する
+download-board-app = Desktop アプリ
+download-board-here = このコンピューター
+download-board-install = インストール
+download-board-logged-in = ログイン済み
+download-board-login = ログインする
+download-board-none = —：そのマシンには入れられません。Hub は 1 台にだけ入ります。
 download-on = 対応 OS
 
 download-step-daemon = エージェントを実行するマシン

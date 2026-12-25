@@ -8,25 +8,26 @@ import CircleCheck from "@lucide/astro/icons/circle-check";
 import PanelsTopLeft from "@lucide/astro/icons/panels-top-left";
 import Plus from "@lucide/astro/icons/plus";
 import Server from "@lucide/astro/icons/server";
+import { text } from "../../texts.ts";
 import { newestVersions } from "../changelog/releases.ts";
 
 const columns = [
 	{ name: "Hub", program: "gasho-hub" },
 	{ name: "Daemon", program: "gasho-daemon" },
-	{ name: "Desktop アプリ", program: "Gasho.GPUI" },
+	{ name: text("download-board-app"), program: "Gasho.GPUI" },
 	{ name: "Senju", program: "gasho-senju" },
 	{ name: "Claude Code", program: "claude" },
 ];
 const [latest] = await newestVersions();
 /** What a cell shows: a version that is in, a newer one, a button, or nothing that can go in. */
 const none = { kind: "none", text: "—" };
-const put = { kind: "action", text: "インストール" };
+const put = { kind: "action", text: text("download-board-install") };
 const current = (text: string) => ({ kind: "in", text });
 const old = { kind: "old", text: `→ ${latest}` };
-const loggedIn = { kind: "in", text: "ログイン済み" };
+const loggedIn = { kind: "in", text: text("download-board-logged-in") };
 const machines = [
 	{
-		name: "このコンピューター",
+		name: text("download-board-here"),
 		system: "macOS 26.2 · arm64",
 		here: true,
 		cells: [none, put, current(latest), put, none],
@@ -40,21 +41,21 @@ const machines = [
 	{
 		name: "gpu-server",
 		system: "Ubuntu 24.04 · x86_64",
-		cells: [none, current(latest), none, none, { kind: "action", text: "ログインする" }],
+		cells: [none, current(latest), none, none, { kind: "action", text: text("download-board-login") }],
 	},
 ];
 ---
 
-<div class="installer" role="img" aria-label="インストーラーのダッシュボード。マシンを行、プログラムを列にした表に、インストール済みのバージョンと「インストール」のボタンが並ぶ">
+<div class="installer" role="img" aria-label={text("download-board")}>
 	<div class="band" aria-hidden="true">
-		<img src="/icon.svg" alt="" /><b>Gasho インストーラー</b><span class="version">{latest} · Beta チャネル</span><span>更新を調べる</span>
+		<img src="/icon.svg" alt="" /><b>{text("download-board-name")}</b><span class="version">{text("download-board-channel", { version: latest })}</span><span>{text("download-board-look")}</span>
 	</div>
 	<div class="body" aria-hidden="true">
-		<div class="heading"><b>マシン</b><span>{machines.length} 台</span><span class="button"><Plus size={15} />マシンを足す</span></div>
-		<div class="update"><b>{latest} が出ています</b><span class="button filled">1 つを更新する</span></div>
+		<div class="heading"><b>{text("download-board-machines")}</b><span>{text("download-board-count", { count: machines.length })}</span><span class="button"><Plus size={15} />{text("download-board-add")}</span></div>
+		<div class="update"><b>{text("download-board-newer", { version: latest })}</b><span class="button filled">{text("download-board-update")}</span></div>
 		<div class="table">
 			<div class="row head">
-				<span class="machine">マシン</span>
+				<span class="machine">{text("download-board-machines")}</span>
 				{columns.map(({ name, program }) => <span class="cell">{name}<small>{program}</small></span>)}
 			</div>
 			{
@@ -73,7 +74,7 @@ const machines = [
 				))
 			}
 		</div>
-		<p>—：そのマシンには入れられません。Hub は 1 台にだけ入ります。</p>
+		<p>{text("download-board-none")}</p>
 	</div>
 </div>
 

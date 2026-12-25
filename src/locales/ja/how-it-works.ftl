@@ -2,11 +2,80 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-### 仕組みとデータの流れ (/how-it-works/). What is in the figure is in src/components/how/.
+### 仕組みとデータの流れ (/how-it-works/): what goes where, what of it stays there, and what leaves the own machines.
 
 how-it-works-about = 指示・回答・読み込んだコードは、自分のマシンと AI サービスの間でやり取りされます。データの経路と保存場所、外部のサービスや開発元に送信される内容を図で説明します。
 how-it-works-heading = <span class="phrase">仕組みと</span><span class="phrase">データの流れ</span>
 how-it-works-says = 指示・回答・コードは、Gasho の開発元には送信されません。
+
+## The figure: the parts of Gasho on the own machines, the services outside, and the way of what is chosen
+
+# What there is to choose, and for screen readers what the two lists are called.
+how-it-works-choose-data = 表示するデータ
+how-it-works-choices-data = データ
+how-it-works-choose-machines = マシンの数
+how-it-works-choices-machines = マシン
+how-it-works-one = 1 台
+how-it-works-two = 2 台
+how-it-works-many = 3 台以上
+# For screen readers.
+how-it-works-figure = アプリ・Gasho サーバー・gasho-daemon・エージェントは自分のマシンにあり、AI サービス・GitHub・Gasho の配布サーバーは外部にあることを示す図
+how-it-works-inside = 自分のマシン
+how-it-works-outside = 外部サービス
+how-it-works-way = 選択したデータの経路
+# The boxes. On a phone, there is only room for what is -short.
+how-it-works-app-does = 画面を表示
+how-it-works-server-does = 通信を中継
+how-it-works-daemon-does = セッションを管理
+how-it-works-agents = エージェント
+how-it-works-agents-first = Claude Code など
+how-it-works-agents-second = Codex など
+how-it-works-ai = AI サービス
+how-it-works-ai-names = Anthropic・OpenAI など
+how-it-works-ai-names-short = Anthropic など
+how-it-works-github-has = コード・PR・カタログ
+how-it-works-github-has-short = コード・PR など
+how-it-works-gasho = Gasho の配布
+how-it-works-never = 送信なし
+# Whose the machines around the boxes are.
+how-it-works-one-machine = 1 台の Mac か Linux
+how-it-works-always-on = 常時稼働のマシン（Mac か Linux）
+how-it-works-always-on-short = 常時稼働の 1 台
+# On the boxes that keep something.
+how-it-works-keeps-all = 保存：全文
+how-it-works-keeps-first = 保存：先頭 { $keptLetters } 文字
+how-it-works-keeps-record = 保存：会話の記録
+how-it-works-keeps-repository = 保存：リポジトリ
+how-it-works-keeps-login = 保存：ログイン情報
+
+# Under the figure, for what is chosen: the way that it goes, where it is kept, and who gets it outside. A way is broken
+# only after its arrows.
+how-it-works-goes = 経路
+how-it-works-kept = 保存場所
+how-it-works-sent = 外部の送信先
+how-it-works-prompt = 指示
+how-it-works-prompt-goes = アプリ → Gasho サーバー → gasho-daemon → エージェント
+how-it-works-prompt-kept = 全文はエージェントを実行するマシン
+how-it-works-prompt-kept-more = 先頭の { $keptLetters } 文字は、Gasho サーバーに { $eventDays } 日間残ります。日時を指定した指示は、送信するまで全文を保存します。
+how-it-works-prompt-to = エージェントの提供元
+how-it-works-answer = 回答
+how-it-works-answer-goes = エージェント → gasho-daemon → Gasho サーバー → アプリ
+how-it-works-answer-kept = 全文はエージェントを実行するマシン
+how-it-works-answer-kept-more = 先頭の { $keptLetters } 文字は、Gasho サーバーの通知に { $notificationDays } 日間残ります。
+how-it-works-answer-to = エージェントの提供元と Anthropic
+how-it-works-files = コード
+how-it-works-files-goes = アプリに表示した部分だけ
+how-it-works-files-kept = エージェントを実行するマシン
+how-it-works-files-to = エージェントの提供元と、push 先の GitHub
+how-it-works-login = ログイン
+how-it-works-login-goes = ログイン後の認証情報は送信しない
+how-it-works-login-goes-more = アプリで入力したログインコードと API キーは、Gasho サーバーを経由します。
+how-it-works-login-kept = エージェントを実行するマシン
+how-it-works-login-to = ログインした AI サービス
+how-it-works-updates = 更新の確認
+how-it-works-updates-goes = アプリと Gasho サーバーから外部サービスへ
+how-it-works-updates-kept = 保存なし
+how-it-works-updates-to = Gasho の配布サーバーと GitHub
 
 ## The heads of both tables. The first of -to is also said before each service on a phone.
 

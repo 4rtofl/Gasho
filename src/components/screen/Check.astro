@@ -10,80 +10,124 @@ import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import List from "@lucide/astro/icons/list";
 import MonitorSmartphone from "@lucide/astro/icons/monitor-smartphone";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
-import { ANSWERED, calls, decide, policies, type State, TAKES, words } from "./rules.ts";
+import { ANSWERED, type Call, calls, decide, policies, type Said, type State, TAKES } from "./rules.ts";
+
+const names = {
+	off: text("screen-policy-off"),
+	ask: text("screen-policy-ask"),
+	view: text("screen-policy-view"),
+	operate: text("screen-policy-operate"),
+};
+const abouts = {
+	off: text("screen-policy-off-says"),
+	ask: text("screen-policy-ask-says"),
+	view: text("screen-policy-view-says"),
+	operate: text("screen-policy-operate-says"),
+};
+const levels = { view: text("screen-level-view"), operate: text("screen-level-operate") };
+const does: Record<Call, [does: string, about: string]> = {
+	look: [text("screen-call-look"), text("screen-call-look-says")],
+	field: [text("screen-call-field"), text("screen-call-field-says")],
+	type: [text("screen-call-type"), text("screen-call-type-says")],
+	press: [text("screen-call-press"), text("screen-call-press-says")],
+	zoom: [text("screen-call-zoom"), text("screen-call-zoom-says")],
+};
+const wants = { view: text("screen-wants-view"), operate: text("screen-wants-operate") };
+const said: Said = {
+	waits: text("screen-waits"),
+	done: text("app-done"),
+	refused: {
+		stopped: text("screen-refused-stopped"),
+		off: text("screen-refused-off"),
+		denied: text("screen-refused"),
+	},
+	wants,
+	free: text("screen-goes-free"),
+	granted: text("screen-goes-granted"),
+	asks: { view: text("screen-asks-view"), operate: text("screen-asks-operate") },
+	answer: text("screen-asks-answer"),
+	again: text("screen-asks-again"),
+	through: Array.from({ length: calls.length + 1 }, (_, asked) =>
+		text("screen-through", { calls: calls.length, asked }),
+	),
+	stopped: text("screen-stopped"),
+	off: text("screen-off"),
+	denied: { view: text("screen-denied-view"), operate: text("screen-denied-operate") },
+};
 
 /** How long it is there with each choice: until it is through, and then for its end to be read. */
-const scenes = policies.map(({ id, name }) => {
-	const state: State = { policy: id, refused: false, stopped: false };
+const scenes = policies.map((policy) => {
+	const state: State = { policy, refused: false, stopped: false };
 	let length = 4500;
 	for (const { level } of calls) {
 		const answer = decide(state, level);
-		if (typeof answer === "object") break;
+		if (answer !== "goes" && answer !== "asks") break;
 		if (answer === "asks") {
 			state.granted = level;
 			length += ANSWERED;
 		}
 		length += TAKES;
 	}
-	return { name, length };
+	return { name: names[policy], length };
 });
 ---
 
-<div class="check" data-stage="done" data-doing={calls.length - 1}>
+<div class="check" data-stage="done" data-doing={calls.length - 1} data-said={JSON.stringify(said)}>
 	<fieldset>
-		<legend>test-pc の操作をどこまで許可するか</legend>
+		<legend>{text("screen-policy")}</legend>
 		<div class="policies">
-			{policies.map(({ id, name, about }) => (
-				<label><input type="radio" name="policy" value={id} checked={id === "ask"} autocomplete="off" /><b>{name}{id === "ask" && <small>既定</small>}</b><span>{about}</span></label>
+			{policies.map((id) => (
+				<label><input type="radio" name="policy" value={id} checked={id === "ask"} autocomplete="off" /><b>{names[id]}{id === "ask" && <small>{text("app-default")}</small>}</b><span>{abouts[id]}</span></label>
 			))}
 		</div>
 	</fieldset>
-	<div class="progress"><Controls choices scenes={scenes} now={policies.findIndex(({ id }) => id === "ask")} /></div>
+	<div class="progress"><Controls choices scenes={scenes} now={policies.indexOf("ask")} /></div>
 
 	<div class="result">
-		<output aria-live="polite" data-says>Claude が 5 回の操作で動作を確認しました。</output>
-		<button type="button" data-again hidden>最初から試す</button>
+		<output aria-live="polite" data-says>{text("screen-checked", { calls: calls.length })}</output>
+		<button type="button" data-again hidden>{text("screen-try-again")}</button>
 	</div>
 
 	<div class="both">
 		<div class="gasho">
-			<div class="head"><h2>手元の Gasho</h2></div>
+			<div class="head"><h2>{text("screen-own-gasho")}</h2></div>
 			<div class="app">
-				<div class="turn"><small>1 件目 · あなた · 14:02</small>test-pc で、パスワードを間違えてもクラッシュしないか確認して</div>
-				<div class="reply"><small>Claude の回答 · 14:03</small>パスワードを間違えてもクラッシュせず、入力欄の下にエラーメッセージが表示されました。</div>
+				<div class="turn"><small>{text("app-prompt", { count: 1, time: "14:02" })}</small>{text("screen-check-request")}</div>
+				<div class="reply"><small>{text("screen-check-answered", { time: "14:03" })}</small>{text("screen-check-answer")}</div>
 				<div class="composer">
-					<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />一覧</div>
+					<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />{text("app-list")}</div>
 					<div class="card" data-card>
 						<MonitorSmartphone />
 						<div>
-							<small class="kind">画面の許可</small>
-							<b>test-pc の画面を<span data-asks>見る</span></b>
-							<small class="note" data-note hidden>操作を許可すると、画面を見ることも許可されます。</small>
+							<small class="kind">{text("screen-permission")}</small>
+							<b data-asks>{wants.view}</b>
+							<small class="note" data-note hidden>{text("screen-permission-note")}</small>
 						</div>
 						<div class="buttons">
-							<button type="button" class="primary" data-answer="once">今回だけ</button>
-							<button type="button" data-answer="always">このセッションのあいだ</button>
-							<button type="button" class="deny" data-answer="deny">断る</button>
+							<button type="button" class="primary" data-answer="once">{text("screen-answer-once")}</button>
+							<button type="button" data-answer="always">{text("screen-answer-always")}</button>
+							<button type="button" class="deny" data-answer="deny">{text("screen-answer-deny")}</button>
 						</div>
 					</div>
-					<span class="field" aria-hidden="true"><span class="while">割り込んで</span><span class="after">続けて</span>指示する</span>
+					<span class="field" aria-hidden="true"><span class="while">{text("app-interrupt")}</span><span class="after">{text("app-continue")}</span></span>
 				</div>
 			</div>
 		</div>
 
 		<div class="computer">
-			<div class="head"><h2>test-pc の画面</h2><span class="mark" aria-hidden="true"></span><button type="button" data-stop hidden>停止</button></div>
-			<div class="screen" role="img" aria-label="test-pc の画面。sample-app のログイン画面が開いている"><div class="desk">
+			<div class="head"><h2>{text("screen-computer")}</h2><span class="mark" aria-hidden="true"></span><button type="button" data-stop hidden>{text("app-stop")}</button></div>
+			<div class="screen" role="img" aria-label={text("screen-computer-says")}><div class="desk">
 				<div class="window">
 					<div class="title"><i></i><i></i><i></i>sample-app</div>
-					<b>ログイン</b>
-					<span class="label">メールアドレス</span>
+					<b>{text("screen-login")}</b>
+					<span class="label">{text("screen-login-mail")}</span>
 					<span class="input">user@example.com</span>
-					<span class="label">パスワード</span>
+					<span class="label">{text("screen-login-password")}</span>
 					<span class="input password on" data-from="1"><span class="dots on" data-from="2">{[..."wrong"].map((_, i) => <i style={`--i: ${i}`}></i>)}</span></span>
-					<span class="wrong on" data-from="3">パスワードが違います。もう一度入力してください。</span>
-					<span class="login on" data-from="3">ログイン</span>
+					<span class="wrong on" data-from="3">{text("screen-login-wrong")}</span>
+					<span class="login on" data-from="3">{text("screen-login")}</span>
 				</div>
 				<svg class="pointer" viewBox="0 0 24 24"><path d="M4 2.5v17l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.3z" /></svg>
 				<i class="press"></i>
@@ -93,10 +137,10 @@ const scenes = policies.map(({ id, name }) => {
 		</div>
 	</div>
 
-	<div class="heads" aria-hidden="true"><span>エージェントの操作</span><span>内容</span><span>必要な許可</span><span>結果</span></div>
+	<div class="heads" aria-hidden="true"><span>{text("screen-calls-does")}</span><span>{text("screen-calls-about")}</span><span>{text("screen-calls-needs")}</span><span>{text("screen-calls-result")}</span></div>
 	<ol>
-		{calls.map(({ level, does, about }) => (
-			<li data-call="done"><span class="does">{does}</span><span class="about">{about}</span><span class="level">{words[level]}</span><span class="end" data-result>完了</span></li>
+		{calls.map(({ id, level }) => (
+			<li data-call="done"><span class="does">{does[id][0]}</span><span class="about">{does[id][1]}</span><span class="level">{levels[level]}</span><span class="end" data-result>{said.done}</span></li>
 		))}
 	</ol>
 </div>

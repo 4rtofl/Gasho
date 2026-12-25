@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../texts.ts";
 import { repositories } from "../home/sample.ts";
 
 /** The made-up worktrees on the machines the figure of the top page has them on. */
@@ -28,39 +29,60 @@ export const machines = Object.entries(where).map(([name, on]) => ({
 /** The machine the Gasho server is on. */
 export const server = "mac-mini";
 export const viewers = [
-	{ id: "macbook", name: "自分の MacBook" },
-	{ id: "windows", name: "会社の Windows" },
+	{ id: "macbook", name: text("sample-own-macbook") },
+	{ id: "windows", name: text("sample-work-windows") },
 ] as const;
 
 /** What is switched off in each scene of the figure. The first is there when the page opens. */
 export const cases = [
-	{ name: "自分の MacBook を閉じる", asleep: [], closed: ["macbook"] },
-	{ name: "2 台のパソコンで開く", asleep: [], closed: [] },
-	{ name: "gpu-server がスリープする", asleep: ["gpu-server"], closed: [] },
-	{ name: "mac-mini がスリープする", asleep: [server], closed: [] },
+	{ name: text("machines-case-closed"), asleep: [], closed: ["macbook"] },
+	{ name: text("machines-case-open"), asleep: [], closed: [] },
+	{ name: text("machines-case-gpu"), asleep: ["gpu-server"], closed: [] },
+	{ name: text("machines-case-server"), asleep: [server], closed: [] },
 ] satisfies { name: string; asleep: string[]; closed: string[] }[];
 
 /** Not broken at their hyphens. */
-const names = (all: string[]) => all.join(" と ").replaceAll("-", "-\u2060");
+const names = (all: string[]) =>
+	all.reduce((these, last) => text("machines-tell-names", { these, last })).replaceAll("-", "-\u2060");
 
 /** What the reader sees when some of the machines sleep and some of the computers are closed. */
 export function tell(asleep: string[], closed: string[]) {
 	const awake = machines.filter(({ name }) => !asleep.includes(name));
 	const work =
 		awake.length === machines.length
-			? `${machines.reduce((sum, { count }) => sum + count, 0)} 個のセッションが ${machines.length} 台のマシンで動いています。`
+			? text("machines-tell-all-work", {
+					sessions: machines.reduce((sum, { count }) => sum + count, 0),
+					machines: machines.length,
+				})
 			: awake.length === 0
-				? "すべてのマシンの作業が止まっています。"
-				: `${names(asleep)} の作業は止まり、${names(awake.map(({ name }) => name))} の作業は続いています。`;
+				? text("machines-tell-none-work")
+				: text("machines-tell-some-work", {
+						asleep: names(asleep),
+						awake: names(awake.map(({ name }) => name)),
+					});
 	const open = viewers.filter(({ id }) => !closed.includes(id));
 	const seen = asleep.includes(server)
-		? `Gasho\u00a0サーバーが ${names([server])} で動いているため、アプリからは様子を見られません。`
+		? // Its name is not broken either.
+			text("machines-tell-no-server", { server: names([server]) }).replace("Gasho ", "Gasho\u00a0")
 		: open.length === 0
-			? "アプリを閉じている間も作業は続き、次に開いたときに回答と確認が表示されます。"
+			? text("machines-tell-all-closed")
 			: closed.length > 0
-				? `${viewers.find(({ id }) => closed.includes(id))?.name} を閉じても、${open[0]?.name} から同じ一覧を開いて指示を送れます。`
+				? text("machines-tell-one-closed", {
+						closed: viewers.find(({ id }) => closed.includes(id))?.name ?? "",
+						open: open[0]?.name ?? "",
+					})
 				: asleep.length > 0
-					? `一覧に「オフライン」と表示され、${names(asleep)} には指示を送れません。`
-					: "どちらのパソコンにも同じ一覧が表示されます。片方で確認に答えると、もう片方の画面からも消えます。";
+					? text("machines-tell-offline", { asleep: names(asleep) })
+					: text("machines-tell-both-open");
 	return work + seen;
 }
+
+/** Every choice of some of them, in their order. */
+const some = (all: string[]) =>
+	Array.from({ length: 2 ** all.length }, (_, choice) => all.filter((_, i) => choice & (1 << i)));
+/** All that `tell` can say, by the names of what is off: "gpu-server windows". */
+export const told = Object.fromEntries(
+	some(machines.map(({ name }) => name)).flatMap((asleep) =>
+		some(viewers.map(({ id }) => id)).map((closed) => [[...asleep, ...closed].join(" "), tell(asleep, closed)]),
+	),
+);

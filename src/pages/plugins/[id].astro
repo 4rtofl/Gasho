@@ -9,7 +9,7 @@ import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import InBrowser from "../../components/home/InBrowser.astro";
-import { browserOnly, type Plugin, plugins } from "../../components/plugins/catalog.ts";
+import { browserOnly, headingOf, type Plugin, plugins } from "../../components/plugins/catalog.ts";
 import { buttons, demos } from "../../components/plugins/demos.ts";
 import { byOrder } from "../../components/plugins/groups.ts";
 import { mores } from "../../components/plugins/mores.ts";
@@ -34,7 +34,7 @@ interface Props {
 	next: Plugin;
 }
 const { plugin, previous, next } = Astro.props;
-const { id, name, genre, lead, gh, agents, needs, usage, begin = [], permissions = {}, node, inApp } = plugin;
+const { id, name, lead, gh, agents, needs, usage, begin = [], permissions = {}, node, inApp } = plugin;
 
 const required = [
 	html("plugins-need-gasho"),
@@ -44,10 +44,8 @@ const required = [
 ];
 const steps = [...(inApp ? [] : [html("plugins-step-browser")]), text("plugins-step-add", { name }), ...begin];
 const uses = Object.entries(permissions);
-/** Its heading there. The themes share one. */
-const details = genre === "テーマ" ? genre : name.toLowerCase().replaceAll(" ", "-");
 const links = [
-	[text("plugins-details"), `/docs/published-plugins/#${details}`],
+	[text("plugins-details"), `/docs/published-plugins/#${headingOf(plugin)}`],
 	[text("plugins-source"), `https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`],
 	...(inApp ? [] : [[text("plugins-app-soon"), "https://github.com/4rtofl/Gasho.Epic/issues/1678"] as const]),
 ] as const;

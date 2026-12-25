@@ -35,16 +35,16 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 | トップページ                              | `src/pages/index.astro` と、図の `src/components/home/`                                                                                                                                                            |
 | Gasho 本体から来る値                      | `src/facts.ts`。有効期限・上限・ポート・ファイルサイズなどと、その参照元。ページと図はここから読む                                                                                                                 |
 | インストールのコマンド                    | `src/install.ts`                                                                                                                                                                                                   |
-| トップページの 6 つの項目                 | `src/components/home/topics.ts`。円の図の名前と線の順番にも使われる。`index.astro` のセクションの見出しにも同じ名前を入れる（ないとビルドが失敗する）。並べ替える場合は、セクションの順番も合わせる                |
+| トップページの 6 つの項目                 | 名前は `home.ftl` の `home-dial-`、線の順番は `src/components/home/topics.ts`。同じ名前をセクションの見出しにも入れる（ないとビルドが失敗する）。並べ替える場合は、`index.astro` のセクションの順番も合わせる      |
 | トップページの動画に表示するアプリの画面  | `src/components/window/`。動作の順番と時間は `scenes.ts`                                                                                                                                                           |
-| その他のページ                            | `src/pages/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）。文は `src/locales/ja/<ページ名>.ftl`（ないページは、まだコードにある）                                         |
+| その他のページ                            | `src/pages/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）。文は `src/locales/ja/<ページ名>.ftl`                                                                           |
 | 図に表示する架空の worktree・PR・マシン   | `src/components/home/sample.ts`・`board.ts`。すべての図で共通                                                                                                                                                      |
 | よくある質問                              | `src/locales/ja/faq.ftl`。書き方は「[サイトの文を編集する](#サイトの文を編集する)」を参照。質問の順番は `src/components/faq/questions.ts`                                                                          |
 | Docs                                      | `docs/`。書き方は「[Docs を編集する](#docs-を編集する)」を参照                                                                                                                                                     |
 | エージェント向けの一覧                    | `src/pages/llms.txt.ts`。Docs の一覧は `docs/` から生成し、Markdown も `/docs/<ファイル名>.md` で配信する                                                                                                          |
 | 検索で見つからない語                      | `src/components/docs/search.ts` の `also` に言い換えを追加する                                                                                                                                                     |
 | Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
-| プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-make.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
+| プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-<ID>.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
 | ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` にも追加する                                                                                    |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
@@ -109,7 +109,7 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 
 ## サイトの文を編集する
 
-サイトの文は、`src/locales/ja/` の `.ftl` ファイル（[Fluent](https://projectfluent.org/)）に、ページごとに分け、識別子を付けて記述します。まだ移していないページの文は、各ページのコードにあります。
+サイトの文は、`src/locales/ja/` の `.ftl` ファイル（[Fluent](https://projectfluent.org/)）に、ページごとに分け、識別子を付けて記述します。コードに日本語の文を直接書くと、`npm run check` と `npm run build` が、そのファイルと行を表示して止まります。
 
 ```ftl
 # @until 4rtofl/Gasho.Epic#1565

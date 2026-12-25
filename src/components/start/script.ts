@@ -4,7 +4,7 @@
 
 import { loop } from "../film/loop.ts";
 import { motion } from "../film/motion.ts";
-import { screens, steps, times } from "./steps.ts";
+import { screens, times } from "./steps.ts";
 
 const firstOf = (step: number) => screens.findIndex((screen) => screen.step === step);
 
@@ -29,8 +29,8 @@ export function run(root: HTMLElement) {
 			if (i === screen.step) item.setAttribute("aria-current", "step");
 			else item.removeAttribute("aria-current");
 		});
-		const { title = "", press = "", wait = "" } = steps[screen.step] ?? {};
-		if (says) says.textContent = "goesOn" in screen ? wait : `${title}。${press}`;
+		const { now = "", wait = "" } = items[screen.step]?.dataset ?? {};
+		if (says) says.textContent = "goesOn" in screen ? wait : now;
 	}
 
 	const player = loop(root, {

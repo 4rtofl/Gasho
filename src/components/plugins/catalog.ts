@@ -42,6 +42,10 @@ export function monogram(name: string) {
 	return capitals.length >= 2 ? capitals.slice(0, 2).join("") : first.slice(0, 1).toUpperCase();
 }
 
+/** Its heading in docs/published-plugins.md. The themes share one. */
+export const headingOf = ({ name, genre }: Plugin) =>
+	genre === "テーマ" ? genre : name.toLowerCase().replaceAll(" ", "-");
+
 /** The genres, as the app lists them. */
 export const genres = ["連携", "作業の管理", "監視", "見た目", "開発ツール", "テーマ", "その他"];
 

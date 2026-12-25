@@ -12,22 +12,23 @@ import List from "@lucide/astro/icons/list";
 import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
 import PencilLine from "@lucide/astro/icons/pencil-line";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 
 const kinds = [
-	{ id: "permission", name: "権限の確認", length: 8000 },
-	{ id: "question", name: "質問", length: 10_000 },
-	{ id: "plan", name: "計画の承認", length: 11_000 },
+	{ id: "permission", name: text("app-permission"), length: 8000 },
+	{ id: "question", name: text("docs-answers-question"), length: 10_000 },
+	{ id: "plan", name: text("docs-answers-plan"), length: 11_000 },
 ];
 const options = [
-	{ name: "入力欄の下に表示（推奨）", about: "ほかの入力エラーと同じ表示方法です。" },
-	{ name: "画面上部に表示", about: "画面を閉じるまで表示されます。" },
+	{ name: text("docs-answers-under"), about: text("docs-answers-under-about") },
+	{ name: text("docs-answers-over"), about: text("docs-answers-over-about") },
 ];
 ---
 
 <div class="answers">
 	<fieldset>
-		<legend>確認の種類</legend>
+		<legend>{text("docs-answers-choose")}</legend>
 		{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
 	</fieldset>
 	<div class="progress"><Controls choices scenes={kinds} /></div>
@@ -35,56 +36,56 @@ const options = [
 		{
 			kinds.map(({ id }) => (
 				<div class={`stage ${id}`}>
-					<div class="turn"><small>1 件目 · あなた · 11:09</small>パスワードを間違えるとクラッシュするのを修正して</div>
+					<div class="turn"><small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{text("agents-login-request")}</div>
 					<div class="composer">
-						<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />一覧</div>
+						<div class="pager" aria-hidden="true"><ChevronLeft /><i></i>1 / 1<ChevronRight /><List />{text("app-list")}</div>
 						{id === "permission" && (
 							<div class="card">
-								<b class="kind"><ShieldAlert />権限の確認</b>
+								<b class="kind"><ShieldAlert />{text("app-permission")}</b>
 								<p class="command"><strong>Bash</strong> npm test</p>
 								<div class="buttons">
-									<button type="button" class="primary" data-main data-says="コマンドを実行し、作業を続けます。">許可</button>
-									<button type="button" data-says="コマンドを実行します。npm test で始まるコマンドは、次回から確認されません。">今後も許可（Bash(npm test:*)）</button>
-									<button type="button" class="stop" data-says="コマンドを実行せずに作業を中断し、次の指示を待ちます。">拒否</button>
+									<button type="button" class="primary" data-main data-says={text("docs-answers-allow-says")}>{text("app-allow")}</button>
+									<button type="button" data-says={text("docs-answers-always-says")}>{text("agents-claude-always")}</button>
+									<button type="button" class="stop" data-says={text("docs-answers-deny-says")}>{text("app-deny")}</button>
 								</div>
 							</div>
 						)}
 						{id === "question" && (
 							<div class="card">
-								<b class="kind"><MessageCircleQuestion /><span>Claude からの質問</span></b>
-								<span class="chip">エラー</span>
-								<p class="asks">エラーメッセージはどこに表示しますか？</p>
+								<b class="kind"><MessageCircleQuestion /><span>{text("app-question")}</span></b>
+								<span class="chip">{text("docs-answers-error")}</span>
+								<p class="asks">{text("docs-answers-asks")}</p>
 								{options.map(({ name, about }, i) => (
 									<label class="option"><input type="radio" name="option" /><span class="key">{i + 1}</span><span><b>{name}</b><small>{about}</small></span></label>
 								))}
-								<div class="option"><span class="key"><PencilLine /></span><span class="own">その他（自分の言葉で答える）</span></div>
+								<div class="option"><span class="key"><PencilLine /></span><span class="own">{text("docs-answers-other")}</span></div>
 								<div class="buttons">
-									<small><span data-count>0</span> / 1 問に答えました</small>
-									<button type="button" class="quiet" data-says="質問に回答せずに作業を中断し、次の指示を待ちます。">答えずに止める</button>
-									<button type="button" class="primary" data-main data-send data-says="回答を受け取り、作業を続けます。">回答する</button>
+									<small set:html={html("docs-answers-count")} />
+									<button type="button" class="quiet" data-says={text("docs-answers-stop-says")}>{text("docs-answers-stop")}</button>
+									<button type="button" class="primary" data-main data-send data-says={text("docs-answers-send-says")}>{text("app-answer")}</button>
 								</div>
 							</div>
 						)}
 						{id === "plan" && (
 							<div class="card">
-								<b class="kind"><ClipboardList />計画の承認</b>
-								<small>Claude が計画を立てました。この計画で進めますか？</small>
-								<div class="steps"><b>ログインエラーの修正</b><ol><li>クラッシュの原因を修正</li><li>入力欄の下にエラーメッセージを表示</li><li>同じ入力のテストを追加</li></ol></div>
+								<b class="kind"><ClipboardList />{text("docs-answers-plan")}</b>
+								<small>{text("docs-answers-plan-asks")}</small>
+								<div class="steps"><b>{text("docs-answers-plan-name")}</b><ol><li>{text("docs-answers-plan-first")}</li><li>{text("docs-answers-plan-second")}</li><li>{text("docs-answers-plan-third")}</li></ol></div>
 								<div class="buttons">
-									<button type="button" class="primary" data-main data-says="Claude Code を auto モードに切り替えて、作業を始めます。">はい、auto モードで進める</button>
-									<button type="button" data-says="作業を始めます。ファイルを編集する前に、毎回確認が表示されます。">はい、編集はその都度承認する</button>
-									<button type="button" data-says="入力欄が開きます。修正してほしい点を送ると、計画を立て直します。">直してほしいところを伝える</button>
-									<button type="button" class="quiet" data-says="作業を中断し、次の指示を待ちます。">止める</button>
+									<button type="button" class="primary" data-main data-says={text("docs-answers-auto-says")}>{text("docs-answers-auto")}</button>
+									<button type="button" data-says={text("docs-answers-each-says")}>{text("docs-answers-each")}</button>
+									<button type="button" data-says={text("docs-answers-change-says")}>{text("docs-answers-change")}</button>
+									<button type="button" class="quiet" data-says={text("docs-answers-end-says")}>{text("docs-answers-end")}</button>
 								</div>
 							</div>
 						)}
-						<span class="write" aria-hidden="true">指示を書く</span>
+						<span class="write" aria-hidden="true">{text("docs-answers-write")}</span>
 					</div>
 				</div>
 			))
 		}
 	</div>
-	<output aria-live="polite" hidden>ボタンを押すと、その後の動作がここに表示されます。</output>
+	<output aria-live="polite" hidden>{text("docs-answers-says")}</output>
 </div>
 
 <script>

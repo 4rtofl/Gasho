@@ -9,14 +9,13 @@ import {
 	corners,
 	type Line,
 	type Machine,
-	owner,
 	type Part,
 	path,
 	type Setup,
 	type Shape,
 	unreached,
 } from "./figure.ts";
-import { type Thing, things } from "./things.ts";
+import { type Kept, type Thing, things } from "./things.ts";
 
 type Boxes = Record<Part | Machine, Box>;
 /** How long the machines take to move, and something takes for a line. */
@@ -26,6 +25,7 @@ const LINE = 300;
 const ease = (t: number) => 1 - (1 - t) ** 3;
 
 export function how(root: HTMLElement) {
+	const kept: Record<Kept, string> = JSON.parse(root.dataset.kept ?? "{}");
 	const drawings = [...root.querySelectorAll<SVGSVGElement>("[data-shape]")].map((svg) => {
 		const shape = svg.dataset.shape as Shape;
 		return { svg, shape, boxes: arrange(shape, root.dataset.setup as Setup) as Boxes };
@@ -90,11 +90,11 @@ export function how(root: HTMLElement) {
 			}
 			const reached = step >= steps.length;
 			for (const stay of svg.querySelectorAll<SVGGElement>("[data-stay]")) {
-				const text = thing.stays[some()][stay.dataset.stay as Part];
-				stay.classList.toggle("kept", Boolean(text) && reached);
+				const what = thing.stays[some()][stay.dataset.stay as Part];
+				stay.classList.toggle("kept", Boolean(what) && reached);
 				const label = stay.querySelector("text");
-				if (!text || !label) continue;
-				label.textContent = `保存：${text}`;
+				if (!what || !label) continue;
+				label.textContent = kept[what];
 				const width = label.getComputedTextLength() + 18;
 				const box = stay.querySelector("rect");
 				box?.setAttribute("x", String(-width / 2));
@@ -152,9 +152,9 @@ export function how(root: HTMLElement) {
 	for (const radio of root.querySelectorAll<HTMLInputElement>("[name=setup]"))
 		radio.addEventListener("change", () => {
 			setup = radio.value as Setup;
-			for (const { shape, svg } of drawings) {
-				for (const text of svg.querySelectorAll(".owner")) {
-					const name = owner(shape, text.parentElement?.dataset.box as Machine, setup);
+			for (const { svg } of drawings) {
+				for (const text of svg.querySelectorAll<SVGTextElement>(".owner")) {
+					const name = text.dataset[setup];
 					// One that goes away keeps its name on the way out.
 					if (name) text.textContent = name;
 				}

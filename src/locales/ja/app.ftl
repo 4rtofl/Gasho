@@ -16,6 +16,7 @@ app-copy = コピー
 app-close = 閉じる
 app-cancel = キャンセル
 app-send = 送信
+app-stop = 停止
 app-search = 探す
 app-reload = 再読み込み
 app-all = すべて

@@ -19,6 +19,7 @@ import SearchButton from "../../components/docs/SearchButton.astro";
 import Trouble from "../../components/docs/Trouble.astro";
 import Ways from "../../components/docs/Ways.astro";
 import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
 
 export async function getStaticPaths() {
 	const all = (await docs()).flatMap((group) => group.docs);
@@ -78,18 +79,16 @@ const trail = {
 				}
 			</article>
 			<footer>
-				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />前のページ</span>{previous.title}</a>}
-				{next && <a class="turn next" href={next.href}><span>次のページ<ArrowRight size={14} /></span>{next.title}</a>}
-				<p>
-					誤りや不足している情報に気付いた場合は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> でお知らせください。質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A</a> で受け付けています。<a href={`/docs/${doc.entry.id}.md`}>このページの Markdown</a>
-				</p>
+				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />{text("docs-previous")}</span>{previous.title}</a>}
+				{next && <a class="turn next" href={next.href}><span>{text("docs-next")}<ArrowRight size={14} /></span>{next.title}</a>}
+				<p set:html={html("docs-footer", { href: `/docs/${doc.entry.id}.md` })} />
 			</footer>
 		</div>
 
 		{
 			parts.length > 1 && (
-				<nav class="parts" aria-label="このページの内容">
-					<p>このページの内容</p>
+				<nav class="parts" aria-label={text("docs-parts")}>
+					<p>{text("docs-parts")}</p>
 					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`} data-phrases>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
 				</nav>
 			)
@@ -209,12 +208,12 @@ const trail = {
 		color: var(--ink-soft);
 		font-size: 14px;
 	}
-	footer p a {
+	footer p :global(a) {
 		text-decoration: underline;
 		text-decoration-color: var(--rule-strong);
 		text-underline-offset: 4px;
 	}
-	footer p a:hover {
+	footer p :global(a:hover) {
 		color: var(--ink);
 	}
 	@media (max-width: 1140px) {

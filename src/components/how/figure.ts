@@ -12,33 +12,21 @@ type Point = [x: number, y: number];
 /** The middle, the size, and how much of it shows. */
 export type Box = [x: number, y: number, width: number, height: number, shown: number];
 
-export const parts = {
-	app: ["アプリ", "画面を表示"],
-	app2: ["アプリ", "画面を表示"],
-	server: ["Gasho サーバー", "通信を中継"],
-	daemon: ["gasho-daemon", "セッションを管理"],
-	agent: ["エージェント", "Claude Code など"],
-	daemon2: ["gasho-daemon", "セッションを管理"],
-	agent2: ["エージェント", "Codex など"],
-	ai: ["AI サービス", "Anthropic・OpenAI など"],
-	github: ["GitHub", "コード・PR・カタログ"],
-	releases: ["Gasho の配布", "gasho.4rtofl.org"],
-} as const;
-export type Part = keyof typeof parts;
-/** What the narrow boxes of a slim page say. */
-export const short: Partial<Record<Part, string>> = { ai: "Anthropic など", github: "コード・PR など" };
-
-/** Whose the machines are. A name that is empty is of a machine that is not there. */
-export const machines = {
-	first: { one: "1 台の Mac か Linux", two: "手元のパソコン", many: "自宅の Mac" },
-	home: { one: "", two: "常時稼働のマシン（Mac か Linux）", many: "mac-mini" },
-	second: { one: "", two: "", many: "会社の Windows" },
-	other: { one: "", two: "", many: "gpu-server" },
-} as const;
-export type Machine = keyof typeof machines;
-/** On a slim page, only a short name fits beside the line. */
-export const owner = (shape: Shape, machine: Machine, setup: Setup) =>
-	shape === "wide" ? machines[machine][setup] : machines[machine][setup].replace(/マシン（.*/, " 1 台");
+export const parts = [
+	"app",
+	"app2",
+	"server",
+	"daemon",
+	"agent",
+	"daemon2",
+	"agent2",
+	"ai",
+	"github",
+	"releases",
+] as const;
+export type Part = (typeof parts)[number];
+export const machines = ["first", "home", "second", "other"] as const;
+export type Machine = (typeof machines)[number];
 
 export const lines = [
 	"app-server",

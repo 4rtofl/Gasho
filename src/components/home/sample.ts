@@ -2,8 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// A script of the page on machines takes the worktrees from here into the browser, where texts.ts cannot run.
-const { text } = import.meta.env.SSR ? await import("../../texts.ts") : { text: () => "" };
+import { text } from "../../texts.ts";
 
 /** The made-up work that every picture on the page shows, so that they tell one story. */
 export const repositories = [

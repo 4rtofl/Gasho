@@ -160,6 +160,10 @@ const pluginsSay =
 		/* The button of the window is over its edge. */
 		padding: 0 0 36px;
 	}
+	/* Where only the letters are larger, the last line does not fit. */
+	h1 :global(.last-word) {
+		white-space: normal;
+	}
 	.what {
 		margin-top: 24px;
 		font-size: 21px;

@@ -121,6 +121,11 @@ const unbroken = (html: string) =>
 	});
 /** A line may start with an option: "、--json を付けると". Browsers do not break before a hyphen. */
 const options = (html: string) => html.replace(/(?<=[、。])(?=<code\b[^>]*>-)/g, "<wbr>");
+/** In a table of the Docs, code and the marks around it: on a phone each is a box, and a line could start with the "、" after one. */
+const marks = (html: string) =>
+	html.replace(/<td\b.*?<\/td>/gs, (cell) =>
+		cell.replace(/[（「]?<code\b[^>]*>[^<]*<\/code>[、。・）」]+/g, '<span class="with-mark">$&</span>'),
+	);
 
 /**
  * Marks where the headings, and what has `data-phrases`, may break, for Safari and Firefox, which break Japanese in the middle of a word
@@ -136,7 +141,8 @@ export const breaks = (): AstroIntegration => ({
 					pathname === ""
 						? /(<(h[1-4]|th|dt|p|li|dd|b|\w+(?=[^>]* data-phrases))\b[^>]*>)(.*?)(<\/\2>)/gs
 						: /(<(h[1-4]|th|dt|\w+(?=[^>]* data-phrases))\b[^>]*>)(.*?)(<\/\2>)/gs;
-				const html = readFileSync(file, "utf8").replace(
+				const page = readFileSync(file, "utf8");
+				const html = (pathname.startsWith("docs/") ? marks(page) : page).replace(
 					texts,
 					(_, open, _name, inside: string, close) =>
 						open +

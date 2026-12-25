@@ -28,6 +28,7 @@ export function comeBack(header: HTMLElement) {
 			root.style.removeProperty("--over");
 		}
 	}
+	new ResizeObserver(() => header.style.setProperty("--high", `${header.offsetHeight}px`)).observe(header);
 	const ask = () => {
 		asked = performance.now();
 	};

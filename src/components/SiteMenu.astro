@@ -112,7 +112,7 @@ const here = links.some(({ href }) => pathname.startsWith(href));
 		top: 100%;
 		left: -52px;
 		width: 208px;
-		max-height: calc(100dvh - var(--tall) - 8px);
+		max-height: calc(100dvh - var(--high, var(--tall)) - 8px);
 		margin: 0;
 		padding: 8px;
 		overflow-y: auto;

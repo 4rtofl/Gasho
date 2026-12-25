@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { at, block, box, colors, lines, text, width } from "./draw";
 import type { Card } from "./pages";
 
-const hands = readFileSync(resolve("public/icon.svg"), "utf8").replace("<svg ", '<svg width="46" height="52" ');
+const hands = readFileSync(resolve("public/icon.svg"), "utf8").replace("<svg ", '<svg width="50" height="50" ');
 
 /** The image that a link to a page is shown with: 1200 by 630, often made less than half as large. */
 export const image = ({ title, tag, about, picture }: Card) => {
@@ -25,7 +25,7 @@ export const image = ({ title, tag, about, picture }: Card) => {
 			`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">${[
 				box(0, 0, 1200, 630, { r: 0, fill: colors.paper }),
 				at(640, 96, picture),
-				at(60, 56, hands),
+				at(58, 57, hands),
 				text("Gasho", 120, 97, { size: 42, weight: 650, fill: colors.ink, tight: true }),
 				tag ? text(tag, 60, first - size - 18, { size: 34, weight: 500, fill: colors.soft }) : "",
 				about ? block(about, 60, last + 66, 530, small, 1.5) : "",

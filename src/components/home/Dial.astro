@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The first screen's drawing: what the reader can decide, each with a line that goes into the app.
-import { choices, type DialShape, drawDial } from "./dial.ts";
+import { type DialShape, drawDial } from "./dial.ts";
 
 const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: DialShape }[] = [
 	{
@@ -19,13 +19,12 @@ const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: Dial
 			dots: 296,
 			fork: 18,
 			turn: 14,
-			nameSize: 18.5,
+			nameSize: 20,
 			namePad: 14,
-			choiceSize: 13,
 			groups: [
-				{ label: "環境", angles: [4, 26.5] },
-				{ label: "画面", angles: [41, 55] },
-				{ label: "動作", angles: [69.5, 83.5] },
+				[4, 26.5],
+				[41, 55],
+				[67.5, 80.5],
 			],
 		},
 	},
@@ -42,10 +41,13 @@ const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: Dial
 			dots: 222,
 			fork: 12,
 			turn: 14,
-			nameSize: 16,
+			nameSize: 15.5,
 			namePad: 11,
-			choiceSize: 12,
-			groups: [{ angles: [3, 29] }, { angles: [42.5, 57] }, { angles: [70, 84] }],
+			groups: [
+				[3, 29],
+				[42.5, 57],
+				[67, 80],
+			],
 		},
 	},
 	/* As large, with the lines as close as they are on a phone. */
@@ -61,10 +63,13 @@ const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: Dial
 			dots: 234,
 			fork: 9,
 			turn: 9,
-			nameSize: 17,
+			nameSize: 19,
 			namePad: 12,
-			choiceSize: 13,
-			groups: [{ angles: [4, 27] }, { angles: [42, 56] }, { angles: [70, 84.5] }],
+			groups: [
+				[4, 27],
+				[42, 56],
+				[70, 84.5],
+			],
 		},
 	},
 	{
@@ -81,8 +86,11 @@ const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: Dial
 			turn: 8,
 			nameSize: 13.5,
 			namePad: 9,
-			choiceSize: 0,
-			groups: [{ angles: [4, 28] }, { angles: [43, 56] }, { angles: [69, 84] }],
+			groups: [
+				[4, 28],
+				[43, 56],
+				[69, 84],
+			],
 		},
 	},
 	{
@@ -99,8 +107,11 @@ const shapes: { fit: "wide" | "beside" | "middle" | "slim" | "tiny"; shape: Dial
 			turn: 8,
 			nameSize: 12.5,
 			namePad: 9,
-			choiceSize: 0,
-			groups: [{ angles: [4, 28] }, { angles: [43, 56] }, { angles: [69, 84] }],
+			groups: [
+				[4, 28],
+				[43, 56],
+				[69, 84],
+			],
 		},
 	},
 ];
@@ -122,8 +133,8 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 				<g transform={`translate(${drawing.center.join(" ")})`}>
 					<path class="ring" d={drawing.ring} stroke={`url(#ring-${fit})`} />
 					<path class="ticks" d={drawing.ticks} />
-					{drawing.lines.map(({ topic, path, lead, dot, name, choice }, line) => (
-						<a href={`#${topic.id}`} data-line={line} aria-label={`${topic.name}：${choices[topic.id]}`}>
+					{drawing.lines.map(({ topic, path, lead, dot, name }, line) => (
+						<a href={`#${topic.id}`} data-line={line}>
 							<path class="line" d={path} pathLength="1" style={`--nth: ${line}`} />
 							<path class="lead" d={lead} />
 							<path class="pulse" d={path} style={delay(line)} />
@@ -131,17 +142,7 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 							<text class="name" x={name[0].toFixed(1)} y={name[1].toFixed(1)} font-size={shape.nameSize}>
 								{topic.name}
 							</text>
-							{shape.choiceSize > 0 && (
-								<text class="choice" x={choice[0].toFixed(1)} y={choice[1].toFixed(1)} font-size={shape.choiceSize}>
-									{choices[topic.id]}
-								</text>
-							)}
 						</a>
-					))}
-					{drawing.labels.map(({ text, at, turn }) => (
-						<text class="group" transform={`translate(${at.map((n) => n.toFixed(1)).join(" ")}) rotate(${turn.toFixed(1)})`} text-anchor="middle" dy="4.5">
-							{text}
-						</text>
 					))}
 				</g>
 			</svg>
@@ -228,15 +229,6 @@ const delay = (line: number) => `--delay: -${(((line * 0.618) % 1) * LOOP).toFix
 		font-weight: 640;
 		letter-spacing: -0.01em;
 		font-feature-settings: "palt";
-	}
-	.choice,
-	.group {
-		fill: var(--ink-soft);
-	}
-	.group {
-		font-size: 14px;
-		font-weight: 500;
-		letter-spacing: 0.1em;
 	}
 	/* A lit stretch runs along each line. It would stand still as an orange dash, so it is not drawn with motion reduced, or
 	   while the introduction is stopped (Introduction.astro). */

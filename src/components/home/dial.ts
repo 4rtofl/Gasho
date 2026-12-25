@@ -2,18 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { plugins } from "../plugins/catalog.ts";
-import { type Topic, type TopicId, topics } from "./topics.ts";
-
-/** What there is to choose from. Apart from `topics`, which the browser gets too. */
-export const choices: Record<TopicId, string> = {
-	server: "自宅の Mac か VPS",
-	machines: "Mac・Linux、複数台も可",
-	board: "Claude に指示して変更",
-	plugins: `カタログの ${plugins.length} 個と自作`,
-	agents: "Claude Code・Codex ほか",
-	triggers: "レビュー・CI・時刻",
-};
+import { type Topic, topics } from "./topics.ts";
 
 /** In px from the center of the circles, x to the right and y down. */
 type Point = [x: number, y: number];
@@ -35,10 +24,8 @@ export interface DialShape {
 	turn: number;
 	nameSize: number;
 	namePad: number;
-	/** 0 leaves the choices out. */
-	choiceSize: number;
 	/** The angles of the dots, in the order of the lines. A group runs side by side until its lines fork. */
-	groups: { label?: string; angles: number[] }[];
+	groups: number[][];
 }
 
 interface DialLine {
@@ -48,7 +35,6 @@ interface DialLine {
 	/** From the dot to the ring. */
 	lead: string;
 	name: Point;
-	choice: Point;
 }
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -84,14 +70,13 @@ export function drawDial(shape: DialShape) {
 	};
 
 	const lines: DialLine[] = [];
-	const labels: { text: string; at: Point; turn: number }[] = [];
 	for (const group of shape.groups) {
-		const numbers = group.angles.map((_, i) => lines.length + i);
-		const angle = aim(numbers, group.angles);
+		const numbers = group.map((_, i) => lines.length + i);
+		const angle = aim(numbers, group);
 		const [ux, uy] = on(1, angle);
 		const place = (along: number, right: number): Point => [along * ux - right * uy, along * uy + right * ux];
 
-		group.angles.forEach((dotAngle, i) => {
+		group.forEach((dotAngle, i) => {
 			const line = numbers[i] as number;
 			const topic = topics[line] as Topic;
 			const right = aside(line, angle);
@@ -107,7 +92,7 @@ export function drawDial(shape: DialShape) {
 			const [nameX, nameY] = on(ring + shape.namePad, dotAngle);
 			// Near the top the name stands on the ring, at the side it is beside it.
 			const up = Math.cos(radians(dotAngle)) ** 3;
-			const baseline = nameY + (shape.choiceSize ? -3 - 20 * up : shape.nameSize * 0.34 * (1 - up));
+			const baseline = nameY + shape.nameSize * 0.34 * (1 - up);
 
 			lines.push({
 				topic,
@@ -122,21 +107,15 @@ export function drawDial(shape: DialShape) {
 				dot,
 				lead: `M${p(dot)}L${p(on(ring - 9, dotAngle))}`,
 				name: [nameX, baseline],
-				choice: [nameX, baseline + shape.choiceSize * 1.52],
 			});
 		});
-		if (group.label) {
-			const right = Math.max(...numbers.map((line) => aside(line, angle)));
-			labels.push({ text: group.label, at: place(dots * 0.6, right + 15), turn: angle - 90 });
-		}
 	}
 
-	const angles = shape.groups.flatMap((group) => group.angles);
+	const angles = shape.groups.flat();
 	return {
 		center,
 		ring: `M${p(on(ring, -90))}${arc(ring, 1, on(ring, 89))}`,
 		ticks: angles.map((angle) => `M${p(on(ring - 7, angle))}L${p(on(ring + 7, angle))}`).join(""),
 		lines,
-		labels,
 	};
 }

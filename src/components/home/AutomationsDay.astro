@@ -5,7 +5,6 @@
 
 // A day of the Reactions: what was asked for once, when it happened, and what came of it.
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
-import Zap from "@lucide/astro/icons/zap";
 import Once from "./Once.astro";
 import { reactions } from "./sample.ts";
 
@@ -15,28 +14,22 @@ const runs = [
 		at: "9:00",
 		reaction: morning,
 		asked: ["毎朝 9 時に", "オープン中の PR の状況をまとめて"],
-		event: "時刻 09:00",
-		done: "完了 9:02 · 2 分",
+		done: "2 分で完了",
 		result: "オープン中の PR 4\u00a0件の状況をまとめました",
-		about: "2\u00a0件はレビュー待ち、#37 は昨日から更新なし",
 	},
 	{
 		at: "11:52",
 		reaction: ci,
 		asked: ["CI が失敗したら", "原因を調べて修正して"],
-		event: "CI の終了 #44（失敗）",
-		done: "完了 11:59 · 7 分",
+		done: "7 分で完了",
 		result: "失敗したテストの原因を修正して push しました",
-		about: "ライブラリの更新で日付の形式が変わっていました",
 	},
 	{
 		at: "16:20",
 		reaction: { emoji: "📖", name: "レビューの下読み" },
 		asked: ["レビューを依頼されたら", "差分を読んで要点をまとめて"],
-		event: "レビューの依頼 #39",
-		done: "完了 16:24 · 4 分",
-		result: "設定の保存処理を 1\u00a0か所にまとめる PR。気になる点は 1\u00a0つ",
-		about: "保存に失敗してもエラーが表示されない",
+		done: "4 分で完了",
+		result: "差分を読み、気になる点を 1\u00a0つ見つけました",
 	},
 ];
 ---
@@ -44,19 +37,13 @@ const runs = [
 <Once>
 	<div class="day" role="img" aria-label="自動処理の 1 日。9 時に PR の状況をまとめ、CI が失敗すると修正し、レビューを依頼されると差分の要点をまとめている">
 		{
-			runs.map(({ at, reaction, asked, event, done, result, about }, i) => (
+			runs.map(({ at, reaction, asked, done, result }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
 					<p class="asked"><span>「{asked[0]}</span><span>{asked[1]}」</span></p>
 					<div class="when"><i /><time>{at}</time><span class="way" /></div>
 					<div class="card">
-						<p class="event"><span class="emoji">{reaction.emoji}</span><span><b>{reaction.name}</b><span class="cause"><Zap size={12} /><span>{event}</span></span></span></p>
-						<div class="answer">
-							<p class="state"><b>Claude</b><span class="works"><LoaderCircle size={13} />作業中</span><span class="done">{done}</span></p>
-							<div class="done">
-								<b>{result.split(/(?<=。)/).map((sentence) => <span class="phrase">{sentence}</span>)}</b>
-								<p>{about}</p>
-							</div>
-						</div>
+						<p class="state"><span class="emoji">{reaction.emoji}</span><span>{reaction.name}</span><span class="works"><LoaderCircle size={13} />作業中</span><span class="done">{done}</span></p>
+						<b class="done">{result}</b>
 					</div>
 				</div>
 			))
@@ -85,9 +72,9 @@ const runs = [
 	.asked {
 		align-self: end;
 		color: var(--ink);
-		font-size: 16.5px;
+		font-size: 18px;
 		font-weight: 560;
-		line-height: 1.65;
+		line-height: 1.6;
 		letter-spacing: -0.01em;
 		font-feature-settings: "palt";
 	}
@@ -138,8 +125,8 @@ const runs = [
 	.card {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
-		padding: 18px 20px 20px;
+		gap: 16px;
+		padding: 18px 20px 24px;
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
 		background: #0a0a0a;
@@ -150,20 +137,9 @@ const runs = [
 	}
 	.card b {
 		color: #fafafa;
+		font-size: 18px;
 		font-weight: 600;
-	}
-	.event {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
-	.cause {
-		display: flex;
-		align-items: center;
-		gap: 5px;
-	}
-	.event b {
-		font-size: 14px;
+		line-height: 1.5;
 	}
 	.emoji {
 		display: grid;
@@ -175,34 +151,21 @@ const runs = [
 		background: #ffffff14;
 		font-size: 18px;
 	}
-	.answer {
-		flex: 1;
-		padding-top: 14px;
-		border-top: 1px solid #ffffff1f;
-	}
 	.state {
 		display: flex;
-		justify-content: space-between;
-		font-size: 12px;
+		position: relative;
+		align-items: center;
+		gap: 10px;
 	}
-	.state > span {
+	.state > :is(.works, .done) {
 		display: flex;
 		align-items: center;
 		gap: 6px;
+		margin-left: auto;
 	}
 	.works {
 		display: none !important;
 		color: #ffb900;
-	}
-	.answer div b {
-		display: block;
-		margin-top: 8px;
-		font-size: 15px;
-		line-height: 1.5;
-	}
-	.answer div p {
-		margin-top: 5px;
-		color: #d4d4d4;
 	}
 
 	:global([data-moves]) .way::before {
@@ -215,7 +178,7 @@ const runs = [
 	:global([data-moves]) .card {
 		animation: day-comes 0.5s var(--then) ease-out backwards;
 	}
-	:global([data-moves]) .answer .done {
+	:global([data-moves]) .card .done {
 		animation: day-done 0.35s calc(var(--then) + 1s) ease-out backwards;
 	}
 	:global([data-moves]) .works {
@@ -226,9 +189,6 @@ const runs = [
 	}
 	:global([data-moves]) .works :global(svg) {
 		animation: turn 0.9s linear 3;
-	}
-	:global([data-moves]) .state {
-		position: relative;
 	}
 	@keyframes day-goes {
 		from {
@@ -322,7 +282,6 @@ const runs = [
 			padding: 16px;
 		}
 	}
-	/* Of the first and the last, only what came of it. */
 	@container (max-width: 560px) {
 		.run {
 			grid-template-rows: none;
@@ -342,22 +301,17 @@ const runs = [
 			grid-row: 1;
 			grid-column: 2;
 			margin-top: 0;
-			font-size: 15.5px;
+			font-size: 16px;
 		}
 		.card {
 			grid-row: 2;
 			grid-column: 1 / -1;
-			gap: 12px;
+			gap: 10px;
 			margin-top: 12px;
-			padding: 14px;
+			padding: 14px 16px 16px;
 		}
-		/* What it waits for is in the words above. */
-		.event {
-			display: none;
-		}
-		.answer {
-			padding-top: 0;
-			border-top: 0;
+		.card b {
+			font-size: 16px;
 		}
 	}
 </style>

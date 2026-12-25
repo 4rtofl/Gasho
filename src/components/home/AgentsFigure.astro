@@ -20,8 +20,6 @@ const after = { account: "個人用", used: 8 };
 	<div class="card" role="img" aria-label={`新しいセッションの起動画面。エージェントを ${agents.join("・")} から選択する`}>
 		<div class="new" aria-hidden="true">
 			<b>新しいセッションを起動する</b>
-			<p>working server でセッションを起動します。Gasho から入力できます。</p>
-			<div class="field machine">working server<span>mac-mini<Chevron size={16} /></span></div>
 			<div class="field">エージェント<span>{agents[0]}<Chevron size={16} /></span></div>
 			<div class="menu">{agents.map((name, i) => <span class:list={{ first: i === 0, picked: name === picked }}>{name}{name === picked && <Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} />}</span>)}</div>
 		</div>
@@ -37,8 +35,6 @@ const after = { account: "個人用", used: 8 };
 		</div>
 		<div class="dialog" aria-hidden="true">
 			<b>アカウントを切り替え</b>
-			<p>このセッションを休止し、選んだアカウントで同じ会話を再開します。</p>
-			<p>今のアカウント：{before.account}</p>
 			<div class="option"><i></i>{after.account}<span>Max</span></div>
 			<div class="buttons"><span>キャンセル</span><span class="press">切り替える<Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
 		</div>
@@ -66,7 +62,7 @@ const after = { account: "個人用", used: 8 };
 		forced-color-adjust: none;
 		color: #fafafa;
 		font-family: var(--app-font);
-		font-size: 14.5px;
+		font-size: 15.5px;
 		line-height: 1.6;
 	}
 	p {
@@ -77,31 +73,28 @@ const after = { account: "個人用", used: 8 };
 		font-weight: 600;
 	}
 	.new {
-		font-size: 13.5px;
-	}
-	.new > b {
 		font-size: 16px;
 	}
+	.new > b {
+		font-size: 18px;
+	}
 	.field {
-		margin-top: 14px;
+		margin-top: 18px;
 		color: #a1a1a1;
-		font-size: 12.5px;
+		font-size: 13.5px;
 	}
 	.field > span {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 38px;
-		margin-top: 5px;
-		padding: 0 13px;
-		border: 1px solid #ffffff29;
-		border-radius: 9px;
+		height: 44px;
+		margin-top: 6px;
+		padding: 0 14px;
+		border: 1px solid #fafafa80;
+		border-radius: 10px;
 		color: #fafafa;
-		font-size: 13.5px;
+		font-size: 16px;
 		white-space: nowrap;
-	}
-	.field:not(.machine) > span {
-		border-color: #fafafa80;
 	}
 	.menu {
 		display: grid;
@@ -114,8 +107,8 @@ const after = { account: "個人用", used: 8 };
 	}
 	.menu > span {
 		position: relative;
-		padding: 5px 10px;
-		border-radius: 7px;
+		padding: 8px 10px;
+		border-radius: 8px;
 	}
 	.menu .picked {
 		background: #ffffff1a;
@@ -123,7 +116,7 @@ const after = { account: "個人用", used: 8 };
 	.menu :global(svg) {
 		position: absolute;
 		top: 55%;
-		left: 74px;
+		left: 84px;
 	}
 	.limit p {
 		display: flex;
@@ -159,18 +152,15 @@ const after = { account: "個人用", used: 8 };
 		background: #f59e0b;
 	}
 	.dialog {
-		margin: 20px 0;
-		padding: 18px 20px;
+		margin: 22px 0;
+		padding: 18px 20px 20px;
 		border: 1px solid #ffffff29;
 		border-radius: 14px;
 		background: #171717;
-		font-size: 13.5px;
+		font-size: 15px;
 	}
 	.dialog b {
-		font-size: 16px;
-	}
-	.dialog p {
-		margin-top: 5px;
+		font-size: 18px;
 	}
 	.option {
 		display: flex;
@@ -252,13 +242,6 @@ const after = { account: "個人用", used: 8 };
 			grid-template-columns: minmax(0, 1fr);
 			gap: 14px;
 			margin-left: calc(-1 * var(--beyond, 0px));
-		}
-	}
-	@container (max-width: 480px) {
-		.new > p,
-		.dialog > p:has(+ p),
-		.machine {
-			display: none;
 		}
 	}
 	@media (max-width: 440px) {

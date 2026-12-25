@@ -25,7 +25,7 @@ import { topics } from "./topics.ts";
 		<div slot="controls" class="below">
 			<Rail past={topics.length} />
 			<Controls scenes={scenes} now={still.scene} />
-			<p class="where">Claude に指示してカンバンの列を変える機能は Beta です。<InBrowser plugin="kanban" /></p>
+			<p class="where">カンバンの列の変更は Beta 機能です。<InBrowser plugin="kanban" /></p>
 		</div>
 	</Film>
 </div>
@@ -101,8 +101,11 @@ import { topics } from "./topics.ts";
 		top: 100%;
 		margin: 6px 0 0;
 		visibility: hidden;
-		color: var(--ink-soft);
-		font-size: 13px;
+		font-size: 13.5px;
+	}
+	.where :global(a) {
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 4px;
 	}
 	/* It takes more than one line, and the space below has no room for them. Its place is kept in every scene, so that
 	   what follows does not move. */

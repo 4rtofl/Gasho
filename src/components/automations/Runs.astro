@@ -1,0 +1,324 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the Reactions do, an example on a line: what happens, what was written once to be sent then, and what comes of it.
+// All of it is there from the start. When it plays, one line after another happens again, next to the results of the others.
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import CircleX from "@lucide/astro/icons/circle-x";
+import Clock from "@lucide/astro/icons/clock";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request-arrow";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import { text } from "../../texts.ts";
+import Controls from "../film/Controls.astro";
+import AgentMark from "../plugins/kit/AgentMark.astro";
+
+const runs = [
+	{
+		icon: CircleX,
+		failed: true,
+		on: "PR #44",
+		event: text("automations-runs-failed"),
+		asked: text("automations-runs-failed-asked"),
+		result: text("automations-runs-failed-result"),
+	},
+	{
+		icon: GitPullRequest,
+		on: "PR #42",
+		event: text("automations-runs-review"),
+		asked: text("automations-runs-review-asked"),
+		result: text("automations-runs-review-result"),
+	},
+	{
+		icon: Clock,
+		on: text("automations-runs-morning-on"),
+		event: text("automations-runs-morning"),
+		asked: text("automations-runs-morning-asked"),
+		result: text("automations-runs-morning-result"),
+	},
+];
+/** In ms: how long all of the results are there before the first line begins, and how long a line has. */
+const [before, each] = [1600, 5200];
+---
+
+<div class="runs" data-before={before} data-each={each}>
+	<ul>
+		{
+			runs.map(({ icon: Icon, failed, on, event, asked, result }) => (
+				<li>
+					<div class="event">
+						<span class:list={["sign", { failed }]}><Icon /></span>
+						<p><small>{on}</small><b>{event}</b></p>
+					</div>
+					<span class="way" aria-hidden="true"><ArrowRight /></span>
+					<p class="asked"><small>{text("automations-runs-asked")}</small><b>{asked}</b></p>
+					<span class="way then" aria-hidden="true"><ArrowRight /></span>
+					<div class="card">
+						<p class="from"><AgentMark agent="claude" /><span>Claude</span><span class="done">{text("app-done")}</span><span class="works" aria-hidden="true"><LoaderCircle />{text("app-working")}</span></p>
+						<p class="result">{result}</p>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+	<Controls scenes={[{ name: text("pages-automations"), length: before + each * runs.length }]} named={false} />
+</div>
+
+<script>
+	import { loop } from "../film/loop.ts";
+
+	/** What a line has come to, and until when, in ms from its start. After the last, its result is there. */
+	const steps = [
+		["happens", 900],
+		["sent", 1800],
+		["works", 3600],
+	] as const;
+
+	for (const figure of document.querySelectorAll<HTMLElement>(".runs")) {
+		const lines = [...figure.querySelectorAll("li")];
+		const [before, each] = [Number(figure.dataset.before), Number(figure.dataset.each)];
+		const show = (time: number) => {
+			for (const [i, line] of lines.entries()) {
+				const since = time - before - i * each;
+				const step = since < 0 ? undefined : steps.find(([, until]) => since < until)?.[0];
+				if (line.dataset.step === step) continue;
+				if (step) line.dataset.step = step;
+				else delete line.dataset.step;
+			}
+		};
+		loop(figure, {
+			watched: figure.querySelector("ul") ?? figure,
+			begin: () => show(0),
+			draw: (_, time) => show(time),
+		});
+	}
+</script>
+
+<style>
+	.runs {
+		--u: 1px;
+		container-type: inline-size;
+	}
+	ul {
+		display: grid;
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 56px minmax(0, 0.9fr) 56px minmax(0, 1.2fr);
+	}
+	p {
+		margin: 0;
+	}
+	small {
+		display: block;
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 1.6;
+	}
+	li b {
+		display: block;
+		font-weight: 560;
+		line-height: 1.5;
+		letter-spacing: -0.01em;
+		font-feature-settings: "palt";
+	}
+
+	.event {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 18px 20px;
+		border: 1.5px solid var(--ink);
+		border-radius: 16px;
+		background: var(--paper);
+		transition: box-shadow 0.35s ease-out;
+	}
+	.event b {
+		font-size: 20px;
+		font-weight: 680;
+		letter-spacing: -0.02em;
+	}
+	.sign {
+		flex: none;
+		height: 32px;
+	}
+	.sign :global(svg) {
+		width: 32px;
+		height: 32px;
+	}
+	.failed {
+		color: #ef4444;
+	}
+	.way {
+		display: grid;
+		place-items: center;
+	}
+	/* In the words of the one who wrote it. */
+	.asked {
+		align-content: center;
+		padding: 14px 20px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 20px 20px 20px 5px;
+		background: var(--inset);
+		font-size: 17px;
+	}
+
+	/* From the app, which is dark also on a light page. */
+	.card {
+		align-content: center;
+		padding: 16px 20px 18px;
+		border: 1px solid #ffffff42;
+		border-radius: 20px;
+		background: #121212;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
+		color: #fafafa;
+		font-family: var(--app-font);
+	}
+	.from {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.6;
+	}
+	.done,
+	.works {
+		margin-left: auto;
+		color: #a1a1a1;
+		font-size: 12px;
+		font-weight: 400;
+	}
+	.works {
+		display: none;
+		align-items: center;
+		gap: 6px;
+		color: #ffb900;
+	}
+	.works :global(svg) {
+		width: 13px;
+		height: 13px;
+	}
+	.result {
+		margin-top: 8px;
+		font-size: 16px;
+		font-weight: 500;
+		line-height: 1.6;
+	}
+
+	.asked,
+	.way,
+	.card,
+	.result {
+		transition:
+			opacity 0.35s ease-out,
+			translate 0.35s ease-out;
+	}
+	/* It strikes, and nothing has come of it yet. */
+	[data-step="happens"] .event {
+		box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 30%, transparent);
+	}
+	[data-step="happens"] :is(.asked, .card),
+	[data-step="sent"] .card {
+		opacity: 0.3;
+	}
+	[data-step="happens"] .way,
+	[data-step="sent"] .then {
+		opacity: 0;
+		translate: -14px;
+	}
+	[data-step] .result,
+	[data-step]:not([data-step="works"]) .done {
+		opacity: 0;
+	}
+	[data-step="works"] .done {
+		display: none;
+	}
+	[data-step="works"] .works {
+		display: flex;
+	}
+	[data-step="works"] .works :global(svg) {
+		animation: runs-turn 0.9s linear infinite;
+	}
+	[data-paused] .works :global(svg) {
+		animation-play-state: paused !important;
+	}
+	@keyframes runs-turn {
+		to {
+			rotate: 1turn;
+		}
+	}
+
+	/* One example after another has no names to show: the bar and the button are a row, on a phone too. */
+	.runs :global(.controls .now) {
+		display: none;
+	}
+	.runs :global(.controls .inner.inner.inner) {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.runs :global(.controls .inner.inner.inner .scenes) {
+		grid-area: 1 / 1;
+	}
+	.runs :global(.controls .scene.scene) {
+		padding: 0;
+	}
+
+	@container (max-width: 1000px) {
+		li {
+			grid-template-columns: minmax(0, 1fr) 36px minmax(0, 0.9fr) 36px minmax(0, 1.1fr);
+		}
+		.event {
+			gap: 12px;
+			padding-inline: 16px;
+		}
+		.event b {
+			font-size: 18px;
+		}
+		.asked,
+		.card {
+			padding-inline: 16px;
+		}
+	}
+	/* Down the page, the lines further apart than what is in them. */
+	@container (max-width: 680px) {
+		ul {
+			gap: 40px;
+		}
+		li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.event {
+			gap: 16px;
+			padding: 11px 18px;
+		}
+		.event b {
+			font-size: 19px;
+		}
+		.asked {
+			padding: 10px 18px;
+		}
+		.card {
+			padding: 12px 18px 14px;
+		}
+		.result {
+			margin-top: 4px;
+		}
+		.way {
+			height: 30px;
+		}
+		.way :global(svg) {
+			rotate: 90deg;
+		}
+		[data-step="happens"] .way,
+		[data-step="sent"] .then {
+			translate: 0 -10px;
+		}
+	}
+</style>

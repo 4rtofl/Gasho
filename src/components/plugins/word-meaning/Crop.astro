@@ -1,0 +1,101 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Copy from "@lucide/astro/icons/copy";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import X from "@lucide/astro/icons/x";
+---
+
+<div class="text">
+	<p>同じリクエストが二度届いても、結果は変わりません。この処理は<span class="word"><i></i><span>冪等</span></span>です。途中で切れても、そのまま送り直せます。</p>
+	<div class="popup">
+		<small>意味を調べる<X /></small>
+		<small>冪等</small>
+		<div class="swap">
+			<p class="soft out" style="--at: 1.8s">意味を調べています…</p>
+			<p class="in" style="--at: 1.8s">何度やっても、1 回やったときと同じ結果になること。ここでは、二度送っても注文が増えないこと</p>
+		</div>
+		<p class="acts in" style="--at: 1.8s"><span>もう一度調べる<RefreshCw /></span><span>コピー<Copy /></span></p>
+	</div>
+</div>
+
+<style>
+	.text {
+		padding: 28px 30px;
+		color: #d4d4d4;
+		font-size: 16px;
+		line-height: 1.95;
+	}
+	.word {
+		position: relative;
+		color: #fff;
+	}
+	.word span {
+		position: relative;
+	}
+	.word i {
+		position: absolute;
+		inset: -2px;
+		background: #4a4a4a;
+		transform-origin: left;
+	}
+	:global([data-playing]) .word i {
+		animation: crop-select 0.5s 0.3s backwards cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes crop-select {
+		from {
+			scale: 0 1;
+		}
+	}
+	.popup {
+		--icon: 13;
+		display: grid;
+		gap: 7px;
+		max-width: 420px;
+		margin-top: 12px;
+		padding: 13px 18px 13px;
+		border: 1px solid #ffffff1f;
+		border-radius: 14px;
+		background: #1a1a1a;
+		box-shadow: 0 16px 40px #000c;
+		color: var(--text);
+		font-size: 14.5px;
+		line-height: 1.65;
+	}
+	:global([data-playing]) .popup {
+		animation: crop-in 0.35s 0.8s backwards;
+	}
+	small,
+	.acts,
+	.acts span {
+		display: flex;
+		align-items: center;
+	}
+	small {
+		justify-content: space-between;
+	}
+	.acts {
+		gap: 22px;
+		font-size: 12.5px;
+		font-weight: 600;
+	}
+	.acts span {
+		gap: 7px;
+	}
+	.swap {
+		align-items: start;
+	}
+	@container (max-width: 420px) {
+		.text {
+			padding: 20px 22px;
+			font-size: 15px;
+			line-height: 1.8;
+		}
+		.popup {
+			margin-inline: -4px;
+			font-size: 13.5px;
+		}
+	}
+</style>

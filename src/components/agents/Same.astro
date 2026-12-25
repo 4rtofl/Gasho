@@ -1,0 +1,496 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's window with a session of each agent: the same screen for all, but for what the agent has not. Which one is
+// open is a radio button, so it needs no script.
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import Bell from "@lucide/astro/icons/bell";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import CircleUser from "@lucide/astro/icons/circle-user";
+import FolderOpen from "@lucide/astro/icons/folder-open";
+import List from "@lucide/astro/icons/list";
+import Plus from "@lucide/astro/icons/plus";
+import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import { repositories } from "../home/sample.ts";
+import AgentMark from "../plugins/kit/AgentMark.astro";
+import { menu } from "../window/menu.ts";
+import { agents } from "./agents.ts";
+
+const [repository] = repositories;
+---
+
+<div class="same">
+	<fieldset>
+		<legend>エージェント</legend>
+		{agents.map(({ id, name, session }, i) => <label><input type="radio" name="agent" value={id} checked={i === 0} /><AgentMark agent={id} /><span>{name}<small>{session}</small></span></label>)}
+	</fieldset>
+	<div class="window" aria-hidden="true">
+		<div class="sidebar">
+			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
+			{Object.values(menu).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
+			<div class="heading">worktree</div>
+			<div class="repository"><ChevronDown />{repository?.name}</div>
+			{
+				repository?.worktrees.map(({ name }) => {
+					const agent = agents.find(({ worktree }) => worktree === name);
+					return <div class="row" data-agent={agent?.id}>{agent && <Bell />}<i class={agent ? "busy" : "idle"} />{name}{agent && <em>確認</em>}</div>;
+				})
+			}
+			<div class="account row"><CircleUser />アカウント</div>
+		</div>
+		{
+			agents.map((agent) => (
+				<div class="main" data-agent={agent.id}>
+					<div class="top"><span class="tab"><i class="busy" /><AgentMark agent={agent.id} />{agent.session}</span><Plus /></div>
+					<div class="about">
+						<small><ArrowLeft />ホーム</small>
+						<b>{agent.session}</b>
+						<span class="place"><AgentMark agent={agent.id} />mac-mini · /work/sample-app-{agent.worktree}<span><FolderOpen />ファイル</span></span>
+					</div>
+					<div class="talk"><small>1 件目 · あなた · 11:09</small>{agent.asked}</div>
+					<div class="composer">
+						<div class="pager"><ChevronLeft /><span><i />1 / 1<ChevronRight /><List />一覧</span></div>
+						<div class="card">
+							<b class="kind"><ShieldAlert />権限の確認</b>
+							<div class="command"><b>Bash</b> {agent.command}</div>
+							<div class="buttons"><span class="allow">許可</span>{"always" in agent && <span class="always">{agent.always}</span>}<span class="deny">拒否</span></div>
+						</div>
+					</div>
+					<div class="limits">{[{ name: "コンテキスト", percent: 38 }, ...agent.limits].map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
+				</div>
+			))
+		}
+	</div>
+	<div class="differs" aria-live="polite">{agents.map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}</div>
+</div>
+
+<style>
+	fieldset {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 10px;
+		margin: 0 0 14px;
+		padding: 0;
+		border: 0;
+	}
+	legend {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+	}
+	label {
+		--u: 1px;
+		--icon: 20;
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 60px;
+		padding: 8px 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 10px;
+		color: var(--ink-soft);
+		font-size: 15px;
+		font-weight: 560;
+		line-height: 1.45;
+		cursor: pointer;
+	}
+	label small {
+		display: block;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+		font-weight: 400;
+	}
+	label:hover {
+		color: var(--ink);
+	}
+	label:has(:checked) {
+		border-color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--ink);
+		color: var(--ink);
+	}
+	label:has(:focus-visible) {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 3px;
+	}
+	label input {
+		position: absolute;
+		opacity: 0;
+	}
+
+	.main,
+	ul {
+		visibility: hidden;
+	}
+	.same:has([value="claude"]:checked) :is(.main, ul)[data-agent="claude"],
+	.same:has([value="codex"]:checked) :is(.main, ul)[data-agent="codex"],
+	.same:has([value="antigravity"]:checked) :is(.main, ul)[data-agent="antigravity"],
+	.same:has([value="qwen"]:checked) :is(.main, ul)[data-agent="qwen"] {
+		visibility: visible;
+	}
+	.same:has([value="claude"]:checked) .row[data-agent="claude"],
+	.same:has([value="codex"]:checked) .row[data-agent="codex"],
+	.same:has([value="antigravity"]:checked) .row[data-agent="antigravity"],
+	.same:has([value="qwen"]:checked) .row[data-agent="qwen"] {
+		--bell: none;
+		--dot: block;
+		background: #262626;
+		color: #fafafa;
+	}
+
+	.window {
+		--across: 1080;
+		--down: 480;
+		--side: 214;
+		--gutter: 120;
+		--soft: #a3a3a3;
+		--edge: #ffffff1f;
+		container-type: inline-size;
+		position: relative;
+		aspect-ratio: var(--across) / var(--down);
+		overflow: clip;
+		border-radius: 12px;
+		background: #0a0a0a;
+		forced-color-adjust: none;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+	}
+	.sidebar,
+	.main {
+		--u: calc(100cqw / var(--across));
+		position: absolute;
+		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
+	}
+	.window :global(svg) {
+		flex: none;
+		width: calc(var(--icon, 15) * var(--u));
+		height: calc(var(--icon, 15) * var(--u));
+	}
+	.window i {
+		flex: none;
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		border-radius: 50%;
+	}
+	.brand,
+	.row,
+	.heading,
+	.repository,
+	.top,
+	.tab,
+	.about small,
+	.place,
+	.place span,
+	.pager,
+	.pager span,
+	.kind,
+	.buttons,
+	.limits,
+	.limits span {
+		display: flex;
+		align-items: center;
+		white-space: nowrap;
+	}
+	.sidebar {
+		inset: 0 auto 0 0;
+		width: calc(var(--side) * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		color: var(--soft);
+	}
+	.brand {
+		gap: calc(9 * var(--u));
+		height: calc(50 * var(--u));
+		padding-left: calc(8 * var(--u));
+		color: #fafafa;
+		font-size: calc(15 * var(--u));
+		font-weight: 600;
+	}
+	.brand img {
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+	}
+	.row {
+		gap: calc(12 * var(--u));
+		height: calc(31 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.row > i {
+		margin: 0 calc(3 * var(--u));
+	}
+	/* The bell is for what was not seen: the one that is open has none. */
+	.row[data-agent] :global(svg) {
+		--icon: 14;
+		display: var(--bell, block);
+		color: #fe9a00;
+	}
+	.row[data-agent] i {
+		display: var(--dot, none);
+	}
+	.row em {
+		margin-left: auto;
+		padding: 0 calc(5 * var(--u));
+		border-radius: calc(5 * var(--u));
+		background: #fe9a0026;
+		color: #ffb900;
+		font-size: calc(10.5 * var(--u));
+		font-style: normal;
+	}
+	.busy {
+		background: #fe9a00;
+	}
+	.idle {
+		background: #00bc7d;
+	}
+	.heading {
+		height: calc(40 * var(--u));
+		padding: calc(6 * var(--u)) calc(10 * var(--u)) 0;
+		font-size: calc(11.5 * var(--u));
+	}
+	.repository {
+		--icon: 12;
+		gap: calc(7 * var(--u));
+		height: calc(29 * var(--u));
+		padding-left: calc(4 * var(--u));
+		font-size: calc(11.5 * var(--u));
+		font-weight: 500;
+	}
+	.account {
+		position: absolute;
+		inset: auto 0 0;
+		height: calc(42 * var(--u));
+		padding-left: calc(18 * var(--u));
+		border-top: 1px solid var(--edge);
+		border-radius: 0;
+	}
+
+	.main {
+		inset: 0 0 0 calc(var(--side) * var(--u));
+	}
+	.top {
+		--icon: 14;
+		gap: calc(18 * var(--u));
+		height: calc(37 * var(--u));
+		padding-left: calc(28 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+	}
+	.tab {
+		gap: calc(8 * var(--u));
+		height: 100%;
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 #fafafa;
+		color: #fafafa;
+		font-size: calc(12 * var(--u));
+		font-weight: 600;
+	}
+	.about {
+		padding: calc(9 * var(--u)) calc(28 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	small,
+	.place {
+		color: var(--soft);
+		font-size: calc(11.5 * var(--u));
+	}
+	.about small {
+		--icon: 12;
+		gap: calc(4 * var(--u));
+	}
+	.about > b {
+		display: block;
+		font-size: calc(15.5 * var(--u));
+	}
+	.place {
+		--icon: 13;
+		gap: calc(6 * var(--u));
+		margin-top: calc(2 * var(--u));
+	}
+	.place span {
+		gap: calc(6 * var(--u));
+		margin-left: calc(12 * var(--u));
+	}
+	.talk {
+		margin: calc(20 * var(--u)) calc(var(--gutter) * var(--u)) 0;
+	}
+	.talk small {
+		display: block;
+		margin-bottom: calc(3 * var(--u));
+	}
+	.composer {
+		position: absolute;
+		right: calc(var(--gutter) * var(--u));
+		bottom: calc(52 * var(--u));
+		left: calc(var(--gutter) * var(--u));
+		padding: 0 calc(8 * var(--u)) calc(8 * var(--u));
+		border: 1px solid #ffffff38;
+		border-radius: calc(18 * var(--u));
+		background: #141414;
+	}
+	.pager {
+		--icon: 14;
+		justify-content: space-between;
+		height: calc(38 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		color: var(--soft);
+	}
+	.pager span {
+		gap: calc(11 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.pager i {
+		width: calc(6 * var(--u));
+		height: calc(18 * var(--u));
+		border-radius: calc(2.5 * var(--u));
+		background: #79c0ff;
+		box-shadow:
+			0 0 0 calc(2 * var(--u)) #141414,
+			0 0 0 calc(3 * var(--u)) #fafafa;
+	}
+	.card {
+		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
+		border: 1px solid #fe9a0059;
+		border-radius: calc(13 * var(--u));
+		background: #1a1508;
+	}
+	.kind {
+		gap: calc(8 * var(--u));
+		color: #ffb900;
+		font-weight: 560;
+	}
+	.command {
+		margin: calc(5 * var(--u)) 0 calc(13 * var(--u));
+		padding-left: calc(23 * var(--u));
+		color: #d4d4d4;
+		font-family: var(--mono);
+	}
+	.command b {
+		margin-right: calc(6 * var(--u));
+		color: #fafafa;
+	}
+	.buttons {
+		gap: calc(8 * var(--u));
+	}
+	.buttons span {
+		padding: calc(5 * var(--u)) calc(13 * var(--u));
+		border-radius: calc(10 * var(--u));
+		font-weight: 560;
+	}
+	.allow {
+		background: #e5e5e5;
+		color: #171717;
+	}
+	.always {
+		overflow: hidden;
+		background: #2a2a2a;
+		text-overflow: ellipsis;
+	}
+	.deny {
+		color: #ff6467;
+	}
+	.limits {
+		position: absolute;
+		inset: auto 0 0;
+		justify-content: end;
+		gap: calc(22 * var(--u));
+		height: calc(32 * var(--u));
+		padding: 0 calc(18 * var(--u));
+		border-top: 1px solid var(--edge);
+		color: var(--soft);
+		font-size: calc(11.5 * var(--u));
+	}
+	.limits span {
+		gap: calc(8 * var(--u));
+	}
+	.limits i {
+		width: calc(34 * var(--u));
+		height: calc(4 * var(--u));
+		border-radius: calc(2 * var(--u));
+		background: linear-gradient(#a3a3a3 0 0) 0 / var(--percent) 100% no-repeat #333;
+	}
+	.limits b {
+		color: #fafafa;
+		font-weight: 600;
+	}
+
+	/* All in one place, so that nothing under them moves. */
+	.same {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* Each is in the same place, so that the page under it does not move. */
+	.differs {
+		display: grid;
+	}
+	ul {
+		display: grid;
+		grid-area: 1 / 1;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px 40px;
+		margin-top: 22px;
+	}
+	li {
+		padding-top: 14px;
+		border-top: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.8;
+	}
+	li:first-child {
+		color: var(--ink);
+	}
+
+	@media (max-width: 640px) {
+		fieldset {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 8px;
+		}
+		.window {
+			--across: 560;
+			--down: 480;
+			--side: 0;
+			--gutter: 20;
+		}
+		.sidebar {
+			display: none;
+		}
+		ul {
+			align-content: start;
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 480px) {
+		.window {
+			--across: 400;
+			--down: 500;
+		}
+		.limits {
+			gap: calc(16 * var(--u));
+			padding: 0 calc(14 * var(--u));
+		}
+		.limits i {
+			width: calc(26 * var(--u));
+		}
+		.buttons {
+			flex-wrap: wrap;
+			gap: calc(6 * var(--u));
+		}
+		.buttons span {
+			padding-inline: calc(10 * var(--u));
+		}
+		label {
+			gap: 9px;
+			padding: 8px 10px;
+			font-size: 14px;
+		}
+		.composer {
+			--gutter: 12;
+		}
+	}
+</style>

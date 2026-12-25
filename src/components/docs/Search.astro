@@ -1,0 +1,260 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Finds a part of the Docs. What it looks in (/docs/search.json) stays on the site: nothing that is typed leaves the page.
+import SearchIcon from "@lucide/astro/icons/search";
+import X from "@lucide/astro/icons/x";
+import { docs } from "./pages.ts";
+
+const all = (await docs()).flatMap((group) => group.docs);
+---
+
+<dialog class="search" aria-label="Docs を探す" data-parts="/docs/search.json">
+	<div class="field">
+		<SearchIcon size={17} />
+		<input name="search" type="text" role="combobox" aria-label="探す言葉" aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder="アカウント、通知、Tailscale…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+		<button type="button" class="close" aria-label="閉じる"><X size={17} /></button>
+	</div>
+	<div id="found" role="listbox" aria-label="見つかった所">
+		{all.map(({ title, about, href }) => <a role="option" tabindex="-1" href={href}><b>{title}</b><span>{about}</span></a>)}
+	</div>
+	<p class="none" hidden>見つかりませんでした。別の言葉で探すか、<a href="/faq/">よくある質問</a>を見てください。</p>
+	<p class="says" aria-live="polite"></p>
+	<template><a role="option" tabindex="-1"><small></small><b></b><span></span></a></template>
+</dialog>
+
+<script>
+	import type { Part } from "./index.ts";
+	import { search } from "./search.ts";
+
+	const dialog = document.querySelector<HTMLDialogElement>("dialog.search");
+	const input = dialog?.querySelector("input");
+	const list = dialog?.querySelector<HTMLElement>("#found");
+	const none = dialog?.querySelector<HTMLElement>(".none");
+	const says = dialog?.querySelector<HTMLElement>(".says");
+	const template = dialog?.querySelector("template");
+	if (dialog && input && list && none && says && template) {
+		const pages = [...list.children];
+		let parts: Promise<Part[]> | undefined;
+		let at = 0;
+
+		const options = () => [...list.querySelectorAll("a")];
+		const choose = (next: number) => {
+			const all = options();
+			at = all.length === 0 ? 0 : (next + all.length) % all.length;
+			for (const [i, option] of all.entries()) {
+				option.id = `found-${i}`;
+				option.setAttribute("aria-selected", String(i === at));
+			}
+			input.setAttribute("aria-activedescendant", all.length > 0 ? `found-${at}` : "");
+			all[at]?.scrollIntoView({ block: "nearest" });
+		};
+		const write = (element: Element | null, pieces: { text: string; found: boolean }[]) =>
+			element?.replaceChildren(
+				...pieces.map(({ text, found }) => {
+					if (!found) return text;
+					const mark = document.createElement("mark");
+					mark.textContent = text;
+					return mark;
+				}),
+			);
+		const show = async () => {
+			const typed = input.value;
+			if (typed.trim() === "") {
+				list.replaceChildren(...pages);
+				none.hidden = true;
+				says.textContent = "";
+			} else {
+				const url = dialog.dataset["parts"] ?? "";
+				parts ??= fetch(url).then((response) => response.json());
+				const found = search(await parts, typed);
+				if (input.value !== typed) return;
+				list.replaceChildren(
+					...found.map(({ part, heading, excerpt }) => {
+						const option = template.content.firstElementChild?.cloneNode(true) as HTMLAnchorElement;
+						option.href = part.href;
+						const page = option.querySelector("small");
+						if (page) page.textContent = part.heading ? part.page : "";
+						write(option.querySelector("b"), heading);
+						write(option.querySelector("span"), excerpt);
+						return option;
+					}),
+				);
+				none.hidden = found.length > 0;
+				says.textContent = found.length > 0 ? `${found.length} 件` : "見つかりませんでした";
+			}
+			list.scrollTop = 0;
+			choose(0);
+		};
+		const open = () => {
+			if (dialog.open) return;
+			dialog.showModal();
+			input.select();
+			choose(0);
+		};
+
+		for (const button of document.querySelectorAll("[data-search-open]")) button.addEventListener("click", open);
+		dialog.querySelector(".close")?.addEventListener("click", () => dialog.close());
+		dialog.addEventListener("click", (event) => {
+			const { target } = event;
+			if (target === dialog || (target instanceof Element && target.closest("a"))) dialog.close();
+		});
+		list.addEventListener("pointermove", ({ target }) => {
+			const option = target instanceof Element ? target.closest("a") : null;
+			const i = option ? options().indexOf(option) : -1;
+			if (i >= 0 && i !== at) choose(i);
+		});
+		input.addEventListener("input", show);
+		input.addEventListener("keydown", (event) => {
+			// Enter and the arrows are the input method's while it is composing.
+			if (event.isComposing) return;
+			if (event.key === "ArrowDown") choose(at + 1);
+			else if (event.key === "ArrowUp") choose(at - 1);
+			else if (event.key === "Enter") options()[at]?.click();
+			else return;
+			event.preventDefault();
+		});
+		document.addEventListener("keydown", (event) => {
+			const inField = event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]");
+			if ((event.key === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !inField)) {
+				event.preventDefault();
+				open();
+			}
+		});
+	}
+</script>
+
+<style>
+	dialog {
+		width: min(640px, 100vw - 32px);
+		max-width: none;
+		max-height: min(620px, 100dvh - 12vh);
+		margin: 9vh auto 0;
+		padding: 0;
+		overflow: hidden;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+		background: var(--inset);
+		color: var(--ink);
+		box-shadow: 0 24px 80px #0006;
+	}
+	dialog[open] {
+		display: flex;
+		flex-direction: column;
+	}
+	dialog::backdrop {
+		background: #0000008c;
+	}
+	.field {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 12px;
+		padding: 0 10px 0 20px;
+		border-bottom: 1px solid var(--rule);
+		color: var(--ink-soft);
+	}
+	input {
+		flex: 1;
+		min-width: 0;
+		height: 58px;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		font-size: 17px;
+	}
+	input::placeholder {
+		color: var(--ink-soft);
+		opacity: 0.6;
+	}
+	.close {
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: var(--ink-soft);
+		cursor: pointer;
+	}
+	.close:hover {
+		background: var(--rule);
+		color: var(--ink);
+	}
+	#found {
+		padding: 8px;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	#found:empty {
+		display: none;
+	}
+	#found :global(a) {
+		display: block;
+		padding: 10px 12px 11px;
+		border-radius: 8px;
+		line-height: 1.6;
+		scroll-margin: 8px;
+	}
+	#found :global([aria-selected="true"]) {
+		background: var(--rule);
+	}
+	#found :global(:is(small, b, span)) {
+		display: block;
+	}
+	#found :global(small) {
+		color: var(--ink-soft);
+		font-size: 12.5px;
+	}
+	#found :global(small:empty) {
+		display: none;
+	}
+	#found :global(b) {
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	#found :global(span) {
+		overflow: hidden;
+		color: var(--ink-soft);
+		font-size: 13.5px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	#found :global(mark) {
+		background: none;
+		color: var(--ink);
+		text-decoration: underline 1.5px;
+		text-underline-offset: 3px;
+	}
+	.none {
+		padding: 26px 20px 30px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.none a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.says {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog[open] {
+			animation: search-come 0.16s ease-out;
+		}
+	}
+	@keyframes search-come {
+		from {
+			opacity: 0;
+			translate: 0 -6px;
+		}
+	}
+</style>

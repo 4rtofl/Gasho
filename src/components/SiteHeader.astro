@@ -3,11 +3,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import SiteMenu from "./SiteMenu.astro";
 import ThemeButton from "./ThemeButton.astro";
 
 const links = [
-	{ label: "Docs", href: "/docs/" },
 	{ label: "プラグイン", href: "/plugins/" },
+	{ label: "Docs", href: "/docs/" },
 	{ label: "Change log", href: "/changelog/" },
 	{ label: "料金", href: "/pricing/" },
 	{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
@@ -17,18 +18,50 @@ const links = [
 <header class="wrap">
 	<a class="home" href="/"><img src="/icon.svg" alt="" width="26" height="26" />Gasho</a>
 	<nav aria-label="サイトのページ">
+		<SiteMenu />
 		{links.map(({ label, href }) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? "page" : undefined}>{label}</a>)}
 	</nav>
 	<ThemeButton />
 	<a class="button" href="/download/">ダウンロード</a>
 </header>
 
+<script>
+	import { comeBack } from "./header.ts";
+	const header = document.querySelector<HTMLElement>("body > header");
+	if (header) comeBack(header);
+</script>
+
 <style>
+	/* It goes up with the page, and waits over the window until the page is scrolled back (header.ts). */
 	header {
+		--tall: 76px;
+		position: sticky;
+		top: calc(-1 * var(--tall));
+		z-index: 20;
 		display: flex;
 		align-items: center;
 		gap: 28px;
-		height: 76px;
+		height: var(--tall);
+		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	:global([data-header]) header,
+	header:has([open]),
+	header:has(:focus-visible) {
+		top: 0;
+	}
+	header::before {
+		content: "";
+		position: absolute;
+		inset: 0 calc(50% - 50vw);
+		z-index: -1;
+		border-bottom: 1px solid var(--rule);
+		background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
+		opacity: 0;
+	}
+	:global([data-header="over"]) header::before,
+	header:has([open])::before,
+	header:has(:focus-visible)::before {
+		opacity: 1;
 	}
 	.home {
 		display: flex;
@@ -45,11 +78,12 @@ const links = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
-	nav a {
+	nav > a {
 		padding: 10px 0;
+		white-space: nowrap;
 	}
-	nav a:hover,
-	nav a[aria-current] {
+	nav > a:hover,
+	nav > a[aria-current] {
 		color: var(--ink);
 	}
 	.button {
@@ -57,13 +91,20 @@ const links = [
 		padding: 0 15px;
 		font-size: 14px;
 	}
+	@media (max-width: 960px) {
+		nav {
+			gap: 20px;
+			font-size: 14px;
+		}
+	}
 	/* The links get a row of their own. */
 	@media (max-width: 860px) {
 		header {
+			--tall: 98px;
 			flex-wrap: wrap;
+			align-content: start;
 			gap: 4px 12px;
-			height: auto;
-			padding-top: 16px;
+			padding-top: 14px;
 		}
 		.home {
 			margin-right: auto;
@@ -74,6 +115,22 @@ const links = [
 			gap: 0 min(20px, 4vw);
 			width: 100%;
 			margin: 0;
+		}
+		/* It is in the footer too. Without it, the others fit in one row. */
+		nav > a:last-child {
+			display: none;
+		}
+	}
+	@media (max-width: 400px) {
+		nav {
+			gap: 0 2.8vw;
+			font-size: 13.5px;
+		}
+	}
+	@media (max-width: 345px) {
+		nav {
+			gap: 0 2.4vw;
+			font-size: 12.5px;
 		}
 	}
 </style>

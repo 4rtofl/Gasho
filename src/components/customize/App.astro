@@ -1,0 +1,682 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's window, which the page changes: `script.ts` sets how deep, and what the visitor has chosen.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleDot from "@lucide/astro/icons/circle-dot";
+import FileDiff from "@lucide/astro/icons/file-diff";
+import FolderOpen from "@lucide/astro/icons/folder-open";
+import GitBranch from "@lucide/astro/icons/git-branch";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import GitPullRequestDraft from "@lucide/astro/icons/git-pull-request-draft";
+import House from "@lucide/astro/icons/house";
+import KeyRound from "@lucide/astro/icons/key-round";
+import Plus from "@lucide/astro/icons/plus";
+import Puzzle from "@lucide/astro/icons/puzzle";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import Settings from "@lucide/astro/icons/settings";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import SquareKanban from "@lucide/astro/icons/square-kanban";
+import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import { reactions, repositories } from "../home/sample.ts";
+import { colorNames, label, requests, themes } from "./values.ts";
+
+/** A part of a plugin, hidden until the plugin is in. */
+const part = (id: string) => ({ "data-part": id, hidden: true });
+
+/** The app's own, until the script changes them. */
+const colors = colorNames.map((name) => `--${name}: ${themes[0]?.colors[name]}`).join("; ");
+
+const columns = [
+	{ name: "自分の番", color: "#fe9a00" },
+	{ name: "エージェント作業中", color: "#00bc7d" },
+	{ name: "GitHub 待ち", color: "#00a6f4" },
+];
+const [open, draft, none] = [GitPullRequest, GitPullRequestDraft, GitBranch];
+/** By column and row, as the rule puts them before any request. */
+const cards = [
+	{ name: "og-image", icon: none, title: "feat/29-og-image", why: "PR がまだない", chip: "Issue #29", at: [0, 0] },
+	{ name: "readme", icon: draft, title: "README を書き直す", why: "Claude が作業している", chip: "PR #41", at: [1, 0] },
+	{
+		name: "top-page",
+		icon: none,
+		title: "feat/26-top-page",
+		why: "Claude が作業している",
+		chip: "Issue #26",
+		at: [1, 1],
+	},
+	{ name: "update-deps", icon: open, title: "依存を更新する", why: "PR を出した", chip: "PR #44", at: [2, 0] },
+	{ name: "contact-form", icon: draft, title: "フォームの文を直す", why: "PR を出した", chip: "PR #37", at: [2, 1] },
+	{ name: "login-error", icon: open, title: "ログインのエラーを直す", why: "PR を出した", chip: "PR #42", at: [2, 2] },
+];
+const changed = [
+	["M", "src/LoginForm.tsx"],
+	["M", "src/session.ts"],
+	["??", "test/login.test.ts"],
+];
+---
+
+<div class="app" style={colors}>
+	<div class="sidebar">
+		<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
+		<div class="menu home"><House />ホーム</div>
+		<div class="menu"><KeyRound />端末</div>
+		<div class="menu"><Puzzle />プラグイン</div>
+		<div class="menu kanban" {...part("kanban")}><SquareKanban />カンバン</div>
+		<div class="menu"><Settings />設定</div>
+		<div class="heading">Reactions<ChevronDown /></div>
+		<div class="reactions">{reactions.map(({ emoji }) => <span>{emoji}</span>)}</div>
+		<div class="heading">worktree</div>
+		{
+			repositories.map(({ name, worktrees }) => (
+				<>
+					<div class="repository"><ChevronDown />{name}</div>
+					{worktrees.map(({ name, busy }) => (
+						<div class:list={["worktree", { chosen: name === "login-error" }]}><i class:list={["state", { busy }]} />{name}</div>
+					))}
+				</>
+			))
+		}
+	</div>
+
+	<div class="screen session">
+		<div class="tabs">
+			<span class="tab open"><i class="state busy"></i>ログインのエラー</span><span class="tab"><i class="state"></i>レビューの返事</span>
+			<span class="added" {...part("github-implement")}><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
+			<span class="tab"><Plus /></span>
+		</div>
+		<div class="header">
+			<div><b>ログインのエラー</b><span class="soft">mac-mini · /work/sample-app</span></div>
+			<div class="buttons">
+				<span class="tool"><FolderOpen />ファイル</span>
+				<span class="tool added" {...part("remote-control-shell")}><SquareTerminal />シェル</span>
+				<span class="tool added" {...part("changes")}><FileDiff /><span data-shows-label>{label}</span></span>
+			</div>
+		</div>
+		<div class="body">
+			<div class="conversation">
+				<p class="turn">1 件目 · あなた · 11:09</p>
+				<p class="request">ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+				<div class="answer">
+					<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
+					<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
+					<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
+					<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
+					<div class="next added" {...part("ok")}><Sparkles /><span>CI の結果を教えて</span><span>PR をマージして</span></div>
+				</div>
+				<div class="composer"><span class="soft">続けて指示する</span><i><ArrowUp /></i></div>
+			</div>
+			<div class="panel added" {...part("remote-control-shell")}>
+				<div class="bar"><b>シェル</b><span class="soft">mac-mini</span></div>
+				<div class="terminal"><span><span class="soft">sample-app</span> $ npm test</span><br /><br /><span>✓ LoginForm (6)</span><br /><span>✓ session (4)</span><br /><br /><span>Tests  10 passed</span><br /><br /><span><span class="soft">sample-app</span> $ <i></i></span></div>
+			</div>
+			<div class="panel added" {...part("changes")}>
+				<div class="bar"><b>未コミットの変更</b></div>
+				{changed.map(([state, file]) => <div class="changed"><span class="soft">{state}</span>{file}</div>)}
+			</div>
+		</div>
+	</div>
+
+	<div class="screen board" hidden>
+		<div class="columns">
+			{columns.map(({ name, color }, i) => <div class="column"><i style={`background: ${color}`} /><b>{name}</b><span data-count={i} /></div>)}
+			{
+				cards.map(({ name, icon: Icon, title, why, chip, at: [column, row] }) => (
+					<div class="card" data-card={name} data-column={column} style={`--column: ${column}; --row: ${row}`}>
+						<div class="top"><Icon /><b>{name}</b></div>
+						<span class="soft">{title}</span>
+						<span class="why"><span data-why={why}>{why}</span></span>
+						<span class="chip">{chip}</span>
+					</div>
+				))
+			}
+		</div>
+		<div class="panel">
+			<div class="bar"><b>プラグインを作る</b><span class="soft">my-board</span></div>
+			<div class="talk">
+				{
+					requests.map(({ id, text, answer }) => (
+						<div data-request-in={id} hidden>
+							<p class="asked">{text}</p>
+							<p>{answer}</p>
+						</div>
+					))
+				}
+				<p class="reloaded" hidden><RotateCcw /><span><b>my-board</b> を読み込み直しました。1 枚のカードの列が変わりました。</span></p>
+			</div>
+			<div class="composer"><span class="soft">どのカードを、どの列に置くかを書く</span><i><ArrowUp /></i></div>
+		</div>
+	</div>
+</div>
+
+<style is:global>
+	/* With a type, they can go from one color to another. */
+	@property --background {
+		inherits: true;
+		initial-value: #0a0a0a;
+		syntax: "<color>";
+	}
+	@property --foreground {
+		inherits: true;
+		initial-value: #fafafa;
+		syntax: "<color>";
+	}
+	@property --surface {
+		inherits: true;
+		initial-value: #121212;
+		syntax: "<color>";
+	}
+	@property --neutral-800 {
+		inherits: true;
+		initial-value: #262626;
+		syntax: "<color>";
+	}
+	@property --primary {
+		inherits: true;
+		initial-value: #e5e5e5;
+		syntax: "<color>";
+	}
+	@property --working {
+		inherits: true;
+		initial-value: #fe9a00;
+		syntax: "<color>";
+	}
+</style>
+<style>
+	/* The window's width is 880 of --u. Its colors have the names that a theme gives them. */
+	.app {
+		--across: 880;
+		--u: calc(100cqw / var(--across));
+		--dim: color-mix(in srgb, var(--muted-foreground) 80%, var(--background));
+		display: grid;
+		grid-template-columns: calc(184 * var(--u)) minmax(0, 1fr);
+		height: 100%;
+		background: var(--background);
+		forced-color-adjust: none;
+		color: var(--foreground);
+		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
+	}
+	[hidden] {
+		display: none !important;
+	}
+	b {
+		font-weight: 600;
+	}
+	.app :global(svg) {
+		flex: none;
+		width: calc(var(--icon, 15) * var(--u));
+		height: calc(var(--icon, 15) * var(--u));
+	}
+	.soft {
+		color: var(--muted-foreground);
+	}
+	.state {
+		flex: none;
+		width: calc(9 * var(--u));
+		height: calc(9 * var(--u));
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.busy {
+		background: var(--working);
+	}
+
+	.sidebar {
+		overflow: hidden;
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--border);
+		background: var(--surface);
+		color: color-mix(in srgb, var(--foreground) 72%, var(--surface));
+		white-space: nowrap;
+	}
+	.brand,
+	.menu,
+	.repository,
+	.worktree,
+	.tab,
+	.tool {
+		display: flex;
+		align-items: center;
+	}
+	.brand {
+		gap: calc(8 * var(--u));
+		height: calc(50 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		color: var(--foreground);
+		font-size: calc(15.5 * var(--u));
+		font-weight: 600;
+	}
+	.brand img {
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+	}
+	.menu {
+		--icon: 16;
+		gap: calc(12 * var(--u));
+		height: calc(32 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.heading {
+		--icon: 12;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: calc(12 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u));
+		color: var(--muted-foreground);
+		font-size: calc(11.5 * var(--u));
+	}
+	.reactions {
+		display: flex;
+		padding: calc(3 * var(--u)) calc(10 * var(--u)) 0;
+	}
+	.reactions span {
+		display: grid;
+		place-items: center;
+		width: calc(25 * var(--u));
+		height: calc(25 * var(--u));
+		margin-right: calc(-4 * var(--u));
+		border-radius: 50%;
+		background: var(--neutral-800);
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--surface);
+		font-size: calc(12.5 * var(--u));
+	}
+	.repository {
+		--icon: 12;
+		gap: calc(6 * var(--u));
+		height: calc(29 * var(--u));
+		padding: 0 calc(6 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 550;
+	}
+	.worktree {
+		gap: calc(12 * var(--u));
+		height: calc(30 * var(--u));
+		padding: 0 calc(14 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.chosen,
+	.app[data-board] .kanban {
+		background: var(--neutral-800);
+		color: var(--foreground);
+	}
+	.app[data-board] .chosen {
+		background: none;
+		color: inherit;
+	}
+
+	.screen {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+	}
+	.tabs {
+		--icon: 13;
+		display: flex;
+		flex: none;
+		gap: calc(20 * var(--u));
+		height: calc(36 * var(--u));
+		padding: 0 calc(20 * var(--u));
+		border-bottom: 1px solid var(--border);
+		color: var(--muted-foreground);
+		font-size: calc(12 * var(--u));
+		white-space: nowrap;
+	}
+	.tabs > .added {
+		display: flex;
+		gap: calc(16 * var(--u));
+		margin: calc(5 * var(--u)) calc(-9 * var(--u));
+		padding: 0 calc(9 * var(--u));
+	}
+	.tab {
+		gap: calc(7 * var(--u));
+	}
+	.open {
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--foreground);
+		color: var(--foreground);
+		font-weight: 600;
+	}
+	.header {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(60 * var(--u));
+		padding: 0 calc(20 * var(--u));
+		border-bottom: 1px solid var(--border);
+	}
+	.header b {
+		display: block;
+		font-size: calc(15 * var(--u));
+		line-height: 1.5;
+	}
+	.header .soft {
+		display: block;
+		font-size: calc(11.5 * var(--u));
+	}
+	.buttons {
+		--icon: 14;
+		display: flex;
+		gap: calc(6 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.tool {
+		gap: calc(6 * var(--u));
+		height: calc(28 * var(--u));
+		padding: 0 calc(9 * var(--u));
+		border-radius: calc(8 * var(--u));
+		white-space: nowrap;
+	}
+	.body {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+	.conversation {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		padding: calc(18 * var(--u)) calc(22 * var(--u)) 0;
+	}
+	.turn {
+		color: var(--muted-foreground);
+		font-size: calc(11.5 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		line-height: 1.55;
+	}
+	.answer {
+		margin-top: calc(14 * var(--u));
+		padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
+		border: 1px solid var(--border);
+		border-radius: calc(16 * var(--u));
+		background: var(--surface);
+	}
+	.from {
+		display: flex;
+		justify-content: space-between;
+		font-size: calc(12 * var(--u));
+	}
+	.conclusion {
+		display: block;
+		margin: calc(6 * var(--u)) 0;
+		font-size: calc(15 * var(--u));
+		line-height: 1.5;
+	}
+	/* As wide as beside a panel: the lines break at the same places, with and without one. */
+	.answer p {
+		max-width: calc(388 * var(--u));
+	}
+	ul {
+		margin-top: calc(4 * var(--u));
+	}
+	li::before {
+		margin: 0 calc(8 * var(--u)) 0 calc(4 * var(--u));
+		content: "•";
+	}
+	.next {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		width: fit-content;
+		margin: calc(10 * var(--u)) calc(-7 * var(--u)) calc(-7 * var(--u));
+		padding: calc(6 * var(--u)) calc(7 * var(--u));
+		font-size: calc(12 * var(--u));
+		white-space: nowrap;
+	}
+	.next span {
+		padding: calc(2 * var(--u)) calc(11 * var(--u));
+		border: 1px solid var(--border);
+		border-radius: calc(13 * var(--u));
+		background: var(--surface-raised);
+	}
+	.composer {
+		position: absolute;
+		right: calc(22 * var(--u));
+		bottom: calc(16 * var(--u));
+		left: calc(22 * var(--u));
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(46 * var(--u));
+		padding: 0 calc(8 * var(--u)) 0 calc(16 * var(--u));
+		border: 1px solid color-mix(in srgb, var(--foreground) 14%, var(--border));
+		border-radius: calc(23 * var(--u));
+		background: var(--surface);
+	}
+	.composer span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.composer i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(30 * var(--u));
+		height: calc(30 * var(--u));
+		border-radius: 50%;
+		background: var(--primary);
+		color: var(--primary-foreground);
+	}
+
+	.panel {
+		position: relative;
+		flex: none;
+		width: calc(226 * var(--u));
+		border-left: 1px solid var(--border);
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(42 * var(--u));
+		padding: 0 calc(16 * var(--u));
+		border-bottom: 1px solid var(--border);
+	}
+	.bar .soft {
+		font-size: calc(11.5 * var(--u));
+	}
+	.terminal {
+		margin: calc(12 * var(--u));
+		font: 400 calc(11.5 * var(--u)) / 1.7 var(--mono);
+	}
+	.terminal i {
+		display: inline-block;
+		width: 0.6em;
+		height: 1.1em;
+		background: var(--foreground);
+		vertical-align: text-bottom;
+	}
+	.changed {
+		display: flex;
+		gap: calc(10 * var(--u));
+		padding: calc(9 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--border);
+		font: 400 calc(11.5 * var(--u)) / 1.5 var(--mono);
+	}
+	.changed .soft {
+		width: 2ch;
+	}
+
+	.board {
+		flex-direction: row;
+	}
+	.columns {
+		--wide: 148;
+		--high: 98;
+		position: relative;
+		display: flex;
+		flex: 1;
+		gap: calc(6 * var(--u));
+		min-width: 0;
+		padding: calc(14 * var(--u)) calc(8 * var(--u));
+	}
+	.column {
+		display: flex;
+		flex: none;
+		align-items: center;
+		align-self: start;
+		gap: calc(6 * var(--u));
+		width: calc(var(--wide) * var(--u));
+		height: calc(28 * var(--u));
+		padding: 0 calc(5 * var(--u));
+		font-size: calc(11.5 * var(--u));
+		white-space: nowrap;
+	}
+	.column i {
+		flex: none;
+		width: calc(7 * var(--u));
+		height: calc(7 * var(--u));
+		border-radius: 50%;
+	}
+	.column span {
+		margin-left: auto;
+		color: var(--muted-foreground);
+	}
+	.card {
+		--icon: 13;
+		position: absolute;
+		top: calc(48 * var(--u));
+		left: calc(8 * var(--u));
+		display: flex;
+		flex-direction: column;
+		width: calc(var(--wide) * var(--u));
+		height: calc(var(--high) * var(--u));
+		padding: calc(9 * var(--u)) calc(11 * var(--u));
+		border: 1px solid var(--border);
+		border-radius: calc(11 * var(--u));
+		background: var(--surface);
+		font-size: calc(11.5 * var(--u));
+		line-height: 1.55;
+		white-space: nowrap;
+		translate: calc(var(--column) * (var(--wide) + 6) * var(--u)) calc(var(--row) * (var(--high) + 8) * var(--u));
+	}
+	.card > span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		font-size: calc(12.5 * var(--u));
+	}
+	.why {
+		color: var(--muted-foreground);
+	}
+	.chip {
+		align-self: start;
+		margin-top: auto;
+		padding: 0 calc(7 * var(--u));
+		border-radius: calc(9 * var(--u));
+		background: var(--surface-hover);
+		font-size: calc(10.5 * var(--u));
+	}
+	.moved {
+		z-index: 1;
+		border-color: var(--foreground);
+	}
+	.moved .why {
+		color: var(--foreground);
+	}
+	.talk {
+		padding: calc(14 * var(--u)) calc(14 * var(--u)) 0;
+		font-size: calc(12.5 * var(--u));
+	}
+	.asked {
+		width: fit-content;
+		margin: 0 0 calc(8 * var(--u)) auto;
+		padding: calc(7 * var(--u)) calc(12 * var(--u));
+		border-radius: calc(13 * var(--u));
+		background: var(--neutral-800);
+	}
+	.talk div + div {
+		margin-top: calc(12 * var(--u));
+	}
+	.reloaded {
+		--icon: 13;
+		display: flex;
+		gap: calc(8 * var(--u));
+		margin-top: calc(12 * var(--u));
+		padding: calc(8 * var(--u)) calc(11 * var(--u));
+		border: 1px solid var(--border);
+		border-radius: calc(10 * var(--u));
+		color: var(--muted-foreground);
+		font-size: calc(11.5 * var(--u));
+	}
+	.reloaded b {
+		color: var(--foreground);
+	}
+	.board .composer {
+		right: calc(12 * var(--u));
+		bottom: calc(12 * var(--u));
+		left: calc(12 * var(--u));
+		height: calc(42 * var(--u));
+		padding: 0 calc(6 * var(--u)) 0 calc(13 * var(--u));
+		font-size: calc(11 * var(--u));
+	}
+
+	/* What this depth adds has a line around it. */
+	.app[data-marks] .added,
+	.app[data-marks] .kanban {
+		border-radius: calc(8 * var(--u));
+		outline: calc(1.5 * var(--u)) solid var(--foreground);
+	}
+	.app[data-marks] .panel.added {
+		border-radius: 0 0 14px;
+		outline-offset: calc(-1.5 * var(--u));
+	}
+	.app[data-marks] .old {
+		outline: 0;
+	}
+
+	/* On a phone, the window shows half of its width: the half in which something changes. */
+	@media (max-width: 640px) {
+		.app {
+			--across: 440;
+			width: calc(880 * var(--u));
+			translate: calc(var(--look, 0) * -1 * var(--u)) 0;
+		}
+		.composer,
+		.answer ul {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.app {
+			transition:
+				translate 0.6s cubic-bezier(0.3, 0, 0.1, 1),
+				--background 0.5s,
+				--foreground 0.5s,
+				--surface 0.5s,
+				--neutral-800 0.5s,
+				--primary 0.5s,
+				--working 0.5s;
+		}
+		.card {
+			transition:
+				translate 0.6s cubic-bezier(0.3, 0, 0.1, 1),
+				border-color 0.3s;
+		}
+		.added,
+		.kanban,
+		.talk > *,
+		.board {
+			animation: app-come 0.35s ease-out;
+		}
+	}
+	@keyframes app-come {
+		from {
+			opacity: 0;
+			translate: 0 calc(6 * var(--u));
+		}
+	}
+</style>

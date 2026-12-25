@@ -1,0 +1,169 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What goes to someone else's service, a thing a line: what, to whom, and whether it can be stopped. The rest opens
+// under its line. Two of these on a page have the same columns.
+import Check from "@lucide/astro/icons/check";
+import Minus from "@lucide/astro/icons/minus";
+import Plus from "@lucide/astro/icons/plus";
+import X from "@lucide/astro/icons/x";
+
+interface Props {
+	/** `can` is whether the reader can stop it (left out for what the agent cannot do without), and `stop` how, in a few
+	 * words. `more` is HTML. */
+	rows: { what: string; when: string; to: string; can?: boolean; stop: string; more: string[] }[];
+}
+const { rows } = Astro.props;
+---
+
+<div class="sent">
+	<div class="heads" aria-hidden="true"><span>何が、いつ</span><span>どこへ</span><span>止めるには</span></div>
+	{
+		rows.map(({ what, when, to, can, stop, more }) => (
+			<details>
+				<summary>
+					<span class="what"><b>{what}</b><small>{when}</small></span>
+					<span class="to"><span class="says">どこへ：</span><span set:html={to} /></span>
+					<span class:list={["stop", { can }]}>{can ? <Check size={16} /> : can === false ? <X size={16} /> : <Minus size={16} />}<span set:html={stop} /></span>
+					<Plus class="opens" size={18} />
+				</summary>
+				<div class="more">{more.map((text) => <p set:html={text} />)}</div>
+			</details>
+		))
+	}
+</div>
+
+<style>
+	.sent {
+		--columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.05fr) 18px;
+		border-bottom: 1px solid var(--rule);
+	}
+	.heads,
+	summary {
+		display: grid;
+		grid-template-columns: var(--columns);
+		gap: 6px 28px;
+	}
+	.heads {
+		padding-bottom: 12px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	details {
+		border-top: 1px solid var(--rule);
+	}
+	summary {
+		align-items: baseline;
+		padding: 17px 0;
+		font-size: 15px;
+		line-height: 1.6;
+	}
+	.what b {
+		display: block;
+		font-size: 16.5px;
+		font-weight: 620;
+	}
+	.what small {
+		color: var(--ink-soft);
+		font-size: 13.5px;
+	}
+	.to {
+		color: var(--ink-soft);
+	}
+	.says {
+		display: none;
+	}
+	.stop {
+		position: relative;
+		padding-left: 25px;
+		color: var(--ink-soft);
+	}
+	.stop.can {
+		color: var(--ink);
+		font-weight: 560;
+	}
+	.stop :global(svg) {
+		position: absolute;
+		top: 4px;
+		left: 0;
+	}
+	summary :global(.opens) {
+		align-self: center;
+		color: var(--ink-soft);
+	}
+	summary:hover :global(.opens) {
+		color: var(--ink);
+	}
+	.more {
+		max-width: 760px;
+		padding: 0 46px 22px 0;
+	}
+	.more p {
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.9;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.more p + p {
+		margin-top: 8px;
+	}
+	.more :global(code) {
+		color: var(--ink);
+	}
+	.more :global(a) {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.more :global(a:hover) {
+		text-decoration-color: currentColor;
+	}
+	@media (max-width: 760px) {
+		.sent {
+			--columns: minmax(0, 1fr) 18px;
+		}
+		.heads {
+			display: none;
+		}
+		summary {
+			gap: 4px 16px;
+			font-size: 14px;
+		}
+		.what,
+		.to,
+		.stop {
+			grid-column: 1;
+		}
+		.what b {
+			font-size: 16px;
+		}
+		.to {
+			margin-top: 4px;
+		}
+		.says {
+			display: inline;
+		}
+		.stop :global(svg) {
+			top: 3px;
+		}
+		summary :global(.opens) {
+			grid-row: 1 / 4;
+			grid-column: 2;
+		}
+		.more {
+			padding-right: 0;
+		}
+		.more :global(code) {
+			overflow-wrap: anywhere;
+			white-space: normal;
+		}
+	}
+	@media print {
+		summary :global(.opens) {
+			display: none;
+		}
+	}
+</style>

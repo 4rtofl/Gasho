@@ -1,0 +1,112 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Box from "@lucide/astro/icons/box";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import CirclePlay from "@lucide/astro/icons/circle-play";
+import CircleX from "@lucide/astro/icons/circle-x";
+import SquareKanban from "@lucide/astro/icons/square-kanban";
+
+const steps = ["Run npm ci", "Run npm test"];
+const log = [
+	"✖ 今日が誕生日の人を登録できる",
+	"  AssertionError [ERR_ASSERTION]:",
+	"  '2026-12-23' !== '2026-12-24'",
+	"      at test/sign-up.test.ts:41:10",
+];
+---
+
+<p class="links"><span><CirclePlay />Actions</span><span class="soft"><SquareKanban />Projects</span><span class="soft"><Box />Packages</span></p>
+<div class="run">
+	<p class="name"><i class="bad"><CircleX /></i><b>CI #82</b><code>feat/sign-up</code><small class="bad">失敗</small></p>
+	<div class="job">
+		<p class="head"><ChevronDown /><i class="bad"><CircleX /></i>test<small>24秒</small></p>
+		{steps.map((name, i) => <p class="step"><i class={i === 1 ? "bad" : "good"}>{i === 1 ? <CircleX /> : <CircleCheck />}</i>{name}<small>{["11秒", "9秒"][i]}</small></p>)}
+		<div class="log">{log.map((line, i) => <span class:list={["in", { cause: i === 2 }]} style={`--at: ${0.7 + i * 0.3}s`}>{line}</span>)}</div>
+	</div>
+</div>
+
+<style>
+	.links {
+		gap: 20px;
+		padding: 11px 22px 0;
+		border-bottom: 1px solid var(--edge);
+		font-size: 13px;
+	}
+	.links span {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		padding-bottom: 9px;
+	}
+	.links span:first-child {
+		box-shadow: 0 2px var(--text);
+	}
+	.run {
+		padding: 14px 22px;
+	}
+	p {
+		--icon: 15;
+		display: flex;
+		align-items: center;
+		gap: 9px;
+	}
+	p i {
+		display: grid;
+	}
+	small {
+		margin-left: auto;
+	}
+	code {
+		color: var(--soft);
+		font: 12px var(--mono);
+	}
+	i.bad,
+	small.bad {
+		color: #ff6467;
+	}
+	.good {
+		color: #00d492;
+	}
+	.name {
+		--icon: 18;
+		font-size: 17px;
+	}
+	.job {
+		margin-top: 11px;
+		overflow: hidden;
+		border: 1px solid var(--edge);
+		border-radius: 14px;
+	}
+	.head {
+		padding: 9px 14px;
+		border-bottom: 1px solid var(--edge);
+	}
+	.step {
+		padding: 0 14px;
+		font-size: 13px;
+		line-height: 26px;
+	}
+	.head + .step {
+		margin-top: 8px;
+	}
+	.log {
+		white-space: pre;
+		margin: 8px 10px 12px;
+		padding: 10px 12px;
+		overflow: hidden;
+		border-radius: 10px;
+		background: #060606;
+		font: 12px / 1.7 var(--mono);
+	}
+	.log span {
+		display: block;
+		color: var(--soft);
+	}
+	.log .cause {
+		color: var(--text);
+	}
+</style>

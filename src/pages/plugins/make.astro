@@ -1,0 +1,395 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { Code } from "astro:components";
+import Plus from "@lucide/astro/icons/plus";
+import Copy from "../../components/Copy.astro";
+import { typescriptInApp } from "../../components/plugins/catalog.ts";
+import Result from "../../components/plugins/make/Result.astro";
+import {
+	borrowed,
+	build,
+	changed,
+	link,
+	manifest,
+	prepare,
+	source,
+	token,
+	wish,
+} from "../../components/plugins/make/sample.ts";
+import Page from "../../layouts/Page.astro";
+
+const code = "https://github.com/4rtofl/Gasho.Plugins";
+/** How many buttons there are on the right: before the steps, and while each of them is being read. */
+const made = [3, 0, 0, 0, 2, 3] as const;
+---
+
+<Page
+	title="プラグインを作る — Gasho"
+	description="よく送る指示を、会話の下にボタンで置くプラグインを、はじめから入れるところまで作ります。書くファイルは 2 つ、コードは 36 行です。Claude に頼んで作るときの文も載せています。"
+>
+	<article class="wrap" data-phrases>
+		<div class="intro">
+			<div>
+				<p class="back"><a href="/plugins/">プラグイン</a><span>作る</span></p>
+				<h1>プラグインを作る</h1>
+			</div>
+			<div>
+				<p class="lead">よく送る指示のボタンを会話の下に出すプラグインを、例に作ります。書くファイルは 2 つ、コードは {source.split("\n").length} 行です。</p>
+				<p><a href="/docs/hub-setup/">Gasho サーバーを入れた</a>マシンで、上から順に進めます。つなぐときに、そのマシンのフォルダーを Gasho が読みます。Node.js 24 以上と、GitHub のアカウントを使います。</p>
+				<p class="ways"><a href="#write">自分で書く</a><a href="#ask">Claude に頼む</a></p>
+			</div>
+		</div>
+
+		<div class="making" id="write" data-made="3">
+			<ol>
+				<li>
+					<h2>{typescriptInApp ? "SDK を入れる" : "Gasho を開き、SDK を入れる"}</h2>
+					{!typescriptInApp && <p>ボタンは、ブラウザーの Gasho に出ます。先に <code>http://&lt;Gasho サーバー&gt;:7740</code> を開いておきます。同じマシンなら <code>http://127.0.0.1:7740</code> です。登録コードを聞かれたら、<code>gasho-hub pair</code> で出したコードを入れます。</p>}
+					<p>SDK は GitHub Packages にあり、読むのに GitHub のトークンが要ります。<code>read:packages</code> だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作り、<code>&lt;トークン&gt;</code> と置き換えます。</p>
+					<Code code={token} lang="sh" theme="css-variables" />
+					<p>トークンは <code>~/.npmrc</code> に入ります。GitHub Packages のトークンをもう設定してあれば、置き換わります。</p>
+					<details>
+						<summary>GitHub CLI のトークンを使う<Plus size={16} /></summary>
+						<p>GitHub CLI にログインしていれば、トークンを作らずに設定できます。<code>~/.npmrc</code> に入るのは、GitHub CLI が使っているトークンです。<code>read:packages</code> のほかに、リポジトリの読み書きなど、GitHub CLI に許した権限をすべて持っています。</p>
+						<Code code={borrowed} lang="sh" theme="css-variables" />
+					</details>
+					<p>フォルダーを作って、SDK を入れます。</p>
+					<Code code={prepare} lang="sh" theme="css-variables" />
+					<p><code>E401</code> か <code>E403</code> で止まったら、トークンに <code>read:packages</code> が付いているかを見ます。</p>
+					<p>このフォルダーに、次の 2 つを書いていきます。</p>
+					<dl class="files">
+						<div><dt><code>gasho-plugin.json</code></dt><dd>名前と、使う権限</dd></div>
+						<div><dt><code>src/web/index.tsx</code></dt><dd>ボタンのコード</dd></div>
+						<div><dt><code>dist/</code></dt><dd>ビルドでできるフォルダー。Gasho が読むのは、ここです</dd></div>
+					</dl>
+				</li>
+				<li>
+					<h2>名前と、使う権限を書く</h2>
+					<p>押したときに指示を送るので、<code>session.input</code> を書きます。ほかの人が一覧から入れるときは、「入れる」を押す画面に、この権限が出ます。</p>
+					<p class="file"><code>gasho-plugin.json</code></p>
+					<Code code={manifest} lang="json" theme="css-variables" />
+					<p><code>genre</code> は<a href="/docs/plugins/#2-名前と入っているものを書く">一覧での分類</a>、<code>api</code> は使う場所と関数が要るプラグイン API の版、<code>web.js</code> はビルドで <code>dist/</code> にできるファイルです。</p>
+				</li>
+				<li>
+					<h2>出すものと、出す場所を書く</h2>
+					<p><code>conversationEnd</code> に渡した部品が、会話のいちばん下に出ます。<code>when</code> で、エージェントの手が空いているときだけ出します。</p>
+					<p class="file"><code>src/web/index.tsx</code></p>
+					<Code code={source} lang="tsx" theme="css-variables" />
+					<p>ビルドには、これで足ります。エディターに型のエラーが出るときは、<code>npm install -D @types/react</code> と、<code>jsx</code> を <code>react-jsx</code> にした <code>tsconfig.json</code> を足します。</p>
+				</li>
+				<li>
+					<h2>ビルドして、Gasho につなぐ</h2>
+					<p>次の 2 行を実行します。<code>built</code> と <code>linked</code> が出れば、入っています。</p>
+					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
+					<p><code>gasho-hub</code> が見つからないと出たら、ターミナルを開き直します。</p>
+					<p>{!typescriptInApp && "ブラウザーの Gasho で"}セッションを開くと、会話の下にボタンが出ます。出ないときは、エージェントが作業中か、答えを待っていないかを見ます。</p>
+					<div class="here"><Result made={2} /></div>
+				</li>
+				<li>
+					<h2>書き足して、その場で確かめる</h2>
+					<p>これを動かしたままにすると、保存するたびにビルドします。</p>
+					<Code code={`${build} --watch`} lang="sh" theme="css-variables" />
+					<p>別のターミナルかエディターで、文を 1 つ足して保存します。開いている画面が入れ替わり、ボタンが 3 つになります。</p>
+					<p class="file"><code>src/web/index.tsx</code></p>
+					<Code code={changed} lang="tsx" theme="css-variables" />
+					<div class="here"><Result made={3} /></div>
+				</li>
+			</ol>
+			<div class="screen">
+				<Result />
+				<p data-at="3">できあがり</p>
+				<p data-at="0">ここに出ます。まだ何もつないでいません</p>
+				<p data-at="2">つなぐと、2 つ出ます</p>
+			</div>
+		</div>
+		<p class="after">外すときは <code>gasho-hub plugin remove requests</code> です。マシンのファイルやコマンドも使うプラグインは、<a href="/docs/plugins/#作ってみる">Docs の手順</a>で作れます。</p>
+
+		<section id="ask">
+			<div>
+				<h2>Claude に頼んで作る</h2>
+				<p>1 番めの手順で SDK を入れたら、そこで Claude Code のセッションを始めて、この文を送ります。変えるのは「作るもの」と「ボタンにする指示」です。</p>
+				<pre class="wish">{wish}</pre>
+			</div>
+			<div>
+				<h3>Claude に読ませるもの</h3>
+				<dl>
+					<div>
+						<dt>SDK の型</dt>
+						<dd>SDK を入れると、手元のフォルダーに入ります。画面に足せる場所と関数が、説明と一緒に全部書いてあります。</dd>
+					</div>
+					<div>
+						<dt><a href="/docs/plugins/">Docs の「プラグイン」</a></dt>
+						<dd>設定ファイルの書き方と、マシンの側で動く部分の作り方です。</dd>
+					</div>
+					<div>
+						<dt><a href={code}>公開しているプラグインのコード</a></dt>
+						<dd>作りたいものに近いものを 1 つ選びます。右のパネルなら Git、サイドバーから開くページならカンバンです。</dd>
+					</div>
+				</dl>
+				<h3>Claude への説明（AGENTS.md）があるもの</h3>
+				<dl>
+					<div>
+						<dt><a href="/plugins/kanban/">カンバンの列の決まり</a></dt>
+						<dd>カンバンの画面の中で、Claude に頼んで書いてもらえます（Beta 機能）。書き方の説明（<code>AGENTS.md</code>）と型が、書く場所に置いてあります。</dd>
+					</div>
+					<div>
+						<dt><a href={`${code}/blob/main/AGENTS.md`}>Gasho.Plugins の <code>AGENTS.md</code></a></dt>
+						<dd>公開の一覧に加えるときの、Issue と PR の決まりです。自分で使うだけなら、読ませなくてかまいません。</dd>
+					</div>
+				</dl>
+			</div>
+		</section>
+	</article>
+	<Copy />
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 16px 40px;
+		align-items: end;
+		padding: 34px 0 64px;
+	}
+	.back {
+		display: flex;
+		gap: 10px;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	.back span::before {
+		margin-right: 10px;
+		content: "/";
+	}
+	.lead {
+		font-size: 19px;
+		font-weight: 560;
+		line-height: 1.75;
+		text-wrap: balance;
+	}
+	.intro .lead + p {
+		margin-top: 6px;
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.85;
+	}
+	.ways {
+		display: flex;
+		gap: 26px;
+		margin-top: 12px;
+		font-size: 15px;
+	}
+	.ways a,
+	.after a,
+	.intro p a,
+	li p a,
+	dt a {
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.ways a:hover,
+	.after a:hover,
+	.intro p a:hover,
+	li p a:hover,
+	dt a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.making {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: 48px;
+		scroll-margin-top: 90px;
+	}
+	ol {
+		margin: 0;
+		padding: 0;
+		counter-reset: step;
+		list-style: none;
+	}
+	ol > li {
+		padding: 26px 0 60px;
+		border-top: 1px solid var(--rule-strong);
+		counter-increment: step;
+	}
+	h2 {
+		font-size: 22px;
+		font-weight: 650;
+		line-height: 1.5;
+		letter-spacing: -0.03em;
+	}
+	ol h2::before {
+		margin-right: 14px;
+		color: var(--ink-soft);
+		font-variant-numeric: tabular-nums;
+		content: counter(step);
+	}
+	li p {
+		margin: 16px 0 18px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	li p a {
+		color: var(--ink);
+	}
+	li p code {
+		white-space: nowrap;
+	}
+	li h2 + p {
+		margin-top: 8px;
+	}
+	details {
+		margin-bottom: 26px;
+		border-block: 1px solid var(--rule);
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 12px 0;
+		font-size: 15px;
+	}
+	details p {
+		margin-top: 0;
+	}
+	details :global(pre) {
+		margin-bottom: 18px;
+	}
+	li .file {
+		margin: 0 0 8px;
+		color: var(--ink);
+		font-size: 13.5px;
+	}
+	.files {
+		margin: -4px 0 0;
+	}
+	.files > div {
+		display: grid;
+		grid-template-columns: 178px minmax(0, 1fr);
+		gap: 0 16px;
+		padding: 9px 0;
+	}
+	.files dd {
+		margin: 0;
+	}
+	.here {
+		display: none;
+	}
+	.screen {
+		position: sticky;
+		top: 110px;
+		align-self: start;
+	}
+	.screen p {
+		display: none;
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	[data-made="0"] [data-at="0"],
+	[data-made="2"] [data-at="2"],
+	[data-made="3"] [data-at="3"] {
+		display: block;
+	}
+	.after {
+		padding-top: 26px;
+		border-top: 1px solid var(--rule-strong);
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	.after a {
+		color: var(--ink);
+	}
+
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: 48px;
+		margin: 120px 0 140px;
+		scroll-margin-top: 90px;
+	}
+	section h2 {
+		font-size: clamp(26px, 3vw, 36px);
+		font-weight: 690;
+		line-height: 1.4;
+		letter-spacing: -0.04em;
+	}
+	section h2 + p {
+		margin: 12px 0 24px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	.wish {
+		font-size: 14.5px;
+		line-height: 1.95;
+		font-family: inherit;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	h3 {
+		margin: 12px 0 14px;
+		font-size: 16px;
+		font-weight: 640;
+	}
+	dl + h3 {
+		margin-top: 44px;
+	}
+	dl > div {
+		padding: 16px 0;
+		border-top: 1px solid var(--rule);
+		font-size: 15px;
+		line-height: 1.85;
+	}
+	dt {
+		font-weight: 560;
+	}
+	dd {
+		margin: 2px 0 0;
+		color: var(--ink-soft);
+	}
+
+	@media (max-width: 860px) {
+		.intro,
+		.making,
+		section {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.intro {
+			padding: 20px 0 40px;
+		}
+		.lead {
+			font-size: 17px;
+		}
+		.screen {
+			display: none;
+		}
+		.here {
+			display: block;
+			margin-top: 22px;
+		}
+		ol > li {
+			padding-bottom: 44px;
+		}
+		section {
+			margin: 80px 0 96px;
+		}
+	}
+</style>
+
+<script define:vars={{ made }}>
+	// The screen beside the steps shows what there is after the one being read.
+	const around = document.querySelector(".making");
+	const steps = [...document.querySelectorAll(".making > ol > li")];
+	function show() {
+		const step = scrollY < 60 ? -1 : steps.findLastIndex((step) => step.getBoundingClientRect().top < innerHeight * 0.55);
+		around?.setAttribute("data-made", String(made[step + 1]));
+	}
+	addEventListener("scroll", show, { passive: true });
+	show();
+</script>

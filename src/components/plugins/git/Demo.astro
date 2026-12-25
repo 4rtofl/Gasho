@@ -1,0 +1,74 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import CircleDot from "@lucide/astro/icons/circle-dot";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, request, scenes, still } from "./film.ts";
+import Panel from "./Panel.astro";
+
+const states: Is[] = [
+	{ is: "idle", when: during(["talk", "asked"], ["finished"]) },
+	{ is: "busy", when: during(["asked", "finished"]) },
+];
+const first = during(["talk", "asked"]);
+const second = during(["asked"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={WINDOW}
+	phone={[520, 720]}
+	label="会話の横に Issue の一覧を開き、#31 の本文とコメントを読み、「sora の案も入れて、#31 をやって」と頼む。できた Pull request も、同じパネルでチェックとレビューまで読める"
+>
+	<Window worktree="contact-form" states={{ "contact-form": states }}>
+		<Session
+			name="問い合わせのフォーム"
+			worktree="contact-form"
+			repository="sample-site"
+			states={states}
+			early
+			links={[
+				{ icon: CircleDot, label: "Issues", spot: "issues", open: during(["list", "pulls"]) },
+				{ icon: GitPullRequest, label: "Pull requests", spot: "pulls", open: during(["pulls"]) },
+			]}
+			panel={during(["list"])}
+			aside={during(["ready", "pulls"])}
+			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
+			write={{ text: request, when: during(["writing", "asked"]), empty: during(["talk", "writing"], ["asked"]) }}
+		>
+			<div {...first}>
+				<Answer at="11:02" request="送信に失敗したら、やり直すようにして" took="11:09 · 7 分">
+					<strong class="title">失敗したら、2 回までやり直します</strong>
+					<p>テストは 3 つ足し、どれも通っています。</p>
+				</Answer>
+			</div>
+			<div {...second}>
+				<Answer turn={2} at="14:06" request={request} took="14:21 · 15 分" when={during(["finished"])}>
+					<div slot="work" {...during(["asked", "finished"])}>
+						<Working
+							doing={[{ text: "送ったあとの画面を調べています" }]}
+							tools={[
+								{ name: "Bash", on: "gh issue view 31", done: {} },
+								{ name: "Read", on: "src/form.ts", under: {} },
+							]}
+						/>
+					</div>
+					<strong class="title">送れたことが、その場で分かるようにしました</strong>
+					<p>sora の案のとおり、送っているあいだはボタンを押せません。</p>
+					<p>PR #33 を作りました。</p>
+				</Answer>
+			</div>
+			<Panel slot="panel" />
+		</Session>
+	</Window>
+</Film>

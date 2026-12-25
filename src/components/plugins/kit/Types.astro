@@ -1,0 +1,55 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A conversation with code in its answer, to see the colors of a theme on.
+import Answer from "./Answer.astro";
+
+interface Props {
+	/** Its changes are not committed yet. */
+	open?: boolean;
+}
+---
+
+<Answer at="10:12" request="注文の API の型を、1 か所にまとめて" took="10:20 · 8 分">
+	<strong class="title">型を api/order.ts にまとめました</strong>
+	<p>3 つのファイルにあった同じ型を消し、<code>npm run typecheck</code> を通しました。{Astro.props.open ? "コミットは、まだしていません。" : <>PR <u>#38</u> です。</>}</p>
+	<div class="source">
+		<p>ts<span>コピー</span></p>
+		<pre>export type Order = &#123;
+  id: string;
+  items: Item[];
+  paidAt: Date | null;
+&#125;;</pre>
+	</div>
+</Answer>
+
+<style>
+	.source {
+		margin-top: calc(10 * var(--u));
+		padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: var(--raised);
+		font-family: var(--mono);
+		font-size: calc(12.5 * var(--u));
+	}
+	.source p {
+		display: flex;
+		justify-content: space-between;
+		color: var(--soft);
+		font-size: calc(11.5 * var(--u));
+	}
+	pre {
+		margin: calc(4 * var(--u)) 0 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		line-height: 1.65;
+	}
+	u {
+		text-underline-offset: calc(2 * var(--u));
+	}
+</style>

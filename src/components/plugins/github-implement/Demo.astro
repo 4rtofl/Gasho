@@ -1,0 +1,126 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import Plus from "@lucide/astro/icons/plus";
+import X from "@lucide/astro/icons/x";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import Dot, { type Is } from "../kit/Dot.astro";
+import Home from "../kit/Home.astro";
+import { WINDOW } from "../kit/look.ts";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, request, scenes, still } from "./film.ts";
+import Pull from "./Pull.astro";
+
+const talking = during(["talking", "reviewed"], ["back", "approved"]);
+const pull = during(["reviewed", "back"], ["approved", "removed"]);
+const before = during(["talking", "sent"]);
+const sent = during(["sent", "approved"]);
+const states: Is[] = [
+	{ is: "idle", when: during(["talking", "sent"], ["fixed"]) },
+	{ is: "busy", when: during(["sent", "fixed"]) },
+];
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={WINDOW}
+	phone={[520, 720]}
+	label="セッションの隣のタブ #42 で Pull request を開くと、mio がコードの行に付けたコメントが、差分と一緒に出る。会話に戻って直させると、mio の承認が届いてタブに 1 と出る。マージすると「worktree とセッションを削除」が出て、消すとサイドバーから login-error が無くなる"
+>
+	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "gone"])}>
+		<div class="kit-tabs" {...during(["talking", "removed"])}>
+			<span data-spot="session"><i class="open" {...talking}></i><Dot states={states} />ログインのエラー<X /></span>
+			<span data-spot="tab">
+				<i class="open" {...pull}></i>
+				<b class="green" {...during(["talking", "merged"])}><GitPullRequest /></b>
+				<b class="violet" {...during(["merged"])}><GitMerge /></b>
+				#42
+				<em {...during(["arrived", "approved"])}>1</em>
+			</span>
+			<Plus />
+		</div>
+		<div class="screen" {...talking}>
+			<i class="near" data-spot="tabs"></i>
+			<Session
+				name="ログインのエラー"
+				worktree="login-error"
+				repository="sample-app"
+				states={states}
+				turns={[{ number: 1, when: before }, { number: 2, when: sent }]}
+				write={{ text: request, when: during(["writing", "sent"]), empty: during(["talking", "writing"], ["sent"]) }}
+			>
+				<Fragment slot="tabs"></Fragment>
+				<div {...before}><Answer at="14:05" request="ログインの画面で、パスワードが違うときのエラーを出して" took="14:12 · 7 分">
+					<strong class="title">入力欄の下にエラーを出しました</strong>
+					<p>パスワードが違うと、入力欄の下に赤い字で出ます。テストも足しました。</p>
+					<p>PR #42 を作り、レビューを頼みました。</p>
+				</Answer></div>
+				<div {...sent}>
+					<Answer turn={2} at="14:35" request={request} took="14:41 · 6 分" when={during(["fixed", "approved"])}>
+						<div slot="work" {...during(["sent", "fixed"])}><Working doing={[]} tools={[{ name: "Read", on: "src/login.tsx", under: {} }]} /></div>
+						<strong class="title">通信が切れたときの文を、分けました</strong>
+						<p>つながらないときは「通信できませんでした」と出します。</p>
+						<p>mio に、もう一度レビューを頼みました。</p>
+					</Answer>
+				</div>
+			</Session>
+		</div>
+		<div class="screen" {...pull}><Pull /></div>
+		<div class="screen" {...during(["removed"])}><Home /></div>
+	</Window>
+</Film>
+
+<style>
+	.screen {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+	/* Where the camera goes to see the tabs: as close as to leave out the sidebar and the answer. */
+	.near {
+		position: absolute;
+		top: calc(28 * var(--u));
+		left: calc(180 * var(--u));
+		width: calc(100 * var(--u));
+		height: calc(100 * var(--u));
+	}
+	b {
+		--icon: 14;
+		display: grid;
+	}
+	.green {
+		color: #00d492;
+	}
+	.violet {
+		color: #a684ff;
+	}
+	/* How much is new in a tab that is not open. */
+	em {
+		padding: 0 calc(4 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: var(--raised);
+		color: var(--text);
+		font: 400 calc(10 * var(--u)) / calc(15 * var(--u)) var(--app-font);
+	}
+	:global([data-playing]) em {
+		animation: pull-pop 0.9s ease-in-out;
+	}
+	@keyframes pull-pop {
+		from {
+			scale: 0.3;
+		}
+		40% {
+			scale: 1.9;
+		}
+	}
+</style>

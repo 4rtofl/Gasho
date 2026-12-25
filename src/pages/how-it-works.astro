@@ -1,0 +1,272 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Figure from "../components/how/Figure.astro";
+import Sent from "../components/how/Sent.astro";
+import Table from "../components/Table.astro";
+import Page from "../layouts/Page.astro";
+
+const code = (repository: string, file: string) => `https://github.com/4rtofl/${repository}/blob/main/${file}`;
+
+const services = [
+	{
+		what: "指示・回答と、読んだファイル",
+		when: "作業しているとき",
+		to: "そのエージェントの会社",
+		stop: "エージェントが動くのに要る",
+		more: [
+			"どのエージェントも、その会社のサービスで動きます。ターミナルで動かすときも、同じように届きます。Qwen Code と、Claude Code の API 接続では、自分で設定した接続先に届きます。",
+		],
+	},
+	{
+		what: "会話の記録",
+		when: "Claude Code のセッションが開いているとき",
+		to: "Anthropic",
+		can: true,
+		stop: "Claude Code の設定で止める",
+		more: [
+			"Gasho は、公式の Remote Control（スマートフォンの Claude アプリから続ける機能）をオンにして、Claude Code を起動します。記録は、そのために Anthropic のサーバーに残ります。API キーで動かしているセッションでは、使われません。",
+			'<a href="https://code.claude.com/docs/ja/data-usage#data-retention">残る期間と消し方</a>は、Anthropic が決めています。止めるには、<a href="https://code.claude.com/docs/ja/remote-control">Claude Code の公式の設定</a> <code>disableRemoteControl</code> を使います。オンにしたマシンで Gasho がどう動くかは、まだ確かめていません。',
+		],
+	},
+	{
+		what: "見出しを付けるための、指示と回答",
+		when: "やり取りが終わるたび",
+		to: "Anthropic",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: [
+			"やり取りの見出しは、Claude Code の Haiku で付けます。送るのは、指示のはじめの 300 文字と、回答の 6,000 文字までです。Codex・Antigravity・Qwen Code のセッションでも送ります。API 接続のセッションでは、その接続先に送ります。Claude Code を使えないマシンでは、送りません。",
+			'回答を ✅・⏳・❓ で始めさせると、その行がそのまま見出しになり、見出しのためには送られません。<a href="/docs/usage/#会話を読む">書かせ方</a>',
+		],
+	},
+	{
+		what: "撮った画面の全体",
+		when: "画面の操作（Beta）を許したとき",
+		to: "そのエージェントの会社",
+		can: true,
+		stop: "聞かれたときに断る",
+		more: [
+			'そのパソコンの設定を「使わせない」にすると、聞かれもしません。<a href="/screen/#shots">撮った画面が、どこに残るか</a>',
+		],
+	},
+	{
+		what: "画像を読む要求と、IP アドレス",
+		when: "回答に Web の画像や、Issue・PR のカードがあるとき",
+		to: "その画像を置いているサイト",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: [
+			"回答を開くと、アプリが画像を出すために、そのサイトから読みます。Issue と PR のカードでは、作った人のアイコンを GitHub から読みます。",
+		],
+	},
+];
+
+const asked = [
+	{
+		what: "Gasho サーバーの版",
+		when: "30 分おきに、新しい版を調べるとき",
+		to: "<code>gasho.4rtofl.org</code>",
+		can: true,
+		stop: "Gasho サーバーの設定で止める",
+		more: [
+			"<code>~/.config/gasho/hub.env</code> に <code>GASHO_LATEST_CHECK=off</code> を書き、Gasho サーバーを起動し直します。",
+		],
+	},
+	{
+		what: "アプリの新しい版の確認",
+		when: "アプリを開いたときと、1 時間おき",
+		to: "<code>gasho.4rtofl.org</code>",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: ["最新の版の番号を読むだけで、いまの版も、マシンの情報も送りません。1.127 からのアプリが確認します。"],
+	},
+	{
+		what: "gasho-web の版",
+		when: "ブラウザーで「端末」の画面を開いたとき",
+		to: "<code>gasho.4rtofl.org</code>",
+		can: false,
+		stop: "止める設定は、まだ無い",
+		more: ["新しい版を調べるためのものです。続けて開いても、5 分に 1 回までです。"],
+	},
+	{
+		what: "いまの版と、マシンの種類",
+		when: "入れるとき・更新するとき",
+		to: "<code>gasho.4rtofl.org</code> と GitHub",
+		can: true,
+		stop: "押したときだけ始まる",
+		more: [
+			"プログラムをダウンロードするための要求です。ファイルは GitHub Releases にあります。更新するかは、アプリで選びます。",
+		],
+	},
+	{
+		what: "プラグインの一覧を読む要求",
+		when: "6 時間おき",
+		to: "GitHub",
+		can: true,
+		stop: "<code>gh</code> でログインしない",
+		more: [
+			"<code>gh</code> でリリースを読むのと同じ要求で、開発元のサーバーは通りません。<code>gh</code> でログインしていないマシンでは、読まれません。",
+		],
+	},
+];
+
+const connections = [
+	{
+		name: "接続を受けるマシン",
+		cells: ["<strong>Gasho サーバーの 1 台だけ</strong>ほかのマシンもアプリも、自分からつなぎにいきます。"],
+	},
+	{
+		name: "開くポート",
+		cells: [
+			'<strong>7742</strong>ブラウザーでも開くなら、7740 も通します。<a href="/docs/spec/#ポートと外の通信の相手">外の通信の相手の一覧</a>',
+		],
+	},
+	{
+		name: "LAN の中から",
+		cells: ["<strong>はじめから、つながる</strong><code>http://</code> の通信は、暗号化されません。"],
+	},
+	{
+		name: "家や会社の外から",
+		cells: [
+			'<strong>Tailscale か HTTPS でつなぐ</strong>はじめは、受けません。<a href="/docs/hub-setup/#外からもつなぐ">外からもつなぐ手順</a>',
+		],
+	},
+	{
+		name: "つなぐときに要るもの",
+		cells: ["<strong>登録コード</strong>Gasho サーバーで出します。10 分のあいだ、1 回だけ使えます。"],
+	},
+	{
+		name: "登録した端末でできること",
+		cells: ["<strong>すべてのセッションを見て、指示を送る</strong>登録は、あとから取り消せます。"],
+	},
+];
+---
+
+<Page title="仕組みとデータの行き先 — Gasho" description="指示・回答・コードは、自分のマシンのあいだを通ります。何がどこを通り、どこに残り、開発元に何が届くかを図で見せます。">
+	<div class="wrap">
+		<div class="intro">
+			<h1><span class="phrase">何が、</span><span class="phrase">どこを通るか。</span></h1>
+			<p>Gasho は、自分のマシンどうしをつなぎます。指示と回答は、自分のマシンと、AI のサービスのあいだを通ります。Gasho の開発元には届きません。</p>
+		</div>
+		<Figure />
+
+		<section class="wide" id="services">
+			<h2><span class="phrase">AI のサービスなどに</span><span class="phrase">届くもの</span></h2>
+			<div class="text">
+				<p>どのエージェントも、その会社のサービスを使って動きます。Gasho から動かすと、ターミナルで動かすときに加えて、3 つが届きます。Remote Control で残る会話の記録、見出しを付けるための文、工程や図をアプリに出すための説明です。</p>
+				<p>コードで確かめられます：<a href={code("Gasho.Daemon", "daemon/src/launch.rs")}>Claude Code の起動</a>・<a href={code("Gasho.Daemon", "daemon/src/turn_titles.rs")}>見出し</a></p>
+			</div>
+			<div>
+				<Sent rows={services} />
+				<p class="note">このほか、使用量は公式のコマンドが AI のサービスに、Issue と PR のカードは <code>gh</code> が GitHub に問い合わせて出します。</p>
+			</div>
+		</section>
+
+		<section class="wide" id="developers">
+			<h2><span class="phrase">開発元に</span><span class="phrase">届くもの</span></h2>
+			<div class="text">
+				<p>Gasho が自分から開発元に送るのは、版の問い合わせと、ダウンロードの要求だけです。要求には、ほかのサイトを開くときと同じく、IP アドレスが付きます。</p>
+				<p>コードで確かめられます：<a href={code("Gasho.Hub", "go/internal/latest/latest.go")}>版の問い合わせ</a>・<a href={code("Gasho.Hub", "go/internal/catalog/catalog.go")}>カタログ</a>・<a href={code("Gasho.Daemon", "daemon/src/release.rs")}>ダウンロード</a></p>
+			</div>
+			<div>
+				<Sent rows={asked} />
+				<p class="note">入れたプラグインは、それぞれ外につなぐことがあります。ブラウザーで開く Gasho の通知をオンにすると、通知の文は暗号化されて、ブラウザーの会社の通知サービスを通ります。</p>
+			</div>
+		</section>
+
+		<section id="connections">
+			<h2><span class="phrase">マシンどうしの</span><span class="phrase">つなぎ方</span></h2>
+			<div class="text">
+				<Table heads={["こと", "答え"]} rows={connections} quiet />
+			</div>
+		</section>
+
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/#stops">止まったときに起きること</a><a href="/docs/spec/">仕組みをくわしく読む</a></div>
+	</div>
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 20px 60px;
+		align-items: end;
+		padding: 48px 0 34px;
+	}
+	.intro p,
+	.text p,
+	.note {
+		color: var(--ink-soft);
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.intro p {
+		font-size: 16.5px;
+		line-height: 1.95;
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+		gap: 28px 72px;
+		margin-top: 120px;
+	}
+	.wide > :last-child {
+		grid-column: 1 / -1;
+	}
+	h2 {
+		font-size: 30px;
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.text p {
+		margin-top: 16px;
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	.text p:first-child {
+		margin-top: 5px;
+	}
+	.note {
+		margin-top: 18px;
+		font-size: 13.5px;
+		line-height: 1.8;
+	}
+	.text a,
+	.note a,
+	.action a:not(.button) {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.text a:hover,
+	.action a:not(.button):hover {
+		text-decoration-color: currentColor;
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 14px 26px;
+		margin: 100px 0 140px;
+		font-size: 15px;
+	}
+	@media (max-width: 1000px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 40px 0 28px;
+		}
+		section {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 18px;
+			margin-top: 84px;
+		}
+		.action {
+			margin: 72px 0 100px;
+		}
+	}
+</style>

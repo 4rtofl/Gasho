@@ -1,0 +1,201 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// VS Code, and beside it the app: first in its own colors, then in those of VS Code.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import House from "@lucide/astro/icons/house";
+import KeyRound from "@lucide/astro/icons/key-round";
+import Puzzle from "@lucide/astro/icons/puzzle";
+import Settings from "@lucide/astro/icons/settings";
+import { asStyle, themes } from "../kit/themes.ts";
+
+const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
+---
+
+<div class="editor">
+	<p><b>VS Code</b></p>
+	<p class="message">型を 1 か所に</p>
+	<p class="commit">コミット</p>
+	<p>変更</p>
+	{["order.ts", "cart.ts", "invoice.ts"].map((name) => <p class="file"><span>{name}</span><span>M</span></p>)}
+</div>
+<div class="app">
+	{
+		[themes.gasho, themes.vscode].map((colors, i) => (
+			<div class={i ? "half" : "full"}>
+				<div class="screen" style={asStyle(colors)}>
+					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
+					<p class="name">Gasho<i /></p>
+					<div class="answer"><b>型をまとめました</b><div class="source" set:text={source} /></div>
+					<div class="say"><span>続けて指示する</span><i><ArrowUp /></i></div>
+				</div>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.editor {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 136px;
+		padding: 13px 0;
+		background: #191a1b;
+		color: #bfbfbf;
+		font-size: 12px;
+		white-space: nowrap;
+	}
+	.editor p {
+		margin: 0 14px;
+	}
+	.editor b {
+		font-size: 13px;
+		font-weight: 600;
+	}
+	.editor .message {
+		overflow: hidden;
+		margin-top: 12px;
+		padding: 4px 8px;
+		border: 1px solid #333536;
+		border-radius: 4px;
+	}
+	.editor .commit {
+		margin-block: 8px 18px;
+		border-radius: 4px;
+		background: #297aa0;
+		color: #fff;
+		line-height: 30px;
+		text-align: center;
+	}
+	.file {
+		display: flex;
+		justify-content: space-between;
+		padding: 5px 0 0 8px;
+		color: #e5ba7d;
+	}
+	.app {
+		position: absolute;
+		inset: 0 0 0 136px;
+		overflow: hidden;
+		border-left: 1px solid #000;
+	}
+	.full,
+	.half,
+	.screen {
+		position: absolute;
+		inset: 0;
+	}
+	.screen {
+		padding-left: 46px;
+		background: var(--paper);
+		color: var(--text);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+	.side {
+		position: absolute;
+		inset: 0 auto 0 0;
+		display: grid;
+		align-content: start;
+		justify-items: center;
+		gap: 21px;
+		width: 46px;
+		padding-top: 16px;
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+		color: var(--soft);
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 13px 18px;
+		border-bottom: 1px solid var(--edge);
+		font-weight: 600;
+	}
+	.name i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.answer {
+		margin: 18px 14px 0;
+		padding: 13px 16px;
+		border: 1px solid var(--edge);
+		border-radius: 16px;
+		background: var(--surface);
+	}
+	.source {
+		margin-top: 9px;
+		padding: 9px 12px;
+		border: 1px solid var(--edge);
+		border-radius: 10px;
+		background: var(--raised);
+		font: 12px / 1.6 var(--mono);
+		white-space: pre;
+	}
+	.say {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: 14px 14px 0;
+		padding: 6px 6px 6px 16px;
+		border: 1px solid var(--edge);
+		border-radius: 24px;
+		background: var(--surface);
+		color: var(--soft);
+	}
+	.say i {
+		--icon: 16;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	@container (max-width: 420px) {
+		.side {
+			display: none;
+		}
+		.screen {
+			padding-left: 0;
+		}
+	}
+	/* The colors flow in from VS Code. */
+	.half {
+		overflow: hidden;
+	}
+	.half::after {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: 2px;
+		background: #fff;
+		content: "";
+		opacity: 0;
+	}
+	:global([data-playing]) .half {
+		animation: vscode-half 1.8s 1.2s backwards cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	:global([data-playing]) .half > .screen {
+		animation: vscode-screen 1.8s 1.2s backwards cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	:global([data-playing]) .half::after {
+		animation: crop-out 0.2s 2.8s backwards;
+	}
+	@keyframes vscode-half {
+		from {
+			transform: translateX(-100%);
+		}
+	}
+	@keyframes vscode-screen {
+		from {
+			transform: translateX(100%);
+		}
+	}
+</style>

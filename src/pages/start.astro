@@ -1,0 +1,87 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Try from "../components/start/Try.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="最初の作業を試す — Gasho" description="Gasho の画面を、ブラウザーで試せます。ボタンを押していくと、不具合を 1 つ直してもらい、2 つの作業を並べて、止まったほうの質問に答えるところまで進みます。">
+	<div class="wrap">
+		<div class="intro">
+			<h1><span class="phrase">最初の作業を、</span><span class="phrase">ここで試す。</span></h1>
+			<p>Gasho を入れたあとの画面です。枠で囲まれた所を 7 回押すと、頼んだ作業が終わって、PR が 3 つそろいます。</p>
+		</div>
+		<Try />
+
+		<section>
+			<h2>自分のマシンで始める</h2>
+			<p>先に、Claude Code を入れて、ログインしておきます。ダウンロードのページで、パソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。</p>
+			<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/machines/">どのマシンで動かすか</a><a href="/examples/">動かしたあとの頼み方</a></div>
+		</section>
+	</div>
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 20px 60px;
+		align-items: end;
+		padding: 40px 0 34px;
+	}
+	h1 {
+		font-size: 46px;
+		line-height: 1.25;
+	}
+	.intro p,
+	section p {
+		color: var(--ink-soft);
+		font-size: 16px;
+		line-height: 1.9;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	section {
+		margin: 110px 0 130px;
+	}
+	h2 {
+		margin-bottom: 14px;
+		font-size: 30px;
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 18px 28px;
+		align-items: center;
+		margin-top: 28px;
+	}
+	.action a:not(.button) {
+		border-bottom: 1px solid var(--rule-strong);
+	}
+	@media (min-width: 1001px) and (max-height: 860px) {
+		.intro {
+			padding: 20px 0 24px;
+		}
+		h1 {
+			font-size: 40px;
+		}
+	}
+	@media (max-width: 1000px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 32px 0 26px;
+		}
+		h1 {
+			font-size: 34px;
+		}
+		section {
+			margin: 80px 0 90px;
+		}
+	}
+</style>

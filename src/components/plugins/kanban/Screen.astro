@@ -1,0 +1,311 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The Kanban plugin's page: a card is handed to its agent from its menu, and another comes back with a question.
+import ArrowUpDown from "@lucide/astro/icons/arrow-up-down";
+import Hourglass from "@lucide/astro/icons/hourglass";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import Send from "@lucide/astro/icons/send";
+import Settings2 from "@lucide/astro/icons/settings-2";
+import "../kit/kit.css";
+import Card from "./Card.astro";
+import { columns, handed, returned } from "./cards.ts";
+import { during } from "./film.ts";
+
+const before = during(["board", "handed"]);
+const working = during(["handed", "shipped"]);
+const shipped = during(["shipped"]);
+const inPlace = during(["board", "returned"]);
+/** How many cards a column has, as they move. */
+const counts = (id: string, count: number) => {
+	if (id === "mine")
+		return [
+			{ count: 2, when: during(["board", "returned"], ["handed"]) },
+			{ count: 3, when: during(["returned", "handed"]) },
+		];
+	if (id === "agent")
+		return [
+			{ count: 2, when: during(["board", "returned"], ["handed", "shipped"]) },
+			{ count: 1, when: during(["returned", "handed"], ["shipped"]) },
+		];
+	if (id === "github")
+		return [
+			{ count: 1, when: during(["board", "shipped"]) },
+			{ count: 2, when: shipped },
+		];
+	return [{ count, when: {} }];
+};
+---
+
+<div class="kanban">
+	<div class="top">
+		<div><b>カンバン</b><span>2 個の repo・8 枚のカード</span></div>
+		<div class="tools">
+			<span class="kit-badge">09:12 更新</span>
+			<span class="kit-button"><Settings2 />表示するリポジトリ</span>
+			<span class="kit-button"><RefreshCw />今すぐ見直す</span>
+		</div>
+	</div>
+	<i class="along" {...during(["along"])}></i>
+	<div class="columns">
+		{
+			columns.map(({ id, name, color, width, brief, cards }) => (
+				<div class:list={["column", { mine: id === "mine" }]} style={`--width: ${width}; --column: ${color}`}>
+					<div class="head">
+						<i class:list={["kit-dot", { pulse: id === "agent" }]} style={`--dot: 8; --color: ${color}`} />
+						<b>{name}</b>
+						{counts(id, cards.length).map(({ count, when }) => (
+							<span class:list={["count", { [id]: count > 0 }]} {...when}>{count}</span>
+						))}
+					</div>
+					<div class="view">
+						<ArrowUpDown />
+						<span class="switch"><span class:list={[{ on: !brief }]}>詳細</span><span class:list={[{ on: brief }]}>簡潔</span></span>
+					</div>
+					<div class="cards">
+						{id === "mine" && (
+							<>
+								<Card card={returned[1]} move="arrives from-right" {...during(["returned", "resting"])} />
+								<Card card={returned[1]} {...during(["resting"])} />
+								<Card card={handed[0]} spot="card" {...before} />
+								<i class="gone" {...during(["handed", "along"])} />
+								{cards.map((card) => <Card card={card} />)}
+							</>
+						)}
+						{id === "agent" && (
+							<>
+								<Card card={handed[1]} move="arrives from-left" wraps {...working} />
+								<Card card={returned[0]} wraps {...inPlace} />
+								<i class="gone" {...during(["returned", "resting"], ["shipped", "whole"])} />
+							</>
+						)}
+						{id === "github" && <Card card={handed[2]} move="arrives from-agent" wraps {...shipped} />}
+						{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} wraps />)}
+						{cards.length === 0 && <p class="none">なし</p>}
+					</div>
+				</div>
+			))
+		}
+	</div>
+
+	<i class="near" data-spot="columns"></i>
+	<i class="near lower" data-spot="cards"></i>
+	<div class="menu appears" {...during(["menu", "chosen"])}>
+		<p><b>og-image</b><span>PR がまだない</span></p>
+		<div class="item" data-spot="instruct"><Send />Issue を実装する</div>
+		<hr />
+		<div class="item"><i class="kit-dot" style="--dot: 7; --color: #737373"></i>OGP の画像 を開く</div>
+		<hr />
+		<div class="item"><Hourglass />Blocked にする</div>
+	</div>
+</div>
+
+<style>
+	.kanban {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: calc(20 * var(--u));
+		min-width: 0;
+		padding: calc(24 * var(--u)) 0 calc(8 * var(--u)) calc(24 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	b {
+		font-weight: 500;
+	}
+	.top {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		padding-right: calc(24 * var(--u));
+	}
+	.top b {
+		display: block;
+		font-size: calc(20 * var(--u));
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.top div > span:not([class]) {
+		color: var(--soft);
+		font-size: calc(14 * var(--u));
+	}
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.columns {
+		display: flex;
+		flex: 1;
+		gap: calc(12 * var(--u));
+		min-height: 0;
+	}
+	.column {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		width: calc(var(--width) * var(--u));
+		border-radius: calc(16 * var(--u));
+		box-shadow: inset 0 0 0 1px #ffffff12;
+	}
+	/* Over its neighbor, from where a card comes. */
+	.column:has(.arrives:not([hidden])) {
+		z-index: 1;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));
+		color: #f5f5f5;
+		font-size: calc(13 * var(--u));
+	}
+	.head b {
+		white-space: nowrap;
+	}
+	.count {
+		margin-left: auto;
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(10 * var(--u));
+		background: #262626;
+		color: #d4d4d4;
+		font-weight: 500;
+		line-height: calc(20 * var(--u));
+	}
+	.count.mine {
+		background: #fe9a001a;
+		color: #ffb900;
+	}
+	.count.agent {
+		background: #00bc7d1a;
+		color: #00d492;
+	}
+	.view {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 calc(10 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
+		color: var(--soft);
+	}
+	.switch {
+		display: flex;
+		padding: calc(2 * var(--u));
+		border-radius: calc(8 * var(--u));
+		background: #ffffff0a;
+		font-size: calc(11 * var(--u));
+	}
+	.switch span {
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(6 * var(--u));
+		line-height: calc(20 * var(--u));
+	}
+	.switch .on {
+		background: #ffffff1a;
+		color: #fafafa;
+	}
+	.cards {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		padding: 0 calc(8 * var(--u)) calc(8 * var(--u));
+	}
+	.none {
+		padding: calc(20 * var(--u)) calc(12 * var(--u));
+		border: 1px dashed #ffffff0f;
+		border-radius: calc(12 * var(--u));
+		color: #737373;
+		text-align: center;
+	}
+
+	/* Where the camera goes: the three columns that a card moves through. Lower, there is room for a card's menu. */
+	.near {
+		position: absolute;
+		top: calc(110 * var(--u));
+		left: calc(30 * var(--u));
+		width: calc(752 * var(--u));
+		height: calc(376 * var(--u));
+	}
+	.near.lower {
+		top: calc(185 * var(--u));
+	}
+
+	.along {
+		position: absolute;
+	}
+	/* Two columns fit on a phone. The next ones are scrolled to. The still shows the first two. */
+	@container (max-width: 560px) {
+		.column.mine {
+			width: calc(250 * var(--u));
+		}
+		:global([data-playing]) .along:not([hidden]) + .columns {
+			translate: calc(-262 * var(--u)) 0;
+			animation: board-along 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+		}
+		.top b + span {
+			white-space: nowrap;
+		}
+		.tools > .kit-badge {
+			display: none;
+		}
+		.menu {
+			top: calc(466 * var(--u));
+			width: calc(270 * var(--u));
+		}
+	}
+	@keyframes board-along {
+		from {
+			translate: 0;
+		}
+	}
+
+	.menu {
+		--icon: 14;
+		position: absolute;
+		top: calc(418 * var(--u));
+		left: calc(32 * var(--u));
+		z-index: 2;
+		width: calc(284 * var(--u));
+		padding: calc(6 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: #121212;
+		box-shadow: 0 calc(20 * var(--u)) calc(40 * var(--u)) #000a;
+	}
+	.menu p {
+		display: flex;
+		gap: calc(8 * var(--u));
+		align-items: baseline;
+		padding: calc(6 * var(--u)) calc(8 * var(--u));
+		color: var(--soft);
+		font-size: calc(11 * var(--u));
+	}
+	.menu p b {
+		color: #fafafa;
+		font-size: calc(12 * var(--u));
+	}
+	.menu hr {
+		margin: calc(4 * var(--u)) 0;
+		border: 0;
+		border-top: 1px solid var(--edge);
+	}
+	.item {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(29 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(8 * var(--u));
+		color: #d4d4d4;
+	}
+	.item > :global(svg) {
+		color: var(--soft);
+	}
+	.item[data-hover] {
+		background: #262626;
+		color: #fafafa;
+	}
+</style>

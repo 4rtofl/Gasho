@@ -1,0 +1,196 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Plus from "@lucide/astro/icons/plus";
+import History from "@lucide/astro/icons/rotate-ccw-clock";
+import X from "@lucide/astro/icons/x";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import Dot from "../kit/Dot.astro";
+import Permission from "../kit/Permission.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import List from "./List.astro";
+
+/** Before the plugin: the sessions of one worktree are tabs. */
+const tabs = [
+	{ name: "README を書き直す", busy: true, when: during(["other", "login"]), open: during(["other", "login"]) },
+	{ name: "英語版を足す", busy: false, when: during(["other", "login"]) },
+	{
+		name: "テストを足す",
+		busy: true,
+		when: during(["login", "sessions"]),
+		open: during(["tabbed", "sessions"]),
+		spot: "tab-test",
+	},
+	{ name: "ログインのエラー", busy: false, when: during(["login", "sessions"]), open: during(["login", "tabbed"]) },
+	{ name: "言い回しを直す", busy: false, when: during(["login", "sessions"]) },
+];
+const asked = during(["asked", "allowed"]);
+const allowed = during(["allowed", "resumed"]);
+const resumed = during(["resumed"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[520, 720]}
+	label="worktree を選んでからタブを選んでいた会話が、サイドバーにリポジトリごとに並び、1 回で開けるようになる。返事を待つ会話には「確認」が出て、開いて許可すると消える"
+>
+	<Window narrow>
+		<Fragment slot="list"><List /></Fragment>
+		<div class="kit-tabs">
+			<i class="near" data-spot="left"></i><i class="near low" data-spot="rows"></i>
+			<History />
+			{
+				tabs.map(({ name, busy, when, open, spot }) => (
+					<span data-spot={spot} {...when}>{open && <i class="open" {...open} />}<Dot states={[{ is: busy ? "busy" : "idle" }]} />{name}<X /></span>
+				))
+			}
+			<b {...during(["other", "sessions"])}><Plus /></b>
+		</div>
+		<div class="screen" {...during(["other", "login"])}>
+			<Session name="README を書き直す" worktree="readme" repository="sample-app" states={[{ is: "busy" }]}>
+				<Fragment slot="tabs"></Fragment>
+				<p class="turn">1 件目 · あなた · 14:40</p>
+				<p class="request">README を、初めての人向けに書き直して</p>
+				<Working
+					doing={[{ text: "「使い方」の例を書き直しています" }]}
+					tools={[
+						{ name: "Read", on: "README.md", done: {} },
+						{ name: "Edit", on: "README.md", under: {} },
+					]}
+				/>
+			</Session>
+		</div>
+		<div class="screen" {...during(["one", "asked"])}>
+			<Session name="英語版を足す" worktree="readme" repository="sample-app">
+				<Fragment slot="tabs"></Fragment>
+				<Answer at="14:52" request="README の英語版も作って" took="14:58 · 6 分">
+					<strong class="title">英語版を足しました</strong>
+					<p>README.en.md に置き、日本語版の先頭からリンクしました。</p>
+				</Answer>
+			</Session>
+		</div>
+		<div class="screen" {...during(["tabbed", "one"])}>
+			<Session name="テストを足す" worktree="login-error" repository="sample-app" states={[{ is: "busy" }]}>
+				<Fragment slot="tabs"></Fragment>
+				<p class="turn">1 件目 · あなた · 15:12</p>
+				<p class="request">ログインの画面のテストを足して</p>
+				<Working
+					doing={[{ text: "パスワードが違うときのテストを書いています" }]}
+					tools={[
+						{ name: "Read", on: "src/login.tsx", done: {} },
+						{ name: "Edit", on: "src/login.test.ts", under: {} },
+					]}
+				/>
+			</Session>
+		</div>
+		<div class="screen" {...during(["login", "tabbed"])}>
+			<Session name="ログインのエラー" worktree="login-error" repository="sample-app">
+				<Fragment slot="tabs"></Fragment>
+				<Answer at="14:05" request="ログインの画面で、パスワードが違うときのエラーを出して" took="14:12 · 7 分">
+					<strong class="title">入力欄の下にエラーを出しました</strong>
+					<p>パスワードが違うと、入力欄の下に赤い字で出ます。</p>
+				</Answer>
+			</Session>
+		</div>
+		<div class="screen" {...during(["asked"])}>
+			<Session name="登録の画面" worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "busy" }]}>
+				<Fragment slot="tabs"></Fragment>
+				<p class="turn">1 件目 · あなた · 15:18</p>
+				<p class="request">登録の画面に、パスワードの強さを出して</p>
+				<i class="up" {...asked}></i>
+				<Working
+					doing={[{ text: "強さを測る部品を入れようとしています", when: asked }, { text: "強さを測る部品を入れています", when: allowed }, { text: "入力欄の下に、強さを出しています", when: resumed }]}
+					tools={[
+						{ name: "Read", on: "src/sign-up.tsx", done: {} },
+						{ name: "Bash", on: "npm install zxcvbn", under: during(["asked", "resumed"]), done: resumed },
+						{ name: "Edit", on: "src/sign-up.tsx", when: resumed, under: {} },
+					]}
+				/>
+				<div slot="queue" {...asked}><Permission tool="Bash" on="npm install zxcvbn" /></div>
+			</Session>
+		</div>
+	</Window>
+	<p slot="titles" class="installed" {...during(["installed", "sessions"])}>「プラグイン」で入れる<b>Session List Rewind</b></p>
+</Film>
+
+<style>
+	.screen {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+	/* Where the camera goes: the sidebar from its list on, with the tabs beside it. */
+	.near {
+		position: absolute;
+		top: 0;
+		left: calc(-248 * var(--u));
+		width: calc(870 * var(--u));
+		height: calc(440 * var(--u));
+	}
+	.low {
+		top: calc(181 * var(--u));
+	}
+	b {
+		--icon: 14;
+	}
+	/* On a phone, what the agent asks for is as high as what it has done so far: that is scrolled up. */
+	@container (max-width: 560px) {
+		.request:has(~ .up:not([hidden])) {
+			display: none;
+		}
+	}
+	.up {
+		position: absolute;
+	}
+	.installed {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5em;
+		background: #0a0a0af7;
+		color: #a1a1a1;
+		font-size: clamp(14px, 1.7cqw, 24px);
+	}
+	.installed b {
+		color: #fafafa;
+		font-size: 2.2em;
+		font-weight: 660;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+	}
+	:global([data-playing]) .installed {
+		animation: rewind-installed 1.3s both;
+	}
+	@keyframes rewind-installed {
+		0%,
+		100% {
+			opacity: 0;
+		}
+		12%,
+		86% {
+			opacity: 1;
+		}
+	}
+	.turn {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		color: color-mix(in srgb, var(--text) 75%, transparent);
+		font-size: calc(15 * var(--u));
+	}
+</style>

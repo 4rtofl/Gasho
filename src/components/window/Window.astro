@@ -1,0 +1,224 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u.
+import BookOpen from "@lucide/astro/icons/book-open";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleUser from "@lucide/astro/icons/circle-user";
+import ListFilter from "@lucide/astro/icons/list-filter";
+import Plus from "@lucide/astro/icons/plus";
+import type { When } from "../film/script.ts";
+import type { MenuItem } from "./menu.ts";
+import State from "./State.astro";
+
+interface Props {
+	menu: MenuItem[];
+	/** Emoji. */
+	reactions?: string[];
+	repositories: {
+		name: string;
+		worktrees: {
+			name: string;
+			busy?: boolean | When;
+			idle?: When;
+			open?: boolean | When;
+			/** When it waits for an answer. */
+			asks?: When;
+		}[];
+	}[];
+}
+const { menu, reactions = [], repositories } = Astro.props;
+---
+
+<div class="window">
+	<div class="sidebar" data-spot="sidebar">
+		<div class="brand"><i></i><span>Gasho</span></div>
+		<div class="entries"><i data-spot="menu"></i>{
+			menu.map(({ icon: Icon, label, spot, open, when }) => (
+				<div class="menu appears" data-spot={spot} {...when}>
+					{open && <i class="chosen" {...(typeof open === "object" && open)} />}
+					<Icon /><span>{label}</span>
+				</div>
+			))
+		}</div>
+		{
+			reactions.length > 0 && (
+				<>
+					<div class="heading"><b>Reactions</b><ChevronDown /></div>
+					<div class="reactions">{reactions.map((emoji, i) => <span data-spot={i === 0 ? "reaction" : undefined}>{emoji}</span>)}</div>
+				</>
+			)
+		}
+		<div class="heading"><span>worktree</span><span class="tools"><ListFilter /><BookOpen /></span></div>
+		{
+			repositories.map(({ name, worktrees }) => (
+				<>
+					<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
+					{worktrees.map(({ name, busy, idle, open, asks }) => (
+						<div class="worktree" data-spot={`worktree-${name}`}>
+							{open && <i class="chosen" {...(typeof open === "object" && open)} />}
+							<State busy={busy} idle={idle} />
+							<span>{name}</span>
+							{asks && <span class="asks" {...asks}>確認</span>}
+						</div>
+					))}
+				</>
+			))
+		}
+		<div class="account"><CircleUser /><span>アカウント</span></div>
+	</div>
+	<slot />
+</div>
+
+<style>
+	.window {
+		display: flex;
+		height: 100%;
+	}
+
+	.sidebar {
+		position: relative;
+		flex: none;
+		width: calc(248 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		color: var(--soft);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(60 * var(--u));
+		padding: 0 calc(9 * var(--u));
+		color: #fafafa;
+		font-size: calc(17 * var(--u));
+		font-weight: 600;
+	}
+	/* Not an img: that would load again in the copy that fades away (play.ts), and be missing for a moment. */
+	.brand i {
+		width: calc(23 * var(--u));
+		height: calc(23 * var(--u));
+		background: url("/icon.svg") center / contain no-repeat;
+	}
+	.entries {
+		position: relative;
+	}
+	/* All of the entries, for the camera. On a phone, it goes to one of them. */
+	.entries > i {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.menu,
+	.account {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(14 * var(--u));
+	}
+	.menu {
+		position: relative;
+		height: calc(36 * var(--u));
+		padding: 0 calc(11 * var(--u));
+	}
+	/* Behind the letters of the item, which it makes white. */
+	.chosen {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: calc(9 * var(--u));
+		background: #262626;
+	}
+	:has(> .chosen:not([hidden])) {
+		z-index: 0;
+		color: #fafafa;
+	}
+	.account {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		height: calc(53 * var(--u));
+		padding: 0 calc(19 * var(--u));
+		border-top: 1px solid var(--edge);
+	}
+	.heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(42 * var(--u));
+		padding: 0 calc(9 * var(--u));
+		color: #8a8a8a;
+		font-size: calc(12.5 * var(--u));
+	}
+	.heading b {
+		font-weight: 400;
+	}
+	.reactions {
+		display: flex;
+		width: max-content;
+		padding: 0 calc(8 * var(--u)) calc(4 * var(--u));
+	}
+	.reactions span {
+		display: grid;
+		place-items: center;
+		width: calc(30 * var(--u));
+		height: calc(30 * var(--u));
+		margin-right: calc(-5 * var(--u));
+		border-radius: 50%;
+		background: #262626;
+		box-shadow: 0 0 0 calc(2 * var(--u)) #0a0a0a;
+		font-size: calc(15 * var(--u));
+	}
+	.tools {
+		display: flex;
+		gap: calc(12 * var(--u));
+		color: #c4c4c4;
+	}
+	.repository {
+		--icon: 13;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(8 * var(--u)) 0 calc(6 * var(--u));
+		font-size: calc(12.5 * var(--u));
+		font-weight: 500;
+	}
+	.repository > :global(:last-child) {
+		--icon: 15;
+		margin-left: auto;
+	}
+	.worktree {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(17 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(15 * var(--u));
+	}
+	.window > :global(.main) {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.asks {
+		margin-left: auto;
+		color: #c4c4c4;
+		font-size: calc(12 * var(--u));
+	}
+	/* The letters of a screen are larger on a phone, next to its frame. */
+	@container (max-width: 560px) {
+		.entries > i {
+			display: none;
+		}
+		.window > :global(.main) {
+			--u: calc(100cqw / var(--phone-wide) * 1.2);
+			font-size: calc(14 * var(--u));
+		}
+	}
+</style>

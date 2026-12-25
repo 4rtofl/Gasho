@@ -1,0 +1,174 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Film from "../../film/Film.astro";
+import { WINDOW } from "../kit/look.ts";
+import Session from "../kit/Session.astro";
+import Shelf from "../kit/Shelf.astro";
+import Types from "../kit/Types.astro";
+import { themes } from "../kit/themes.ts";
+import Window from "../kit/Window.astro";
+import Editor from "./Editor.astro";
+import { during, request, scenes, still } from "./film.ts";
+
+const shelf = during(["shelf", "back"]);
+const worn = during(["worn"]);
+const talk = during(["white", "shelf"], ["back"]);
+const write = { text: request, written: true };
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={WINDOW}
+	phone={[520, 720]}
+	label="左に VS Code、右に Gasho を並べる。Gasho に VS Code Dark 2026 を入れると、背景の色も、コミットと送信のボタンの青も、VS Code と同じになる"
+>
+	<div class="left"><Editor /></div>
+	<div class="right">
+		<i class="near" data-spot="button"></i>
+		{
+			[undefined, { colors: themes.vscode }].map((theme) => (
+				<div class:list={[{ half: theme }]}>
+					{theme && <i class="flows" {...during(["worn", "back"])} />}
+					{theme && <i class="worn" {...worn} />}
+					<div class="full">
+						<Window worktree="api-types" at={{ プラグイン: shelf }} theme={theme}>
+							<div class="fill shelf" {...shelf}><Shelf id="vscode-dark-2026" others={0} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={worn} /></div>
+							<div class="fill" {...talk}>
+								<Session name="API の型" worktree="api-types" repository="sample-app" machine="build-server" write={write}>
+									<Types open />
+								</Session>
+							</div>
+						</Window>
+					</div>
+					{theme && <b />}
+				</div>
+			))
+		}
+	</div>
+</Film>
+
+<style>
+	.left,
+	.right {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(460 * var(--u));
+		overflow: hidden;
+	}
+	.right {
+		right: 0;
+		left: calc(460 * var(--u));
+		width: auto;
+		isolation: isolate;
+		border-left: calc(2 * var(--u)) solid #000;
+	}
+	.fill {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+	/* Where the camera goes: the field with its button. On a phone, there is one in VS Code instead. */
+	.near {
+		position: absolute;
+		top: calc(508 * var(--u));
+		right: calc(35 * var(--u));
+		left: calc(273 * var(--u));
+		height: calc(117 * var(--u));
+	}
+	/* The colors flow in from VS Code: the same window in the theme comes in from the left, and what is in it goes the
+	   other way, so that it stays where it is. Halfway, they hold still, next to each other. */
+	.half,
+	.full {
+		position: absolute;
+		inset: 0;
+	}
+	.half {
+		z-index: 3;
+		overflow: hidden;
+		transform: translateX(-100%);
+	}
+	.half .full {
+		transform: translateX(100%);
+	}
+	.half:has(> .worn:not([hidden])),
+	.half:has(> .worn:not([hidden])) .full {
+		transform: none;
+	}
+	.half b {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: calc(2 * var(--u));
+		background: #ffffff59;
+	}
+	.half:has(> .worn:not([hidden])) b {
+		opacity: 0;
+	}
+	/* So the still shows them, too. */
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) {
+		transform: translateX(-42%);
+	}
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) .full {
+		transform: translateX(42%);
+	}
+	:global(.film:not([data-playing])) .half:has(> .flows:not([hidden])) b {
+		opacity: 1;
+	}
+	:global([data-playing]) .half:has(> .flows:not([hidden])) {
+		animation: theme-flow 3s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	:global([data-playing]) .half:has(> .flows:not([hidden])) .full {
+		animation: theme-stay 3s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	:global([data-playing]) .half:has(> .flows:not([hidden])) b {
+		animation: theme-edge 0.2s 2.8s backwards;
+	}
+	@keyframes theme-flow {
+		0% {
+			transform: translateX(-100%);
+		}
+		24%,
+		76% {
+			transform: translateX(-42%);
+		}
+	}
+	@keyframes theme-stay {
+		0% {
+			transform: translateX(100%);
+		}
+		24%,
+		76% {
+			transform: translateX(42%);
+		}
+	}
+	@keyframes theme-edge {
+		from {
+			opacity: 1;
+		}
+	}
+	@container (max-width: 560px) {
+		.left {
+			inset: 0 0 auto;
+			width: auto;
+			height: calc(236 * var(--u));
+		}
+		.right {
+			top: calc(236 * var(--u));
+			left: 0;
+			border-top: calc(2 * var(--u)) solid #000;
+			border-left: 0;
+		}
+		/* Scrolled down to the second card. */
+		.shelf {
+			margin-top: calc(-72 * var(--u));
+		}
+		.right :global(.source) {
+			display: none;
+		}
+	}
+</style>

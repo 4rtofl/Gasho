@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import Plus from "@lucide/astro/icons/plus";
 import Copy from "../components/Copy.astro";
 import Dashboard from "../components/download/Dashboard.astro";
 import Rail from "../components/Rail.astro";
@@ -14,105 +15,273 @@ const latest = (repository: string, file: string) =>
 const systems = [
 	{
 		id: "macos",
-		name: "macOS",
-		needs: "Apple シリコンの Mac",
-		file: "gasho-installer-darwin-arm64.zip",
-		size: "zip・7 MB",
-		open: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
-		app: "gasho-gpui-darwin-arm64.tar.gz",
+		name: "Mac",
+		needs: "Apple シリコンの Mac で動きます。",
+		here: "この Mac",
+		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
+		installer: { file: "gasho-installer-darwin-arm64.zip", size: "zip・7 MB" },
+		app: { file: "gasho-gpui-darwin-arm64.zip", size: "zip・32 MB" },
+		run: "展開して、Gasho Installer を開きます。署名済みで、Apple の公証も受けています。",
+		open: "展開して、<code>Gasho\u00a0Canary.app</code> を「アプリケーション」フォルダーに移して開きます。",
+		put: "「アプリケーション」フォルダーに入った <code>Gasho\u00a0Canary</code> を開きます。",
 	},
 	{
 		id: "windows",
 		name: "Windows",
-		needs: "x64",
-		file: "gasho-installer-windows-x64.zip",
-		size: "zip・9 MB",
-		open: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。",
-		app: "gasho-gpui-windows-x64.zip",
+		needs: "x64 の Windows で動きます。エージェントは、Mac か Linux のマシンで動かします。",
+		here: "この Windows パソコン",
+		// PowerShell has no ssh-copy-id.
+		key: 'ssh-keygen -t ed25519\ntype $env:USERPROFILE\\.ssh\\id_ed25519.pub |\n  ssh <ユーザー名>@<アドレス> "umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"',
+		installer: { file: "gasho-installer-windows-x64.zip", size: "zip・9 MB" },
+		app: { file: "gasho-gpui-windows-x64.zip", size: "zip・37 MB" },
+		run: "展開して、gasho-installer.exe を開きます。署名がまだ無いので、SmartScreen の確認が出ることがあります。出たら、「詳細情報」の「実行」を押します。",
+		open: "展開して、<code>gasho-gpui.exe</code> を開きます。SmartScreen の確認が出たら、「詳細情報」の「実行」を押します。",
+		put: "エクスプローラーの上の欄に <code>%LOCALAPPDATA%\\Programs\\gasho-gpui</code> と入れ、<code>gasho-gpui.exe</code> を開きます。スタートメニューには出ないので、タスクバーにピン留めしておきます。",
 	},
 	{
 		id: "linux",
 		name: "Linux",
-		needs: "x86_64・glibc 2.35 以降",
-		file: "gasho-installer-linux-x64.tar.gz",
-		size: "tar.gz・15 MB",
-		open: "展開して、gasho-installer を開きます。Ubuntu\u00a022.04・Debian\u00a012 以降の、X11 か Wayland で動きます。",
-		app: "gasho-gpui-linux-x64.tar.gz",
+		needs: "x86_64 で、glibc 2.35 以降（Ubuntu\u00a022.04・Debian\u00a012 から）の、X11 か Wayland で動きます。",
+		here: "この Linux マシン",
+		key: "ssh-keygen -t ed25519\nssh-copy-id <ユーザー名>@<アドレス>",
+		installer: { file: "gasho-installer-linux-x64.tar.gz", size: "tar.gz・15 MB" },
+		app: { file: "gasho-gpui-linux-x64.tar.gz", size: "tar.gz・42 MB" },
+		run: "展開して、gasho-installer を開きます。",
+		open: "ダウンロードしたら、次を流すと開きます。1 行めは、画面に要るライブラリーです。",
+		put: "アプリの一覧に入った <code>Gasho</code> を開きます。",
+		command:
+			"sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers\nmkdir -p ~/gasho\ntar -xzf ~/Downloads/gasho-gpui-linux-x64.tar.gz -C ~/gasho\n~/gasho/gasho-gpui",
 	},
 ];
+const places = [
+	{ id: "here", name: "このパソコン" },
+	{ id: "there", name: "SSH でつながる別のマシン" },
+];
+const programs = [
+	{ name: "アプリ", does: "様子を見て、指示を送る", step: 5 },
+	{ name: "Gasho サーバー", does: "各マシンをまとめて、アプリに渡す", step: 1 },
+	{ name: "gasho-daemon", does: "セッションを動かす", step: 3 },
+	{ name: "Claude Code など", does: "先に入れて、ログインしておく", before: true },
+];
+
+/** What has to be on the machine of the agents before. */
+const before = [
+	[
+		"git",
+		"<code>git --version</code> で版が出れば、入っています。Mac では、無ければ、入れるかをその場で聞かれます。Ubuntu では <code>sudo apt install git curl</code> で入れます。",
+	],
+	[
+		"Claude Code",
+		'<code>claude</code> で起動して、ログインしておきます。VS Code の拡張とは別に入れます。Codex だけで使うときは、代わりに <code>codex login</code> でログインしておきます。<a href="/faq/#without-claude">そのとき使えないもの</a>',
+	],
+	["GitHub CLI", "PR も作らせるときに入れて、<code>gh auth login</code> でログインします。"],
+] as const;
+
+const ssh = [
+	"SSH の鍵",
+	"インストーラーはパスワードを聞かないので、このパソコンから鍵でつながるようにして、一度 <code>ssh</code> でつないでおきます。パスフレーズの付いた鍵は、ssh-agent に入れておきます。",
+] as const;
+
+/** The Gasho server takes only what is of its LAN at first, and the installer registers the app at the address ssh goes to. */
+const away = [
+	"VPS のとき",
+	"はじめは、同じ LAN からの接続だけを受けます。VPS など、LAN の外にあるマシンに入れるときは、インストーラーを開く前に、下の手順で Tailscale を入れます。",
+] as const;
+const awayCode = `mkdir -p ~/.config/gasho
+echo 'GASHO_ALLOW_NETS=lan,tailscale' |
+  tee -a ~/.config/gasho/hub.env ~/.config/gasho/web.env
+tailscale ip -4`;
 
 /** In the order of the installer. Each has a line of its own, from the installer to where it goes. */
 const steps = [
 	{
 		name: "エージェントを動かすマシン",
-		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。Mac と Linux のマシンを、何台でも選べます。",
+		screen: "1　Daemon",
+		text: "Claude Code や Codex のセッションを動かす gasho-daemon を入れます。一覧のマシンで「接続する」「インストール」の順に押します。何台でも選べます。一覧に無いマシンは、「＋」で <code>ユーザー名@アドレス</code> を入れて足します。",
 		what: "gasho-daemon",
 		where: "SSH でつないだことのあるマシン",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
 	},
 	{
 		name: "Gasho サーバー",
-		text: "各マシンのセッションをまとめて、アプリに渡すプログラムです。選んだマシンのうち、1 台に入れます。",
+		screen: "2　Hub",
+		text: '各マシンのセッションをまとめて、アプリに渡すプログラムです。1 台に入れます。いま配っているインストーラーでは、入れ終わると「Gasho サーバーに登録できませんでした」と出ます。gasho-daemon の登録だけが済んでいないので、「次へ」で進み、<a href="#after">最後に自分で登録します</a>。',
 		what: "gasho-hub・gasho-web",
 		where: "選んだマシンのうちの 1 台",
 		on: "macOS（Apple シリコン）・Linux（x86_64）",
 	},
 	{
 		name: "手元のパソコン",
-		text: "worktree とセッションを操作するアプリを入れます。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
+		screen: "3　Desktop",
+		text: "worktree とセッションを操作するアプリを入れます。アプリの登録は、インストーラーが済ませます。いま配っているのは、新しい機能を先に入れた Gasho Canary です。正規版の Gasho は、これから出します。",
 		what: "Gasho Canary",
 		where: "インストーラーを開いたパソコン",
-		on: "macOS（Apple シリコン）・Windows・Linux（今は glibc 2.43 以降。Ubuntu 26.04 など）",
+		on: "macOS（Apple シリコン）・Windows・Linux（x86_64・glibc 2.35 以降）",
 	},
 	{
-		name: "画面を操作させるパソコン",
+		name: "操作されるパソコン",
 		beta: true,
-		text: "エージェントが画面を見て、マウスとキーボードで操作できるようになります。入れずに終えてもかまいません。",
+		screen: "4　Senju",
+		text: 'エージェントが、画面を見て、マウスとキーボードで<a href="/screen/">操作</a>できるようになります。いまのインストーラーでは登録に失敗するので、ここは入れずに「完了」を押し、使うときに<a href="/screen/#install">コマンドで入れます</a>。',
 		what: "Senju",
 		where: "画面のあるパソコン",
-		on: "macOS（Apple シリコン）・Windows・Linux",
+		on: "macOS 14 以降（Apple シリコン）・Windows 10 と 11（x64）・Linux（x86_64 の X11、GNOME 45 以降、KDE Plasma 6.1 以降、Hyprland）",
 	},
 ];
 ---
 
 <Page
 	title="ダウンロード — Gasho"
-	description="Gasho のインストーラーを、macOS・Windows・Linux 用に配っています。エージェントを動かすマシンと手元のパソコンに、要るものを順に入れます。"
+	description="Gasho を、macOS・Windows・Linux 用に配っています。使うパソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。"
 >
-	<div class="rails wrap">
+	<div class="rails wrap download">
 		<div class="intro">
 			<h1>ダウンロード</h1>
-			<p class="lead">インストーラーを開くと、<span class="phrase">エージェントを動かすマシンと</span><span class="phrase">手元のパソコンに、</span><span class="phrase">要るものを順に入れていきます。</span></p>
-			<div class="systems">
+			<p>パソコンと、エージェントを動かす場所を選ぶと、入れるものと手順が出ます。</p>
+		</div>
+
+		<div class="panel" id="installer">
+			<div class="choices">
+				<div role="radiogroup" aria-label="使うパソコン">
+					<span>使うパソコン</span>
+					{systems.map(({ id, name }) => <label><input type="radio" name="system" value={id} checked={id === "macos"} autocomplete="off" />{name}</label>)}
+				</div>
+				<div role="radiogroup" aria-label="エージェントを動かす場所">
+					<span>エージェントを動かす場所</span>
+					{places.map(({ id, name }) => <label><input type="radio" name="place" value={id} checked={id === "here"} autocomplete="off" />{name}</label>)}
+				</div>
+			</div>
+			<div class="machines">
+				<div class="machine all"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
+				<div class="machine mine"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
+				<div class="machine other"><b>別のマシン<span class="soft">（Mac か Linux）</span></b></div>
+				{programs.map(({ name, does, before, step }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}>{step && <small data-place="here">手順 {step}</small>}<b>{name}</b><span>{does}</span></div>)}
+			</div>
+			<div class="get" data-place="here">
 				{
-					systems.map(({ id, name, needs, file, size, open }) => (
-						<section data-system={id}>
-							<h2>{name}</h2>
-							<p class="needs">{needs}</p>
-							<p class="get"><a class="button" href={latest("Gasho.Installer", file)}>ダウンロード</a><span>{size}</span></p>
-							<p>{open}</p>
-						</section>
+					systems.map(({ id, needs, app }) => (
+						<div data-system={id}>
+							<a class="button" href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>
+							<p>{app.size}<br />{needs}</p>
+							<p>アプリを開くのは最後です。ダウンロードしているあいだに、<a href="#command">下のコマンドを 1 から順に</a>流します。</p>
+						</div>
 					))
 				}
 			</div>
-			<p class="alone">Mac や Linux の 1 台だけで使うときは、インストーラーを使わず、<a href="/docs/">コマンドで入れる手順</a>に沿って進めます。</p>
-			<p class="phone">スマートフォンやタブレットには入れられません。パソコンで、このページを開いてください。</p>
+			<div class="get" data-place="there">
+				{
+					systems.map(({ id, needs, installer, run }) => (
+						<div data-system={id}>
+							<a class="button" href={latest("Gasho.Installer", installer.file)}>インストーラーをダウンロード</a>
+							<p>{installer.size}<br />{needs}</p>
+							<p>{run}</p>
+						</div>
+					))
+				}
+			</div>
 		</div>
+		<p class="phone">スマートフォンやタブレットには入れられません。パソコンで、このページを開いてください。</p>
+		<script is:inline>
+			// The visitor's own system, before the first paint. There is no gasho-daemon for Windows.
+			{
+				const input = (value) => document.querySelector(`.choices [value="${value}"]`);
+				const { os } = document.documentElement.dataset;
+				if (os) input(os).checked = true;
+				const place = () => {
+					input("here").disabled = input("windows").checked;
+					if (input("here").disabled) input("there").checked = true;
+				};
+				// A link to a part that only one of the places has.
+				if (["#after", "#installer"].includes(location.hash)) input("there").checked = true;
+				if (location.hash === "#command") input("here").checked = true;
+				place();
+				document.querySelector(".choices").addEventListener("change", place);
+			}
+		</script>
 
+		<section class="commands" id="command" data-place="here">
+			<div class="about">
+				<h2><span class="phrase">ターミナルで、</span><span class="phrase">順に入れる</span></h2>
+				<div>
+					<p>先に、次のものを入れておきます。あとは上から順に進めると、アプリが開いて、つながります。<a href="/machines/">このパソコンがスリープすると、作業も止まります</a>。</p>
+					<dl class="first-in">{before.map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
+				</div>
+			</div>
+			<ol>
+				<li>
+					<h3>Gasho サーバーを入れる</h3>
+					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre><p>Gasho サーバーのプログラム（<code>gasho-hub</code>）が入り、裏で動き始めます。</p></div>
+				</li>
+				<li>
+					<h3>登録コードを出す</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-hub pair</code></pre>
+						<p>マシンやアプリを Gasho サーバーにつなぐためのコードです。10 分のあいだ、1 回だけ使えます。<code>gasho-hub</code> が見つからないと出たら、ターミナルを開き直します。</p>
+						<label class="paste"><span>出たコードをここに貼ると、次のコマンドに入ります</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+					</div>
+				</li>
+				<li>
+					<h3>gasho-daemon を入れる</h3>
+					<div>
+						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre>
+						<p>最後に、足りないものの一覧が出ます。<code>✗</code> の行は、書いてあるとおりに直します。Codex だけを使うなら、Claude Code の行はそのままにします。</p>
+						<p data-system="linux">Linux で、ログアウトしているあいだも動かすには、<code>loginctl enable-linger</code> も流します。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリから許可できるようにする</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
+						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときと、計画の承認を待つときに、アプリで答えられるようになります。作業が終わったことの通知にも使います。Claude Code の設定（<code>~/.claude/settings.json</code>）に行を足し、前の中身は同じフォルダーに写しを残します。Codex などだけを使うときは、要りません。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリを開いて、つなぐ</h3>
+					<div>
+						{systems.map(({ id, app, open, command }) => <div data-system={id}><p class="first">まだなら、<a href={latest("Gasho.GPUI", app.file)}>アプリをダウンロード</a>します。いま配っているのは、新しい機能を先に入れた Gasho Canary です。<Fragment set:html={open} /></p>{command && <div class="run"><pre tabindex="0"><code>{command}</code></pre></div>}<p>もう一度 <code>gasho-hub pair</code> を流し、出たコードを、開いた画面に入れて「登録する」を押すと、つながります。</p></div>)}
+						<dl>
+							<div><dt>登録コード</dt><dd>いま出したコード。手順 2 で出したものは、もう使えません</dd></div>
+							<div><dt>この端末の名前</dt><dd>パソコンの名前が入っています。そのままでかまいません</dd></div>
+							<div><dt>接続先サーバー</dt><dd><code>http://localhost:7742</code> が入っています。手順 3 の <code>127.0.0.1</code> と同じ場所なので、そのままでかまいません</dd></div>
+						</dl>
+						<p>ブラウザーで開くときは、<code>http://127.0.0.1:7740</code> です。はじめに、新しいコードを入れます。</p>
+					</div>
+				</li>
+			</ol>
+			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。ターミナルで開いている Claude Code の会話は、<a href="/terminal/">続きから移せます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+		</section>
+
+		<div data-place="there">
 		<div class="heading">
 			<Rail past={steps.length} />
 			<h2>インストーラーが入れるもの</h2>
-			<p>マシンには、このパソコンの SSH の設定で入ります。パスワードは聞かないので、鍵でつながるようにして、先に一度 <code>ssh</code> でつないでおきます。</p>
+			<p>エージェントを動かすマシンに、先に次のものを用意しておきます。</p>
+			<dl class="first-in">{[...before, ssh, away].map(([name, why]) => <div><dt>{name}</dt><dd set:html={why} /></div>)}</dl>
+			<details class="key">
+				<summary><Plus size={16} /><span data-phrases>まだ、パスワードを打ってつないでいるとき</span></summary>
+				<p>このパソコンのターミナル（Windows では PowerShell）で流します。1 行めは鍵を作るもので、もう鍵があれば飛ばします。</p>
+				{systems.map(({ id, key }) => <div data-system={id}><pre tabindex="0"><code>{key}</code></pre></div>)}
+			</details>
+			<details class="key">
+				<summary><Plus size={16} /><span data-phrases>VPS など、LAN の外にあるマシンに入れるとき</span></summary>
+				<ol>
+					<li>そのマシンとこのパソコンに <a href="https://tailscale.com/download">Tailscale</a> を入れて、同じアカウントでログインします。</li>
+					<li>そのマシンで、次を流します。Tailscale からの接続も受けるようにして、最後にアドレスを出します。<pre tabindex="0"><code>{awayCode}</code></pre></li>
+					<li>このパソコンから、出たアドレスに <code>ssh ユーザー名@アドレス</code> で一度つなぎます。インストーラーでは、「＋」で同じ <code>ユーザー名@アドレス</code> を足して選びます。</li>
+				</ol>
+				<p>アプリは、このアドレスで登録されます。会社や外出先からも、そのままつながります。</p>
+			</details>
 		</div>
 		{
-			steps.map(({ name, beta, text, what, where, on }, i) => (
+			steps.map(({ name, beta, screen, text, what, where, on }, i) => (
 				<section class:list={["step", { last: i === steps.length - 1 }]}>
 					<Rail past={steps.length - 1 - i} arrives />
 					<div>
 						<h3>{name}{beta && <span class="beta">Beta</span>}</h3>
-						<p>{text}</p>
+						<p set:html={text} />
 					</div>
 					<dl>
+						<div><dt>画面の番号</dt><dd>{screen}</dd></div>
 						<div><dt>入れるもの</dt><dd>{what}</dd></div>
 						<div><dt>入れる先</dt><dd>{where}</dd></div>
 						<div><dt>使える OS</dt><dd>{on}</dd></div>
@@ -121,117 +290,263 @@ const steps = [
 			))
 		}
 
-		<section class="part">
+		<section class="commands" id="after">
+			<div class="about">
+				<h2><span class="phrase">「完了」のあとに、</span><span class="phrase">つなぐ</span></h2>
+				<p>はじめの 2 つは、エージェントを動かすマシンに <code>ssh</code> でつないで流します。アプリは、手元のパソコンで開きます。</p>
+			</div>
+			<ol>
+				<li>
+					<h3>gasho-daemon を登録する</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-hub pair</code></pre>
+						<p>Gasho サーバーを入れたマシンで流すと、登録コードが出ます。10 分のあいだ、1 回だけ使えます。</p>
+						<label class="paste"><span>出たコードをここに貼ると、次のコマンドに入ります</span><input name="code" type="text" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+						<div class="then"><pre tabindex="0"><code>gasho-daemon register \{"\n"}  --server http://127.0.0.1:7742 --code <span class="pasted">&lt;登録コード&gt;</span></code></pre></div>
+						<p>Gasho サーバーと別のマシンで流すときは、<code>127.0.0.1</code> を Gasho サーバーのアドレスに変え、マシンごとに新しいコードを使います。</p>
+						<p>インストーラーが登録できるようになると、この手順は要らなくなります（<a href="https://github.com/4rtofl/Gasho.Epic/issues/1496">4rtofl/Gasho.Epic#1496</a>）。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリから許可できるようにする</h3>
+					<div>
+						<pre tabindex="0"><code>gasho-daemon hooks install</code></pre>
+						<p>Claude Code が「このコマンドを動かしてよいか」と聞いたときと、計画の承認を待つときに、アプリで答えられるようになります。作業が終わったことの通知にも使います。エージェントを動かすマシンごとに流します。</p>
+					</div>
+				</li>
+				<li>
+					<h3>アプリを開く</h3>
+					<div>
+						{systems.map(({ id, put }) => <p class="first" data-system={id}><Fragment set:html={put} /></p>)}
+						<p>「ホーム」に、そのマシンの名前と「接続中」が出れば、つながっています。</p>
+					</div>
+				</li>
+				<li>
+					<h3>外からもつなぐ</h3>
+					<div>
+						<p class="first">先に Tailscale を入れたときは、もう済んでいます。はじめは、同じ LAN の中からだけつながります。会社や外出先からも使うときは、<a href="/docs/hub-setup/#tailscale-でつなぐ">Tailscale を入れて、アプリの URL を変えます</a>。マシンは、自動でスリープしない設定にしておきます。</p>
+					</div>
+				</li>
+			</ol>
+			<p class="next">つながったら、<a href="/docs/#4-リポジトリを登録する">リポジトリを登録して、最初のセッションを始めます</a>。ターミナルで開いている Claude Code の会話は、<a href="/terminal/">続きから移せます</a>。途中で止まったら、<a href="/docs/troubleshooting/">出た文から直し方を探せます</a>。</p>
+		</section>
+
+		<section class="part" id="updates">
 			<h2><span class="phrase">入れたあとは、</span><span class="phrase">1 つの表で更新する</span></h2>
 			<p class="lead">もう一度開くと、どのマシンに何が入っているかが表で出ます。足りないものを入れ、古いものをまとめて更新できます。</p>
 			<div class="figure"><Dashboard /></div>
 		</section>
 
-		<section class="part commands" id="command">
-			<h2>コマンドで入れる</h2>
-			<p class="lead">1 台の Mac や Linux で全部を動かすときや、SSH を使わないときは、それぞれのマシンのターミナルで入れます。</p>
-			<ol>
-				<li>
-					<h3>Gasho サーバーを入れる</h3>
-					<div><pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh</code></pre></div>
-				</li>
-				<li>
-					<h3>登録コードを出す</h3>
-					<div>
-						<pre tabindex="0"><code>gasho-hub pair</code></pre>
-						<p>コードは 10 分間、1 回だけ使えます。マシンやパソコンを足すたびに出します。</p>
-					</div>
-				</li>
-				<li>
-					<h3><span class="phrase">エージェントを動かすマシンに、</span><span class="phrase">gasho-daemon を入れる</span></h3>
-					<div>
-						<pre tabindex="0"><code>curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |{"\n"}  sh -s -- --server http://127.0.0.1:7742 --code &lt;登録コード&gt;</code></pre>
-						<p>Gasho サーバーと別のマシンに入れるときは、127.0.0.1 を、サーバーのアドレスに替えます。</p>
-					</div>
-				</li>
-				<li>
-					<h3>アプリを開いて、つなぐ</h3>
-					<div>
-						<p class="apps">{systems.map(({ name, app }) => <a href={latest("Gasho.GPUI", app)}>{name} 用のアプリ</a>)}</p>
-						<p>Gasho サーバーの URL（同じマシンなら http://127.0.0.1:7742）と、新しく出した登録コードを入れます。</p>
-					</div>
-				</li>
-			</ol>
-			<p class="more"><a href="/docs/">入れてから、最初のセッションを始めるまで</a></p>
+			<p class="next aside">SSH を使わないときは、<a href="/docs/daemon-setup/">それぞれのマシンでコマンドを流して入れます</a>。</p>
+		</div>
+
+		<section class="files" id="files">
+			<h2>すべてのファイル</h2>
+			<table>
+				<thead><tr><th scope="col">OS</th><th scope="col">アプリ</th><th scope="col">インストーラー<span class="phrase">（別のマシンに入れる）</span></th></tr></thead>
+				<tbody>{systems.map(({ name, app, installer }) => <tr><th scope="row">{name}</th><td><a href={latest("Gasho.GPUI", app.file)}>ダウンロード</a><span>{app.size}</span></td><td><a href={latest("Gasho.Installer", installer.file)}>ダウンロード</a><span>{installer.size}</span></td></tr>)}</tbody>
+			</table>
+			<p>前の版は、GitHub の Releases にあります：<a href="https://github.com/4rtofl/Gasho.GPUI/releases">アプリ</a>・<a href="https://github.com/4rtofl/Gasho.Installer/releases">インストーラー</a></p>
 		</section>
 	</div>
 	<Copy />
 </Page>
 
+<script>
+	for (const list of document.querySelectorAll(".commands ol")) {
+		const field = list.querySelector<HTMLInputElement>(".paste input");
+		const pasted = list.querySelector<HTMLElement>(".pasted");
+		const empty = pasted?.textContent ?? "";
+		field?.addEventListener("input", () => {
+			const code = field.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+			if (!pasted) return;
+			pasted.textContent = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : empty;
+			pasted.classList.toggle("filled", code.length === 8);
+		});
+	}
+</script>
+
 <style>
 	.intro {
-		position: relative;
-		padding: 60px 0 76px var(--indent);
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		align-items: end;
+		gap: 20px 60px;
+		padding: 56px 0 34px;
 	}
-	.lead {
-		max-width: 700px;
-		margin-top: 16px;
+	.intro p {
 		color: var(--ink-soft);
 		font-size: 16.5px;
-		line-height: 1.9;
+		line-height: 1.95;
 	}
-	.systems {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 36px;
-		margin-top: 44px;
-		color: var(--ink-soft);
-		font-size: 14.5px;
-		line-height: 1.85;
-	}
-	.systems section {
-		padding-top: 22px;
-		border-top: 1px solid var(--rule-strong);
-	}
-	.systems h2 {
+	.download :global(a:not(.button)) {
 		color: var(--ink);
-		font-size: 27px;
-		font-weight: 680;
-		line-height: 1.4;
-		letter-spacing: -0.035em;
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
 	}
-	.get {
+	.download :global(a:not(.button):hover) {
+		text-decoration-color: currentColor;
+	}
+
+	/* What is not for the choice. */
+	.download:has([value="macos"]:checked) [data-system]:not([data-system="macos"]),
+	.download:has([value="windows"]:checked) [data-system]:not([data-system="windows"]),
+	.download:has([value="linux"]:checked) [data-system]:not([data-system="linux"]),
+	.download:has([value="here"]:checked) [data-place]:not([data-place="here"]),
+	.download:has([value="there"]:checked) [data-place]:not([data-place="there"]) {
+		display: none;
+	}
+
+	.panel {
+		/* A link to it shows the heading of the page, too. */
+		scroll-margin-top: 260px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+		background: var(--inset);
+	}
+	.choices {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 14px 40px;
+		padding: 18px 24px;
+		border-bottom: 1px solid var(--rule);
+	}
+	.choices > div {
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 14px;
-		margin: 20px 0 18px;
+		gap: 6px;
+	}
+	.choices span {
+		margin-right: 8px;
+		color: var(--ink-soft);
 		font-size: 13.5px;
 	}
-	/* One button is filled, that of the visitor's system. Without scripts and on phones, none is. */
-	.systems .button {
-		height: 44px;
+	.choices label {
+		padding: 6px 14px;
 		border: 1px solid var(--rule-strong);
-		background: none;
-		color: var(--ink);
+		border-radius: 8px;
+		font-size: 14px;
+		cursor: pointer;
 	}
-	.systems .button:hover {
+	.choices label:hover {
 		border-color: var(--ink-soft);
 	}
-	:global([data-os="macos"]) [data-system="macos"],
-	:global([data-os="windows"]) [data-system="windows"],
-	:global([data-os="linux"]) [data-system="linux"] {
-		border-color: var(--ink);
-	}
-	:global([data-os="macos"]) [data-system="macos"] .button,
-	:global([data-os="windows"]) [data-system="windows"] .button,
-	:global([data-os="linux"]) [data-system="linux"] .button {
+	.choices label:has(:checked) {
 		border-color: var(--ink);
 		background: var(--ink);
 		color: var(--paper);
+		font-weight: 600;
 	}
-	.alone {
-		margin-top: 34px;
+	.choices label:has(:focus-visible) {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+	}
+	.choices label:has(:disabled) {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+	.choices input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.machines {
+		--gap: 64px;
+		--around: 18px;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0 var(--gap);
+		padding: 34px calc(24px + var(--around)) 30px;
+	}
+	.machine {
+		grid-row: 1;
+		grid-column: 2 / -1;
+		margin: 0 calc(var(--around) * -1);
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+		background: var(--paper);
+	}
+	.all {
+		grid-column: 1 / -1;
+	}
+	.mine {
+		grid-column: 1;
+	}
+	.machine > b {
+		display: block;
+		padding: 12px var(--around) 0;
 		color: var(--ink-soft);
-		font-size: 15px;
+		font-size: 13.5px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.download:has([value="here"]:checked) :is(.mine, .other),
+	.download:has([value="there"]:checked) .all {
+		opacity: 0;
+		visibility: hidden;
+	}
+	.program {
+		position: relative;
+		z-index: 1;
+		grid-row: 1;
+		grid-column: var(--at);
+		margin: 50px 0 20px;
+		padding: 14px 16px 15px;
+		border: 1px solid var(--ink-soft);
+		border-radius: 10px;
+		background: var(--inset);
+		font-size: 13px;
+		line-height: 1.65;
+	}
+	.program b {
+		display: block;
+		font-size: 15.5px;
+		font-weight: 650;
+	}
+	.program span {
+		color: var(--ink-soft);
+	}
+	.program small {
+		position: absolute;
+		top: 16px;
+		right: 14px;
+		color: var(--ink-soft);
+		font-size: 12px;
+		line-height: 1.6;
+	}
+	.before {
+		border-style: dashed;
+		border-color: var(--rule-strong);
+	}
+	.program + .program::before {
+		position: absolute;
+		top: 50%;
+		right: calc(100% + 1px);
+		width: var(--gap);
+		border-top: 1.25px solid var(--ink-soft);
+		content: "";
+	}
+	.get {
+		padding: 22px 24px 24px;
+		border-top: 1px solid var(--rule);
+	}
+	.get > div {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.1fr);
+		align-items: center;
+		gap: 14px 32px;
+	}
+	.get p {
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.8;
 	}
 	.phone {
 		display: none;
-		margin-top: 16px;
+		margin-top: 20px;
 		font-size: 15px;
 	}
 	@media (hover: none) and (max-width: 860px) {
@@ -239,9 +554,16 @@ const steps = [
 			display: block;
 		}
 	}
+	@media (prefers-reduced-motion: no-preference) {
+		.machine {
+			transition:
+				opacity 0.3s,
+				visibility 0.3s;
+		}
+	}
 
 	h2 {
-		font-size: clamp(25px, 2.9vw, 36px);
+		font-size: clamp(26px, 2.9vw, 30px);
 		font-weight: 700;
 		font-feature-settings: "palt";
 		line-height: 1.4;
@@ -251,21 +573,47 @@ const steps = [
 		position: relative;
 		padding: 44px 0 64px var(--indent);
 	}
-	/* The installer, where the lines start. */
-	.heading::before {
-		position: absolute;
-		top: 0;
-		right: 0;
-		left: 0;
-		border-top: 1.25px solid var(--line);
-		content: "";
-	}
 	.heading p {
 		max-width: 700px;
 		margin-top: 14px;
 		color: var(--ink-soft);
 		font-size: 15.5px;
 		line-height: 1.9;
+	}
+	.heading > p code {
+		white-space: nowrap;
+	}
+	.key {
+		max-width: 820px;
+		margin-top: 18px;
+		font-size: 14.5px;
+	}
+	.key summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 0;
+		font-weight: 560;
+		cursor: pointer;
+	}
+	.key ol {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 14px;
+		max-width: 700px;
+		margin: 8px 0 16px;
+		padding-left: 22px;
+		color: var(--ink-soft);
+		line-height: 1.85;
+		list-style: decimal;
+	}
+	.key li :global(.code) {
+		margin-top: 10px;
+	}
+	.key p {
+		max-width: 700px;
+		margin: 6px 0 14px;
+		font-size: 14.5px;
 	}
 	.step {
 		--arrival: 20px;
@@ -309,6 +657,7 @@ const steps = [
 	dl div {
 		display: grid;
 		grid-template-columns: 104px minmax(0, 1fr);
+		gap: 0 12px;
 		padding: 9px 0;
 		border-top: 1px solid var(--rule);
 	}
@@ -319,6 +668,13 @@ const steps = [
 		color: var(--ink-soft);
 	}
 
+	.lead {
+		max-width: 700px;
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
 	.part {
 		padding: 72px 0 48px var(--indent);
 	}
@@ -327,13 +683,36 @@ const steps = [
 		margin-top: 40px;
 	}
 	.commands {
-		padding-bottom: 140px;
+		padding-top: 92px;
+		scroll-margin-top: 0;
+	}
+	@media (min-width: 1000px) {
+		#after {
+			padding-left: var(--indent);
+		}
+	}
+	.about {
+		display: grid;
+		/* As the steps under it. */
+		grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+		align-items: first baseline;
+		gap: 16px 40px;
+	}
+	.about p {
+		max-width: 620px;
+		color: var(--ink-soft);
+		font-size: 15.5px;
+		line-height: 1.9;
 	}
 	ol {
 		margin: 40px 0 0;
 		padding: 0;
 		list-style: none;
 		counter-reset: step;
+	}
+	.first-in {
+		max-width: 700px;
+		margin-top: 18px;
 	}
 	.commands li {
 		display: grid;
@@ -360,34 +739,102 @@ const steps = [
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
-	.commands li .apps {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 24px;
+	.commands li .first {
 		margin-top: 0;
 	}
-	.alone a,
-	.apps a,
-	.more a {
+	.commands .then {
+		margin-top: 18px;
+	}
+	.commands .run {
+		margin: 14px 0;
+	}
+	.commands dl {
+		margin-top: 16px;
+	}
+	.commands dl div {
+		grid-template-columns: 136px minmax(0, 1fr);
+	}
+	.paste {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 14px;
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.paste input {
+		width: 13ch;
+		padding: 7px 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		background: var(--paper);
 		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
+		font: 500 15px / 1.5 var(--mono);
+		text-transform: uppercase;
 	}
-	.alone a:hover,
-	.apps a:hover,
-	.more a:hover {
-		text-decoration-color: currentColor;
+	.paste input::placeholder {
+		color: var(--ink-soft);
+		opacity: 0.55;
 	}
-	.more {
-		margin-top: 32px;
+	.pasted {
+		color: var(--ink-soft);
+	}
+	.filled {
+		color: var(--ink);
+		font-weight: 650;
+	}
+	.next {
+		margin-top: 30px;
+		color: var(--ink-soft);
 		font-size: 15.5px;
+		line-height: 1.9;
+	}
+
+	.aside {
+		padding-left: var(--indent);
+	}
+	.files {
+		margin: 110px 0 140px;
+		padding-top: 40px;
+		border-top: 1px solid var(--rule);
+	}
+	table {
+		width: 100%;
+		margin-top: 20px;
+		border-collapse: collapse;
+		font-size: 14.5px;
+		text-align: left;
+	}
+	.files :is(th, td) {
+		padding: 13px 24px 13px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	thead th {
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	tbody th {
+		font-weight: 620;
+	}
+	td span {
+		margin-left: 14px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	.files p {
+		margin-top: 18px;
+		color: var(--ink-soft);
+		font-size: 14px;
 	}
 
 	@media (max-width: 1140px) {
-		.get {
-			flex-direction: column;
-			align-items: start;
-			gap: 8px;
+		.get > div {
+			grid-template-columns: max-content minmax(0, 1fr);
+		}
+		.get p:last-child {
+			grid-column: 1 / -1;
 		}
 		.step {
 			grid-template-columns: minmax(0, 1fr);
@@ -397,21 +844,85 @@ const steps = [
 		}
 	}
 	@media (max-width: 860px) {
-		.intro {
-			padding: 36px 0 56px;
-		}
-		.systems {
+		.intro,
+		.about {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 30px;
-			margin-top: 32px;
+		}
+		.heading p,
+		.step p,
+		dd {
+			text-wrap: wrap;
+			word-break: normal;
+		}
+		.intro {
+			padding: 36px 0 28px;
+		}
+		.choices {
+			flex-direction: column;
+			padding: 16px;
+		}
+		.choices span {
+			width: 100%;
+		}
+		.machines {
+			--gap: 26px;
+			--around: 14px;
+			grid-template-rows: repeat(4, auto);
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--gap) 0;
+			padding: 16px 30px 28px;
+		}
+		.machine {
+			grid-row: 2 / -1;
+			grid-column: 1;
+			margin: 0 calc(var(--around) * -1) calc(var(--around) * -1);
+		}
+		.all {
+			grid-row: 1 / -1;
+		}
+		.mine {
+			grid-row: 1;
+		}
+		.program {
+			grid-row: var(--at);
+			grid-column: 1;
+			margin: 0;
+			padding: 10px 14px;
+		}
+		.program:nth-of-type(4) {
+			margin-top: 42px;
+		}
+		.download:has([value="there"]:checked) .program:nth-of-type(5) {
+			margin-top: 56px;
+		}
+		.other {
+			margin-top: 14px;
+		}
+		.program + .program::before {
+			top: auto;
+			right: auto;
+			bottom: calc(100% + 1px);
+			left: 84%;
+			width: 0;
+			height: var(--gap);
+			border-top: 0;
+			border-left: 1.25px solid var(--ink-soft);
+		}
+		.download:has([value="there"]:checked) .program:nth-of-type(5)::before {
+			height: calc(var(--gap) + 56px);
 		}
 		.get {
-			flex-direction: row;
-			align-items: center;
-			gap: 14px;
+			padding: 18px 16px 20px;
 		}
-		.lead {
-			font-size: 15.5px;
+		.get > div {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
+		}
+		.get .button {
+			width: 100%;
+		}
+		.aside {
+			padding-left: 0;
 		}
 		.heading {
 			padding: 32px 0 44px var(--indent);
@@ -427,7 +938,23 @@ const steps = [
 			padding-left: 0;
 		}
 		.commands {
-			padding-bottom: 96px;
+			padding-top: 60px;
+		}
+		.files {
+			margin: 72px 0 96px;
+		}
+		.commands dl div {
+			grid-template-columns: 98px minmax(0, 1fr);
+		}
+		.files :is(th, td) {
+			padding-right: 14px;
+		}
+		.files :is(th, td):last-child {
+			padding-right: 0;
+		}
+		td span {
+			display: block;
+			margin: 2px 0 0;
 		}
 	}
 </style>

@@ -1,0 +1,98 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The code of the plugin (sample.ts), and the terminal that builds it and links it to Gasho.
+import { added, COMMAND, during, LETTER, written } from "./film.ts";
+import { paint } from "./paint.ts";
+import { build, link, source } from "./sample.ts";
+
+const lines = source.split("\n");
+const first = lines.findIndex((line) => line.startsWith("const requests"));
+const rest = lines.slice(first + 1, lines.indexOf("}") + 1);
+const filled = during(["saved"]);
+---
+
+<div class="tab">src/web/index.tsx<i {...during(["writing", "saved"], ["adding", "resaved"])}></i></div>
+<div class="source">
+	<i class="near" data-spot="code"></i>
+	<p class="edited"><s>const</s> requests = [<u data-typed={LETTER} {...during(["writing", "saved"])}>{written}</u><u {...filled}>{written}</u><u data-typed={LETTER} {...during(["adding", "resaved"])}>{added}</u><u {...during(["resaved"])}>{added}</u>];</p>
+	{rest.map((line) => <p set:html={paint(line) || " "} />)}
+</div>
+<div class="terminal" data-spot="terminal">
+	<p><b>$</b> <span data-typed={COMMAND} {...during(["building", "built"])}>{build}</span><span {...during(["built"])}>{build}</span></p>
+	<p class="appears done" {...during(["built"])}>gasho-plugin: built requests 0.1.0 in dist</p>
+	<p {...during(["linking"])}><b>$</b> <span data-typed={COMMAND} {...during(["linking", "linked"])}>{link}</span><span {...during(["linked"])}>{link}</span></p>
+	<p class="appears done" {...during(["linked"])}>linked いつもの指示 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
+	<p {...during(["ready"])}><b>$</b> {build} --watch</p>
+	<p class="appears done" {...during(["rebuilt"])}>gasho-plugin: 14:07:12 built requests</p>
+</div>
+
+<style>
+	.tab {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		width: fit-content;
+		height: calc(40 * var(--u));
+		padding: 0 calc(18 * var(--u));
+		border-bottom: calc(2 * var(--u)) solid var(--text);
+		font: calc(12.5 * var(--u)) var(--mono);
+	}
+	/* Not saved yet. */
+	.tab i {
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		border-radius: 50%;
+		background: var(--text);
+	}
+	.source {
+		position: relative;
+		flex: 1;
+		overflow: hidden;
+		padding: calc(18 * var(--u)) calc(20 * var(--u));
+		border-top: 1px solid var(--edge);
+		font: calc(14.5 * var(--u)) / 1.6 var(--mono);
+		white-space: pre;
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		top: calc(-34 * var(--u));
+		left: 0;
+		width: 100%;
+		height: calc(340 * var(--u));
+	}
+	.source :global(s) {
+		color: var(--soft);
+		text-decoration: none;
+	}
+	.source :global(u) {
+		color: #a7d6b8;
+		text-decoration: none;
+	}
+	.edited {
+		width: calc(100% + 16 * var(--u));
+		margin: 0 calc(-8 * var(--u));
+		padding: calc(3 * var(--u)) calc(8 * var(--u));
+		border-radius: calc(6 * var(--u));
+		background: #ffffff12;
+	}
+	.terminal {
+		flex: none;
+		height: calc(166 * var(--u));
+		padding: calc(14 * var(--u)) calc(20 * var(--u));
+		border-top: 1px solid var(--edge);
+		background: #0d0d0d;
+		color: var(--soft);
+		font: calc(13 * var(--u)) / 1.75 var(--mono);
+		white-space: nowrap;
+	}
+	.terminal b {
+		color: var(--text);
+	}
+	.terminal .done {
+		color: #4ade80;
+	}
+</style>

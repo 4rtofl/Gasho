@@ -1,0 +1,197 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import type { Part } from "./index.ts";
+
+/** Words that people look for, and those that the Docs have. */
+const also: Record<string, string[]> = {
+	アンインストール: ["外す"],
+	再起動: ["起動し直"],
+	消: ["片付け", "外す"],
+	削除: ["消す", "消し", "片付け", "外す"],
+	インストール: ["入れる"],
+	アップデート: ["更新"],
+	アップグレード: ["更新"],
+	承認: ["許可"],
+	許可: ["確認"],
+	設定ファイル: [".env"],
+	スマホ: ["スマートフォン"],
+	携帯: ["スマートフォン"],
+	iphone: ["スマートフォン"],
+	android: ["スマートフォン"],
+	リモート: ["外から"],
+	自動化: ["自動処理"],
+	reactions: ["自動処理"],
+	reaction: ["自動処理"],
+	拡張: ["プラグイン"],
+	価格: ["料金", "無料"],
+	値段: ["料金", "無料"],
+	コスト: ["使用量", "料金"],
+	トークン: ["使用量"],
+	節約: ["使用量"],
+	制限: ["上限"],
+	リミット: ["上限"],
+	limit: ["上限"],
+	中断: ["停止"],
+	割り込: ["停止"],
+	キャンセル: ["停止"],
+	キュー: ["作業中に送"],
+	複数人: ["チーム"],
+	共有: ["チーム"],
+	同僚: ["チーム"],
+	メンバー: ["チーム"],
+	バックアップ: ["別のマシンに移す", "ファイルの場所"],
+	引っ越: ["別のマシンに移す"],
+	ダウングレード: ["前の版"],
+	ロールバック: ["前の版"],
+	古い版: ["前の版"],
+	フォント: ["文字の大きさ"],
+	言語: ["英語"],
+	root: ["sudo"],
+	launchd: ["launchctl"],
+	サーバ: ["サーバー"],
+	エラー: ["動かないとき", "✗"],
+	一覧に出ない: ["一覧に無い"],
+	見つからない: ["無い", "not found"],
+	直ら: ["動かないとき"],
+	枝分かれ: ["フォーク"],
+	分岐: ["フォーク"],
+	fork: ["フォーク"],
+	オフライン: ["つながらない"],
+	ログ: ["journalctl"],
+	ファイアウォール: ["外の通信の相手"],
+	通信先: ["外の通信の相手"],
+	ドメイン: ["外の通信の相手"],
+	ポート番号: ["ポートと"],
+	保存期間: ["残るあいだ", "何が残るか"],
+	保存先: ["何が残るか", "ファイルの場所"],
+	履歴: ["会話の記録"],
+	vps: ["LAN の外にあるマシン"],
+	トラブル: ["動かないとき"],
+	困: ["動かないとき"],
+	クラッシュ: ["動かないとき"],
+	落ち: ["動かないとき"],
+	真っ白: ["動かないとき"],
+	重い: ["マシンが遅い"],
+	固: ["マシンが遅い"],
+	電源: ["スリープ", "マシンを起動し直"],
+	シャットダウン: ["起動し直"],
+	見た目: ["配色"],
+	デザイン: ["配色"],
+	テーマ: ["配色"],
+	ダークモード: ["配色"],
+	"2台目": ["マシンを足す", "何台も"],
+	乗り換え: ["移る"],
+	移行: ["移る"],
+	セキュリティ: ["どこを通るか", "暗号化"],
+	プライバシー: ["開発元"],
+	体験: ["試す"],
+	お試し: ["試す"],
+	変更履歴: ["change log"],
+	リリースノート: ["change log"],
+	新機能: ["change log"],
+	ショートカット: ["キー"],
+	server: ["サーバー"],
+	hub: ["gasho-hub"],
+	daemon: ["gasho-daemon"],
+};
+
+/** Between what is written in Latin letters and in Japanese, the Docs have a space, and what is typed often has none: "1台". */
+const joints = /(?<=[a-z0-9])(?=[ぁ-んァ-ヶ一-龠])|(?<=[ぁ-んァ-ヶー一-龠])(?=[a-z0-9])/gi;
+const literal = (text: string) =>
+	text === "ログ"
+		? "(?<![ァ-ヶー])ログ(?!イン|アウト)"
+		: text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(joints, "\\s?");
+/** What finds a word, or one that means the same. */
+export const finder = (word: string) =>
+	RegExp([word, ...(also[word.toLowerCase()] ?? [])].map(literal).join("|"), "gi");
+
+/** The words of what is typed, cut where the browser says that one ends, without the kana that a verb changes. */
+function cut(typed: string) {
+	if (!("Segmenter" in Intl)) return [];
+	const segments = new Intl.Segmenter("ja", { granularity: "word" }).segment(typed);
+	const words = [...segments].filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment);
+	return [
+		...new Set(
+			words.map((word) => word.replace(/(?<=[一-龠])[ぁ-ん]+$/, "")).filter((word) => /[^ぁ-ん\d]/.test(word)),
+		),
+	];
+}
+
+export interface Found {
+	part: Part;
+	/** The text around the first word that is found, and which letters of it are found. */
+	excerpt: { text: string; found: boolean }[];
+	heading: { text: string; found: boolean }[];
+}
+
+/** The text in pieces, found and not. */
+export function mark(text: string, words: string[]) {
+	const all = RegExp(
+		`(${words
+			.flatMap((word) => [word, ...(also[word] ?? [])])
+			.map(literal)
+			.join("|")})`,
+		"gi",
+	);
+	return text
+		.split(all)
+		.map((text, i) => ({ text, found: i % 2 === 1 }))
+		.filter(({ text }) => text !== "");
+}
+
+function around(text: string, words: string[]) {
+	const first = Math.min(...words.map((word) => text.search(finder(word))).filter((at) => at >= 0));
+	if (!Number.isFinite(first)) return text.slice(0, 90);
+	// From the start of the sentence, when that is near.
+	const sentence = text.lastIndexOf("。", first) + 1;
+	const from = first - sentence < 40 ? sentence : first - 24;
+	return `${from > 0 && from !== sentence ? "…" : ""}${text.slice(from, from + 90).trim()}${from + 90 < text.length ? "…" : ""}`;
+}
+
+/** Every part that has the words, or at least so many of them, the best first: of all, one whose heading is what is typed. */
+function rank(parts: Part[], words: string[], typed: string, least = words.length) {
+	const finders = words.map(finder);
+	return parts
+		.map((part) => {
+			let score = (part.heading ?? part.page).toLowerCase().includes(typed) ? 24 : 0;
+			let has = 0;
+			for (const finder of finders) {
+				const inHeading = (part.heading ?? part.page).search(finder) >= 0;
+				const inPage = part.page.search(finder) >= 0;
+				const times = part.text.match(finder)?.length ?? 0;
+				if (!inHeading && !inPage && times === 0) continue;
+				has += 1;
+				score += 4 + (inHeading ? 8 : 0) + (inPage ? 2 : 0) + Math.min(times, 3);
+			}
+			// The beginning of a page is about all of it.
+			return { part, words, score: has < least ? 0 : score + (part.heading ? 0 : 1) };
+		})
+		.filter(({ score }) => score > 0)
+		.sort((a, b) => b.score - a.score);
+}
+
+export function search(parts: Part[], typed: string, most = 8): Found[] {
+	const all = typed
+		.normalize("NFKC")
+		.trim()
+		.toLowerCase()
+		.replace(/(?<=\d)\s+(?=[ぁ-んァ-ヶ一-龠])/g, "");
+	const words = all.split(/\s+/).filter(Boolean);
+	if (words.length === 0) return [];
+	const ranked = rank(parts, words, all);
+	const cuts = words.flatMap(cut);
+	if (ranked.length < 5 && cuts.length > 0) {
+		const near = rank(parts, cuts, all, Math.ceil(cuts.length * 0.6));
+		// At least one of the words: one letter alone, as of 切る, is in too much.
+		const long = cuts.filter((word) => word.length > 1);
+		if (ranked.length + near.length === 0) near.push(...rank(parts, long, all, 1));
+		ranked.push(...near.filter(({ part }) => ranked.every((found) => found.part !== part)));
+	}
+	return ranked.slice(0, most).map(({ part, words }) => ({
+		part,
+		heading: mark(part.heading ?? part.page, words),
+		excerpt: mark(around(part.text, words), words),
+	}));
+}

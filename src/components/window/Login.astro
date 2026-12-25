@@ -4,155 +4,180 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The session of the first scene: the agent goes through its steps, and answers with a pull request.
-import Check from "@lucide/astro/icons/check";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
+import Progress from "./Progress.astro";
 import Session from "./Session.astro";
-import { during, type Moment } from "./scenes.ts";
+import Steps from "./Steps.astro";
+import { during, requests } from "./scenes.ts";
 import Turn from "./Turn.astro";
-import Working from "./Working.astro";
 
-const request = "ログインでパスワードが違うときに落ちるのを直して、PR を出して";
-/** Each is under way until the next. */
-const steps: { name: string; from?: Moment }[] = [
-	{ name: "失敗の原因を調べる", from: "asked" },
-	{ name: "ログインのエラーを直す", from: "found" },
-	{ name: "テストを足す", from: "fixed" },
-	{ name: "PR を出す", from: "tested" },
-	{ name: "CI を待つ", from: "opened" },
-	{ name: "結果を報告する" },
+const steps = [
+	{
+		name: "落ちる原因を調べる",
+		now: during(["asked", "found"]),
+		done: during(["found"]),
+		tools: [
+			{ name: "Read", on: "src/LoginForm.tsx" },
+			{ name: "Read", on: "src/api/login.ts" },
+			{ name: "Bash", on: "npm test -- login" },
+		],
+	},
+	{
+		name: "エラーを直す",
+		later: during(["empty", "found"]),
+		now: during(["found", "fixed"]),
+		done: during(["fixed"]),
+		tools: [{ name: "Edit", on: "src/LoginForm.tsx" }],
+	},
+	{
+		name: "テストを足す",
+		later: during(["empty", "fixed"]),
+		now: during(["fixed", "tested"]),
+		done: during(["tested"]),
+		tools: [
+			{ name: "Edit", on: "src/LoginForm.test.tsx" },
+			{ name: "Bash", on: "npm test" },
+		],
+	},
+	{
+		name: "PR を出す",
+		later: during(["empty", "tested"]),
+		now: during(["tested", "created"]),
+		done: during(["created"]),
+		tools: [
+			{ name: "Bash", on: "git push" },
+			{ name: "Bash", on: "gh pr create" },
+		],
+	},
+	{
+		name: "CI を待つ",
+		later: during(["empty", "created"]),
+		now: during(["created"]),
+		tools: [{ name: "Bash", on: "gh pr checks" }],
+	},
 ];
 ---
 
-<Session name="ログインのエラー" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" since="asked">
-	<div {...during(["asked"])}>
-		<Turn heading="1 件目 · あなた · 11:09">{request}</Turn>
-		<div {...during(["asked", "opened"])}>
-			<Working
-				doing={[
-					{ text: "失敗の原因を調べています。", from: "asked" },
-					{ text: "LoginForm を直しています。", from: "found" },
-					{ text: "テストを足しています。", from: "fixed" },
-					{ text: "PR の本文を書いています。", from: "tested" },
-				]}
-				tools={[
-					{ name: "Read", on: "src/LoginForm.tsx", from: "asked", done: "found" },
-					{ name: "Edit", on: "src/LoginForm.tsx", from: "found", done: "fixed" },
-					{ name: "Bash", on: "npm test", from: "fixed", done: "tested" },
-					{ name: "Bash", on: "gh pr create", from: "tested" },
-				]}
-			/>
-		</div>
-		<div {...during(["opened"])}>
-			<Answer state="作業中 · 11:22 から" conclusion="ログインのエラーを直して PR #42 を出した">
-				<p>パスワードが違うときに <code>LoginForm</code> が <code>undefined</code> を読んで落ちていました。</p>
-				<ul>
-					<li><code>error</code> が無いときは、何も出さないようにした</li>
-					<li>パスワードが違うときと、送り直したときのテストを 2 件足した</li>
-					<li>PR #42 を出した</li>
-				</ul>
-				<p class="last">CI が終わったら、結果を報告します。</p>
-			</Answer>
-		</div>
+<Session name="ログインのエラー" others={["レビューの返事"]} machine="mac-mini" repository="sample-app" folder="login-error" idle={during(["empty", "asked"])} busy={during(["asked"])}>
+	<div {...during(["empty", "asked"])}>
+		<Turn heading="1 件目 · あなた · 11:02">ログインの画面を試して</Turn>
+		<Answer state="完了 11:06 · 4 分" conclusion="パスワードが違うと、画面が落ちます">
+			<p>ログインの画面を、3 とおり試しました。</p>
+			<table>
+				<tbody>
+					<tr><th>試したこと</th><th>結果</th></tr>
+					<tr><td>正しいパスワードを入れる</td><td>ログインできた</td></tr>
+					<tr><td>何も入れずに送る</td><td>欄の下にエラーが出た</td></tr>
+					<tr><td>違うパスワードを入れる</td><td><b>画面が落ちた</b></td></tr>
+				</tbody>
+			</table>
+		</Answer>
 	</div>
-	<div slot="beside" class="steps" {...during(["asked"])}>
-		<div class="count">
-			<b>作業工程</b>
-			{steps.map(({ from }, i) => from && <span {...during([from, steps[i + 1]?.from])}>{i + 1} / {steps.length}</span>)}
+	<div class="working" data-spot="steps" {...during(["asked", "opened"])}>
+		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
+		<Progress steps={steps} />
+	</div>
+	<div class="end" {...during(["opened"])}>
+		<i class="upper" data-spot="answer"></i>
+		<Turn heading="2 件目 · あなた · 11:09">{requests.fix}</Turn>
+		<div class="answered">
+			<Answer state="作業中 · 11:22 から" conclusion="落ちるのを直して、PR #42 を出した">
+				<p>パスワードが違うときに、<code>LoginForm</code> が <code>undefined</code> を読んで落ちていました。</p>
+				<ul>
+					<li>エラーの文を、欄の下に出すようにした</li>
+					<li>パスワードが違うときのテストを 2 件足した</li>
+				</ul>
+				<p>CI が終わったら、結果を報告します。</p>
+			</Answer>
+			<div class="beside">
+				<Steps
+					steps={steps.map(({ name }) => name)}
+					waits={{ on: "PR #42 の CI が終わる", then: "CI の結果を報告する" }}
+				/>
+			</div>
 		</div>
-		{
-			steps.map(({ name, from }, i) => {
-				const next = steps[i + 1]?.from;
-				return (
-					<>
-						<div class="step">
-							{next && <span class="mark" {...during([next])}><Check stroke-width={3} /></span>}
-							{from && <span class="mark now" {...during([from, next])} />}
-							<span class="mark later" {...during(["empty", from])} />
-							<span>{name}</span>
-						</div>
-						{from === "opened" && (
-							<div class="waiting" {...during([from])}>
-								<span>待っているもの</span><span>PR #42 の CI が終わる</span>
-								<span>終わったら</span><span>CI の結果を報告する</span>
-							</div>
-						)}
-					</>
-				);
-			})
-		}
 	</div>
 	<Composer
 		slot="composer"
-		text={request}
-		placeholder="Agent への指示を入力…"
-		spot="ask"
-		typing="asking"
-		sent="asked"
-		turns={[{ from: "asked" }]}
+		text={requests.fix}
+		empty={during(["empty", "asking"])}
+		typing={during(["asking", "asked"])}
+		working={during(["asked"])}
+		paged={during(["empty"])}
+		turns={[{ last: during(["empty", "asked"]), done: during(["empty"]) }, { last: during(["asked"]), under: during(["asked"]) }]}
 	/>
 </Session>
 
 <style>
-	.steps {
-		flex: 1;
-		padding-top: calc(66 * var(--u));
-		font-size: calc(13 * var(--u));
+	table {
+		width: 100%;
+		margin-top: calc(14 * var(--u));
+		border-spacing: 0;
+		text-align: left;
 	}
-	.count {
-		display: flex;
-		gap: calc(9 * var(--u));
-		margin-bottom: calc(10 * var(--u));
+	:is(th, td) {
+		height: calc(37 * var(--u));
+		padding: 0;
+		border-top: 1px solid var(--edge);
 	}
-	.count span {
+	th {
+		height: calc(30 * var(--u));
+		border: 0;
 		color: var(--soft);
-	}
-	.step {
-		display: flex;
-		align-items: center;
-		gap: calc(11 * var(--u));
-		height: calc(33 * var(--u));
+		font-size: calc(12 * var(--u));
 		font-weight: 500;
-		white-space: nowrap;
 	}
-	.step:has(.later:not([hidden])) {
-		color: var(--soft);
+	td b {
+		color: #ff6467;
+		font-weight: 600;
 	}
-	.mark {
-		--icon: 12;
+	/* So wide that nothing of the sidebar is in the picture. */
+	.working {
+		width: max-content;
+		padding-right: calc(72 * var(--u));
+	}
+	/* The card is not there without a word. */
+	:global([data-playing]) .end :global(.conclusion) {
+		animation-delay: 0s;
+	}
+	.end {
+		position: relative;
+	}
+	/* What the camera looks at: the answer and the steps, without the title above. */
+	.upper {
+		position: absolute;
+		top: calc(-2 * var(--u));
+		right: calc(-176 * var(--u));
+		left: 0;
+		height: calc(553 * var(--u));
+	}
+	/* The answer makes room for the steps, which go beyond the column. */
+	.answered {
 		display: grid;
-		flex: none;
-		place-items: center;
-		width: calc(20 * var(--u));
-		height: calc(20 * var(--u));
-		border-radius: 50%;
-		background: #333;
+		grid-template-columns: minmax(0, 1fr) calc(300 * var(--u));
+		align-items: start;
+		gap: calc(24 * var(--u));
+		margin-right: calc(-176 * var(--u));
 	}
-	.now {
-		border: calc(2 * var(--u)) solid #51a2ff;
-		background: radial-gradient(#51a2ff calc(4 * var(--u)), #0000 calc(4.6 * var(--u)));
+	.beside {
+		margin-top: calc(22 * var(--u));
 	}
-	.later {
-		border: 1px dashed var(--faint);
-		background: none;
-	}
-	.waiting {
-		display: flex;
-		flex-direction: column;
-		gap: calc(2 * var(--u));
-		margin: 0 0 calc(6 * var(--u)) calc(9 * var(--u));
-		padding-left: calc(21 * var(--u));
-		border-left: 1px solid #3a3a3a;
-		font-size: calc(11.5 * var(--u));
-		line-height: 1.6;
-	}
-	.waiting span:nth-child(odd) {
-		color: #8ec5ff;
-	}
-	@container (max-width: 600px) {
-		.steps,
-		.last {
+	@container (max-width: 560px) {
+		.working {
+			width: auto;
+			padding: 0;
+		}
+		.answered {
+			display: block;
+			margin-right: 0;
+		}
+		.beside {
 			display: none;
+		}
+		.upper {
+			right: 0;
+			height: calc(400 * var(--u));
 		}
 	}
 </style>

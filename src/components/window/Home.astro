@@ -16,24 +16,146 @@ import Zap from "@lucide/astro/icons/zap";
 import State from "./State.astro";
 import { during, type Moment } from "./scenes.ts";
 
+/** Before and after the start of another one, and after one of the others stops with a question. */
+const before = during(["empty", "overview"]);
+const started = during(["overview"]);
+const spans = [before, during(["overview", "waiting"]), during(["waiting"])] as const;
+/** How many sessions there are in each state, and in all. */
+const all = [9, 10, 10] as const;
 const counts = [
-	{ icon: Zap, name: "作業中", count: 5, about: "ログインのエラー ほか 4 件", color: "var(--busy)" },
-	{ icon: Hand, name: "確認待ち", count: 0, about: "なし", color: "#3a2a0d" },
-	{ icon: Moon, name: "待機中", count: 4, about: "API の型 ほか 3 件", color: "var(--idle)" },
-	{ icon: Send, name: "送った指示", count: 38, about: "過去24時間", color: "#2b7fff" },
+	{
+		icon: Zap,
+		name: "作業中",
+		count: [5, 6, 5],
+		about: [
+			"ログインのエラー、README ほか 3 件",
+			"お問い合わせのフォーム、ログインのエラー ほか 4 件",
+			"お問い合わせのフォーム、ログインのエラー ほか 3 件",
+		],
+		color: "var(--busy)",
+	},
+	{
+		icon: Hand,
+		name: "確認待ち",
+		count: [0, 0, 1],
+		about: ["なし", "なし", "登録の画面"],
+		color: "var(--busy)",
+		waits: true,
+	},
+	{
+		icon: Moon,
+		name: "待機中",
+		count: [4, 4, 4],
+		about: Array<string>(3).fill("レビューの返事、API の型 ほか 2 件"),
+		color: "var(--idle)",
+	},
+	{ icon: Send, name: "送った指示", count: [38, 39, 39], about: Array<string>(3).fill("過去24時間") },
 ];
-const sessions = [
-	{ name: "ログインのエラー", place: "sample-app · mac-mini", agent: "Claude Code", busy: true, ago: "いま" },
-	{ name: "README を書き直す", place: "sample-app · mac-mini", agent: "Claude Code", busy: true, ago: "4 分前" },
-	{ name: "登録の画面", place: "sample-app · build-server", agent: "Codex", busy: true, ago: "6 分前" },
-	{ name: "依存を更新する", place: "sample-app · build-server", agent: "Claude Code", busy: true, ago: "9 分前" },
-	{ name: "トップページの文", place: "sample-site · gpu-server", agent: "Antigravity", busy: true, ago: "12 分前" },
-	{ name: "API の型", place: "sample-app · build-server", agent: "Codex", busy: false, ago: "3 時間前" },
+interface Session {
+	name: string;
+	place: string;
+	model: string;
+	effort?: string;
+	busy?: boolean;
+	ago: string;
+	waits?: string;
+}
+const sessions: Record<string, Session> = {
+	signUp: {
+		name: "登録の画面",
+		place: "sample-app · feat/sign-up · build-server",
+		model: "claude-opus-5-6",
+		effort: "High",
+		busy: true,
+		ago: "18 分前",
+	},
+	contact: {
+		name: "お問い合わせのフォーム",
+		place: "sample-site · feat/contact-form · gpu-server",
+		model: "gpt-6.2",
+		effort: "High",
+		busy: true,
+		ago: "いま",
+	},
+	login: {
+		name: "ログインのエラー",
+		place: "sample-app · fix/login-error · mac-mini",
+		model: "claude-opus-5-6",
+		effort: "High",
+		busy: true,
+		ago: "いま",
+	},
+	readme: {
+		name: "README",
+		place: "sample-app · docs/readme · mac-mini",
+		model: "claude-sonnet-5-6",
+		effort: "Medium",
+		busy: true,
+		ago: "4 分前",
+	},
+	deps: {
+		name: "依存の更新",
+		place: "sample-app · chore/update-deps · build-server",
+		model: "gpt-6.2",
+		effort: "Medium",
+		busy: true,
+		ago: "9 分前",
+	},
+	top: {
+		name: "トップ",
+		place: "sample-site · feat/top-page · gpu-server",
+		model: "gemini-4-neon",
+		busy: true,
+		ago: "12 分前",
+	},
+	review: {
+		name: "レビューの返事",
+		place: "sample-app · fix/login-error · mac-mini",
+		model: "claude-opus-5-6",
+		effort: "High",
+		ago: "26 分前",
+	},
+	api: {
+		name: "API の型",
+		place: "sample-app · feat/api-types · build-server",
+		model: "gpt-6.2",
+		effort: "High",
+		ago: "3 時間前",
+	},
+	og: { name: "OG 画像", place: "sample-site · feat/og-image · build-server", model: "gemini-4-neon", ago: "昨日" },
+	form: {
+		name: "フォームの文",
+		place: "sample-site · docs/form · gpu-server",
+		model: "claude-sonnet-5-6",
+		effort: "Medium",
+		ago: "昨日",
+	},
+};
+/** Those that wait for an answer come first, and then those at work. The app shows nine of them. */
+const beforeQuestion = ["contact", "login", "readme", "deps", "top", "signUp", "review", "api", "og"];
+const orders = [
+	["login", "readme", "deps", "top", "signUp", "review", "api", "og", "form"],
+	beforeQuestion,
+	["signUp", "contact", "login", "readme", "deps", "top", "review", "api", "og"],
 ];
+const lists = orders.map((ids, i) => ({
+	when: spans[i],
+	cards: ids.map((id, to) => {
+		const asked = i === 2;
+		const from = asked ? beforeQuestion.indexOf(id) : to;
+		return {
+			...(sessions[id] as Session),
+			...(asked && id === "signUp" ? { ago: "いま", waits: "質問への回答を待っています" } : {}),
+			isNew: i === 1 && id === "contact",
+			moves: from !== to,
+			from: `--right: ${(from % 3) - (to % 3)}; --below: ${Math.floor(from / 3) - Math.floor(to / 3)}; --down: ${from - to}`,
+		};
+	}),
+}));
 const machines = [
-	{ name: "mac-mini", system: "macOS", sessions: 3 },
-	{ name: "build-server", system: "Ubuntu", sessions: 4 },
-	{ name: "gpu-server", system: "Ubuntu", sessions: 2 },
+	{ name: "mac-mini", system: "macOS", sessions: 3, after: 3 },
+	{ name: "build-server", system: "Ubuntu", sessions: 3, after: 3 },
+	{ name: "gpu-server", system: "Ubuntu", sessions: 3, after: 4 },
 ];
 
 /** What is chosen in the dialog, before and after the pointer opens the field and picks another option. */
@@ -70,55 +192,63 @@ const fields: Field[] = [
 		],
 		after: "Codex",
 	},
-	{ label: "フォルダー", before: "/work/sample-app", picked: "machine", after: "/work/sample-site" },
+	{ label: "フォルダー", before: "/work/contact-form", picked: "machine", after: "/work/contact-form" },
 ];
 ---
 
 <div class="home">
 	<div class="top">
-		<div><b class="title">ホーム</b><span>3 台の working server • 9 セッション</span></div>
-		<span class="primary" data-spot="new"><Plus />新しいセッション</span>
+		<div><b class="title">ホーム</b><span>3 台の working server • <span {...before}>9</span><span {...started}>10</span> セッション</span></div>
+		<span class="primary" data-spot="new"><Plus /><span>新しいセッション</span></span>
 	</div>
-	<div class="counts">
+	<div class="counts" data-spot="counts">
 		{
-			counts.map(({ icon: Icon, name, count, about, color }) => (
+			counts.map(({ icon: Icon, name, count, about, color, waits }) => (
 				<div class="tile">
 					<span class="label"><Icon />{name}</span>
-					<b>{count}</b>
-					<span>{about}</span>
-					<i style={`background: ${color}`} />
+					<b>{spans.map((when, i) => <span class:list={{ waits: waits && count[i] }} {...when}>{count[i]}</span>)}</b>
+					{spans.map((when, i) => <span class="names" {...when}>{about[i]}</span>)}
+					{color ? (
+						<div class="meter" style={`color: ${color}`}>{spans.map((when, i) => <i style={`width: ${((count[i] ?? 0) / all[i]!) * 100}%`} {...when} />)}</div>
+					) : (
+						<svg class="trend" viewBox="0 0 110 20" preserveAspectRatio="none"><path d="M0 18h20l10-3 10 3 10-9 10 4 10-9 10 6 10-8 10 5 10-5" /></svg>
+					)}
 				</div>
 			))
 		}
 	</div>
 	<div class="tile">
+		<i class="upper" data-spot="sessions"></i>
 		<b class="label"><Layers />セッション</b>
-		<div class="sessions">
-			{
-				sessions.map(({ name, place, agent, busy, ago }) => (
-					<div class="session">
-						<span class="state"><State busy={busy} />{ago}</span>
-						<b>{name}</b>
-						<span>{place}</span>
-						<span class="agent">{agent}</span>
-					</div>
-				))
-			}
-		</div>
+		{
+			lists.map(({ when, cards }) => (
+				<div class="sessions" {...when}>
+					{cards.map(({ name, place, model, effort, busy, waits, ago, isNew, moves, from }) => (
+						<div class:list={["session", { started: isNew, asking: waits, moves }]} style={moves && from}>
+							<span class="state">{waits ? <span class="waiting-badge"><State busy />確認待ち</span> : <State busy={busy} />}{ago}</span>
+							<b>{name}</b>
+							<span class="place">{place}</span>
+							{waits && <span class="waits">{waits}</span>}
+							<span class="chips"><span>{model}</span>{effort && <span>{effort}</span>}</span>
+						</div>
+					))}
+				</div>
+			))
+		}
 	</div>
 	<div class="tile">
 		<b class="label"><Server />working server</b>
 		<div class="sessions">
 			{
-				machines.map(({ name, system, sessions }) => (
-					<div class="machine"><State /><span><b>{name}</b><br />{system} • 接続中 • セッション {sessions}</span></div>
+				machines.map(({ name, system, sessions, after }) => (
+					<div class="machine"><State /><span><b>{name}</b><br />{system} • 接続中 • セッション <span {...before}>{sessions}</span><span {...started}>{after}</span></span></div>
 				))
 			}
 		</div>
 	</div>
 </div>
-<div class="shade" {...during(["launcher"])}>
-	<div class="dialog appears">
+<div class="shade" {...during(["launcher", "launched"])}>
+	<div class="dialog appears" data-spot="dialog">
 		<div class="heading"><b>新しいセッションを起動する</b><X /></div>
 		{
 			fields.map(({ label, before, after, spot, open, picked, options }) => (
@@ -163,6 +293,10 @@ const fields: Field[] = [
 		font-size: calc(13 * var(--u));
 		white-space: nowrap;
 	}
+	.top .primary span {
+		color: inherit;
+		font-size: inherit;
+	}
 	.title {
 		display: block;
 		font-size: calc(20 * var(--u));
@@ -192,6 +326,7 @@ const fields: Field[] = [
 		gap: calc(14 * var(--u));
 	}
 	.tile {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		padding: calc(16 * var(--u));
@@ -202,6 +337,13 @@ const fields: Field[] = [
 	}
 	.tile b {
 		color: #fafafa;
+	}
+	/* What the camera looks at. */
+	.tile .upper {
+		position: absolute;
+		inset: 0 0 auto;
+		height: calc(230 * var(--u));
+		margin: 0;
 	}
 	.label {
 		--icon: 15;
@@ -214,23 +356,57 @@ const fields: Field[] = [
 		font-size: calc(30 * var(--u));
 		line-height: 1.4;
 	}
-	.tile i {
+	.meter {
+		position: relative;
 		height: calc(6 * var(--u));
-		margin-top: calc(34 * var(--u));
+		margin-top: calc(24 * var(--u));
+	}
+	.meter,
+	.meter i {
 		border-radius: calc(3 * var(--u));
+	}
+	.meter i,
+	.meter::before {
+		position: absolute;
+		inset: 0 auto 0 0;
+		background: currentColor;
+	}
+	.meter::before {
+		width: 100%;
+		border-radius: inherit;
+		opacity: 0.18;
+		content: "";
+	}
+	.tile .trend {
+		width: 100%;
+		height: calc(26 * var(--u));
+		margin-top: calc(4 * var(--u));
+		overflow: visible;
+	}
+	.trend path {
+		fill: none;
+		stroke: #2b7fff;
+		stroke-width: 1.5;
+		vector-effect: non-scaling-stroke;
+	}
+	.tile .waits {
+		color: #ffb900;
 	}
 	.sessions {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: calc(12 * var(--u));
-		margin-top: calc(14 * var(--u));
+		gap: calc(13 * var(--u));
+		margin-top: calc(16 * var(--u));
 	}
 	.session {
+		--x: var(--right);
+		--y: var(--below);
 		display: flex;
 		flex-direction: column;
 		align-items: start;
-		gap: calc(3 * var(--u));
-		padding: calc(15 * var(--u));
+		gap: calc(2.5 * var(--u));
+		height: calc(150 * var(--u));
+		padding: calc(12 * var(--u)) calc(15 * var(--u)) calc(12.5 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(14 * var(--u));
 		background: #131313;
@@ -240,18 +416,58 @@ const fields: Field[] = [
 		margin-top: calc(9 * var(--u));
 		font-size: calc(14 * var(--u));
 	}
+	.started {
+		border-color: #ffffff40;
+	}
+	.asking {
+		position: relative;
+		z-index: 1;
+		border-color: #fe9a0066;
+		background: #1b140b;
+	}
+	/* It asks where it is, and then goes before the others. */
+	:global([data-playing]) .moves {
+		animation: goes-first 2s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	.waiting-badge {
+		--dot: 6;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		margin: calc(-2 * var(--u)) 0;
+		padding: calc(1 * var(--u)) calc(9 * var(--u));
+		border-radius: calc(12 * var(--u));
+		background: #fe9a001a;
+		color: #ffb900;
+	}
+	:global([data-playing]) .started {
+		animation: started 1.8s cubic-bezier(0.2, 0, 0, 1);
+	}
+	.place,
+	.names {
+		flex: none;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.state {
 		display: flex;
 		align-items: center;
 		align-self: stretch;
 		justify-content: space-between;
 	}
-	.agent {
-		margin-top: calc(7 * var(--u));
-		padding: calc(1 * var(--u)) calc(8 * var(--u));
-		border-radius: calc(7 * var(--u));
-		background: #262626;
-		font-size: calc(12 * var(--u));
+	.chips {
+		display: flex;
+		gap: calc(6 * var(--u));
+		margin-top: auto;
+		padding-top: calc(7 * var(--u));
+		font-size: calc(11.5 * var(--u));
+	}
+	.chips span {
+		padding: calc(1 * var(--u)) calc(7 * var(--u));
+		border-radius: calc(6 * var(--u));
+		background: #ffffff0f;
 	}
 	.machine {
 		display: flex;
@@ -339,7 +555,7 @@ const fields: Field[] = [
 		color: var(--soft);
 		font-size: calc(12.5 * var(--u));
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 560px) {
 		.home {
 			padding: calc(20 * var(--u));
 		}
@@ -348,12 +564,45 @@ const fields: Field[] = [
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
-	@container (max-width: 520px) {
+	@container (max-width: 560px) {
+		.top .primary {
+			padding: 0 calc(10 * var(--u));
+		}
+		.primary span {
+			display: none;
+		}
+		.tile .upper {
+			height: calc(258 * var(--u));
+		}
 		.counts > :nth-child(n + 3) {
 			display: none;
 		}
 		.sessions {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.session {
+			--x: 0;
+			--y: var(--down);
+			height: calc(158 * var(--u));
+		}
+	}
+	@keyframes goes-first {
+		0%,
+		45% {
+			translate: calc(var(--x) * (100% + 12 * var(--u))) calc(var(--y) * (100% + 12 * var(--u)));
+		}
+	}
+	/* The new one among the others. */
+	@keyframes started {
+		0% {
+			opacity: 0;
+			scale: 0.94;
+		}
+		25%,
+		60% {
+			opacity: 1;
+			scale: 1;
+			box-shadow: 0 0 0 calc(2 * var(--u)) #fafafa;
 		}
 	}
 </style>

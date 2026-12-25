@@ -1,0 +1,161 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Ban from "@lucide/astro/icons/ban";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
+import GitMerge from "@lucide/astro/icons/git-merge";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+---
+
+<div class="tabs"><span><i></i>ログインのエラー</span><span><i class="busy"></i>テストを足す</span><span class="open"><GitPullRequest />#42</span></div>
+<div class="pull">
+	<p class="title">ログインのエラーを直す</p>
+	<p class="state"><span class="kit-badge success"><GitPullRequest />Open</span><code>fix/login-error → main</code></p>
+	<div class="swap">
+		<div class="merge out" style="--at: 1.8s"><i class="mark"><Ban /></i><div><b>マージできません</b><small>修正の依頼が出ています</small></div></div>
+		<div class="merge can in" style="--at: 1.8s"><i class="mark"><CircleCheck /></i><div><b>マージできます</b><small>Squash・ブランチは残す</small></div><span class="kit-button primary"><GitMerge />マージする…</span></div>
+	</div>
+	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><b>mio</b> がレビュー <span class="kit-badge success">承認</span><small>2 分前</small></p><p>分かれていて、読みやすくなりました。</p></div>
+	<div class="review earlier"><i><CircleAlert /></i><p><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><small>18 分前</small></p><p>通信が切れたときにも、この文が出ます。分けられますか？</p></div>
+</div>
+
+<style>
+	.tabs {
+		--icon: 14;
+		display: flex;
+		gap: 22px;
+		height: 44px;
+		padding: 0 22px;
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+	.tabs span {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
+	.tabs i {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.tabs .busy {
+		background: #fe9a00;
+	}
+	.tabs .open {
+		color: var(--text);
+		box-shadow: inset 0 -2px var(--text);
+	}
+	.tabs .open :global(svg) {
+		color: #00d492;
+	}
+	.pull {
+		padding: 14px 22px;
+	}
+	.title {
+		font-size: 21px;
+		font-weight: 600;
+	}
+	.state {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 4px 0 13px;
+	}
+	code {
+		color: var(--soft);
+		font: 12px var(--mono);
+	}
+	.merge {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 14px;
+		border: 1px solid var(--edge);
+		border-radius: 14px;
+		background: var(--surface);
+		white-space: nowrap;
+	}
+	.can {
+		border-color: #00bc7d4d;
+		background: #0b1512;
+	}
+	.merge div {
+		flex: 1;
+	}
+	.merge small {
+		display: block;
+	}
+	.mark {
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: #fe9a001a;
+		color: #ffb900;
+	}
+	.can .mark {
+		background: #00bc7d1a;
+		color: #00d492;
+	}
+	.review {
+		--icon: 17;
+		display: grid;
+		grid-template-columns: 17px minmax(0, 1fr);
+		gap: 1px 11px;
+		margin-top: 12px;
+		font-size: 13px;
+	}
+	/* It makes room for the one that comes on top of it. */
+	:global([data-playing]) .earlier {
+		animation: earlier-down 0.5s 1.4s backwards cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes earlier-down {
+		from {
+			translate: 0 -58px;
+		}
+	}
+	.review p:last-child {
+		grid-column: 2;
+	}
+	.review p:first-of-type {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--soft);
+	}
+	.review b {
+		color: var(--text);
+	}
+	.review i {
+		display: grid;
+		place-items: center;
+		color: #ffb900;
+	}
+	.review .good {
+		color: #00d492;
+	}
+	@container (max-width: 420px) {
+		.pull {
+			padding: 10px 18px;
+		}
+		.title {
+			font-size: 18px;
+		}
+		.review p:last-child {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.merge small {
+			display: none;
+		}
+	}
+</style>

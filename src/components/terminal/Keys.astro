@@ -1,0 +1,106 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the hands know from the terminal, and the part of the app's window that does it.
+import Screen from "../docs/Screen.astro";
+
+const keys = [
+	{
+		about: 8,
+		keys: ["Esc"],
+		text: "「停止」か Esc で止まります。止めずに指示を送ると、いま動いているコマンドなどが終わったところで届きます。",
+	},
+	{
+		about: 9,
+		keys: ["/model", "/effort"],
+		text: "入力欄の下で選びます。変わるのはこのセッションで、次に送るときに切り替わります。",
+	},
+	{
+		about: 3,
+		keys: ["/resume"],
+		text: "この worktree の会話が、新しい順に 30 件まで並びます。ターミナルでした会話も出ます。",
+	},
+	{ about: 10, keys: ["/usage", "/context"], text: "5 時間・週の上限と、会話の長さが、いちばん下に出ています。" },
+	{
+		about: 8,
+		keys: ["/<スキル>", "!<コマンド>", "/clear", "/compact"],
+		text: "入力欄に、同じように打ちます。スキルは、/ を打つと候補が出ます。",
+	},
+	{
+		about: 8,
+		keys: ["@<パス>", "画像の貼り付け"],
+		text: "ファイル名の候補は出ません。パスを打てば届きます。画像とファイルは、貼り付けるか、ドロップします。",
+	},
+	{ about: 4, keys: ["claude"], text: "タブの右の「＋」で起動します。同じ worktree に、いくつも並べられます。" },
+	{
+		about: 1,
+		keys: ["cd", "ssh"],
+		text: "どのマシンの worktree も、左の一覧から開きます。作業中か、返事を待っているかも出ます。",
+	},
+];
+---
+
+<div class="keys">
+	<Screen bare>
+		<ul>{keys.map(({ about, keys, text }) => <li data-about={about}><span>{keys.map((key) => <kbd>{key}</kbd>)}</span><p>{text}</p></li>)}</ul>
+	</Screen>
+</div>
+
+<style>
+	.keys :global(.screen) {
+		display: grid;
+		grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+		gap: 44px;
+		align-items: start;
+	}
+	.keys :global(.screen > .window) {
+		position: sticky;
+		top: calc(var(--over, 0px) + 24px);
+		order: 1;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+	}
+	.keys ul {
+		margin: 0;
+		padding: 0;
+		border-bottom: 1px solid var(--rule);
+		list-style: none;
+	}
+	.keys li {
+		padding: 15px 0 16px;
+	}
+	.keys span {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	kbd {
+		padding: 2px 9px 3px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 6px;
+		background: var(--inset);
+		color: var(--ink);
+		font: 500 13px / 1.6 var(--mono);
+	}
+	.keys p {
+		margin-top: 7px;
+		line-height: 1.75;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	@media (max-width: 860px) {
+		.keys :global(.screen) {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 22px;
+		}
+		.keys :global(.screen > .window) {
+			top: calc(var(--over, 0px) + 8px);
+			z-index: 1;
+			order: 0;
+			box-shadow:
+				0 0 0 1px var(--rule-strong),
+				0 0 0 12px var(--paper);
+		}
+	}
+</style>

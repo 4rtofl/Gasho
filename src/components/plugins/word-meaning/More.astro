@@ -1,0 +1,111 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// One word, selected in two answers: what comes back fits each of them.
+import Copy from "@lucide/astro/icons/copy";
+import RefreshCw from "@lucide/astro/icons/refresh-cw";
+import X from "@lucide/astro/icons/x";
+import More from "../kit/More.astro";
+
+const word = "トークン";
+/** `at`: how far to the right the window comes up, which is under the word. */
+const answers = [
+	{
+		name: "ログインの話のとき",
+		at: 168,
+		before: "ログインすると、サーバーが",
+		after: "を返します。画面はこれを覚えておき、通信のたびに付けます。",
+		meaning: "ログインした人だと示す文字列。ここでは、通信のたびに付けて、本人かを確かめるのに使っている。",
+	},
+	{
+		name: "AI に送る文の話のとき",
+		at: 184,
+		before: "この指示は長く、1 回で 9,000 ",
+		after: "を使います。例を 2 つに減らすと、半分ほどになります。",
+		meaning: "AI が文を区切って読むときの、1 区切り。ここでは、指示の長さを数えるのに使っている。",
+	},
+];
+---
+
+<More title="同じ語でも、文に合わせて答えが変わります" text="選んだ語と一緒に、回答の前後の文も Claude Code に渡します。渡すのは合わせて 600 字までで、設定で変えられます。">
+	<div class="sides">
+		{
+			answers.map(({ name, at, before, after, meaning }) => (
+				<div>
+					<div class="answer">
+						<p>{before}<mark>{word}</mark>{after}</p>
+						<div class="popup" style={`--at: ${at}px`}>
+							<small>意味を調べる<X size={13} /></small>
+							<small>{word}</small>
+							<p>{meaning}</p>
+							<div class="acts"><span>もう一度調べる<RefreshCw size={13} /></span><span>コピー<Copy size={13} /></span></div>
+						</div>
+					</div>
+					<h3>{name}</h3>
+				</div>
+			))
+		}
+	</div>
+</More>
+
+<style>
+	.answer {
+		overflow: hidden;
+		padding: 28px 30px 30px;
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+		background: #121212;
+		color: #d4d4d4;
+		font: 15px / 1.95 var(--app-font);
+	}
+	.answer > p {
+		min-height: 3.9em;
+	}
+	mark {
+		padding: 3px 0;
+		background: #4a4a4a;
+		color: #fafafa;
+	}
+	.popup {
+		display: grid;
+		gap: 8px;
+		width: min(340px, 100%);
+		margin: 10px 0 0 clamp(0px, var(--at), 100% - 340px);
+		padding: 13px 16px 11px;
+		border: 1px solid #ffffff1f;
+		border-radius: 14px;
+		background: #1a1a1a;
+		box-shadow: 0 14px 30px #0008;
+		color: #fafafa;
+		font-size: 14px;
+		line-height: 1.7;
+	}
+	small {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		color: #a1a1a1;
+		font-size: 12px;
+	}
+	.acts {
+		display: flex;
+		gap: 24px;
+		font-size: 12.5px;
+		font-weight: 600;
+	}
+	.acts span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	@media (max-width: 860px) {
+		.answer {
+			padding: 20px 20px 22px;
+		}
+		.answer > p {
+			min-height: 0;
+		}
+	}
+</style>

@@ -1,0 +1,320 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// How to stop what the agent does, on the computer that the reader chooses. All of them are in the page, and the choice
+// is CSS alone, so that it works without scripts and is printed whole.
+import Mouse from "@lucide/astro/icons/mouse";
+import Radio from "@lucide/astro/icons/radio";
+
+const usual = ["Ctrl", "Alt", "Shift", "S"];
+const systems = [
+	{
+		id: "macos",
+		name: "macOS",
+		needs: "macOS 14 以降・Apple シリコン",
+		keys: ["Control", "Option", "Shift", "S"],
+		touched: "止まります",
+		mark: "メニューバーに出ます",
+	},
+	{
+		id: "windows",
+		name: "Windows",
+		needs: "Windows 10（1703 以降）・11・x64",
+		keys: usual,
+		touched: "止まります",
+		so: "止まらない設定にもできます。",
+		mark: "通知領域に出ます",
+	},
+	{
+		id: "gnome",
+		name: "GNOME",
+		needs: "GNOME 45 以降の Wayland",
+		keys: usual,
+		note: "キーを使えるのは GNOME 48 以降で、使ってよいかを初めに聞かれます。47 までは、上のバーの共有の印から止めます。印から止めたときは、Gasho Senju を起動し直すまで動きません。",
+		touched: "止まりません",
+		mark: "上のバーに、共有の印が出ます",
+	},
+	{
+		id: "kde",
+		name: "KDE Plasma",
+		needs: "KDE Plasma 6.1 以降の Wayland",
+		keys: usual,
+		note: "このキーを使ってよいかを、初めに聞かれます。共有の印から止めたときは、Gasho Senju を起動し直すまで動きません。",
+		touched: "止まりません",
+		mark: "共有の印と、通知が出ます",
+	},
+	{
+		id: "hyprland",
+		name: "Hyprland",
+		needs: "x86_64・glibc 2.35 以降",
+		keys: usual,
+		note: "先に、Hyprland の設定でこのキーを割り当てます。割り当てていないときは、アプリか <code>gasho-senju</code> を終わらせて止めます。",
+		touched: "止まりません",
+		mark: "出ません",
+	},
+	{
+		id: "x11",
+		name: "X11",
+		needs: "x86_64・glibc 2.35 以降",
+		keys: usual,
+		touched: "止まります",
+		mark: "画面の右上に出ます",
+	},
+];
+---
+
+<div class="stop">
+	<div class="choices" role="radiogroup" aria-label="操作されるパソコン">
+		{systems.map(({ id, name }, i) => (
+			<>
+				{i === 2 && <span>Linux</span>}
+				<label><input type="radio" name="computer" value={id} checked={i === 0} />{name}</label>
+			</>
+		))}
+	</div>
+	<div class="all" aria-live="polite">
+		{
+			systems.map(({ id, name, needs, keys, note, touched, so, mark }) => (
+				<div class="one" data-computer={id}>
+					<h3>{name}</h3>
+					<div class="keys">
+						<p>{keys.map((key) => <kbd class:list={{ letter: key.length === 1 }}>{key}</kbd>)}</p>
+						{note && <p class="note" set:html={note} />}
+					</div>
+					<dl>
+						<div><dt><Mouse size={17} />人がマウスやキーボードに触れると</dt><dd><b>{touched}</b>{so}</dd></div>
+						<div><dt><Radio size={17} />動いている印</dt><dd><b>{mark}</b></dd></div>
+						<div><dt>使える版</dt><dd>{needs}</dd></div>
+					</dl>
+				</div>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.stop {
+		border: 1px solid var(--rule-strong);
+		border-radius: 16px;
+	}
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		padding: 16px 20px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 14px;
+	}
+	.choices span {
+		margin: 0 4px 0 14px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	label {
+		padding: 7px 13px;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		cursor: pointer;
+	}
+	label:hover {
+		border-color: var(--rule-strong);
+	}
+	label:has(:checked) {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+		font-weight: 620;
+	}
+	label:has(:focus-visible) {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+	input {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	/* All in one place, so that the height stays as the choice changes. */
+	.all {
+		display: grid;
+	}
+	.one {
+		display: grid;
+		grid-area: 1 / 1;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		visibility: hidden;
+	}
+	.stop:has([value="macos"]:checked) [data-computer="macos"],
+	.stop:has([value="windows"]:checked) [data-computer="windows"],
+	.stop:has([value="gnome"]:checked) [data-computer="gnome"],
+	.stop:has([value="kde"]:checked) [data-computer="kde"],
+	.stop:has([value="hyprland"]:checked) [data-computer="hyprland"],
+	.stop:has([value="x11"]:checked) [data-computer="x11"] {
+		visibility: visible;
+	}
+	h3 {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	.keys {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		padding: 56px 40px 40px;
+	}
+	.keys p:first-child {
+		display: flex;
+		gap: 12px;
+	}
+	kbd {
+		display: flex;
+		align-items: flex-end;
+		width: 116px;
+		height: 92px;
+		padding: 0 13px 11px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 12px;
+		box-shadow: inset 0 -4px 0 var(--rule);
+		font: inherit;
+		font-size: 15px;
+		line-height: 1;
+	}
+	.letter {
+		align-items: center;
+		justify-content: center;
+		width: 92px;
+		padding: 0 0 4px;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 30px;
+		font-weight: 620;
+	}
+	.note {
+		max-width: 520px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.85;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.note :global(code) {
+		color: var(--ink);
+	}
+	dl {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		border-left: 1px solid var(--rule);
+	}
+	dl div {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: center;
+		padding: 20px 28px;
+	}
+	dl div + div {
+		border-top: 1px solid var(--rule);
+	}
+	dt {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	dd {
+		margin: 6px 0 0;
+		font-size: 14.5px;
+		line-height: 1.7;
+	}
+	dd b {
+		margin-right: 12px;
+		font-size: 19px;
+		font-weight: 620;
+	}
+	@media (max-width: 860px) {
+		.one {
+			grid-template-columns: minmax(0, 1fr);
+			align-content: start;
+		}
+		.choices {
+			gap: 6px 5px;
+			padding: 14px 16px;
+			font-size: 13.5px;
+		}
+		label {
+			padding-inline: 10px;
+		}
+		.choices span {
+			flex-basis: 100%;
+			margin: 6px 0 0;
+		}
+		.keys {
+			gap: 18px;
+			padding: 28px 16px;
+		}
+		.keys p:first-child {
+			gap: 7px;
+		}
+		kbd {
+			flex: 1.35;
+			width: auto;
+			height: 62px;
+			padding: 0 9px 9px;
+			border-radius: 10px;
+			font-size: 13px;
+		}
+		.letter {
+			flex: 1;
+			padding: 0 0 4px;
+			font-size: 23px;
+		}
+		dl {
+			border-top: 1px solid var(--rule);
+			border-left: 0;
+		}
+		dl div {
+			flex: none;
+			padding: 15px 16px;
+		}
+		dd b {
+			font-size: 17px;
+		}
+	}
+	@media screen and (max-width: 860px) {
+		/* One under the other they are long, and the longest would leave a gap under the rest. */
+		.stop:has([value="macos"]:not(:checked)) [data-computer="macos"],
+		.stop:has([value="windows"]:not(:checked)) [data-computer="windows"],
+		.stop:has([value="gnome"]:not(:checked)) [data-computer="gnome"],
+		.stop:has([value="kde"]:not(:checked)) [data-computer="kde"],
+		.stop:has([value="hyprland"]:not(:checked)) [data-computer="hyprland"],
+		.stop:has([value="x11"]:not(:checked)) [data-computer="x11"] {
+			display: none;
+		}
+	}
+	@media print {
+		.choices {
+			display: none;
+		}
+		.stop .one[data-computer] {
+			display: grid;
+			grid-area: auto;
+			visibility: visible;
+		}
+		h3 {
+			position: static;
+			grid-column: 1 / -1;
+			padding: 18px 16px 0;
+			clip-path: none;
+		}
+		.one + .one {
+			border-top: 1px solid var(--rule-strong);
+		}
+		.stop .keys {
+			padding: 16px;
+		}
+	}
+</style>

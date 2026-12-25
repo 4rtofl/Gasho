@@ -3,84 +3,123 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Switches for the plugins, and a drawing of the session screen with the places plugins can put parts in.
-// Turning a plugin on fills its places. The app has 18 kinds of places: the 11 below, and 7 on other screens.
+// Switches for the plugins, and the screen of a session that they put their parts in, each framed and at the end of a
+// line from its switch.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import Eye from "@lucide/astro/icons/eye";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
-import GitPullRequestArrow from "@lucide/astro/icons/git-pull-request-arrow";
-import MessageCircle from "@lucide/astro/icons/message-circle";
-import MessagesSquare from "@lucide/astro/icons/messages-square";
 import Plus from "@lucide/astro/icons/plus";
+import History from "@lucide/astro/icons/rotate-ccw-clock";
 import Sparkles from "@lucide/astro/icons/sparkles";
-import { worktrees } from "./sample.ts";
+import X from "@lucide/astro/icons/x";
+import { plugins as catalog } from "../plugins/catalog.ts";
+import { asStyle, themes } from "../plugins/kit/themes.ts";
+import { menu } from "../window/menu.ts";
+import Once from "./Once.astro";
+import { repositories } from "./sample.ts";
 
+/** In columns of two, those that the app shows first. */
 const plugins = [
-	{ id: "github-implement", name: "GitHub Implement", does: "worktree の Issue と PR を、タブで開く", on: true },
-	{ id: "kaimami", name: "KAIMAMI", does: "作業中の様子を、会話に残さずに覗く", on: true },
-	{ id: "ok", name: "OK", does: "次に送りそうな指示を、ボタンで出す", on: true },
-	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を、一言で出す" },
-	{ id: "session-list-rewind", name: "Session List Rewind", does: "worktree の一覧を、セッションの一覧に替える" },
-	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を、ayu の配色にする" },
-	{ id: "github-review", name: "GitHub Review", does: "頼まれたレビューを、まとめて任せる" },
-	{ id: "conversession", name: "Conversession", does: "複数の AI に会議をさせ、議事録まで作る" },
-	{ id: "just-chat", name: "Just Chat", does: "フォルダーを選ばずに、AI とチャットする" },
+	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を一言で出す", short: "語の意味", on: true },
+	{
+		id: "github-implement",
+		name: "GitHub Implement",
+		does: "Issue と PR をタブで開く",
+		short: "Issue と PR",
+		on: true,
+	},
+	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに様子を聞く", short: "様子を聞く", on: true },
+	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を ayu の配色にする", short: "ayu の配色" },
+	{ id: "ok", name: "OK", does: "次に送りそうな指示をボタンで出す", short: "次の指示", on: true },
+	{
+		id: "session-list-rewind",
+		name: "Session List Rewind",
+		does: "左の一覧にセッションを並べる",
+		short: "セッション一覧",
+	},
 ];
+/** The app does not show these yet (catalog.ts). */
+const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "・ブラウザーのみ" : "");
+const last = plugins.findLast(({ on }) => on);
 /** The parts of the plugins that start turned off are hidden until the script below shows them. */
-const part = (id: string) => ({ "data-plugin": id, hidden: !plugins.some((plugin) => plugin.id === id && plugin.on) });
+const part = (id: string) => {
+	const plugin = plugins.find((plugin) => plugin.id === id);
+	return { "data-plugin": id, "data-short": plugin?.short, hidden: !plugin?.on };
+};
 
-const menuItems = [
-	{ id: "github-review", icon: GitPullRequestArrow, label: "レビュー" },
-	{ id: "conversession", icon: MessagesSquare, label: "Conversession" },
-	{ id: "just-chat", icon: MessageCircle, label: "Chat" },
-];
 const sessions = [
-	{ repository: "sample-app", names: ["ログインのエラー", "レビューの返事", "README"] },
-	{ repository: "sample-site", names: ["トップページ"] },
+	{
+		repository: "sample-app",
+		names: [
+			{ name: "ログインのエラー", branch: "fix/login-error", open: true },
+			{ name: "レビューの返事", branch: "fix/login-error" },
+			{ name: "README", branch: "docs/readme", busy: true },
+			{ name: "依存の更新", branch: "chore/update-deps", busy: true },
+		],
+	},
+	{ repository: "sample-site", names: [{ name: "トップ", branch: "feat/top-page", busy: true }] },
+];
+const peeks = [
+	{ asked: "質問: あとどれくらい？", at: "11:20", text: "テストを 2 件足し終えて、PR の本文を書いています。" },
+	{
+		asked: "いまの様子",
+		at: "11:14",
+		text: "落ちる原因は、LoginForm が undefined を読むことでした。直し方を決めています。",
+	},
 ];
 const suggestions = ["CI の結果を教えて", "PR をマージして"];
 ---
 
+<Once>
 <div class="plugins">
-	<p class="hint">カタログにある 14 個のうちの 9 個です。入れたり外したりすると、下の図で、変わる場所が分かります。</p>
 	<div class="switches">
 		{
-			plugins.map(({ id, name, does, on }) => (
+			plugins.map(({ id, name, does, short, on }) => (
 				<label>
 					<input type="checkbox" role="switch" name={id} checked={on} />
-					<span class="name">{name}</span>
-					<span class="switch" aria-hidden="true" />
 					<span class="does">{does}</span>
+					<span class="switch" aria-hidden="true" />
+					<span class="name">「{name}」{where(id)}</span>
+					<span class="short">{short}</span>
+					<span class="check"><Check size={14} /></span>
 				</label>
 			))
 		}
 	</div>
 
-	<div
-		class="app"
-		role="img"
-		aria-label="Gasho のセッションの画面の図。プラグインの部品を置ける 11 か所を点線で囲み、入れたプラグインの部品を実線で囲む"
-	>
+	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>「{last.name}」{where(last.id)}</span></>}</p>
+	<svg class="wires" aria-hidden="true"></svg>
+	<div class="frame" data-watch style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
+	<div class="app" role="img" aria-label="Gasho のセッションの画面の図。入れたプラグインの部品を、枠で囲む">
 		<div class="sidebar" aria-hidden="true">
-			<span class="brand">Gasho</span>
-			<span class="menu">ホーム</span><span class="menu">端末</span><span class="menu">プラグイン</span>
-			<div class="place">
-				<span class="empty">サイドバーの項目</span>
-				{menuItems.map(({ id, icon: Icon, label }) => <span class="part item" {...part(id)}><Icon size={15} />{label}</span>)}
-			</div>
-			<div class="heading"><span>worktree</span><div class="place small"><span class="empty">分け方</span></div></div>
-			<div class="place list">
-				<div class="empty">
-					一覧の並べ方
-					{worktrees.map(({ name }) => <span class="row">{name}</span>)}
+			<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
+			{[menu.home, menu.terminals, menu.plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
+			<span class="menu"><menu.settings.icon size={15} />{menu.settings.label}</span>
+			<div class="lists">
+				<div class="list">
+					<span class="heading">worktree</span>
+					{
+						repositories.map(({ name, worktrees }) => (
+							<>
+								<span class="repository"><ChevronDown size={12} />{name}<Plus size={13} /></span>
+								{worktrees.map(({ name, busy }) => (
+									<span class:list={["row", { chosen: name === "login-error" }]}><i class:list={{ busy: busy && name !== "login-error" }} />{name}</span>
+								))}
+							</>
+						))
+					}
 				</div>
-				<div class="part" {...part("session-list-rewind")}>
+				<div class="list part" {...part("session-list-rewind")}>
 					{
 						sessions.map(({ repository, names }) => (
 							<>
-								<span class="repository"><ChevronDown size={12} />{repository}<Plus size={12} /></span>
-								{names.map((name) => <span class="row">{name}</span>)}
+								<span class="repository"><ChevronDown size={12} />{repository}<Plus size={13} /></span>
+								{names.map(({ name, branch, busy, open }) => (
+									<span class:list={["row", "session", { chosen: open }]}><i class:list={{ busy }} /><span>{name}<small>{branch}</small></span></span>
+								))}
 							</>
 						))
 					}
@@ -90,91 +129,218 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 
 		<div class="main" aria-hidden="true">
 			<div class="tabs">
-				<span class="tab open">ログインのエラー</span><span class="tab">レビューの返事</span>
-				<div class="place">
-					<span class="empty">タブ</span>
-					<span class="part" {...part("github-implement")}>
-						<span class="item"><CircleDot size={14} />#12</span><span class="item"><GitPullRequest size={14} />#42</span>
-					</span>
-				</div>
+				<History size={15} />
+				<span class="tab open"><i />ログインのエラー<X size={13} /></span>
+				<span class="tab other"><i />レビューの返事<X size={13} /></span>
+				<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
+				<Plus size={15} />
 			</div>
 			<div class="header">
-				<span class="title">ログインのエラー</span>
-				<div class="place"><span class="empty">ヘッダー</span><span class="part item" {...part("kaimami")}><Eye size={14} />覗く</span></div>
+				<div><b>ログインのエラー</b><small>mac-mini · /work/login-error</small></div>
+				<span class="part peek" {...part("kaimami")}><Eye size={14} />覗く</span>
 			</div>
 			<div class="page">
-				<span>ログインでパスワードが違うときに落ちるのを直して、PR を出して</span>
+				<small>2 件目 · あなた · 11:09</small>
+				<p>落ちるのを直して、PR を出して</p>
 				<div class="answer">
-					<span class="title">ログインのエラーを直して PR #42 を出した</span>
-					<span>パスワードが違うときに LoginForm が <span class="selected">undefined</span> を読んで落ちていました。</span>
-					<div class="place selection">
-						<span class="empty">選んだ文のそば</span>
-						<span class="part meaning" {...part("word-meaning")}><small>undefined</small>値がまだ入っていないことを表す値。</span>
-					</div>
-					<div class="place">
-						<span class="empty">回答のカード</span>
-						<span class="part suggestions" {...part("ok")}>
-							<Sparkles size={14} />
-							{suggestions.map((text, i) => <span class="suggestion"><b>{i + 1}</b>{text}</span>)}
-						</span>
+					<div class="from"><b>Claude</b><small>完了 11:31 · 22 分</small></div>
+					<strong>落ちるのを直して、PR&nbsp;#42 を出した</strong>
+					<p>パスワードが違うときに、LoginForm が <span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>値がまだ入っていないこと。</span></span></span> を読んで落ちていました。</p>
+					<ul><li>エラーを、欄の下に出した</li><li>テストを 2 件足した</li></ul>
+					<div class="part suggestions" {...part("ok")}>
+						<Sparkles size={14} />
+						{suggestions.map((text, i) => <span class="offer"><span class="suggestion"><b>{i + 1}</b>{text}</span>{i === suggestions.length - 1 && <X size={13} />}</span>)}
 					</div>
 				</div>
-				<div class="place"><span class="empty">会話の末尾</span></div>
 			</div>
-			<div class="composer">続けて指示する</div>
-			<div class="place under"><span class="empty">入力欄の下</span></div>
-			<div class="place bottom"><span class="empty">いちばん下の行</span></div>
+			<div class="composer">続けて指示する<span><ArrowUp size={16} /></span></div>
 		</div>
 
-		<div class="panel" aria-hidden="true">
-			<div class="place">
-				<span class="empty">会話の横のパネル</span>
-				<div class="part look" {...part("kaimami")}>
-					<b class="item"><Eye size={15} />覗く</b>
-					<span class="question">質問（任意）</span>
-					<span class="ask"><small>会話には何も残さず、セッションも止めない</small><span class="go">覗く</span></span>
-					<span class="reply"><small>質問: あとどれくらい？</small>テストを 2 件足し終えて、PR の本文を書いています。PR を出したら、CI を待つだけです。</span>
-					<span class="reply"><small>いまの様子</small>落ちる原因は、LoginForm が undefined を読むことでした。いまは直し方を決めています。</span>
-				</div>
-			</div>
+		<div class="panel part" aria-hidden="true" {...part("kaimami")}>
+			<div class="top"><b>覗く</b><small>mac-mini · ログインのエラー</small><X size={14} /></div>
+			<div class="question">質問（任意）</div>
+			<div class="ask"><small data-phrases>会話には何も残さず、セッションも止めない</small><span><Eye size={13} />覗く</span></div>
+			{peeks.map(({ asked, at, text }) => <div class="reply"><small><span>{asked}</span><span>{at} に覗いた</span></small><p>{text}</p></div>)}
 		</div>
+		<svg class="wires" aria-hidden="true"></svg>
 	</div>
-
-	<div class="key">
-		<span><i></i>プラグインの部品を置ける場所</span>
-		<span><i class="filled"></i>入れたプラグインの部品</span>
-		<span class="more">ほかに、新しいページ・ホームのタイル・設定・ファイルの表示など、7 か所に置けます。</span>
 	</div>
 </div>
+</Once>
 
 <script>
-	for (const input of document.querySelectorAll<HTMLInputElement>(".switches input")) {
-		const parts = [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)];
-		const show = () => {
-			for (const part of parts) part.hidden = !input.checked;
-		};
-		const point = (on: boolean) => {
-			for (const part of parts) part.closest(".place")?.toggleAttribute("data-pointed", on);
-		};
-		input.addEventListener("change", show);
-		input.addEventListener("pointerenter", () => point(true));
-		input.addEventListener("pointerleave", () => point(false));
-		// After a reload, some browsers put the switches back to where they were.
-		show();
+	/** The line from a switch to its part, in ms. */
+	const DRAW = 520;
+	const plugins = document.querySelector<HTMLElement>(".plugins");
+	const app = plugins?.querySelector<HTMLElement>(".app");
+	const frame = plugins?.querySelector<HTMLElement>(".frame");
+	const now = plugins?.querySelector<HTMLElement>(".now");
+	const switches = [...document.querySelectorAll<HTMLInputElement>(".switches input")].map((input) => ({
+		input,
+		parts: [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)],
+	}));
+	type Switch = (typeof switches)[number];
+
+	/** Straight lines through the points, with round corners. */
+	function round(points: [x: number, y: number][]) {
+		return points
+			.map(([x, y], i) => {
+				const before = points[i - 1];
+				const after = points[i + 1];
+				if (!before) return `M${x} ${y}`;
+				if (!after) return `L${x} ${y}`;
+				const near = ([toX, toY]: [number, number]) => {
+					const distance = Math.hypot(toX - x, toY - y) || 1;
+					const radius = Math.min(10, distance / 2);
+					return `${x + ((toX - x) / distance) * radius} ${y + ((toY - y) / distance) * radius}`;
+				};
+				return `L${near(before)}Q${x} ${y} ${near(after)}`;
+			})
+			.join("");
 	}
+	/** From the switch to the part, around the words of the switches and of the screen. */
+	function wire(from: Element, to: Element) {
+		if (!app) return;
+		const start = from.getBoundingClientRect();
+		const end = to.getBoundingClientRect();
+		const screen = app.getBoundingClientRect();
+		const pane = to.closest(".sidebar, .main")?.getBoundingClientRect() ?? end;
+		const side = start.right + 15;
+		const above = screen.top - 13;
+		const middle = end.top + end.height / 2;
+		// A part at the top is entered from above. One further down is entered from the edge of its part of the screen.
+		const way: [number, number][] =
+			to === app || end.top - screen.top < 40
+				? [
+						[end.left + end.width / 2, above],
+						[end.left + end.width / 2, end.top],
+					]
+				: to.closest(".sidebar")
+					? [
+							[screen.left - 13, above],
+							[screen.left - 13, middle],
+							[end.left, middle],
+						]
+					: [
+							[pane.right - 12, above],
+							[pane.right - 12, middle],
+							[end.right, middle],
+						];
+		const points: [number, number][] = [
+			[start.right, start.top + start.height / 2],
+			[side, start.top + start.height / 2],
+			[side, above],
+			...way,
+		];
+		// Once under the app's screen, in the color of the page, and once in it.
+		for (const wires of document.querySelectorAll<SVGSVGElement>(".wires")) {
+			const origin = wires.getBoundingClientRect();
+			const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+			path.setAttribute("d", round(points.map(([x, y]) => [x - origin.left, y - origin.top])));
+			wires.append(path);
+			const length = path.getTotalLength();
+			path.style.strokeDasharray = `${length}`;
+			path.animate({ strokeDashoffset: [length, 0] }, { duration: DRAW, easing: "cubic-bezier(0.5, 0, 0.2, 1)" });
+			path
+				.animate({ opacity: [1, 0] }, { delay: DRAW + 450, duration: 400, fill: "both" })
+				.finished.then(() => path.remove());
+		}
+	}
+	function show({ input, parts }: Switch) {
+		for (const part of parts) part.hidden = !input.checked;
+	}
+	/** On a narrow screen, one part of the app fills the frame at a time. */
+	const wide = matchMedia("(min-width: 861px)");
+	function lookAt(part: HTMLElement | undefined, behavior: ScrollBehavior = "smooth") {
+		const pane = part?.closest<HTMLElement>(".sidebar, .main, .panel");
+		if (pane) frame?.scrollTo({ left: pane.offsetLeft, behavior });
+	}
+	function turnOn(plugin: Switch) {
+		const { input, parts } = plugin;
+		input.checked = true;
+		const words = [".does", ".name"].map((part) => input.parentElement?.querySelector(part)?.cloneNode(true).childNodes ?? []);
+		now?.querySelector("b")?.replaceChildren(...(words[0] ?? []));
+		now?.querySelector("span")?.replaceChildren(...(words[1] ?? []));
+		show(plugin);
+		const knob = input.parentElement?.querySelector(".switch");
+		if (knob && wide.matches) {
+			// A theme has no part of its own: it is for all of the screen.
+			for (const part of parts.length || !app ? parts : [app]) wire(knob, part);
+			for (const part of parts) part.hidden = true;
+		} else {
+			lookAt(parts.at(-1));
+		}
+		setTimeout(
+			() => {
+				show(plugin);
+				for (const part of input.checked ? parts : []) {
+					part.animate({ opacity: [0, 1], translate: ["0 6px", "none"] }, { duration: 320, easing: "ease-out" });
+					part.animate({ boxShadow: ["0 0 0 7px #ffffff59", "0 0 0 7px #fff0"] }, { duration: 800 });
+				}
+			},
+			wide.matches ? DRAW - 60 : 0,
+		);
+	}
+
+	let timers: number[] = [];
+	const stop = () => {
+		for (const timer of timers) clearTimeout(timer);
+	};
+	for (const plugin of switches) {
+		plugin.input.addEventListener("change", () => {
+			// From now on, the reader has it in their hands.
+			stop();
+			plugin.input.checked ? turnOn(plugin) : show(plugin);
+		});
+		// After a reload, some browsers put the switches back to where they were.
+		show(plugin);
+	}
+
+	/** The ones that are on at first go on one after another. */
+	const first = switches.filter(({ input }) => input.defaultChecked);
+	const follow = (state?: string) => {
+		stop();
+		for (const plugin of switches) {
+			plugin.input.checked = !state && plugin.input.defaultChecked;
+			show(plugin);
+		}
+		if (!wide.matches) lookAt(first.at(-1)?.parts.at(-1), "instant");
+		if (state === "on") timers = first.map((plugin, i) => window.setTimeout(() => turnOn(plugin), 450 + i * 1150));
+	};
+	const once = plugins?.closest<HTMLElement>(".once");
+	once?.addEventListener("once", ({ detail }) => follow(detail));
+	follow(once?.dataset.moves);
 </script>
 
 <style>
-	.hint {
-		margin-bottom: 12px;
-		color: var(--ink-soft);
-		font-size: 13.5px;
+	.plugins {
+		position: relative;
+	}
+	.wires {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		pointer-events: none;
+	}
+	.wires :global(path) {
+		fill: none;
+		stroke: var(--wire, var(--ink));
+		stroke-width: 1.5;
+	}
+	a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
 	}
 	.switches {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 36px;
-		border-top: 1px solid var(--rule);
+		gap: 0 24px;
 	}
 	label {
 		position: relative;
@@ -185,6 +351,9 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		align-items: center;
 		padding: 13px 0 14px;
 		border-bottom: 1px solid var(--rule);
+	}
+	label:nth-child(-n + 3) {
+		border-top: 1px solid var(--rule);
 	}
 	label:has(:focus-visible) {
 		border-radius: 4px;
@@ -200,17 +369,22 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		opacity: 0;
 		cursor: pointer;
 	}
-	.name {
-		font-size: 17px;
-		font-weight: 620;
-		line-height: 1.5;
-		letter-spacing: -0.025em;
-	}
 	.does {
+		font-size: 14.5px;
+		font-weight: 560;
+		line-height: 1.6;
+	}
+	.name {
 		grid-column: 1 / -1;
 		color: var(--ink-soft);
-		font-size: 13.5px;
+		font-size: 13px;
 		line-height: 1.6;
+		/* The bracket hangs, so that the names start where the lines above do. */
+		text-indent: -0.5em;
+	}
+	.short,
+	.check {
+		display: none;
 	}
 	.switch {
 		width: 34px;
@@ -237,373 +411,615 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		transform: translateX(14px);
 	}
 
-	.app {
-		display: grid;
-		grid-template-columns: 212px minmax(0, 1fr) 244px;
-		height: 536px;
+	.now {
+		display: none;
+	}
+	.frame {
+		container-type: inline-size;
 		margin-top: 30px;
+		margin-left: calc(-1 * var(--beyond, 0px));
+	}
+	.app {
+		--wire: #fff;
+		position: relative;
+		display: flex;
+		height: 504px;
 		overflow: hidden;
 		border-radius: 14px;
 		background: var(--paper);
-		box-shadow: 0 0 0 1px var(--rule-strong);
-		color: var(--ink-faint);
-		font-size: 13px;
-		line-height: 20px;
-		transition: background 0.2s;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
+		color: var(--text);
+		font: 13px / 1.55 var(--app-font);
 	}
-	.place {
-		min-width: 0;
-		padding: 5px 10px;
-		border: 1px dashed var(--ink-faint);
-		border-radius: 8px;
-		color: var(--ink-soft);
+	/* Over what is at the edge. */
+	.app::after {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		border: 1px solid #ffffff42;
+		border-radius: inherit;
+		pointer-events: none;
+		content: "";
 	}
-	.place.small {
-		padding: 2px 9px;
-		font-size: 12px;
+	.app,
+	.app * {
+		transition: 0.3s;
+		transition-property: background-color, border-color, color;
 	}
-	.place:has(> .part:not([hidden])) {
-		border: 1px solid var(--ink);
-		background: color-mix(in srgb, var(--ink) 9%, transparent);
-		color: var(--ink);
-	}
-	.place:has(> .part:not([hidden])) > .empty {
-		display: none;
-	}
-	.place[data-pointed] {
-		outline: 2px solid var(--ink);
-		outline-offset: 2px;
-	}
-	.empty {
-		white-space: nowrap;
+	/* The theme of vscode-ayu. */
+	.plugins:has([name="ayu-dark"]:checked) .app {
+		--paper: var(--ayu-paper);
+		--side: var(--ayu-side);
+		--surface: var(--ayu-surface);
+		--raised: var(--ayu-raised);
+		--hover: var(--ayu-hover);
+		--edge: var(--ayu-edge);
+		--text: var(--ayu-text);
+		--soft: var(--ayu-soft);
+		--primary: var(--ayu-primary);
+		--on-primary: var(--ayu-on-primary);
 	}
 	[hidden] {
 		display: none !important;
 	}
-	.item {
-		display: flex;
-		align-items: center;
-		gap: 8px;
+	.part {
+		position: relative;
+		border-radius: 8px;
+		outline: 1.5px solid #fff;
+	}
+	/* The words of its switch, on the frame. */
+	.part::before {
+		position: absolute;
+		bottom: -9px;
+		left: 10px;
+		z-index: 1;
+		padding: 0 6px;
+		border-radius: 4px;
+		background: #fff;
+		color: #0e0f11;
+		font: 650 10.5px / 16px var(--font);
+		letter-spacing: 0;
 		white-space: nowrap;
+		content: attr(data-short);
 	}
-	.title {
-		color: var(--ink-soft);
-		font-size: 14.5px;
-		font-weight: 640;
+	:is(.items, .peek, .list)::before {
+		bottom: -12px;
 	}
-	small {
-		color: var(--ink-soft);
+	.peek::before {
+		bottom: -14px;
+		left: 50%;
+		translate: -50%;
+	}
+	.app :is(b, strong) {
+		font-weight: 600;
+	}
+	.app small {
+		color: var(--soft);
 		font-size: 11.5px;
-		line-height: 1.55;
+	}
+	.app i {
+		flex: none;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.app .busy {
+		background: var(--busy);
+	}
+	.app :global(svg) {
+		flex: none;
 	}
 
 	.sidebar {
-		display: flex;
-		flex-direction: column;
-		gap: 7px;
-		padding: 16px 12px 14px;
-		border-right: 1px solid var(--rule);
+		flex: none;
+		width: 216px;
+		padding: 0 9px;
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+		color: var(--soft);
+		white-space: nowrap;
 	}
-	.sidebar .item {
-		height: 26px;
-	}
-	.brand {
-		padding: 0 8px 4px;
-		color: var(--ink-soft);
-		font-size: 15px;
-		font-weight: 650;
-		letter-spacing: -0.03em;
-	}
-	.menu {
-		padding: 3px 8px;
-	}
-	.heading {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-top: 6px;
-		padding-left: 8px;
-	}
-	.list {
-		flex: 1;
-		padding: 8px 10px;
-	}
+	.sidebar > span,
+	.repository,
 	.row {
 		display: flex;
 		align-items: center;
+	}
+	.brand {
 		gap: 9px;
-		height: 27px;
-		white-space: nowrap;
-	}
-	.empty .row {
-		color: var(--ink-faint);
-	}
-	.empty .row:first-child {
-		margin-top: 4px;
-	}
-	.row::before {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: currentColor;
-		content: "";
-		opacity: 0.7;
-	}
-	.repository {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		height: 28px;
-		font-size: 12px;
+		height: 47px;
+		padding: 0 8px;
+		color: var(--text);
+		font-size: 15px;
 		font-weight: 600;
 	}
-	.repository > :global(svg:last-child) {
+	.menu {
+		gap: 11px;
+		height: 30px;
+		padding: 0 9px;
+	}
+	.lists {
+		margin-top: 6px;
+	}
+	/* One list in the place of the other. */
+	.list:has(+ .part:not([hidden])) {
+		display: none;
+	}
+	.heading {
+		padding: 0 9px;
+		font-size: 11.5px;
+	}
+	.repository {
+		gap: 7px;
+		height: 30px;
+		padding: 0 7px;
+		font-size: 12px;
+		font-weight: 500;
+	}
+	.repository > :global(:last-child) {
 		margin-left: auto;
+	}
+	.row {
+		gap: 13px;
+		height: 29px;
+		padding: 0 12px;
+		border-radius: 7px;
+	}
+	.chosen {
+		background: var(--hover);
+		color: var(--text);
+	}
+	.session {
+		height: 43px;
+		color: var(--text);
+		line-height: 1.35;
+	}
+	.session small {
+		display: block;
 	}
 
 	.main {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		min-width: 0;
 	}
 	.tabs {
 		display: flex;
 		align-items: center;
-		gap: 18px;
-		height: 47px;
+		gap: 17px;
+		height: 42px;
 		padding: 0 16px;
-		border-bottom: 1px solid var(--rule);
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+		font-size: 12.5px;
 		white-space: nowrap;
 	}
-	.tab.open {
-		color: var(--ink-soft);
-	}
-	.tabs .part {
+	.tab,
+	.items,
+	.items > span {
 		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.tab {
+		height: 100%;
+	}
+	.app:has(.panel:not([hidden])) .other {
+		display: none;
+	}
+	.open {
+		box-shadow: inset 0 -2px var(--text);
+		color: var(--text);
+		font-weight: 600;
+	}
+	.items {
 		gap: 16px;
-		font-weight: 560;
+		height: 29px;
+		padding: 0 12px;
+		color: var(--text);
+	}
+	.items > span {
+		gap: 6px;
+		color: #00d492;
 	}
 	.header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 14px;
-		height: 53px;
-		padding: 0 16px;
-		border-bottom: 1px solid var(--rule);
+		height: 62px;
+		padding: 0 20px;
+		border-bottom: 1px solid var(--edge);
+	}
+	.header b {
+		display: block;
+		font-size: 15px;
+	}
+	.header small {
+		display: block;
+	}
+	.header > div {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.peek,
+	.ask > span {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 7px;
+		height: 30px;
+		padding: 0 12px;
+		border: 1px solid var(--edge);
+		border-radius: 8px;
+		font-size: 12.5px;
+		font-weight: 500;
 	}
 	.page {
-		display: flex;
 		flex: 1;
-		flex-direction: column;
-		gap: 12px;
-		padding: 16px 28px 14px;
+		width: 100%;
+		max-width: 680px;
+		margin: 0 auto;
+		padding: 18px 28px 0;
+	}
+	.page > p {
+		margin-top: 3px;
 	}
 	.answer {
+		margin-top: 16px;
+		padding: 16px 20px 18px;
+		border: 1px solid var(--edge);
+		border-radius: 18px;
+		background: var(--surface);
+	}
+	.from {
 		display: flex;
-		flex-direction: column;
-		gap: 9px;
-		padding: 14px 16px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 14px;
+		align-items: center;
+		justify-content: space-between;
 	}
-	.selected {
-		padding-bottom: 1px;
-		border-bottom: 1.5px solid var(--ink);
-		color: var(--ink);
+	.answer strong {
+		display: block;
+		margin-top: 8px;
+		font-size: 16.5px;
+		line-height: 1.5;
 	}
-	.selection {
-		align-self: flex-start;
-		margin-left: 192px;
+	.answer p,
+	.answer ul {
+		margin-top: 6px;
+		line-height: 1.8;
+	}
+	.answer li {
+		padding-left: 1em;
+		text-indent: -1em;
+	}
+	.answer li::before {
+		display: inline-block;
+		width: 1em;
+		content: "•";
+		text-indent: 0;
+	}
+	.word {
+		position: relative;
+	}
+	.word:has(> .part:not([hidden])) {
+		background: #ffffff40;
 	}
 	.meaning {
-		display: flex;
-		flex-direction: column;
+		position: absolute;
+		top: calc(100% + 7px);
+		/* Next to the list. */
+		left: -46px;
+		z-index: 1;
+		display: grid;
+		width: max-content;
+		padding: 7px 14px 9px;
+		background: var(--raised);
+		box-shadow: 0 6px 16px #0009;
+		line-height: 1.65;
 	}
 	.suggestions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
+		margin: 16px -8px -6px;
+		padding: 9px 10px;
+		border-radius: 12px;
+		color: var(--soft);
+	}
+	/* The last one with the button that closes them. */
+	.offer {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 	}
 	.suggestion {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		gap: 7px;
-		height: 26px;
-		padding: 0 12px 0 4px;
-		border-radius: 13px;
-		background: var(--ink);
-		color: var(--paper);
-		font-size: 12.5px;
-		font-weight: 560;
+		height: 29px;
+		padding: 0 13px 0 5px;
+		border: 1px solid #ffffff2e;
+		border-radius: 15px;
+		background: var(--paper);
+		color: var(--text);
 		white-space: nowrap;
 	}
 	.suggestion b {
 		display: grid;
 		place-items: center;
-		width: 18px;
-		height: 18px;
-		border: 1.5px solid;
+		width: 19px;
+		height: 19px;
+		border: 1.5px solid #a1a1a159;
 		border-radius: 50%;
+		color: var(--soft);
 		font-size: 10.5px;
-		font-weight: inherit;
 		line-height: 1;
 	}
 	.composer {
 		display: flex;
 		align-items: center;
-		height: 46px;
-		margin: 0 28px;
-		padding: 0 14px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 12px;
+		justify-content: space-between;
+		width: calc(100% - 56px);
+		max-width: 624px;
+		height: 52px;
+		margin: 12px auto 16px;
+		padding: 0 9px 0 18px;
+		border: 1px solid #ffffff2b;
+		border-radius: 18px;
+		background: var(--surface);
+		color: var(--soft);
 	}
-	.under {
-		margin: 8px 28px 0;
-	}
-	.bottom {
-		margin: 14px 12px 12px;
+	.composer > span {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--primary);
+		color: var(--on-primary);
 	}
 
 	.panel {
-		display: flex;
-		padding: 12px;
-		border-left: 1px solid var(--rule);
+		flex: none;
+		width: 284px;
+		padding: 0 16px;
+		background: var(--paper);
+		margin: 6px 6px 13px 0;
+		border-radius: 10px;
+		outline-offset: -1.5px;
 	}
-	.panel .place {
-		flex: 1;
-		padding: 12px 14px;
+	.top {
+		position: relative;
+		margin: 0 -16px 14px;
+		padding: 10px 16px;
+		border-bottom: 1px solid var(--edge);
 	}
-	.look,
-	.reply {
-		display: flex;
-		flex-direction: column;
+	.top b,
+	.top small {
+		display: block;
 	}
-	.look {
-		gap: 12px;
+	.top b {
+		font-size: 14.5px;
 	}
-	.look > .item {
-		font-size: 14px;
-		font-weight: 620;
+	.top > :global(svg) {
+		position: absolute;
+		top: 15px;
+		right: 16px;
+		color: var(--soft);
 	}
 	.question {
-		padding: 8px 11px;
-		border: 1px solid var(--rule-strong);
+		height: 54px;
+		padding: 7px 11px;
+		border: 1px solid var(--edge);
 		border-radius: 9px;
-		color: var(--ink-soft);
+		color: var(--soft);
 	}
 	.ask {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 10px;
+		margin: 9px 0 16px;
+		line-height: 1.5;
 	}
-	.go {
-		flex: none;
-		height: 26px;
-		padding: 0 12px;
-		border-radius: 7px;
-		background: var(--ink);
-		color: var(--paper);
-		font-size: 12.5px;
-		font-weight: 600;
-		line-height: 26px;
+	.ask > span {
+		border-color: transparent;
+		background: var(--primary);
+		color: var(--on-primary);
 	}
 	.reply {
-		gap: 6px;
-		margin-top: 2px;
-		padding-top: 13px;
-		border-top: 1px solid var(--rule-strong);
-		line-height: 1.75;
+		margin-top: 9px;
+		padding: 9px 12px 11px;
+		border: 1px solid var(--edge);
+		border-radius: 9px;
+		line-height: 1.7;
 	}
-
-	/* What a plugin changes beyond its own places: ayu Dark is the theme of vscode-ayu, and Session List Rewind does
-	   without the tabs. */
-	.plugins:has([name="ayu-dark"]:checked) .app {
-		--paper: #0d1017;
-		--ink: #e6b450;
-		--ink-soft: #cbc6ba;
-		--ink-faint: #7384a6;
-		--rule: #c4d6fe24;
-		--rule-strong: #c4d6fe4d;
-	}
-	.plugins:has([name="session-list-rewind"]:checked) .tab {
-		display: none;
-	}
-
-	.key {
+	.reply small {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 26px;
-		margin-top: 18px;
-		color: var(--ink-soft);
-		font-size: 13.5px;
+		justify-content: space-between;
+		gap: 10px;
+		margin-bottom: 4px;
 	}
-	.key span {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-	}
-	.key i {
-		width: 22px;
-		height: 14px;
-		border: 1px dashed var(--ink-faint);
-		border-radius: 4px;
-	}
-	.key .filled {
-		border: 1px solid var(--ink);
-		background: color-mix(in srgb, var(--ink) 14%, transparent);
-	}
-	.more {
-		margin-left: auto;
+	.reply small > :last-child {
+		flex: none;
 	}
 
-	@media (max-width: 1140px) {
-		.app {
-			grid-template-columns: 184px minmax(0, 1fr) 216px;
-			height: auto;
+	@media (max-width: 1260px) {
+		/* Under the text, from its beginning, and in place of the list: there is no room for both. */
+		.answer p {
+			position: relative;
 		}
-		.tab:not(.open) {
-			display: none;
+		.word {
+			position: static;
 		}
-		.page {
-			padding-inline: 20px;
+		.meaning {
+			top: calc(100% + 7px);
+			left: 0;
 		}
-		.selection {
-			margin-left: 0;
+		.answer:has(.meaning:not([hidden])) ul {
+			visibility: hidden;
 		}
-		.composer,
-		.under {
-			margin-inline: 20px;
-		}
-		.more {
-			margin-left: 0;
+		.suggestions {
+			margin-top: 24px;
 		}
 	}
-	@media (max-width: 860px) {
-		.switches,
-		.app {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	@media (max-width: 1140px) {
 		.sidebar {
-			border-right: 0;
-			border-bottom: 1px solid var(--rule);
-		}
-		.menu {
-			display: none;
-		}
-		.page {
-			padding: 14px 12px;
-		}
-		.composer,
-		.under {
-			margin-inline: 12px;
+			width: 184px;
 		}
 		.panel {
-			min-height: 180px;
-			border-top: 1px solid var(--rule);
-			border-left: 0;
+			width: 240px;
+		}
+		.other {
+			display: none;
+		}
+		.page {
+			padding-inline: 18px;
+		}
+		.composer {
+			width: calc(100% - 36px);
+		}
+	}
+	@media (min-width: 861px) and (max-width: 1260px) {
+		.suggestions {
+			gap: 5px;
+			padding-inline: 8px;
+		}
+		.suggestion {
+			padding-right: 9px;
+			font-size: 12.5px;
+		}
+		.suggestions > :global(svg:first-child) {
+			display: none;
+		}
+	}
+	/* Over the lines, as there is no other room (--indent, of the figure next to it). */
+	@media (min-width: 861px) and (max-width: 1050px) {
+		.frame {
+			margin-left: calc(-100% * 17.714 / 82.286);
+		}
+	}
+	/* Names to press, and one part of the app at a time, at a size to read. */
+	@media (max-width: 860px) {
+		/* All six in sight, and the screen that changes too. */
+		.switches {
+			grid-template-columns: repeat(auto-fit, minmax(max(110px, 30%), 1fr));
+			gap: 8px;
+		}
+		label:nth-child(n) {
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-content: center;
+			gap: 4px;
+			height: 44px;
+			padding: 0 11px 0 13px;
+			border: 0;
+			border-radius: 12px;
+			box-shadow: inset 0 0 0 1px var(--rule-strong);
+			color: var(--ink-soft);
+			font-size: clamp(13px, 3.7vw, 14.5px);
+			font-weight: 560;
+			white-space: nowrap;
+		}
+		label:has(:checked) {
+			box-shadow: inset 0 0 0 1.5px var(--ink);
+			color: var(--ink);
+		}
+		label > span {
+			display: none;
+		}
+		label .short,
+		:checked ~ .check {
+			display: block;
+		}
+		.now {
+			display: block;
+			min-height: 44px;
+			margin-top: 16px;
+			color: var(--ink-soft);
+			font-size: 13.5px;
+			line-height: 22px;
+		}
+		/* On one line, or the picture under it would move. */
+		.now span {
+			font-size: min(13px, 3.3vw);
+			white-space: nowrap;
+		}
+		.now span::before {
+			content: "名前";
+		}
+		.now b {
+			display: block;
+			color: var(--ink);
+			font-weight: 640;
+		}
+		.frame {
+			margin-top: 12px;
+			overflow-x: auto;
+			container-type: inline-size;
+			border-radius: 14px;
+			border: 1px solid #ffffff42;
+			scrollbar-width: none;
+		}
+		.app {
+			width: max-content;
+			height: auto;
+			border-radius: 0;
+		}
+		.app::after {
+			display: none;
+		}
+
+		.sidebar {
+			width: 216px;
+		}
+		.main {
+			flex: none;
+			width: 100cqw;
+		}
+		.panel {
+			box-sizing: border-box;
+			width: calc(100cqw - 12px);
+			margin: 6px 6px 13px;
+			border-radius: 8px;
+		}
+		.tabs {
+			padding: 0 15px;
+		}
+		.tabs :global(svg:not(.items svg)) {
+			display: none;
+		}
+		.header {
+			padding: 0 15px;
+		}
+		.page {
+			padding-inline: 12px;
+		}
+		.answer {
+			padding-inline: 16px;
+		}
+		.composer {
+			width: calc(100% - 24px);
+			margin-bottom: 14px;
+		}
+	}
+	@media (max-width: 374px) {
+		.tabs {
+			gap: 10px;
+			padding-inline: 10px;
+		}
+		.items > span:first-child {
+			display: none;
+		}
+		.suggestions {
+			gap: 6px;
+		}
+		.suggestions > :global(svg) {
+			display: none;
 		}
 	}
 </style>

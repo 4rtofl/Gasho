@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The lines at the left edge of a section. Their places come from `.rails` (global.css).
+// The lines at the left edge of a section. Their places come from `.rails` (global.css). While the reader scrolls, a light
+// runs down the line that arrives next, turns with it, and makes its dot glow once.
 interface Props {
 	/** The lines that run past, from the left. */
 	past: number;
@@ -13,15 +14,68 @@ interface Props {
 const { past, arrives = false } = Astro.props;
 ---
 
-{Array.from({ length: past }, (_, line) => <span class="past" data-line={line} style={`--line-number: ${line}`} aria-hidden="true" />)}
+{
+	Array.from({ length: past }, (_, line) => (
+		<span class="past" data-line={line} style={`--line-number: ${line}`} aria-hidden="true">
+			{line === past - 1 && <span class="light" />}
+		</span>
+	))
+}
 {
 	arrives && (
 		<>
-			<span class="arrival" data-line={past} style={`--line-number: ${past}`} aria-hidden="true" />
+			<span class="arrival" data-line={past} style={`--line-number: ${past}`} aria-hidden="true"><span class="turn" /></span>
 			<span class="dot" aria-hidden="true" />
 		</>
 	)
 }
+
+<script>
+	import { motion } from "./film/motion.ts";
+
+	/** How far down the screen the reader reads: figures start there too (home/Once.astro). */
+	const READS = 0.6;
+	const lights = [...document.querySelectorAll<HTMLElement>(".past > .light")];
+	const arrivals = [...document.querySelectorAll<HTMLElement>(".arrival")];
+	const root = document.documentElement;
+	let last = scrollY;
+	let frame = 0;
+	let rest = 0;
+
+	function draw() {
+		frame = 0;
+		const down = scrollY > last;
+		last = scrollY;
+		const reads = innerHeight * READS;
+		// All are read before any is written, so that the page is laid out once.
+		const lines = lights.map((light) => light.parentElement?.getBoundingClientRect());
+		const turns = arrivals.map((arrival) => arrival.getBoundingClientRect().bottom);
+		for (const [i, light] of lights.entries()) {
+			const { top = 0, height = 0 } = lines[i] ?? {};
+			const at = reads - top;
+			const here = at > 0 && at < height + light.offsetHeight;
+			light.toggleAttribute("data-here", here);
+			if (here) light.style.transform = `translateY(${at.toFixed(1)}px)`;
+		}
+		for (const [i, arrival] of arrivals.entries()) {
+			const arrived = (turns[i] ?? 0) < reads;
+			if (arrived && !arrival.dataset.arrived) arrival.toggleAttribute("data-lands", down);
+			arrived ? (arrival.dataset.arrived = "true") : delete arrival.dataset.arrived;
+		}
+	}
+	addEventListener(
+		"scroll",
+		() => {
+			if (!motion.welcome) return;
+			root.dataset.scrolls = "";
+			clearTimeout(rest);
+			rest = window.setTimeout(() => delete root.dataset.scrolls, 350);
+			frame ||= requestAnimationFrame(draw);
+		},
+		{ passive: true },
+	);
+	if (lights.length > 0) draw();
+</script>
 
 <style>
 	.past,
@@ -33,21 +87,80 @@ const { past, arrives = false } = Astro.props;
 	}
 	.past {
 		bottom: 0;
+		overflow: clip;
+		overflow-clip-margin: 2px;
+	}
+	/* Its end is where the reader is. It goes out when the page rests. */
+	.light {
+		position: absolute;
+		bottom: 100%;
+		left: -1.75px;
+		width: 2.25px;
+		height: 150px;
+		border-radius: 2px;
+		background: linear-gradient(transparent, var(--busy));
+		opacity: 0;
+		transition: opacity 0.7s;
+	}
+	:global(:root[data-scrolls]) .light[data-here] {
+		opacity: 1;
+		transition-duration: 0.15s;
 	}
 	.arrival {
-		width: calc(var(--indent) - 27px - var(--first-line) - var(--line-number) * var(--line-gap));
+		width: calc(var(--indent) - var(--gap, 27px) - var(--first-line) - var(--line-number) * var(--line-gap));
 		height: var(--arrival);
 		border-bottom: 1.25px solid var(--line);
 		border-bottom-left-radius: var(--bend);
 	}
+	.turn {
+		position: absolute;
+		inset: 0 0 -1.75px -1.75px;
+		border: solid var(--busy);
+		border-width: 0 0 2.25px 2.25px;
+		border-bottom-left-radius: inherit;
+		clip-path: inset(0 100% 0 0);
+	}
+	[data-lands] .turn {
+		animation: rail-turn 0.55s cubic-bezier(0.3, 0, 0.5, 1);
+	}
+	@keyframes rail-turn {
+		from {
+			clip-path: inset(0 100% 0 -90px);
+		}
+		to {
+			clip-path: inset(0 -90px 0 100%);
+		}
+	}
+	[data-lands] + .dot {
+		animation: rail-land 1.4s 0.4s ease-out;
+	}
+	@keyframes rail-land {
+		20% {
+			background: var(--busy);
+			box-shadow:
+				0 0 0 4px var(--paper),
+				0 0 0 10px color-mix(in srgb, var(--busy) 45%, transparent);
+		}
+	}
 	.dot {
 		position: absolute;
 		top: calc(var(--arrival) - 6px);
-		left: calc(var(--indent) - 27px);
+		left: calc(var(--indent) - var(--gap, 27px));
 		width: 11px;
 		height: 11px;
 		border-radius: 50%;
 		background: var(--ink);
 		box-shadow: 0 0 0 4px var(--paper);
+	}
+	/* On a phone, closer to the edge, so that the words have more room, and the figures of the app go over the lines. */
+	@media (max-width: 560px) {
+		:global(.rails.close) {
+			--first-line: 5px;
+			--line-gap: 3px;
+			--indent: 46px;
+			--bend: 6px;
+			--gap: 20px;
+			--beyond: var(--indent);
+		}
 	}
 </style>

@@ -1,0 +1,319 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The panel of GitHub Actions: the runs of the repository, and what one of them stopped at.
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import CircleMinus from "@lucide/astro/icons/circle-minus";
+import CircleX from "@lucide/astro/icons/circle-x";
+import GitBranch from "@lucide/astro/icons/git-branch";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import PanelHead from "../kit/PanelHead.astro";
+import { during } from "./film.ts";
+
+const running = during(["running", "passed"]);
+const passed = during(["passed"]);
+const runs = [
+	{
+		title: "生年月日のチェックを足す",
+		number: 82,
+		branch: "feat/sign-up",
+		by: "Pull request",
+		failed: true,
+		took: "31秒",
+		ago: "3 分前",
+		later: "9 分前",
+	},
+	{
+		title: "依存を新しい版に上げる",
+		number: 81,
+		branch: "main",
+		by: "push",
+		took: "44秒",
+		ago: "20 分前",
+		later: "26 分前",
+	},
+	{
+		title: "README を書き直す",
+		number: 80,
+		branch: "docs/readme",
+		by: "Pull request",
+		took: "38秒",
+		ago: "44 分前",
+		later: "50 分前",
+	},
+	{
+		title: "入力欄を並べる",
+		number: 78,
+		branch: "feat/sign-up",
+		by: "Pull request",
+		took: "41秒",
+		ago: "2 時間前",
+	},
+	{
+		title: "ログインのエラーを直す",
+		number: 77,
+		branch: "fix/login-error",
+		by: "Pull request",
+		took: "36秒",
+		ago: "2 時間前",
+	},
+];
+const steps = [
+	{ name: "Set up job", took: "1秒" },
+	{ name: "Run actions/checkout@v4", took: "1秒" },
+	{ name: "Run npm ci", took: "11秒" },
+	{ name: "Run npm test", took: "9秒", failed: true },
+	{ name: "Run npm run build", skipped: true },
+];
+const log = `✖ 今日が誕生日の人を登録できる (4.1ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be
+  strictly equal:
+
+  '2026-12-23' !== '2026-12-24'
+
+      at test/sign-up.test.ts:41:10
+Error: Process completed with exit code 1.`;
+---
+
+<div {...during(["runs", "failed"], ["list"])}>
+	<PanelHead about="example/sample-app">Actions</PanelHead>
+	<div class="content">
+		<div class="filters">
+			<span>すべてのワークフロー<ChevronDown /></span>
+			<span>すべてのブランチ<ChevronDown /></span>
+			<span class="this"><GitBranch />このブランチ</span>
+		</div>
+		<div class="rows">
+			<i class="near newest" data-spot="newest"></i>
+			<div class="row appears" {...during(["running"])}>
+				<b class="mark wait" {...running}><LoaderCircle class="kit-spin" /></b><b class="mark good pops" {...passed}><CircleCheck /></b>
+				<div>
+					日付を UTC で比べる
+					<small>
+						<span class="run">CI #83</span><code>feat/sign-up</code><span>Pull request</span>
+						<span class="wait" {...running}>実行中</span><span {...passed}>成功</span><span {...passed}>33秒</span>
+					</small>
+				</div>
+			</div>
+			{
+				runs.map(({ title, number, branch, by, failed, took, ago, later = ago }) => (
+					<div class="row" data-spot={`run-${number}`}>
+						<b class:list={["mark", failed ? "bad" : "good"]}>{failed ? <CircleX /> : <CircleCheck />}</b>
+						<div>
+							{title}
+							<small>
+								<span class="run">CI #{number}</span><code>{branch}</code><span>{by}</span>
+								<span class:list={{ bad: failed }}>{failed ? "失敗" : "成功"}</span><span>{took}</span><span {...during(["runs", "list"])}>{ago}</span><span {...during(["list"])}>{later}</span>
+							</small>
+						</div>
+					</div>
+				))
+			}
+		</div>
+		<p class="soft" {...running}>実行中のものがあるあいだ、15 秒ごとに読み直します。</p>
+	</div>
+</div>
+<div {...during(["failed", "list"])}>
+	<PanelHead about="example/sample-app">CI #82</PanelHead>
+	<div class="content">
+		<p class="soft back"><span data-spot="back"><ArrowLeft />Actions の一覧</span></p>
+		<div class="row alone">
+			<b class="mark bad"><CircleX /></b>
+			<div>
+				生年月日のチェックを足す
+				<small><code>feat/sign-up</code><span>Pull request</span><span class="bad">失敗</span><span>31秒</span><span>3 分前</span></small>
+			</div>
+		</div>
+		<div class="job"><p><ChevronRight /><b class="mark good"><CircleCheck /></b>lint<small>18秒</small></p></div>
+		<div class="job">
+			<i class="near" data-spot="log"></i>
+			<p><ChevronDown /><b class="mark bad"><CircleX /></b>test<small>24秒</small></p>
+			<div class="steps">
+				{
+					steps.map(({ name, took, failed, skipped }) => (
+						<div class:list={{ soft: skipped }}>
+							<b class:list={["mark", skipped ? "" : failed ? "bad" : "good"]}>{skipped ? <CircleMinus /> : failed ? <CircleX /> : <CircleCheck />}</b>
+							{name}<small>{took}</small>
+						</div>
+					))
+				}
+				<p class="soft">失敗したステップのログ（末尾 80 行）</p>
+				<pre set:text={log} />
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.content {
+		padding: calc(16 * var(--u));
+		font-size: calc(14 * var(--u));
+		line-height: 1.5;
+	}
+	.soft,
+	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.content > .soft {
+		margin-top: calc(12 * var(--u));
+	}
+	.filters {
+		--icon: 14;
+		display: flex;
+		gap: calc(8 * var(--u));
+		margin-bottom: calc(14 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.filters span {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		height: calc(28 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(8 * var(--u));
+		background: var(--surface);
+	}
+	.filters .this {
+		background: none;
+		color: var(--soft);
+	}
+	code {
+		font-family: var(--mono);
+	}
+	.rows,
+	.job {
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+	}
+	.row {
+		display: flex;
+		gap: calc(10 * var(--u));
+		padding: calc(10 * var(--u)) calc(12 * var(--u));
+	}
+	.alone {
+		padding: 0 0 calc(14 * var(--u));
+	}
+	.row:not([hidden]) ~ .row {
+		border-top: 1px solid var(--edge);
+	}
+	.row[data-hover] {
+		border-radius: calc(14 * var(--u));
+		background: var(--raised);
+	}
+	.mark {
+		--icon: 16;
+		display: grid;
+		flex: none;
+		place-items: center;
+		height: calc(21 * var(--u));
+	}
+	.mark[hidden] {
+		display: none;
+	}
+	.row small {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		margin-top: calc(2 * var(--u));
+		white-space: nowrap;
+	}
+	.run {
+		color: #cacaca;
+	}
+	.good {
+		color: #00d492;
+	}
+	.bad {
+		color: #ff6467;
+	}
+	.wait {
+		color: #ffb900;
+	}
+	:global([data-playing]) .pops {
+		animation: run-pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+	}
+	@keyframes run-pop {
+		from {
+			scale: 0.3;
+		}
+	}
+	.content > .back {
+		--icon: 14;
+		display: flex;
+		margin: 0 0 calc(12 * var(--u));
+	}
+	.back span {
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+	}
+	.back span[data-hover] {
+		color: var(--text);
+	}
+	.job {
+		position: relative;
+		margin-top: calc(8 * var(--u));
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		right: 0;
+		bottom: calc(-6 * var(--u));
+		width: 100%;
+		height: calc(246 * var(--u));
+	}
+	.near.newest {
+		top: calc(-6 * var(--u));
+		right: calc(12 * var(--u));
+		bottom: auto;
+		width: calc(100% - 24 * var(--u));
+		height: calc(200 * var(--u));
+	}
+	.job > p,
+	.steps > div {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.job > p {
+		padding: calc(7 * var(--u)) calc(12 * var(--u));
+	}
+	.job small {
+		margin-left: auto;
+	}
+	.steps {
+		padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+		border-top: 1px solid var(--edge);
+		font-size: calc(12 * var(--u));
+	}
+	.steps .mark {
+		--icon: 14;
+		height: calc(22 * var(--u));
+	}
+	.steps p {
+		margin: calc(8 * var(--u)) 0 calc(4 * var(--u));
+	}
+	pre {
+		margin: 0;
+		padding: calc(8 * var(--u)) calc(10 * var(--u));
+		border-radius: calc(10 * var(--u));
+		background: #060606;
+		color: #e5e5e5;
+		font: calc(11.5 * var(--u)) / 1.6 var(--mono);
+	}
+	@container (max-width: 560px) {
+		.near {
+			left: calc(-16 * var(--u));
+			width: auto;
+		}
+	}
+</style>

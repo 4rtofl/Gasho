@@ -1,0 +1,355 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's command palette: a part of a machine's name is typed, and one of its conversations is picked. Next to it,
+// how long the app draws for that, as a part of the time that there is for one picture.
+import Down from "@lucide/astro/icons/arrow-down";
+import Up from "@lucide/astro/icons/arrow-up";
+import BookOpen from "@lucide/astro/icons/book-open";
+import FolderGit from "@lucide/astro/icons/folder-git-2";
+import House from "@lucide/astro/icons/house";
+import KeyRound from "@lucide/astro/icons/key-round";
+import PanelLeft from "@lucide/astro/icons/panel-left";
+import Plus from "@lucide/astro/icons/plus";
+import Search from "@lucide/astro/icons/search";
+import Once from "./Once.astro";
+import { worktrees } from "./sample.ts";
+
+const query = "build";
+/** What there is before anything is typed. */
+const all = [
+	{ icon: PanelLeft, label: "サイドバーを畳む" },
+	{ icon: Down, label: "1 つ下の worktree へ移る" },
+	{ icon: Up, label: "1 つ上の worktree へ移る" },
+	{ icon: Plus, label: "新しいセッション…" },
+	{ icon: FolderGit, label: "リポジトリを登録・解除…" },
+	{ icon: BookOpen, label: "リポジトリを clone…" },
+];
+const machine = "build-server";
+const found = [
+	{
+		group: "worktree",
+		rows: [
+			["sign-up", "sample-app"],
+			["api-types", "sample-app"],
+			["update-deps", "sample-app"],
+			["og-image", "sample-site"],
+		],
+	},
+	{
+		group: "セッション",
+		rows: [
+			["登録の画面", "sign-up"],
+			["API の型", "api-types"],
+			["依存の更新", "update-deps"],
+		],
+	},
+] as const;
+const busy = (name: string) => worktrees.find((worktree) => worktree.name === name)?.busy;
+
+/** Medians of a release build on Linux, in ms (4rtofl/Gasho.GPUI#329). */
+const drawn = [
+	{ time: 1.26, there: "1,000\u00a0個のセッションで、", what: "選ぶ行を 1\u00a0つ動かす時間" },
+	{ time: 3.8, there: "500\u00a0個の worktree で、", what: "サイドバーを描き直す時間" },
+];
+/** Between two pictures of a screen of 60 Hz, in ms. */
+const picture = 16.7;
+---
+
+<Once>
+	<div class="both">
+		<div class="palette" role="img" aria-label={`コマンドパレット。「${query}」と打つと、${machine} の worktree とセッションだけが残り、その中から「登録の画面」を選んでいる`}>
+			<div class="inside" aria-hidden="true">
+				<div class="search"><Search size={18} /><span>{[...query].map((letter, i) => <i style={`--nth: ${i}`}>{letter}</i>)}<b></b></span></div>
+				<div class="list">
+					<div class="all">
+						<small>操作</small>
+						{all.map(({ icon: Icon, label }) => <div class="row"><Icon size={16} /><span>{label}</span></div>)}
+						<small>ページ</small>
+						<div class="row"><House size={16} /><span>ホーム</span></div>
+						<div class="row"><KeyRound size={16} /><span>端末</span></div>
+					</div>
+					<div class="found">
+						<div class="picked"></div>
+						{found.map(({ group, rows }) => (
+							<div class="group">
+								<small>{group}</small>
+								{rows.map(([name, where]) => (
+									<div class="row"><i class:list={{ busy: busy(name) ?? busy(where) }}></i><span>{name}<small>{where} · {machine}</small></span></div>
+								))}
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="times">
+			{drawn.map(({ time, there, what }, i) => (
+				<div style={`--drawn: ${time / picture}; --nth: ${i}`}>
+					<p class="number">{time}<span>ms</span></p>
+					<p class="what"><span class="phrase">{there}</span><span class="phrase">{what}</span></p>
+					<div class="time" aria-hidden="true"><i></i></div>
+					<small class="end" aria-hidden="true">{picture} ms</small>
+				</div>
+			))}
+			<p class="whole"><span class="phrase">{picture}&nbsp;ms は、</span><span class="phrase">60&nbsp;Hz の画面が</span><span class="phrase">次に描き変わるまでの時間です。</span><br /><span class="phrase">Linux のリリースビルドの</span><span class="phrase">中央値で、</span><span class="phrase">GPU が描く時間は</span><span class="phrase">除きます。</span></p>
+		</div>
+	</div>
+</Once>
+
+<style>
+	.both {
+		display: grid;
+		/* The times are where the text above is (index.astro). */
+		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
+		gap: 36px 24px;
+	}
+	/* From the app, which is dark also on a light page. */
+	.palette {
+		border: 1px solid #ffffff42;
+		border-radius: 16px;
+		background: #111;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
+		color: #fafafa;
+		font-family: var(--app-font);
+		font-size: 15px;
+		line-height: 1.45;
+		overflow: hidden;
+	}
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		height: 54px;
+		padding: 0 20px;
+		border-bottom: 1px solid #ffffff1f;
+		color: #a3a3a3;
+		font-size: 17px;
+	}
+	.search span {
+		display: flex;
+		align-items: center;
+		color: #fafafa;
+	}
+	.search i {
+		font-style: normal;
+	}
+	.search b {
+		width: 1.5px;
+		height: 22px;
+		margin-left: 2px;
+		background: #fafafa;
+	}
+	.list {
+		--row: 50px;
+		--head: 30px;
+		position: relative;
+		padding: 6px;
+	}
+	.list small {
+		display: block;
+		color: #a3a3a3;
+		font-size: 12.5px;
+	}
+	.list div > small {
+		height: var(--head);
+		padding: 8px 12px 0;
+	}
+	.all {
+		position: absolute;
+		inset: 6px 6px 0;
+		visibility: hidden;
+	}
+	.row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		height: var(--row);
+		padding: 0 14px;
+		white-space: nowrap;
+	}
+	.all .row {
+		height: 40px;
+	}
+	.row > i {
+		flex: none;
+		width: 10px;
+		height: 10px;
+		margin: 0 3px;
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.row > .busy {
+		background: var(--busy);
+	}
+	.row > :global(svg) {
+		flex: none;
+		color: #a3a3a3;
+	}
+	.found {
+		position: relative;
+	}
+	.group + .group {
+		margin-top: 4px;
+	}
+	/* On the first of the conversations. */
+	.picked {
+		position: absolute;
+		inset: var(--head) 0 auto;
+		height: var(--row);
+		border-radius: 10px;
+		background: #262626;
+		translate: 0 calc(4 * var(--row) + var(--head) + 4px);
+	}
+
+	:global([data-moves]) .search i {
+		animation: palette-types 0.01s calc(0.6s + var(--nth) * 0.13s) backwards;
+	}
+	:global([data-moves]) .all {
+		visibility: visible;
+		animation: palette-goes 0.01s 0.6s forwards;
+	}
+	:global([data-moves]) .found {
+		animation: palette-finds 0.01s 0.6s backwards;
+	}
+	:global([data-moves]) .picked {
+		animation: palette-picks 1.5s 1.6s cubic-bezier(0.2, 0, 0, 1) backwards;
+	}
+	@keyframes palette-finds {
+		from {
+			opacity: 0;
+		}
+	}
+	/* The caret goes along. */
+	@keyframes palette-types {
+		from {
+			font-size: 0;
+		}
+	}
+	@keyframes palette-goes {
+		to {
+			visibility: hidden;
+		}
+	}
+	@keyframes palette-picks {
+		from {
+			translate: 0;
+		}
+		22%,
+		26% {
+			translate: 0 var(--row);
+		}
+		48%,
+		52% {
+			translate: 0 calc(2 * var(--row));
+		}
+		74%,
+		78% {
+			translate: 0 calc(3 * var(--row));
+		}
+	}
+
+	.times {
+		display: grid;
+		align-content: space-between;
+		color: var(--ink-soft);
+	}
+	.times > * + * {
+		padding-top: 26px;
+		border-top: 1px solid var(--rule);
+	}
+	.times p {
+		margin: 0;
+	}
+	.number {
+		margin-left: -0.05em;
+		color: var(--ink);
+		font-size: 64px;
+		font-weight: 660;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+	.number span {
+		margin-left: 6px;
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.what {
+		color: var(--ink);
+		font-size: 16.5px;
+		line-height: 1.7;
+	}
+	.time {
+		height: 8px;
+		margin-top: 14px;
+		border-radius: 4px;
+		background: var(--rule);
+	}
+	.time i {
+		display: block;
+		width: calc(var(--drawn) * 100%);
+		height: 100%;
+		border-radius: inherit;
+		background: var(--ink);
+	}
+	:global([data-moves]) .time i {
+		animation: palette-spends 0.6s calc(1.6s + var(--nth) * 0.9s) cubic-bezier(0.3, 0, 0.2, 1) backwards;
+		transform-origin: 0 0;
+	}
+	@keyframes palette-spends {
+		from {
+			transform: scaleX(0);
+		}
+	}
+	.times .whole {
+		padding-top: 18px;
+		font-size: 13px;
+		line-height: 1.7;
+	}
+	.end {
+		display: block;
+		margin-top: 6px;
+		font-size: 13px;
+		text-align: end;
+	}
+	@container (max-width: 1000px) {
+		.both {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.times {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 18px 24px;
+		}
+		.times > * + * {
+			padding-top: 0;
+			border-top: 0;
+		}
+		.whole {
+			grid-column: 1 / -1;
+		}
+	}
+	@container (max-width: 560px) {
+		.palette {
+			font-size: 14px;
+		}
+		.list {
+			--row: 44px;
+		}
+		.times {
+			column-gap: 18px;
+		}
+		.number {
+			font-size: 44px;
+		}
+		.times .what {
+			margin-top: 6px;
+			font-size: 13.5px;
+			line-height: 1.6;
+		}
+	}
+</style>

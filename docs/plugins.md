@@ -26,36 +26,45 @@ Gasho に、ほしい画面や動きを足す仕組みです。公開してい�
 TypeScript で書いたプラグインは、Gasho と同じ権限で動きます。入れるのは、作った人とコードを信頼できるものだけにしてください。
 
 - 画面の部分は、Gasho の画面でできることをすべてできます。指示を送ることも、権限の確認に答えることもできます
-- working server で動く部分は、`gasho-daemon` と同じユーザーで、すべての working server で動きます。そのユーザーのファイルを読み書きし、コマンドも動かせます
+- マシンで動く部分は、エージェントを動かすマシンのすべてで、`gasho-daemon` と同じユーザーとして動きます。そのユーザーのファイルを読み書きし、コマンドも動かせます
 
 画面に出る権限の一覧は、プラグインがすることを示すもので、それ以外のことを止める働きはありません。
 
-| 権限 | すること |
+| 権限（`gasho-plugin.json` の `permissions`） | すること |
 | --- | --- |
 | `session.input` | セッションに指示を送る |
 | `session.launch` | セッションを起動する |
 | `session.remove` | セッションを削除する |
-| `session.notification` | 応答が終わったことを受け取り、通知の文を変える |
+| `session.notification` | 回答が終わったことを受け取り、通知の文を変える |
 | `worktree.remove` | worktree を削除する |
 | `terminal` | ターミナルを開く |
 
-プラグインを動かしたくない working server では、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、`gasho-daemon service install` で起動し直します。
+プラグインを動かしたくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と書き、[`gasho-daemon` を起動し直します](daemon-setup.md#設定)。
 
 ## 作ってみる
+
+はじめて作る人は、「[プラグインを作る](https://gasho.app/plugins/make/)」から始められます。押すと指示を送るボタンを、画面の部分だけで作ります。このページでは、エージェントを動かすマシンで動く部分も書きます。
 
 セッションのフォルダーの、commit していない変更を見るプラグインを作ります。セッションのヘッダーに「変更」のボタンを足し、押すと右のパネルにファイルの一覧を出します。
 
 ### 1. SDK を入れる
 
-Node.js 24 以上を使います。SDK は GitHub Packages にあり、公開のパッケージでも、読むのに GitHub のトークンが要ります。GitHub CLI にログインしていれば、次の 3 行で設定できます。
+Node.js 24 以上を使います。SDK は GitHub Packages にあり、公開のパッケージでも、読むのに GitHub のトークンが要ります。`read:packages` だけを付けた [personal access token（classic）](https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)を作り、`<トークン>` と置き換えます。
+
+```sh
+npm config set @4rtofl:registry https://npm.pkg.github.com
+npm config set //npm.pkg.github.com/:_authToken "<トークン>"
+```
+
+トークンは `~/.npmrc` に保存されます。GitHub Packages のトークンをもう設定してあれば、置き換わります。
+
+GitHub CLI にログインしていれば、トークンを作らずに、次のようにも設定できます。`~/.npmrc` に入るのは GitHub CLI が使っているトークンで、リポジトリの読み書きなど、GitHub CLI に許した権限をすべて持っています。
 
 ```sh
 gh auth refresh -s read:packages
 npm config set @4rtofl:registry https://npm.pkg.github.com
 npm config set //npm.pkg.github.com/:_authToken "$(gh auth token)"
 ```
-
-トークンは `~/.npmrc` に保存されます。GitHub CLI を使わないときは、`read:packages` だけを付けた [personal access token（classic）](https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)を作り、3 行目の `$(gh auth token)` と置き換えます。
 
 フォルダーを作って、SDK とアイコンを入れます。
 
@@ -84,7 +93,10 @@ npm install -D lucide-react
 }
 ```
 
-### 3. working server で動く部分を書く
+- **`genre`**：プラグインの一覧での分類です。`integration`（連携）・`workflow`（作業の管理）・`monitoring`（監視）・`appearance`（見た目）・`devtools`（開発ツール）・`theme`（テーマ）・`other`（その他）から 1 つ選びます
+- **`permissions`**：指示を送る・セッションを起動するなど、[上の表の権限](#入れる前に確かめること)が要ることをするときに足します（例：`"permissions": ["session.input", "session.launch"]`）。このプラグインは読むだけなので、要りません
+
+### 3. マシンで動く部分を書く
 
 `src/daemon/index.ts` に、画面から呼ばれるメソッドを書きます。`ctx.session` は、画面で開いているセッションです。
 
@@ -108,7 +120,7 @@ export default defineDaemonPlugin({
 
 ### 4. 画面の部分を書く
 
-`src/web/index.tsx` に、ヘッダーのボタンと、押したときに開くパネルを書きます。
+`src/web/index.tsx` に、2 つに分けて書きます。はじめは、パネルの中身です。`useRequest` が、手順 3 の `list` を呼び、返った行を並べます。
 
 ```tsx
 import {
@@ -137,7 +149,11 @@ function Changes({ machine, session }: PanelProps) {
     </Panel>
   );
 }
+```
 
+同じファイルの続きに、ヘッダーのボタンを書きます。`panel` の `id` と、`sessionPanels` の名前をそろえると、押したときにそのパネルが開きます。
+
+```tsx
 export default definePlugin({
   sessionHeader: [
     {
@@ -163,7 +179,7 @@ gasho-hub plugin add --link dist
 
 ブラウザーで `http://<Gasho サーバー>:7740` を開き、セッションを開くと、ヘッダーに「変更」が出ます。
 
-続けて直すときは、`npx gasho-plugin build --watch` を動かしておきます。保存するたびにビルドされ、開いている画面と working server の中身が入れ替わります。
+続けて直すときは、`npx gasho-plugin build --watch` を動かしておきます。保存するたびにビルドされ、開いている画面と、マシンで動く部分が入れ替わります。
 
 ## 画面に足せる場所
 
@@ -185,7 +201,7 @@ gasho-hub plugin add --link dist
 
 それぞれの形と、使える API の版は、[SDK の型](https://github.com/4rtofl/Gasho.Web/blob/main/packages/plugin-sdk/src/index.ts)に書いてあります。`gasho-plugin.json` の `api` には、使ったもののうち、いちばん新しい版を書きます。
 
-## working server の部分で使えるもの
+## マシンで動く部分で使えるもの
 
 メソッドは、画面から渡された引数と `ctx` を受け取ります。
 
@@ -199,7 +215,7 @@ gasho-hub plugin add --link dist
 | `ctx.emit(topic, data)` | 画面に知らせる。画面では `useEvent` で受け取る |
 
 - 引数はブラウザーから来るので、使う前に確かめます
-- `PluginError` に書いた文は、そのまま画面に出ます。ほかのエラーは「処理に失敗しました」とだけ出て、中身は `gasho-daemon` のログに残ります
+- `PluginError` に書いた文は、そのまま画面に出ます。ほかのエラーでは「処理に失敗しました。」と出て、中身は `gasho-daemon` のログに残ります
 - 呼ばれなくても続ける処理は `start(ctx)` で始め、`stop()` で終えます
 
 ## 設定の画面とテーマ
@@ -211,7 +227,7 @@ gasho-hub plugin add --link dist
 
 ## Rust で作る（API 2.x）
 
-プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。working server・Gasho サーバー・アプリで動く部分を作れます。アプリに画面を出せる場所は、いまは、回答の中で選んだ文のそばだけです。
+プラグインの部分を Rust で書き、WebAssembly にして動かす形も作っています。エージェントを動かすマシン・Gasho サーバー・アプリで動く部分を作れます。自分で作ったものがアプリに画面を出せる場所は、いまは、回答の中で選んだ文のそばだけです。
 
 こちらは、できることが限られています。開けるのはそのプラグインのフォルダーだけで、ネットワークにはつながりません。コマンドは、`gasho-plugin.json` に書いたものだけを動かせます。
 
@@ -220,5 +236,5 @@ gasho-hub plugin add --link dist
 ## 使う・配る
 
 - **自分の Gasho で使う**：`gasho-hub plugin add dist` で、ビルドしたものを写して入れます。一覧は `gasho-hub plugin list`、外すのは `gasho-hub plugin remove <ID>` です
-- **公開の一覧に足す**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues) で提案してください。一覧のプラグインは [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) に置いています
+- **公開の一覧に足す**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「変更の提案」で知らせてください。一覧のプラグインは [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) に置いています
 - **チームの一覧に替える**：Gasho サーバーの `hub.env` に `GASHO_PLUGIN_REPO=<owner>/<リポジトリ>` を書きます。そのリポジトリには、Gasho.Plugins と同じ形のリリース（`catalog.json`）が要ります

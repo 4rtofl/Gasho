@@ -1,0 +1,213 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Accounts from "../components/agents/Accounts.astro";
+import Differences from "../components/agents/Differences.astro";
+import Pace from "../components/agents/Pace.astro";
+import Same from "../components/agents/Same.astro";
+import Copy from "../components/Copy.astro";
+import Table from "../components/Table.astro";
+import Page from "../layouts/Page.astro";
+
+const picks = [
+	{
+		name: "足す",
+		how: "アプリの「アカウント」で、マシンごとに足します。ログインは公式のコマンドが行い、Gasho はその中身を読みません。",
+	},
+	{ name: "いつも使うものを決める", how: "「既定」にしたアカウントを、新しいセッションが使います。" },
+	{ name: "1 回だけ変える", how: "タブの「＋」を右クリックすると、エージェントとアカウントを選んで起動できます。" },
+];
+
+const ready = [
+	{
+		name: "Claude Code",
+		href: "https://code.claude.com/docs/ja/overview",
+		cells: ["<code>claude</code> を起動して、ログインします。"],
+	},
+	{
+		name: "Codex",
+		href: "https://github.com/openai/codex",
+		cells: ["<code>codex login</code> でログインします。"],
+	},
+	{
+		name: "Antigravity",
+		href: "https://antigravity.google/",
+		cells: ["<code>agy acp --login</code> でログインします。"],
+	},
+	{
+		name: "Qwen Code",
+		href: "https://github.com/QwenLM/qwen-code",
+		cells: [
+			'<code>~/.qwen/settings.json</code> に、使うモデルと接続先を書きます。<a href="https://github.com/4rtofl/Gasho.Daemon/blob/main/docs/qwen-code.md">書き方の例</a>',
+		],
+	},
+];
+---
+
+<Page title="エージェントとアカウント — Gasho" description="Claude Code・Codex・Antigravity・Qwen Code を、同じ画面で動かします。エージェントごとに使える機能の違いと、アカウントの使い分け方を見せます。">
+	<div class="wrap">
+		<div class="intro">
+			<h1><span class="phrase">エージェントが違っても、</span><span class="phrase">同じ画面で進める。</span></h1>
+			<p>それぞれの公式のコマンドを、そのまま動かします。モデルも料金も、いまの契約のままです。使える機能は、Claude Code がいちばん多く、Qwen Code がいちばん少なくなります。</p>
+		</div>
+		<Same />
+
+		<section class="wide" id="differences">
+			<div class="text">
+				<h2><span class="phrase">エージェントごとの</span><span class="phrase">違い</span></h2>
+			</div>
+			<div class="text">
+				<p>指示と停止、確認と質問への答え、モデルと Effort の切り替え、ファイルの添付、日時を決めた送信は、どれでも使えます。おもな違いは、次のところです。</p>
+			</div>
+			<div>
+				<Differences />
+				<p class="note">Gasho 1.128 の表です。Qwen Code の「未確認」は、作業中に送った指示がいつ届くかを、まだ確かめていないという意味です。Qwen Code の Effort は、設定ファイルに段階を書いたモデルだけで選べます。</p>
+			</div>
+		</section>
+
+		<section id="prepare">
+			<div class="text">
+				<h2><span class="phrase">先に用意するもの</span></h2>
+				<p>エージェントを動かすマシンに、使うエージェントを入れて、ログインしておきます。会話の見出しは Claude Code が付けるので、Codex などだけを使うときも、入れておくと見出しが出ます。無くても、Codex のセッションは動きます。</p>
+			</div>
+			<Table heads={["入れるもの", "使えるようにするには"]} rows={ready} />
+		</section>
+
+		<section id="accounts">
+			<div class="text">
+				<h2><span class="phrase">仕事用と個人用を、</span><span class="phrase">分けて使う</span></h2>
+				<p>Claude Code・Codex・Antigravity は、アカウントを足せます。もとのログインを含めて、エージェントごとに 20 個までです。セッションごとに選べ、違うアカウントのセッションを並べて動かせます。</p>
+				<p>Claude Code は、動いている会話を、同じ会話のまま別のアカウントに移せます。作業が終わって、待っているときに切り替えます。</p>
+			</div>
+			<Accounts />
+			<dl class="picks">{picks.map(({ name, how }) => <div><dt>{name}</dt><dd>{how}</dd></div>)}</dl>
+		</section>
+
+		<section id="limits">
+			<div class="text">
+				<h2><span class="phrase">使いすぎていないかを</span><span class="phrase">見る</span></h2>
+				<p>会話の下に、5 時間と週の使用量が出ます。押すと、くわしい欄が開きます。白い線は、1 週間のうち、いまどこまで過ぎたかです。</p>
+				<p>数は、それぞれの公式のコマンドから読みます。Claude Code の使用量は、Claude のプランで使うときに出ます。Qwen Code では出ません。</p>
+			</div>
+			<Pace />
+		</section>
+
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/docs/">始める手順</a><a href="/docs/usage/#アカウントを使い分ける">アカウントのくわしい使い方</a></div>
+	</div>
+	<Copy />
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 20px 60px;
+		align-items: end;
+		padding: 48px 0 34px;
+	}
+	.intro p,
+	.text p,
+	.note {
+		color: var(--ink-soft);
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.intro p {
+		font-size: 16.5px;
+		line-height: 1.95;
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+		gap: 28px 72px;
+		margin-top: 120px;
+	}
+	h2 {
+		font-size: 30px;
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.text p {
+		margin-top: 16px;
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	.wide > :last-child,
+	.picks {
+		grid-column: 1 / -1;
+	}
+	.wide .text p {
+		margin-top: 5px;
+	}
+	.picks {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px 40px;
+	}
+	.picks div {
+		padding-top: 14px;
+		border-top: 1px solid var(--rule);
+	}
+	.picks dt {
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	.picks dd {
+		margin-top: 5px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.8;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.note {
+		margin-top: 18px;
+		font-size: 13.5px;
+		line-height: 1.8;
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px 28px;
+		align-items: center;
+		margin-top: 96px;
+		padding-bottom: 130px;
+		font-size: 15px;
+	}
+	.action a:not(.button) {
+		border-bottom: 1px solid var(--rule-strong);
+	}
+	.action a:not(.button):hover {
+		border-color: currentColor;
+	}
+	@media (max-width: 1080px) {
+		section {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 860px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			padding-top: 32px;
+		}
+		section {
+			margin-top: 88px;
+		}
+		h2 {
+			font-size: 26px;
+		}
+		.action {
+			margin-top: 72px;
+			padding-bottom: 96px;
+		}
+	}
+	@media (max-width: 640px) {
+		.picks {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

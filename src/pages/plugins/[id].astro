@@ -1,0 +1,397 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import ArrowDown from "@lucide/astro/icons/arrow-down";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Plus from "@lucide/astro/icons/plus";
+import { browserOnly, type Plugin, plugins } from "../../components/plugins/catalog.ts";
+import { buttons, demos } from "../../components/plugins/demos.ts";
+import { byOrder, groups } from "../../components/plugins/groups.ts";
+import { mores } from "../../components/plugins/mores.ts";
+import Page from "../../layouts/Page.astro";
+
+export function getStaticPaths() {
+	const shown = plugins.filter(({ id }) => demos.has(id)).sort(byOrder);
+	return shown.map((plugin, i) => ({
+		params: { id: plugin.id },
+		props: {
+			plugin,
+			previous: shown.at(i - 1) ?? plugin,
+			next: shown[(i + 1) % shown.length] ?? plugin,
+		},
+	}));
+}
+interface Props {
+	plugin: Plugin;
+	previous: Plugin;
+	next: Plugin;
+}
+const { plugin, previous, next } = Astro.props;
+const {
+	id,
+	name,
+	does,
+	trouble,
+	relief,
+	gh,
+	needs,
+	usage,
+	begin = [],
+	seen = "",
+	setup = "",
+	permissions = {},
+	instead = {},
+	also = [],
+	runsOn,
+	inApp,
+} = plugin;
+const group = groups.find(({ rows }) => id in rows);
+const others = plugins.filter((other) => other.id in instead);
+
+const uses = Object.entries(permissions);
+const Demo = demos.get(id);
+const More = mores.get(id);
+const where = inApp ? "アプリとブラウザーで使えます。" : "いまは、ブラウザーの Gasho だけで使えます。";
+/** What runs on the machines is a part for Node.js. */
+const node = runsOn === "machines";
+const about = `${browserOnly.length > 0 ? where : ""}${setup}`;
+const { wide: [down, right = 50] = [44], phone = 44 } = buttons[id] ?? {};
+---
+
+<Page title={`${name} — Gasho のプラグイン`} description={`${does}、Gasho のプラグインです。${relief}`}>
+	<article class="wrap" data-phrases>
+		<div class="intro">
+			<div>
+				<p class="group"><a href="/plugins/">プラグイン</a>{group && <a href={`/plugins/#${group.id}`}>{group.name}</a>}</p>
+				<h1 class={name.length > 16 ? "long" : undefined}>{name}</h1>
+			</div>
+			<div>
+				<p class="trouble">{trouble}</p>
+				<p class="lead">{relief}</p>
+				<p class="install"><a href="#install">入れ方<ArrowDown size={15} /></a><span>{about}</span></p>
+			</div>
+		</div>
+
+		{Demo && <div class="demo" style={`--wide: ${down}%; --right: ${right}%; --phone: ${phone}%`}><Demo /></div>}
+
+		{More && <More />}
+
+		<section id="install">
+			<div class="steps">
+				<h2>入れ方</h2>
+				<div>
+					<details>
+						<summary><span>はじめて使うときの準備<small>Gasho、GitHub CLI{node && "、Node.js"}{!inApp && "、ブラウザー"}</small></span><Plus size={16} /></summary>
+						<ul>
+							<li><b>Gasho を入れる</b><a href="/download/">ダウンロード</a>から進めます。Gasho サーバー（各マシンのセッションをまとめるプログラム）を入れるマシンと、エージェントを動かすマシンは、同じ 1&nbsp;台でかまいません。</li>
+							<li><b><a href="https://cli.github.com/">GitHub CLI</a> にログインする</b>Gasho サーバーを入れたマシンで、<code>gh auth login</code> を実行します。プラグインの一覧を読むのに使います。{gh && "このプラグインは、エージェントを動かすマシンの GitHub CLI も使います。マシンが別なら、そちらでもログインします。"}</li>
+							{node && <li><b><a href="https://nodejs.org/ja/download">Node.js</a> 24 以上を入れる</b>エージェントを動かすマシンの、それぞれに入れます。このプラグインの、マシンで動く部分が使います。</li>}
+							{!inApp && <li><b>ブラウザーで Gasho を開く</b><code>http://&lt;マシン&gt;:7740</code> です。<code>&lt;マシン&gt;</code> は、Gasho サーバーを入れたマシンの名前か IP アドレスです。そのマシンで開くなら <code>http://127.0.0.1:7740</code> です。初めて開くと登録コードを聞かれるので、Gasho サーバーを入れたマシンで <code>gasho-hub pair</code> を実行し、出たコードを入力します。</li>}
+						</ul>
+					</details>
+					<ol>
+						{[`${inApp ? "" : "ブラウザーで Gasho を開きます。"}サイドバーの「プラグイン」の「探す」で「${name}」を選び、「入れる」を押します。${seen}`, ...begin].map((step) => <li>{step}</li>)}
+					</ol>
+					<p class="out">外すときも、同じ画面の「外す」です。</p>
+				</div>
+			</div>
+			<dl>
+				{needs && <div><dt>要るもの</dt><dd>{needs}</dd></div>}
+				{usage && <div><dt>プランの使用量</dt><dd>{usage}</dd></div>}
+				<div><dt>このプラグインに許す操作</dt><dd>{uses.length > 0 ? <ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul> : "ありません。セッションや worktree を操作しません。"}</dd></div>
+				{runsOn && <div><dt>動く場所</dt><dd>{runsOn === "machines" ? "画面と、エージェントを動かすすべてのマシン（working server）。入れるのは 1 回で、各マシンへは Gasho が配ります。" : "画面と、Gasho サーバー（並べ方を決める部分）"}</dd></div>}
+				{also.length > 0 && <div><dt>ほかに</dt><dd><ul>{also.map((able) => <li>{able}</li>)}</ul></dd></div>}
+				{others.length > 0 && <div><dt>似たもの</dt><dd><ul>{others.map((other) => <li><b><a href={`/plugins/${other.id}/`}>{other.name}</a></b>{instead[other.id]}</li>)}</ul></dd></div>}
+				<div>
+					<dt>コード</dt>
+					<dd class="links"><a href={`https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`}>{/[a-z0-9]$/i.test(name) ? `${name} ` : name}のコード</a><a href="/plugins/make/">自分で作る</a>{!inApp && <a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリでも使えるようにする開発</a>}</dd>
+				</div>
+			</dl>
+		</section>
+
+		<nav aria-label="前後のプラグイン">
+			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.use}</span></a>
+			<a href={`/plugins/${next.id}/`}><span><b>{next.name}</b>{next.use}</span><ArrowRight size={18} /></a>
+		</nav>
+	</article>
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 16px 40px;
+		align-items: end;
+		/* With two lines of .lead: the film begins at one place on every page. */
+		min-height: 203px;
+		padding: 20px 0 32px;
+	}
+	/* On one line, too, beside the words. */
+	.long {
+		font-size: clamp(31px, 3.9vw, 50px);
+		line-height: 1.464;
+	}
+	.group {
+		display: flex;
+		gap: 10px;
+		color: var(--ink-soft);
+		font-size: 14px;
+	}
+	.group a:hover {
+		color: var(--ink);
+	}
+	.group a + a::before {
+		margin-right: 10px;
+		content: "/";
+	}
+	.lead {
+		font-size: 19px;
+		font-weight: 560;
+		line-height: 1.75;
+		text-wrap: balance;
+	}
+	.trouble {
+		margin-bottom: 4px;
+		color: var(--ink-soft);
+		font-size: 15px;
+		line-height: 1.8;
+	}
+
+	.install {
+		display: flex;
+		align-items: center;
+		gap: 10px 16px;
+		margin-top: 16px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.7;
+	}
+	.install a {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 7px;
+		padding: 0 15px 0 17px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		color: var(--ink);
+		font-weight: 600;
+		line-height: 36px;
+	}
+	.install a:hover {
+		border-color: currentColor;
+	}
+
+	.demo {
+		/* Its place, but never at the very end of a small window. */
+		--above: min(var(--wide), 100% - 78px);
+	}
+	.demo :global(button.start) {
+		justify-items: start;
+	}
+	.demo :global(button.start > span) {
+		position: relative;
+		left: var(--right);
+		translate: -50%;
+	}
+	section {
+		margin-top: 112px;
+		scroll-margin-top: 90px;
+	}
+	h2 {
+		font-size: 24px;
+		font-weight: 660;
+		letter-spacing: -0.03em;
+	}
+	.steps {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 20px 40px;
+		align-items: start;
+	}
+	dl {
+		margin: 56px 0 0;
+	}
+	dl > div {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 6px 40px;
+		padding: 17px 0;
+		border-top: 1px solid var(--rule);
+		font-size: 15px;
+		line-height: 1.85;
+	}
+	dl > div:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	dt {
+		color: var(--ink-soft);
+	}
+	dd {
+		margin: 0;
+	}
+	li + li {
+		margin-top: 9px;
+	}
+	li:has(b) {
+		color: var(--ink-soft);
+	}
+	ol {
+		display: grid;
+		gap: 9px;
+		margin: 0;
+		padding: 0;
+		font-size: 15px;
+		line-height: 1.8;
+		list-style: none;
+		counter-reset: step;
+	}
+	ol li {
+		position: relative;
+		text-wrap: pretty;
+		margin: 0;
+		padding-left: 28px;
+		counter-increment: step;
+	}
+	ol li::before {
+		position: absolute;
+		left: 0;
+		color: var(--ink-soft);
+		content: counter(step);
+		font-variant-numeric: tabular-nums;
+	}
+	/* A single step needs no number. */
+	ol li:only-child {
+		padding: 0;
+	}
+	ol li:only-child::before {
+		content: none;
+	}
+	.out {
+		margin-top: 12px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.8;
+	}
+	details {
+		margin-bottom: 24px;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		font-size: 14px;
+		line-height: 1.8;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 9px 14px 9px 16px;
+		font-weight: 600;
+	}
+	summary small {
+		margin-left: 14px;
+		color: var(--ink-soft);
+		font-size: 13px;
+		font-weight: 400;
+	}
+	details code {
+		white-space: nowrap;
+	}
+	details ul {
+		padding: 4px 16px 16px;
+	}
+	li b {
+		display: block;
+		color: var(--ink);
+		font-weight: 620;
+	}
+	dd a,
+	details a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	dd a:hover,
+	details a:hover {
+		text-decoration-color: currentColor;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 28px;
+	}
+
+	nav {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 38px;
+		margin: 96px 0 120px;
+	}
+	nav a {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		padding: 22px 0;
+		border-top: 1px solid var(--rule-strong);
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.7;
+	}
+	nav a:last-child {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	nav b {
+		display: block;
+		color: var(--ink);
+		font-size: 18px;
+		font-weight: 640;
+	}
+	nav a:hover b {
+		text-decoration: underline 1px;
+		text-underline-offset: 5px;
+	}
+
+	@media (max-width: 860px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			min-height: 0;
+			padding: 20px 0 24px;
+		}
+		.lead {
+			font-size: 17px;
+		}
+		section {
+			margin-top: 72px;
+		}
+		.steps {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		dl {
+			margin-top: 40px;
+		}
+		nav {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+			margin: 64px 0 80px;
+		}
+	}
+	/* From here on, the film has the shape for a phone. */
+	@media (max-width: 600px) {
+		dl > div {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		summary small {
+			display: block;
+			margin: 0;
+		}
+		.demo {
+			--above: min(var(--phone), 100% - 70px);
+		}
+		.demo :global(button.start > span) {
+			left: 50%;
+		}
+	}
+</style>

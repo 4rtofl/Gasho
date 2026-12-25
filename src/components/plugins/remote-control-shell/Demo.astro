@@ -1,0 +1,88 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Terminal from "./Terminal.astro";
+
+const open = during(["opened", "closed"], ["again"]);
+const finished = during(["finished"]);
+const states: Is[] = [
+	{ is: "busy", when: during(["working", "finished"]) },
+	{ is: "idle", when: finished },
+];
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={WINDOW}
+	phone={[520, 720]}
+	label="作業中の会話の横のシェルで開発サーバーを動かすと、エージェントがファイルを直すたびに、ログが 1 行増える。パネルを閉じても動き続け、開き直すと、閉じていたあいだの行も出ている"
+>
+	<Window worktree="sign-up" states={{ "sign-up": states }}>
+		<Session
+			name="登録の画面"
+			worktree="sign-up"
+			repository="sample-app"
+			machine="build-server"
+			states={states}
+			links={[{ icon: SquareTerminal, label: "シェル", spot: "shell", open }]}
+			panel={open}
+			wide
+			aside={during(["watched", "updated"])}
+		>
+			<div class="log"><div>
+				<i {...during(["repaired", "finished"])}></i>
+				<Answer at="15:18" request="登録の画面に、パスワードの強さを出して" took="15:24 · 6 分" when={finished}>
+					<div slot="work" {...during(["working", "finished"])}>
+						<Working
+							doing={[
+								{ text: "入力欄の下に、強さを出しています", when: during(["working", "edited"]) },
+								{ text: "強さの色を付けています", when: during(["edited", "styled"]) },
+								{ text: "テストを流しています", when: during(["styled", "repaired"]) },
+								{ text: "落ちたテストを直しています", when: during(["repaired", "finished"]) },
+							]}
+							tools={[
+								{ name: "Read", on: "src/sign-up.tsx", done: {} },
+								{ name: "Edit", on: "src/sign-up.tsx", under: during(["working", "edited"]), done: during(["edited"]) },
+								{ name: "Edit", on: "src/sign-up.css", when: during(["edited"]), under: during(["edited", "styled"]), done: during(["styled"]) },
+								{ name: "Bash", on: "npm test", when: during(["styled"]), under: during(["styled", "repaired"]), failed: during(["repaired"]) },
+								{ name: "Edit", on: "src/strength.ts", when: during(["repaired"]), under: during(["repaired", "again"]), done: during(["again"]) },
+							]}
+						/>
+					</div>
+					<strong class="title">パスワードの強さを、入力欄の下に出しました</strong>
+					<p>3 段階で、弱いときは足りないものも書きます。</p>
+					<p>数字だけのときにテストが落ちたので、<code>src/strength.ts</code> を直しました。</p>
+				</Answer>
+			</div></div>
+			<Terminal slot="panel" />
+		</Session>
+	</Window>
+</Film>
+
+<style>
+	/* The conversation follows its newest line, which the shell answers to while it is closed. */
+	.log {
+		clip-path: inset(calc(-24 * var(--u)) -100vw -100vw);
+	}
+	.log > div:has(> i:not([hidden])) {
+		translate: 0 calc(-46 * var(--u));
+		transition: translate 0.35s ease-out;
+	}
+	@container (max-width: 560px) {
+		.log > div:has(> i:not([hidden])) {
+			translate: none;
+		}
+	}
+</style>

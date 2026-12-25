@@ -1,0 +1,755 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The page of the plugin: the meetings on the left; on the right a new one, or the one that is held.
+import AppWindow from "@lucide/astro/icons/app-window";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Copy from "@lucide/astro/icons/copy";
+import Flag from "@lucide/astro/icons/flag";
+import Hand from "@lucide/astro/icons/hand";
+import MessagesSquare from "@lucide/astro/icons/messages-square";
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import Plus from "@lucide/astro/icons/plus";
+import Send from "@lucide/astro/icons/send";
+import Trash from "@lucide/astro/icons/trash";
+import X from "@lucide/astro/icons/x";
+import { typing, type When } from "../../film/script.ts";
+import { during, topic, word } from "./film.ts";
+
+const members = [
+	{ mark: "◆", name: "Opus", tool: "Claude Code", effort: "medium", color: "#ffb900", tint: "254, 154, 0" },
+	{ mark: "●", name: "GPT", tool: "Codex", effort: "medium", color: "#00bcff", tint: "0, 166, 244" },
+	{ mark: "▲", name: "Sonnet", tool: "Claude Code", effort: "medium", color: "#00d492", tint: "0, 188, 125" },
+];
+const tint = (who: number) => `--mark: ${members[who]?.color}; --tint: ${members[who]?.tint}`;
+/** What the head of the meeting reads: how far it is, and how often each has spoken. The last round is not counted. */
+const states: { when: When; phase: string; spoken: number[]; counted?: number }[] = [
+	{ when: during(["open", "one"]), phase: "最初の一巡", spoken: [0, 0, 0] },
+	{ when: during(["one", "two"]), phase: "最初の一巡", spoken: [0, 1, 0] },
+	{ when: during(["two", "three"]), phase: "最初の一巡", spoken: [1, 1, 0] },
+	{ when: during(["three", "floor"]), phase: "最初の一巡", spoken: [1, 1, 1] },
+	{ when: during(["floor", "raised"]), phase: "序盤・残り 14:36", spoken: [2, 1, 1] },
+	{ when: during(["raised", "held"]), phase: "序盤・残り 14:33", spoken: [2, 1, 1] },
+	{ when: during(["held", "spoke"]), phase: "序盤・残り 14:29", spoken: [2, 2, 1] },
+	{ when: during(["spoke", "six"]), phase: "序盤・残り 14:27", spoken: [2, 2, 1] },
+	{ when: during(["six", "turn-two"]), phase: "序盤・残り 14:15", spoken: [2, 2, 2] },
+	{ when: during(["turn-two", "seven"]), phase: "序盤・残り 14:11", spoken: [2, 2, 2] },
+	{ when: during(["seven", "last"]), phase: "序盤・残り 13:58", spoken: [3, 2, 2] },
+	{ when: during(["last", "last-one"]), phase: "ラスト1周", spoken: [3, 2, 2], counted: 7 },
+	{ when: during(["last-one", "last-two"]), phase: "ラスト1周", spoken: [3, 3, 2], counted: 7 },
+	{ when: during(["last-two", "last-three"]), phase: "ラスト1周", spoken: [3, 3, 3], counted: 7 },
+	{ when: during(["last-three", "writing"]), phase: "ラスト1周", spoken: [4, 3, 3], counted: 7 },
+	{ when: during(["writing", "minutes"]), phase: "議事録を作成中…", spoken: [4, 3, 3], counted: 7 },
+	{ when: during(["minutes"]), phase: "終了", spoken: [4, 3, 3], counted: 7 },
+];
+const turns = [
+	{
+		who: 1,
+		waits: during(["open", "one"]),
+		said: during(["one"]),
+		text: "トークンですね。あとでアプリを作るなら、同じ API をそのまま呼べます。",
+	},
+	{
+		who: 0,
+		waits: during(["open", "two"]),
+		said: during(["two"]),
+		right: true,
+		text: "Cookie に HttpOnly を付けます。画面に混ざったスクリプトから、読まれないので。",
+	},
+	{
+		who: 2,
+		waits: during(["open", "three"]),
+		said: during(["three"]),
+		text: "先に、どこから使うのかを決めませんか。それで答えが変わります。",
+	},
+	{
+		who: 0,
+		said: during(["floor"]),
+		right: true,
+		text: "確かに。ブラウザーだけなら Cookie、アプリもあるならトークンを足す形です。",
+		aside: "CSRF の対策が要ることは、まだ誰も言っていない。",
+	},
+	{
+		who: 1,
+		waits: during(["floor", "held"]),
+		said: during(["held"]),
+		text: "アプリの予定しだいですね。いつ作るのかが分かれば、決められます。",
+	},
+	{ you: word, said: during(["spoke"]) },
+	{
+		who: 2,
+		waits: during(["spoke", "six"]),
+		said: during(["six"]),
+		right: true,
+		text: "それなら Cookie だけで足ります。残りは、期限をどうするかです。",
+	},
+	{
+		who: 0,
+		waits: during(["turn-two", "seven"]),
+		said: during(["seven"]),
+		text: "14 日で切れて、使うたびに延びる形でどうですか。",
+	},
+	{ note: "まとめに入ります（ラスト1周）。", said: during(["last"]) },
+	{
+		who: 1,
+		last: true,
+		waits: during(["last", "last-one"]),
+		said: during(["last-one"]),
+		right: true,
+		text: "Cookie で、異論はありません。",
+	},
+	{
+		who: 2,
+		last: true,
+		waits: during(["last-one", "last-two"]),
+		said: during(["last-two"]),
+		text: "CSRF の対策だけ、確かめたいです。",
+	},
+	{
+		who: 0,
+		last: true,
+		waits: during(["last-two", "last-three"]),
+		said: during(["last-three"]),
+		right: true,
+		text: "期限は 14 日。これでまとめます。",
+	},
+];
+const minutes = [
+	{ name: "合意点", items: ["ログインの状態は、HttpOnly を付けた Cookie で持つ", "14 日で切れ、使うたびに延びる"] },
+	{ name: "対立点・懸念点", items: ["CSRF の対策を、どう入れるか"] },
+	{ name: "未解決の論点", items: ["来年アプリを作るときの、トークンの渡し方"] },
+	{ name: "ネクストアクション", items: ["Cookie を返す処理を書き、CSRF のテストを足す"] },
+];
+const form = during(["blank", "open"]);
+const meeting = during(["open"]);
+const raised = during(["raised", "spoke"]);
+---
+
+<div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
+<div class="page">
+	<div class="meetings">
+		<p class="new"><Plus />新しい会議</p>
+		<small {...meeting}>今日</small>
+		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span>{topic}</span></p>
+		<small>昨日</small>
+		<p><i class="over"></i><span>通知を、まとめて送る間隔</span></p>
+		<small>それより前</small>
+		<p><i class="over"></i><span>検索を自分たちで作るか</span></p>
+		<p><i class="over"></i><span>料金の表に、年払いを足すか</span></p>
+	</div>
+
+	<div class="main" {...form}>
+		<i class="near upper" data-spot="form-upper"></i>
+		<i class="near lower" data-spot="form-lower"></i>
+		<div class="head"><MessagesSquare /><b>新しい会議</b><small>mac-mini で動きます　<u>設定で変える</u></small></div>
+		<div class="form">
+			<p class="label">議題<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic.length}; --typing: ${typing(topic, 60)}ms; --steps: steps(${topic.length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic.length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
+			<div class="field topic" data-spot="topic">
+				<span class="soft" {...during(["blank", "topic"])}>議論したいテーマや迷っている判断を書いてください…</span><span data-typed="60" {...during(["topic", "open"])}>{topic}</span>
+			</div>
+			<div class="pair">
+				<div><small>制限時間（分）</small><p class="field">15</p></div>
+				<div><small>発言数の上限（AI の合計）</small><p class="field">80</p></div>
+			</div>
+			<p class="label">参加 AI（3 / 5 体）<span class="kit-button small"><Plus />AI を追加</span></p>
+			<div class="members">
+				{
+					members.map(({ mark, name, tool, effort }, who) => (
+						<div style={tint(who)}><b><i>{mark}</i>{name}</b><p class="field">{name}<small>{tool}</small><ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p><X /></div>
+					))
+				}
+			</div>
+			<div class="lead">
+				<small>進行役（ルーター・議事録担当）</small>
+				{[["ルーター", "Haiku", "low"], ["議事録担当", "Opus", "high"]].map(([role, name, effort]) => <div><b>{role}</b><p class="field">{name}<ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p></div>)}
+			</div>
+			<div class="end"><i {...during(["blank", "topic"])}></i><span class="kit-button primary" data-spot="start">会議を始める</span></div>
+		</div>
+	</div>
+
+	<div class="main" {...meeting}>
+		<i class="near upper" data-spot="talk-upper"></i>
+		<i class="near lower" data-spot="talk-lower"></i>
+		<div class="head">
+			<div class="about">
+				<b>{topic}</b>
+				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>発言 {counted ?? spoken.reduce((sum, n) => sum + n)} / 80</span><span>mac-mini</span></small>)}
+			</div>
+			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause />一時停止</span>
+			<span class="kit-button small" {...during(["held", "spoke"])}><Play />再開</span>
+			<span class="kit-button small" data-spot="wrap" {...during(["open", "sure"])}><Flag />まとめに入る</span>
+			<span class="sure" {...during(["sure", "last"])}>議論を終えてまとめに進みますか？<span class="kit-button small primary" data-spot="go">まとめに進む</span><span class="kit-button small">やめる</span></span>
+			<span class="soft trash" {...during(["open", "sure"], ["last"])}><Trash /></span>
+		</div>
+		{
+			states.map(({ when, spoken }) => (
+				<div class="names" {...when}>{members.map(({ mark, name }, who) => <span style={tint(who)}><i>{mark}</i><b>{name}</b><small>{spoken[who]}</small></span>)}</div>
+			))
+		}
+		<div class="band" {...during(["raised", "held"])}>挙手中（生成中の発言が終わると会議とタイマーが止まります…）</div>
+		<div class="band" {...during(["held", "spoke"])}>入力による自動挙手で停止しています。発言を送るか、入力欄を空にすると再開します。<span class="kit-button small"><Play />再開</span></div>
+		<div class="log">
+			<div class="subject"><small>議題</small><p>{topic}</p></div>
+			{
+				turns.map(({ who, you, note, waits, said, right, last, text, aside }) =>
+					who === undefined ? (
+						<div class:list={[you ? "you" : "note", "comes"]} {...said}>{you && <b>あなた</b>}<p>{you ?? note}</p></div>
+					) : (
+						<>
+							{waits && <div class:list={["turn", { right }]} style={tint(who)} {...waits}><p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}<small>入力中…</small></p></div>}
+							<div class:list={["turn", "comes", { right }]} style={tint(who)} {...said}>
+								<p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}{last && <small class="last">まとめ</small>}</p>
+								<p class="says">{text}</p>
+								{aside && <p class="aside"><b>独り言</b>{aside}</p>}
+							</div>
+						</>
+					),
+				)
+			}
+			<div class="minutes comes" {...during(["writing"])}>
+				<div class="title"><b>議事録</b><span class="kit-button small" {...during(["minutes"])}><Copy />Markdown をコピー</span></div>
+				<i class="decided" data-spot="decided"></i>
+				<p class="soft" {...during(["writing", "minutes"])}>議事録を作成しています…</p>
+				<div class="points" {...during(["minutes"])}>
+					{minutes.map(({ name, items }, i) => <div style={`--i: ${i}`}><b>{name}</b><ul>{items.map((item) => <li>{item}</li>)}</ul></div>)}
+				</div>
+			</div>
+		</div>
+		<div class="speak" {...during(["open", "writing"])}>
+			<span class="hand"><i {...raised}></i><Hand />挙手</span>
+			<span class="field" data-spot="field">
+				<span class="soft" {...during(["open", "raised"], ["spoke", "writing"])}>メッセージを入力…</span><span data-typed="60" {...raised}>{word}</span>
+			</span>
+			<span class="send" data-spot="say"><i {...raised}></i><Send />送信</span>
+		</div>
+	</div>
+</div>
+
+<style>
+	.bar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: flex-end;
+		height: calc(38 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.page {
+		position: absolute;
+		inset: calc(38 * var(--u)) 0 0;
+		display: flex;
+		font-size: calc(14 * var(--u));
+		line-height: 1.5;
+	}
+	b {
+		font-weight: 600;
+	}
+	i {
+		font-style: normal;
+	}
+	small,
+	.soft {
+		color: var(--soft);
+	}
+	small {
+		font-size: calc(12 * var(--u));
+	}
+	.meetings {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: calc(2 * var(--u));
+		width: calc(260 * var(--u));
+		padding: calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		background: #121212;
+	}
+	.meetings p {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		padding: calc(6 * var(--u)) calc(8 * var(--u));
+		border-left: calc(2 * var(--u)) solid transparent;
+		border-radius: calc(8 * var(--u));
+		color: var(--soft);
+	}
+	.meetings span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.meetings small {
+		padding: calc(10 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u));
+		font-weight: 500;
+	}
+	.meetings i {
+		flex: none;
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		border-radius: 50%;
+		background: #00d492;
+	}
+	.meetings .over {
+		background: #a1a1a166;
+	}
+	.meetings .new {
+		justify-content: center;
+		height: calc(36 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: var(--paper);
+		color: var(--text);
+	}
+	.meetings .open {
+		border-color: #e5e5e5;
+		background: #242424;
+		color: var(--text);
+		font-weight: 500;
+	}
+	.main {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	/* Where the camera goes: as near as shows all of this side, and nothing of the list beside it. */
+	.near {
+		position: absolute;
+		left: calc(20 * var(--u));
+		width: calc(100% - 40 * var(--u));
+		height: calc(430 * var(--u));
+	}
+	.upper {
+		top: calc(14 * var(--u));
+	}
+	.lower {
+		bottom: calc(14 * var(--u));
+	}
+	.head {
+		--icon: 14;
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		min-height: calc(54 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.head > small {
+		margin-left: auto;
+	}
+	.about {
+		flex: 1;
+		min-width: 0;
+	}
+	.about b {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.about small {
+		display: flex;
+		gap: calc(12 * var(--u));
+		font-variant-numeric: tabular-nums;
+	}
+	.sure {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.trash {
+		display: grid;
+		place-items: center;
+		width: calc(28 * var(--u));
+	}
+
+	.form {
+		display: flex;
+		flex-direction: column;
+		gap: calc(12 * var(--u));
+		width: calc(640 * var(--u));
+		max-width: 100%;
+		margin: 0 auto;
+		padding: calc(22 * var(--u)) calc(24 * var(--u));
+	}
+	/* The numbers are below each other, and go by as the letters get typed. */
+	.count {
+		display: inline-block;
+		height: 1lh;
+		overflow: hidden;
+		vertical-align: bottom;
+	}
+	.count i {
+		display: block;
+		font-style: normal;
+		text-align: right;
+		transform: translateY(calc((1 - var(--letters)) * 1lh));
+		white-space: pre;
+	}
+	:global([data-playing]) .count i {
+		animation: conversession-count var(--typing) var(--steps) backwards;
+	}
+	@keyframes conversession-count {
+		from {
+			transform: none;
+		}
+	}
+	.label {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-weight: 500;
+	}
+	.field {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(34 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(8 * var(--u));
+		background: var(--paper);
+	}
+	.field > :global(svg) {
+		margin-left: auto;
+		color: var(--soft);
+	}
+	.topic {
+		display: block;
+		height: calc(96 * var(--u));
+		padding: calc(8 * var(--u)) calc(12 * var(--u));
+	}
+	.pair,
+	.members > div {
+		display: flex;
+		gap: calc(12 * var(--u));
+	}
+	.pair > div {
+		flex: 1;
+	}
+	.pair .field {
+		margin-top: calc(4 * var(--u));
+	}
+	.members {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+	}
+	.members > div {
+		--icon: 14;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		padding: calc(7 * var(--u)) calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: #121212;
+	}
+	.members b {
+		width: calc(96 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.members b i {
+		margin-right: calc(6 * var(--u));
+	}
+	.members .field {
+		flex: 1;
+	}
+	.members .short {
+		flex: none;
+		width: calc(112 * var(--u));
+	}
+	.members i,
+	.names i,
+	.who i {
+		color: var(--mark);
+	}
+	.lead {
+		display: flex;
+		flex-direction: column;
+		gap: calc(8 * var(--u));
+		padding: calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: #12121299;
+	}
+	.lead div {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.lead b {
+		width: calc(96 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.lead .field {
+		flex: 1;
+	}
+	.lead .short {
+		flex: none;
+		width: calc(112 * var(--u));
+	}
+	.end {
+		display: flex;
+		justify-content: flex-end;
+	}
+	.end i {
+		position: absolute;
+	}
+	.end i:not([hidden]) ~ .kit-button {
+		opacity: 0.5;
+	}
+
+	.names {
+		display: flex;
+		flex: none;
+		gap: calc(6 * var(--u));
+		padding: calc(6 * var(--u)) calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		background: #12121299;
+		font-size: calc(12 * var(--u));
+	}
+	.names > span {
+		display: flex;
+		align-items: center;
+		gap: calc(5 * var(--u));
+		padding: calc(1 * var(--u)) calc(8 * var(--u));
+		border: 1px solid rgb(var(--tint), 0.35);
+		border-radius: calc(12 * var(--u));
+		background: rgb(var(--tint), 0.15);
+	}
+	.names b {
+		font-weight: 500;
+	}
+	.names small {
+		font-size: calc(11 * var(--u));
+	}
+	.band {
+		position: absolute;
+		top: calc(86 * var(--u));
+		right: 0;
+		left: 0;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: calc(36 * var(--u));
+		padding: calc(3 * var(--u)) calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		background: #121212;
+		font-size: calc(12 * var(--u));
+	}
+	/* The log stays at its end: what is said last pushes the rest up. */
+	.log {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: calc(12 * var(--u));
+		overflow: hidden;
+		padding: calc(16 * var(--u)) calc(24 * var(--u));
+	}
+	.log > * {
+		flex: none;
+	}
+	/* Until the log is full, it starts at the top. */
+	.log::after {
+		flex: 1 1 0;
+		margin-top: calc(-12 * var(--u));
+		content: "";
+	}
+	.subject {
+		padding: calc(10 * var(--u)) calc(14 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: #12121299;
+	}
+	.subject small {
+		font-weight: 500;
+	}
+	.turn {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: calc(6 * var(--u));
+	}
+	.turn.right {
+		align-items: flex-end;
+	}
+	.who {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.who small {
+		font-weight: 400;
+	}
+	.right .who {
+		flex-direction: row-reverse;
+	}
+	.last {
+		padding: 0 calc(5 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: #262626;
+		font-size: calc(10 * var(--u));
+	}
+	.says {
+		max-width: 72%;
+		padding: calc(9 * var(--u)) calc(14 * var(--u));
+		border: 1px solid rgb(var(--tint), 0.35);
+		border-radius: calc(14 * var(--u));
+		background: rgb(var(--tint), 0.06);
+		line-height: 1.625;
+	}
+	.aside {
+		max-width: 72%;
+		padding: calc(7 * var(--u)) calc(12 * var(--u));
+		border: 1px dashed var(--edge);
+		border-radius: calc(14 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.aside b {
+		margin-right: calc(8 * var(--u));
+		font-weight: 500;
+	}
+	.you {
+		align-self: center;
+		width: 74%;
+		padding: calc(10 * var(--u)) calc(16 * var(--u));
+		border: calc(2 * var(--u)) solid #e5e5e566;
+		border-radius: calc(14 * var(--u));
+		background: #e5e5e514;
+	}
+	.you b {
+		font-size: calc(12 * var(--u));
+	}
+	.note {
+		align-self: center;
+		padding: calc(3 * var(--u)) calc(12 * var(--u));
+		border-radius: calc(14 * var(--u));
+		background: #1c1c1c;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	:global([data-playing]) .comes {
+		animation: say-comes 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes say-comes {
+		from {
+			margin-bottom: calc(-40 * var(--u));
+			opacity: 0;
+		}
+	}
+	.minutes {
+		position: relative;
+		margin-top: calc(8 * var(--u));
+		padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+		background: #121212;
+	}
+	.title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: calc(30 * var(--u));
+		margin-bottom: calc(10 * var(--u));
+		padding-bottom: calc(8 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	/* Where the camera goes: what is written on it. */
+	.decided {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(560 * var(--u));
+	}
+	.points {
+		display: flex;
+		flex-direction: column;
+		gap: calc(10 * var(--u));
+	}
+	:global([data-playing]) .points > div {
+		animation: appear 0.4s calc(var(--i) * 0.16s) ease-out backwards;
+	}
+	ul {
+		margin: calc(2 * var(--u)) 0 0;
+		padding-left: calc(20 * var(--u));
+		color: #d4d4d4;
+		list-style: disc;
+	}
+	.speak {
+		--icon: 14;
+		display: flex;
+		flex: none;
+		gap: calc(8 * var(--u));
+		padding: calc(10 * var(--u)) calc(24 * var(--u));
+		border-top: 1px solid var(--edge);
+		background: #12121280;
+	}
+	.speak .field {
+		flex: 1;
+		height: calc(36 * var(--u));
+	}
+	.hand,
+	.send {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		height: calc(36 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(8 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.hand i,
+	.send i {
+		position: absolute;
+	}
+	.hand:has(i:not([hidden])) {
+		border-color: #fe9a0080;
+		background: #fe9a0026;
+		color: #ffd230;
+	}
+	.send {
+		padding: 0 calc(14 * var(--u));
+		background: var(--primary);
+		color: var(--on-primary);
+		font-size: calc(14 * var(--u));
+		opacity: 0.5;
+	}
+	.send:has(i:not([hidden])) {
+		opacity: 1;
+	}
+	@container (max-width: 560px) {
+		.meetings {
+			display: none;
+		}
+		.about:has(~ .sure:not([hidden])) {
+			display: none;
+		}
+		.sure {
+			flex: 1;
+			margin-right: 0;
+		}
+		.sure > .primary {
+			margin-left: auto;
+		}
+	}
+</style>

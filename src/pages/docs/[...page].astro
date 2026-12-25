@@ -8,8 +8,16 @@ import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../components/Copy.astro";
+import Answers from "../../components/docs/Answers.astro";
+import Doctor from "../../components/docs/Doctor.astro";
+import Messages from "../../components/docs/Messages.astro";
 import PageList from "../../components/docs/PageList.astro";
 import { type Doc, docs } from "../../components/docs/pages.ts";
+import Screen from "../../components/docs/Screen.astro";
+import Search from "../../components/docs/Search.astro";
+import SearchButton from "../../components/docs/SearchButton.astro";
+import Trouble from "../../components/docs/Trouble.astro";
+import Ways from "../../components/docs/Ways.astro";
 import Page from "../../layouts/Page.astro";
 
 export async function getStaticPaths() {
@@ -23,24 +31,57 @@ interface Props {
 }
 const { doc, previous, next } = Astro.props;
 const { Content, headings } = await render(doc.entry);
+/** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
+const [start, ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
+const drawn = { answers: Answers, doctor: Doctor, messages: Messages, trouble: Trouble };
+/** These are of the list under them: the numbers on the screen are its numbers. */
+const listed: Record<string, typeof Screen> = { screen: Screen, ways: Ways };
+const pictures = rest.flatMap((name, i) => {
+	if (i % 2) return [];
+	const html = rest[i + 1] ?? "";
+	const Listed = listed[name];
+	const block = Listed ? /<\/[ou]l>/ : name === "doctor" ? /<\/pre>/ : undefined;
+	const end = block?.exec(html);
+	const list = end ? end.index + end[0].length : 0;
+	return [{ Listed, Picture: drawn[name as keyof typeof drawn], list: html.slice(0, list), after: html.slice(list) }];
+});
 const parts = headings.filter(({ depth }) => depth === 2);
+const trail = {
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "Docs", item: new URL("/docs/", Astro.site) },
+		{ "@type": "ListItem", position: 2, name: doc.title },
+	],
+};
 ---
 
-<Page title={`${doc.title} — Gasho Docs`} description={doc.about}>
+<Page title={`${doc.title} — Gasho Docs`} description={doc.about} data={trail}>
 	<div class="docs wrap">
+		<div class="narrow"><SearchButton /></div>
 		<details class="menu">
 			<summary><Plus size={16} />{doc.title}</summary>
 			<PageList />
 		</details>
-		<div class="list"><PageList /></div>
+		<div class="list"><SearchButton /><PageList /></div>
 
 		<div>
-			<article class="prose"><Content /></article>
+			<article class="prose" id="content" tabindex="-1">
+				{pictures.length === 0 && <Content />}
+				{pictures.length > 0 && <Fragment set:html={start} />}
+				{
+					pictures.map(({ Listed, Picture, list, after }) => (
+						<>
+							{Listed ? <Listed><Fragment set:html={list} /></Listed> : <Picture headings={headings} html={list} />}
+							<Fragment set:html={after} />
+						</>
+					))
+				}
+			</article>
 			<footer>
 				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />前のページ</span>{previous.title}</a>}
 				{next && <a class="turn next" href={next.href}><span>次のページ<ArrowRight size={14} /></span>{next.title}</a>}
 				<p>
-					まちがいや足りないことは、<a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> で知らせてください。<a href={`https://github.com/4rtofl/Gasho/blob/main/docs/${doc.entry.id}.md`}>このページの Markdown</a>
+					まちがいや足りないことは <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> で知らせ、質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A</a> で聞いてください。<a href={`/docs/${doc.entry.id}.md`}>このページの Markdown</a>
 				</p>
 			</footer>
 		</div>
@@ -49,31 +90,43 @@ const parts = headings.filter(({ depth }) => depth === 2);
 			parts.length > 1 && (
 				<nav class="parts" aria-label="このページの内容">
 					<p>このページの内容</p>
-					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul>
+					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`} data-phrases>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
 				</nav>
 			)
 		}
 	</div>
 	<Copy />
+	<Search />
 </Page>
+
+<script>
+	import { follow } from "../../components/docs/parts.ts";
+	const parts = document.querySelector<HTMLElement>(".parts");
+	if (parts) follow(parts);
+</script>
 
 <style>
 	.docs {
 		display: grid;
 		grid-template-columns: 224px minmax(0, 1fr) 208px;
 		align-items: start;
-		gap: 0 64px;
+		gap: 0 56px;
 		padding-bottom: 130px;
 	}
 	.list,
 	.parts {
 		position: sticky;
-		top: 0;
-		max-height: 100vh;
+		top: var(--over, 0px);
+		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+		max-height: calc(100vh - var(--over, 0px));
 		overflow: hidden auto;
 		scrollbar-width: none;
 	}
-	.menu {
+	.list {
+		padding-top: 24px;
+	}
+	.menu,
+	.narrow {
 		display: none;
 	}
 	.parts {
@@ -86,13 +139,35 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		color: var(--ink-soft);
 		font-size: 12.5px;
 	}
+	.parts ul {
+		position: relative;
+		border-left: 1px solid var(--rule);
+	}
 	.parts a {
 		display: block;
-		padding: 5px 0;
+		padding: 5px 0 5px 16px;
 		color: var(--ink-soft);
 	}
-	.parts a:hover {
+	.parts a:hover,
+	.parts [aria-current] {
 		color: var(--ink);
+	}
+	/* Beside the part that is read. */
+	.parts ul::before {
+		position: absolute;
+		top: 0;
+		left: -1px;
+		width: 1px;
+		height: 1px;
+		background: var(--ink);
+		transform: translateY(var(--from, 0)) scaleY(var(--long, 0));
+		transform-origin: top;
+		content: "";
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.parts ul::before {
+			transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
 	}
 
 	.prose {
@@ -159,9 +234,13 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		.list {
 			display: none;
 		}
+		.narrow {
+			display: block;
+			margin-top: 18px;
+		}
 		.menu {
 			display: block;
-			margin-top: 20px;
+			margin-top: 14px;
 			border-block: 1px solid var(--rule);
 		}
 		.menu summary {
@@ -177,6 +256,25 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		}
 		.prose {
 			padding-top: 38px;
+		}
+	}
+	@media print {
+		.docs {
+			display: block;
+			padding: 0;
+		}
+		.narrow,
+		.menu,
+		.list,
+		.parts,
+		.docs footer {
+			display: none;
+		}
+		.prose :global(a[href^="http"])::after {
+			color: var(--ink-soft);
+			content: " (" attr(href) ")";
+			font-size: 0.8em;
+			overflow-wrap: anywhere;
 		}
 	}
 	@media (max-width: 480px) {
@@ -236,6 +334,11 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		.code pre {
 			margin: 0;
 		}
+		/* A command is seen to its end: copied, it is one line all the same. */
+		pre:is([data-language="sh"], [data-language="text"], [data-language="plaintext"], [data-language="powershell"]) {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
 		li > p:first-child {
 			margin-top: 0;
 		}
@@ -248,6 +351,9 @@ const parts = headings.filter(({ depth }) => depth === 2);
 		}
 		li + li {
 			margin-top: 8px;
+		}
+		li:has(> :is(pre, .code)) + li {
+			margin-top: 20px;
 		}
 		li::marker {
 			color: var(--ink-faint);
@@ -319,6 +425,10 @@ const parts = headings.filter(({ depth }) => depth === 2);
 			td + td {
 				margin-top: 5px;
 				color: var(--ink-soft);
+			}
+			/* A line can end between two of them, also before a "/". */
+			td > code {
+				display: inline-block;
 			}
 			td[data-label]::before {
 				content: attr(data-label) "：";

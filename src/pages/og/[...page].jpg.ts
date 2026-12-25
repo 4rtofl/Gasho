@@ -1,0 +1,51 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import type { APIRoute, GetStaticPaths } from "astro";
+import { changelog } from "../../components/changelog/releases";
+import { docs } from "../../components/docs/pages";
+import { groups } from "../../components/faq/questions";
+import { plugins } from "../../components/plugins/catalog";
+import { image } from "../../og/image";
+import { type Card, pages, rows } from "../../og/pages";
+import { pictures } from "../../og/plugins";
+import { phrases } from "../../phrases";
+
+/** A title on lines of up to eight letters, broken between phrases. */
+const lines = (title: string) => {
+	const all = [""];
+	const long = (text: string) => [...text].reduce((sum, letter) => sum + (letter < "\u0100" ? 0.55 : 1), 0);
+	for (const part of phrases(title)
+		.replaceAll("&nbsp;", " ")
+		.split(/<wbr>|(?<=[a-z]) (?=[A-Z0-9])/)) {
+		const last = all.length - 1;
+		const joined = [all[last], part].filter(Boolean).join(/[a-z]$/.test(all[last] ?? "") ? " " : "");
+		if (all[last] && long(joined) > 8) all.push(part);
+		else all[last] = joined;
+	}
+	return all;
+};
+
+/** An image for every page that has a header. It is at the page's own address, under /og/. */
+export const getStaticPaths = (async () => {
+	const versions = (await changelog()).flatMap((row) => (row.kind === "release" ? [row.version] : []));
+	const cards: Record<string, Card> = pages(
+		groups.flatMap(({ questions }) => questions.map(({ q }) => q)),
+		versions,
+		plugins.map(({ name }) => name),
+	);
+	for (const { id, name, does } of plugins) {
+		const picture = pictures[id];
+		if (!picture) throw new Error(`プラグイン ${id} の、共有したときの絵がありません（src/og/plugins.ts）`);
+		cards[`plugins/${id}`] = { tag: "プラグイン", title: lines(name), about: does, picture: picture() };
+	}
+	for (const { entry, title, path } of (await docs()).flatMap(({ docs }) => docs)) {
+		const heads = [...(entry.body ?? "").matchAll(/^## (.+)$/gm)].map(([, head = ""]) => head.replaceAll("`", ""));
+		cards[path ? `docs/${path}` : "docs"] = { tag: "Docs", title: lines(title), picture: rows(heads) };
+	}
+	return Object.entries(cards).map(([page, card]) => ({ params: { page }, props: { card } }));
+}) satisfies GetStaticPaths;
+
+export const GET: APIRoute<{ card: Card }> = async ({ props }) =>
+	new Response(new Uint8Array(await image(props.card)), { headers: { "Content-Type": "image/jpeg" } });

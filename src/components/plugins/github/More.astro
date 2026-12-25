@@ -1,0 +1,193 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The two other panels, which the film does not open: a board of GitHub Projects, and a package with its versions.
+import Box from "@lucide/astro/icons/box";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import CircleDot from "@lucide/astro/icons/circle-dot";
+import Copy from "@lucide/astro/icons/copy";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import More from "../kit/More.astro";
+
+const issue = { icon: CircleDot, color: "#00d492" };
+const pull = { icon: GitPullRequest, color: "#00d492" };
+const closed = { icon: CircleCheck, color: "#a684ff" };
+const board = [
+	{
+		name: "Todo",
+		color: "#00d492",
+		cards: [
+			{ ...issue, title: "招待の一覧に、期限を出す", number: 48, who: "" },
+			{ ...issue, title: "一覧を CSV で書き出す", number: 50, who: "" },
+		],
+	},
+	{
+		name: "In Progress",
+		color: "#fdc700",
+		cards: [
+			{ ...pull, title: "登録の画面を作る", number: 46, who: "you" },
+			{ ...issue, title: "パスワードが違うときに何も出ない", number: 40, who: "you" },
+		],
+	},
+	{
+		name: "Done",
+		color: "#a684ff",
+		cards: [{ ...closed, title: "画像を WebP に替える", number: 24, who: "sora" }],
+	},
+];
+const versions = [
+	["1.9.0", "3 日前"],
+	["1.8.2", "7 日前"],
+	["1.8.1", "14 日前"],
+];
+---
+
+<More title="Projects と Packages も、同じ所で開きます" text="どちらもセッションのヘッダーにあり、押すと右のパネルに出ます。読むには gh のログインに権限を足すことがあり、そのときは、打つコマンドがパネルに出ます。">
+	<div class="sides">
+		<div>
+			<div class="panel board" role="img" aria-label="Projects のボード。Todo・In Progress・Done の列に、Issue と PR のカードが並ぶ">
+				{
+					board.map(({ name, color, cards }) => (
+						<div class="column">
+							<p><i style={`background: ${color}`} />{name}<span>{cards.length}</span></p>
+							{cards.map(({ icon: Icon, color, title, number, who }) => (
+								<div class="card"><Icon size={14} color={color} /><b>{title}</b><small>#{number} {who}</small></div>
+							))}
+						</div>
+					))
+				}
+			</div>
+			<h3>Projects</h3>
+			<p class="about">列の分け方は、Status のほか、イテレーションや、選択肢から選ぶ項目に替えられます。</p>
+		</div>
+		<div>
+			<div class="panel package" role="img" aria-label="Packages のパッケージ。入れるコマンドと、版の一覧が出る">
+				<p class="name"><Box size={16} color="#00bcff" />@example/sample-kit</p>
+				<small>新しい版を入れる</small>
+				<p class="command"><span>npm install @example/sample-kit@1.9.0 --registry=https://npm.pkg.github.com</span><Copy size={14} /></p>
+				<small>版</small>
+				{versions.map(([version, ago]) => <p class="version">{version}<span>{ago}</span></p>)}
+			</div>
+			<h3>Packages</h3>
+			<p class="about">npm とコンテナーは、いちばん新しい版を入れるコマンドを、そのままコピーできます。</p>
+		</div>
+	</div>
+</More>
+
+<style>
+	.panel {
+		height: 280px;
+		overflow: hidden;
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+		background: #0a0a0a;
+		color: #e2e2e2;
+		font-size: 13px;
+		line-height: 1.6;
+	}
+	.board {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 10px;
+		padding: 14px;
+	}
+	.column {
+		border: 1px solid #ffffff1a;
+		border-radius: 12px;
+		background: #0d0d0d;
+	}
+	.column > p {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		padding: 7px 12px;
+		border-bottom: 1px solid #ffffff1a;
+		font-size: 12px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.column i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+	}
+	.column span {
+		margin-left: auto;
+		color: #a1a1a1;
+	}
+	.card {
+		display: grid;
+		grid-template-columns: 14px minmax(0, 1fr);
+		gap: 2px 7px;
+		margin: 8px;
+		padding: 8px 10px;
+		border: 1px solid #ffffff1a;
+		border-radius: 10px;
+		background: #121212;
+		font-size: 12px;
+	}
+	.card :global(svg) {
+		margin-top: 3px;
+	}
+	.card b {
+		font-weight: 500;
+	}
+	.card small {
+		grid-column: 2;
+	}
+	.panel small {
+		color: #a1a1a1;
+		font-size: 11.5px;
+	}
+	.package {
+		padding: 16px 18px;
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 14px;
+		font: 500 15px / 1.6 var(--mono);
+	}
+	.command {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		margin: 5px 0 14px;
+		padding: 7px 11px;
+		border: 1px solid #ffffff1a;
+		border-radius: 10px;
+		background: #121212;
+		font: 400 12px / 1.6 var(--mono);
+		word-break: break-all;
+	}
+	.command :global(svg) {
+		flex: none;
+		margin-top: 3px;
+		color: #a1a1a1;
+	}
+	.version {
+		display: flex;
+		justify-content: space-between;
+		padding: 5px 0;
+		border-bottom: 1px solid #ffffff14;
+		font: 400 13px / 1.6 var(--mono);
+	}
+	.version:last-child {
+		border-bottom: 0;
+	}
+	.version span {
+		color: #a1a1a1;
+		font-family: var(--font);
+	}
+	@media (max-width: 860px) {
+		.board {
+			grid-template-columns: repeat(3, 210px);
+		}
+		.command {
+			font-size: 11px;
+		}
+	}
+</style>

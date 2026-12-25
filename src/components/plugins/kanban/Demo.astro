@@ -1,0 +1,38 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import SquareKanban from "@lucide/astro/icons/square-kanban";
+import Film from "../../film/Film.astro";
+import { WINDOW } from "../kit/look.ts";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Screen from "./Screen.astro";
+
+const idle = [{ is: "idle" as const }];
+const states = {
+	"login-error": idle,
+	"sign-up": idle,
+	"update-deps": idle,
+	readme: [
+		{ is: "busy" as const, when: during(["board", "returned"]) },
+		{ is: "waiting" as const, when: during(["returned"]) },
+	],
+	"og-image": [
+		{ is: "idle" as const, when: during(["board", "handed"]) },
+		{ is: "busy" as const, when: during(["handed", "shipped"]) },
+		{ is: "idle" as const, when: during(["shipped"]) },
+	],
+};
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={WINDOW}
+	phone={[520, 660]}
+	label="カンバン。readme のエージェントが答えを待つと、カードが「自分の番」に戻る。og-image のカードから「Issue を実装する」を送ると、「エージェント作業中」の列へ移り、PR ができると「GitHub 待ち」へ移る"
+>
+	<Window item={{ icon: SquareKanban, label: "カンバン" }} states={states}><Screen /></Window>
+</Film>

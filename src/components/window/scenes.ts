@@ -2,110 +2,125 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { film, typing } from "../film/script.ts";
 import type { TopicId } from "../home/topics.ts";
 
-export interface Beat {
-	/** What is so from here on. The parts of the window refer to it (`during`). */
-	moment: string;
-	/** In ms, from the start of the scene. */
-	at: number;
-	/** The part the pointer presses to bring it about (`data-spot`). */
-	press?: string;
-	/** What it is about: that line stays bright until another topic, or until the end of the scene. */
-	topic?: TopicId;
-}
-export interface Scene {
-	name: string;
-	about: string;
-	/** In ms. */
-	length: number;
-	beats: readonly Beat[];
-}
+const about = (topic: TopicId) => topic;
 
-/**
- * The introduction: what happens in the app's window, and when. How the window looks follows from the moment alone, so
- * every scene can be played by itself. Each goes on from where the one before it ends.
- */
-export const scenes = [
-	{
-		name: "指示する",
-		about: "頼んだ作業が、どこまで進んだかが見えます。",
-		length: 10200,
-		beats: [
-			{ moment: "empty", at: 0 },
-			{ moment: "asking", at: 900, press: "ask" },
-			{ moment: "asked", at: 3400, press: "send" },
-			{ moment: "found", at: 4500 },
-			{ moment: "fixed", at: 5400 },
-			{ moment: "tested", at: 6300 },
-			{ moment: "opened", at: 7200 },
-		],
-	},
-	{
-		name: "画面を変える",
-		about: "カンバンを足して、並べ方を会話で変えます。",
-		length: 13200,
-		beats: [
-			{ moment: "plugins", at: 900, press: "plugins" },
-			{ moment: "installing", at: 2300, press: "install", topic: "plugins" },
-			{ moment: "installed", at: 3200 },
-			{ moment: "board", at: 4600, press: "board", topic: "board" },
-			{ moment: "arranging", at: 5700, press: "arrange" },
-			{ moment: "arranged", at: 7800, press: "send" },
-			{ moment: "moved", at: 9200 },
-		],
-	},
-	{
-		name: "動きを決める",
-		about: "レビューが付いたら、直して返事をさせます。",
-		length: 12600,
-		beats: [
-			{ moment: "reaction", at: 900, press: "reaction", topic: "triggers" },
-			{ moment: "teaching", at: 1900, press: "teach" },
-			{ moment: "taught", at: 3900, press: "send" },
-			{ moment: "registered", at: 5000 },
-			{ moment: "reviewed", at: 7000 },
-			{ moment: "replying", at: 8000 },
-			{ moment: "replied", at: 9200 },
-		],
-	},
-	{
-		name: "場所を選ぶ",
-		about: "動かすマシンとエージェントを選んで、起動します。",
-		length: 14200,
-		beats: [
-			{ moment: "home", at: 900, press: "home" },
-			{ moment: "launcher", at: 2300, press: "new" },
-			{ moment: "machines", at: 3300, press: "machine", topic: "machines" },
-			{ moment: "machine", at: 4300, press: "gpu-server" },
-			{ moment: "agents", at: 5200, press: "agent", topic: "agents" },
-			{ moment: "agent", at: 6200, press: "codex" },
-			{ moment: "launching", at: 7200, press: "launch" },
-			{ moment: "launched", at: 8300 },
-			{ moment: "continuing", at: 9300, press: "ask" },
-			{ moment: "continued", at: 11300, press: "send" },
-		],
-	},
-] as const satisfies readonly Scene[];
+/** What is typed in the introduction. */
+export const requests = {
+	fix: "落ちるのを直して、PR を出して",
+	arrange: "全部「自分の番」にあるので、進み具合で列に分けて",
+	teach: "変更の要求が付いたら、直して返事をして",
+	add: "送る前に、確認の画面を出して",
+} as const;
+/** When a request that is typed from a time on can be sent. */
+const typed = (at: number, request: string) => at + typing(request) + 450;
 
-export type Moment = (typeof scenes)[number]["beats"][number]["moment"];
+const send = {
+	fix: typed(1900, requests.fix),
+	arrange: typed(9000, requests.arrange),
+	teach: typed(2600, requests.teach),
+	add: typed(7950, requests.add),
+};
 
-/** From one moment until another, or to the end. */
-export type Span = readonly [from: Moment, until?: Moment | undefined];
-
-const moments: string[] = scenes.flatMap(({ beats }) => beats.map(({ moment }) => moment));
-
-/** Where the window stands still until the introduction is played: the end of the first scene. */
-const still = scenes[0].beats.length - 1;
-
-/** The attributes of a part that is there during these moments only. */
-export function during(...spans: Span[]) {
-	const bounds = spans.map(([from, until]) => ({
-		from: moments.indexOf(from),
-		until: until ? moments.indexOf(until) : moments.length,
-	}));
-	return {
-		"data-during": bounds.map(({ from, until }) => `${from}-${until}`).join(" "),
-		hidden: !bounds.some(({ from, until }) => from <= still && still < until),
-	};
-}
+/** The introduction. Each scene goes on from where the one before it ends. A `cue` is the topic whose line is bright. */
+export const { scenes, still, during } = film(
+	[
+		{
+			name: "指示する",
+			length: send.fix + 9400,
+			beats: [
+				{ at: 0, moment: "empty" },
+				{ at: 400, look: { at: "composer", zoom: 1.72, phone: 1.66 } },
+				{ at: 1900, moment: "asking", press: "ask" },
+				{ at: send.fix, moment: "asked", press: "send" },
+				{ at: send.fix + 100, look: { at: "steps", zoom: 2.2, phone: 1.6 } },
+				{ at: send.fix + 1600, moment: "found" },
+				{ at: send.fix + 2450, moment: "fixed" },
+				{ at: send.fix + 3450, moment: "tested" },
+				{ at: send.fix + 4450, moment: "created" },
+				// Away from the steps before the answer comes, which is wider.
+				{ at: send.fix + 4550, look: { at: ["steps", "composer"], zoom: 1.45, phone: 1.6, over: 850 } },
+				{ at: send.fix + 5400, moment: "opened", look: { at: "answer", zoom: 1.45, phone: 1.6 } },
+				{ at: send.fix + 7900, look: {} },
+			],
+		},
+		{
+			name: "画面を変える",
+			length: send.arrange + 10800,
+			beats: [
+				{ at: 0, moment: "start" },
+				{ at: 900, moment: "plugins", press: "plugins" },
+				{ at: 1000, look: { at: "kanban", zoom: 1.8, phone: 1.6, over: 1300 } },
+				{ at: 3000, moment: "installing", press: "install", cue: about("plugins") },
+				{ at: 3500, moment: "installed" },
+				// From the plugin to what it has added to the menu.
+				{ at: 3600, look: { at: ["menu", "board"], zoom: 1, phone: 1.6, over: 800 } },
+				{ at: 5000, moment: "board", press: "board", cue: about("board") },
+				{ at: 5100, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1200 } },
+				{ at: 6900, moment: "making", press: "make" },
+				// Only the panel, until its rule moves the cards.
+				{ at: 7000, look: { at: "request", zoom: 2.6, phone: 1.64, over: 1500 } },
+				{ at: 9000, moment: "arranging", press: "arrange" },
+				{ at: send.arrange, moment: "arranged", press: "send" },
+				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.6, phone: 1.59, over: 950 } },
+				{ at: send.arrange + 1400, moment: "rewriting" },
+				{ at: send.arrange + 2400, moment: "arrangement", look: { at: "code", zoom: 2.415, phone: 1.92, over: 800 } },
+				{ at: send.arrange + 4300, look: { at: "sorting", zoom: 1.733, phone: 1.59, over: 1600 } },
+				{ at: send.arrange + 5900, moment: "moved" },
+				{ at: send.arrange + 8100, look: { over: 900 } },
+				{ at: send.arrange + 9600, moment: "closed", press: "close" },
+			],
+		},
+		{
+			name: "動きを決める",
+			length: send.teach + 10600,
+			beats: [
+				{ at: 0, moment: "calm" },
+				{ at: 700, moment: "reaction", press: "reaction", cue: about("triggers") },
+				{ at: 800, look: { at: "teaching", zoom: 1.57, phone: 1.6 } },
+				{ at: 2600, moment: "teaching", press: "teach" },
+				{ at: send.teach, moment: "taught", press: "send" },
+				{ at: send.teach + 200, look: { at: "rule", zoom: 1.57, phone: 1.6 } },
+				{ at: send.teach + 1700, moment: "registered" },
+				{ at: send.teach + 3600, moment: "later" },
+				{ at: send.teach + 3800, look: { at: "event", zoom: 1.95, phone: 1.6, over: 700 } },
+				{ at: send.teach + 4600, moment: "reviewed" },
+				{ at: send.teach + 5400, moment: "reading" },
+				{ at: send.teach + 6400, moment: "replying" },
+				{ at: send.teach + 7400, moment: "replied" },
+				{ at: send.teach + 9500, look: {} },
+			],
+		},
+		{
+			name: "並べて動かす",
+			length: send.add + 8000,
+			beats: [
+				{ at: 0, moment: "pause" },
+				{ at: 700, moment: "home", press: "home" },
+				{ at: 1900, moment: "launcher", press: "new" },
+				{ at: 1950, look: { at: "dialog", zoom: 1.8, phone: 1.5, over: 900 } },
+				{ at: 3700, moment: "machines", press: "machine", cue: about("machines") },
+				{ at: 4500, moment: "machine", press: "gpu-server" },
+				{ at: 5050, moment: "agents", press: "agent", cue: about("agents") },
+				{ at: 5850, moment: "agent", press: "codex" },
+				{ at: 6450, moment: "launching", press: "launch" },
+				{ at: 6650, look: { over: 600 } },
+				{ at: 7250, moment: "launched", look: { at: "composer", zoom: 1.6, phone: 1.59, over: 700 } },
+				{ at: 7950, moment: "adding", press: "ask" },
+				{ at: send.add, moment: "added", press: "send" },
+				{ at: send.add + 200, look: { at: "opening", zoom: 1.6, phone: 1.59, over: 800 } },
+				{ at: send.add + 1200, look: { over: 700 } },
+				{ at: send.add + 2400, moment: "overview", press: "home" },
+				{ at: send.add + 2700, look: { at: ["counts", "sessions"], zoom: 1.25, phone: 1.66 } },
+				{ at: send.add + 4600, moment: "waiting" },
+				// As it started, for when it starts again.
+				{ at: send.add + 6700, look: { over: 900 } },
+			],
+		},
+	],
+	// When it runs and what is asked for, and what has come of it.
+	{ moment: "waiting", look: { at: ["counts", "sessions"], zoom: 1, tablet: 1.25, phone: 1.66 } },
+);
+export type Moment = Parameters<typeof during>[number][0];

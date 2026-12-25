@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The agent's answer to a turn: the conclusion first.
+// The agent's answer to a turn: the conclusion first. It comes in line by line.
 import Copy from "@lucide/astro/icons/copy";
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 
@@ -15,10 +15,12 @@ interface Props {
 const { state, conclusion } = Astro.props;
 ---
 
-<div class="answer appears">
+<div class="answer">
 	<div class="from"><b>Claude</b><span>{state}</span></div>
-	<div class="conclusion">{conclusion}</div>
-	<slot />
+	<div class="said">
+		<div class="conclusion">{conclusion}</div>
+		<slot />
+	</div>
 	<div class="actions"><Copy /><RotateCcw /><slot name="action" /></div>
 </div>
 
@@ -74,5 +76,37 @@ const { state, conclusion } = Astro.props;
 		gap: calc(18 * var(--u));
 		margin-top: calc(14 * var(--u));
 		color: #8a8a8a;
+	}
+
+	/* Not `--line`, which is a color of the page. */
+	:global([data-playing]) .said :global(:is(.conclusion, p, li, tr, .line)) {
+		animation: say 0.3s calc(0.15s + (var(--after, 0) + var(--row, 0)) * 0.17s) ease-out backwards;
+	}
+	.said > :global(:nth-child(2)) {
+		--after: 1;
+	}
+	.said > :global(:nth-child(3)) {
+		--after: 2;
+	}
+	.said > :global(:nth-child(4)) {
+		--after: 5;
+	}
+	.said :global(:is(li, tr):nth-child(2)) {
+		--row: 1;
+	}
+	.said :global(:is(li, tr):nth-child(3)) {
+		--row: 2;
+	}
+	.said :global(:is(li, tr):nth-child(4)) {
+		--row: 3;
+	}
+	@keyframes say {
+		from {
+			opacity: 0;
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0);
+		}
 	}
 </style>

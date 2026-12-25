@@ -1,0 +1,98 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+/** What `gasho-daemon doctor` says, from the block of text of the page: in a narrow window its columns do not break in the middle of a word. */
+interface Props {
+	html: string;
+}
+const lines = Astro.props.html
+	.replace(/<[^>]+>/g, "")
+	.split("\n")
+	.map((line) => line.trim())
+	.filter((line) => line !== "");
+const rows: { mark: string; name: string; found: string; fix?: string }[] = [];
+const said: string[] = [];
+for (const line of lines) {
+	const [, mark, name, found] = line.match(/^([✓✗!]) (.+?) {2,}(.+)$/) ?? [];
+	const last = rows.at(-1);
+	if (mark && name && found) rows.push({ mark, name, found });
+	else if (line.startsWith("→") && last) last.fix = line.slice(1).trim();
+	else said.push(line);
+}
+const [title, ...end] = said;
+---
+
+<div class="doctor">
+	<p>{title}</p>
+	<ul>
+		{
+			rows.map(({ mark, name, found, fix }) => (
+				<li class:list={{ bad: mark !== "✓" }}>
+					<span class="mark">{mark}</span><b>{name}</b><span class="found">{found}</span>
+					{fix && <span class="fix">→ {fix}</span>}
+				</li>
+			))
+		}
+	</ul>
+	{end.map((line) => <p>{line}</p>)}
+</div>
+
+<style>
+	.doctor {
+		margin: 20px 0;
+		padding: 18px 20px;
+		border: 1px solid var(--rule);
+		border-radius: 10px;
+		background: var(--inset);
+		font: 13.5px / 1.7 var(--mono);
+	}
+	.doctor > p {
+		margin: 0;
+		color: var(--ink-soft);
+	}
+	.doctor > ul {
+		margin: 12px 0;
+		padding: 0;
+		list-style: none;
+	}
+	.doctor > ul > li {
+		display: grid;
+		grid-template-columns: 22px 132px minmax(0, 1fr);
+		margin: 0;
+		padding: 3px 0;
+		color: var(--ink-soft);
+	}
+	li::before {
+		display: none;
+	}
+	b {
+		font-weight: 400;
+	}
+	.doctor > ul > .bad {
+		margin: 6px 0;
+		padding: 9px 0;
+		border-block: 1px solid var(--rule);
+		color: var(--ink);
+	}
+	.bad b {
+		font-weight: 600;
+	}
+	.fix {
+		grid-column: 3;
+	}
+	@media (max-width: 640px) {
+		.doctor {
+			padding: 16px;
+			font-size: 13px;
+		}
+		.doctor > ul > li {
+			grid-template-columns: 22px minmax(0, 1fr);
+		}
+		.found,
+		.fix {
+			grid-column: 2;
+		}
+	}
+</style>

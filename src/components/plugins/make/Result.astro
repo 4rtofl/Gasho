@@ -1,0 +1,127 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The end of a conversation, and what the plugin puts below it after a step: nothing yet, two buttons, or three.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import { asStyle, themes } from "../kit/themes.ts";
+import { another, requests } from "./sample.ts";
+
+interface Props {
+	/** How many buttons there are. Without it, the page's script sets data-made on what is around it. */
+	made?: 2 | 3;
+}
+const { made } = Astro.props;
+---
+
+<div class="result" style={asStyle(themes.gasho)} data-made={made} role="img" aria-label={`Gasho の会話の下に、ボタンが ${made ?? 3} つ並ぶ`}>
+	<div class="answer">
+		<p class="from"><b>Claude</b><span>完了 13:52 · 12 分</span></p>
+		<b class="title">生年月日をチェックするようにしました</b>
+		<p>先の日付を入れると、登録できません。</p>
+	</div>
+	<div class="place">
+		{!made && <code>conversationEnd</code>}
+		{[...requests, another].map((text) => <span>{text}</span>)}
+	</div>
+	<div class="field"><span>続けて指示する</span><i><ArrowUp size={15} /></i></div>
+</div>
+
+<style>
+	.result {
+		padding: 28px 26px 24px;
+		border-radius: 14px;
+		background: var(--paper);
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: var(--text);
+		font: 14px / 1.6 var(--app-font);
+	}
+	.answer {
+		padding: 16px 18px;
+		border: 1px solid var(--edge);
+		border-radius: 16px;
+		background: var(--surface);
+	}
+	.from {
+		display: flex;
+		justify-content: space-between;
+		font-size: 12.5px;
+	}
+	.from span,
+	.field {
+		color: var(--soft);
+	}
+	b {
+		font-weight: 600;
+	}
+	.title {
+		display: block;
+		margin: 8px 0 2px;
+		font-size: 15.5px;
+	}
+	.place {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		min-height: 30px;
+		margin: 16px 0 20px;
+	}
+	.place span {
+		padding: 4px 10px;
+		border: 1px solid var(--edge);
+		border-radius: 10px;
+		font-size: 12px;
+		transition:
+			opacity 0.35s,
+			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	/* Before there is anything, where it is going to be. */
+	.place code {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		border: 1px dashed #ffffff40;
+		border-radius: 10px;
+		color: var(--soft);
+		font-size: 12px;
+		opacity: 0;
+		transition: opacity 0.35s;
+	}
+	:global([data-made="0"]) .place code {
+		opacity: 1;
+	}
+	:global([data-made="0"]) .place span,
+	:global([data-made="2"]) .place span:last-child {
+		opacity: 0;
+		translate: 0 8px;
+	}
+	.result[data-made="2"] .place span:last-child {
+		display: none;
+	}
+	.field {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 7px 7px 7px 18px;
+		border: 1px solid var(--edge);
+		border-radius: 26px;
+		background: var(--surface);
+	}
+	.field i {
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: var(--hover);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.place span,
+		.place code {
+			transition: none;
+		}
+	}
+</style>

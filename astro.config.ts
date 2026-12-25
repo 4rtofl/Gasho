@@ -9,11 +9,12 @@ import { fonts } from "./src/fonts";
 import { links } from "./src/links";
 import { breaks } from "./src/phrases";
 import { searched } from "./src/sections";
+import { sentences } from "./src/sentences";
 
 export default defineConfig({
 	site: "https://gasho.app",
 	trailingSlash: "always",
-	integrations: [sitemap(), searched(), breaks(), links(), fonts()],
+	integrations: [sentences(), sitemap(), searched(), breaks(), links(), fonts()],
 	// The pictures of the authors. The build copies them, so that visitors' browsers do not ask GitHub.
 	image: { domains: ["avatars.githubusercontent.com"] },
 	// For docs/, whose links and tables GitHub shows as they are.

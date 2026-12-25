@@ -67,7 +67,7 @@ type $env:USERPROFILE\.ssh\id_ed25519.pub |
 | [Claude Code](https://code.claude.com/docs/ja/overview) | エージェントの実行と、会話の見出しの作成。`claude` を起動して、ログインを済ませておく。Codex のセッションは Claude Code がなくても起動できるが、見出しは付かず、この項目は `✗` のままになる |
 | `git` | ブランチグラフ、worktree の一覧 |
 | [GitHub CLI](https://cli.github.com/)（`gh`） | PR の作成、GitHub からの clone、[自動処理](automations.md)、[プラグイン](plugins.md)の一覧、Issue や PR の情報の表示。`gh auth login` でログインしておく |
-| Node.js 24 以上 | KAIMAMI と、TypeScript で自作したプラグインの、このマシンで動作する部分 |
+| Node.js 24 以上 | TypeScript で自作したプラグインの、このマシンで動作する部分 |
 | hooks | 通知と、権限の確認・計画の承認への回答（「[確認と通知をアプリで受け取る](#確認と通知をアプリで受け取る)」を参照） |
 
 ## エージェントにログインする

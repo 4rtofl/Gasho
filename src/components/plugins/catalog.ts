@@ -29,8 +29,6 @@ export interface Plugin {
 	begin?: readonly string[];
 	/** What the app asks before it goes in, each with what the plugin does with it. Those with the same share its line. */
 	permissions?: Partial<Record<PermissionId, string>>;
-	/** Its part on the machines is one for Node.js, until 4rtofl/Gasho.Epic#1674. The others are wasm, which needs none. */
-	node?: true;
 	/** Its screen shows in the app, too. All that the pages say about the browser comes from this: see `browserOnly`. */
 	inApp?: true;
 	/** A theme that the app has without it, to be picked in its settings. Only Gasho in the browser needs the plugin. */
@@ -72,6 +70,7 @@ export const permissionNames = perLanguage(() => ({
 	"github.write": text("plugins-may-github-write"),
 	"files.read": text("plugins-may-files-read"),
 	"session.read": text("plugins-may-session-read"),
+	"session.ask": text("plugins-may-session-ask"),
 }));
 type PermissionId = keyof ReturnType<typeof permissionNames>;
 
@@ -161,7 +160,7 @@ const catalog = perLanguage(() => [
 	{
 		id: "kaimami",
 		name: "KAIMAMI",
-		version: "1.2.0",
+		version: "1.3.0",
 		genre: "watch",
 		does: text("plugins-kaimami-does"),
 		use: text("plugins-kaimami-use"),
@@ -169,7 +168,7 @@ const catalog = perLanguage(() => [
 		begin: [text("plugins-kaimami-step-open"), text("plugins-kaimami-step-ask")],
 		agents: text("plugins-kaimami-agents"),
 		notice: text("plugins-kaimami-notice"),
-		node: true,
+		permissions: { "session.ask": text("plugins-kaimami-may-ask") },
 	},
 	{
 		id: "session-list-rewind",
@@ -246,7 +245,7 @@ const catalog = perLanguage(() => [
 	{
 		id: "conversession",
 		name: "Conversession",
-		version: "1.1.1",
+		version: "1.1.2",
 		genre: "others",
 		does: text("plugins-conversession-does"),
 		use: text("plugins-conversession-use"),

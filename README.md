@@ -234,7 +234,7 @@ v1.122:
 | LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                   | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`       | Gasho.Senju の `core/src/record.rs`                                                    |
 | エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
-| アプリを更新する手順                                        | `docs/usage.md`                                                  | [Gasho.Epic#1752](https://github.com/4rtofl/Gasho.Epic/issues/1752) が閉じたら見直す   |
+| アプリを更新する手順（1.130）                               | `docs/usage.md`・`docs/troubleshooting.md`                       | Gasho.GPUI の「端末」の画面（`src/ui/app_update.rs`・`src/ui/devices.rs`）             |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
 | 最初の映像で配色を変える操作（1.130）                       | `window/scenes.ts`・`plugins/kit/{SettingsMenu,Themes}.astro`    | Gasho.GPUI の「設定」の「表示」の画面                                                  |
 

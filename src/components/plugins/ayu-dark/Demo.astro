@@ -5,12 +5,12 @@
 
 import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
+import Asks from "../../window/Asks.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
 import { WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
-import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import SettingsMenu from "../kit/SettingsMenu.astro";
 import Themes from "../kit/Themes.astro";
@@ -24,7 +24,7 @@ const first = during(["plain", "settings"], ["back", "side"]);
 const second = during(["side"]);
 const states: Is[] = [
 	{ is: "idle", when: during(["plain", "side"]) },
-	{ is: "waiting", when: second },
+	{ is: "asks", when: second },
 ];
 const fields = [
 	[text("plugins-ayu-dark-table-name"), "name", text("plugins-ayu-dark-table-required")],
@@ -75,13 +75,16 @@ const fields = [
 												doing={[{ text: text("plugins-ayu-dark-mail-doing") }]}
 												tools={[
 													{ name: "Edit", on: "src/form.ts", done: {} },
-													{ name: "Bash", on: "npm test", under: {} },
+													{ name: "Bash", on: "npm test", asks: {} },
 												]}
+												asks={{}}
 											/>
 										</div>
 									</Answer>
 								</div>
-								<div slot="queue" {...second}><Permission tool="Bash" on="npm test" /></div>
+								<Asks slot="asks" kind="permission" tool="Bash" on="npm test" {...second}>
+									<Fragment slot="answers"><b class="primary" data-spot="allow">{text("app-allow")}</b><span class="deny">{text("app-deny")}</span></Fragment>
+								</Asks>
 							</Session>
 						</div>
 					</Window>
@@ -126,11 +129,14 @@ const fields = [
 		transform: translateX(-50%);
 	}
 	/* What the app mixes from its text color. */
-	.over :global(.now) {
+	.over :global(.now.appears) {
 		background: color-mix(in srgb, var(--paper), var(--text) 4%);
 	}
-	.over :global(.permission) {
-		background: var(--raised);
+	/* What is asked takes the room of what was done so far, but on a phone. */
+	@container (min-width: 560px) {
+		.window :global(.tool.appears) {
+			display: none;
+		}
 	}
 	.over > b {
 		position: absolute;

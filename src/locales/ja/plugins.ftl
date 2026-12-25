@@ -37,8 +37,6 @@ plugins-needs = 必要なもの
 plugins-need-gasho = <a href="/docs/">Gasho のインストール</a>（マシン 1 台でも使えます）
 plugins-need-gh = <a href="https://cli.github.com/">GitHub CLI</a> のログイン（Gasho サーバーのマシン。プラグインの取得に使います）
 plugins-need-gh-everywhere = <a href="https://cli.github.com/">GitHub CLI</a> のログイン（Gasho サーバーと、エージェントを実行するマシン）
-# @until 4rtofl/Gasho.Epic#1674
-plugins-need-node = <a href="https://nodejs.org/ja/download">Node.js</a> 24 以上（エージェントを実行するマシン）
 plugins-steps = 手順
 # @until 4rtofl/Gasho.Epic#1678
 plugins-step-browser = <a href="/docs/hub-setup/#アプリとマシンを登録する">ブラウザーで Gasho を開く</a>
@@ -82,6 +80,7 @@ plugins-may-github-read = GitHub を読む
 plugins-may-github-write = GitHub に書き込む
 plugins-may-files-read = リポジトリのファイルを読む
 plugins-may-session-read = セッションの会話を読む
+plugins-may-session-ask = セッションの写しに質問する
 
 ## カンバン. -use is what it gets used for, on its card. -lead is what it does. -does is what the app
 ## says it does, in the published catalog (`npm run compare`).
@@ -187,6 +186,7 @@ plugins-kaimami-fork-gone = 削除
 plugins-kaimami-step-open = 作業中のセッションを開き、タイトルの下の「覗く」を押す
 plugins-kaimami-step-ask = 右に開いたパネルの「覗く」を押す（質問は入力しなくてもよい）
 plugins-kaimami-agents = Claude Code・Codex・Antigravity
+plugins-kaimami-may-ask = 会話を複製し、複製したセッションに途中の状況を聞きます。
 plugins-kaimami-notice = 覗くたびに、会話全体を読み込む分だけ AI の使用量が増えます。
 
 ## OK

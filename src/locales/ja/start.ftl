@@ -65,7 +65,6 @@ start-eight = 8 文字以上（推奨）
 start-eight-about = 入力しやすい長さです。
 start-twelve = 12 文字以上
 start-twelve-about = 推測されにくくなります。
-start-question-other = その他（自分の言葉で答える）
 start-question-stop = 答えずに止める
 start-answered = { $count } / 1 問に答えました
 start-sign-up-now = <span class="eight">8</span><span class="twelve">12</span> 文字未満では登録できないようにしています。

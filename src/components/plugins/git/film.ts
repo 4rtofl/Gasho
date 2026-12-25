@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
@@ -11,8 +12,7 @@ const typed = typing(request, 60);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "Issue を読みながら指示を書く",
-			about: "この例では、コメントで出た案も含めて対応するように指示しています。",
+			name: text("plugins-git-film-issue"),
 			length: 18000 + typed,
 			beats: [
 				{ at: 0, moment: "talk", look: beside },
@@ -26,8 +26,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "作成された PR も同じパネルで読む",
-			about: "チェックとレビューの結果が、本文と一緒に表示されます。",
+			name: text("plugins-git-film-pull"),
 			length: 12200,
 			beats: [
 				{ at: 0, moment: "done", look: beside },

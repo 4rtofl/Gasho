@@ -7,6 +7,7 @@
 // (pages/plugins.astro).
 import "./kit/crop.css";
 import "./kit/kit.css";
+import { text } from "../../texts.ts";
 import { browserOnly, plugins } from "./catalog.ts";
 import { crops } from "./crops.ts";
 import { asStyle, themes } from "./kit/themes.ts";
@@ -25,7 +26,7 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像があり�
 <a href={`/plugins/${id}/`} style={`--span: ${width}`}>
 	<div class="crop" style={asStyle(themes.gasho)} aria-hidden="true"><Crop /></div>
 	<h3>{plugin.use}</h3>
-	<p><b>{plugin.name}</b>{browserOnly.length > 0 && <span>{plugin.inApp ? "アプリとブラウザー" : "ブラウザーのみ"}</span>}</p>
+	<p><b>{plugin.name}</b>{browserOnly.length > 0 && <span>{plugin.inApp ? text("plugins-both") : text("plugins-browser-only")}</span>}</p>
 </a>
 
 <style>
@@ -55,11 +56,9 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像があり�
 		align-items: center;
 		gap: 12px;
 		margin-top: 6px;
-		color: var(--ink-soft);
 		font-size: 15px;
 	}
 	b {
-		color: var(--ink);
 		font-weight: 560;
 	}
 	p span {

@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -29,7 +30,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 	still={still}
 	size={[1400, 720]}
 	phone={[520, 720]}
-	label="回答が終わると、次に送りそうな指示が 3 つ表示される。1 つ押すとそのまま送信され、次の作業が始まる。数字キーの長押しでも送信できる。PR が作成されると、次の候補がまた 3 つ表示される"
+	label={text("plugins-ok-film")}
 >
 	<Window worktree="update-deps" states={{ "update-deps": states }}>
 		<Session name="依存関係の更新" worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>

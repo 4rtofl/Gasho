@@ -7,32 +7,44 @@
 import Check from "@lucide/astro/icons/check";
 import Rail from "../components/Rail.astro";
 import Page from "../layouts/Page.astro";
+import { html, text } from "../texts.ts";
 
 const plans = [
-	{ name: "Free", who: "まず試してみたい方に", has: ["すべての機能", "マシンの台数は無制限", "プラグインと自動処理"] },
-	{ name: "Pro", who: "毎日使う方に", has: ["Free のすべての機能", "追加機能はありません"], recommended: true },
-	{ name: "Enterprise", who: "仕事で使う方に", has: ["Pro のすべての機能", "見積もりと契約は不要"] },
+	{
+		name: "Free",
+		who: text("pricing-free-who"),
+		has: [text("pricing-free-all"), text("pricing-free-machines"), text("pricing-free-plugins")],
+	},
+	{
+		name: "Pro",
+		who: text("pricing-pro-who"),
+		has: [text("pricing-pro-all"), text("pricing-pro-more")],
+		recommended: true,
+	},
+	{
+		name: "Enterprise",
+		who: text("pricing-enterprise-who"),
+		has: [text("pricing-enterprise-all"), text("pricing-enterprise-contract")],
+	},
 ];
 const features = [
-	"worktree ごとのセッションの一覧",
-	"作業工程と進行状況の表示",
-	"複数のアカウントの切り替え",
-	"レビュー・CI・時刻をトリガーにした自動処理",
-	"カタログのプラグインと自作プラグイン",
-	"別のマシンでの実行",
-	"Gasho サーバーのセルフホスト",
+	text("pricing-sessions"),
+	text("pricing-accounts"),
+	text("pricing-automations"),
+	text("pricing-plugins"),
+	text("pricing-machines"),
 ];
 ---
 
-<Page title="料金 — Gasho" description="Gasho は、すべての機能を無料で使えます。会員登録もクレジットカードの登録も不要です。別途かかるのは、使うエージェントのプランまたは API の料金と、VPS を使う場合の料金です。">
+<Page title={`${text("pages-pricing")} — Gasho`} description={text("pricing-about")}>
 	<div class="rails wrap">
 		<div class="intro">
-			<h1>料金</h1>
-			<p class="lead">用途に合わせて 3 つのプランから選べます。</p>
+			<h1>{text("pages-pricing")}</h1>
+			<p class="lead">{text("pricing-says")}</p>
 			<fieldset>
-				<legend>支払い方</legend>
-				<label><input type="radio" name="billing" value="month" checked />月払い</label>
-				<label><input type="radio" name="billing" value="year" />年払い<small>2 か月分お得</small></label>
+				<legend>{text("pricing-billing")}</legend>
+				<label><input type="radio" name="billing" value="month" checked />{text("pricing-month")}</label>
+				<label><input type="radio" name="billing" value="year" />{text("pricing-year")}<small>{text("pricing-year-off")}</small></label>
 			</fieldset>
 		</div>
 
@@ -40,10 +52,10 @@ const features = [
 			{
 				plans.map(({ name, who, has, recommended }, i) => (
 					<section class="plan" style={`--plan: ${i}`}>
-						<h2>{name}{recommended && <span class="badge">おすすめ</span>}</h2>
+						<h2>{name}{recommended && <span class="badge">{text("pricing-pro-mark")}</span>}</h2>
 						<p>{who}</p>
-						<p class="price">¥0<span class="month">/ 月</span><span class="year">/ 年</span></p>
-						<a class:list={["button", { filled: recommended }]} href="/download/">ダウンロード</a>
+						<p class="price">¥0<span class="month">{text("pricing-per-month")}</span><span class="year">{text("pricing-per-year")}</span></p>
+						<a class:list={["button", { filled: recommended }]} href="/download/">{text("pages-download")}</a>
 						<ul>{has.map((feature) => <li><Check size={16} />{feature}</li>)}</ul>
 					</section>
 				))
@@ -53,7 +65,7 @@ const features = [
 
 		<section class="compare">
 			<Rail past={plans.length} />
-			<h2>プランの比較</h2>
+			<h2>{text("pricing-compare")}</h2>
 			<table>
 				<thead>
 					<tr><td></td>{plans.map(({ name }) => <th scope="col">{name}</th>)}</tr>
@@ -61,10 +73,10 @@ const features = [
 				<tbody>
 					{
 						features.map((feature) => (
-							<tr><th scope="row">{feature}</th>{plans.map(() => <td><Check size={18} role="img" aria-label="あり" /></td>)}</tr>
+							<tr><th scope="row">{feature}</th>{plans.map(() => <td><Check size={18} role="img" aria-label={text("pricing-has")} /></td>)}</tr>
 						))
 					}
-					<tr><th scope="row">プランごとの違い</th>{plans.map(() => <td>なし</td>)}</tr>
+					<tr><th scope="row">{text("pricing-difference")}</th>{plans.map(() => <td>{text("pricing-none")}</td>)}</tr>
 				</tbody>
 			</table>
 		</section>
@@ -72,18 +84,18 @@ const features = [
 		<section class="same" id="same">
 			{plans.map((_, i) => <span class="arrival" style={`--plan: ${i}`} aria-hidden="true" />)}
 			<span class="join" aria-hidden="true"></span>
-			<h2><span class="phrase">どのプランでも</span><span class="phrase">内容は同じです</span></h2>
-			<p>Gasho は無料です。会員登録もクレジットカードの登録も不要で、すべての機能を使えます。ソースコードは MPL-2.0 で公開していて、仕事でも使えます。</p>
-			<a class="button filled" href="/download/">ダウンロード</a>
-			<h3>Gasho 以外にかかる費用</h3>
+			<h2 set:html={html("pricing-same")} />
+			<p>{text("pricing-same-says")}</p>
+			<a class="button filled" href="/download/">{text("pages-download")}</a>
+			<h3>{text("pricing-other")}</h3>
 			<dl>
 				<div>
-					<dt>エージェントの料金</dt>
-					<dd>Claude Code や Codex などを使うには、提供元のプランまたは API の料金がかかります。会話の見出しを作るためなど、<a href="/faq/#tokens">Gasho が使う分</a>もここに含まれます。</dd>
+					<dt>{text("pricing-agents")}</dt>
+					<dd set:html={html("pricing-agents-text")} />
 				</div>
 				<div>
-					<dt>マシンの費用</dt>
-					<dd>手元の Mac や Linux のマシンで動きます。VPS を使う場合は、その料金がかかります。</dd>
+					<dt>{text("pricing-vps")}</dt>
+					<dd set:html={html("pricing-vps-text")} />
 				</div>
 			</dl>
 		</section>
@@ -100,9 +112,8 @@ const features = [
 	}
 	.lead {
 		margin-top: 16px;
-		color: var(--ink-soft);
-		font-size: 16.5px;
-		line-height: 1.9;
+		font-size: 18px;
+		line-height: 1.7;
 	}
 	fieldset {
 		display: inline-flex;
@@ -159,14 +170,12 @@ const features = [
 	.plan {
 		padding-top: 24px;
 		border-top: 1px solid var(--rule-strong);
-		color: var(--ink-soft);
 		font-size: 15px;
 	}
 	.plan h2 {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		color: var(--ink);
 		font-size: 25px;
 		line-height: 1.4;
 	}
@@ -182,7 +191,6 @@ const features = [
 	}
 	.price {
 		margin: 22px 0 24px -0.04em;
-		color: var(--ink);
 		font-size: 76px;
 		font-weight: 660;
 		line-height: 1;
@@ -283,9 +291,6 @@ const features = [
 	thead th {
 		width: 16%;
 	}
-	td {
-		color: var(--ink-soft);
-	}
 
 	.same {
 		position: relative;
@@ -314,9 +319,8 @@ const features = [
 	.same p {
 		max-width: 620px;
 		margin: 18px 0 28px;
-		color: var(--ink-soft);
-		font-size: 16.5px;
-		line-height: 1.9;
+		font-size: 18px;
+		line-height: 1.7;
 		text-wrap: wrap;
 		word-break: normal;
 	}
@@ -343,16 +347,14 @@ const features = [
 		font-weight: 560;
 	}
 	dd {
-		color: var(--ink-soft);
 		text-wrap: wrap;
 		word-break: normal;
 	}
-	dd a {
-		color: var(--ink);
+	dd :global(a) {
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	dd a:hover {
+	dd :global(a:hover) {
 		text-decoration-color: currentColor;
 	}
 
@@ -363,8 +365,9 @@ const features = [
 		.intro {
 			padding: 36px 0 40px;
 		}
-		.lead {
-			font-size: 15.5px;
+		.lead,
+		.same p {
+			font-size: 16px;
 		}
 		/* The plans are one above the other, and each line starts beside its plan's name. */
 		.plans {
@@ -414,9 +417,6 @@ const features = [
 			left: calc(var(--indent) - 31px);
 			width: 12px;
 			height: 23px;
-		}
-		.same p {
-			font-size: 15.5px;
 		}
 		dl div {
 			grid-template-columns: minmax(0, 1fr);

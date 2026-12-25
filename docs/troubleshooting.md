@@ -152,7 +152,7 @@ gasho-daemon register \
 
 ### 「could not register gasho-senju with …」
 
-メッセージ内の URL のポートが 7740 の場合は、上と同じ原因です。最新のインストーラーを使うか、[画面操作のページにあるコマンド](https://gasho.app/screen/#install)で 7742 番ポートを指定して、Gasho Senju をインストールし直してください。
+メッセージ内の URL のポートが 7740 の場合は、上と同じ原因です。最新のインストーラーを使うか、[画面操作のインストールのコマンド](screen.md#インストールする)で 7742 番ポートを指定して、Gasho Senju をインストールし直してください。
 
 ### ログアウトするとオフラインになる（Linux）
 
@@ -211,6 +211,8 @@ Claude Code に必要な環境変数は、`~/.claude/settings.json` か、リポ
   }
 }
 ```
+
+ターミナルで付けていた `--add-dir` などのオプションも引き継がれません。`--add-dir` のフォルダーは、同じファイルの `permissions` の `additionalDirectories` に記述します。
 
 リポジトリの `.claude/settings.json` はコミットの対象になるため、キーやトークンは `~/.claude/settings.json` か `.claude/settings.local.json` に記述してください。
 

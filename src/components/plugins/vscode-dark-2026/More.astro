@@ -5,21 +5,21 @@
 
 // What a theme is: names and values of colors. Some of this one's gasho-plugin.json, each with the part of the window it colors.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 import { asStyle, themes } from "../kit/themes.ts";
 
 /** `x`: how far into the window its line goes, in percent. */
 const colors = [
-	{ key: "sidebar", value: "#191A1B", where: "サイドバー", x: 5 },
-	{ key: "background", value: "#121314", where: "会話の背景", x: 33 },
-	{ key: "card", value: "#202122", where: "カード", x: 38 },
-	{ key: "foreground", value: "#BBBEBF", where: "文字", x: 38 },
-	{ key: "primary", value: "#297AA0", where: "ボタン", x: 83.5 },
+	{ key: "sidebar", value: "#191A1B", where: text("plugins-vscode-dark-2026-json-sidebar"), x: 5 },
+	{ key: "background", value: "#121314", where: text("plugins-vscode-dark-2026-json-background"), x: 33 },
+	{ key: "card", value: "#202122", where: text("plugins-vscode-dark-2026-json-card"), x: 38 },
+	{ key: "foreground", value: "#BBBEBF", where: text("plugins-vscode-dark-2026-json-foreground"), x: 38 },
+	{ key: "primary", value: "#297AA0", where: text("plugins-vscode-dark-2026-json-primary"), x: 83.5 },
 ];
 ---
 
-<More title="中身は JSON ファイル 1 つ" text="VS Code の Dark 2026（2026-dark.json）をもとに、色の名前と値を 1 つの JSON ファイルにまとめたプラグインで、コードは入っていません。値を書き換えれば、自分の配色も作れます。">
-	<p slot="words"><a href="/customize/#color">配色の変更を試す</a></p>
+<More title={text("plugins-vscode-dark-2026-json")} says={text("plugins-vscode-dark-2026-json-says")} links={[[text("plugins-vscode-dark-2026-json-try"), "/customize/#color"]]}>
 	<div class="theme">
 		<ul>
 			{colors.map(({ key, value, where }) => <li><code>"{key}": <i style={`background: ${value}`} /><b>"{value}"</b>,</code><span>{where}</span></li>)}

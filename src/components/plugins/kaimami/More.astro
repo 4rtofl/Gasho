@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The conversation goes on as it was; the question goes to a fork of it, which is gone once it has answered.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const going = [
@@ -15,18 +16,18 @@ const going = [
 ];
 ---
 
-<More title="会話を複製したセッションが答える" text="「覗く」を押すと、それまでの会話を複製した別のセッション（フォーク）が作られ、質問はそちらに送られます。フォークは答えるだけで、ファイルは変更しません。答え終わると削除されます。">
-	<div class="tracks" role="img" aria-label="元の会話は作業を続け、途中で作成したフォークだけが質問に回答して終了する">
+<More title={text("plugins-kaimami-fork")} says={text("plugins-kaimami-fork-says")}>
+	<div class="tracks" role="img" aria-label={text("plugins-kaimami-fork-figure")}>
 		<div class="track">
-			<b>元の会話</b>
+			<b>{text("plugins-kaimami-fork-original")}</b>
 			<div class="line">{going.map(({ at, text }) => <span style={`--at: ${at}`}>{text}</span>)}</div>
 		</div>
 		<div class="track copy">
-			<b>フォーク</b>
+			<b>{text("plugins-kaimami-fork-copy")}</b>
 			<div class="line">
 				<span class="ask" style="--at: 40">テストは成功しそう？</span>
 				<span style="--at: 60">1 件だけ失敗しています</span>
-				<em>削除</em>
+				<em>{text("plugins-kaimami-fork-gone")}</em>
 			</div>
 		</div>
 	</div>

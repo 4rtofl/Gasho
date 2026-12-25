@@ -31,7 +31,7 @@ Gasho は、アプリ・Gasho サーバー・`gasho-daemon` の 3 つで構成�
 4. エージェントが会話の記録に追記した内容を `gasho-daemon` が読み取り、Gasho サーバーに送る
 5. Gasho サーバーが、その会話を開いている画面に内容を送る
 
-Gasho は、Claude Code や Codex の公式コマンドをそのまま実行します。使用できるモデルと使用量の上限は、ターミナルで使う場合と同じです。
+Gasho は、Claude Code や Codex の公式コマンドをそのまま実行します。使用できるモデルと使用量の上限は、ターミナルで使う場合と同じです。Claude Code の設定を組織全体でそろえる場合は、公式の[管理設定](https://code.claude.com/docs/ja/managed-settings)を使います。
 
 ## データの保存先と保存期間
 
@@ -49,6 +49,8 @@ Gasho は、Claude Code や Codex の公式コマンドをそのまま実行し�
 | 登録情報、worktree に付けた名前 | 同じ `hub.db` | 自分で削除するまで。登録は、取り消した時刻も残る |
 | 更新前の `hub.db` のバックアップ | 同じフォルダーの `hub.db.before-<バージョン>` | 次に更新するまで |
 | 文字の大きさや送信のキーなどの設定 | アプリを使うパソコン | 自分で削除するまで |
+
+送信待ちの指示は 500 文字まで（日時を指定した指示は全文）、許可待ちの編集は 4,000 文字までを保存します。承認待ちの計画は、回答するまで保存します。アプリで開いたファイルの内容は、Gasho サーバーに保存しません。会話に表示される編集やコマンドの結果は、1 件 2,000 文字までをアプリに送信します。
 
 `gasho-daemon hooks install` を実行したマシンでは、ターミナルで起動した `claude` の操作の記録も、同じように 7 日間保存されます。
 
@@ -73,9 +75,23 @@ Gasho は、Claude Code や Codex の公式コマンドをそのまま実行し�
 | `api.github.com` | Gasho サーバーと、エージェントを実行するマシンの `gh` | プラグインの一覧、Issue と PR のカード、自動処理 |
 | `avatars.githubusercontent.com` | アプリ | Issue と PR のカードに表示する作成者のアイコン |
 | 回答に含まれる画像の配信元 | アプリ | 画像の表示 |
-| エージェントの提供元のサービス（Qwen Code と API 接続では、設定した接続先） | エージェントを実行するマシン | エージェントの動作に必要。Claude Code の通信先は、[公式の一覧](https://code.claude.com/docs/ja/network-config)を参照 |
+| エージェントの提供元のサービス（Qwen Code と API 接続では、設定した接続先） | エージェントを実行するマシン | エージェントの動作と、使用量の取得に必要。Claude Code の通信先は、[公式の一覧](https://code.claude.com/docs/ja/network-config)を参照 |
 
-インストールしたプラグインや、エージェントが実行するコマンドは、上記以外にも接続することがあります。ブラウザーで開いた Gasho の通知をオンにすると、Gasho サーバーは、ブラウザーの提供元の通知サービスにも接続します。
+インストールしたプラグインや、エージェントが実行するコマンドは、上記以外にも接続することがあります。ブラウザーで開いた Gasho の通知をオンにすると、Gasho サーバーは、ブラウザーの提供元の通知サービスにも接続します。通知の内容は暗号化されます。
+
+## 外部に送信されるデータ
+
+エージェントが動作するための送信のほかに、次のデータが送信されます。リクエストには、Web サイトを開くときと同じように IP アドレスが含まれます。
+
+- **会話の見出しの作成**：回答が終わるたびに、指示の先頭 300 文字と、回答の 6,000 文字までを Claude の Haiku モデルに送信します。Codex・Antigravity・Qwen Code の会話も対象です。API 接続のセッションでは、その接続先に送信します。Claude Code を使用できないマシンでは送信しません。回答の 1 行目を[見出しとして使う形式](usage.md#会話の表示)にすると、この送信は行われません
+- **会話の記録**：Claude Code のセッションを開いている間、[Remote Control](iphone.md#会話の記録の保存先) によって Anthropic のサーバーにも保存されます
+- **Gasho サーバーの更新の確認**：30 分ごとに、現在のバージョンを `gasho.4rtofl.org` に送信します。`~/.config/gasho/hub.env` に `GASHO_LATEST_CHECK=off` を追記し、Gasho サーバーを再起動すると、送信しなくなります
+- **アプリの更新の確認**：起動時と 1 時間ごとに、最新のバージョン番号を `gasho.4rtofl.org` から取得します。現在のバージョンやマシンの情報は送信しません。確認を行うのは、1.127 以降のアプリです
+- **ブラウザーで開いた Gasho の更新の確認**：「端末」の画面を開いたときに、`gasho-web` のバージョンを `gasho.4rtofl.org` に送信します。続けて開いても、5 分に 1 回までです
+- **インストールと更新**：現在のバージョンとマシンの種類を、`gasho.4rtofl.org` と GitHub に送信します
+- **プラグインの一覧**：6 時間ごとに、`gh` のログイン情報を使って GitHub から取得します。`gh` でログインしていないマシンでは取得しません
+
+該当するソースコードは、[Claude Code の起動](https://github.com/4rtofl/Gasho.Daemon/blob/main/daemon/src/launch.rs)・[見出しの作成](https://github.com/4rtofl/Gasho.Daemon/blob/main/daemon/src/turn_titles.rs)・[更新の確認](https://github.com/4rtofl/Gasho.Hub/blob/main/go/internal/latest/latest.go)・[プラグインの一覧](https://github.com/4rtofl/Gasho.Hub/blob/main/go/internal/catalog/catalog.go)・[ダウンロード](https://github.com/4rtofl/Gasho.Daemon/blob/main/daemon/src/release.rs)です。
 
 ## Gasho から起動したセッションに追加されるもの
 

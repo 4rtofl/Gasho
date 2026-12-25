@@ -4,51 +4,24 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // What the hands know from the terminal, and the part of the app's window that does it.
+import { text } from "../../texts.ts";
 import Screen from "../docs/Screen.astro";
 
 const keys = [
-	{
-		about: 8,
-		keys: ["Esc"],
-		text: "「停止」か Esc で中断します。中断せずに指示を送ると、実行中のコマンドなどが終わった時点で届きます。",
-	},
-	{
-		about: 9,
-		keys: ["/model", "/effort"],
-		text: "入力欄の下で選びます。変わるのはこのセッションだけで、次に送ったときに切り替わります。",
-	},
-	{
-		about: 3,
-		keys: ["/resume"],
-		text: "この worktree の会話が、新しい順に 30 件まで表示されます。ターミナルでの会話も含まれます。",
-	},
-	{
-		about: 10,
-		keys: ["/usage", "/context"],
-		text: "5 時間と 1 週間の使用量、コンテキストの使用率が、画面の一番下に表示されます。",
-	},
-	{
-		about: 8,
-		keys: ["/<スキル>", "!<コマンド>", "/clear", "/compact"],
-		text: "入力欄に、ターミナルと同じように入力します。/ を入力すると、スキルの候補が表示されます。",
-	},
-	{
-		about: 8,
-		keys: ["@<パス>", "画像の貼り付け"],
-		text: "ファイル名の候補は表示されませんが、パスを入力すれば参照されます。画像とファイルは、貼り付けるかドロップして添付します。",
-	},
-	{ about: 4, keys: ["claude"], text: "タブの右の「＋」で起動します。同じ worktree で複数のセッションを開けます。" },
-	{
-		about: 1,
-		keys: ["cd", "ssh"],
-		text: "どのマシンの worktree も、サイドバーから開けます。作業中か確認待ちかも分かります。",
-	},
+	{ about: 8, keys: ["Esc"], does: text("terminal-keys-stop") },
+	{ about: 9, keys: ["/model", "/effort"], does: text("terminal-keys-model") },
+	{ about: 3, keys: ["/resume"], does: text("terminal-keys-resume") },
+	{ about: 10, keys: ["/usage", "/context"], does: text("terminal-keys-usage") },
+	{ about: 8, keys: ["/<スキル>", "!<コマンド>", "/clear", "/compact"], does: text("terminal-keys-commands") },
+	{ about: 8, keys: ["@<パス>", text("terminal-keys-image")], does: text("terminal-keys-files") },
+	{ about: 4, keys: ["claude"], does: text("terminal-keys-start") },
+	{ about: 1, keys: ["cd", "ssh"], does: text("terminal-keys-folder") },
 ];
 ---
 
 <div class="keys">
 	<Screen bare names={keys.map(({ keys: [first = ""] }) => first)}>
-		<ul>{keys.map(({ about, keys, text }) => <li data-about={about}><span>{keys.map((key) => <kbd>{key}</kbd>)}</span><p>{text}</p></li>)}</ul>
+		<ul>{keys.map(({ about, keys, does }) => <li data-about={about}><span>{keys.map((key) => <kbd>{key}</kbd>)}</span><p>{does}</p></li>)}</ul>
 	</Screen>
 </div>
 

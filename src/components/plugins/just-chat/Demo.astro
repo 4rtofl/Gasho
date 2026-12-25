@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import MessageCircle from "@lucide/astro/icons/message-circle";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -28,7 +29,7 @@ const states: Is[] = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="Claude にどちらを返すか質問され、「Chat」を開いて「Claude でチャットを始める」を押して質問する。回答を読んで元の会話に戻り、決めたことだけを送る"
+	label={text("plugins-just-chat-film")}
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat" }} at={{ Chat: chat }}>
 		<i class="writing" data-spot="writing"></i><i data-spot="reply"></i>

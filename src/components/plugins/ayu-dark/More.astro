@@ -5,26 +5,25 @@
 
 // The two colors that differ from the editor's ayu Dark, as they would have been and as they are (ayu-dark/README.md of
 // 4rtofl/Gasho.Plugins has the contrasts).
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 ---
 
-<More title="エディターの ayu Dark と違うのは 2 か所" text="配色は、エディター用の ayu Dark（vscode-ayu）と同じ値です。ボタンの文字とオフのスイッチだけは、Gasho の画面では見分けにくいため、色を変えています。数値は背景とのコントラスト比で、大きいほど見分けやすくなります。">
+<More title={text("plugins-ayu-dark-differs")} says={text("plugins-ayu-dark-differs-says")}>
 	<div class="sides">
 		<div>
 			<div class="pair">
-				<div><span class="button" aria-hidden="true" style="color: #765b24">新しいセッション</span><p>ayu の値<b>3.34 : 1</b></p></div>
-				<div><span class="button" aria-hidden="true" style="color: #10141c">新しいセッション</span><p>このテーマ<b>9.67 : 1</b></p></div>
+				<div><span class="button" aria-hidden="true" style="color: #765b24">新しいセッション</span><p>{text("plugins-ayu-dark-differs-editor")}<b>3.34 : 1</b></p></div>
+				<div><span class="button" aria-hidden="true" style="color: #10141c">新しいセッション</span><p>{text("plugins-ayu-dark-differs-here")}<b>9.67 : 1</b></p></div>
 			</div>
-			<h3>ボタンの文字</h3>
-			<p class="about">茶色の文字を濃い紺色に変えました。</p>
+			<h3>{text("plugins-ayu-dark-differs-button")}</h3>
 		</div>
 		<div>
 			<div class="pair">
-				<div><span class="switch" style="background: #c4d6fe15" /><p>ayu の値<b>1.2 : 1</b></p></div>
-				<div><span class="switch" style="background: #c4d6fe6b" /><p>このテーマ<b>3.17 : 1</b></p></div>
+				<div><span class="switch" style="background: #c4d6fe15" /><p>{text("plugins-ayu-dark-differs-editor")}<b>1.2 : 1</b></p></div>
+				<div><span class="switch" style="background: #c4d6fe6b" /><p>{text("plugins-ayu-dark-differs-here")}<b>3.17 : 1</b></p></div>
 			</div>
-			<h3>オフのスイッチ</h3>
-			<p class="about">背景と見分けられるように明るくしました。</p>
+			<h3>{text("plugins-ayu-dark-differs-switch")}</h3>
 		</div>
 	</div>
 </More>

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 import { besideIn } from "../kit/look.ts";
 
@@ -10,8 +11,7 @@ const beside = besideIn(1400);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "複数の PR のレビューをまとめて始める",
-			about: "PR ごとに、worktree とセッションが 1 件ずつ作成されます。",
+			name: text("plugins-github-review-film-start"),
 			length: 14300,
 			beats: [
 				{ at: 0, moment: "list" },
@@ -29,8 +29,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "判定と、その理由を読む",
-			about: "同じ内容が PR のコメントにも投稿されます。",
+			name: text("plugins-github-review-film-read"),
 			length: 12600,
 			beats: [
 				{ at: 0, moment: "waiting" },
@@ -42,8 +41,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "差し戻しもその場で頼む",
-			about: "レビューの結果をもとに PR に修正の依頼が付き、終わると worktree も削除されます。",
+			name: text("plugins-github-review-film-return"),
 			length: 11200,
 			beats: [
 				{ at: 0, moment: "read", look: { at: "rows", zoom: 1.33, phone: 1 } },

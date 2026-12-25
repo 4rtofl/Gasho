@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -35,7 +36,7 @@ const fields = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="「プラグイン」で ayu Dark をインストールすると、黒い画面が紺色に変わる。左に標準の配色、右に ayu Dark を並べると、許可と送信のボタンが白から黄色に変わっている"
+	label={text("plugins-ayu-dark-film")}
 >
 	{
 		[undefined, { colors: themes.ayu }].map((theme) => (

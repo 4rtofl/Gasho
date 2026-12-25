@@ -6,6 +6,7 @@
 import Box from "@lucide/astro/icons/box";
 import CirclePlay from "@lucide/astro/icons/circle-play";
 import SquareKanban from "@lucide/astro/icons/square-kanban";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -30,7 +31,7 @@ const opened = {};
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="会話の横に GitHub Actions の実行を表示し、失敗したジョブのログの末尾で原因を確認する。その場で修正を指示すると、次の実行が成功に変わる"
+	label={text("plugins-github-film")}
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>
 		<Session

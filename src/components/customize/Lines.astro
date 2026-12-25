@@ -26,14 +26,14 @@ const { depth } = Astro.props;
 	}
 	/* The middle of the heading's one line. */
 	.own {
-		top: calc(var(--head) + 21px);
+		top: calc(var(--head) + 0.68 * var(--heading));
 		width: calc(var(--indent) - 18px - var(--number) * 7px);
 		border-top: 1.25px solid var(--line);
 		border-top-left-radius: 26px;
 	}
 	.dot {
 		position: absolute;
-		top: calc(var(--head) + 16px);
+		top: calc(var(--head) + 0.68 * var(--heading) - 5px);
 		left: calc(var(--indent) - 24px);
 		width: 11px;
 		height: 11px;

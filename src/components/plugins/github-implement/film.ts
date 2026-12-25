@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
@@ -11,8 +12,7 @@ const typed = typing(request);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "指摘を読んで、隣の会話で修正を指示する",
-			about: "コードに付いたコメントは、差分と一緒に表示されます。",
+			name: text("plugins-github-implement-film-fix"),
 			length: 19500 + typed,
 			beats: [
 				{ at: 0, moment: "talking", look: beside },
@@ -28,8 +28,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "承認されたら、そのままマージする",
-			about: "新しいレビューが付くと、開いていないタブに件数が表示されます。",
+			name: text("plugins-github-implement-film-merge"),
 			length: 12700,
 			beats: [
 				{ at: 0, moment: "requested", look: { at: "tabs", zoom: 2.8, phone: 1 } },
@@ -42,8 +41,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "不要になった worktree を削除する",
-			about: "中のセッションとローカルのブランチも、一緒に削除できます。",
+			name: text("plugins-github-implement-film-remove"),
 			length: 9900,
 			beats: [
 				{ at: 0, moment: "leftover", look: { at: "head", zoom: 1.8, phone: 1 } },

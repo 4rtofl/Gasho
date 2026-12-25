@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Which of the four plugins about GitHub does what.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 import Which from "../kit/Which.astro";
 
@@ -14,13 +15,13 @@ const columns = [
 	{ name: "GitHub Review", href: "/plugins/github-review/" },
 ];
 const rows = [
-	["リポジトリの Issue と PR を一覧から読む", 0],
-	["CI の実行・Projects・Packages を見る", 1],
-	["作業中の worktree の PR にコメントしてマージする", 2],
-	["ほかの人の PR のレビューをエージェントに任せる", 3],
+	[text("plugins-git-which-git"), 0],
+	[text("plugins-git-which-github"), 1],
+	[text("plugins-git-which-implement"), 2],
+	[text("plugins-git-which-review"), 3],
 ] as const;
 ---
 
-<More title="GitHub を扱う 4 つのプラグインの違い" text="Git という名前ですが、扱うのは GitHub の Issue と PR です。Git と GitHub は読むだけで、残りの 2 つはコメントやマージもできます。4 つを一緒に使うこともできます。">
-	<Which lines="やりたいこと" columns={columns} rows={rows} />
+<More title={text("plugins-git-which")} says={text("plugins-git-which-says")}>
+	<Which lines={text("plugins-git-which-want")} columns={columns} rows={rows} />
 </More>

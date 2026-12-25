@@ -181,8 +181,6 @@ home-plugins-cause a0109de5 b5c7d7f7
 home-plugins-word e616668f afecb42c
 home-plugins-fix-shows 0c426ecf 324f8751
 home-plugins-fix-tests 1ab9a3b5 474480d6
-home-plugins-suggests-ci 63919e39 33128c27
-home-plugins-suggests-merge 732e9467 3b1e573e
 home-board c087968c 71513ae6
 home-board-says 5d15d49e a86415b9
 home-board-link 328b8951 74669afb
@@ -193,10 +191,7 @@ home-board-picture e33cb7ee a2c88e9f
 home-board-failed-ask 12e0e88e 090f0b2c
 home-board-rewritten e69c46d2 cd929ba4
 home-board-failed-why 30a7a2af 6217bbf1
-home-board-no-pull f8dfdf6e b0068be0
-home-board-agent-works 96cb1705 74909c18
 home-board-waits ac010133 4848885e
-home-board-form 0d710218 34a95723
 home-machines 73615350 10dc8e5b
 home-machines-says 43c50c74 5f07822f
 home-machines-link d01b7d22 48cfd1aa
@@ -354,11 +349,6 @@ window-plugins-tools 21edd00e 96f0c06b
 window-plugins-themes e94d8364 43ae3265
 window-plugins-others f1315665 f97e9da0
 window-plugins-permissions adeaa4be e06f9dd4
-window-board-reloaded 6515c2bd 0f3b3b7b
-window-board-make 8baf6608 8a29ac1d
-window-board-idea-failed 660d0186 090f0b2c
-window-board-idea-draft 1499a11e 82cb1144
-window-board-placeholder 09ac22d3 9a46a20c
 window-reaction-new cfb4296c d9a91577
 window-reaction-log bf94dc72 0e769600
 window-reaction-draft 23daaffd ebf12ef4

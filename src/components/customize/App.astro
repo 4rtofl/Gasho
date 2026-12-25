@@ -3,27 +3,24 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window, which the page changes: `script.ts` sets how deep, and what the visitor has chosen.
+// The app's window, which the page changes: `script.ts` sets how deep, and what the visitor has chosen. `data-way` is the
+// number of the way that brings a part about, for the picture of all of them at the top of the page.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import FileDiff from "@lucide/astro/icons/file-diff";
 import FolderOpen from "@lucide/astro/icons/folder-open";
-import GitBranch from "@lucide/astro/icons/git-branch";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
-import GitPullRequestDraft from "@lucide/astro/icons/git-pull-request-draft";
 import House from "@lucide/astro/icons/house";
 import KeyRound from "@lucide/astro/icons/key-round";
 import Plus from "@lucide/astro/icons/plus";
 import Puzzle from "@lucide/astro/icons/puzzle";
-import RotateCcw from "@lucide/astro/icons/rotate-ccw";
 import Settings from "@lucide/astro/icons/settings";
-import Sparkles from "@lucide/astro/icons/sparkles";
 import SquareKanban from "@lucide/astro/icons/square-kanban";
 import SquareTerminal from "@lucide/astro/icons/square-terminal";
-import { html, text } from "../../texts.ts";
+import { text } from "../../texts.ts";
 import { reactions, repositories } from "../home/sample.ts";
-import { labels, requests, themes } from "./names.ts";
+import { labels, themes } from "./names.ts";
 import { colorNames } from "./values.ts";
 
 /** A part of a plugin, hidden until the plugin is in. */
@@ -32,26 +29,10 @@ const part = (id: string) => ({ "data-part": id, hidden: true });
 /** The app's own, until the script changes them. */
 const colors = colorNames.map((name) => `--${name}: ${themes()[0]?.colors[name]}`).join("; ");
 
-const columns = [
-	{ name: text("app-board-mine"), color: "#fe9a00" },
-	{ name: text("app-board-agent"), color: "#00bc7d" },
-	{ name: text("app-board-github"), color: "#00a6f4" },
-];
-const [open, draft, none] = [GitPullRequest, GitPullRequestDraft, GitBranch];
-const [noPull, works, hasPull] = [
-	text("home-board-no-pull"),
-	text("home-board-agent-works"),
-	text("customize-rules-pull"),
-];
-/** By column and row, as the rule puts them before any request. */
-const cards = [
-	{ name: "og-image", icon: none, title: "feat/29-og-image", why: noPull, chip: "Issue #29", at: [0, 0] },
-	{ name: "readme", icon: draft, title: text("sample-readme-pull"), why: works, chip: "PR #41", at: [1, 0] },
-	{ name: "top-page", icon: none, title: "feat/26-top-page", why: works, chip: "Issue #26", at: [1, 1] },
-	{ name: "update-deps", icon: open, title: text("sample-update-deps-pull"), why: hasPull, chip: "PR #44", at: [2, 0] },
-	{ name: "contact-form", icon: draft, title: text("home-board-form"), why: hasPull, chip: "PR #37", at: [2, 1] },
-	{ name: "login-error", icon: open, title: text("sample-login-error-pull"), why: hasPull, chip: "PR #42", at: [2, 2] },
-];
+/** The sentence around the word that a plugin explains. */
+const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
+/** The theme that the picture of all the ways has. */
+const picked = themes()[1];
 const changed = [
 	["M", "src/LoginForm.tsx"],
 	["M", "src/session.ts"],
@@ -65,7 +46,7 @@ const changed = [
 		<div class="menu home"><House />{text("app-home")}</div>
 		<div class="menu"><KeyRound />{text("app-terminals")}</div>
 		<div class="menu"><Puzzle />{text("app-plugins")}</div>
-		<div class="menu kanban" {...part("kanban")}><SquareKanban />{text("app-board")}</div>
+		<div class="menu kanban" {...part("kanban")} data-way="2"><SquareKanban />{text("app-board")}</div>
 		<div class="menu"><Settings />{text("app-settings")}</div>
 		<div class="heading">Reactions<ChevronDown /></div>
 		<div class="reactions">{reactions().map(({ emoji }) => <span>{emoji}</span>)}</div>
@@ -85,15 +66,17 @@ const changed = [
 	<div class="screen session">
 		<div class="tabs">
 			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab"><i class="state"></i>{text("sample-review")}</span>
-			<span class="added" {...part("github-implement")}><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
+			<span class="added" {...part("github-implement")} data-way="2"><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
 			<span class="tab"><Plus /></span>
+			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--${color})`} />)}{picked?.name}</b></span>
 		</div>
 		<div class="header">
 			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
 			<div class="buttons">
 				<span class="tool"><FolderOpen />{text("app-files")}</span>
 				<span class="tool added" {...part("remote-control-shell")}><SquareTerminal />{text("app-shell")}</span>
-				<span class="tool added" {...part("changes")}><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels())}>{labels()[0]}</span></span>
+				<span class="tool added" {...part("changes")} data-way="3"><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels())}>{labels()[0]}</span></span>
+				<span class="works" data-way="4"><i class="state busy" /></span>
 			</div>
 		</div>
 		<div class="body">
@@ -103,13 +86,12 @@ const changed = [
 				<div class="answer">
 					<div class="from"><b>Claude</b><span class="soft">{text("customize-app-took", { minutes: 2, seconds: 14 })}</span></div>
 					<b class="conclusion">{text("sample-login-error-answer")}</b>
-					<p>{text("customize-app-cause")}</p>
-					<ul><li>{text("customize-app-fix-shows")}</li><li>{text("customize-app-fix-tests")}</li></ul>
-					<div class="next added" {...part("ok")}><Sparkles /><span>{text("home-plugins-suggests-ci")}</span><span>{text("home-plugins-suggests-merge")}</span></div>
+					<p>{beforeWord}<span class="word">undefined</span>{afterWord}<span class="meaning added" {...part("word-meaning")} data-way="2"><span class="soft">undefined</span>{text("home-plugins-word")}</span></p>
+					<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
 				</div>
 				<div class="composer"><span class="soft">{text("app-continue")}</span><i><ArrowUp /></i></div>
 			</div>
-			<div class="panel added" {...part("remote-control-shell")}>
+			<div class="panel added" {...part("remote-control-shell")} data-way="2">
 				<div class="bar"><b>{text("app-shell")}</b><span class="soft">mac-mini</span></div>
 				<div class="terminal"><span><span class="soft">sample-app</span> $ npm test</span><br /><br /><span>✓ LoginForm (6)</span><br /><span>✓ session (4)</span><br /><br /><span>Tests  10 passed</span><br /><br /><span><span class="soft">sample-app</span> $ <i></i></span></div>
 			</div>
@@ -120,36 +102,6 @@ const changed = [
 		</div>
 	</div>
 
-	<div class="screen board" hidden>
-		<div class="columns">
-			{columns.map(({ name, color }, i) => <div class="column"><i style={`background: ${color}`} /><b>{name}</b><span data-count={i} /></div>)}
-			{
-				cards.map(({ name, icon: Icon, title, why, chip, at: [column, row] }) => (
-					<div class="card" data-card={name} data-column={column} style={`--column: ${column}; --row: ${row}`}>
-						<div class="top"><Icon /><b>{name}</b></div>
-						<span class="soft">{title}</span>
-						<span class="why"><span data-why={why} data-why-moved={requests().find(({ card }) => card === name)?.why}>{why}</span></span>
-						<span class="chip">{chip}</span>
-					</div>
-				))
-			}
-		</div>
-		<div class="panel">
-			<div class="bar"><b>{text("window-board-make")}</b><span class="soft">my-board</span></div>
-			<div class="talk">
-				{
-					requests().map(({ id, text: asks, answer }) => (
-						<div data-request-in={id} hidden>
-							<p class="asked">{asks}</p>
-							<p>{answer}</p>
-						</div>
-					))
-				}
-				<p class="reloaded" hidden><RotateCcw /><span set:html={html("window-board-reloaded", { count: 1 })} /></p>
-			</div>
-			<div class="composer"><span class="soft">{text("window-board-placeholder")}</span><i><ArrowUp /></i></div>
-		</div>
-	</div>
 </div>
 
 <style is:global>
@@ -298,14 +250,9 @@ const changed = [
 		padding: 0 calc(14 * var(--u));
 		border-radius: calc(8 * var(--u));
 	}
-	.chosen,
-	.app[data-board] .kanban {
+	.chosen {
 		background: var(--neutral-800);
 		color: var(--foreground);
-	}
-	.app[data-board] .chosen {
-		background: none;
-		color: inherit;
 	}
 
 	.screen {
@@ -364,6 +311,15 @@ const changed = [
 		gap: calc(6 * var(--u));
 		font-size: calc(12 * var(--u));
 	}
+	.works {
+		display: grid;
+		place-items: center;
+		align-self: center;
+		width: calc(22 * var(--u));
+		height: calc(22 * var(--u));
+		margin-left: calc(4 * var(--u));
+		border-radius: 50%;
+	}
 	.tool {
 		gap: calc(6 * var(--u));
 		height: calc(28 * var(--u));
@@ -410,6 +366,7 @@ const changed = [
 	}
 	/* As wide as beside a panel: the lines break at the same places, with and without one. */
 	.answer p {
+		position: relative;
 		max-width: calc(388 * var(--u));
 	}
 	ul {
@@ -419,22 +376,21 @@ const changed = [
 		margin: 0 calc(8 * var(--u)) 0 calc(4 * var(--u));
 		content: "•";
 	}
-	.next {
-		--icon: 14;
-		display: flex;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		width: fit-content;
-		margin: calc(10 * var(--u)) calc(-7 * var(--u)) calc(-7 * var(--u));
-		padding: calc(6 * var(--u)) calc(7 * var(--u));
-		font-size: calc(12 * var(--u));
-		white-space: nowrap;
+	.word:has(+ .meaning:not([hidden])) {
+		background: color-mix(in srgb, var(--foreground) 26%, transparent);
 	}
-	.next span {
-		padding: calc(2 * var(--u)) calc(11 * var(--u));
+	/* Beside the list. */
+	.meaning {
+		position: absolute;
+		top: calc(100% + 5 * var(--u));
+		right: 0;
+		z-index: 1;
+		display: grid;
+		padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u));
 		border: 1px solid var(--border);
-		border-radius: calc(13 * var(--u));
+		border-radius: calc(8 * var(--u));
 		background: var(--surface-raised);
+		font-size: calc(12 * var(--u));
 	}
 	.composer {
 		position: absolute;
@@ -505,125 +461,6 @@ const changed = [
 		width: 2ch;
 	}
 
-	.board {
-		flex-direction: row;
-	}
-	.columns {
-		--wide: 148;
-		--high: 98;
-		position: relative;
-		display: flex;
-		flex: 1;
-		gap: calc(6 * var(--u));
-		min-width: 0;
-		padding: calc(14 * var(--u)) calc(8 * var(--u));
-	}
-	.column {
-		display: flex;
-		flex: none;
-		align-items: center;
-		align-self: start;
-		gap: calc(6 * var(--u));
-		width: calc(var(--wide) * var(--u));
-		height: calc(28 * var(--u));
-		padding: 0 calc(5 * var(--u));
-		font-size: calc(11.5 * var(--u));
-		white-space: nowrap;
-	}
-	.column i {
-		flex: none;
-		width: calc(7 * var(--u));
-		height: calc(7 * var(--u));
-		border-radius: 50%;
-	}
-	.column span {
-		margin-left: auto;
-		color: var(--muted-foreground);
-	}
-	.card {
-		--icon: 13;
-		position: absolute;
-		top: calc(48 * var(--u));
-		left: calc(8 * var(--u));
-		display: flex;
-		flex-direction: column;
-		width: calc(var(--wide) * var(--u));
-		height: calc(var(--high) * var(--u));
-		padding: calc(9 * var(--u)) calc(11 * var(--u));
-		border: 1px solid var(--border);
-		border-radius: calc(11 * var(--u));
-		background: var(--surface);
-		font-size: calc(11.5 * var(--u));
-		line-height: 1.55;
-		white-space: nowrap;
-		translate: calc(var(--column) * (var(--wide) + 6) * var(--u)) calc(var(--row) * (var(--high) + 8) * var(--u));
-	}
-	.card > span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.top {
-		display: flex;
-		align-items: center;
-		gap: calc(6 * var(--u));
-		font-size: calc(12.5 * var(--u));
-	}
-	.why {
-		color: var(--muted-foreground);
-	}
-	.chip {
-		align-self: start;
-		margin-top: auto;
-		padding: 0 calc(7 * var(--u));
-		border-radius: calc(9 * var(--u));
-		background: var(--surface-hover);
-		font-size: calc(10.5 * var(--u));
-	}
-	.moved {
-		z-index: 1;
-		border-color: var(--foreground);
-	}
-	.moved .why {
-		color: var(--foreground);
-	}
-	.talk {
-		padding: calc(14 * var(--u)) calc(14 * var(--u)) 0;
-		font-size: calc(12.5 * var(--u));
-	}
-	.asked {
-		width: fit-content;
-		margin: 0 0 calc(8 * var(--u)) auto;
-		padding: calc(7 * var(--u)) calc(12 * var(--u));
-		border-radius: calc(13 * var(--u));
-		background: var(--neutral-800);
-	}
-	.talk div + div {
-		margin-top: calc(12 * var(--u));
-	}
-	.reloaded {
-		--icon: 13;
-		display: flex;
-		gap: calc(8 * var(--u));
-		margin-top: calc(12 * var(--u));
-		padding: calc(8 * var(--u)) calc(11 * var(--u));
-		border: 1px solid var(--border);
-		border-radius: calc(10 * var(--u));
-		color: var(--muted-foreground);
-		font-size: calc(11.5 * var(--u));
-	}
-	.reloaded :global(b) {
-		color: var(--foreground);
-		font-weight: 600;
-	}
-	.board .composer {
-		right: calc(12 * var(--u));
-		bottom: calc(12 * var(--u));
-		left: calc(12 * var(--u));
-		height: calc(42 * var(--u));
-		padding: 0 calc(6 * var(--u)) 0 calc(13 * var(--u));
-		font-size: calc(11 * var(--u));
-	}
-
 	/* What this depth adds has a line around it. */
 	.app[data-marks] .added,
 	.app[data-marks] .kanban {
@@ -638,8 +475,69 @@ const changed = [
 		outline: 0;
 	}
 
+	/* The picture of all the ways: what each brings about has its number, as in the list next to it. */
+	.theme {
+		display: none;
+	}
+	:global(.after) .theme {
+		display: flex;
+		align-items: center;
+		margin-left: auto;
+		color: var(--foreground);
+	}
+	.theme b {
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+		padding: 0 calc(10 * var(--u)) 0 calc(16 * var(--u));
+		border-radius: calc(12 * var(--u));
+		font-size: calc(11.5 * var(--u));
+		line-height: calc(23 * var(--u));
+	}
+	.theme i {
+		width: calc(11 * var(--u));
+		height: calc(11 * var(--u));
+		border: 1px solid var(--muted-foreground);
+		border-radius: 50%;
+	}
+	.theme i:last-of-type {
+		margin-right: calc(3 * var(--u));
+	}
+	:global(.after) [data-way] {
+		position: relative;
+	}
+	:global(.after) :is(.theme b, [data-way]:not(.theme)) {
+		outline: calc(1.5 * var(--u)) solid #fafafa;
+	}
+	:global(.after) .panel[data-way] {
+		outline-offset: calc(-1.5 * var(--u));
+	}
+	:global(.after) .meaning[data-way] {
+		position: absolute;
+	}
+	:global(.after) [data-way]::before {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		width: calc(18 * var(--u));
+		height: calc(18 * var(--u));
+		border-radius: 50%;
+		background: #fafafa;
+		color: #0a0a0a;
+		font: 700 calc(11.5 * var(--u)) / 1 var(--app-font);
+		translate: -50% -50%;
+		content: attr(data-way);
+	}
+	/* The top edge of the window is too near. */
+	:global(.after) .tabs [data-way]::before {
+		top: 50%;
+	}
+
 	/* On a phone, the window shows half of its width: the half in which something changes. */
-	@media (max-width: 640px) {
+	@container (max-width: 480px) {
 		.app {
 			--across: 440;
 			width: calc(880 * var(--u));
@@ -661,15 +559,8 @@ const changed = [
 			--primary 0.5s,
 			--working 0.5s;
 	}
-	:global([data-moves-on]) .card {
-		transition:
-			translate 0.6s cubic-bezier(0.3, 0, 0.1, 1),
-			border-color 0.3s;
-	}
 	:global([data-moves-on]) .added,
-	:global([data-moves-on]) .kanban,
-	:global([data-moves-on]) .talk > *,
-	:global([data-moves-on]) .board {
+	:global([data-moves-on]) .kanban {
 		animation: app-come 0.35s ease-out;
 	}
 	@keyframes app-come {

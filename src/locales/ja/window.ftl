@@ -78,16 +78,6 @@ window-plugins-others = その他
 # { $count }: what the plugin may do.
 window-plugins-permissions = 操作 { $count }
 
-## The Kanban board, and the panel on its right, where Claude writes its rule. Not in the introduction: the figure on
-## /customize/ has them.
-
-window-board-reloaded = <b>my-board</b> を読み込み直しました。{ $count } 枚のカードの列が変わりました。
-# The button and the title of the panel.
-window-board-make = プラグインを作る
-# In the plugin's own words, as what the panel suggests.
-window-board-idea-failed = CI が落ちている PR のカードを「自分の番」に置く
-window-board-idea-draft = Draft の PR のカードを「自分の番」に置く
-window-board-placeholder = どのカードを、どの列に置くかを書く
 
 ## A Reaction: what the conversation about it settles, and what comes of it
 

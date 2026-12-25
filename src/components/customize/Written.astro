@@ -3,60 +3,43 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What is written to change the app this deep: a file, whose marked values the visitor can change, or switches.
-// It is there twice: under the window, and on a phone in the text.
-import CopyIcon from "@lucide/astro/icons/copy";
+// What changes the app this deep: a choice as in its settings, switches, or a file, whose marked values the visitor can
+// change. It is there twice: under the window, and on a phone in the text.
 import { text } from "../../texts.ts";
-import { labels, plugins, requests, themes } from "./names.ts";
-import { colorNames, working } from "./values.ts";
+import { browserOnly } from "../plugins/catalog.ts";
+import { asStyle, themes as looks } from "../plugins/kit/themes.ts";
+import { labels, plugins, themes } from "./names.ts";
+import { working } from "./values.ts";
+import Works from "./Works.astro";
 
 interface Props {
-	depth: 1 | 2 | 3 | 4 | 5;
+	depth: 1 | 2 | 3 | 4;
 }
 const { depth } = Astro.props;
-const colors = themes()[1]?.colors;
-const files = [
-	"my-theme/gasho-plugin.json",
-	text("customize-parts-file"),
-	"my-board/index.ts",
-	"src/web/index.tsx",
-	"Gasho.GPUI/src/ui/theme.rs",
-];
-const notes = [
-	"",
-	text("customize-parts-note"),
-	text("customize-rules-note"),
-	text("customize-own-note"),
-	text("customize-code-note"),
-];
-/** What the rule says when it puts a card into a column, in the code as on the cards (App.astro). */
-const [failed, draft] = requests().map(({ why }) => why);
+const [name, note] =
+	[
+		[text("customize-color-place"), text("customize-no-code")],
+		[text("customize-parts-file"), text("customize-no-code")],
+		["src/web/index.tsx", "TypeScript"],
+		["Gasho.GPUI/src/ui/theme.rs", "Rust"],
+	][depth - 1] ?? [];
+const away: string[] = browserOnly().map(({ id }) => id);
 ---
 
-<div class:list={["written", { file: depth !== 2 }]}>
-	<div class="name">
-		<span>{files[depth - 1]}</span>
-		{depth === 1 ? <button type="button" data-copy data-name={text("customize-color-name")} data-copied={text("common-copied")} data-failed={text("customize-color-copy-failed")}><CopyIcon size={14} /><span>{text("common-copy")}</span></button> : <span>{notes[depth - 1]}</span>}
-	</div>
+<div class:list={["written", { file: depth > 2 }]}>
+	<div class="name"><span>{name}</span><span>{note}</span></div>
 	{
 		depth === 1 && (
-			<div class="code">
-				<div>{`{ "id": "my-theme", "name": "${text("customize-color-name")}", "version": "1.0.0", "api": "1.6",`}</div>
-				<div>{'  "theme": {'}</div>
-				<div class="colors">
-					{colorNames.map((name, i) => (
-						<label>
-							<span>"{name}": </span>
-							<span class="value">
-								<input type="color" value={colors?.[name]} name={name} data-color={name} aria-label={text("customize-color-of", { name })} />
-								"<span data-shows={name}>{colors?.[name]}</span>"
-							</span>
-							{i < colorNames.length - 1 && ","}
-						</label>
-					))}
-				</div>
-				<div>{"  }"}</div>
-				<div>{"}"}</div>
+			<div class="themes" role="group" aria-label={text("customize-color-choices")}>
+				{themes().map(({ id, name }, i) => (
+					<button type="button" data-theme-of={id} aria-pressed={i === 0 ? "true" : "false"}>
+						<span class="picture" style={asStyle(looks[id])} aria-hidden="true">
+							<span class="side"><i /><i class="dim" /><i class="dim" /></span>
+							<span class="page"><i /><span class="card"><i /><i class="dim" /></span><i class="press" /></span>
+						</span>
+						<span class="theme"><i class="round" />{name}</span>
+					</button>
+				))}
 			</div>
 		)
 	}
@@ -67,6 +50,7 @@ const [failed, draft] = requests().map(({ why }) => why);
 					<label>
 						<span class="plugin">{name}</span>
 						<span class="does">{does}</span>
+						<Works where={away.includes(id) ? "browser" : "app"} />
 						<input type="checkbox" role="switch" name={id} checked data-switch={id} aria-label={name} />
 						<span class="switch" aria-hidden="true" />
 					</label>
@@ -76,21 +60,6 @@ const [failed, draft] = requests().map(({ why }) => why);
 	}
 	{
 		depth === 3 && (
-			<div class="code">
-				<div>export const state: State&lt;Info&gt; = (card, info) =&gt; {"{"}</div>
-				<div>{"  if (card.sessions.some((s) => s.status === \"busy\"))"}</div>
-				<div>{`    return { column: "agent", reason: "${text("home-board-agent-works")}" };`}</div>
-				<div class="rule" data-rule={requests()[0]?.id}>{'  if (card.pr && info?.failed.includes(card.pr.number))'}</div>
-				<div class="rule" data-rule={requests()[0]?.id}>{`    return { column: "mine", reason: "${failed}" };`}</div>
-				<div class="rule" data-rule={requests()[1]?.id}>{`  if (card.pr?.draft) return { column: "mine", reason: "${draft}" };`}</div>
-				<div>{`  if (card.pr) return { column: "github", reason: "${text("customize-rules-pull")}" };`}</div>
-				<div>{`  return { column: "mine", reason: "${text("home-board-no-pull")}" };`}</div>
-				<div>{"};"}</div>
-			</div>
-		)
-	}
-	{
-		depth === 4 && (
 			<div class="code">
 				<div>export default definePlugin({"{"}</div>
 				<div>{"  sessionHeader: [{"}</div>
@@ -107,12 +76,12 @@ const [failed, draft] = requests().map(({ why }) => why);
 		)
 	}
 	{
-		depth === 5 && (
+		depth === 4 && (
 			<div class="code">
 				<div class="faint">/// amber-500: working, waiting for an answer.</div>
 				<div class="removed">pub const AMBER: u32 = 0xfe9a00;</div>
 				<div class="added">
-					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" name="working" value={working} data-working aria-label={text("customize-code-note")} /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
+					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" name="working" value={working} data-working aria-label={text("customize-code-color")} /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
 				</div>
 				<div class="faint">/// emerald-500: idle, online.</div>
 				<div>pub const EMERALD: u32 = 0x00bc7d;</div>
@@ -145,23 +114,6 @@ const [failed, draft] = requests().map(({ why }) => why);
 	.name > span:first-child {
 		color: var(--ink);
 	}
-	.name button {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		margin-right: -8px;
-		padding: 4px 8px;
-		border: 0;
-		border-radius: 6px;
-		background: none;
-		color: var(--ink-soft);
-		font: 500 13px / 1.5 var(--font);
-		cursor: pointer;
-	}
-	.name button:hover {
-		background: var(--rule);
-		color: var(--ink);
-	}
 	.file .name > span:first-child {
 		font-family: var(--mono);
 		font-size: 12.5px;
@@ -184,13 +136,6 @@ const [failed, draft] = requests().map(({ why }) => why);
 	.written:has(> .code:focus-visible) {
 		outline: 1.5px solid var(--ink);
 		outline-offset: 3px;
-	}
-	.colors {
-		display: grid;
-		grid-template-columns: repeat(2, max-content);
-		gap: 0 32px;
-		padding-left: 4ch;
-		line-height: 24px;
 	}
 	.value {
 		border-radius: 4px;
@@ -244,8 +189,7 @@ const [failed, draft] = requests().map(({ why }) => why);
 		color: var(--ink-soft);
 	}
 	.removed,
-	.added,
-	.rule {
+	.added {
 		margin: 0 -18px;
 		padding: 0 18px;
 	}
@@ -257,22 +201,111 @@ const [failed, draft] = requests().map(({ why }) => why);
 		color: var(--ink-soft);
 		text-decoration: line-through;
 	}
-	.added,
-	.rule.on {
+	.added {
 		background: var(--rule);
 		box-shadow: inset 2px 0 0 var(--ink);
-	}
-	/* It leaves its room, so that the lines after it stay where they are. */
-	.rule:not(.on) {
-		visibility: hidden;
 	}
 	.gap {
 		margin-top: 20px;
 	}
 
+	/* As the app shows them: a small picture of it in each theme, over a round mark and the name. */
+	.themes {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+		padding: 16px;
+	}
+	.themes button {
+		display: grid;
+		gap: 14px;
+		padding: 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+		background: none;
+		color: var(--ink);
+		font: 560 14.5px / 1.5 var(--font);
+		text-align: start;
+		cursor: pointer;
+	}
+	.themes button:hover {
+		border-color: var(--ink-soft);
+	}
+	.themes [aria-pressed="true"] {
+		border-color: var(--ink);
+		background: color-mix(in srgb, var(--ink) 5%, transparent);
+		box-shadow: inset 0 0 0 1px var(--ink);
+	}
+	.theme {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+	}
+	.round {
+		flex: none;
+		width: 17px;
+		height: 17px;
+		border: 1.5px solid var(--ink-soft);
+		border-radius: 50%;
+	}
+	[aria-pressed="true"] .round {
+		border: 5px solid var(--ink);
+	}
+	.picture {
+		display: flex;
+		height: 104px;
+		overflow: hidden;
+		border: 1px solid var(--edge);
+		border-radius: 9px;
+		background: var(--paper);
+		forced-color-adjust: none;
+	}
+	.side,
+	.page,
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+		padding: 9px;
+	}
+	.side {
+		width: 30%;
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+	}
+	.page {
+		flex: 1;
+	}
+	.card {
+		flex: 1;
+		border: 1px solid var(--edge);
+		border-radius: 5px;
+		background: var(--raised);
+	}
+	.picture i {
+		width: 80%;
+		height: 4px;
+		border-radius: 2px;
+		background: var(--text);
+	}
+	.picture .dim {
+		width: 60%;
+		background: var(--soft);
+	}
+	.side .dim {
+		width: 90%;
+	}
+	.picture .press {
+		align-self: end;
+		width: 28px;
+		height: 10px;
+		border-radius: 3px;
+		background: var(--primary);
+	}
+
 	.switches label {
 		display: grid;
-		grid-template-columns: 178px minmax(0, 1fr) auto;
+		grid-template-columns: 172px minmax(0, 1fr) auto auto;
 		gap: 0 16px;
 		align-items: center;
 		height: 51px;
@@ -342,22 +375,48 @@ const [failed, draft] = requests().map(({ why }) => why);
 		.written .code {
 			padding-inline: 14px;
 		}
-		.colors {
-			grid-template-columns: max-content;
+		.themes {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 8px;
+			padding: 12px;
+		}
+		.themes button {
+			display: flex;
+			align-items: center;
+			padding: 10px;
+		}
+		.picture {
+			flex: none;
+			width: 104px;
+			height: 66px;
+		}
+		.side,
+		.page,
+		.card {
+			gap: 4px;
+			padding: 5px;
+		}
+		.picture i {
+			height: 3px;
+		}
+		.picture .press {
+			width: 18px;
+			height: 6px;
 		}
 		.switches label {
-			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-columns: minmax(0, 1fr) auto auto;
 			height: auto;
-			padding: 10px 16px;
+			padding: 10px 14px;
 		}
 		.does {
 			grid-row: 2;
+			grid-column: 1 / 3;
 			font-size: 13px;
 			line-height: 1.6;
 		}
 		.switch {
 			grid-row: 1 / 3;
-			grid-column: 2;
+			grid-column: 3;
 		}
 	}
 </style>

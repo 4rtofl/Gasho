@@ -70,10 +70,11 @@ const window = () =>
 	);
 
 const customize = () => {
+	// The themes of the app, in its order: Gasho, ayu Dark, VS Code Dark 2026.
 	const kinds = [
 		{ paper: app, raised, text: letters, soft: dim, chip: "#7a4d06" },
-		{ paper: "#0f2a22", raised: "#235044", text: "#e8efe6", soft: "#8aa598", chip: "#7a4d06" },
 		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#8a6a1c" },
+		{ paper: "#202122", raised: "#2a2b2c", text: "#c8cbcc", soft: "#8c8c8c", chip: "#297aa0" },
 	];
 	// Two worktrees in each of the colors.
 	const from = [0, 224, 368];

@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The lines at the left edge of a depth: those of the depths before run past, and its own sets off from its heading.
+// The lines at the left edge of a depth: those of the depths before run past, and its own sets off from its number, next
+// to the heading.
 interface Props {
 	depth: number;
 }
@@ -11,7 +12,7 @@ const { depth } = Astro.props;
 ---
 
 {Array.from({ length: depth - 1 }, (_, line) => <span class="past" style={`--number: ${line}`} aria-hidden="true" />)}
-<span class="own" style={`--number: ${depth - 1}`} aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>
+<span class="own" style={`--number: ${depth - 1}`} aria-hidden="true"></span><span class="number" aria-hidden="true">{depth}</span>
 
 <style>
 	.past,
@@ -27,18 +28,24 @@ const { depth } = Astro.props;
 	/* The middle of the heading's one line. */
 	.own {
 		top: calc(var(--head) + 0.68 * var(--heading));
-		width: calc(var(--indent) - 18px - var(--number) * 7px);
+		width: calc(var(--indent) - 24px - var(--number) * 7px);
 		border-top: 1.25px solid var(--line);
 		border-top-left-radius: 26px;
 	}
-	.dot {
+	.number {
 		position: absolute;
-		top: calc(var(--head) + 0.68 * var(--heading) - 5px);
-		left: calc(var(--indent) - 24px);
-		width: 11px;
-		height: 11px;
+		top: calc(var(--head) + 0.68 * var(--heading) - 12px);
+		left: calc(var(--indent) - 36px);
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
 		border-radius: 50%;
 		background: var(--ink);
 		box-shadow: 0 0 0 4px var(--paper);
+		color: var(--paper);
+		font-size: 13px;
+		font-weight: 700;
+		line-height: 1;
 	}
 </style>

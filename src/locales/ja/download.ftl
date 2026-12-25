@@ -6,9 +6,9 @@
 ### src/install.ts. In a sentence, { $app } is the name of the app, and { $href } the file that is downloaded.
 
 download-about = macOS・Windows・Linux 版の Gasho をダウンロードできます。使うパソコンと、エージェントを実行する場所を選ぶと、必要なものと手順が表示されます。
-download-says = 使うパソコンと、エージェントを実行する場所を選んでください。
+download-says = 使うパソコンと、エージェントを実行する場所を選び、{ $count } つの手順を順に進めてください。
 
-## The choice, and what is where
+## The choice, all the steps, and what is where after them
 
 download-system = 使うパソコン
 download-place = エージェントを実行する場所
@@ -20,14 +20,19 @@ download-here-windows = この Windows パソコン
 download-here-linux = この Linux マシン
 # @until 4rtofl/Gasho.Epic#1565
 download-other = 別のマシン（Mac か Linux）
+# Beside the name of the computer.
+download-sleep = スリープすると、エージェントの作業も止まります。
+# Over the first step, and over the last ones. Those between are under download-command or download-remote.
+download-get = このページでダウンロードする
+download-use = アプリで使い始める
+download-together = この { $count } つがそろうと使えます
 download-program-app = アプリ
 download-program-app-does = 指示を送る
 download-program-server = Gasho サーバー
 download-program-server-does = 通信を中継する
 download-program-daemon-does = セッションを管理する
 download-program-agent = Claude Code など
-download-program-agent-does = 先にインストールしておく
-download-program-step = 手順 { $step }
+download-program-agent-does = 指示を受けて作業する
 download-needs-macos = Apple シリコンの Mac 用
 # @until 4rtofl/Gasho.Epic#1565
 download-needs-windows = x64 の Windows 用
@@ -37,30 +42,30 @@ download-app = アプリをダウンロード
 download-installer = インストーラーをダウンロード
 # Next to the button: the kind of the file, and its size.
 download-file = { $kind }・{ $megabytes } MB
-download-later = ダウンロードしたら、<a href="{ $steps }">手順 1</a> に進みます。<br>開くのは手順 { $step } です。
+download-later = 開くのは手順 { $step } です。
 download-phone = スマートフォンとタブレットには対応していません。パソコンでこのページを開いてください。
 
 ## With commands, on this computer
 
 download-command = <span class="phrase">ターミナルで</span><span class="phrase">インストールする</span>
-download-command-says = パソコンがスリープすると、エージェントの作業も止まります。
 download-ready = git と Claude Code を用意する
 download-ready-claude = <a href="https://code.claude.com/docs/ja/overview">Claude Code</a> をインストールし、<code>claude</code> を起動してログインしておきます。<a href="/docs/#事前準備">Codex だけで使う場合</a>
 download-ready-macos = git は、<code>git --version</code> で確認できます。ない場合は、インストールするかを聞かれます。
 download-ready-linux = git と curl は、Ubuntu では <code>sudo apt install git curl</code> でインストールします。
 download-hub = Gasho サーバーをインストールする
-download-pair = 登録コードを発行する
-download-pair-text = マシンとアプリの登録に使うコードです。{ $codeMinutes } 分間有効で、1 回だけ使えます。<code>gasho-hub</code> が見つからないと表示されたら、ターミナルを開き直してください。
+download-daemon = gasho-daemon をインストールして登録する
+download-pair-text = 登録コードが表示されます。{ $codeMinutes } 分間有効で、1 回だけ使えます。<code>gasho-hub</code> が見つからないと表示されたら、ターミナルを開き直してください。
 download-pair-paste = コードを貼り付けると、次のコマンドに反映されます
 download-pair-wrong = 登録コードは、英数字 8 文字です。もう一度コピーしてください。
-download-daemon = gasho-daemon をインストールする
 download-daemon-text = 最後に、必要なものがそろっているかが表示されます。<code>✗</code> の行は、案内のとおりに直してください。
-download-hooks = アプリから許可できるようにする（Claude Code）
+download-hooks = アプリから許可できるようにする
+# After it, over the step: only Claude Code has this one.
+download-hooks-for = （Claude Code）
 download-hooks-text = 作業が終わったときの通知も届くようになります。<code>~/.claude/settings.json</code> に設定を追加し、変更前の内容はバックアップします。
-download-connect = アプリを開いて接続する
+download-connect = アプリを開いて登録する
 download-open-macos = <a href="{ $href }">アプリ</a>を展開し、<code>{ $app }.app</code> を「アプリケーション」フォルダーに移して開きます。
 download-open-linux = <a href="{ $href }">アプリ</a>をダウンロードし、次のコマンドで起動します。1 行目は、画面の表示に必要なライブラリのインストールです。
-download-connect-code = もう一度 <code>gasho-hub pair</code> を実行し、新しいコードを「登録コード」に入力して「登録する」を押します。ほかの欄は入力済みなので、変更は不要です。
+download-connect-code = もう一度ターミナルで実行し、新しいコードを「登録コード」に入力して「登録する」を押します。ほかの欄は入力済みなので、変更は不要です。
 
 ## With the installer, on a machine that SSH goes to
 
@@ -78,7 +83,7 @@ download-run = インストーラーを開いて進める
 download-run-macos = <a href="{ $href }">インストーラー</a>を展開して <code>Gasho Installer</code> を開き、次の 4 つの画面を順に進めます。
 download-run-windows = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer.exe</code> を開き、次の 4 つの画面を順に進めます。SmartScreen の警告が出たら、「詳細情報」の「実行」を押します。
 download-run-linux = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer</code> を開き、次の 4 つの画面を順に進めます。
-download-run-daemon = 手順 2 で接続したマシンの「接続する」「インストール」を順に押します。一覧にない場合は、「＋」から <code class="one-word">ユーザー名@アドレス</code> で追加します。
+download-run-daemon = 手順 { $step } で接続したマシンの「接続する」「インストール」を順に押します。一覧にない場合は、「＋」から <code class="one-word">ユーザー名@アドレス</code> で追加します。
 download-run-server = 同じマシンにインストールします。マシンが複数ある場合は、常時稼働の 1 台を選びます。
 download-run-app = このパソコンにアプリをインストールします。Gasho サーバーへの登録も、自動で行われます。
 download-run-screen = エージェントに<a href="/screen/">画面を操作</a>させない場合は、そのまま「完了」を押します。

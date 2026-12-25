@@ -9,13 +9,15 @@ import Controls from "../film/Controls.astro";
 
 interface Props {
 	scenes: readonly { name: string; length: number }[];
+	/** Off where what is drawn has the names already. */
+	named?: boolean;
 }
-const { scenes } = Astro.props;
+const { scenes, named = true } = Astro.props;
 ---
 
 <div class="timeline">
 	<div class="drawn"><slot /></div>
-	<Controls scenes={scenes} now={scenes.length - 1} />
+	<Controls scenes={scenes} now={scenes.length - 1} named={named} />
 </div>
 
 <script>

@@ -3,284 +3,413 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The way of a request: through the reader's own machines to the AI service, and past those who make Gasho.
-import { html, text } from "../../texts.ts";
+// The two places that the Gasho server can be put in, between the same machines and computers as in the figure before
+// (MachinesFigure.astro): the server goes from the one to the other, and the lines with it. All of them are in the frame
+// of what is the reader's own. Those who make Gasho are out of it.
+import House from "@lucide/astro/icons/house";
+import Laptop from "@lucide/astro/icons/laptop";
+import Monitor from "@lucide/astro/icons/monitor";
+import MoveVertical from "@lucide/astro/icons/move-vertical";
+import Server from "@lucide/astro/icons/server";
+import X from "@lucide/astro/icons/x";
+import { text } from "../../texts.ts";
 import Timeline from "./Timeline.astro";
+import { type Point, spread, step } from "./wires.ts";
 
-const own = [
-	{ name: text("home-server-app") },
-	{ name: text("home-server-hub"), about: text("home-server-hub-where") },
-	{ name: text("home-server-agents") },
+const machines = ["mac-mini", "build-server", "gpu-server"];
+const computers = [
+	{ icon: Laptop, name: text("sample-own-macbook") },
+	{ icon: Monitor, name: text("sample-work-windows") },
+];
+const places = [
+	{ id: "home", icon: House, name: text("sample-home-mac") },
+	{ id: "vps", icon: Server, name: "VPS" },
 ];
 const scenes = [
-	{ name: text("home-server-sends"), length: 3200 },
-	{ name: text("home-server-gets"), length: 3200 },
+	{ name: text("home-server-at-home"), length: 3600 },
+	{ name: text("home-server-on-vps"), length: 5200 },
 ];
+
+interface Layout {
+	/** Across the lines: the machines, the server in each of its places, and the computers. */
+	machines: number[];
+	servers: number[];
+	computers: number[];
+	/** Along them: the dots of the machines, the two sides of the server or of its place, and the computers. */
+	dot: number;
+	server: [start: number, end: number];
+	end: number;
+	/** Where the first of the lines turn, on each side of the server. */
+	knees: [before: number, after: number];
+	corner: number;
+	gap: number;
+}
+
+/** From the machines into the server, and out of it to the computers, for each of its places. */
+function lay(layout: Layout) {
+	const { machines, servers, computers, dot, server, end, knees, corner, gap } = layout;
+	const turn = (from: Point[], to: Point[], knee: number) =>
+		from.map((start, i) => {
+			const target = to[i] as Point;
+			// None of them crosses another one.
+			const nth = target[1] > start[1] ? from.length - 1 - i : i;
+			return step(start, target, knee + nth * gap, corner);
+		});
+	const at = (along: number, all: number[]) => all.map((across): Point => [along, across]);
+	const lines = servers.map((middle, i) => ({
+		id: places[i]?.id,
+		paths: [
+			...turn(at(dot, machines), at(server[0], spread(machines.length, gap, middle)), knees[0]),
+			...turn(at(server[1], spread(computers.length, gap, middle)), at(end, computers), knees[1]),
+		],
+	}));
+	return { ...layout, lines };
+}
+const wide = lay({
+	machines: [74, 134, 194],
+	servers: [66, 202],
+	computers: [104, 164],
+	dot: 168,
+	server: [362, 582],
+	end: 732,
+	knees: [222, 652],
+	corner: 12,
+	gap: 12,
+});
+const slim = lay({
+	machines: [46, 165, 284],
+	servers: [79, 251],
+	computers: [79, 251],
+	dot: 52,
+	server: [102, 196],
+	end: 246,
+	knees: [66, 212],
+	corner: 8,
+	gap: 10,
+});
 ---
 
 <Timeline scenes={scenes}>
-	<div class="ways" role="img" aria-label={text("home-server-picture")}>
+	<div class="server" role="img" aria-label={text("home-server-picture")}>
 		<div class="own" aria-hidden="true">
 			<b>{text("home-server-own")}</b>
-			{own.map(({ name, about }) => <div class="end"><i /><strong>{name}</strong>{about && <small>{about}</small>}</div>)}
+			<svg class="wide" viewBox="0 0 944 244">
+				<text class="kind" y="14">{text("home-server-agents")}</text>
+				<text class="kind" x="742" y="14">{text("home-server-app")}</text>
+				{machines.map((name, i) => <><text class="name" y={(wide.machines[i] ?? 0) + 6}>{name}</text><circle class="dot" cx="168" cy={wide.machines[i]} r="4.6" /></>)}
+				{
+					places.map(({ id, icon: Icon, name }, i) => {
+						const y = (wide.servers[i] ?? 0) - 64;
+						return (
+							<g class:list={["place", id]}>
+								<rect class="room" x="322" y={y} width="300" height="104" rx="14" />
+								<Icon x="341" y={y + 12} width="18" height="18" />
+								<text x="367" y={y + 26.5}>{name}</text>
+								<rect class="empty" x="363" y={y + 41} width="218" height="46" rx="10" />
+							</g>
+						);
+					})
+				}
+				<MoveVertical class="moves" x="462" y="111" width="20" height="20" />
+				{wide.lines.map(({ id, paths }) => <g class:list={["lines", id]}>{paths.map((d) => <><path d={d} pathLength="1" /><path class="pulse" d={d} pathLength="1" /></>)}</g>)}
+				<g class="box"><rect x="362" y="178" width="220" height="48" rx="11" /><text x="472" y="208" text-anchor="middle">{text("home-server-hub")}</text></g>
+				{computers.map(({ icon: Icon, name }, i) => <><Icon x="742" y={(wide.computers[i] ?? 0) - 11} width="22" height="22" /><text class="name" x="775" y={(wide.computers[i] ?? 0) + 6}>{name}</text></>)}
+			</svg>
+			<svg class="slim" viewBox="0 0 330 296">
+				<text class="kind" y="11">{text("home-server-agents")}</text>
+				{machines.map((name, i) => <><text class="name" x={slim.machines[i]} y="36" text-anchor="middle">{name}</text><circle class="dot" cx={slim.machines[i]} cy="52" r="4" /></>)}
+				{
+					places.map(({ id, icon: Icon, name }, i) => {
+						const x = (slim.servers[i] ?? 0) - 79;
+						return (
+							<g class:list={["place", id]}>
+								<rect class="room" x={x + 0.5} y="102" width="157" height="94" rx="12" />
+								<Icon x={x + 12} y="113" width="16" height="16" />
+								<text x={x + 34} y="126">{name}</text>
+								<rect class="empty" x={x + 11} y="147" width="136" height="36" rx="8" />
+							</g>
+						);
+					})
+				}
+				{/* The same lines, from the top to the bottom. */}
+				<g transform="matrix(0 1 1 0 0 0)">{slim.lines.map(({ id, paths }) => <g class:list={["lines", id]}>{paths.map((d) => <><path d={d} pathLength="1" /><path class="pulse" d={d} pathLength="1" /></>)}</g>)}</g>
+				<g class="box"><rect x="182" y="146" width="138" height="38" rx="9" /><text x="251" y="170" text-anchor="middle">{text("home-server-hub")}</text></g>
+				<text class="kind" y="265">{text("home-server-app")}</text>
+				{computers.map(({ icon: Icon, name }, i) => <><Icon x={(slim.computers[i] ?? 0) - 11} y="250" width="22" height="22" /><text class="name" x={slim.computers[i]} y="291" text-anchor="middle">{name}</text></>)}
+			</svg>
 		</div>
-		<div class="end service" aria-hidden="true"><i /><strong>{text("home-server-service")}</strong></div>
-		<small class="what" aria-hidden="true">{text("home-server-what")}</small>
-		<div class="way" aria-hidden="true"><i></i><i></i></div>
-		<div class="end maker" aria-hidden="true"><i /><strong>{text("home-server-maker")}</strong><small set:html={html("home-server-maker-gets")} /></div>
-		<div class="aside" aria-hidden="true"></div>
+		<div class="maker" aria-hidden="true">
+			<i><X size={18} stroke-width={2.4} /></i>
+			<p><strong>{text("home-server-maker")}</strong><span>{text("home-server-maker-gets")}</span></p>
+		</div>
 	</div>
 </Timeline>
 
 <style>
-	.ways {
-		--dot: 14px;
-		--in: 32px;
-		/* As wide as the names outside of the frame. */
-		--out: 152px;
-		--apart: 112px;
-		/* From the top of the frame to the names of what is in it, and from there to its dots. */
-		--title: 54px;
-		--stop: 44px;
-		position: relative;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) var(--out);
-		column-gap: var(--apart);
+	.server {
 		color: var(--ink);
 	}
 	.own {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		padding: 22px 0 34px var(--in);
+		padding: 18px 27px 27px;
+		border: 1px solid var(--rule-strong);
 		border-radius: 16px;
 		background: color-mix(in srgb, var(--ink) 3.5%, transparent);
-		box-shadow: inset 0 0 0 1px var(--rule-strong);
 	}
 	.own > b {
-		grid-column: 1 / -1;
 		font-size: 16px;
 		font-weight: 560;
 		line-height: 32px;
 	}
-	.end {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		padding-top: calc(var(--stop) + 30px);
+	.wide,
+	.slim {
+		display: block;
+		width: 100%;
+		margin-top: 10px;
+		overflow: visible;
 	}
-	.end > i {
-		position: absolute;
-		top: var(--stop);
-		left: 0;
-		z-index: 1;
-		width: var(--dot);
-		height: var(--dot);
-		border-radius: 50%;
-		background: var(--ink);
+	.slim {
+		display: none;
 	}
-	strong {
-		font-size: 21px;
-		font-weight: 640;
-		line-height: 32px;
+	text {
+		fill: var(--ink);
+	}
+	.kind {
+		fill: var(--ink-soft);
+		font-size: 13.5px;
+	}
+	.name {
+		font-size: 17px;
+		font-weight: 620;
+		letter-spacing: -0.03em;
+	}
+	.dot {
+		fill: var(--ink);
+	}
+
+	/* A place to put the server, and the one that it is in. */
+	.room {
+		fill: var(--paper);
+		stroke: var(--rule-strong);
+	}
+	.empty {
+		fill: none;
+		stroke: var(--ink-faint);
+		stroke-dasharray: 5 5;
+	}
+	.place {
+		color: var(--ink-soft);
+	}
+	.place text {
+		fill: currentColor;
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	.vps {
+		color: var(--ink);
+	}
+	.vps .room {
+		stroke: var(--ink);
+		stroke-width: 1.5;
+	}
+	.server :global(.moves) {
+		color: var(--ink-soft);
+	}
+	.box rect {
+		fill: var(--ink);
+	}
+	.box text {
+		fill: var(--paper);
+		font-size: 17px;
+		font-weight: 680;
 		letter-spacing: -0.02em;
 	}
-	small {
-		font-size: 14.5px;
-		line-height: 24px;
+	.lines path {
+		fill: none;
+		stroke: var(--line);
+		stroke-width: 1.25;
 	}
-	/* As high as those in the frame. */
-	.service {
-		margin-top: var(--title);
+	.lines .pulse {
+		opacity: 0;
+		stroke: var(--busy);
+		stroke-dasharray: 0.14 2;
+		stroke-linecap: round;
+		stroke-width: 2.4;
 	}
-	.way {
-		position: absolute;
-		top: calc(var(--title) + var(--stop) + var(--dot) / 2 - 1.5px);
-		right: calc(var(--out) - var(--dot));
-		left: var(--in);
-		height: 3px;
-		overflow: hidden;
-		background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
-	}
-	/* Above the way, where it is out of the frame. */
-	.what {
-		position: absolute;
-		top: calc(var(--title) + var(--stop) - 24px);
-		right: var(--out);
-		display: grid;
-		align-content: end;
-		width: var(--apart);
-		/* Of two lines, as in other languages, the first is over it. */
-		height: 1lh;
-		text-align: center;
-	}
-	/* A request goes there, and the answer comes back. */
-	.way i {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(90deg, transparent calc(100% - 120px), var(--ink));
+	.lines.home {
 		opacity: 0;
 	}
-	.way i + i {
-		scale: -1 1;
-	}
-	:global([data-moves]) .way i {
-		animation: goes 1.8s 0.4s cubic-bezier(0.5, 0, 0.3, 1);
-	}
-	:global([data-moves]) .way i + i {
-		animation: comes 1.8s 3.4s cubic-bezier(0.5, 0, 0.3, 1);
-	}
-	@keyframes goes {
-		from {
-			opacity: 1;
-			translate: -100% 0;
-		}
-		to {
-			opacity: 1;
-			translate: 120px 0;
-		}
-	}
-	@keyframes comes {
-		from {
-			opacity: 1;
-			translate: 100% 0;
-		}
-		to {
-			opacity: 1;
-			translate: -120px 0;
-		}
-	}
-	/* Out of the frame, below what is said and answered. */
+
+	/* Out of the frame, without a way to it. */
 	.maker {
-		grid-column: 2;
-		margin-top: 10px;
+		display: flex;
+		gap: 12px;
+		align-items: center;
+		margin-left: 40px;
 	}
-	/* What gets there, on its way. */
-	.maker small {
-		position: absolute;
-		top: calc(var(--stop) - 24px);
-		right: calc(100% + 14px);
-		white-space: nowrap;
-	}
-	.maker > i {
-		background: none;
-		box-shadow: inset 0 0 0 1.5px var(--ink-soft);
-	}
-	.aside {
-		position: absolute;
-		right: var(--out);
-		/* From the frame to the dot of the last one. */
-		bottom: calc(62px - var(--dot) / 2);
-		left: calc(var(--in) + var(--dot) / 2);
-		height: calc(10px + var(--stop) + var(--dot) / 2);
+	.maker i {
+		display: grid;
+		flex: none;
+		place-items: center end;
+		box-sizing: border-box;
+		width: 66px;
+		height: 40px;
+		margin-bottom: 20px;
 		border: 0 dashed var(--ink-soft);
 		border-width: 0 0 1px 1px;
-		border-bottom-left-radius: 14px;
+		border-bottom-left-radius: 12px;
 	}
-	/* From the top to the bottom, and the two outside of the frame next to each other. */
-	@container (max-width: 760px) {
-		.ways {
-			--in: 20px;
-			/* The frame with a title and three stops. */
-			--frame: 186px;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: 0;
-			margin-left: calc(-1 * var(--beyond, 0px));
+	.maker i > :global(svg) {
+		translate: 14px 20px;
+	}
+	.maker p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 12px;
+		align-items: baseline;
+		margin: 20px 0 0 12px;
+	}
+	.maker strong {
+		font-size: 17px;
+		font-weight: 620;
+		letter-spacing: -0.02em;
+	}
+	.maker span {
+		font-size: 15px;
+	}
+
+	/* First in the one place, with lines to it. */
+	:global([data-moves]) .lines.home {
+		animation: server-first 3.8s step-end;
+	}
+	:global([data-moves]) .lines.home path:not(.pulse) {
+		stroke-dasharray: 1 1;
+		animation: server-draws 0.5s 0.2s ease-out backwards;
+	}
+	:global([data-moves]) .home .pulse {
+		animation:
+			server-pass 0.9s 0.9s linear,
+			server-pass 0.9s 2.3s linear;
+	}
+	:global([data-moves]) .place.home {
+		animation: server-now 3.8s step-end;
+	}
+	:global([data-moves]) .place.vps {
+		animation: server-not-yet 3.8s step-end;
+	}
+	:global([data-moves]) .home .room {
+		animation: server-edge-now 3.8s step-end;
+	}
+	:global([data-moves]) .vps .room {
+		animation: server-edge-not-yet 3.8s step-end;
+	}
+	/* Then in the other one. */
+	:global([data-moves]) .box {
+		animation: server-moves 1s 3.8s cubic-bezier(0.5, 0, 0.15, 1) backwards;
+	}
+	:global([data-moves]) .lines.vps path:not(.pulse) {
+		stroke-dasharray: 1 1;
+		animation: server-draws 0.5s 4.8s ease-out backwards;
+	}
+	:global([data-moves]) .vps .pulse {
+		animation:
+			server-pass 0.9s 5.5s linear,
+			server-pass 0.9s 6.9s linear;
+	}
+	@keyframes server-first {
+		from {
+			opacity: 1;
 		}
-		strong {
-			font-size: 17px;
-			line-height: 26px;
+	}
+	@keyframes server-draws {
+		from {
+			stroke-dashoffset: 1;
 		}
-		small {
-			font-size: 13.5px;
-			line-height: 21px;
+	}
+	@keyframes server-pass {
+		from {
+			opacity: 1;
+			stroke-dashoffset: 0.14;
 		}
+		to {
+			opacity: 1;
+			stroke-dashoffset: -1;
+		}
+	}
+	@keyframes server-now {
+		from {
+			color: var(--ink);
+		}
+	}
+	@keyframes server-not-yet {
+		from {
+			color: var(--ink-soft);
+		}
+	}
+	@keyframes server-edge-now {
+		from {
+			stroke: var(--ink);
+			stroke-width: 1.5;
+		}
+	}
+	@keyframes server-edge-not-yet {
+		from {
+			stroke: var(--rule-strong);
+			stroke-width: 1;
+		}
+	}
+	@keyframes server-moves {
+		from {
+			translate: 0 -136px;
+		}
+	}
+	@keyframes server-moves-aside {
+		from {
+			translate: -172px 0;
+		}
+	}
+
+	@container (max-width: 700px) {
 		.own {
-			grid-column: 1 / -1;
-			grid-template-columns: minmax(0, 1fr);
-			box-sizing: border-box;
-			height: var(--frame);
-			padding: 14px 16px 0 var(--in);
+			margin-left: calc(-1 * var(--beyond, 0px));
+			padding: 13px 14px 16px;
 		}
-		.own .end {
-			flex-direction: row;
-			align-items: center;
-			justify-content: space-between;
-			gap: 10px;
-			height: 44px;
-			padding: 0 0 0 30px;
+		.wide {
+			display: none;
 		}
-		.own .end > i {
-			top: 15px;
+		.slim {
+			display: block;
+			max-width: 440px;
 		}
-		.service,
+		.kind {
+			font-size: 12px;
+		}
+		.name {
+			font-size: 14px;
+		}
+		.place text {
+			font-size: 14px;
+		}
+		.box text {
+			font-size: 14.5px;
+		}
+		:global([data-moves]) .box {
+			animation-name: server-moves-aside;
+		}
 		.maker {
-			margin: 0;
-			padding: 42px 0 0 30px;
+			margin-left: max(0px, 22px - var(--beyond, 0px));
 		}
-		.service {
-			left: var(--in);
+		.maker i {
+			width: 34px;
+			margin-bottom: 26px;
 		}
-		.maker small {
-			position: static;
-			white-space: normal;
+		.maker p {
+			margin: 14px 0 0 6px;
 		}
-		:is(.service, .maker) > i {
-			top: 48px;
+		.maker strong {
+			font-size: 15.5px;
 		}
-		.way {
-			top: 68px;
-			right: auto;
-			left: calc(var(--in) + 5.5px);
-			width: 3px;
-			height: calc(var(--frame) - 13px);
-			background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
-		}
-		.way i {
-			background: linear-gradient(transparent calc(100% - 60px), var(--ink));
-		}
-		.way i + i {
-			scale: 1 -1;
-		}
-		:global([data-moves]) .way i {
-			animation-name: goes-down;
-		}
-		:global([data-moves]) .way i + i {
-			animation-name: comes-up;
-		}
-		.what {
-			top: calc(var(--frame) + 10px);
-			right: auto;
-			left: calc(var(--in) + 30px);
-			width: auto;
-		}
-		.aside {
-			top: var(--frame);
-			right: auto;
-			bottom: auto;
-			left: calc(50% + 7px);
-			height: 48px;
-			border-width: 0 0 0 1px;
-			border-radius: 0;
-		}
-	}
-	@keyframes goes-down {
-		from {
-			opacity: 1;
-			translate: 0 -100%;
-		}
-		to {
-			opacity: 1;
-			translate: 0 60px;
-		}
-	}
-	@keyframes comes-up {
-		from {
-			opacity: 1;
-			translate: 0 100%;
-		}
-		to {
-			opacity: 1;
-			translate: 0 -60px;
+		.maker span {
+			font-size: 14px;
 		}
 	}
 </style>

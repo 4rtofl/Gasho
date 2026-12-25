@@ -5,6 +5,7 @@
 
 // The words to ask for a Reaction with, for one kind of happening after another (make.ts). Without scripts, those for the
 // first are there.
+import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
@@ -27,10 +28,11 @@ const [choice] = first?.choices ?? [];
 				<div class="conditions" role="radiogroup" aria-label={text("automations-make-choices")}>
 					{first.choices.map(({ name }, i) => <Choice name="choice" value={i} checked={i === 0}>{name}</Choice>)}
 				</div>
-				<h3>{text("automations-make-asking")}</h3>
 				<pre data-asking><code>{choice.asking}</code></pre>
-				<h3>{text("automations-make-command")}</h3>
-				<pre data-command><code>{choice.command}</code></pre>
+				<details>
+					<summary><Plus size={16} />{text("automations-make-command")}</summary>
+					<pre data-command><code>{choice.command}</code></pre>
+				</details>
 			</div>
 		</div>
 	)
@@ -65,6 +67,7 @@ const [choice] = first?.choices ?? [];
 					return label;
 				}),
 			);
+		const details = make.querySelector("details");
 		let shown = 0;
 
 		const player = loop(make, {
@@ -84,7 +87,10 @@ const [choice] = first?.choices ?? [];
 		make.addEventListener("change", ({ target }) => {
 			const kind = radios.findIndex((radio) => radio === target);
 			player.pick(kind < 0 ? shown : kind);
+			if (details?.open) player.hold(shown);
 		});
+		// Whoever opens the command reads it: it stays until they leave the figure.
+		details?.addEventListener("toggle", () => details.open && player.hold(shown));
 		reserve(conditions, kinds.map((kind) => (copy) => fill(copy, kind)));
 		for (const { code, words } of texts)
 			reserve(code, kinds.flat().map((choice) => choice[words]));
@@ -105,15 +111,37 @@ const [choice] = first?.choices ?? [];
 	.conditions > :global(:only-child) {
 		visibility: hidden;
 	}
-	h3 {
-		margin: 22px 0 8px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		font-weight: 400;
+	/* What to send, as large as it is the one thing to do here. */
+	.words > :global(.code),
+	.words > pre {
+		margin-top: 18px;
+		border-color: var(--rule-strong);
+		border-radius: 20px 20px 20px 5px;
+	}
+	[data-asking] {
+		padding: 20px 24px;
 	}
 	[data-asking] code {
-		font: 500 15.5px / 1.9 var(--font);
+		font: 560 19px / 1.8 var(--font);
 		white-space: pre-wrap;
+		/* It is no code: it breaks where other sentences do. */
+		word-break: inherit;
+	}
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 14px;
+		padding: 8px 0;
+		font-size: 15px;
+	}
+	summary:hover {
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	details > :global(.code),
+	details > pre {
+		margin-top: 6px;
 	}
 	/* The boxes keep their heights (reserve.ts). */
 	pre code {
@@ -125,6 +153,12 @@ const [choice] = first?.choices ?? [];
 		}
 	}
 	@media (max-width: 860px) {
+		[data-asking] {
+			padding: 16px 18px;
+		}
+		[data-asking] code {
+			font-size: 17px;
+		}
 		.conditions :global(.choice) {
 			padding-block: 9px;
 		}

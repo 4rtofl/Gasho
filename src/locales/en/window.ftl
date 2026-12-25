@@ -79,9 +79,6 @@ window-board-idea-failed = Put PRs with failed CI in “Your turn”
 window-board-idea-draft = Put draft PRs in “Your turn”
 window-board-placeholder = Write which cards go in which column
 
-window-board-ask = Everything is in “Your turn”. Divide it into columns by progress
-window-board-answer = Cards now go in columns by their progress
-
 window-reaction-new = New Reaction
 window-reaction-log = History
 window-reaction-draft = Draft

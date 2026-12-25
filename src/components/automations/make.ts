@@ -23,6 +23,7 @@ interface Kind {
 }
 
 const repository = "my-org/my-app";
+const lead = "team-lead";
 const tree = "--worktree";
 const home = "--cwd ~/my-app";
 /** What the app fills in when it sends the prompt. */
@@ -46,8 +47,8 @@ const all = (): Kind[] => [
 			{
 				// By anyone, it would start again on its own replies: GitHub counts them as reviews.
 				name: text("automations-review-author"),
-				asking: html("automations-review-author-text", { repository }),
-				flags: `--on review --author mio --repo ${repository}`,
+				asking: html("automations-review-author-text", { repository, author: `@${lead}` }),
+				flags: `--on review --author ${lead} --repo ${repository}`,
 			},
 		],
 		title: text("sample-review"),

@@ -45,7 +45,7 @@ TypeScript で作成されたプラグインは、Gasho と同じ権限で動作
 | `session.read` | セッションの指示と回答を読む |
 | `session.ask` | セッションを複製し、複製したほうに質問する |
 
-`process` から下は、Rust で作成されたマシン側の処理だけが使う権限です。ただし、API 2.0 のプラグインでは、GitHub の読み書きは一覧に表示されません。
+`process` から下は、Rust で作成されたマシン側の処理だけが使う権限です。
 
 プラグインを実行したくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と記述し、[`gasho-daemon` を再起動](daemon-setup.md#設定)してください。
 

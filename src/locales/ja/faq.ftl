@@ -94,7 +94,7 @@ faq-closing-more = <a href="/machines/#stops">マシンが止まったときの�
 
 faq-terminal-question = ターミナルで起動した Claude Code も操作できますか？
 faq-terminal-answer = 操作できるのは、Gasho から起動したセッションだけです。ターミナルの会話は、いったん終了すると Gasho で続けられます。
-faq-terminal-more = <a href="/terminal/">引き継ぐ手順を見る</a>
+faq-terminal-more = <a href="/docs/terminal/#ターミナルの会話を引き継ぐ">引き継ぐ手順を見る</a>
 
 faq-phone-question = スマートフォンから使えますか？
 # @until 4rtofl/Gasho.Epic#1660

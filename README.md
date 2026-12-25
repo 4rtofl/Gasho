@@ -74,7 +74,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 - `src/locales.ts`：`src/locales/` の識別子が、ない・使われていない・重なっている場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/sentences.ts`：Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/phrases.ts`：見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
-- `src/links.ts`：リンク切れを検出し、ビルドを失敗させる
+- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる
 - `src/sections.ts`：各ページのセクションを Docs の検索対象に追加する
 - `src/fonts.ts`：使用する文字だけを含むフォントを生成し、ページごとに埋め込む。太さは 400 から 700 まで使える。`npm run dev` では、npm のフォントをそのまま使う
 
@@ -167,9 +167,10 @@ v1.122:
 
 ## デプロイ
 
-[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) で公開しています。設定は `wrangler.jsonc` と `public/_headers` にあります。
+[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) で公開しています。設定は `wrangler.jsonc`・`public/_headers`・`public/_redirects` にあります。
 
 - main にマージすると、Cloudflare がビルドとデプロイを行います（[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)）
+- ページをなくした場合や URL を変えた場合は、前の URL からの転送を `public/_redirects` に追加します
 - PR ごとに、ブランチの確認用 URL が発行されます。URL は、Cloudflare が PR にコメントします
 - `gasho.app` への割り当ては、`wrangler.jsonc` の `routes` で設定しています。DNS のレコードと証明書は、デプロイ時に Cloudflare が作成します
 

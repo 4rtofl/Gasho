@@ -11,11 +11,9 @@ import { text } from "./texts.ts";
 const looked = [
 	pages.machines,
 	pages.agents,
-	pages.terminal,
 	pages.screen,
 	pages.how,
 	pages.customize,
-	pages.examples,
 	{ label: text("pages-download"), href: "/download/" },
 	{ label: text("pages-pricing"), href: "/pricing/" },
 ];
@@ -28,7 +26,7 @@ const letters: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&amp;": "&"
 
 const plain = (text: string) => text.replace(/&(?:lt|gt|amp|quot|#39);/g, (letter) => letters[letter] ?? letter);
 
-/** The sections of a page that have an id, without its pictures: those are of what others say (`data-example`), or of icons. */
+/** The sections of a page that have an id, without its pictures. */
 export function sections(html: string) {
 	const found: { id: string; heading: string; text: string }[] = [];
 	const open: { name: string; id?: string; hidden: boolean }[] = [];
@@ -54,8 +52,7 @@ export function sections(html: string) {
 		} else if (!alone.test(name) && !closed) {
 			const id = name === "section" ? /\sid="([^"]+)"/.exec(values)?.[1] : undefined;
 			if (id) found.push({ id, heading: "", text: "" });
-			const hidden =
-				/^(?:svg|script|style|template|button)$/.test(name) || /\s(?:aria-hidden="true"|data-example\b)/.test(values);
+			const hidden = /^(?:svg|script|style|template|button)$/.test(name) || /\saria-hidden="true"/.test(values);
 			open.push({ name, ...(id && { id }), hidden: Boolean(inside?.hidden) || hidden });
 		}
 	}

@@ -21,7 +21,7 @@ export interface Part {
 const plain = (markdown: string) =>
 	markdown
 		.replace(/<!--.*?-->/gs, "")
-		.replace(/^```.*$/gm, "")
+		.replace(/^ *```.*$/gm, "")
 		.replace(/^\|[\s|:-]+\|$/gm, "")
 		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
 		.replace(/\*\*|`/g, "")

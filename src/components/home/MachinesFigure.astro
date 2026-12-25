@@ -17,8 +17,7 @@ import X from "@lucide/astro/icons/x";
 import { html, text } from "../../texts.ts";
 import { repositories, worktrees } from "./sample.ts";
 import Timeline from "./Timeline.astro";
-
-type Point = [along: number, across: number];
+import { type Point, spread, step } from "./wires.ts";
 
 /** In the order of the list in the app. */
 const sessions = worktrees.map((worktree, place) => ({ ...worktree, place }));
@@ -38,39 +37,6 @@ const label = text("home-machines-picture", {
 	machines: machines.map(({ name }) => name).join(text("common-between")),
 	sessions: sessions.length,
 });
-
-/** Goes on, turns aside at `knee`, and goes on again. */
-function step(
-	[along, across]: Point,
-	[endAlong, end]: Point,
-	knee: number,
-	firstCorner: number,
-	secondCorner = firstCorner,
-) {
-	const height = Math.abs(end - across);
-	const way = end > across ? 1 : -1;
-	const sweep = way > 0 ? 1 : 0;
-	const corner = (radius: number, turn: number, dx: number, dy: number) =>
-		`a${radius} ${radius} 0 0 ${turn} ${dx} ${dy}`;
-	if (height === 0) return `M${along} ${across}H${endAlong}`;
-	if (height < firstCorner + secondCorner) {
-		// Too close for two whole corners: they meet halfway.
-		const width = Number(Math.sqrt(firstCorner ** 2 - (firstCorner - height / 2) ** 2).toFixed(2));
-		const half = (way * height) / 2;
-		return `M${along} ${across}H${knee - width}${corner(firstCorner, sweep, width, half)}${corner(firstCorner, 1 - sweep, width, half)}H${endAlong}`;
-	}
-	return [
-		`M${along} ${across}H${knee - firstCorner}`,
-		corner(firstCorner, sweep, firstCorner, way * firstCorner),
-		`V${end - way * secondCorner}`,
-		corner(secondCorner, 1 - sweep, secondCorner, way * secondCorner),
-		`H${endAlong}`,
-	].join("");
-}
-
-/** `count` places, `gap` apart, around a middle. */
-const spread = (count: number, gap: number, middle: number) =>
-	Array.from({ length: count }, (_, i) => middle + (i - (count - 1) / 2) * gap);
 
 interface Layout {
 	/** Of the machines, of their dots and of the lines through the server, across the lines. */

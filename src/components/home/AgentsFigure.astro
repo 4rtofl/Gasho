@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The two choices, each in the app's own dialog: the agent of a new session, and then the account that a conversation goes
-// on with, between how much is used of the one and of the other.
+// on with, between how much is used of the one and of the other: from the left to the right, or down on a narrow screen.
+import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Chevron from "@lucide/astro/icons/chevron-down";
 import Pointer from "@lucide/astro/icons/mouse-pointer-2";
 import { text } from "../../texts.ts";
@@ -12,7 +13,7 @@ import Timeline from "./Timeline.astro";
 
 const agents = ["Claude Code", "Codex", "Antigravity", "Qwen Code"];
 const picked = "Codex";
-const before = { account: text("home-agents-work"), used: 72 };
+const before = { account: text("home-agents-work"), used: 95 };
 const after = { account: text("home-agents-own"), used: 8 };
 const scenes = [
 	{ name: text("home-agents-pick"), length: 4500 },
@@ -30,22 +31,22 @@ const scenes = [
 		</div>
 	</div>
 	<div
-		class="card"
+		class="card switch"
 		role="img"
 		aria-label={text("home-agents-switch-picture", { before: before.used, from: before.account, after: after.used, to: after.account })}
 	>
-		<div class="limit" aria-hidden="true">
-			<p><b>{text("home-agents-limit")}</b>{before.account}<span class="warns">{before.used}%</span></p>
-			<i class="warns" style={`--used: ${before.used}%`}></i>
+		<div class="limit full" aria-hidden="true">
+			<b>{before.account}</b><strong>{before.used}%</strong><i style={`--used: ${before.used}%`}></i><small>{text("home-agents-limit")}</small>
 		</div>
+		<span class="so" aria-hidden="true"><ArrowRight /></span>
 		<div class="dialog" aria-hidden="true">
 			<b>{text("app-switch-account")}</b>
 			<div class="option"><i></i>{after.account}<span>Max</span></div>
 			<div class="buttons"><span>{text("app-cancel")}</span><span class="press">{text("app-switch")}<Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
 		</div>
+		<span class="so then" aria-hidden="true"><ArrowRight /></span>
 		<div class="limit then" aria-hidden="true">
-			<p><b>{text("home-agents-limit")}</b>{after.account}<span>{after.used}%</span></p>
-			<i style={`--used: ${after.used}%`}></i>
+			<b>{after.account}</b><strong>{after.used}%</strong><i style={`--used: ${after.used}%`}></i><small>{text("home-agents-limit")}</small>
 		</div>
 	</div>
 	</div>
@@ -54,7 +55,7 @@ const scenes = [
 <style>
 	.both {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
 		gap: 24px;
 	}
 	.card {
@@ -69,9 +70,6 @@ const scenes = [
 		font-family: var(--app-font);
 		font-size: 15.5px;
 		line-height: 1.6;
-	}
-	p {
-		color: #a1a1a1;
 	}
 	b {
 		color: #fafafa;
@@ -124,25 +122,40 @@ const scenes = [
 		top: 55%;
 		left: 84px;
 	}
-	.limit p {
-		display: flex;
-		gap: 10px;
+	.switch {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 2.2fr) auto minmax(0, 1fr);
+		gap: 14px;
+		align-items: center;
 	}
-	.limit span {
-		margin-left: auto;
-		color: #fafafa;
-		font-weight: 500;
+	.so {
+		display: grid;
+		place-items: center;
+	}
+	.limit {
+		display: grid;
+		gap: 4px;
+	}
+	.limit b {
+		font-size: 17px;
+	}
+	.limit strong {
+		font-size: 42px;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.04em;
+		line-height: 1.2;
 	}
-	.limit span.warns {
-		color: #fbbf24;
+	.limit small {
+		color: #a1a1a1;
+		font-size: 13px;
 	}
 	.limit i {
 		display: block;
 		overflow: hidden;
-		height: 6px;
-		margin-top: 7px;
-		border-radius: 3px;
+		height: 8px;
+		margin-block: 4px;
+		border-radius: 4px;
 		background: #ffffff1a;
 	}
 	.limit i::before {
@@ -150,15 +163,18 @@ const scenes = [
 		width: var(--used);
 		height: 100%;
 		border-radius: inherit;
-		background: #3987e5;
+		background: #fafafa99;
 		transform-origin: 0 0;
 		content: "";
 	}
-	.limit i.warns::before {
-		background: #f59e0b;
+	/* From 90%, as the app has it. */
+	.full strong {
+		color: #ff6467;
+	}
+	.full i::before {
+		background: #fb2c36;
 	}
 	.dialog {
-		margin: 22px 0;
 		padding: 18px 20px 20px;
 		border: 1px solid #ffffff29;
 		border-radius: 14px;
@@ -197,7 +213,7 @@ const scenes = [
 		margin-top: 16px;
 	}
 	.buttons > span {
-		padding: 6px 15px;
+		padding: 6px 14px;
 		border: 1px solid #ffffff29;
 		border-radius: 9px;
 		font-weight: 500;
@@ -210,7 +226,7 @@ const scenes = [
 		color: #171717;
 	}
 	.press :global(svg) {
-		--leaves: 7.1s;
+		--leaves: 7.5s;
 		position: absolute;
 		top: 60%;
 		left: 72%;
@@ -226,26 +242,63 @@ const scenes = [
 	:global([data-moves]) .menu .picked {
 		animation: unpicked 0.12s 2.4s backwards;
 	}
+	:global([data-moves]) .full i::before {
+		animation: fill-up 0.8s 4.5s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+	}
+	:global([data-moves]) .so {
+		animation: come 0.35s 5.5s ease-out backwards;
+	}
 	:global([data-moves]) .dialog {
-		animation: come 0.35s 5s ease-out backwards;
+		animation: come 0.35s 5.6s ease-out backwards;
 	}
 	:global([data-moves]) .press :global(svg) {
-		animation: reach 0.9s 5.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+		animation: reach 0.9s 6.1s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 	}
 	:global([data-moves]) .press {
-		animation: press 0.24s 6.6s;
+		animation: press 0.24s 7.1s;
 	}
 	:global([data-moves]) .then {
-		animation: come 0.35s 7s ease-out backwards;
+		animation: come 0.35s 7.5s ease-out backwards;
 	}
 	:global([data-moves]) .then i::before {
-		animation: fill 0.6s 7.2s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+		animation: fill 0.6s 7.7s cubic-bezier(0.3, 0, 0.1, 1) backwards;
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 860px) {
 		.both {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 14px;
 			margin-left: calc(-1 * var(--beyond, 0px));
+		}
+	}
+	/* Down, and each limit on one line, as in the app. */
+	@container (max-width: 620px) {
+		.switch {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
+		}
+		.so {
+			rotate: 90deg;
+		}
+		.so :global(svg) {
+			width: 20px;
+			height: 20px;
+		}
+		.limit {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			gap: 0 10px;
+			align-items: baseline;
+		}
+		.limit small {
+			grid-row: 1;
+			grid-column: 2;
+		}
+		.limit strong {
+			grid-row: 1;
+			grid-column: 3;
+			font-size: 28px;
+		}
+		.limit i {
+			grid-column: 1 / -1;
 		}
 	}
 	@media (max-width: 440px) {
@@ -284,8 +337,12 @@ const scenes = [
 	/* What is still to come can be read already. */
 	@keyframes come {
 		from {
-			opacity: 0.3;
-			translate: 0 10px;
+			opacity: 0.25;
+		}
+	}
+	@keyframes fill-up {
+		from {
+			scale: 0.8 1;
 		}
 	}
 	@keyframes fill {

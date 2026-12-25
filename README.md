@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # Gasho
 
-Gasho の公式サイト（ https://gasho.app ）です。まだ公開していません。
+Gasho の公式サイト（ https://gasho.app ）です。
 
 - アプリやサーバーのコードと Issue は、[Gasho.Epic](https://github.com/4rtofl/Gasho.Epic) にあります
 - リポジトリを分ける前（2026 年 11 月から 12 月）の Gasho の Issue と PR は、[Gasho.Legacy](https://github.com/4rtofl/Gasho.Legacy) にあります。`4rtofl/Gasho#123` のように書いてある古い番号は、Gasho.Legacy の番号です
@@ -112,7 +112,7 @@ v1.122:
 
 - main に入ると、Cloudflare がビルドしてデプロイします（[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)）
 - PR は、ブランチごとの確認用の URL に出ます。URL は、Cloudflare が PR にコメントします
-- ページがそろうまでは `gasho.app` につながず、`gasho-site.<アカウントの名前>.workers.dev` に出します。つなぐときは、`wrangler.jsonc` の `workers_dev` を、そこに書いてある `routes` に替えます
+- `gasho.app` には、`wrangler.jsonc` の `routes` でつなぎます。DNS のレコードと証明書は、デプロイのときに Cloudflare が作ります
 
 ### 最初の 1 回だけすること
 

@@ -71,38 +71,62 @@ const alike = [
 	},
 ];
 
-/** The number of a command among the steps on this computer: under what has to be there before. */
-const step = (name: (typeof alone)[number]) => alone.indexOf(name) + 2;
-/** What the button gets, the step that opens it, and where the steps are. */
+/** What is typed on this computer. The type check stops here at what the installer does by itself (install.ts). */
+const typed = (name: (typeof alone)[number]) => block(commands[name]);
+
+const steps = {
+	ready: text("download-ready"),
+	hub: text("download-hub"),
+	daemon: text("download-daemon"),
+	hooks: text("download-hooks"),
+	connect: text("download-connect"),
+	other: text("download-other-ready"),
+	ssh: text("download-ssh"),
+	run: text("download-run"),
+	put: text("download-put"),
+	first: text("download-first"),
+};
+/** The steps of each place, in the order of the sections below. The first is to download the file; the last is the same. */
 const places = [
 	{
 		id: "here",
 		name: text("download-place-here"),
 		button: text("download-app"),
 		file: "app",
-		later: html("download-later", { steps: "#command", step: alone.length + 2 }),
+		install: html("download-command"),
+		installs: ["ready", "hub", "daemon", "hooks"],
+		uses: ["connect", "first"],
+		opens: "connect",
 	},
 	{
 		id: "there",
 		name: text("download-place-there"),
 		button: text("download-installer"),
 		file: "installer",
-		later: html("download-later", { steps: "#remote", step: 3 }),
+		install: html("download-remote"),
+		installs: ["other", "ssh", "run", "hooks"],
+		uses: ["put", "first"],
+		opens: "run",
 	},
 ] as const;
+type Place = (typeof places)[number];
+const number = ({ installs, uses }: Place, step: keyof typeof steps) => [...installs, ...uses].indexOf(step) + 2;
+const count = ({ installs, uses }: Place) => 1 + installs.length + uses.length;
+const [, there] = places;
+
 const programs = [
-	{ name: text("download-program-app"), does: text("download-program-app-does"), step: alone.length + 2 },
-	{ name: text("download-program-server"), does: text("download-program-server-does"), step: step("hub") },
-	{ name: "gasho-daemon", does: text("download-program-daemon-does"), step: step("daemon") },
-	{ name: text("download-program-agent"), does: text("download-program-agent-does"), step: 1, before: true },
-];
+	[text("download-program-app"), text("download-program-app-does")],
+	[text("download-program-server"), text("download-program-server-does")],
+	["gasho-daemon", text("download-program-daemon-does")],
+	[text("download-program-agent"), text("download-program-agent-does")],
+] as const;
 
 /** The screens of the installer, as it names them. */
 const screens = [
-	["1　Daemon", html("download-run-daemon")],
-	["2　Hub", html("download-run-server")],
-	["3　Desktop", html("download-run-app")],
-	["4　Senju", html("download-run-screen")],
+	["Daemon", html("download-run-daemon", { step: number(there, "ssh") })],
+	["Hub", html("download-run-server")],
+	["Desktop", html("download-run-app")],
+	["Senju", html("download-run-screen")],
 ] as const;
 const next = [
 	["/docs/troubleshooting/", text("download-next-trouble")],
@@ -115,9 +139,10 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 	<div class="wrap download">
 		<div class="intro">
 			<h1>{text("pages-download")}</h1>
-			<p>{text("download-says")}</p>
+			{places.map((place) => <p data-place={place.id}>{text("download-says", { count: count(place) })}</p>)}
 		</div>
 
+		<p class="phone">{text("download-phone")}</p>
 		<div class="panel" id="installer">
 			<div class="choices">
 				<div role="radiogroup" aria-label={text("download-system")}>
@@ -129,27 +154,45 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					{places.map(({ id, name }) => <Choice name="place" value={id} checked={id === "here"}>{name}</Choice>)}
 				</div>
 			</div>
-			<div class="machines">
-				<div class="machine all"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
-				<div class="machine mine"><b>{systems.map(({ id, here }) => <span data-system={id}>{here}</span>)}</b></div>
-				<div class="machine other"><b>{text("download-other")}</b></div>
-				{programs.map(({ name, does, before, step }, i) => <div class:list={["program", { before }]} style={`--at: ${i + 1}`}><small data-place="here">{text("download-program-step", { step })}</small><b>{name}</b><span>{does}</span></div>)}
-			</div>
 			{
-				places.map(({ id, button, file, later }) => (
-					<div class="get" data-place={id}>
-						{systems.map((system) => (
-							<div data-system={system.id}>
-								<a class="button" href={system[file].href}>{button}</a>
-								<p>{now}<br />{system.needs}<small>{system[file].size}</small></p>
-								<p set:html={later} />
-							</div>
-						))}
+				places.map((place) => (
+					<div class="ways" data-place={place.id}>
+						<div>
+							<p class="way">{text("download-get")}</p>
+							<ol>
+								<li>
+									{systems.map((system) => (
+										<div data-system={system.id}>
+											<a class="button" href={system[place.file].href}>{place.button}</a>
+											<p>{text("download-later", { step: number(place, place.opens) })}</p>
+											<p class="file"><span>{system.needs}</span><small>{system[place.file].size}</small></p>
+										</div>
+									))}
+								</li>
+							</ol>
+						</div>
+						<div>
+							<p class="way" set:html={place.install} />
+							<ol>{place.installs.map((step) => <li><a href={`#${place.id}-${step}`}>{steps[step]}</a></li>)}</ol>
+						</div>
+						<div>
+							<p class="way">{text("download-use")}</p>
+							<ol>{place.uses.map((step) => <li><a href={step === "first" ? "#first" : `#${place.id}-${step}`}>{steps[step]}</a></li>)}</ol>
+						</div>
 					</div>
 				))
 			}
+			<div class="parts">
+				<p>{text("download-together", { count: programs.length })}</p>
+				<div class="machines">
+					<div class="machine all">{systems.map(({ id, here }) => <b data-system={id}>{here}</b>)}<span>{text("download-sleep")}</span></div>
+					<div class="machine mine">{systems.map(({ id, here }) => <b data-system={id}>{here}</b>)}</div>
+					<div class="machine other"><b>{text("download-other")}</b></div>
+					{programs.map(([name, does], i) => <div class="program" style={`--at: ${i + 1}`}><b>{name}</b><span>{does}</span></div>)}
+				</div>
+			</div>
 		</div>
-		<p class="phone">{text("download-phone")}</p>
+		<p class="now">{now}</p>
 		<script is:inline>
 			// The visitor's own system, before the first paint. There is no gasho-daemon for Windows.
 			{
@@ -170,63 +213,44 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					input("here").disabled = only;
 				};
 				// A link to a part that only one of the places has.
-				if (["#remote", "#installer"].includes(location.hash)) input("there").checked = true;
-				if (location.hash === "#command") input("here").checked = true;
+				if (/^#(?:there-|remote$|installer$)/.test(location.hash)) input("there").checked = true;
+				if (/^#(?:here-|command$)/.test(location.hash)) input("here").checked = true;
 				place();
 				document.querySelector(".choices").addEventListener("change", place);
 			}
 		</script>
 
 		<section id="command" data-place="here">
-			<SectionHead>
-				<Fragment set:html={html("download-command")} />
-				<Fragment slot="says">{text("download-command-says")}</Fragment>
-			</SectionHead>
+			<SectionHead><Fragment set:html={html("download-command")} /></SectionHead>
 			<ol>
-				<li>
-					<h3>{text("download-ready")}</h3>
+				<li id="here-ready">
+					<h3>{steps.ready}</h3>
 					<div>
 						<p set:html={html("download-ready-claude")} />
 						{alike.map(({ id, git }) => <p data-system={id} set:html={git} />)}
 					</div>
 				</li>
-				<li>
-					<h3>{text("download-hub")}</h3>
-					<div><pre tabindex="0"><code>{block(commands.hub)}</code></pre></div>
+				<li id="here-hub">
+					<h3>{steps.hub}</h3>
+					<div><pre tabindex="0"><code>{typed("hub")}</code></pre></div>
 				</li>
-				<li>
-					<h3>{text("download-pair")}</h3>
+				<li id="here-daemon">
+					<h3>{steps.daemon}</h3>
 					<div>
-						<pre tabindex="0"><code>{block(commands.pair)}</code></pre>
+						<pre tabindex="0"><code>{typed("pair")}</code></pre>
 						<p set:html={html("download-pair-text")} />
 						<label class="paste"><span>{text("download-pair-paste")}</span><input name="code" type="text" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
 						<p class="wrong" role="status" data-says={text("download-pair-wrong")}></p>
-					</div>
-				</li>
-				<li>
-					<h3>{text("download-daemon")}</h3>
-					<div>
-						<pre tabindex="0"><code>{block(commands.daemon).replace(code, "")}<span class="pasted">{code}</span></code></pre>
+						<pre tabindex="0"><code>{typed("daemon").replace(code, "")}<span class="pasted">{code}</span></code></pre>
 						<p set:html={html("download-daemon-text")} />
 					</div>
 				</li>
-				<li>
-					<h3>{text("download-hooks")}</h3>
+				<li id="here-hooks">
+					<h3>{steps.hooks}{text("download-hooks-for")}</h3>
 					<div>
-						<pre tabindex="0"><code>{block(commands.hooks)}</code></pre>
+						<pre tabindex="0"><code>{typed("hooks")}</code></pre>
 						<p set:html={html("download-hooks-text")} />
 					</div>
-				</li>
-				<li>
-					<h3>{text("download-connect")}</h3>
-					<div>
-						{alike.map(({ id, open, command }) => <div data-system={id}><p set:html={open} />{command && <pre tabindex="0"><code>{command}</code></pre>}</div>)}
-						<p set:html={html("download-connect-code")} />
-					</div>
-				</li>
-				<li>
-					<h3>{text("download-first")}</h3>
-					<div><p set:html={html("download-first-repository")} /><p>{text("download-first-session")}</p></div>
 				</li>
 			</ol>
 		</section>
@@ -234,44 +258,58 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		<section id="remote" data-place="there">
 			<SectionHead><Fragment set:html={html("download-remote")} /></SectionHead>
 			<ol>
-				<li>
-					<h3>{text("download-other-ready")}</h3>
+				<li id="there-other">
+					<h3>{steps.other}</h3>
 					<div>
 						<p set:html={html("download-other-ready-claude")} />
 						<p>{text("download-other-ready-sleep")}</p>
 						<p set:html={html("download-other-ready-vps")} />
 					</div>
 				</li>
-				<li>
-					<h3>{text("download-ssh")}</h3>
+				<li id="there-ssh">
+					<h3>{steps.ssh}</h3>
 					<div>
 						<pre tabindex="0"><code>{`ssh ${text("download-ssh-who")}`}</code></pre>
 						<p set:html={html("download-ssh-text")} />
 					</div>
 				</li>
-				<li>
-					<h3>{text("download-run")}</h3>
+				<li id="there-run">
+					<h3>{steps.run}</h3>
 					<div>
 						{systems.map(({ id, run }) => <p data-system={id} set:html={run} />)}
 						<dl>{screens.map(([name, does]) => <div><dt>{name}</dt><dd set:html={does} /></div>)}</dl>
 					</div>
 				</li>
-				<li>
-					<h3>{text("download-hooks")}</h3>
+				<li id="there-hooks">
+					<h3>{steps.hooks}{text("download-hooks-for")}</h3>
 					<div>
 						<pre tabindex="0"><code>{block(commands.hooks)}</code></pre>
 						<p set:html={html("download-other-hooks-text")} />
 					</div>
 				</li>
-				<li>
-					<h3>{text("download-put")}</h3>
+			</ol>
+		</section>
+
+		<section id="use">
+			<SectionHead>{text("download-use")}</SectionHead>
+			<ol>
+				<li id="here-connect" data-place="here">
+					<h3>{steps.connect}</h3>
+					<div>
+						{alike.map(({ id, open, command }) => <div data-system={id}><p set:html={open} />{command && <pre tabindex="0"><code>{command}</code></pre>}</div>)}
+						<pre tabindex="0"><code>{typed("pair")}</code></pre>
+						<p>{text("download-connect-code")}</p>
+					</div>
+				</li>
+				<li id="there-put" data-place="there">
+					<h3>{steps.put}</h3>
 					<div>
 						{systems.map(({ id, put }) => <p data-system={id} set:html={put} />)}
 						<p>{text("download-put-connected")}</p>
 					</div>
 				</li>
-				<li>
-					<h3>{text("download-first")}</h3>
+				<li id="first">
+					<h3>{steps.first}</h3>
 					<div><p set:html={html("download-first-repository")} /><p>{text("download-first-session")}</p></div>
 				</li>
 			</ol>
@@ -319,6 +357,10 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		font-size: 18px;
 		line-height: 1.7;
 	}
+	.download {
+		/* The first step is in the panel. */
+		counter-reset: step 1;
+	}
 	.download :global(a:not(.button)) {
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
@@ -363,21 +405,100 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		font-size: 13.5px;
 	}
 
+	.ways {
+		display: grid;
+		/* The button does not get narrower. */
+		grid-template-columns: minmax(328px, 1fr) minmax(0, 1.16fr) minmax(0, 1fr);
+		padding: 24px 0;
+		counter-reset: way;
+	}
+	.ways > div {
+		padding: 0 24px;
+	}
+	.ways > div + div {
+		border-left: 1px solid var(--rule);
+	}
+	.way {
+		font-size: 15px;
+		font-weight: 650;
+		line-height: 24px;
+	}
+	.ways ol {
+		margin-top: 10px;
+	}
+	.ways li {
+		display: block;
+		position: relative;
+		padding: 0 0 0 28px;
+		border: 0;
+		font-size: 15px;
+		line-height: 24px;
+		counter-increment: way;
+	}
+	.ways li::before {
+		position: absolute;
+		top: 5px;
+		left: 0;
+		font-weight: 650;
+		content: counter(way);
+	}
+	.ways li:has(.button)::before {
+		top: 16px;
+	}
+	.ways li > a {
+		display: block;
+		padding: 5px 0;
+		text-decoration-color: transparent;
+	}
+	.ways li > div {
+		display: block;
+		font-size: 14px;
+		line-height: 1.75;
+	}
+	.ways .button {
+		margin: 4px 0 10px;
+	}
+	.file {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 12px;
+	}
+	.ways small {
+		color: var(--ink-soft);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+
+	.parts {
+		padding: 20px 24px 24px;
+		border-top: 1px solid var(--rule);
+	}
+	.parts > p {
+		font-size: 15px;
+		font-weight: 650;
+	}
 	.machines {
 		--gap: 64px;
 		--around: 18px;
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 0 var(--gap);
-		padding: 34px calc(24px + var(--around)) 30px;
+		padding: 14px var(--around) 0;
 	}
 	.machine {
+		display: flex;
+		flex-wrap: wrap;
 		grid-row: 1;
 		grid-column: 2 / -1;
+		align-content: start;
+		gap: 0 16px;
 		margin: 0 calc(var(--around) * -1);
+		padding: 11px var(--around) 0;
 		border: 1px solid var(--rule-strong);
 		border-radius: 14px;
 		background: var(--paper);
+		font-size: 13.5px;
 	}
 	.all {
 		grid-column: 1 / -1;
@@ -386,11 +507,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		grid-column: 1;
 	}
 	.machine > b {
-		display: block;
-		padding: 12px var(--around) 0;
-		color: var(--ink-soft);
-		font-size: 13.5px;
-		font-weight: 500;
+		font-weight: 600;
 		white-space: nowrap;
 	}
 	.download:has([value="here"]:checked) :is(.mine, .other),
@@ -403,8 +520,8 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		z-index: 1;
 		grid-row: 1;
 		grid-column: var(--at);
-		margin: 50px 0 20px;
-		padding: 14px 16px 15px;
+		margin: 44px 0 18px;
+		padding: 11px 16px 12px;
 		border: 1px solid var(--ink-soft);
 		border-radius: 10px;
 		background: var(--inset);
@@ -419,22 +536,6 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 	.program span {
 		color: var(--ink-soft);
 	}
-	/* On the edge of the box, so that it is beside no words, however narrow the box is. */
-	.program small {
-		position: absolute;
-		top: -11px;
-		left: 11px;
-		padding: 0 7px;
-		border: 1px solid var(--ink-soft);
-		border-radius: 6px;
-		background: var(--paper);
-		font-size: 12px;
-		line-height: 19px;
-	}
-	.before {
-		border-style: dashed;
-		border-color: var(--rule-strong);
-	}
 	.program + .program::before {
 		position: absolute;
 		top: 50%;
@@ -443,29 +544,14 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		border-top: 1.25px solid var(--ink-soft);
 		content: "";
 	}
-	.get {
-		padding: 22px 24px 24px;
-		border-top: 1px solid var(--rule);
-	}
-	.get > div {
-		display: grid;
-		grid-template-columns: max-content minmax(0, 1fr) max-content;
-		align-items: center;
-		gap: 14px 32px;
-	}
-	.get p {
+	.now {
+		margin-top: 16px;
 		font-size: 14.5px;
 		line-height: 1.8;
 	}
-	.get small {
-		margin-left: 12px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		white-space: nowrap;
-	}
 	.phone {
 		display: none;
-		margin-top: 20px;
+		margin-bottom: 20px;
 		font-size: 15px;
 	}
 	@media (hover: none) and (max-width: 860px) {
@@ -489,7 +575,6 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		margin: 36px 0 0;
 		padding: 0;
 		list-style: none;
-		counter-reset: step;
 	}
 	li {
 		display: grid;
@@ -590,29 +675,62 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 	}
 
 	@media (max-width: 1140px) {
-		.get > div {
-			grid-template-columns: max-content minmax(0, 1fr);
-		}
-		.get p:last-child {
-			grid-column: 1 / -1;
-		}
 		li {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
+	@media (max-width: 1000px) {
+		.machines {
+			--gap: 34px;
+			--around: 12px;
+		}
+	}
 	@media (max-width: 860px) {
 		.intro {
-			padding: 32px 0 28px;
+			padding: 26px 0 20px;
 		}
 		.intro p {
 			font-size: 16px;
 		}
 		.choices {
-			flex-direction: column;
-			padding: 16px;
+			gap: 12px;
+			padding: 14px 16px;
 		}
-		.choices span {
+		.choices > div:last-child span {
 			width: 100%;
+		}
+		.ways {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
+			padding: 12px 16px;
+		}
+		.ways > div {
+			padding: 0;
+		}
+		.ways > div + div {
+			padding-top: 10px;
+			border-top: 1px solid var(--rule);
+			border-left: 0;
+		}
+		.ways ol {
+			margin-top: 2px;
+		}
+		.ways li {
+			padding-left: 22px;
+			font-size: 14.5px;
+		}
+		.ways li::before {
+			top: 3px;
+		}
+		.ways li > a {
+			padding: 3px 0;
+		}
+		.ways .button {
+			width: 100%;
+			margin-bottom: 6px;
+		}
+		.parts {
+			padding: 16px;
 		}
 		.machines {
 			--gap: 26px;
@@ -620,7 +738,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 			grid-template-rows: repeat(4, auto);
 			grid-template-columns: minmax(0, 1fr);
 			gap: var(--gap) 0;
-			padding: 16px 30px 28px;
+			padding: 12px var(--around);
 		}
 		.machine {
 			grid-row: 2 / -1;
@@ -640,7 +758,10 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 			padding: 10px 14px;
 		}
 		.program:nth-of-type(4) {
-			margin-top: 50px;
+			margin-top: 42px;
+		}
+		.download:has([value="here"]:checked) .program:nth-of-type(4) {
+			margin-top: 90px;
 		}
 		.download:has([value="there"]:checked) .program:nth-of-type(5) {
 			margin-top: 56px;
@@ -660,16 +781,6 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		}
 		.download:has([value="there"]:checked) .program:nth-of-type(5)::before {
 			height: calc(var(--gap) + 56px);
-		}
-		.get {
-			padding: 18px 16px 20px;
-		}
-		.get > div {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 10px;
-		}
-		.get .button {
-			width: 100%;
 		}
 		section {
 			padding-top: 60px;

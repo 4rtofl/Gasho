@@ -76,7 +76,7 @@ const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-whil
 							<div class:list={["line", { work }]}>
 								<b>{of}</b>
 								{[on(), during, after].map((part, i) => (
-									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{text("common-label", { name: phases[i] ?? "" })}{!part.text && (part.on ? text("how-it-works-stops-goes-on") : text("how-it-works-stops-stopped"))}</span>{part.text}</div>
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="phase" aria-hidden="true">{phases[i]}</span><span class="said">{text("common-label", { name: phases[i] ?? "" })}{!part.text && (part.on ? text("how-it-works-stops-goes-on") : text("how-it-works-stops-stopped"))}</span>{part.text}</div>
 								))}
 							</div>
 						))}
@@ -162,6 +162,10 @@ const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-whil
 		left: 6px;
 		background: repeating-linear-gradient(90deg, var(--ink-faint) 0 3px, #0000 3px 9px);
 	}
+	/* Over the lines (.heads), as long as they are beside what they are of. */
+	.phase {
+		display: none;
+	}
 	.said {
 		position: absolute;
 		overflow: hidden;
@@ -169,8 +173,17 @@ const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-whil
 		height: 1px;
 		clip-path: inset(50%);
 	}
+	/* No longer beside them, and on a phone off the screen: each line has its own. */
 	@media (max-width: 1000px) {
-		.heads,
+		.heads {
+			display: none;
+		}
+		.phase {
+			display: block;
+			color: var(--ink-soft);
+			font-size: 12px;
+			white-space: nowrap;
+		}
 		li {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -180,10 +193,7 @@ const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-whil
 	}
 	@media (max-width: 680px) {
 		.line {
-			grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr);
-		}
-		.heads .line > :first-child {
-			display: none;
+			grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr);
 		}
 		b {
 			grid-column: 1 / -1;

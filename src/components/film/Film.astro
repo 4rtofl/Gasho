@@ -199,6 +199,14 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 		background: none;
 		cursor: pointer;
 	}
+	/* The frame cuts off what is around the button, which is as large as it is. */
+	.start:focus-visible {
+		outline: none;
+	}
+	.frame:has(> .start:focus-visible) {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 3px;
+	}
 	.start span {
 		grid-row: 2;
 		display: flex;

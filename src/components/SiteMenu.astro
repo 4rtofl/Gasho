@@ -132,6 +132,11 @@ const here = groups.some(({ links }) => links.some(({ href }) => pathname.starts
 	[open] > summary :global(svg) {
 		rotate: 180deg;
 	}
+	/* The panel would cover the lower side of its outline. */
+	[open] > summary:focus-visible {
+		position: relative;
+		z-index: 1;
+	}
 	/* The gap over it is its own, so that the pointer gets there. */
 	.panel {
 		position: absolute;

@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u. All of
+// The app's window: the sidebar, and the open screen in the slot. What is in the slot "over" lies over the sidebar, all but
+// the account. For a film (film/Film.astro), which sets --u. All of
 // its screens take their colors from here, by the names that the pictures of the plugins have, too (themes.ts).
 import BookOpen from "@lucide/astro/icons/book-open";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
@@ -35,9 +36,10 @@ interface Props {
 	}[];
 }
 const { theme, menu, reactions = [], repositories } = Astro.props;
-/** A card is a dialog, and what Claude is doing now. Of the themes, ayu Dark has it in the color of what is raised. */
-const own = { ...themes.gasho, card: "#171717" };
-const theirs = { ...theme.colors, card: theme.colors.raised };
+/** A card is a dialog, and what Claude is doing now. An item is one of the sidebar, and what is dim is under its name. The
+    theme has these as in ayu Dark: a card in the color of what is raised, and the others not in its own soft color. */
+const own = { ...themes.gasho, card: "#171717", item: "#a1a1a1", dim: "#737373" };
+const theirs = { ...theme.colors, card: theme.colors.raised, item: "#96a2b0", dim: "#697582" };
 const colors = Object.entries(own)
 	.map(([name, color]) => `--${name}: color-mix(in srgb, ${color}, ${theirs[name as keyof typeof own]} var(--themed))`)
 	.join("; ");
@@ -79,6 +81,7 @@ const colors = Object.entries(own)
 				</>
 			))
 		}
+		<slot name="over" />
 		<div class="account"><CircleUser /><span>{text("app-account")}</span></div>
 	</div>
 	<slot />
@@ -124,7 +127,7 @@ const colors = Object.entries(own)
 		padding: 0 calc(8 * var(--u));
 		border-right: 1px solid var(--edge);
 		background: var(--side);
-		color: var(--soft);
+		color: var(--item);
 	}
 	.brand {
 		display: flex;
@@ -184,9 +187,11 @@ const colors = Object.entries(own)
 		right: 0;
 		bottom: 0;
 		left: 0;
+		z-index: 3;
 		height: calc(53 * var(--u));
 		padding: 0 calc(19 * var(--u));
 		border-top: 1px solid var(--edge);
+		background: var(--side);
 	}
 	.heading {
 		display: flex;

@@ -8,6 +8,7 @@
 import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
+import Info from "@lucide/astro/icons/info";
 import InBrowser from "../../../components/home/InBrowser.astro";
 import { browserOnly, headingOf, type Plugin, permissionNames, plugins } from "../../../components/plugins/catalog.ts";
 import { buttons, demos } from "../../../components/plugins/demos.ts";
@@ -37,7 +38,7 @@ interface Props {
 	next: Plugin;
 }
 const { plugin, previous, next } = Astro.props;
-const { id, name, lead, gh, agents, needs, usage, begin = [], permissions = {}, node, inApp } = plugin;
+const { id, name, lead, gh, agents, needs, notice, begin = [], permissions = {}, node, inApp, builtIn } = plugin;
 
 const required = [
 	html("plugins-need-gasho"),
@@ -45,9 +46,17 @@ const required = [
 	...(node ? [html("plugins-need-node")] : []),
 	...(needs ? [needs] : []),
 ];
-const steps = [...(inApp ? [] : [html("plugins-step-browser")]), text("plugins-step-add", { name }), ...begin];
+const steps = [
+	...(inApp && !builtIn ? [] : [html("plugins-step-browser")]),
+	text("plugins-step-add", { name }),
+	...begin,
+];
+/** What the link to the section below says, and its heading. */
+const install = builtIn ? text("plugins-theme-wear") : text("plugins-install");
 const may: Record<string, string> = permissionNames();
-const uses = Object.entries(permissions).map(([id, why]) => [may[id], why] as const);
+const uses = [...Map.groupBy(Object.entries(permissions), ([, why]) => why)].map(
+	([why, ids]) => [ids.map(([id]) => may[id]).join(text("common-between")), why] as const,
+);
 const links = [
 	[text("plugins-details"), `/docs/published-plugins/#${headingOf(plugin)}`],
 	[text("plugins-source"), `https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`],
@@ -71,7 +80,10 @@ const {
 			</div>
 			<div>
 				<p class="lead">{lead}</p>
-				<p class="install"><a href="#install"><span>{text("plugins-install")}</span><ArrowDown size={15} /></a>{browserOnly().length > 0 && <span>{inApp ? text("plugins-works-in-both") : <InBrowser plugin={id} />}</span>}</p>
+				<p class="install">
+					<a href="#install"><span>{install}</span><ArrowDown size={15} /></a>
+					{builtIn ? <span><b>{text("plugins-theme-app-says")}</b>{text("plugins-theme-browser-says")}</span> : <span>{notice && <b><Info size={16} />{notice}</b>}{browserOnly().length > 0 && (inApp ? text("plugins-works-in-both") : <InBrowser plugin={id} />)}</span>}
+				</p>
 			</div>
 		</div>
 
@@ -80,8 +92,23 @@ const {
 		{More && <More />}
 
 		<section id="install">
-			<SectionHead links={links}>{text("plugins-install")}</SectionHead>
-			<div class="parts">
+			<SectionHead links={links}>{install}</SectionHead>
+			{builtIn && (
+				<div class="parts">
+					<div>
+						<h3>{text("plugins-theme-app")}</h3>
+						<ol><li>{text("plugins-theme-app-open")}</li><li>{text("plugins-theme-app-pick", { name })}</li></ol>
+						<p class="after">{text("plugins-theme-app-device")}</p>
+					</div>
+					<div>
+						<h3>{text("plugins-theme-browser")}</h3>
+						<ol>{steps.map((step) => <li set:html={step} />)}</ol>
+						<h3>{text("plugins-needs")}</h3>
+						<ul><li set:html={html("plugins-need-gh")} /></ul>
+					</div>
+				</div>
+			)}
+			{!builtIn && <div class="parts">
 				<div>
 					<h3>{text("plugins-needs")}</h3>
 					<ul>{required.map((need) => <li set:html={need} />)}</ul>
@@ -90,11 +117,10 @@ const {
 				</div>
 				<div>
 					<h3>{text("plugins-permissions")}</h3>
-					{uses.length > 0 ? <ul>{uses.map(([name, why]) => <li><b>{name}</b>{why}</li>)}</ul> : <p>{text("plugins-no-permissions")}</p>}
+					{uses.length > 0 ? <ul>{uses.map(([names, why]) => <li><b>{names}</b>{why}</li>)}</ul> : <p>{text("plugins-no-permissions")}</p>}
 					{agents && <><h3>{text("plugins-agents")}</h3><p>{agents}</p></>}
-					{usage && <><h3>{text("plugins-usage")}</h3><p>{usage}</p></>}
 				</div>
-			</div>
+			</div>}
 		</section>
 
 		<nav aria-label={text("plugins-neighbors")}>
@@ -142,9 +168,10 @@ const {
 		display: flex;
 		align-items: center;
 		gap: 10px 16px;
-		margin-top: 18px;
+		margin-top: 15px;
 		font-size: 15px;
-		line-height: 1.7;
+		/* Two lines are hardly higher than the button: what to know does not move the film. */
+		line-height: 1.55;
 	}
 	.install > a {
 		display: inline-flex;
@@ -159,6 +186,15 @@ const {
 	}
 	.install > a:hover {
 		border-color: currentColor;
+	}
+	.install b {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-weight: 620;
+	}
+	.install b :global(svg) {
+		flex: none;
 	}
 	.install span :global(a),
 	.parts :global(li a) {
@@ -217,6 +253,10 @@ const {
 	}
 	ol {
 		counter-reset: step;
+	}
+	.after {
+		margin-top: 8px;
+		padding-left: 28px;
 	}
 	ol li {
 		position: relative;

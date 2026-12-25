@@ -23,16 +23,18 @@ export interface Plugin {
 	agents?: string;
 	/** What else has to be there before it goes in. */
 	needs?: string;
-	/** What it uses up of the plan of the agent. */
-	usage?: string;
+	/** What one has to know before it goes in, in a sentence: what it costs, whose name it uses, what has to be set first. */
+	notice?: string;
 	/** What one does once it is in, up to the first use. None, if it leaves nothing to do. */
 	begin?: readonly string[];
-	/** What the app asks before it goes in, each with what the plugin does with it. */
+	/** What the app asks before it goes in, each with what the plugin does with it. Those with the same share its line. */
 	permissions?: Partial<Record<PermissionId, string>>;
 	/** Its part on the machines is one for Node.js, until 4rtofl/Gasho.Epic#1674. The others are wasm, which needs none. */
 	node?: true;
 	/** Its screen shows in the app, too. All that the pages say about the browser comes from this: see `browserOnly`. */
 	inApp?: true;
+	/** A theme that the app has without it, to be picked in its settings. Only Gasho in the browser needs the plugin. */
+	builtIn?: true;
 }
 
 /** The letters that the app makes from a name (`monogram` of Gasho.GPUI): "GitHub Review" → "GR", "Git", "GitHub" → "GH", "カンバン" → "カ". */
@@ -125,6 +127,7 @@ const catalog = perLanguage(() => [
 		does: text("plugins-kanban-does"),
 		use: text("plugins-kanban-use"),
 		lead: text("plugins-kanban-lead"),
+		notice: text("plugins-kanban-notice"),
 		begin: [text("plugins-kanban-step-repositories"), text("plugins-kanban-step-rules")],
 		gh: true,
 		permissions: {
@@ -141,17 +144,18 @@ const catalog = perLanguage(() => [
 		does: text("plugins-github-review-does"),
 		use: text("plugins-github-review-use"),
 		lead: text("plugins-github-review-lead"),
+		notice: text("plugins-github-review-notice"),
 		begin: [text("plugins-github-review-step-start")],
 		gh: true,
 		permissions: {
-			"session.input": text("plugins-github-review-may-send"),
-			"session.launch": text("plugins-github-review-may-launch"),
-			"session.remove": text("plugins-github-review-may-end"),
-			"worktree.remove": text("plugins-github-review-may-remove"),
-			"session.notification": text("plugins-github-review-may-notify"),
-			process: text("plugins-github-review-may-run"),
+			"session.input": text("plugins-github-review-may-sessions"),
+			"session.launch": text("plugins-github-review-may-sessions"),
+			"session.remove": text("plugins-github-review-may-sessions"),
+			"session.notification": text("plugins-github-review-may-sessions"),
+			"worktree.remove": text("plugins-github-review-may-worktrees"),
+			process: text("plugins-github-review-may-worktrees"),
+			"files.read": text("plugins-github-review-may-worktrees"),
 			"github.read": text("plugins-github-review-may-read"),
-			"files.read": text("plugins-github-review-may-read-files"),
 		},
 	},
 	{
@@ -164,7 +168,7 @@ const catalog = perLanguage(() => [
 		lead: text("plugins-kaimami-lead"),
 		begin: [text("plugins-kaimami-step-open"), text("plugins-kaimami-step-ask")],
 		agents: text("plugins-kaimami-agents"),
-		usage: text("plugins-kaimami-usage"),
+		notice: text("plugins-kaimami-notice"),
 		node: true,
 	},
 	{
@@ -199,7 +203,7 @@ const catalog = perLanguage(() => [
 		lead: text("plugins-ok-lead"),
 		begin: [text("plugins-ok-step-send")],
 		agents: text("plugins-ok-agents"),
-		usage: text("plugins-ok-usage"),
+		notice: text("plugins-ok-notice"),
 		permissions: {
 			"session.input": text("plugins-ok-may-send"),
 			"session.read": text("plugins-ok-may-read"),
@@ -216,7 +220,7 @@ const catalog = perLanguage(() => [
 		lead: text("plugins-word-meaning-lead"),
 		begin: [text("plugins-word-meaning-step-select")],
 		needs: text("plugins-word-meaning-need-claude"),
-		usage: text("plugins-word-meaning-usage"),
+		notice: text("plugins-word-meaning-notice"),
 		permissions: {
 			process: text("plugins-word-meaning-may-run"),
 		},
@@ -249,7 +253,7 @@ const catalog = perLanguage(() => [
 		lead: text("plugins-conversession-lead"),
 		begin: [text("plugins-conversession-step-start")],
 		needs: text("plugins-conversession-need-login"),
-		usage: text("plugins-conversession-usage"),
+		notice: text("plugins-conversession-notice"),
 		permissions: {
 			process: text("plugins-conversession-may-run"),
 		},
@@ -263,6 +267,7 @@ const catalog = perLanguage(() => [
 		use: text("plugins-ayu-dark-use"),
 		lead: text("plugins-ayu-dark-lead"),
 		inApp: true,
+		builtIn: true,
 	},
 	{
 		id: "vscode-dark-2026",
@@ -273,6 +278,7 @@ const catalog = perLanguage(() => [
 		use: text("plugins-vscode-dark-2026-use"),
 		lead: text("plugins-vscode-dark-2026-lead"),
 		inApp: true,
+		builtIn: true,
 	},
 ]);
 export type PluginId = ReturnType<typeof catalog>[number]["id"];

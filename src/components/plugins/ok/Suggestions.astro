@@ -25,6 +25,7 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 <div class="suggestions">
 	<span class="predicting" {...predicting}><Sparkles />{text("plugins-ok-predicting")}</span>
 	<div class="offers" {...offered}>
+		<slot />
 		{sending && <i class="sending" {...sending}></i>}
 		<Sparkles />
 		{
@@ -70,7 +71,9 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 		animation: ok-pulse 2s infinite;
 	}
 	.offers {
+		position: relative;
 		flex-wrap: wrap;
+		width: fit-content;
 	}
 	.offers > :global(svg:last-child) {
 		margin-left: calc(5 * var(--u));

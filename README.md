@@ -63,6 +63,7 @@ npm run translations  # 訳のない文と、日本語が変わった文の数�
 - 場面の切り替えは `src/components/film/loop.ts` の `loop()` に任せる。CSS のアニメーションだけで動く図は、`src/components/home/Timeline.astro` で囲む
 - 選択肢がある図は、`<Controls>` の中に選択肢を入れる。選択肢の 1 つずつに進み具合の線が付き、「停止」が同じ段に並ぶ。ラジオボタンは `src/components/film/Choice.astro` を使う
 - 選択肢がある図は、押された場面から続ける（`pick()`）。文字や数を入力する図は、入力している間は自動で切り替えない（`hold()`）
+- プラグインの詳細ページの図は、変わる所に `src/components/plugins/kit/Mark.astro` で名前と枠を付ける。付けた図は、始めに結果の画面を 3 秒表示してから、最初の場面に進む
 - 場面が替わっても図の高さを変えない。文の長さが違う場合は `src/components/film/reserve.ts` で一番高い場面にそろえる
 - JavaScript が動作しない環境でも、静止した状態で内容が伝わるようにする
 - アニメーションの CSS は、`prefers-reduced-motion` ではなく `[data-on]` を条件にする。図は「視差効果を減らす」を設定していても自動で動く。「停止」を押すと、すべてのページの図が止まり、次に開いたときも止まったままになる（`src/components/film/motion.ts`）
@@ -113,7 +114,7 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | プラグインの画面がアプリに表示される（[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678)）                 | `src/components/plugins/catalog.ts` の `inApp`。TypeScript で自作したプラグインは `typescriptInApp` | ページの文は自動で切り替わる。`docs/plugins.md` はビルドが表示する        |
 | インストーラーを開いたパソコンにもインストールできる（[4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190)） | `src/install.ts` の `alone` から、不要になったコマンドを外す                                        | `download.astro` は型の検査、`docs/getting-started.md` はビルドが表示する |
-| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1017](https://github.com/4rtofl/Gasho.Epic/issues/1017)）                          | `src/facts.ts` の `editionName` と `downloads`、`edition.ftl` の文                                  | ページの文は自動で切り替わる。`docs/` はビルドが表示する                  |
+| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1022](https://github.com/4rtofl/Gasho.Epic/issues/1022)）                          | `src/facts.ts` の `editionName` と `downloads`、`edition.ftl` の文                                  | ページの文は自動で切り替わる。`docs/` はビルドが表示する                  |
 
 ## サイトの文を編集する
 
@@ -164,6 +165,13 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 
 `src/data/changelog.yaml` に、系列（x.y）ごとに記述します。x.y.1 以降のリリースに含まれる変更も、同じ系列にまとめます。表示する順番は、バージョン番号から自動で決まります。
 
+公開済みのリリースのうち、Change log にない変更は、次のコマンドで一覧にします。GitHub CLI（`gh`）でログインしておくか、`GH_TOKEN` にトークンを設定してください。
+
+```sh
+npm run unlisted        # 1.129 以降のリリースを調べる
+npm run unlisted 1.120  # 調べ始めるバージョンを指定する
+```
+
 ```yaml
 v1.122:
   date: 2026-12-22 # 系列の最初のリリース日（日本時間）
@@ -187,6 +195,7 @@ v1.122:
 - `summary` は、「〜できるように」「〜を追加」「〜を修正」のように、何が変わったかを普段の言葉で書きます
 - 追加と改善は `added`、修正は `fixed` に書きます
 - Gasho Canary だけに含まれる変更は、`in` を `Gasho Canary` にします
+- `npm run unlisted` は、そのバージョン以降の `refs` に親の Issue か PR の番号がある変更を、記載済みとして扱います。利用者に見える変化がない変更は、`internal` の `refs` に番号を書くと、次から表示されません
 - 使用できる値と文字数は `src/content.config.ts` で定義しています。合わない場合は、ビルドが失敗します
 
 ## デプロイ
@@ -227,11 +236,9 @@ v1.122:
 | エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | アプリを更新する手順                                        | `docs/usage.md`                                                  | [Gasho.Epic#1752](https://github.com/4rtofl/Gasho.Epic/issues/1752) が閉じたら見直す   |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
-| 最初の映像で配色を変える操作（1.128）                       | `window/scenes.ts`・`window/Plugins.astro`                       | Gasho.GPUI の「プラグイン」の画面                                                      |
+| 最初の映像で配色を変える操作（1.130）                       | `window/scenes.ts`・`plugins/kit/{SettingsMenu,Themes}.astro`    | Gasho.GPUI の「設定」の「表示」の画面                                                  |
 
 「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。
-
-最初の映像の配色は、「プラグイン」で ayu Dark をインストールして変えています。[4rtofl/Gasho.Epic#1255](https://github.com/4rtofl/Gasho.Epic/issues/1255) を含むアプリが公開されたら、「設定」の「表示」でテーマを選ぶ操作に変更します。
 
 ## ライセンス
 

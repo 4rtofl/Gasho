@@ -1,0 +1,70 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Frames and names what the plugin adds or changes, in the still of its film. A film with one of these shows its still
+// for a while before the first scene (film/play.ts), and the frame goes with it. The part that it is in has to be
+// `position: relative`.
+interface Props {
+	says: string;
+	/** Where the name is: inside of the frame at its top, where a screen or a panel has room between its title and its buttons, or outside, for a small part. */
+	name?: "above" | "below";
+	/** How far to the right the middle of a name inside is, in %. */
+	middle?: number;
+	/** How far inside of the part the frame is, in px of the window. */
+	room?: number;
+	/** The still leaves out the sidebar (`beside` of look.ts), and with it the end of the window. */
+	beside?: boolean;
+}
+const { says, name, middle = 50, room = 4, beside } = Astro.props;
+---
+
+<span class:list={["mark", name, { beside }]} style={`--room: ${room}; --middle: ${middle}%`} data-mark><b>{says}</b></span>
+
+<style>
+	.mark {
+		position: absolute;
+		inset: calc(var(--room) * var(--u));
+		z-index: 8;
+		border: 1.5px solid #fff;
+		border-radius: calc(10 * var(--u));
+		pointer-events: none;
+	}
+	/* Without scripts, there is no camera, and all of the window. */
+	:global(.film[data-ready]) .beside {
+		bottom: calc((var(--room) + 128) * var(--u));
+	}
+	b {
+		position: absolute;
+		top: 0;
+		left: var(--middle);
+		padding: 0 0.7em 0.1em;
+		border-radius: 0 0 5px 5px;
+		background: #fff;
+		color: #0e0f11;
+		font: 650 max(calc(13 * var(--u)), 11px) / 1.65 var(--font);
+		letter-spacing: 0;
+		white-space: nowrap;
+		translate: -50%;
+	}
+	.above b {
+		inset: auto calc(12 * var(--u)) 100% auto;
+		border-radius: 5px 5px 0 0;
+		translate: none;
+	}
+	.below b {
+		top: 100%;
+		left: calc(12 * var(--u));
+		translate: none;
+	}
+	/* The copy of the still that fades away keeps it. */
+	:global(.film[data-playing] .stage:not([data-still])) .mark {
+		display: none;
+	}
+	@container (max-width: 560px) {
+		:global(.film[data-ready]) .beside {
+			bottom: calc(var(--room) * var(--u));
+		}
+	}
+</style>

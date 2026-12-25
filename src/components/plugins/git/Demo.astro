@@ -11,6 +11,7 @@ import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
 import { WINDOW } from "../kit/look.ts";
+import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { request, story } from "./film.ts";
@@ -70,7 +71,7 @@ const second = during(["asked"]);
 					<p>{text("plugins-git-answer-pull")}</p>
 				</Answer>
 			</div>
-			<Panel slot="panel" />
+			<Panel slot="panel" /><Mark slot="panel" says={text("plugins-mark-panel")} beside />
 		</Session>
 	</Window>
 </Film>

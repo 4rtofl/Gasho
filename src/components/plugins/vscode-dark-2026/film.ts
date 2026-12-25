@@ -10,23 +10,13 @@ export const request = () => text("plugins-vscode-dark-2026-draft");
 export const story = film(
 	() => [
 		{
-			name: text("plugins-vscode-dark-2026-film-white"),
-			length: 5300,
-			beats: [
-				{ at: 0, moment: "white", look: {} },
-				{ at: 500, look: { at: "composer", zoom: 2.4, phone: 1, over: 1900 } },
-				{ at: 3800, look: { over: 1500 } },
-			],
-		},
-		{
-			name: text("plugins-vscode-dark-2026-film-install"),
+			name: text("plugins-vscode-dark-2026-film-pick"),
 			length: 7600,
 			beats: [
-				{ at: 0, moment: "open" },
-				{ at: 900, moment: "shelf", press: `menu-${text("app-plugins")}` },
-				{ at: 2600, moment: "going", press: "add" },
-				{ at: 3200, moment: "worn" },
-				{ at: 6600, moment: "back", press: "worktree-api-types" },
+				{ at: 0, moment: "white", look: {} },
+				{ at: 900, moment: "settings", press: `menu-${text("app-settings")}` },
+				{ at: 3200, moment: "worn", press: "theme-vscode" },
+				{ at: 6600, moment: "back", press: "settings-back" },
 			],
 		},
 		{
@@ -39,5 +29,5 @@ export const story = film(
 			],
 		},
 	],
-	{ moment: "worn" },
+	{ moment: "blue" },
 );

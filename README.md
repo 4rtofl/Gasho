@@ -156,6 +156,7 @@ faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{
 - 1 行目の `#` の見出しがページのタイトル、その次の段落が一覧に表示する説明になります
 - ほかのページへのリンクは `[アプリの基本操作](usage.md#見出し)` のように書きます。リンク切れがあると、ビルドが失敗します
 - ページを追加したら、`src/components/docs/pages.ts` にも追加します
+- 「アプリの基本操作」では、最初に読む節を `##`、必要になったときに調べる節を最後の `##` の中の `###` に書きます。ページの目次も、この 2 つに分かれます
 - `<!-- picture: screen -->` のように書いた箇所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro` など）が表示されます。GitHub では表示されないため、図がなくても読める文章にします
 - 文の中にアプリのボタンのアイコンを出す箇所には、`<!-- icon: folder-plus -->` と書きます。使えるアイコンは `src/components/docs/Html.astro` に追加します。これも、アイコンがなくても読める文章にします
 - クイックスタートの手順の番号と名前は、ダウンロードのページと同じにします。違う場合は、ビルドが失敗します（`src/sentences.ts`）
@@ -233,7 +234,7 @@ v1.122:
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
 | LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`    | Gasho.Senju の `core/src/record.rs`                                                    |
-| エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                   | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| エージェントごとの対応表（1.128）                           | `docs/agents.md`・`agents/Differences.astro`                  | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | アプリを更新する手順（1.130）                               | `docs/usage.md`・`docs/troubleshooting.md`                    | Gasho.GPUI の「端末」の画面（`src/ui/app_update.rs`・`src/ui/devices.rs`）             |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`               | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
 | 最初の映像で配色を変える操作（1.130）                       | `window/scenes.ts`・`plugins/kit/{SettingsMenu,Themes}.astro` | Gasho.GPUI の「設定」の「表示」の画面                                                  |

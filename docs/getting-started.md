@@ -144,7 +144,7 @@ Claude Code がなくても、Codex のセッションは起動できます。�
 - [GitHub CLI](daemon-setup.md#セットアップを確認する)：PR の作成、GitHub からの clone、自動処理に必要な `gh` の用意
 - [ターミナルからの移行](terminal.md)：ターミナルとの違いと、進行中の会話を引き継ぐ手順
 - [指示の例](usage.md#指示の例)：2 つの Issue を同時に進める、レビューの指摘に対応するなど、そのまま送れる指示
-- [アプリの基本操作](usage.md)：worktree での並行作業、質問への回答、過去の会話の再開
+- [アプリの基本操作](usage.md)：画面の見方、質問への回答、worktree での並行作業
 - [Gasho サーバー](hub-setup.md)：ほかのマシンや外出先のノート PC から接続する方法
 - [gasho-daemon](daemon-setup.md)：エージェントを実行するマシンや、使うエージェントを追加する方法
 - [自動処理](automations.md)：レビューや決まった時刻をトリガーにしたセッションの起動

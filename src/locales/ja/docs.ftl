@@ -12,8 +12,9 @@ docs-group-begin = はじめる
 docs-group-use = 使い方
 docs-group-manage = セットアップと管理
 docs-group-develop = 仕組みと開発
-# The headings of the page.
+# The headings of the page. Where a page has some to read first, apart from what is there to look up, those are docs-parts-first.
 docs-parts = このページの内容
+docs-parts-first = はじめに読む
 docs-previous = 前のページ
 docs-next = 次のページ
 docs-footer = 誤りや不足している情報に気付いた場合は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> でお知らせください。質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A</a> で受け付けています。<a href="{ $href }">このページの Markdown</a>

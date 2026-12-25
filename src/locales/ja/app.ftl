@@ -11,6 +11,7 @@ app-settings = 設定
 app-account = アカウント
 app-files = ファイル
 app-list = 一覧
+app-cancel = キャンセル
 app-send = 送信
 app-stop = 停止
 app-working = 作業中
@@ -35,5 +36,7 @@ app-switch-account = アカウントを切り替え
 app-switch = 切り替える
 app-just-now = たった今
 app-minutes-ago = { $count } 分前
+app-hours-ago = { $count } 時間前
+app-yesterday = 昨日
 # The line over a prompt: the how manieth it is, and when it was sent.
 app-prompt = { $count } 件目 · あなた · { $time }

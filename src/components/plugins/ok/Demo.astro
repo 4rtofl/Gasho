@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { text } from "../../../texts.ts";
+import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -33,13 +33,13 @@ const [first, second, third] = pages.map(({ when }) => when);
 	label={text("plugins-ok-film")}
 >
 	<Window worktree="update-deps" states={{ "update-deps": states }}>
-		<Session name="依存関係の更新" worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>
+		<Session name={text("sample-update-deps")} worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>
 			<i class="near" data-spot="page"></i>
 			<div {...first}>
-				<Answer at="15:18" request="依存関係を更新して" took="15:31 · 13 分" when={during(["answered", "committing"])}>
+				<Answer at="15:18" request={text("plugins-ok-update")} took={text("plugins-kit-took-minutes", { time: "15:31", count: 13 })} when={during(["answered", "committing"])}>
 					<div slot="work" {...during(["working", "answered"])}>
 						<Working
-							doing={[{ text: "更新後のテストを実行しています" }]}
+							doing={[{ text: text("plugins-ok-update-doing") }]}
 							tools={[
 								{ name: "Edit", on: "package.json", done: {} },
 								{ name: "Bash", on: "npm install", done: {} },
@@ -47,25 +47,25 @@ const [first, second, third] = pages.map(({ when }) => when);
 							]}
 						/>
 					</div>
-					<strong class="title">6 つの依存関係を更新しました</strong>
-					<p>型エラーが 2 件発生したため、修正しました。テストはすべて成功しています。コミットしますか？</p>
+					<strong class="title">{text("plugins-ok-update-answer")}</strong>
+					<p>{text("plugins-ok-update-says")}</p>
 					<Suggestions
 						slot="end"
 						spot="yes"
 						predicting={during(["answered", "suggested"])}
 						offered={during(["suggested", "committing"])}
 						sending={during(["sending", "committing"])}
-						texts={["はい、コミットして", "差分を見せて", "テストも追加して"]}
+						texts={[text("plugins-ok-offer-commit"), text("plugins-ok-offer-changes"), text("plugins-ok-offer-tests-too")]}
 					/>
 				</Answer>
 			</div>
 			<div {...second}>
-				<Answer turn={2} at="15:32" request="はい、コミットして" took="15:32 · 20 秒" when={during(["committed", "opening"])}>
+				<Answer turn={2} at="15:32" request={text("plugins-ok-offer-commit")} took={text("plugins-kit-took-seconds", { time: "15:32", count: 20 })} when={during(["committed", "opening"])}>
 					<div slot="work" {...during(["committing", "committed"])}>
-						<Working doing={[{ text: "変更をコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
+						<Working doing={[{ text: text("plugins-ok-commit-doing") }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
 					</div>
-					<strong class="title">コミットしました</strong>
-					<p>4 ファイルを <code>chore/update-deps</code> にコミットしました。</p>
+					<strong class="title">{text("plugins-ok-commit-answer")}</strong>
+					<p set:html={html("plugins-ok-commit-says")} />
 					<div slot="end" class="end">
 						<i class="near close" data-spot="ring"></i>
 						<Suggestions
@@ -73,24 +73,24 @@ const [first, second, third] = pages.map(({ when }) => when);
 							offered={during(["offered", "opening"])}
 							sending={during(["sent", "opening"])}
 							held={during(["holding", "sent"])}
-							texts={["PR を作って", "ほかの依存関係も更新して", "変更の一覧をまとめて"]}
+							texts={[text("plugins-ok-offer-pull"), text("plugins-ok-offer-others"), text("plugins-ok-offer-summary")]}
 						/>
 					</div>
 				</Answer>
 			</div>
 			<div {...third}>
-				<Answer turn={3} at="15:33" request="PR を作って" took="15:34 · 31 秒" when={during(["opened"])}>
+				<Answer turn={3} at="15:33" request={text("plugins-ok-offer-pull")} took={text("plugins-kit-took-seconds", { time: "15:34", count: 31 })} when={during(["opened"])}>
 					<div slot="work" {...during(["opening", "opened"])}>
-						<Working doing={[{ text: "PR の本文を作成しています" }]} tools={[{ name: "Bash", on: "gh pr create", under: {} }]} />
+						<Working doing={[{ text: text("plugins-ok-pull-doing") }]} tools={[{ name: "Bash", on: "gh pr create", under: {} }]} />
 					</div>
-					<strong class="title">PR を作成しました</strong>
-					<p>#44「依存関係を更新」です。CI を実行中です。</p>
-					<Suggestions slot="end" predicting={during(["opened", "renewed"])} offered={during(["renewed"])} texts={["CI が終わったら教えて", "mio にレビューを依頼して", "更新内容を一覧にして"]} />
+					<strong class="title">{text("plugins-ok-pull-answer")}</strong>
+					<p>{text("plugins-ok-pull-says")}</p>
+					<Suggestions slot="end" predicting={during(["opened", "renewed"])} offered={during(["renewed"])} texts={[text("plugins-ok-offer-ci"), text("plugins-ok-offer-review"), text("plugins-ok-offer-list")]} />
 				</Answer>
 			</div>
 			<div class="queue" slot="queue" {...during(["sending", "committing"], ["sent", "opening"])}>
-				<span>送った指示 1 件</span>
-				<div><b {...during(["sending", "committing"])}>はい、コミットして</b><b {...during(["sent", "opening"])}>PR を作って</b><small>送っています…</small></div>
+				<span>{text("plugins-ok-queue", { count: 1 })}</span>
+				<div><b {...during(["sending", "committing"])}>{text("plugins-ok-offer-commit")}</b><b {...during(["sent", "opening"])}>{text("plugins-ok-offer-pull")}</b><small>{text("plugins-ok-sending")}</small></div>
 			</div>
 		</Session>
 	</Window>

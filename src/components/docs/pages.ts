@@ -8,7 +8,10 @@ import { text } from "../../texts.ts";
 /** The files of docs/, in the order of the list. The first is at /docs/. */
 const groups = () => [
 	{ name: text("docs-group-begin"), files: ["getting-started", "terminal"] },
-	{ name: text("docs-group-use"), files: ["usage", "automations", "plugins", "published-plugins", "screen", "iphone"] },
+	{
+		name: text("docs-group-use"),
+		files: ["usage", "automations", "plugins", "published-plugins", "screen", "iphone", "agents"],
+	},
 	{ name: text("docs-group-manage"), files: ["hub-setup", "daemon-setup", "troubleshooting", "cli", "uninstall"] },
 	{ name: text("docs-group-develop"), files: ["spec", "development"] },
 ];

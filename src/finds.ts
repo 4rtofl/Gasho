@@ -35,6 +35,7 @@ const inDocs = {
 	設定: "/docs/usage/#設定を変更する",
 	通知: "/docs/usage/#ホームと通知",
 	更新: "/docs/usage/#アプリを更新する",
+	違い: "/docs/agents/",
 	更新できない: `${troubles}更新できない`,
 	権限: `${troubles}権限の確認や計画の承認がアプリに表示されない`,
 	つながらない: `${troubles}アプリが接続できない`,

@@ -81,7 +81,7 @@ type $env:USERPROFILE\.ssh\id_ed25519.pub |
 | [Antigravity](https://antigravity.google/) | `agy acp --login` でログインする |
 | [Qwen Code](https://github.com/QwenLM/qwen-code) | `~/.qwen/settings.json` に、使うモデルと接続先を記述する（[設定例](https://github.com/4rtofl/Gasho.Daemon/blob/main/docs/qwen-code.md)） |
 
-会話の見出しは Claude Code が作成します。ほかのエージェントだけを使う場合も、Claude Code をインストールしておくと見出しが表示されます。対応機能の違いは、「[エージェントごとの違い](usage.md#エージェントごとの違い)」をご覧ください。
+会話の見出しは Claude Code が作成します。ほかのエージェントだけを使う場合も、Claude Code をインストールしておくと見出しが表示されます。対応機能の違いは、「[エージェントごとの違い](agents.md)」をご覧ください。
 
 ## 確認と通知をアプリで受け取る
 

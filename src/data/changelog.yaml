@@ -10,6 +10,42 @@ v1.128:
       in: [Gasho Canary]
       by: [4rna-y]
       refs: [1662]
+    - text: KAIMAMI を除く公開中のプラグインが、Node.js なしで動作するようになりました。
+      in: [プラグイン]
+      by: [4rna-y]
+      refs: [1671, 1673, 1674]
+  fixed:
+    - text: 新しいバージョンの Claude Code で、フォルダーを信頼するかどうかの確認に回答できず、セッションが起動しない問題を修正しました。
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1717]
+    - text: インストーラーや、daemon の案内に表示されるコマンドで登録すると、失敗する問題を修正しました。
+      in: [インストーラー, daemon]
+      by: [totosuki]
+      refs: [1496, 1714]
+    - text: 追加した Claude のアカウントで、Claude Code が自動メモリに書き込むたびに、許可の確認が表示される問題を修正しました。
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1744]
+    - text: Windows と Linux で、Alt と文字のキーの組み合わせがターミナルに届かない問題を修正しました。
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1718]
+    - text: GitHub Implement で、コメントなどを送信できたか分からない場合に、失敗と表示される問題を修正しました。
+      in: [プラグイン]
+      by: [totosuki]
+      refs: [1639]
+    - text: Conversession で、一時停止やまとめへの移行が反映されないことがある問題と、AI が誤って退席することがある問題を修正しました。
+      in: [プラグイン]
+      by: [yu1sh]
+      refs: [1731]
+    - text: 会話の画像や横に長いコードを指で動かすと、前後のページに移動する問題を修正しました。
+      in: [Web 版]
+      by: [totosuki]
+      refs: [1527]
+  internal:
+    by: [4rna-y]
+    refs: [1688, 1711]
 
 v1.127:
   date: 2026-12-25
@@ -433,9 +469,9 @@ v1.113:
 
 v1.112:
   date: 2026-12-21
-  summary: daemon を更新しても、Codex などの作業が続くように
+  summary: daemon の更新中も、Codex などの作業が続く設定を追加
   added:
-    - text: daemon を再起動しても、Codex・Antigravity・Qwen Code のセッションが継続するようになりました。
+    - text: 設定をオンにすると、daemon を再起動しても、Codex・Antigravity・Qwen Code の作業が続くようになりました。
       in: [daemon]
       by: [4rna-y]
       refs: [1179]

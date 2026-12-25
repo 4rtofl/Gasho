@@ -169,7 +169,7 @@ export const locales = (): AstroIntegration => ({
 			if (wrong.length === 0) return;
 			const all = `直すところが ${wrong.length} 件あります\n${wrong.join("\n")}`;
 			if (command === "dev") return logger.warn(all);
-			// Not in the error: Astro takes a "window" in it, as in faq-windows-answer, for the browser's, and explains that.
+			// Not in the error: Astro takes a "window" in it, as in home-free-windows, for the browser's, and explains that.
 			logger.error(all);
 			throw new Error(
 				"src/locales/ の文を直して、もう一度実行してください（書き方は README の「サイトの文を編集する」）",

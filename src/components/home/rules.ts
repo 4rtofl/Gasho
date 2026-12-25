@@ -20,13 +20,6 @@ export const requests = [
 		lines: ["  if (card.pr?.draft)", '    return { column: "mine" };'],
 		why: "Draft",
 	},
-	{
-		id: "still",
-		text: text("home-board-still-ask"),
-		answer: text("home-board-still-answer"),
-		lines: ["  if (days(card.updatedAt) >= 1)", '    return { column: "mine" };'],
-		why: text("home-board-still-why"),
-	},
 ] as const;
 export type RequestId = (typeof requests)[number]["id"];
 

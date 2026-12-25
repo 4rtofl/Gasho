@@ -5,9 +5,7 @@
 
 import AgentsFigure from "../components/home/AgentsFigure.astro";
 import AutomationsDay from "../components/home/AutomationsDay.astro";
-import Begin from "../components/home/Begin.astro";
 import Dial from "../components/home/Dial.astro";
-import InBrowser from "../components/home/InBrowser.astro";
 import Introduction from "../components/home/Introduction.astro";
 import KanbanBoard from "../components/home/KanbanBoard.astro";
 import MachinesFigure from "../components/home/MachinesFigure.astro";
@@ -15,14 +13,18 @@ import PluginMap from "../components/home/PluginMap.astro";
 import ServerFigure from "../components/home/ServerFigure.astro";
 import Stop from "../components/home/Stop.astro";
 import { topics } from "../components/home/topics.ts";
-import Waiting from "../components/home/Waiting.astro";
-import { browserOnly } from "../components/plugins/catalog.ts";
+import { browserOnly, plugins } from "../components/plugins/catalog.ts";
 import Rail from "../components/Rail.astro";
 import SectionHead from "../components/SectionHead.astro";
 import Page from "../layouts/Page.astro";
 import { html, text } from "../texts.ts";
 
 const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
+const all = plugins.length;
+const pluginsSay =
+	browserOnly.length > 0
+		? text("home-plugins-says", { inApp: all - browserOnly.length, all })
+		: text("home-plugins-all", { all });
 ---
 
 <Page
@@ -48,7 +50,7 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 		<div class="between"><Rail past={topics.length} /></div>
 
 		<Stop topic="triggers">
-			<SectionHead links={[[text("home-triggers-link"), "/automations/"], [text("home-triggers-ask"), "/automations/#ask"]]}>
+			<SectionHead links={[[text("home-triggers-link"), "/automations/"]]}>
 				{text("home-triggers")}
 				<Fragment slot="says" set:html={html("home-triggers-says")} />
 			</SectionHead>
@@ -64,9 +66,9 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 		</Stop>
 
 		<Stop topic="plugins">
-			<SectionHead links={[[text("home-plugins-link"), "/plugins/"], [text("home-plugins-make"), "/plugins/make/"]]}>
+			<SectionHead links={[[text("home-plugins-link"), "/plugins/"]]}>
 				{text("home-plugins")}
-				<Fragment slot="says"><InBrowser /></Fragment>
+				<Fragment slot="says">{pluginsSay}</Fragment>
 			</SectionHead>
 			<PluginMap slot="figure" />
 		</Stop>
@@ -94,23 +96,12 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 			</SectionHead>
 			<ServerFigure slot="figure" />
 		</Stop>
-	</div>
 
-	<section class="part wrap">
-		<SectionHead links={[[text("home-waiting-link"), "/docs/usage/#確認と質問に答える"]]}>
-			{text("home-waiting")}
-			<Fragment slot="says">{text("home-waiting-says")}</Fragment>
-		</SectionHead>
-		<div class="figure"><Waiting /></div>
-	</section>
-
-	<section class="part wrap">
-		<SectionHead links={[[text("home-begin-link"), "/docs/"]]}>{text("home-begin")}</SectionHead>
-		<div class="figure"><Begin /></div>
-		<div class="action">
-			<a class="button" href="/download/" set:html={html("home-download")} /><a class="button try" href="/start/">{text("pages-start")}</a>
+		<div class="last action">
+			<a class="button" href="/download/" set:html={html("home-download")} />
+			<a class="button try" href="/start/">{text("pages-start")}</a>
 		</div>
-	</section>
+	</div>
 </Page>
 
 <style is:global>
@@ -124,26 +115,14 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 	}
 </style>
 
-<script>
-	// What goes on beside the screen of a phone is reached with the keyboard, too.
-	const rows = document.querySelectorAll<HTMLElement>(".plugins .frame, .day");
-	const reach = () => {
-		for (const row of rows) {
-			const goesOn = row.scrollWidth > row.clientWidth && getComputedStyle(row).overflowX === "auto";
-			row.toggleAttribute("tabindex", goesOn);
-			if (goesOn) row.tabIndex = 0;
-		}
-	};
-	reach();
-	addEventListener("resize", reach);
-</script>
-
 <style>
 	.action {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 12px;
+	}
+	.copy .action {
 		margin-top: 32px;
 	}
 
@@ -157,12 +136,12 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 	}
 	/* The app cannot be installed on a phone, so what works there comes first. */
 	@media (hover: none) and (max-width: 860px) {
-		.hero .try {
+		.action .try {
 			order: -1;
 			background: var(--ink);
 			color: var(--paper);
 		}
-		.hero .button:not(.try) {
+		.button:not(.try) {
 			background: none;
 			box-shadow: inset 0 0 0 1px var(--rule-strong);
 			color: var(--ink);
@@ -208,13 +187,10 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 		position: relative;
 		height: 96px;
 	}
-	/* After the last of the lines, across the page. */
-	.part {
-		padding-block: 0 136px;
-	}
-	.figure {
-		container-type: inline-size;
-		margin-top: 32px;
+	/* Between the last section, whose figure it starts under, and the name at the bottom of the page. */
+	.last {
+		margin-left: calc(var(--indent) - var(--beyond, 0px));
+		padding-block: 20px 92px;
 	}
 
 	/* With the smaller dial. */
@@ -254,11 +230,8 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 		.between {
 			height: 72px;
 		}
-		.part {
-			padding-bottom: 100px;
-		}
-		.figure {
-			margin-top: 24px;
+		.last {
+			padding-block: 16px 80px;
 		}
 	}
 </style>

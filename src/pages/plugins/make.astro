@@ -7,6 +7,7 @@ import { Code } from "astro:components";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Copy from "../../components/Copy.astro";
 import { typescriptInApp } from "../../components/plugins/catalog.ts";
+import Make from "../../components/plugins/make/Make.astro";
 import Result from "../../components/plugins/make/Result.astro";
 import { build, changed, link, manifest, prepare, source, token, wish } from "../../components/plugins/make/sample.ts";
 import SectionHead from "../../components/SectionHead.astro";
@@ -14,8 +15,8 @@ import Page from "../../layouts/Page.astro";
 import { html, text } from "../../texts.ts";
 
 const lines = source.split("\n").length;
-/** How many buttons there are on the right: before the steps, and while each of them is being read. */
-const made = [3, 0, 0, 0, 2, 3] as const;
+/** How many buttons there are on the right, while each of the steps is being read. */
+const made = [0, 0, 0, 2, 3] as const;
 ---
 
 <Page title={`${text("plugins-make-title")} — Gasho`} description={text("plugins-make-about", { lines })}>
@@ -31,6 +32,8 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 				<p class="ways"><a href="#write">{text("plugins-make-by-hand")}</a><a href="#ask">{text("plugins-make-ask")}</a></p>
 			</div>
 		</div>
+
+		<div class="whole"><Make /></div>
 
 		<div class="making" id="write" data-made="3">
 			<ol>
@@ -97,7 +100,7 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		gap: 16px 40px;
 		align-items: end;
-		padding: 20px 0 64px;
+		padding: 20px 0 48px;
 	}
 	.back {
 		font-size: 14px;
@@ -145,6 +148,11 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		text-decoration-color: currentColor;
 	}
 
+	.whole {
+		/* Where the button that plays is, clear of the buttons that the film is about, and of the end of the window. */
+		--above: min(87%, 100% - 78px);
+		margin-bottom: 96px;
+	}
 	.making {
 		display: grid;
 		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -243,6 +251,9 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 		.lead {
 			font-size: 17px;
 		}
+		.whole {
+			margin-bottom: 64px;
+		}
 		.screen {
 			display: none;
 		}
@@ -263,6 +274,11 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 			margin: 80px 0 96px;
 		}
 	}
+	@media (max-width: 600px) {
+		.whole {
+			--above: 51%;
+		}
+	}
 </style>
 
 <script define:vars={{ made }}>
@@ -270,8 +286,8 @@ const made = [3, 0, 0, 0, 2, 3] as const;
 	const around = document.querySelector(".making");
 	const steps = [...document.querySelectorAll(".making > ol > li")];
 	function show() {
-		const step = scrollY < 60 ? -1 : steps.findLastIndex((step) => step.getBoundingClientRect().top < innerHeight * 0.55);
-		around?.setAttribute("data-made", String(made[step + 1]));
+		const step = steps.findLastIndex((step) => step.getBoundingClientRect().top < innerHeight * 0.55);
+		around?.setAttribute("data-made", String(made[Math.max(step, 0)]));
 	}
 	addEventListener("scroll", show, { passive: true });
 	show();

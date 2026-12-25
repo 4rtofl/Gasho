@@ -84,6 +84,8 @@ const services = [
 			</SectionHead>
 			<div class="under"><Stops /></div>
 		</section>
+
+		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a></div>
 	</div>
 </Page>
 
@@ -102,8 +104,9 @@ const services = [
 	.under {
 		margin-top: 36px;
 	}
-	section:last-child {
-		margin-bottom: 130px;
+	.action {
+		margin-top: 110px;
+		padding-bottom: 130px;
 	}
 	@media (max-width: 860px) {
 		.intro {
@@ -119,8 +122,9 @@ const services = [
 		.under {
 			margin-top: 24px;
 		}
-		section:last-child {
-			margin-bottom: 96px;
+		.action {
+			margin-top: 72px;
+			padding-bottom: 96px;
 		}
 	}
 </style>

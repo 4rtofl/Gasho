@@ -8,34 +8,35 @@
 import ArrowLeftRight from "@lucide/astro/icons/arrow-left-right";
 import CircleUser from "@lucide/astro/icons/circle-user";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import AgentMark from "../plugins/kit/AgentMark.astro";
 
 const scenes = [
-	{ name: "アカウントを切り替える", about: "Claude Code の会話の例です。", length: 8000 },
-	{ name: "同じ会話を続ける", about: "個人用のアカウントで同じ会話を続けています。", length: 6000 },
+	{ name: text("agents-switch"), about: text("agents-switch-about"), length: 8000 },
+	{ name: text("agents-switched"), about: text("agents-switched-about"), length: 6000 },
 ];
 ---
 
 <div class="accounts" data-state="ask">
 	<div class="window">
 		<div class="about">
-			<b>ログインエラー</b>
+			<b>{text("sample-login-error")}</b>
 			<span><AgentMark agent="claude" />mac-mini · /work/sample-app<span class="who"><CircleUser />me@example.com</span></span>
 		</div>
 		<div class="talk">
-			<small>1 件目 · あなた · 11:09</small>
-			<p>パスワードを間違えるとクラッシュするのを修正して</p>
-			<div class="reply"><small><AgentMark agent="claude" /><b>Claude</b></small><b>ログインエラーを修正し、PR #42 を作成しました</b></div>
+			<small>{text("app-prompt", { count: 1, time: "11:09" })}</small>
+			<p>{text("agents-login-request")}</p>
+			<div class="reply"><small><AgentMark agent="claude" /><b>Claude</b></small><b>{text("sample-login-error-answer")}</b></div>
 		</div>
-		<div class="ask" role="group" aria-label="アカウントを切り替え">
-			<b><ArrowLeftRight size={15} />アカウントを切り替え</b>
-			<p>このセッションを休止し、選んだアカウントで同じ会話を再開します。プロンプトのキャッシュが切れるため、次の返答は時間がかかり、使用量も多めになります。</p>
-			<small>今のアカウント：work@example.com</small>
+		<div class="ask" role="group" aria-label={text("app-switch-account")}>
+			<b><ArrowLeftRight size={15} />{text("app-switch-account")}</b>
+			<p>{text("agents-switch-before")}</p>
+			<small>{text("agents-switch-from", { account: "work@example.com" })}</small>
 			<div class="target"><i></i>me@example.com<span>Pro</span></div>
-			<div class="buttons"><button type="button" data-switch>切り替える</button></div>
+			<div class="buttons"><button type="button" data-switch data-switching={text("agents-switching")}>{text("app-switch")}</button></div>
 		</div>
-		<div class="next"><small>2 件目 · あなた · 11:24</small><p>エラーメッセージのテストも追加して</p><div class="now"><LoaderCircle size={16} /><div><small>いまの様子</small>追加するテストを選んでいます。</div></div></div>
+		<div class="next"><small>{text("app-prompt", { count: 2, time: "11:24" })}</small><p>{text("agents-switched-request")}</p><div class="now"><LoaderCircle size={16} /><div><small>{text("app-happening")}</small>{text("agents-switched-now")}</div></div></div>
 	</div>
 	<Controls scenes={scenes} />
 </div>
@@ -49,10 +50,11 @@ const scenes = [
 	for (const root of document.querySelectorAll<HTMLElement>(".accounts")) {
 		const button = root.querySelector<HTMLButtonElement>("[data-switch]");
 		if (!button) continue;
+		const change = button.textContent;
 		const press = (pressed: boolean) => {
 			if (button.disabled === pressed) return;
 			button.disabled = pressed;
-			button.textContent = pressed ? "切り替え中…" : "切り替える";
+			button.textContent = pressed ? (button.dataset.switching ?? "") : change;
 		};
 		const player = loop(root, {
 			pressed: "[data-switch]",

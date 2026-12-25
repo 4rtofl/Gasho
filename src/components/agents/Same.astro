@@ -15,6 +15,7 @@ import FolderOpen from "@lucide/astro/icons/folder-open";
 import List from "@lucide/astro/icons/list";
 import Plus from "@lucide/astro/icons/plus";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import { repositories } from "../home/sample.ts";
@@ -27,7 +28,7 @@ const [repository] = repositories;
 
 <div class="same">
 	<fieldset>
-		<legend>エージェント</legend>
+		<legend>{text("agents-choose")}</legend>
 		{agents.map(({ id, name, session }, i) => <label><input type="radio" name="agent" value={id} checked={i === 0} /><AgentMark agent={id} /><span>{name}<small>{session}</small></span></label>)}
 	</fieldset>
 	<div class="progress"><Controls choices scenes={agents.map(({ name, differs }) => ({ name, length: reading(...differs) }))} /></div>
@@ -40,30 +41,30 @@ const [repository] = repositories;
 			{
 				repository?.worktrees.map(({ name }) => {
 					const agent = agents.find(({ worktree }) => worktree === name);
-					return <div class="row" data-agent={agent?.id}>{agent && <Bell />}<i class={agent ? "busy" : "idle"} />{name}{agent && <em>確認</em>}</div>;
+					return <div class="row" data-agent={agent?.id}>{agent && <Bell />}<i class={agent ? "busy" : "idle"} />{name}{agent && <em>{text("app-confirm")}</em>}</div>;
 				})
 			}
-			<div class="account row"><CircleUser />アカウント</div>
+			<div class="account row"><CircleUser />{text("app-account")}</div>
 		</div>
 		{
 			agents.map((agent) => (
 				<div class="main" data-agent={agent.id}>
 					<div class="top"><span class="tab"><i class="busy" /><AgentMark agent={agent.id} />{agent.session}</span><Plus /></div>
 					<div class="about">
-						<small><ArrowLeft />ホーム</small>
+						<small><ArrowLeft />{text("app-home")}</small>
 						<b>{agent.session}</b>
-						<span class="place"><AgentMark agent={agent.id} />mac-mini · /work/sample-app-{agent.worktree}<span><FolderOpen />ファイル</span></span>
+						<span class="place"><AgentMark agent={agent.id} />mac-mini · /work/sample-app-{agent.worktree}<span><FolderOpen />{text("app-files")}</span></span>
 					</div>
-					<div class="talk"><small>1 件目 · あなた · 11:09</small>{agent.asked}</div>
+					<div class="talk"><small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{agent.asked}</div>
 					<div class="composer">
-						<div class="pager"><ChevronLeft /><span><i />1 / 1<ChevronRight /><List />一覧</span></div>
+						<div class="pager"><ChevronLeft /><span><i />1 / 1<ChevronRight /><List />{text("app-list")}</span></div>
 						<div class="card">
-							<b class="kind"><ShieldAlert />権限の確認</b>
+							<b class="kind"><ShieldAlert />{text("app-permission")}</b>
 							<div class="command"><b>Bash</b> {agent.command}</div>
-							<div class="buttons"><span class="allow">許可</span>{"always" in agent && <span class="always">{agent.always}</span>}<span class="deny">拒否</span></div>
+							<div class="buttons"><span class="allow">{text("app-allow")}</span>{"always" in agent && <span class="always">{agent.always}</span>}<span class="deny">{text("app-deny")}</span></div>
 						</div>
 					</div>
-					<div class="limits">{[{ name: "コンテキスト", percent: 38 }, ...agent.limits].map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
+					<div class="limits">{[{ name: text("agents-context"), percent: 38 }, ...agent.limits].map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
 				</div>
 			))
 		}

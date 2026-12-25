@@ -69,6 +69,6 @@ automations-session-title = Answer questions
 automations-session-prompt = Session { $session } has stopped at a question. Read it with gasho-daemon session answer { $session }, decide on an answer, and send it
 
 automations-ask = Make it ask before pushing
-automations-ask-says = In Claude Code’s auto mode, it pushes and opens PRs without asking you. Add this setting to make it stop first.
+automations-ask-says = In Claude Code’s auto mode, it pushes and opens PRs without asking you. Add this setting to make it ask first.
 automations-ask-link = See how to set it up
-automations-ask-hooks = To answer in the app, first run <code>gasho-daemon hooks install</code> on the same machine.<br>It doesn’t stop at commands written like <code>git -C . push</code>.
+automations-ask-hooks = To answer in the app, first run <code>gasho-daemon hooks install</code> on the same machine.<br>It doesn’t ask about commands written like <code>git -C . push</code>.

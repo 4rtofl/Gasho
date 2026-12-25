@@ -5,14 +5,14 @@
 og-index = The next-gen<br>ADE you make<br>your own
 og-index-answer = Fixed the crash
 
-og-customize = Customize it,<br>from colors<br>to code
+og-customize = Make Gasho<br>yours, from<br>colors to code
 
 og-how = How it works<br>and where<br>data goes
 og-how-always-on = Always-on machine
 og-how-runs = Runs the agents
 og-how-agents = Claude Code, Codex
 
-og-agents = Several agents<br>on one screen
+og-agents = Use several<br>agents in<br>one window
 og-agents-readme = README steps
 
 og-automations = Let reviews<br>and CI start<br>the work
@@ -30,7 +30,7 @@ og-start-changes = Fix the code
 og-start-tests = Run the tests
 og-start-asks = Run npm test?
 
-og-screen = Let an agent<br>test your app
+og-screen = Let an agent<br>check your app
 
 og-make = Add buttons<br>in 36 lines<br>of code
 og-make-test = Run the tests

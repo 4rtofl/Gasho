@@ -53,7 +53,7 @@ plugins-github-review-finding-none = None
 
 plugins-github-review-return-sure = Ask the agent to request changes?
 plugins-github-review-return-says = Sends a prompt to the session in the worktree of #49 “Resend invites”. If the session is working, it’s entered once that is done.
-plugins-github-review-return-comment = Leaves a request changes review, based on the comment with the result
+plugins-github-review-return-comment = Leaves a “Request changes” review, based on the comment with the result
 plugins-github-review-return-only = Doesn’t fix anything itself, and doesn’t push
 plugins-github-review-return-clear = Clean up the worktree when done
 plugins-github-review-return-ask = Request changes

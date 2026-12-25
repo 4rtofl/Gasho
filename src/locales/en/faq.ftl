@@ -55,5 +55,5 @@ faq-existing-answer = Yes. Your settings, skills, and MCP servers work as they a
 faq-existing-more = <a href="/docs/terminal/#ターミナルの会話を引き継ぐ">How to continue a conversation from the terminal</a>
 
 faq-install-question = What does installing it change, and what is left if I stop using it?
-faq-install-answer = It adds programs to your home folder, and your repositories, worktrees, and conversations stay if you stop using it. The programs start when you log in. Entries may be added to the settings files of your shell, Claude Code, and Antigravity.
+faq-install-answer = It adds programs to your home folder. Your repositories, worktrees, and conversations stay if you stop using it. The programs start when you log in. Entries may be added to the settings files of your shell, Claude Code, and Antigravity.
 faq-install-more = <a href="/docs/uninstall/">What is added where, and how to uninstall it</a>

@@ -4,6 +4,7 @@
 
 og-plugins-theme-says = Fixed the input check and added tests.
 
+og-plugins-kanban-deps = Dependencies
 og-plugins-kanban-types = Types
 
 og-plugins-github-review-asked = Pull requests to review

@@ -9,6 +9,7 @@
 og-plugins-theme-says = 入力チェックを修正し、テストを追加しました。
 
 # The name of a card, next to those in sample.ftl.
+og-plugins-kanban-deps = 依存関係の更新
 og-plugins-kanban-types = 型定義
 
 og-plugins-github-review-asked = レビューを頼まれた Pull request

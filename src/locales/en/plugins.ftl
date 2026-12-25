@@ -199,7 +199,7 @@ plugins-remote-control-shell-film-close = It keeps running with the panel closed
 plugins-remote-control-shell-step-open = Open a session, and click “Shell” under its title
 plugins-remote-control-shell-may-open = Starts your usual login shell on the same machine as the session, in the same folder.
 
-plugins-conversession-use = Let AIs debate, and read the minutes
+plugins-conversession-use = Have AIs debate, and read the minutes
 plugins-conversession-lead = Two to five AIs discuss a topic like a meeting, and write up the conclusion as minutes.
 plugins-conversession-does = Several AIs and people discuss a topic within a time limit, like a meeting, and end with the minutes
 plugins-conversession-film = After you enter a topic, three AIs start a discussion, each with a different opinion. When a person starts typing, their hand goes up and the meeting pauses. At the end, the conclusion is in the minutes
@@ -247,7 +247,7 @@ plugins-just-chat-may-end = Deletes that session when you delete the chat.
 plugins-session-list-rewind-use = Show your sessions in the sidebar
 plugins-session-list-rewind-lead = The sidebar lists sessions instead of worktrees, and choosing one opens its conversation.
 plugins-session-list-rewind-does = Lists the sessions in the sidebar by repository
-plugins-session-list-rewind-film = Conversations that took choosing a worktree and then a tab are now listed in the sidebar by repository, and open with one click. A session that waits for you is marked “Waiting”, and the mark goes away once you open it and allow the command
+plugins-session-list-rewind-film = Conversations that took choosing a worktree and then a tab are now listed in the sidebar by repository, and open with one click. A session that waits for you is marked “Question”, and the mark goes away once you open it and allow the command
 plugins-session-list-rewind-film-open = Open a conversation straight from the sidebar
 plugins-session-list-rewind-film-waits = Find the session that waits for you in the list
 plugins-session-list-rewind-which = Which list to use

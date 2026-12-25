@@ -65,7 +65,7 @@ start-sign-up-tests = Added tests for a short password and an address that is al
 
 start-home-count = 1 working server · 3 sessions
 start-none = None
-start-idle-ones = Sign-up page and 2 more
+start-idle-ones = Sign-up page +2
 start-home-sessions = Sessions
 start-home-notices = Notifications (1)
 

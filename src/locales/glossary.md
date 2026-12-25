@@ -28,35 +28,41 @@ Gasho・Gasho Canary・Gasho Senju・gasho-hub・gasho-daemon・Just Chat・Reac
 
 ## アプリの画面と同じ語
 
-| 日本語                           | 英語                       | 何を指すか                                                                 |
-| -------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
-| Gasho サーバー                   | Gasho server               | gasho-hub が動くマシン。アプリと、エージェントを実行するマシンがつながる   |
-| 端末（Gasho を使う機械）         | device                     | Gasho を開いているパソコンやスマートフォン。サイドバーの「端末」は Devices |
-| ターミナル                       | terminal                   | コマンドを打つ画面                                                         |
-| 登録コード                       | registration code          | アプリやマシンを Gasho サーバーに登録するときに入れるコード                |
-| リポジトリ・ブランチ・フォルダー | repository, branch, folder |                                                                            |
-| セッション                       | session                    | Gasho から見て操作できる、エージェント 1 つ分                              |
-| セッションを起動する             | start a session            |                                                                            |
-| 会話                             | conversation               |                                                                            |
-| 会話の見出し                     | heading                    | 会話や回答に付く短い題                                                     |
-| 指示                             | prompt                     | 使う人がエージェントに送る文                                               |
-| 回答                             | reply                      | エージェントの答え                                                         |
-| 「2 件目」（会話の中の順番）     | turn 2                     | 1 つの指示と、その回答までのひとまとまり                                   |
-| 作業の工程                       | steps                      |                                                                            |
-| エージェント                     | agent                      |                                                                            |
-| ツール・スキル                   | tool, skill                |                                                                            |
-| 確認待ち                         | waiting for you            | 使う人が答えるのを、エージェントが待っている                               |
-| 待機中                           | idle                       | 作業が終わり、次の指示を待っている                                         |
-| 作業中・完了                     | working, done              |                                                                            |
-| 権限の確認                       | permission request         |                                                                            |
-| 許可・拒否                       | allow, deny                |                                                                            |
-| アカウント・ログイン             | account, login             | 動詞は log in                                                              |
-| 使用量・上限                     | usage, limit               | 「5 時間の上限」は 5-hour limit                                            |
-| プラグイン                       | plugin                     |                                                                            |
-| 入れる・外す（プラグイン）       | install, remove            |                                                                            |
-| 自動処理                         | automation                 | アプリの画面では Reactions                                                 |
-| 変更の要求（レビュー）           | changes requested          |                                                                            |
-| ホーム・設定                     | Home, Settings             | サイドバーの項目                                                           |
+| 日本語                           | 英語                             | 何を指すか                                                                 |
+| -------------------------------- | -------------------------------- | -------------------------------------------------------------------------- |
+| Gasho サーバー                   | Gasho server                     | gasho-hub が動くマシン。アプリと、エージェントを実行するマシンがつながる   |
+| 端末（Gasho を使う機械）         | device                           | Gasho を開いているパソコンやスマートフォン。サイドバーの「端末」は Devices |
+| ターミナル                       | terminal                         | コマンドを打つ画面                                                         |
+| 登録コード                       | registration code                | アプリやマシンを Gasho サーバーに登録するときに入れるコード                |
+| リポジトリ・ブランチ・フォルダー | repository, branch, folder       |                                                                            |
+| セッション                       | session                          | Gasho から見て操作できる、エージェント 1 つ分                              |
+| セッションを起動する             | start a session                  |                                                                            |
+| 会話                             | conversation                     |                                                                            |
+| 会話の見出し                     | heading                          | 会話や回答に付く短い題                                                     |
+| 指示                             | prompt                           | 使う人がエージェントに送る文                                               |
+| 回答                             | reply                            | エージェントの答え                                                         |
+| 「2 件目」（会話の中の順番）     | turn 2                           | 1 つの指示と、その回答までのひとまとまり                                   |
+| 作業の工程                       | steps                            |                                                                            |
+| エージェント                     | agent                            |                                                                            |
+| ツール・スキル                   | tool, skill                      |                                                                            |
+| 確認待ち                         | waiting for you                  | 使う人が答えるのを、エージェントが待っている                               |
+| 待機中                           | idle                             | 作業が終わり、次の指示を待っている                                         |
+| 作業中・完了                     | working, done                    |                                                                            |
+| 権限の確認                       | permission request               |                                                                            |
+| 許可・拒否                       | allow, deny                      |                                                                            |
+| 今後も許可                       | always allow                     | コマンドが続くときは `Always allow (Bash(npm test:*))`                     |
+| 画面の許可                       | screen permission                | エージェントがパソコンの画面を使う前の確認                                 |
+| 画面を見る・操作する             | view, control                    | 画面の許可の 2 つの段階                                                    |
+| 今回だけ・このセッションのあいだ | just this once, for this session | 画面の許可への答え。断るは Deny                                            |
+| 計画の承認                       | plan approval                    |                                                                            |
+| いまの様子                       | right now                        | 作業中のエージェントがしていること                                         |
+| アカウント・ログイン             | account, login                   | 動詞は log in                                                              |
+| 使用量・上限                     | usage, limit                     | 「5 時間の上限」は 5-hour limit                                            |
+| プラグイン                       | plugin                           |                                                                            |
+| 入れる・外す（プラグイン）       | install, remove                  |                                                                            |
+| 自動処理                         | automation                       | アプリの画面では Reactions                                                 |
+| 変更の要求（レビュー）           | changes requested                |                                                                            |
+| ホーム・設定                     | Home, Settings                   | サイドバーの項目                                                           |
 
 ## サイトの文に出る語
 
@@ -73,6 +79,10 @@ Gasho・Gasho Canary・Gasho Senju・gasho-hub・gasho-daemon・Just Chat・Reac
 | 自分の番・レビュー待ち             | Your turn, In review                        | カンバンの列の名前                                                       |
 | 画面操作                           | screen control                              | エージェントが、アプリの画面を見て操作する                               |
 | データの流れ                       | where data goes                             |                                                                          |
+| 経路・保存場所                     | route, where it’s saved                     |                                                                          |
+| 常時稼働のマシン                   | always-on machine                           |                                                                          |
+| 手元のパソコン                     | your computer                               | 読む人が操作しているパソコン                                             |
+| エージェントが操作するパソコン     | the computer the agent controls             | Gasho Senju を入れるパソコン                                             |
 | Gasho の開発元                     | Gasho’s developers                          |                                                                          |
 | 更新の確認                         | update check                                |                                                                          |
 | 正式版                             | the stable version                          | Gasho Canary のあとに公開するもの                                        |

@@ -47,7 +47,12 @@ export const pictures: Record<string, () => string> = {
 			box(34, 188, 700, 116, { r: 18, fill: "#0b1f17", stroke: "#1c6b4a" }),
 			icon("circle-check", 78, 246, 40, good),
 			write(text("plugins-github-implement-can"), 116, 257, { size: 32, weight: 650 }),
-			chip(text("plugins-github-implement-merge"), 366, 216, { fill: "#e5e5e5", color: "#171717", h: 62 }),
+			chip(
+				text("plugins-github-implement-merge"),
+				Math.max(366, 134 + width(text("plugins-github-implement-can"), { size: 32, weight: 650 })),
+				216,
+				{ fill: "#e5e5e5", color: "#171717", h: 62 },
+			),
 			...["lint", "typecheck", "build", "test"].map(
 				(name, i) =>
 					icon("circle-check", 54, 352 + i * 56, 32, good) +
@@ -99,7 +104,7 @@ export const pictures: Record<string, () => string> = {
 		(
 			[
 				[text("app-board-mine"), busy, [text("sample-login-error"), text("sample-sign-up")]],
-				[text("app-board-agent"), idle, ["README", text("sample-update-deps"), text("og-plugins-kanban-types")]],
+				[text("app-board-agent"), idle, ["README", text("og-plugins-kanban-deps"), text("og-plugins-kanban-types")]],
 				[text("app-board-github"), "#00a6f4", [text("sample-top-page")]],
 			] as [string, string, string[]][]
 		)
@@ -148,7 +153,12 @@ export const pictures: Record<string, () => string> = {
 	kaimami: () =>
 		panel(
 			write(text("plugins-kaimami-peek"), 34, 66, { size: 36, weight: 700 }),
-			write(text("sample-readme"), 124, 65, small),
+			write(
+				text("sample-readme"),
+				Math.max(124, 52 + width(text("plugins-kaimami-peek"), { size: 36, weight: 700 })),
+				65,
+				small,
+			),
 			box(34, 96, 700, 80, { r: 16, fill: raised, stroke: edge }),
 			write(text("plugins-kaimami-card-question"), 62, 146, body),
 			write(text("plugins-kaimami-leaves-nothing"), 34, 222, { ...small, size: 24 }),
@@ -185,7 +195,15 @@ export const pictures: Record<string, () => string> = {
 					dot(30, 38, 8, color),
 					write(name, 56, 48, { size: 32, weight: 600 }),
 					write(branch, 56, 84, { size: 24, weight: 400, fill: dim, mono: true }),
-					mark ? chip(mark, 430, 24, { fill: "#17395c", h: 48, size: 25, pad: 16, r: 11 }) : "",
+					mark
+						? chip(mark, Math.min(430, 520 - chipWidth(mark, { size: 25, pad: 16 })), 24, {
+								fill: "#17395c",
+								h: 48,
+								size: 25,
+								pad: 16,
+								r: 11,
+							})
+						: "",
 				),
 			),
 		),

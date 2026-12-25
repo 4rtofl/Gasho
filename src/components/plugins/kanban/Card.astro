@@ -166,9 +166,6 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 			box-shadow: 0 calc(18 * var(--u)) calc(36 * var(--u)) #000c;
 		}
 	}
-	:global(.gone) {
-		position: absolute;
-	}
 	:global([data-playing] .gone:not([hidden])) ~ .card {
 		animation: card-close-up 0.7s cubic-bezier(0.4, 0, 0.1, 1);
 	}

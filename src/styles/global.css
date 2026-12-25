@@ -73,7 +73,6 @@ body {
 	h1,
 	h2,
 	h3,
-	h4,
 	th,
 	dt,
 	[data-phrases] {
@@ -290,6 +289,17 @@ pre code {
 		--line-gap: 3px;
 		--indent: 62px;
 		--bend: 12px;
+	}
+}
+/* On a phone, closer to the edge, so that the words have more room, and the figures of the app go over the lines. */
+@media (max-width: 560px) {
+	.rails.close {
+		--first-line: 5px;
+		--line-gap: 3px;
+		--indent: 46px;
+		--bend: 6px;
+		--gap: 20px;
+		--beyond: var(--indent);
 	}
 }
 

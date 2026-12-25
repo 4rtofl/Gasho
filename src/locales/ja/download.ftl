@@ -79,7 +79,7 @@ download-run-macos = <a href="{ $href }">インストーラー</a>を展開し�
 download-run-windows = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer.exe</code> を開き、次の 4 つの画面を順に進めます。SmartScreen の警告が出たら、「詳細情報」の「実行」を押します。
 download-run-linux = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer</code> を開き、次の 4 つの画面を順に進めます。
 download-run-daemon = 手順 2 で接続したマシンの「接続する」「インストール」を順に押します。一覧にない場合は、「＋」から <code class="one-word">ユーザー名@アドレス</code> で追加します。
-download-run-server = 同じマシンにインストールします。マシンが複数ある場合は、いつも起動している 1 台を選びます。
+download-run-server = 同じマシンにインストールします。マシンが複数ある場合は、常時稼働の 1 台を選びます。
 download-run-app = このパソコンにアプリをインストールします。Gasho サーバーへの登録も、自動で行われます。
 download-run-screen = エージェントに<a href="/screen/">画面を操作</a>させない場合は、そのまま「完了」を押します。
 download-other-hooks-text = 別のマシンに <code>ssh</code> で接続して実行します。作業が終わったときの通知も届くようになります。<code>~/.claude/settings.json</code> に設定を追加し、変更前の内容はバックアップします。

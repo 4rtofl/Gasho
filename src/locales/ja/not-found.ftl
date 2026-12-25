@@ -12,6 +12,6 @@ not-found-top = トップページを開く
 
 # What each of the pages that it leads to has.
 not-found-download = アプリとインストール手順
-not-found-docs = 導入手順・使い方・設定・コマンド
+not-found-docs = インストール手順・使い方・設定・コマンド
 not-found-troubleshooting = エラーメッセージや症状から対処法を探す
 not-found-plugins = 公開中のプラグイン一覧

@@ -51,7 +51,7 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		margin-top: calc(22 * var(--u));
 		padding: calc(15 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
 		border-radius: calc(16 * var(--u));
-		background: #171717;
+		background: var(--card, #171717);
 	}
 	.now > .spinner {
 		--icon: 17;

@@ -52,7 +52,7 @@ faq-team-more = <a href="/docs/hub-setup/#アプリとマシンを登録する">
 
 faq-privacy-question = コードや会話は、Gasho の開発元に送信されますか？
 faq-privacy-answer = 送信されません。開発元に送信されるのは、更新の確認とダウンロードのリクエストだけです。ログイン情報も、エージェントを実行するマシンに保存されます。
-faq-privacy-agents = 会話はエージェントの提供元に送信されます。見出しを作るために、Codex などの会話も Anthropic に送信されます。
+faq-privacy-agents = 会話は、使っている AI サービスに送信されます。見出しを作るために、Codex などの会話も Anthropic に送信されます。
 faq-privacy-more = <a href="/how-it-works/#services">送信先の一覧と無効にする方法を見る</a>
 
 faq-push-question = 確認なしに push や削除が実行されることはありますか？

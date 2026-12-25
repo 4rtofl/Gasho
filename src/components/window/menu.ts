@@ -16,8 +16,6 @@ export interface MenuItem {
 	spot?: string;
 	/** Whether it is the open one: always, or from when until when. */
 	open?: boolean | When;
-	/** When it is there. */
-	when?: When;
 }
 /** What the app's sidebar has by itself. A plugin's own item comes before the settings. */
 export const menu = {

@@ -129,7 +129,7 @@ const [open, ...others] = reactions;
 		width: calc(258 * var(--u));
 		padding: calc(8 * var(--u));
 		border-right: 1px solid var(--edge);
-		background: var(--raised);
+		background: var(--surface);
 		color: var(--soft);
 	}
 	.new {
@@ -141,8 +141,8 @@ const [open, ...others] = reactions;
 		margin-bottom: calc(8 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(11 * var(--u));
-		background: #0a0a0a;
-		color: #fafafa;
+		background: var(--paper);
+		color: var(--text);
 	}
 	.row {
 		display: flex;
@@ -178,8 +178,8 @@ const [open, ...others] = reactions;
 		}
 	}
 	.row.open {
-		background: #262626;
-		color: #fafafa;
+		background: var(--hover);
+		color: var(--text);
 	}
 	small {
 		display: block;
@@ -231,10 +231,10 @@ const [open, ...others] = reactions;
 		width: calc(36 * var(--u));
 		height: calc(20 * var(--u));
 		border-radius: calc(10 * var(--u));
-		background: radial-gradient(circle at 28% 50%, #a1a1a1 calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) #262626;
+		background: radial-gradient(circle at 28% 50%, #a1a1a1 calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) var(--hover);
 	}
 	.switch.on {
-		background: radial-gradient(circle at 72% 50%, #0a0a0a calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) #e5e5e5;
+		background: radial-gradient(circle at 72% 50%, var(--on-primary) calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) var(--primary);
 	}
 	.facts {
 		display: flex;
@@ -257,7 +257,7 @@ const [open, ...others] = reactions;
 		text-align: center;
 	}
 	.intro b {
-		color: #fafafa;
+		color: var(--text);
 		font-size: calc(15 * var(--u));
 	}
 	.emoji {
@@ -267,7 +267,7 @@ const [open, ...others] = reactions;
 		height: calc(62 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: 50%;
-		background: #1c1c1c;
+		background: var(--raised);
 		font-size: calc(28 * var(--u));
 	}
 	.page {

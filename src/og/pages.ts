@@ -153,7 +153,7 @@ const ask = (kind: string, what: string, buttons: [string, string, string][], y 
 	);
 
 const start = () =>
-	write(text("og-login-request"), 4, 40, { size: 34, weight: 600 }) +
+	write(text("og-start-request"), 4, 40, { size: 34, weight: 600 }) +
 	row(
 		84,
 		...[text("og-start-looks"), text("og-start-changes"), text("og-start-tests")].map(
@@ -220,51 +220,6 @@ const agents = () =>
 			),
 		),
 	);
-
-/** One request on its way to two pull requests. */
-const examples = () =>
-	[
-		box(0, 0, 500, 104, { r: 18, stroke: edge }),
-		write(text("og-examples-request"), 30, 63, { size: 33, weight: 600, fill: ink }),
-		line("M120 104V300M120 104V180Q120 210 150 210H350Q380 210 380 240V300", ink, 3),
-		...[
-			[0, "#42"],
-			[260, "#46"],
-		].map(([x, number]) =>
-			at(
-				Number(x),
-				300,
-				box(0, 0, 240, 190, { r: 18, fill: raised, stroke: edge }),
-				icon("git-pull-request", 46, 58, 38, idle),
-				write(`PR ${number}`, 26, 122, { size: 38, weight: 650, fill: ink }),
-				write("Open", 26, 160, { size: 25, weight: 500, fill: idle }),
-			),
-		),
-	].join("");
-
-/** A conversation of a terminal, and the same one in a tab of the app. */
-const terminal = () =>
-	[
-		box(0, 0, 500, 196, { r: 18, fill: "#17181b", stroke: edge }),
-		...[0, 1, 2].map((i) => dot(34 + i * 26, 32, 8, "#ffffff3d")),
-		line("M0 62H500", edge),
-		write("login-error %", 28, 111, { size: 27, weight: 450, fill: soft, mono: true }),
-		write("claude", 252, 111, { size: 27, weight: 450, fill: ink, mono: true }),
-		write(text("og-login-request"), 28, 161, { size: 27, weight: 500, fill: ink }),
-		line("M250 214V274M241 263L250 274L259 263", ink, 3),
-		at(
-			0,
-			292,
-			box(0, 0, 500, 208, { r: 18, fill: raised, stroke: edge }),
-			dot(38, 40, 9, idle),
-			write(text("terminal-talk"), 60, 50, { size: 27, weight: 600, fill: ink }),
-			line("M24 76H362", ink, 3),
-			line("M0 77H500", edge),
-			box(24, 108, 452, 72, { r: 20, stroke: edge }),
-			write(text("app-continue"), 50, 154, { size: 27, weight: 450, fill: soft }),
-			icon("arrow-up", 442, 144, 30, ink),
-		),
-	].join("");
 
 const machines = () =>
 	[
@@ -345,8 +300,6 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	customize: { title: lines(html("og-customize")), picture: customize() },
 	"how-it-works": { title: lines(html("og-how")), picture: how() },
 	agents: { title: lines(html("og-agents")), picture: agents() },
-	terminal: { title: lines(html("og-terminal")), picture: terminal() },
-	examples: { title: lines(html("og-examples")), picture: examples() },
 	machines: { title: lines(html("og-machines")), picture: machines() },
 	automations: { title: lines(html("og-automations")), picture: automations() },
 	start: { title: lines(html("og-start")), picture: start() },

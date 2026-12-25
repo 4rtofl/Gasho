@@ -4,7 +4,7 @@
 
 import { text } from "../texts.ts";
 
-/** The pages that the menus at the top and at the bottom both have, by one name. */
+/** The pages that several lists of them have, by one name. */
 export const pages = {
 	customize: { label: text("pages-customize"), href: "/customize/" },
 	agents: { label: text("pages-agents"), href: "/agents/" },
@@ -13,7 +13,14 @@ export const pages = {
 	screen: { label: text("pages-screen"), href: "/screen/" },
 	how: { label: text("pages-how"), href: "/how-it-works/" },
 	start: { label: text("pages-start"), href: "/start/" },
-	examples: { label: text("pages-examples"), href: "/examples/" },
-	terminal: { label: text("pages-terminal"), href: "/terminal/" },
 	faq: { label: text("pages-faq"), href: "/faq/" },
+};
+
+/** What Gasho does, as the menu of the header and the footer say it: in fewer words than the pages. */
+export const features = {
+	customize: pages.customize,
+	agents: { ...pages.agents, label: text("pages-agents-short") },
+	automations: pages.automations,
+	screen: pages.screen,
+	how: { ...pages.how, label: text("pages-how-short") },
 };

@@ -86,4 +86,4 @@ start-home-notices = 通知（1）
 
 start-own = 自分のマシンで始める
 start-own-machines = マシン構成の選び方を見る
-start-own-examples = 活用例を見る
+start-own-examples = 指示の例を見る

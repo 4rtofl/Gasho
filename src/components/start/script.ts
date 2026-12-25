@@ -60,6 +60,11 @@ export function run(root: HTMLElement) {
 			root.scrollIntoView({ behavior: motion.welcome ? "auto" : "instant" });
 	}
 
+	// The links of the last step stay while the keyboard is on them: they would be gone with the next one.
+	const links = root.querySelector(".next");
+	links?.addEventListener("focusin", () => player.wait(links.querySelector(":focus-visible") !== null));
+	links?.addEventListener("focusout", () => player.wait(false));
+
 	root.addEventListener("click", ({ target, detail }) => {
 		const button = target instanceof Element && target.closest<HTMLElement>("[data-next], [data-step], [data-again]");
 		if (!button) return;

@@ -32,7 +32,11 @@ plugins-kit-permission-input = 入力
 ## The pages and panels of the plugins
 
 plugins-kit-own-window = 別ウィンドウで開く
+plugins-kit-runs-on = { $machine } で動きます
+plugins-kit-runs-on-change = 設定で変える
+plugins-kit-message = メッセージを入力…
 plugins-kit-cancel = やめる
+plugins-kit-today = 今日
 plugins-kit-day-before-yesterday = 一昨日
 plugins-kit-days-ago = { $count } 日前
 

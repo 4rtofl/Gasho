@@ -14,6 +14,7 @@ app-shell = シェル
 app-list = 一覧
 app-copy = コピー
 app-close = 閉じる
+app-send = 送信
 app-search = 探す
 app-reload = 再読み込み
 app-all = すべて

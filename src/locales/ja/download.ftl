@@ -47,7 +47,7 @@ download-phone = スマートフォンとタブレットには対応していま
 ## What has to be on the machine of the agents before
 
 download-git = <code>git --version</code> で確認できます。Mac に無い場合は、インストールするかを聞かれます。Ubuntu では <code>sudo apt install git curl</code> でインストールします。
-download-claude = <code>claude</code> で起動し、ログインしておきます。VS Code の拡張機能だけでは動きません。<a href="/faq/#without-claude">Codex だけで使う場合</a>
+download-claude = <code>claude</code> で起動し、ログインしておきます。VS Code の拡張機能だけでは動きません。<a href="/faq/#agents">Codex だけで使う場合</a>
 download-gh = PR の作成も任せる場合は、インストールして <code>gh auth login</code> でログインしておきます。
 download-ssh-name = SSH の鍵
 download-ssh = インストーラーは、パスワード認証に対応していません。このパソコンから鍵で接続できるようにし、一度 <code>ssh</code> で接続しておきます。パスフレーズ付きの鍵は、ssh-agent に登録します。

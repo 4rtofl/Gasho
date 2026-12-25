@@ -7,6 +7,7 @@ import type { AstroIntegration } from "astro";
 import { browserOnly, type Plugin, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
 import {
 	accounts,
+	answerHours,
 	appUpdateHours,
 	askedLetters,
 	attachedFiles,
@@ -71,6 +72,7 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[say`${sleepMinutes} 分間使用しなかったセッション`, ["iphone", "spec", "troubleshooting", "usage"]],
 	[say`休止するまでの時間（分）。初期値は ${sleepMinutes} |`, ["daemon-setup"]],
 	[say`で ${leastSleepMinutes} 分まで短縮`, ["troubleshooting"]],
+	[say`${answerHours} 時間回答しなかった権限の確認`, ["troubleshooting"]],
 	[say`GitHub のイベントは ${reactionMinutes} 分ごとに確認`, ["automations"]],
 	[say`起動まで、${reactionMinutes} 分ほど`, ["automations"]],
 	[say`1 日 ${reactionSessions} 件`, ["automations"]],

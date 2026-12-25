@@ -5,122 +5,70 @@
 
 // The questions of a developer who has not used it yet. The answers are all open: they are short, and are searched with
 // the browser's own search.
-import { groups, plain } from "../components/faq/questions.ts";
+import { plain, questions } from "../components/faq/questions.ts";
 import Page from "../layouts/Page.astro";
 import { html, text } from "../texts.ts";
 
 const data = {
 	"@type": "FAQPage",
-	mainEntity: groups.flatMap(({ questions }) =>
-		questions.map(({ q, a: [answer = ""] }) => ({
-			"@type": "Question",
-			name: q,
-			acceptedAnswer: { "@type": "Answer", text: plain(answer) },
-		})),
-	),
+	mainEntity: questions.map(({ q, a: [answer = ""] }) => ({
+		"@type": "Question",
+		name: q,
+		acceptedAnswer: { "@type": "Answer", text: plain(answer) },
+	})),
 };
 ---
 
 <Page title={`${text("pages-faq")} — Gasho`} description={text("faq-about")} data={data}>
 	<div class="faq wrap">
-		<div class="side">
-			<h1>{text("pages-faq")}</h1>
-			<nav aria-label={text("faq-groups")}>
-				{groups.map(({ id, name, questions }) => <a href={`#${id}`}>{name}<span>{questions.length}</span></a>)}
-			</nav>
-		</div>
-		<div>
-			{
-				groups.map(({ id, name, questions }) => (
-					<section id={id}>
-						<h2>{name}</h2>
-						{questions.map(({ id, q, a: [answer, ...more] }) => (
-							<div class="question" id={id}>
-								<h3>{q}</h3>
-								<div>
-									<p set:html={answer?.replace(/^.+?。/, "<strong data-phrases>$&</strong>")} />
-									{more.map((text) => <p class="more" set:html={text} />)}
-								</div>
-							</div>
-						))}
-					</section>
-				))
-			}
-			<p class="else" set:html={html("faq-not-here")} />
-			<div class="action"><a class="button" href="/download/">{text("pages-download")}</a><a href="/start/">{text("pages-start")}</a><a href="/docs/">{text("pages-getting-started")}</a></div>
-		</div>
+		<h1>{text("pages-faq")}</h1>
+		{
+			questions.map(({ id, q, a: [answer, ...more] }) => (
+				<section class="question" id={id}>
+					<h2>{q}</h2>
+					<div>
+						<p set:html={answer?.replace(/^.+?。/, "<strong data-phrases>$&</strong>")} />
+						{more.map((text) => <p class="more" set:html={text} />)}
+					</div>
+				</section>
+			))
+		}
+		<p class="else" set:html={html("faq-not-here")} />
+		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a><a href="/start/">{text("pages-start")}</a><a href="/docs/">{text("pages-getting-started")}</a></div>
 	</div>
 </Page>
 
 <style>
 	.faq {
-		display: grid;
-		grid-template-columns: 252px minmax(0, 1fr);
-		gap: 40px 76px;
 		padding-top: 60px;
 		padding-bottom: 130px;
 	}
-	.side {
-		position: sticky;
-		top: 100px;
-		align-self: start;
-	}
 	h1 {
+		margin-bottom: 40px;
 		font-size: 34px;
 		letter-spacing: -0.045em;
-		white-space: nowrap;
-	}
-	nav {
-		margin-top: 28px;
-		border-top: 1px solid var(--rule);
-	}
-	nav a {
-		display: flex;
-		justify-content: space-between;
-		padding: 9px 2px;
-		border-bottom: 1px solid var(--rule);
-		color: var(--ink-soft);
-		font-size: 14.5px;
-	}
-	nav a:hover {
-		color: var(--ink);
-	}
-	nav span {
-		font-variant-numeric: tabular-nums;
-	}
-	section,
-	.question {
-		scroll-margin-top: 84px;
-	}
-	/* The one that a link leads to. */
-	.question:target h3 {
-		text-decoration: underline 1.5px;
-		text-underline-offset: 6px;
-	}
-	section + section {
-		margin-top: 72px;
-	}
-	h2 {
-		padding-bottom: 12px;
-		border-bottom: 1px solid var(--rule-strong);
-		color: var(--ink-soft);
-		font-size: 14.5px;
-		font-weight: 400;
 	}
 	.question {
 		display: grid;
-		grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-		gap: 8px 44px;
-		padding: 24px 0;
-		border-bottom: 1px solid var(--rule);
+		grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+		gap: 8px 56px;
+		padding: 26px 0;
+		border-top: 1px solid var(--rule);
+		scroll-margin-top: 84px;
 	}
-	h3 {
+	h2 {
 		padding-top: 1px;
-		font-size: 16px;
+		font-size: 17px;
 		font-weight: 450;
 		line-height: 1.75;
 	}
+	/* The one that a link leads to. */
+	.question:target h2 {
+		text-decoration: underline 1.5px;
+		text-underline-offset: 6px;
+	}
 	.question p {
+		max-width: 700px;
 		font-size: 15.5px;
 		line-height: 1.9;
 		text-wrap: wrap;
@@ -157,7 +105,8 @@ const data = {
 		white-space: nowrap;
 	}
 	.else {
-		margin-top: 48px;
+		padding-top: 32px;
+		border-top: 1px solid var(--rule);
 		font-size: 15px;
 	}
 	.action {
@@ -173,29 +122,11 @@ const data = {
 	}
 	@media (max-width: 1000px) {
 		.faq {
-			grid-template-columns: minmax(0, 1fr);
 			padding-top: 40px;
 			padding-bottom: 90px;
 		}
-		.side {
-			position: static;
-		}
-		nav {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 6px;
-			margin-top: 20px;
-			border: 0;
-		}
-		nav a {
-			gap: 8px;
-			padding: 4px 11px;
-			border: 1px solid var(--rule-strong);
-			border-radius: 8px;
-			font-size: 13.5px;
-		}
-		section + section {
-			margin-top: 56px;
+		h1 {
+			margin-bottom: 28px;
 		}
 	}
 	@media (max-width: 760px) {

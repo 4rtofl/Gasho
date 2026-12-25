@@ -17,8 +17,6 @@ interface Options {
 	draw?(scene: number, time: number, moves: boolean, length: number): void;
 	/** What the reader can press in the picture (a selector). The time waits while the pointer is on it. */
 	pressed?: string;
-	/** Whether a scene cannot be seen now, and is left out. */
-	skips?(scene: number): boolean;
 }
 
 /**
@@ -28,10 +26,7 @@ interface Options {
  * On the element: `data-on` while motion is welcome, `data-playing` once a scene has begun, `data-paused` while it stands
  * still, but not while the reader uses it. Animations in CSS depend on the first, and are paused by the other two.
  */
-export function loop(
-	root: HTMLElement,
-	{ watched = root, still = 0, first = still, begin, draw, pressed, skips }: Options,
-) {
+export function loop(root: HTMLElement, { watched = root, still = 0, first = still, begin, draw, pressed }: Options) {
 	const controls = root.querySelector<HTMLElement>(".controls");
 	const bars = [...root.querySelectorAll<HTMLElement>("[data-film-scene]")];
 	const lengths = bars.map(({ dataset }) => Number(dataset.length));
@@ -72,13 +67,6 @@ export function loop(
 		root.toggleAttribute("data-playing", true);
 		mark(scene);
 	}
-	/** The next scene that can be seen. */
-	function following() {
-		let next = scene;
-		do next = (next + 1) % lengths.length;
-		while (next !== scene && skips?.(next));
-		return next;
-	}
 	/** Whoever listens to the page hears only what they have brought about. */
 	function announce(on: boolean) {
 		for (const region of live) region.ariaLive = on ? "polite" : "off";
@@ -87,13 +75,10 @@ export function loop(
 		// Not more than this, when the browser has been busy.
 		if (!waits) time += Math.min(now - last, 100);
 		last = now;
-		const left = skips?.(scene) ?? false;
-		if (left || time >= (lengths[scene] ?? 0)) {
-			const next = following();
-			if (next !== scene || !left) {
-				announce(false);
-				go(next, next <= scene);
-			}
+		if (time >= (lengths[scene] ?? 0)) {
+			const next = (scene + 1) % lengths.length;
+			announce(false);
+			go(next, next <= scene);
 		}
 		show();
 		request = requestAnimationFrame(step);
@@ -111,7 +96,7 @@ export function loop(
 		}
 		if (!started || changed) {
 			announce(false);
-			go(skips?.(scene) ? following() : scene, true);
+			go(scene, true);
 			show();
 		}
 		last = Number(document.timeline.currentTime);

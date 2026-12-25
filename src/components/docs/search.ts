@@ -104,7 +104,10 @@ const also: Record<string, string[]> = {
 	デザイン: ["配色"],
 	テーマ: ["配色"],
 	ダークモード: ["配色"],
-	"2台目": ["マシンを追加", "複数台", "複数のマシン"],
+	"2台目": ["マシンを追加", "複数台", "複数のマシン", "マシンの台数"],
+	複数台: ["マシンの台数"],
+	構成: ["マシンの台数"],
+	マシン構成: ["マシンの台数"],
 	乗り換え: ["移行"],
 	セキュリティ: ["経路", "暗号化"],
 	プライバシー: ["開発元"],
@@ -203,6 +206,7 @@ function rank(parts: Part[], words: string[], typed: string, least = words.lengt
 			let score = whole.test(part.heading ?? part.page) ? 24 : 0;
 			let has = 0;
 			let named = false;
+			let asked = false;
 			for (const finder of finders) {
 				const inHeading = (part.heading ?? part.page).search(finder) >= 0;
 				const inPage = part.page.search(finder) >= 0;
@@ -210,12 +214,15 @@ function rank(parts: Part[], words: string[], typed: string, least = words.lengt
 				if (!inHeading && !inPage && times === 0) continue;
 				has += 1;
 				named ||= inPage;
+				asked ||= inHeading;
 				// How often the text says it is for those without it in the heading: the others stay in the order of the list.
 				score += 4 + (inHeading ? 8 : Math.min(times, 3)) + (inPage ? 4 : 0);
 			}
 			if (narrow(part) && !named) score -= 2;
 			// The beginning of a page is about all of it, and all the more when nothing but its title is typed.
 			if (!part.heading) score += part.page.toLowerCase() === typed ? 2 : 1;
+			// A question answers more than its heading asks.
+			if (!asked && part.href.startsWith("/faq/#")) score += 3;
 			return { part, words, score: has < least ? 0 : score };
 		})
 		.filter(({ score }) => score > 0)

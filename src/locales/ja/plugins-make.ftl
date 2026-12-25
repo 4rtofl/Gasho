@@ -12,6 +12,12 @@ plugins-make-by-hand = 自分で作る
 # The link to the section below the steps, and its heading.
 plugins-make-ask = Claude に作ってもらう
 
+# What is to be seen in the film, for those who do not see it.
+plugins-make-film = 左側でプラグインのコードを書いてビルドし、コマンドを 1 つ実行すると、右側の Gasho の会話の下に、指示のボタンが 2 つ表示される。ボタンを押すと、指示がそのまま送信される。コードに 1 つ追加して保存すると、ボタンが 3 つに増える
+plugins-make-film-write = よく使う指示を配列に書く
+plugins-make-film-install = ビルドして Gasho にインストールする
+plugins-make-film-save = 保存するとすぐに反映される
+
 ## The steps
 
 plugins-make-sdk = SDK をインストールする

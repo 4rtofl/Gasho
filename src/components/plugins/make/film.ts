@@ -19,7 +19,7 @@ const linked = typing(link, COMMAND);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: text("plugins-own-film-write"),
+			name: text("plugins-make-film-write"),
 			length: 5000 + typed + built,
 			beats: [
 				{ at: 0, moment: "empty" },
@@ -32,7 +32,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: text("plugins-own-film-install"),
+			name: text("plugins-make-film-install"),
 			length: 9400 + linked,
 			beats: [
 				{ at: 0, moment: "linking" },
@@ -44,7 +44,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: text("plugins-own-film-save"),
+			name: text("plugins-make-film-save"),
 			length: 7300 + more,
 			beats: [
 				{ at: 0, moment: "ready" },

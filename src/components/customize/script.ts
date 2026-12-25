@@ -58,8 +58,8 @@ export function customize(walk: HTMLElement) {
 	};
 	/** What the window shows by itself, instead of what the visitor has chosen. */
 	let shown: Partial<State> = {};
-	/** Where a phone's window looks, in --u from the left (App.astro): at each depth, and at the part of a plugin. */
-	const looks = [440, 0, 440, 440, 0];
+	/** Where a phone's window looks, in --u from the left (App.astro): at each depth but the first, and at the part of a plugin. */
+	const looks = [0, 0, 440, 440, 0];
 	const places: Record<string, number> = { kanban: 0, "word-meaning": 184, "github-implement": 184 };
 	let look: number | undefined;
 

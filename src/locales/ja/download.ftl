@@ -48,8 +48,6 @@ download-phone = スマートフォンとタブレットには対応していま
 ## With commands, on this computer
 
 download-command = <span class="phrase">ターミナルで</span><span class="phrase">インストールする</span>
-# @until 4rtofl/Gasho.Epic#1190
-download-command-says = インストーラーは、別のマシンにだけ使えます。
 download-ready = git と Claude Code を用意する
 download-ready-claude = <a href="https://code.claude.com/docs/ja/overview">Claude Code</a> をインストールし、<code>claude</code> を起動してログインしておきます。<a href="/docs/#codex-だけで使う場合">Codex だけで使う場合</a>
 download-ready-macos = <code>git --version</code> でバージョンが表示されれば、git は用意できています。

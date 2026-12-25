@@ -8,7 +8,7 @@ import { film } from "../../film/script.ts";
 export const story = film(
 	() => [
 		{
-			name: text("plugins-word-meaning-film-select"),
+			name: text("plugins-word-meaning-film-ask"),
 			length: 10900,
 			beats: [
 				{ at: 0, moment: "reading" },
@@ -20,7 +20,7 @@ export const story = film(
 			],
 		},
 		{
-			name: text("plugins-word-meaning-film-read"),
+			name: text("plugins-word-meaning-film-another"),
 			length: 9400,
 			beats: [
 				{ at: 0, moment: "kept" },

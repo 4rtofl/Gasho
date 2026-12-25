@@ -31,6 +31,7 @@ plugins-kit-permission-input = 入力
 
 ## The pages and panels of the plugins
 
+plugins-kit-own-window = 別ウィンドウで開く
 plugins-kit-cancel = やめる
 plugins-kit-day-before-yesterday = 一昨日
 plugins-kit-days-ago = { $count } 日前

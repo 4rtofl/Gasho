@@ -63,7 +63,7 @@ const limits = [
 			{Object.values(menu()).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
 			<div class="heading">Reactions<ChevronDown /></div>
 			<div class="reactions">{reactions().map(({ emoji }) => <span>{emoji}</span>)}</div>
-			<div class="heading">worktree<span class="tools" data-part="2"><b class="number">2</b><ListFilter /><FolderPlus /></span></div>
+			<div class="heading">worktree<span class="tools"><ListFilter /><FolderPlus /></span></div>
 			<div class="worktrees" data-part="1">
 				<b class="number">1</b>
 				{
@@ -81,29 +81,29 @@ const limits = [
 		</div>
 		<div class="main">
 			<div class="top">
-				<span class="history" data-part="3"><b class="number">3</b><History /></span>
-				<span class="tabs" data-part="4"><span class="tab open"><i class="busy"></i>{text("sample-login-error")}<X /></span><span class="tab second"><i class="idle"></i>{text("sample-review")}<X /></span><Plus /><b class="number">4</b></span>
+				<span class="history"><History /></span>
+				<span class="tabs" data-part="2"><span class="tab open"><i class="busy"></i>{text("sample-login-error")}<X /></span><span class="tab second"><i class="idle"></i>{text("sample-review")}<X /></span><Plus /><b class="number">2</b></span>
 			</div>
 			<div class="about">
 				<small><ArrowLeft />{text("app-home")}</small>
 				<b>{text("sample-login-error")}</b>
-				<span class="links" data-part="5"><b class="number">5</b><span><GitBranch />fix/login-error</span><span><FolderOpen />{text("app-files")}</span></span>
+				<span class="links"><span><GitBranch />fix/login-error</span><span><FolderOpen />{text("app-files")}</span></span>
 			</div>
-			<div class="talk" data-part="6">
-				<b class="number">6</b>
+			<div class="talk" data-part="3">
+				<b class="number">3</b>
 				<small>{text("app-prompt", { count: 2, time: "11:14" })}</small>
 				<p>{text("docs-screen-request")}</p>
 				<div class="now"><LoaderCircle /><div><small>{text("app-happening")}</small><b>{text("docs-screen-now")}</b></div></div>
 				<div class="tool"><Check />Edit <span>src/LoginForm.test.tsx</span></div>
 				<div class="tool"><LoaderCircle />Bash <span>npm test</span></div>
 			</div>
-			<div class="composer" data-part="8">
-				<b class="number">8</b>
-				<div class="pager"><ChevronLeft /><span class="turns" data-part="7"><b class="number">7</b><i class="done"></i><i class="work"></i>2 / 2<ChevronRight /><List />{text("app-list")}</span></div>
+			<div class="composer" data-part="5">
+				<b class="number">5</b>
+				<div class="pager"><ChevronLeft /><span class="turns" data-part="4"><b class="number">4</b><i class="done"></i><i class="work"></i>2 / 2<ChevronRight /><List />{text("app-list")}</span></div>
 				<div class="field">{text("app-interrupt")}</div>
-				<div class="send"><Plus /><span class="model" data-part="9">claude-opus-5-6<ChevronUp /><Gauge />High<ChevronUp /><b class="number">9</b></span><span class="stop"><i></i></span></div>
+				<div class="send"><Plus /><span class="model">claude-opus-5-6<ChevronUp /><Gauge />High<ChevronUp /></span><span class="stop"><i></i></span></div>
 			</div>
-			<div class="limits" data-part="10"><b class="number">10</b>{limits.map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
+			<div class="limits" data-part="6"><b class="number">6</b>{limits.map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
 		</div>
 		<i class="light"></i>
 	</div>
@@ -490,19 +490,12 @@ const limits = [
 	.talk > .number {
 		top: calc(9 * var(--u));
 	}
-	.worktrees > .number,
-	.tools > .number {
+	.worktrees > .number {
+		top: calc(45 * var(--u));
 		left: calc(100% + 8 * var(--u));
 		box-shadow: 0 0 0 2px #0a0a0a;
 	}
-	.worktrees > .number {
-		top: calc(45 * var(--u));
-	}
-	.tools > .number {
-		left: calc(100% + 18 * var(--u));
-	}
-	.tabs > .number,
-	.model > .number {
+	.tabs > .number {
 		left: calc(100% + 20 * var(--u));
 	}
 	.turns > .number {
@@ -585,9 +578,6 @@ const limits = [
 			--gutter: 34;
 			--right: 12;
 			--number: 15px;
-		}
-		.model > .number {
-			left: calc(100% + 14 * var(--u));
 		}
 		.model {
 			margin-left: calc(-4 * var(--u));

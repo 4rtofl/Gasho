@@ -50,6 +50,9 @@ const pictures = rest.flatMap((name, i) => {
 	return [{ Listed, Picture: drawn[name as keyof typeof drawn], list: html.slice(0, list), after: html.slice(list) }];
 });
 const parts = headings.filter(({ depth }) => depth === 2);
+/** The last part of a long page is there to look things up in, and what is in it has a list of its own. */
+const later = doc.entry.id === "usage" ? parts.pop() : undefined;
+const looked = later ? headings.slice(headings.indexOf(later) + 1) : [];
 const trail = {
 	"@type": "BreadcrumbList",
 	itemListElement: [
@@ -91,8 +94,10 @@ const trail = {
 		{
 			parts.length > 1 && (
 				<nav class="parts" aria-label={text("docs-parts")}>
-					<p>{text("docs-parts")}</p>
+					<p>{later ? text("docs-parts-first") : text("docs-parts")}</p>
 					<ul>{parts.map(({ slug, text }) => <li><a href={`#${slug}`} data-phrases>{text.split(/(?<=、)/).map((part) => <span class="phrase">{part}</span>)}</a></li>)}</ul>
+					{later && <p class="later"><a href={`#${later.slug}`}>{later.text}</a></p>}
+					{later && <ul>{looked.map(({ slug, text }) => <li><a href={`#${slug}`} data-phrases>{text}</a></li>)}</ul>}
 				</nav>
 			)
 		}
@@ -103,8 +108,10 @@ const trail = {
 
 <script>
 	import { follow } from "../../components/docs/parts.ts";
+	import { fade } from "../../components/docs/tables.ts";
 	const parts = document.querySelector<HTMLElement>(".parts");
 	if (parts) follow(parts);
+	for (const box of document.querySelectorAll<HTMLElement>(".prose .scroll")) fade(box);
 </script>
 
 <style>
@@ -152,6 +159,12 @@ const trail = {
 		display: block;
 		padding: 5px 0 5px 16px;
 		color: var(--ink-soft);
+	}
+	.parts .later {
+		margin-top: 26px;
+	}
+	.later a {
+		padding: 0;
 	}
 	.parts a:hover,
 	.parts [aria-current] {
@@ -390,6 +403,32 @@ const trail = {
 			padding-inline: 6px;
 			overflow-x: auto;
 		}
+		/* Where a table goes on, it fades out (tables.ts), and the bar under it is always there, which macOS hides. */
+		.scroll:is([data-before], [data-after]) {
+			--before: 0px;
+			--after: 0px;
+			mask:
+				linear-gradient(90deg, #0000, #000 var(--before) calc(100% - var(--after)), #0000) 0 0 / 100% calc(100% - 16px)
+					no-repeat,
+				linear-gradient(#000 0 0) 0 100% / 100% 16px no-repeat;
+		}
+		.scroll[data-before] {
+			--before: 72px;
+		}
+		.scroll[data-after] {
+			--after: 72px;
+		}
+		.scroll:focus-visible {
+			outline-offset: -2px;
+		}
+		.scroll::-webkit-scrollbar {
+			height: 16px;
+		}
+		.scroll::-webkit-scrollbar-thumb {
+			border: 5px solid #0000;
+			border-radius: 8px;
+			background: var(--ink-faint) content-box;
+		}
 		table {
 			width: 100%;
 			border-collapse: collapse;
@@ -414,6 +453,14 @@ const trail = {
 		th:last-child,
 		td:last-child {
 			padding-right: 0;
+		}
+		.marks td + td {
+			color: var(--ink);
+			font-weight: 700;
+		}
+		.marks .no.no {
+			color: var(--ink-soft);
+			font-weight: 400;
 		}
 		@media (max-width: 640px) {
 			thead {
@@ -443,6 +490,40 @@ const trail = {
 			}
 			td[data-label]::before {
 				content: attr(data-label) "：";
+			}
+			td:empty {
+				display: none;
+			}
+			/* Of ○ and × alone, the columns are narrow enough. */
+			.marks {
+				table {
+					display: table;
+					font-size: 14px;
+				}
+				thead {
+					display: table-header-group;
+				}
+				tbody {
+					display: table-row-group;
+				}
+				tr {
+					display: table-row;
+				}
+				th {
+					padding-right: 7px;
+					font-size: 10.5px;
+					line-height: 1.4;
+					vertical-align: bottom;
+					white-space: normal;
+				}
+				td {
+					display: table-cell;
+					padding: 10px 7px 10px 0;
+					border-bottom: 1px solid var(--rule);
+				}
+				td::before {
+					content: none !important;
+				}
 			}
 			:not(pre) > .long {
 				white-space: normal;

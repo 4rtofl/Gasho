@@ -69,6 +69,10 @@ export default defineConfig({
 								const elements = (parent = node) => parent.children.filter((child) => child.type === "element");
 								const [head, body] = elements();
 								const names = elements(elements(head)[0]).map((name) => ctx.textContent(name));
+								const answers = elements(body).flatMap((row) => elements(row).slice(1));
+								const marks = answers.every((cell) => /^[○×]$/.test(ctx.textContent(cell)));
+								for (const cell of answers)
+									if (ctx.textContent(cell) === "×") ctx.setProperty(cell, "className", ["no"]);
 								if (names.length > 2) {
 									for (const row of elements(body)) {
 										for (const [column, cell] of elements(row).entries()) {
@@ -80,7 +84,7 @@ export default defineConfig({
 								ctx.wrapNode(node, {
 									type: "element",
 									tagName: "div",
-									properties: { className: ["scroll"], tabIndex: 0 },
+									properties: { className: marks ? ["scroll", "marks"] : ["scroll"], tabIndex: 0 },
 									children: [],
 								});
 							},

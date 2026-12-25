@@ -6,20 +6,20 @@ faq-about = Answers to common questions about Gasho: supported systems, pricing,
 faq-not-here = If something isn’t working, see <a href="/docs/troubleshooting/">Troubleshooting</a>. For anything else, ask in the <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A on GitHub</a>.
 
 faq-os-question = Which operating systems does it run on?
-faq-os-answer = The app runs on Mac, Windows, and Linux. With a Mac or Linux, one machine is all you need. On Windows, you also need a Mac or Linux machine to run the agents.
+faq-os-answer = The app runs on Mac, Windows, and Linux. If you have a Mac or Linux machine, it’s all you need. On Windows, you also need a Mac or Linux machine to run the agents.
 faq-os-not = It doesn’t run on Intel Macs or on Linux on ARM. We haven’t tested it on WSL.
 faq-os-more = <a href="/docs/">How to set it up on one machine</a>
 
 faq-agents-question = Which agents does it support?
-faq-agents-answer = Claude Code, Codex, Antigravity, and Qwen Code. Automations and use from a phone work with Claude Code only.
-faq-agents-without-claude = You can also use it with Codex alone, but conversations won’t get headings.
+faq-agents-answer = Claude Code, Codex, Antigravity, and Qwen Code. Automations and phone access work with Claude Code only.
+faq-agents-without-claude = You can also use it with Codex alone, but your conversations won’t get headings (short titles).
 faq-agents-more = <a href="/agents/">See how the agents differ</a>
 
 faq-browser-question = Can I use it in a browser?
 faq-browser-answer = Yes. Open <code>http://&lt;Gasho server&gt;:{ $webPort }</code>, and enter a registration code the first time.
 faq-browser-app-first = New features of Gasho itself are added to the app only.{ $browserOnly ->
         [0] { "" }
-       *[other] { " " }Many of the plugins still work only in the browser.
+       *[other] { " " }Many of the plugins still work only in the browser version.
     }
 
 faq-phone-question = Can I use it from my phone?
@@ -27,14 +27,14 @@ faq-phone-answer = Yes, you can continue Claude Code sessions in the Claude app 
 faq-phone-more = <a href="/docs/iphone/">How to continue on your phone</a>
 
 faq-language-question = Is it available in English?
-faq-language-answer = The app’s screens are in Japanese only. You can write your prompts in any language.
+faq-language-answer = Not yet. The app’s screens are in Japanese for now. You can write your prompts in any language.
 
 faq-canary-question = What is Gasho Canary?
 faq-canary-answer = { $editionAnswer } It also has features that are still being tested (Beta). { $editionLater }
 
 faq-free-question = Is it free?
 faq-free-answer = Yes, every feature is free. You don’t need a quote or a contract to use it at work. You pay for your agents’ plans or API usage separately.
-faq-free-tokens = It adds a little to your agents’ usage: instructions for showing steps and charts, and conversation headings written by Claude’s Haiku model.
+faq-free-tokens = It adds a little to your agents’ usage: instructions that tell them to show steps and charts, and conversation headings written by Claude’s Haiku model.
 faq-free-more = <a href="/pricing/">See pricing</a> · <a href="/docs/usage/#会話の表示">How to get headings without Haiku</a>
 
 faq-team-question = Can a team share one Gasho server?
@@ -43,17 +43,17 @@ faq-team-more = <a href="/docs/hub-setup/#アプリとマシンを登録する">
 
 faq-privacy-question = Are my code and conversations sent to Gasho’s developers?
 faq-privacy-answer = No. The only requests they receive are update checks and downloads. Your login details also stay on the machine that runs the agents.
-faq-privacy-agents = Conversations go to the AI service you use. To write headings, conversations with Codex and other agents are also sent to Anthropic.
+faq-privacy-agents = Conversations go to the AI service you use. Conversations with Codex and other agents also go to Anthropic, where Claude writes their headings.
 faq-privacy-more = <a href="/how-it-works/#services">See everything that is sent, and how to turn it off</a>
 
 faq-push-question = Can it push or delete something without asking me?
-faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, ordinary pushes run without asking you. Antigravity, and Qwen Code with its initial settings, decide for themselves what may run, and don’t ask you.
-faq-push-more = <a href="/automations/#ask">How to be asked before a push</a>
+faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, ordinary pushes run without asking you. Antigravity, and Qwen Code with its default settings, decide for themselves what may run, and don’t ask you.
+faq-push-more = <a href="/automations/#ask">How to make it ask before pushing</a>
 
 faq-existing-question = Can I keep my Claude Code settings and conversations?
 faq-existing-answer = Yes. Your settings, skills, and MCP servers work as they are, and you can continue conversations from the same machine. Gasho can’t control a conversation that is open in a terminal, so end it there first, then open it in Gasho.
 faq-existing-more = <a href="/docs/terminal/#ターミナルの会話を引き継ぐ">How to continue a conversation from the terminal</a>
 
 faq-install-question = What does installing it change, and what is left if I stop using it?
-faq-install-answer = It adds programs to your home folder, and your repositories, worktrees, and conversations stay if you stop using it. The programs start when you log in. Entries may be added to the settings files of your shell, Claude Code, and Antigravity.
+faq-install-answer = It adds programs to your home folder. Your repositories, worktrees, and conversations stay if you stop using it. The programs start when you log in. Entries may be added to the settings files of your shell, Claude Code, and Antigravity.
 faq-install-more = <a href="/docs/uninstall/">What is added where, and how to uninstall it</a>

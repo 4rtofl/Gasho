@@ -182,7 +182,7 @@ const raised = during(["raised", "spoke"]);
 		<p class="new"><Plus />{text("plugins-conversession-new")}</p>
 		<small {...meeting}>{text("plugins-kit-today")}</small>
 		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span>{topic()}</span></p>
-		<small>{text("app-yesterday")}</small>
+		<small>{text("plugins-kit-yesterday")}</small>
 		<p><i class="over"></i><span>{text("plugins-conversession-held-notices")}</span></p>
 		<small>{text("plugins-conversession-before")}</small>
 		<p><i class="over"></i><span>{text("plugins-conversession-held-search")}</span></p>
@@ -192,7 +192,7 @@ const raised = during(["raised", "spoke"]);
 	<div class="main" {...form}>
 		<i class="near upper" data-spot="form-upper"></i>
 		<i class="near lower" data-spot="form-lower"></i>
-		<div class="head"><MessagesSquare /><b>{text("plugins-conversession-new")}</b><small>{text("plugins-kit-runs-on", { machine: "mac-mini" })}　<u>{text("plugins-kit-runs-on-change")}</u></small></div>
+		<div class="head"><MessagesSquare /><b>{text("plugins-conversession-new")}</b><small>{text("plugins-kit-runs-on", { machine: "mac-mini" })}&emsp;<u>{text("plugins-kit-runs-on-change")}</u></small></div>
 		<div class="form">
 			<p class="label">{text("plugins-conversession-topic")}<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic().length}; --typing: ${typing(topic(), 60)}ms; --steps: steps(${topic().length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic().length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
 			<div class="field topic" data-spot="topic">

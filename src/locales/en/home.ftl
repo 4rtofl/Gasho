@@ -5,7 +5,7 @@
 home-title = Gasho — The next-gen ADE you make your own
 home-about = Gasho is a desktop app for running AI agents such as Claude Code and Codex in parallel. Choose the machines they run on, the automations, and the layout of the screens to fit how you develop. It’s free, open source software for macOS, Windows, and Linux.
 home-heading = The next-gen ADE<br>you make your own
-home-says = Run AI agents such as Claude Code and Codex <span class="phrase">in parallel, in one app.</span>
+home-says = Run AI agents such as Claude Code and Codex in parallel, <span class="phrase">in one agentic development environment.</span>
 home-download = <span data-for="default">Download</span><span data-for="macos">Download for macOS</span><span data-for="windows">Download for Windows</span><span data-for="linux">Download for Linux</span>
 home-free = Free, open source software.{ " " }
 home-free-default = For macOS, Windows, and Linux.
@@ -25,7 +25,7 @@ home-introduction = The home screen of Gasho. Three machines have 10 sessions: 5
 home-introduction-later = Changes were requested in the review of PR #42
 
 home-triggers = Choose what triggers an automation
-home-triggers-says = Claude&nbsp;Code can start work on a review request, a CI failure, or a schedule.
+home-triggers-says = A review request, a CI failure, or a schedule can start Claude&nbsp;Code.
 home-triggers-link = See all triggers
 home-day = Three examples of automations. At 9:00 every morning one sums up the PRs, when CI fails one fixes it, and when a review is requested one reads the diff
 home-day-morning = 9:00 every morning
@@ -36,7 +36,7 @@ home-day-review = Review requested
 home-day-review-result = Read the diff and found one thing to check
 
 home-agents = Use the right agent for each task
-home-agents-says = When you get close to a Claude&nbsp;Code usage limit, you can switch to another account in the middle of a conversation.
+home-agents-says = Close to a Claude&nbsp;Code usage limit? Switch to another account, and continue the same conversation.
 home-agents-link = See how the agents differ
 home-agents-pick = Choose an agent
 home-agents-switch = Switch accounts
@@ -48,9 +48,9 @@ home-agents-own = Personal
 
 home-plugins = Add plugins
 home-plugins-link = See all plugins
-home-plugins-some = For now, { $inApp } of them work in the app, and all { $all } in <a href="/faq/#browser">Gasho in the browser</a>.
+home-plugins-some = For now, { $inApp } of them work in the app, and all { $all } in the <a href="/faq/#browser">browser version of Gasho</a>.
 home-plugins-all = There are { $all } in the catalog.
-home-plugins-away = It doesn’t work in the app yet. Use it in <a href="/faq/#browser">Gasho in the browser</a>.
+home-plugins-away = It doesn’t work in the app yet. Use it in the <a href="/faq/#browser">browser version of Gasho</a>.
 home-plugins-switch = { $short }: { $does } ({ $name })
 home-plugins-meaning = Word meanings
 home-plugins-meaning-does = Shows the meaning of a word you select in a reply
@@ -62,7 +62,7 @@ home-plugins-picture = A session in Gasho, with frames around the parts that the
 home-plugins-answer = Fixed the login error and opened PR&nbsp;#42
 home-plugins-cause = With a wrong password, LoginForm read { $word } and crashed.
 home-plugins-word = No value has been assigned yet.
-home-plugins-fix-shows = Error shown below the field
+home-plugins-fix-shows = Now shows an error
 home-plugins-fix-tests = Added 2 tests
 
 home-board = Change the board columns
@@ -94,12 +94,12 @@ home-machines-step-pull = Open a PR
 home-machines-answer = Finished the sign-up page and opened PR&nbsp;#46
 home-machines-answer-more = If the email address is already registered, it suggests logging in.
 
-home-server = Choose the server location
-home-server-says = The Gasho server runs on a Mac at home, or on a Linux VPS.
+home-server = Choose where the server runs
+home-server-says = You can run the Gasho server on a Mac at home, or on a Linux VPS.
 home-server-link = See where data goes
 home-server-at-home = On a Mac at home
 home-server-on-vps = On a VPS
-home-server-picture = The two places for the Gasho server: a Mac at home, or a VPS. The agents, the Gasho server, and the app all run on your own machines. Gasho’s developers receive only the requests to check for updates and to download, never prompts or replies
+home-server-picture = The two places for the Gasho server: a Mac at home, or a VPS. The agents, the Gasho server, and the app all run on your own machines. Gasho’s developers receive only update checks and download requests, never prompts or replies
 home-server-own = Your own machines
 home-server-app = App
 home-server-hub = Gasho server

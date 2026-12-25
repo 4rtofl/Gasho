@@ -97,9 +97,14 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 		border-radius: 26px;
 		background: var(--surface);
 	}
+	.say span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 	.say i {
 		--icon: 17;
 		display: grid;
+		flex: none;
 		place-items: center;
 		width: 38px;
 		height: 38px;

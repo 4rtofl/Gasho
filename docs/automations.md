@@ -25,7 +25,7 @@ GitHub のイベントは、エージェントを実行するマシンの GitHub
 2. 開いた会話に、いつ何をするかを入力する
 
    ```text
-   my-org/my-app の PR に Request changes のレビューが付いたら、
+   my-org/my-app の PR に @team-lead が Request changes のレビューを付けたら、
    その worktree で指摘に対応して
    ```
 
@@ -115,7 +115,7 @@ Claude Code の auto モードでは、作業中のリポジトリへの push �
 
 ```sh
 gasho-daemon automation add --name レビュー対応 \
-  --on review --state changes_requested --repo my-org/my-app \
+  --on review --author team-lead --state changes_requested --repo my-org/my-app \
   --worktree --prompt 'PR #{number} のレビューの指摘に対応して'
 ```
 

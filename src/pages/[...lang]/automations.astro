@@ -37,7 +37,7 @@ const asks = JSON.stringify({ permissions: { ask: ["Bash(git push *)", "Bash(gh 
 		<section id="ask">
 			<SectionHead links={[[text("automations-ask-link"), "/docs/automations/#push-の前に確認を求める"]]}>
 				{text("automations-ask")}
-				<Fragment slot="says">{text("automations-ask-says")}</Fragment>
+				<Fragment slot="says" set:html={html("automations-ask-says")} />
 			</SectionHead>
 			<div class="setting">
 				<p><code>~/.claude/settings.json</code></p>

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 window-send = Send a prompt
-window-change = Change the screen
+window-change = Change the look
 window-automate = Set up an automation
 window-parallel = Run in parallel
 

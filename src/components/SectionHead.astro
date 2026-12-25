@@ -90,6 +90,10 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		.links {
 			grid-area: auto;
 		}
+		/* "See triggers and conditions (Japanese)" can be wider than a phone. */
+		.section-head .links a {
+			white-space: normal;
+		}
 	}
 	@media (max-width: 860px) {
 		p {

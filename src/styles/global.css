@@ -69,6 +69,10 @@ body {
 	text-wrap: pretty;
 }
 /* Where the browser does not find the phrases, these break only where the build marked them (phrases.ts). */
+/* A name on the screens of the app, in Japanese: "Register (登録する)". Its lines break between the words. */
+body:where(:not(:lang(ja), :lang(zh))) {
+	word-break: keep-all;
+}
 @supports not (word-break: auto-phrase) {
 	h1:where(:lang(ja)),
 	h2:where(:lang(ja)),

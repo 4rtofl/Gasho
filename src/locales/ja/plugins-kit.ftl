@@ -50,6 +50,7 @@ plugins-kit-runs-on-change = 設定で変える
 plugins-kit-message = メッセージを入力…
 plugins-kit-cancel = やめる
 plugins-kit-today = 今日
+plugins-kit-yesterday = 昨日
 plugins-kit-day-before-yesterday = 一昨日
 plugins-kit-days-ago = { $count } 日前
 

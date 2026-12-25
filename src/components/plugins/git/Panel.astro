@@ -196,6 +196,13 @@ const pulls = [
 	small {
 		margin-top: calc(2 * var(--u));
 	}
+	/* Only the name of the branch gets shorter. */
+	.row > div {
+		min-width: 0;
+	}
+	small > span {
+		flex: none;
+	}
 	code {
 		overflow: hidden;
 		font-family: var(--mono);

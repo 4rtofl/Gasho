@@ -105,7 +105,7 @@ screen-left-provider-typed = 入力する文字は AI モデルが生成しま�
 ## How to begin
 
 screen-install = Gasho Senju をインストールする
-screen-install-says = アプリの「端末」の「＋」で登録コードを発行し、エージェントが操作するパソコンで次のコマンドを実行します。
+screen-install-says = アプリの「{ $appTerminals }」の「＋」で登録コードを発行し、エージェントが操作するパソコンで次のコマンドを実行します。
 screen-install-link = OS ごとの手順を見る
 screen-install-differs = Mac では、画面収録とアクセシビリティを許可してから、Gasho Senju を開き直します。<br>Windows では、コマンドの代わりに <a href="https://github.com/4rtofl/Gasho.Senju/releases">zip ファイル</a>を開き、Gasho サーバーの URL と登録コードを入力します。<br>操作できるのは、インストール後に起動した Claude Code・Codex・Antigravity のセッションです。
 screen-download = Gasho をダウンロード

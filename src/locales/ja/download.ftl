@@ -48,8 +48,6 @@ download-phone = スマートフォンとタブレットには対応していま
 ## With commands, on this computer
 
 download-command = <span class="phrase">ターミナルで</span><span class="phrase">インストールする</span>
-# @until 4rtofl/Gasho.Epic#1190
-download-command-says = インストーラーは、別のマシンにだけ使えます。
 download-ready = git と Claude Code を用意する
 download-ready-claude = <a href="https://code.claude.com/docs/ja/overview">Claude Code</a> をインストールし、<code>claude</code> を起動してログインしておきます。<a href="/docs/#codex-だけで使う場合">Codex だけで使う場合</a>
 download-ready-macos = <code>git --version</code> でバージョンが表示されれば、git は用意できています。
@@ -68,7 +66,7 @@ download-connect = アプリを開いて登録する
 download-open-macos = <a href="{ $href }">アプリ</a>を展開し、<code>{ $app }.app</code> を「アプリケーション」フォルダーに移して開きます。
 download-open-linux = <a href="{ $href }">アプリ</a>を、次のコマンドで起動します。1 行目は、画面の表示に必要なライブラリのインストールです。
 download-connect-again = ターミナルで、アプリ用に 2 つ目の登録コードを発行します。
-download-connect-code = アプリの「登録コード」に入力し、「登録する」を押します。「ホーム」が開けば完了です。
+download-connect-code = アプリの「{ $appCode }」に入力し、「{ $appRegister }」を押します。「{ $appHome }」が開けば完了です。
 
 ## With the installer, on a machine that SSH goes to
 
@@ -86,23 +84,23 @@ download-run = インストーラーを開いて進める
 download-run-macos = <a href="{ $href }">インストーラー</a>を展開して <code>Gasho Installer</code> を開き、次の 4 つの画面を順に進めます。
 download-run-windows = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer.exe</code> を開き、次の 4 つの画面を順に進めます。SmartScreen の警告が出たら、「詳細情報」の「実行」を押します。
 download-run-linux = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer</code> を開き、次の 4 つの画面を順に進めます。
-download-run-daemon = 手順 { $step } で接続したマシンの「接続する」「インストール」を順に押します。一覧にない場合は、「＋」から <code class="one-word">ユーザー名@アドレス</code> で追加します。
+download-run-daemon = 手順 { $step } で接続したマシンの「{ $appConnect }」「{ $appInstall }」を順に押します。一覧にない場合は、「＋」から <code class="one-word">ユーザー名@アドレス</code> で追加します。
 download-run-server = 同じマシンにインストールします。マシンが複数ある場合は、常時稼働の 1 台を選びます。
 download-run-app = このパソコンにアプリをインストールします。Gasho サーバーへの登録も、自動で行われます。
-download-run-screen = エージェントに<a href="/screen/">画面を操作</a>させない場合は、そのまま「完了」を押します。
+download-run-screen = エージェントに<a href="/screen/">画面を操作</a>させない場合は、そのまま「{ $appDone }」を押します。
 download-other-hooks = 別のマシンに <code>ssh</code> で接続して、次のコマンドを実行します。
 download-put = アプリを開く
 download-put-macos = 「アプリケーション」フォルダーの <code>{ $app }</code> を開きます。
 download-put-windows = エクスプローラーのアドレスバーに <code>%LOCALAPPDATA%\Programs\gasho-gpui</code> と入力し、<code>gasho-gpui.exe</code> を開きます。スタートメニューには表示されません。
 download-put-linux = アプリの一覧から <code>Gasho</code> を開きます。
-download-put-connected = 「ホーム」にマシンの名前と「接続中」が表示されれば、接続できています。
+download-put-connected = 「{ $appHome }」にマシンの名前と「{ $windowOnline }」が表示されれば、接続できています。
 
 ## Under both ways
 
 download-first = 最初のセッションを起動する
 # { $icon } is the button as it is in the app, where it has no name on it.
-download-first-repository = サイドバーの「worktree」の右にある「リポジトリを追加」{ $icon }を押し、一覧から選びます。一覧にない場合は、フォルダーのパスを入力します。
-download-first-session = 表示された worktree を選び、タブの右の「＋」を押します。確認が表示されたら、フォルダーの内容を見て「信頼して起動する」を押します。
+download-first-repository = サイドバーの「worktree」の右にある「{ $appAddRepository }」{ $icon }を押し、一覧から選びます。一覧にない場合は、フォルダーのパスを入力します。
+download-first-session = 表示された worktree を選び、タブの右の「＋」を押します。確認が表示されたら、フォルダーの内容を見て「{ $appTrust }」を押します。
 download-first-send = 入力欄に指示を書いて送信します。
 download-next-trouble = うまくいかないとき
 download-next-terminal = ターミナルの会話を引き継ぐ

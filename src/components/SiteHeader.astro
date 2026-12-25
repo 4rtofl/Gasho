@@ -3,8 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { apart, shown } from "../languages.ts";
-import { text } from "../texts.ts";
+import { addressOf, apart, language, nearest, shown } from "../languages.ts";
+import { inOther, text } from "../texts.ts";
 import LanguageMenu from "./LanguageMenu.astro";
 import SiteMenu from "./SiteMenu.astro";
 import ThemeButton from "./ThemeButton.astro";
@@ -15,7 +15,12 @@ const links = [
 	{ label: text("pages-changelog"), href: "/changelog/" },
 	{ label: text("pages-pricing"), href: "/pricing/" },
 	{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
-];
+].map((link) => {
+	const id = nearest(link.href);
+	if (id === language().id) return { ...link, address: link.href, other: undefined, mark: undefined };
+	// Where this language does not have the page. middleware.ts would write "(Japanese)" after it, and there is no room.
+	return { ...link, address: addressOf(id, link.href), other: id, mark: inOther(id).trim() };
+});
 const { path } = apart(Astro.url.pathname);
 ---
 
@@ -23,7 +28,11 @@ const { path } = apart(Astro.url.pathname);
 	<a class="home" href="/"><img src="/icon.svg" alt="" width="26" height="26" />Gasho</a>
 	<nav aria-label={text("common-main-menu")}>
 		<SiteMenu />
-		{links.map(({ label, href }) => <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>)}
+		{
+			links.map(({ label, href, address, other, mark }) => (
+				<a href={address} hreflang={other} aria-current={path.startsWith(href) ? "page" : undefined}>{label}{other && <small role="img" aria-label={mark} title={mark}>{other}</small>}</a>
+			))
+		}
 	</nav>
 	{shown().length > 1 && <LanguageMenu path={path} />}
 	<ThemeButton />
@@ -94,6 +103,15 @@ const { path } = apart(Astro.url.pathname);
 	nav > a[aria-current] {
 		color: var(--ink);
 	}
+	/* "JA" */
+	nav small {
+		margin-inline-start: 3px;
+		font-size: 0.7em;
+		font-weight: 600;
+		line-height: 1;
+		text-transform: uppercase;
+		vertical-align: 0.42em;
+	}
 	.button {
 		height: 38px;
 		padding: 0 15px;
@@ -101,7 +119,7 @@ const { path } = apart(Astro.url.pathname);
 	}
 	@media (max-width: 960px) {
 		nav {
-			gap: 0 20px;
+			gap: 0 18px;
 			font-size: 14px;
 		}
 	}
@@ -144,6 +162,24 @@ const { path } = apart(Astro.url.pathname);
 		nav {
 			gap: 0 2.4vw;
 			font-size: 12.5px;
+		}
+	}
+	/* The marks take room in the row, too. */
+	@media (max-width: 420px) {
+		nav:has(small) {
+			gap: 0 2.6vw;
+		}
+	}
+	@media (max-width: 374px) {
+		nav:has(small) {
+			gap: 0 2.4vw;
+			font-size: 12.5px;
+		}
+	}
+	@media (max-width: 330px) {
+		nav:has(small) {
+			gap: 0 1.6vw;
+			font-size: 12px;
 		}
 	}
 </style>

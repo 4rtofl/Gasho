@@ -3,10 +3,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window with a session of each agent, one after another: the same screen for all, but for what the agent has
-// not. Which one is open is a radio button, so without scripts it can be chosen, too.
+// The app's window with a session of each agent in the tabs of one worktree, open one after another: the same screen for
+// all, but for what the agent has not. Which one is open is a radio button, so without scripts it can be chosen, too. The
+// app marks the agent in the tabs, and not in the list on the left.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
-import Bell from "@lucide/astro/icons/bell";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleUser from "@lucide/astro/icons/circle-user";
 import FolderOpen from "@lucide/astro/icons/folder-open";
@@ -23,6 +23,8 @@ import Prompt from "../window/Prompt.astro";
 import { agents } from "./agents.ts";
 
 const [repository] = repositories;
+/** The worktree that is open. */
+const open = "login-error";
 ---
 
 <div class="same">
@@ -37,22 +39,17 @@ const [repository] = repositories;
 			{Object.values(menu()).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
 			<div class="heading">worktree</div>
 			<div class="repository"><ChevronDown />{repository?.name}</div>
-			{
-				repository?.worktrees.map(({ name }) => {
-					const agent = agents().find(({ worktree }) => worktree === name);
-					return <div class="row" data-agent={agent?.id}>{agent && <Bell />}<i class={agent ? "busy" : "idle"} />{name}{agent && <em>{text("app-confirm")}</em>}</div>;
-				})
-			}
+			{repository?.worktrees.map(({ name, busy }) => <div class:list={["row", { open: name === open }]}><i class={busy ? "busy" : "idle"} />{name}{name === open && <em>{text("app-confirm")}</em>}</div>)}
 			<div class="account row"><CircleUser />{text("app-account")}</div>
 		</div>
+		<div class="tabs">{agents().map(({ id, session }) => <span class="tab" data-agent={id}><i class="busy" /><AgentMark agent={id} /><span>{session}</span></span>)}<Plus /></div>
 		{
 			agents().map((agent) => (
 				<div class="main" data-agent={agent.id}>
-					<div class="top"><span class="tab"><i class="busy" /><AgentMark agent={agent.id} />{agent.session}</span><Plus /></div>
 					<div class="about">
 						<small><ArrowLeft />{text("app-home")}</small>
 						<b>{agent.session}</b>
-						<span class="place"><AgentMark agent={agent.id} />mac-mini · /work/sample-app-{agent.worktree}<span><FolderOpen />{text("app-files")}</span></span>
+						<span class="place"><AgentMark agent={agent.id} />mac-mini · /work/sample-app-{open}<span><FolderOpen />{text("app-files")}</span></span>
 					</div>
 					<div class="talk"><small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{agent.asked}</div>
 					<div class="composer">
@@ -92,13 +89,12 @@ const [repository] = repositories;
 	.same:has([value="qwen"]:checked) :is(.main, ul)[data-agent="qwen"] {
 		visibility: visible;
 	}
-	.same:has([value="claude"]:checked) .row[data-agent="claude"],
-	.same:has([value="codex"]:checked) .row[data-agent="codex"],
-	.same:has([value="antigravity"]:checked) .row[data-agent="antigravity"],
-	.same:has([value="qwen"]:checked) .row[data-agent="qwen"] {
-		--bell: none;
-		--dot: block;
-		background: #262626;
+	.same:has([value="claude"]:checked) .tab[data-agent="claude"],
+	.same:has([value="codex"]:checked) .tab[data-agent="codex"],
+	.same:has([value="antigravity"]:checked) .tab[data-agent="antigravity"],
+	.same:has([value="qwen"]:checked) .tab[data-agent="qwen"] {
+		--name: block;
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 #fafafa;
 		color: #fafafa;
 	}
 
@@ -120,6 +116,7 @@ const [repository] = repositories;
 		color: #fafafa;
 	}
 	.sidebar,
+	.tabs,
 	.main {
 		--u: calc(100cqw / var(--across));
 		position: absolute;
@@ -140,7 +137,7 @@ const [repository] = repositories;
 	.row,
 	.heading,
 	.repository,
-	.top,
+	.tabs,
 	.tab,
 	.about small,
 	.place,
@@ -179,14 +176,9 @@ const [repository] = repositories;
 	.row > i {
 		margin: 0 calc(3 * var(--u));
 	}
-	/* The bell is for what was not seen: the one that is open has none. */
-	.row[data-agent] :global(svg) {
-		--icon: 14;
-		display: var(--bell, block);
-		color: #fe9a00;
-	}
-	.row[data-agent] i {
-		display: var(--dot, none);
+	.row.open {
+		background: #262626;
+		color: #fafafa;
 	}
 	.row em {
 		margin-left: auto;
@@ -225,12 +217,10 @@ const [repository] = repositories;
 		border-radius: 0;
 	}
 
-	.main {
-		inset: 0 0 0 calc(var(--side) * var(--u));
-	}
-	.top {
+	.tabs {
 		--icon: 14;
-		gap: calc(18 * var(--u));
+		inset: 0 0 auto calc(var(--side) * var(--u));
+		gap: calc(24 * var(--u));
 		height: calc(37 * var(--u));
 		padding-left: calc(28 * var(--u));
 		border-bottom: 1px solid var(--edge);
@@ -239,10 +229,10 @@ const [repository] = repositories;
 	.tab {
 		gap: calc(8 * var(--u));
 		height: 100%;
-		box-shadow: inset 0 calc(-2 * var(--u)) 0 #fafafa;
-		color: #fafafa;
 		font-size: calc(12 * var(--u));
-		font-weight: 600;
+	}
+	.main {
+		inset: calc(37 * var(--u)) 0 0 calc(var(--side) * var(--u));
 	}
 	.about {
 		padding: calc(9 * var(--u)) calc(28 * var(--u));
@@ -355,6 +345,13 @@ const [repository] = repositories;
 		}
 		.composer {
 			--gutter: 12;
+		}
+		/* As the app has a tab that is pinned: only the one that is open has room for its name. */
+		.tabs {
+			gap: calc(20 * var(--u));
+		}
+		.tab > span {
+			display: var(--name, none);
 		}
 	}
 </style>

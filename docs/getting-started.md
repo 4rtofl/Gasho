@@ -37,7 +37,7 @@ Gasho は、AI エージェントを使って開発するための環境（ADE�
 
 ## 1. アプリをダウンロードする
 
-使うパソコンに合ったアプリをダウンロードします。開くのは手順 6 です。
+手元のパソコンに合ったアプリをダウンロードします。開くのは手順 6 です。
 
 - [Mac](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-darwin-arm64.zip)：Apple シリコン
 - [Linux](https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/gasho-gpui-linux-x64.tar.gz)：x86_64。Ubuntu 22.04 以降、Debian 12 以降

@@ -14,7 +14,6 @@ app-copy = Copy
 app-close = Close
 app-cancel = Cancel
 app-send = Send
-app-stop = Stop
 app-detailed = Detailed
 app-brief = Brief
 app-working = Working

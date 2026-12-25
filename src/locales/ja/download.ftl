@@ -5,12 +5,12 @@
 ### ダウンロード (/download/). The page shows what is for the system and the place that are chosen. The commands are in
 ### src/install.ts. In a sentence, { $app } is the name of the app, and { $href } the file that is downloaded.
 
-download-about = macOS・Windows・Linux 版の Gasho をダウンロードできます。使うパソコンと、エージェントを実行する場所を選ぶと、必要なものと手順が表示されます。
+download-about = macOS・Windows・Linux 版の Gasho をダウンロードできます。手元のパソコンと、エージェントを実行する場所を選ぶと、必要なものと手順が表示されます。
 download-says = 使う環境を選び、{ $count } つの手順を順に進めてください。
 
 ## The choice, all the steps, and what is where after them
 
-download-system = 使うパソコン
+download-system = 手元のパソコン
 download-place = エージェントを実行する場所
 # @until 4rtofl/Gasho.Epic#1565
 download-place-here = このパソコン

@@ -120,7 +120,7 @@ gasho-hub revoke <ID>
 
 ## 6. Gasho Senju をアンインストールする
 
-画面操作のために Gasho Senju をインストールしたパソコンだけで実行します。Mac では、次のコマンドを実行します。
+エージェントが操作するパソコン（Gasho Senju をインストールしたパソコン）だけで実行します。Mac では、次のコマンドを実行します。
 
 ```sh
 pkill -x gasho-senju

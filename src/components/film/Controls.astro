@@ -22,8 +22,10 @@ interface Props {
 	/** What the choices in it are of, and what they are together, when they are no radio buttons. */
 	label?: string;
 	role?: "radiogroup" | "group";
+	/** The button says that it is the figure that it stops, where the figure itself is about something that stops. */
+	says?: boolean;
 }
-const { scenes = [], now = 0, choices = false, named = true, label, role = "radiogroup" } = Astro.props;
+const { scenes = [], now = 0, choices = false, named = true, label, role = "radiogroup", says = false } = Astro.props;
 const own = Astro.slots.has("default");
 const several = scenes.length > 1;
 const Bar = several && !choices ? "button" : "span";
@@ -34,7 +36,7 @@ const columns = several && !choices;
 <div class="controls">
 	<div class:list={["inner", { columns, few: scenes.length < 3, "with-choices": own }]} style={own ? undefined : `--scenes: ${scenes.length}`}>
 		<button class="toggle" type="button" data-film-toggle>
-			<span class="play"><Play size={15} fill="currentColor" />{text("film-play")}</span><span class="stop"><Pause size={15} fill="currentColor" />{text("film-stop")}</span>
+			<span class="play"><Play size={15} fill="currentColor" />{says ? text("film-play-figure") : text("film-play")}</span><span class="stop"><Pause size={15} fill="currentColor" />{says ? text("film-stop-figure") : text("film-stop")}</span>
 		</button>
 		{own ? <div class="choices" role={label ? role : undefined} aria-label={label}><slot /></div> : <>
 		<div class="now" aria-hidden="true">
@@ -314,6 +316,15 @@ const columns = several && !choices;
 	.with-choices .toggle {
 		margin-top: 8px;
 	}
+	.choices:has(> :global(.framed)) {
+		gap: 8px;
+	}
+	/* Not filled: that is how the choice that is made looks. */
+	.with-choices:has(:global(.framed)) .toggle {
+		margin-top: 0;
+		background: none;
+		color: var(--ink);
+	}
 	@container (max-width: 559.98px) {
 		/* The sign alone. Its word is for screen readers. */
 		.with-choices .toggle {
@@ -324,6 +335,21 @@ const columns = several && !choices;
 		.with-choices .toggle span {
 			justify-content: center;
 			gap: 0;
+		}
+		/* With its word, under the choices. */
+		.with-choices:has(:global(.framed)) {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
+		}
+		.with-choices:has(:global(.framed)) .toggle {
+			grid-area: 2 / 1;
+			justify-self: end;
+			width: auto;
+			padding: 0 18px 0 15px;
+			font-size: 14px;
+		}
+		.with-choices:has(:global(.framed)) .toggle span {
+			gap: 8px;
 		}
 	}
 	@container (min-width: 560px) {

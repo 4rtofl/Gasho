@@ -17,7 +17,7 @@ const things = [
 ];
 const places = [
 	{
-		name: text("screen-left-computer"),
+		name: text("screen-computer"),
 		program: "Gasho Senju",
 		shot: { kept: false, word: text("screen-left-nothing"), about: text("screen-left-computer-shot") },
 		typed: {
@@ -31,7 +31,7 @@ const places = [
 		program: "gasho-hub",
 		shot: { kept: false, word: text("screen-left-nothing"), about: text("screen-left-server-shot") },
 		typed: {
-			kept: text("screen-call-type"),
+			kept: text("screen-left-call"),
 			word: text("screen-left-letters"),
 			about: text("screen-left-server-typed"),
 		},
@@ -66,8 +66,8 @@ const scenes = things.map(({ id, name }) => ({
 
 <div class="left">
 	<div class="choose">
-		<Controls label={text("screen-left-choose")}>
-			{scenes.map(({ id, name, length }, i) => <Choice name="left" value={id} checked={i === 0} length={length}>{name}</Choice>)}
+		<Controls says label={text("screen-left-choose")}>
+			{scenes.map(({ id, name, length }, i) => <Choice framed name="left" value={id} checked={i === 0} length={length}>{name}</Choice>)}
 		</Controls>
 	</div>
 	<ol aria-live="polite">
@@ -271,6 +271,12 @@ const scenes = things.map(({ id, name }) => ({
 		}
 	}
 
+	/* Side by side, the longer name would be cut off. */
+	@media (max-width: 379.98px) {
+		.left :global(.choices) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 	/* From the top to the bottom, each frame beside its words. */
 	@media (max-width: 860px) {
 		.choose {

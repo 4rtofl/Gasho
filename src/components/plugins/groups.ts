@@ -4,26 +4,18 @@
 
 import { text } from "../../texts.ts";
 
-/** The plugins by what they are for, each with how many of twelve columns its card takes. */
-export const groups: { id: string; name: string; rows: Record<string, number> }[] = [
+/** The plugins by what they are for, in the order that the page lists them. */
+export const groups: { id: string; name: string; ids: string[] }[] = [
 	{
 		id: "pulls",
 		name: text("plugins-group-pulls"),
-		rows: { kanban: 12, "github-implement": 5, "github-review": 7, github: 6, git: 6 },
+		ids: ["kanban", "github-implement", "github-review", "github", "git"],
 	},
-	{
-		id: "beside",
-		name: text("plugins-group-beside"),
-		rows: { kaimami: 7, ok: 5, "word-meaning": 6, "remote-control-shell": 6 },
-	},
-	{ id: "ask", name: text("plugins-group-ask"), rows: { conversession: 7, "just-chat": 5 } },
-	{
-		id: "looks",
-		name: text("plugins-group-looks"),
-		rows: { "session-list-rewind": 4, "ayu-dark": 4, "vscode-dark-2026": 4 },
-	},
+	{ id: "beside", name: text("plugins-group-beside"), ids: ["kaimami", "ok", "word-meaning", "remote-control-shell"] },
+	{ id: "ask", name: text("plugins-group-ask"), ids: ["conversession", "just-chat"] },
+	{ id: "looks", name: text("plugins-group-looks"), ids: ["session-list-rewind", "ayu-dark", "vscode-dark-2026"] },
 ];
 
 /** The place of a plugin among all of them. */
-const order = groups.flatMap(({ rows }) => Object.keys(rows));
+const order = groups.flatMap(({ ids }) => ids);
 export const byOrder = (a: { id: string }, b: { id: string }) => order.indexOf(a.id) - order.indexOf(b.id);

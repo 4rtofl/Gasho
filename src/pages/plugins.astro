@@ -3,26 +3,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import Copy from "../components/Copy.astro";
-import Controls from "../components/film/Controls.astro";
 import InBrowser from "../components/home/InBrowser.astro";
-import Card from "../components/plugins/Card.astro";
-import { plugins, typescriptInApp } from "../components/plugins/catalog.ts";
-import { groups } from "../components/plugins/groups.ts";
-import Make from "../components/plugins/make/Make.astro";
+import List from "../components/plugins/List.astro";
 import { source } from "../components/plugins/make/sample.ts";
 import SectionHead from "../components/SectionHead.astro";
 import Page from "../layouts/Page.astro";
 import { text } from "../texts.ts";
-
-const making = [
-	[text("plugins-own-how"), "/plugins/make/"],
-	[text("plugins-own-ask"), "/plugins/make/#ask"],
-	[text("plugins-own-code"), "https://github.com/4rtofl/Gasho.Plugins"],
-] as const;
-/** What moves in a card is over after 4.8 s at the latest. */
-const scenesOf = (ids: string[]) =>
-	ids.map((id) => ({ name: plugins.find((plugin) => plugin.id === id)?.name ?? id, length: 5400 }));
 ---
 
 <Page title={`${text("pages-plugins")} — Gasho`} description={text("plugins-about")}>
@@ -32,25 +18,15 @@ const scenesOf = (ids: string[]) =>
 			<p class="lead">{text("plugins-lead")}<InBrowser /></p>
 		</div>
 
-		{
-			groups.map(({ id: group, name, rows }) => (
-				<section class="group" id={group}>
-					<SectionHead>{name}</SectionHead>
-					<div class="progress"><Controls choices scenes={scenesOf(Object.keys(rows))} /></div>
-					<div class="cards">{Object.entries(rows).map(([id, width]) => <Card id={id} width={width} />)}</div>
-				</section>
-			))
-		}
+		<List />
 
 		<section id="make">
-			<SectionHead links={making} tags={typescriptInApp ? [] : [text("plugins-browser-only")]}>
+			<SectionHead links={[[text("plugins-own-how"), "/plugins/make/"]]}>
 				{text("plugins-own")}
 				<Fragment slot="says">{text("plugins-own-says", { lines: source.split("\n").length })}</Fragment>
 			</SectionHead>
-			<div class="making"><Make /></div>
 		</section>
 	</article>
-	<Copy />
 </Page>
 
 <style>
@@ -71,108 +47,19 @@ const scenesOf = (ids: string[]) =>
 		text-decoration-color: currentColor;
 	}
 
-	.progress {
-		margin-top: 14px;
-	}
-	.progress :global(.controls) {
-		padding-top: 0;
-	}
-	@media (scripting: none) {
-		.progress {
-			display: none;
-		}
-	}
-	.group + .group {
-		margin-top: 112px;
-	}
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		gap: 48px 28px;
-		margin-top: 28px;
-	}
-
 	#make {
 		padding: 132px 0 140px;
-	}
-	.making {
-		/* Where the button that plays is, clear of the buttons that the film is about, and of the end of the window. */
-		--above: min(87%, 100% - 78px);
-		margin-top: 36px;
 	}
 
 	@media (max-width: 860px) {
 		.intro {
-			padding: 28px 0 48px;
+			padding: 28px 0 40px;
 		}
 		.lead {
 			font-size: 16px;
 		}
 		#make {
-			padding: 88px 0 96px;
-		}
-		.making {
-			margin-top: 26px;
-		}
-	}
-	@media (max-width: 600px) {
-		.making {
-			--above: 51%;
-		}
-	}
-	@media (max-width: 700px) {
-		.group + .group {
-			margin-top: 72px;
-		}
-		/* One card under the other: the button that stops them stays above them. */
-		.progress {
-			position: sticky;
-			top: var(--over, 0px);
-			z-index: 1;
-			margin: 6px -8px 0;
-			padding: 8px 8px 10px;
-			background: var(--paper);
-		}
-		.cards {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 40px;
-			margin-top: 22px;
+			padding: 80px 0 96px;
 		}
 	}
 </style>
-
-<script>
-	import { loop } from "../components/film/loop.ts";
-	import { motion } from "../components/film/motion.ts";
-
-	// One card after another moves, of those of the group that can be seen.
-	for (const group of document.querySelectorAll<HTMLElement>(".group")) {
-		const buttons = group.querySelector<HTMLElement>(".progress");
-		const cards = group.querySelector<HTMLElement>(".cards");
-		const crops = [...group.querySelectorAll<HTMLElement>(".crop")];
-		if (!buttons || !cards) continue;
-		const player = loop(buttons, {
-			watched: cards,
-			begin(scene) {
-				for (const crop of crops) crop.removeAttribute("data-playing");
-				// Started anew, also when it is the same one.
-				crops[scene]?.getBoundingClientRect();
-			},
-			draw(scene, time, moves) {
-				const crop = crops[scene];
-				if (!crop || crop.hasAttribute("data-playing") === moves) return;
-				// While it stands still, it is as it is in the end.
-				crop.toggleAttribute("data-playing", moves);
-				if (moves && time > 0) for (const animation of crop.getAnimations({ subtree: true })) animation.currentTime = time;
-			},
-			skips(scene) {
-				const { top, bottom, height } = crops[scene]?.getBoundingClientRect() ?? new DOMRect();
-				return Math.min(bottom, innerHeight) - Math.max(top, 0) < height * 0.6;
-			},
-		});
-		for (const [i, crop] of crops.entries())
-			crop.closest("a")?.addEventListener("pointerenter", ({ pointerType }) => {
-				if (pointerType === "mouse" && motion.welcome && !crop.hasAttribute("data-playing")) player.pick(i);
-			});
-	}
-</script>

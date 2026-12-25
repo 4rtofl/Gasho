@@ -160,6 +160,25 @@ const pulls = [
 			opacity: 0.25;
 		}
 	}
+	@container (max-width: 560px) {
+		.top {
+			gap: 16px;
+		}
+		.top > span:first-child {
+			display: block;
+		}
+		.top small {
+			display: inline;
+			margin-left: 10px;
+		}
+		.row {
+			gap: 11px;
+			padding: 0 14px;
+		}
+		p {
+			font-size: 14px;
+		}
+	}
 	@container (max-width: 420px) {
 		.top {
 			margin: 16px 18px 12px;
@@ -168,17 +187,15 @@ const pulls = [
 		.top small {
 			font-size: 13px;
 		}
-		.top > span:first-child {
-			display: grid;
-			gap: 0;
+		.top small {
+			display: block;
+			margin: 0;
 		}
 		.rows {
 			margin: 0 18px;
 		}
 		.row {
-			gap: 11px;
 			height: 66px;
-			padding: 0 14px;
 		}
 		.row > :global(svg) {
 			margin-top: 13px;

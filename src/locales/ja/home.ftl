@@ -150,6 +150,7 @@ home-server-link = データの流れを見る
 home-server-at-home = 自宅の Mac に置く
 home-server-on-vps = VPS に置く
 home-server-picture = Gasho サーバーの置き場所を、自宅の Mac と VPS から選ぶ図。エージェント・Gasho サーバー・アプリは、すべて自分で用意するマシンで動く。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけで、指示と回答は送信されない
+# In the figure of /how-it-works/, too, as is home-server-maker.
 home-server-own = 自分で用意するマシン
 home-server-app = アプリ
 # In the figure of the machines, too.

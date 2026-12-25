@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import FolderPlus from "@lucide/astro/icons/folder-plus";
 import Copy from "../../components/Copy.astro";
 import Choice from "../../components/film/Choice.astro";
 import SectionHead from "../../components/SectionHead.astro";
@@ -29,6 +30,8 @@ const files = {
 /** The app's name in a sentence, where it does not break. */
 const app = editionName.replace(" ", "\u00a0");
 const now = text("edition-now").replace(editionName, app);
+/** A sentence, around the icon that is in it. No text has a line break of its own. */
+const [toRepository, fromRepository] = html("download-first-repository", { icon: "\n" }).split("\n");
 
 const systems = [
 	{
@@ -224,22 +227,26 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		</script>
 
 		<section id="command" data-place="here">
-			<SectionHead><Fragment set:html={html("download-command")} /></SectionHead>
+			<SectionHead>
+				<Fragment set:html={html("download-command")} />
+				<Fragment slot="says">{text("download-command-says")}</Fragment>
+			</SectionHead>
 			<ol>
 				<li id="here-ready">
 					<h3>{steps.ready}</h3>
 					<div>
-						<p set:html={html("download-ready-claude")} />
 						{alike.map(({ id, git }) => <p data-system={id} set:html={git} />)}
+						<p set:html={html("download-ready-claude")} />
 					</div>
 				</li>
 				<li id="here-hub">
 					<h3>{steps.hub}</h3>
-					<div><pre tabindex="0"><code>{typed("hub")}</code></pre></div>
+					<div><pre tabindex="0"><code>{typed("hub")}</code></pre><p set:html={html("download-hub-done")} /></div>
 				</li>
 				<li id="here-daemon">
 					<h3>{steps.daemon}</h3>
 					<div>
+						<p>{text("download-pair-first")}</p>
 						<pre tabindex="0"><code>{typed("pair")}</code></pre>
 						<p set:html={html("download-pair-text")} />
 						<label class="paste"><span>{text("download-pair-paste")}</span><input name="code" type="text" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
@@ -249,7 +256,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					</div>
 				</li>
 				<li id="here-hooks">
-					<h3>{steps.hooks}{text("download-hooks-for")}</h3>
+					<h3>{steps.hooks}</h3>
 					<div>
 						<pre tabindex="0"><code>{typed("hooks")}</code></pre>
 						<p set:html={html("download-hooks-text")} />
@@ -284,10 +291,11 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					</div>
 				</li>
 				<li id="there-hooks">
-					<h3>{steps.hooks}{text("download-hooks-for")}</h3>
+					<h3>{steps.hooks}</h3>
 					<div>
+						<p set:html={html("download-other-hooks")} />
 						<pre tabindex="0"><code>{block(commands().hooks)}</code></pre>
-						<p set:html={html("download-other-hooks-text")} />
+						<p set:html={html("download-hooks-text")} />
 					</div>
 				</li>
 			</ol>
@@ -300,6 +308,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 					<h3>{steps.connect}</h3>
 					<div>
 						{alike.map(({ id, open, command }) => <div data-system={id}><p set:html={open} />{command && <pre tabindex="0"><code>{command}</code></pre>}</div>)}
+						<p>{text("download-connect-again")}</p>
 						<pre tabindex="0"><code>{typed("pair")}</code></pre>
 						<p>{text("download-connect-code")}</p>
 					</div>
@@ -313,7 +322,11 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				</li>
 				<li id="first">
 					<h3>{steps.first}</h3>
-					<div><p set:html={html("download-first-repository")} /><p>{text("download-first-session")}</p></div>
+					<div>
+						<p><Fragment set:html={toRepository} /><FolderPlus class="glyph" /><Fragment set:html={fromRepository} /></p>
+						<p>{text("download-first-session")}</p>
+						<p>{text("download-first-send")}</p>
+					</div>
 				</li>
 			</ol>
 		</section>
@@ -787,6 +800,14 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		}
 		section {
 			padding-top: 60px;
+		}
+		/* As in the Docs: a command is seen to its end. Copied, its lines are as they are written. */
+		pre {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+		.pasted {
+			white-space: nowrap;
 		}
 		dl div {
 			grid-template-columns: minmax(0, 1fr);

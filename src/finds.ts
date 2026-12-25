@@ -12,9 +12,9 @@ const troubles = "/docs/troubleshooting/#";
 
 /** What people type in the search of the Docs, and what is to be the first or the second that it finds. */
 const inDocs = {
-	インストール: "/docs/#1-gasho-サーバーをインストールする",
-	install: "/docs/#1-gasho-サーバーをインストールする",
-	"サーバー インストール": "/docs/#1-gasho-サーバーをインストールする",
+	インストール: "/docs/#3-gasho-サーバーをインストールする",
+	install: "/docs/#3-gasho-サーバーをインストールする",
+	"サーバー インストール": "/docs/#3-gasho-サーバーをインストールする",
 	"プラグイン インストール": "/docs/plugins/#インストールとアンインストール",
 	"画面操作 インストール": "/docs/screen/#インストールする",
 	アンインストール: "/docs/uninstall/",
@@ -22,8 +22,8 @@ const inDocs = {
 	uninstall: "/docs/uninstall/",
 	始め方: "/docs/",
 	使い方: "/docs/usage/",
-	登録コード: "/docs/hub-setup/#アプリとマシンを登録する",
-	登録: "/docs/hub-setup/#アプリとマシンを登録する",
+	登録コード: "/docs/#4-gasho-daemon-をインストールして登録する",
+	登録: "/docs/#6-アプリを開いて登録する",
 	登録され: `${troubles}この端末は登録されていません`,
 	カンバン: "/docs/published-plugins/#カンバン",
 	かんばん: "/docs/published-plugins/#カンバン",

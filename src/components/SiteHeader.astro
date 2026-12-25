@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { apart } from "../languages.ts";
 import { text } from "../texts.ts";
 import SiteMenu from "./SiteMenu.astro";
 import ThemeButton from "./ThemeButton.astro";
@@ -14,13 +15,14 @@ const links = [
 	{ label: text("pages-pricing"), href: "/pricing/" },
 	{ label: "GitHub", href: "https://github.com/4rtofl/Gasho" },
 ];
+const { path } = apart(Astro.url.pathname);
 ---
 
 <header class="wrap">
 	<a class="home" href="/"><img src="/icon.svg" alt="" width="26" height="26" />Gasho</a>
 	<nav aria-label={text("common-main-menu")}>
 		<SiteMenu />
-		{links.map(({ label, href }) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? "page" : undefined}>{label}</a>)}
+		{links.map(({ label, href }) => <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>)}
 	</nav>
 	<ThemeButton />
 	<a class="button" href="/download/">{text("pages-download")}</a>

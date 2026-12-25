@@ -60,9 +60,9 @@ const limits = [
 	<div class="window" aria-hidden="true">
 		<div class="sidebar">
 			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-			{Object.values(menu).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
+			{Object.values(menu()).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
 			<div class="heading">Reactions<ChevronDown /></div>
-			<div class="reactions">{reactions.map(({ emoji }) => <span>{emoji}</span>)}</div>
+			<div class="reactions">{reactions().map(({ emoji }) => <span>{emoji}</span>)}</div>
 			<div class="heading">worktree<span class="tools" data-part="2"><b class="number">2</b><ListFilter /><FolderPlus /></span></div>
 			<div class="worktrees" data-part="1">
 				<b class="number">1</b>

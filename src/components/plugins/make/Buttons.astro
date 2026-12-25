@@ -14,8 +14,8 @@ interface Props {
 ---
 
 <div class="buttons">
-	{requests.map((text, i) => <span data-spot={i === 0 ? "test" : undefined}>{text}</span>)}
-	<span class="new" {...Astro.props.more}>{another}</span>
+	{requests().map((text, i) => <span data-spot={i === 0 ? "test" : undefined}>{text}</span>)}
+	<span class="new" {...Astro.props.more}>{another()}</span>
 </div>
 
 <style>

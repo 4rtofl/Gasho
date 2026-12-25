@@ -15,9 +15,10 @@ import { WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
-import { during, request, scenes, still } from "./film.ts";
+import { request, story } from "./film.ts";
 import Panel from "./Panel.astro";
 
+const { scenes, still, during } = story();
 const states: Is[] = [
 	{ is: "idle", when: during(["runs", "asked"], ["answered"]) },
 	{ is: "busy", when: during(["asked", "answered"]) },
@@ -50,7 +51,7 @@ const opened = {};
 			panel={opened}
 			aside={during(["ready", "list"])}
 			turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-			write={{ text: request, when: during(["writing", "asked"]), empty: during(["runs", "writing"], ["asked"]) }}
+			write={{ text: request(), when: during(["writing", "asked"]), empty: during(["runs", "writing"], ["asked"]) }}
 		>
 			<div {...first}>
 				<Answer at="13:40" request={text("plugins-kit-birthday-request")} took={text("plugins-kit-took-minutes", { time: "13:52", count: 12 })}>
@@ -59,7 +60,7 @@ const opened = {};
 				</Answer>
 			</div>
 			<div {...second}>
-				<Answer turn={2} at="13:58" request={request} took={text("plugins-kit-took-minutes", { time: "14:03", count: 5 })} when={during(["answered"])}>
+				<Answer turn={2} at="13:58" request={request()} took={text("plugins-kit-took-minutes", { time: "14:03", count: 5 })} when={during(["answered"])}>
 					<div slot="work" {...during(["asked", "answered"])}>
 						<Working
 							doing={[

@@ -9,17 +9,20 @@ import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Info from "@lucide/astro/icons/info";
-import InBrowser from "../../components/home/InBrowser.astro";
-import { browserOnly, headingOf, type Plugin, plugins } from "../../components/plugins/catalog.ts";
-import { buttons, demos } from "../../components/plugins/demos.ts";
-import { byOrder } from "../../components/plugins/groups.ts";
-import { mores } from "../../components/plugins/mores.ts";
-import SectionHead from "../../components/SectionHead.astro";
-import Page from "../../layouts/Page.astro";
-import { html, text } from "../../texts.ts";
+import InBrowser from "../../../components/home/InBrowser.astro";
+import { browserOnly, headingOf, type Plugin, permissionNames, plugins } from "../../../components/plugins/catalog.ts";
+import { buttons, demos } from "../../../components/plugins/demos.ts";
+import { byOrder } from "../../../components/plugins/groups.ts";
+import { mores } from "../../../components/plugins/mores.ts";
+import SectionHead from "../../../components/SectionHead.astro";
+import { everyLanguage } from "../../../languages.ts";
+import Page from "../../../layouts/Page.astro";
+import { html, text } from "../../../texts.ts";
 
-export function getStaticPaths() {
-	const shown = plugins.filter(({ id }) => demos.has(id)).sort(byOrder);
+export const getStaticPaths = everyLanguage(() => {
+	const shown = plugins()
+		.filter(({ id }) => demos.has(id))
+		.sort(byOrder);
 	return shown.map((plugin, i) => ({
 		params: { id: plugin.id },
 		props: {
@@ -28,9 +31,9 @@ export function getStaticPaths() {
 			next: shown[(i + 1) % shown.length] ?? plugin,
 		},
 	}));
-}
+});
 interface Props {
-	plugin: (typeof plugins)[number];
+	plugin: ReturnType<typeof plugins>[number];
 	previous: Plugin;
 	next: Plugin;
 }
@@ -50,7 +53,10 @@ const steps = [
 ];
 /** What the link to the section below says, and its heading. */
 const install = builtIn ? text("plugins-theme-wear") : text("plugins-install");
-const uses = [...Map.groupBy(Object.entries(permissions), ([, why]) => why)];
+const may: Record<string, string> = permissionNames();
+const uses = [...Map.groupBy(Object.entries(permissions), ([, why]) => why)].map(
+	([why, ids]) => [ids.map(([id]) => may[id]).join(text("common-between")), why] as const,
+);
 const links = [
 	[text("plugins-details"), `/docs/published-plugins/#${headingOf(plugin)}`],
 	[text("plugins-source"), `https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`],
@@ -76,7 +82,7 @@ const {
 				<p class="lead">{lead}</p>
 				<p class="install">
 					<a href="#install"><span>{install}</span><ArrowDown size={15} /></a>
-					{builtIn ? <span><b>{text("plugins-theme-app-says")}</b>{text("plugins-theme-browser-says")}</span> : <span>{notice && <b><Info size={16} />{notice}</b>}{browserOnly.length > 0 && (inApp ? text("plugins-works-in-both") : <InBrowser plugin={id} />)}</span>}
+					{builtIn ? <span><b>{text("plugins-theme-app-says")}</b>{text("plugins-theme-browser-says")}</span> : <span>{notice && <b><Info size={16} />{notice}</b>}{browserOnly().length > 0 && (inApp ? text("plugins-works-in-both") : <InBrowser plugin={id} />)}</span>}
 				</p>
 			</div>
 		</div>
@@ -111,7 +117,7 @@ const {
 				</div>
 				<div>
 					<h3>{text("plugins-permissions")}</h3>
-					{uses.length > 0 ? <ul>{uses.map(([why, names]) => <li><b>{names.map(([name]) => name).join("・")}</b>{why}</li>)}</ul> : <p>{text("plugins-no-permissions")}</p>}
+					{uses.length > 0 ? <ul>{uses.map(([names, why]) => <li><b>{names}</b>{why}</li>)}</ul> : <p>{text("plugins-no-permissions")}</p>}
 					{agents && <><h3>{text("plugins-agents")}</h3><p>{agents}</p></>}
 				</div>
 			</div>}

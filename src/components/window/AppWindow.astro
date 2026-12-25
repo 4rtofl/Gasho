@@ -12,9 +12,10 @@ import Login from "./Login.astro";
 import { menu } from "./menu.ts";
 import Plugins from "./Plugins.astro";
 import Reaction from "./Reaction.astro";
-import { during } from "./scenes.ts";
+import { story } from "./scenes.ts";
 import Window from "./Window.astro";
 
+const { during } = story();
 /** When each screen is there. */
 const login = during(["empty", "plugins"], ["back", "reaction"]);
 const plugins = during(["plugins", "back"]);
@@ -33,12 +34,12 @@ const worked: Record<string, object> = {
 <Window
 	theme={{ colors: themes.ayu, when: during(["themed"]) }}
 	menu={[
-		{ ...menu.home, open: home },
-		menu.terminals,
-		{ ...menu.plugins, open: plugins },
-		menu.settings,
+		{ ...menu().home, open: home },
+		menu().terminals,
+		{ ...menu().plugins, open: plugins },
+		menu().settings,
 	]}
-	reactions={reactions.map(({ emoji }) => emoji)}
+	reactions={reactions().map(({ emoji }) => emoji)}
 	repositories={repositories.map(({ name, worktrees }) => ({
 		name,
 		worktrees: worktrees.map((worktree) => ({ ...worktree, ...worked[worktree.name] })),

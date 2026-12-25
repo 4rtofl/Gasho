@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import { defineMiddleware } from "astro:middleware";
+import { addressOf, apart, inLanguage, language, nearest, written } from "./languages.ts";
+import { inOther } from "./texts.ts";
+
+/**
+ * The links of a page to the others of the site, at their addresses in its language: the code and the texts of every
+ * language have the Japanese ones, "/faq/". Where the language has no such page, the link says which one that page is in.
+ */
+const linked = (html: string) =>
+	html.replace(
+		/(<a\b[^>]*?\shref=")(\/(?:[^"#?]*\/)?)((?:[#?][^"]*)?"[^>]*)>(.*?)<\/a>/gs,
+		(_, open, path, rest, inside) => {
+			const id = nearest(path);
+			const at = open + addressOf(id, path) + rest;
+			if (id === language().id) return `${at}>${inside}</a>`;
+			// Before the arrow at its end.
+			const icon = inside.lastIndexOf("<svg");
+			const end = icon > 0 && inside.trimEnd().endsWith("</svg>") ? icon : inside.length;
+			const said = `${inside.slice(0, end)} <small>${inOther(id)}</small>${inside.slice(end)}`;
+			return `${at} hreflang="${id}">${said}</a>`;
+		},
+	);
+
+/** Draws every page in the language of its address. */
+export const onRequest = defineMiddleware(({ url }, next) =>
+	inLanguage(apart(url.pathname).id, async () => {
+		const response = await next();
+		if (!response.headers.get("content-type")?.startsWith("text/html")) return response;
+		// All of it is drawn here, while the language is known.
+		const html = await response.text();
+		return new Response(language().id === written ? html : linked(html), response);
+	}),
+);

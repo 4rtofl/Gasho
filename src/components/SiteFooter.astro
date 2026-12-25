@@ -12,21 +12,21 @@ const groups = [
 	{
 		name: text("pages-group-features"),
 		links: [
-			features.customize,
+			features().customize,
 			{ label: text("pages-plugins"), href: "/plugins/" },
-			features.agents,
-			features.automations,
-			features.screen,
-			features.how,
+			features().agents,
+			features().automations,
+			features().screen,
+			features().how,
 		],
 	},
 	{
 		name: text("pages-group-begin"),
 		links: [
 			{ label: text("pages-download"), href: "/download/" },
-			pages.start,
+			pages().start,
 			{ label: text("pages-docs"), href: "/docs/" },
-			pages.faq,
+			pages().faq,
 		],
 	},
 	{

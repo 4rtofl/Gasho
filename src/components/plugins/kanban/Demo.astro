@@ -9,9 +9,10 @@ import Film from "../../film/Film.astro";
 import { WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Window from "../kit/Window.astro";
-import { during, scenes, still } from "./film.ts";
+import { story } from "./film.ts";
 import Screen from "./Screen.astro";
 
+const { scenes, still, during } = story();
 const idle = [{ is: "idle" as const }];
 const states = {
 	"login-error": idle,

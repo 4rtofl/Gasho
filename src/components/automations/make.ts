@@ -23,12 +23,13 @@ interface Kind {
 }
 
 const repository = "my-org/my-app";
+const lead = "team-lead";
 const tree = "--worktree";
 const home = "--cwd ~/my-app";
 /** What the app fills in when it sends the prompt. */
 const number = "{number}";
 
-const all: Kind[] = [
+const all = (): Kind[] => [
 	{
 		id: "review",
 		name: text("automations-review"),
@@ -46,8 +47,8 @@ const all: Kind[] = [
 			{
 				// By anyone, it would start again on its own replies: GitHub counts them as reviews.
 				name: text("automations-review-author"),
-				asking: html("automations-review-author-text", { repository }),
-				flags: `--on review --author mio --repo ${repository}`,
+				asking: html("automations-review-author-text", { repository, author: `@${lead}` }),
+				flags: `--on review --author ${lead} --repo ${repository}`,
 			},
 		],
 		title: text("sample-review"),
@@ -152,21 +153,22 @@ const all: Kind[] = [
 ];
 
 /** For every kind of happening, what the figure says of each of its conditions. */
-export const kinds = all.map(({ id, name, choices, title, folder, prompt }) => ({
-	id,
-	name,
-	choices: choices.map(
-		({ name, asking, flags }): Choice => ({
-			name,
-			asking: asking.replace("<br>", "\n"),
-			command: [
-				"gasho-daemon automation add",
-				`--name '${title}'`,
-				// An option a line: a phone would break a longer one after its "--".
-				...flags.split(/ (?=--)/),
-				folder,
-				`--prompt '${prompt}'`,
-			].join(" \\\n  "),
-		}),
-	),
-}));
+export const kinds = () =>
+	all().map(({ id, name, choices, title, folder, prompt }) => ({
+		id,
+		name,
+		choices: choices.map(
+			({ name, asking, flags }): Choice => ({
+				name,
+				asking: asking.replace("<br>", "\n"),
+				command: [
+					"gasho-daemon automation add",
+					`--name '${title}'`,
+					// An option a line: a phone would break a longer one after its "--".
+					...flags.split(/ (?=--)/),
+					folder,
+					`--prompt '${prompt}'`,
+				].join(" \\\n  "),
+			}),
+		),
+	}));

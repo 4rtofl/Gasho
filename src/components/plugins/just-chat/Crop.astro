@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { text } from "../../../texts.ts";
+import { html, text } from "../../../texts.ts";
 import AgentMark from "../kit/AgentMark.astro";
 
 const chats = [
@@ -15,14 +15,14 @@ const chats = [
 
 <div class="list">
 	<small>{text("plugins-kit-today")}</small>
-	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">{text("plugins-just-chat-new")}</span><span class="name in" style="--at: 1.9s">{text("plugins-just-chat-card-title")}</span></span></p>
+	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">{text("plugins-just-chat-new")}</span><span class="name in" style="--at: 1.9s">{text("plugins-just-chat-title")}</span></span></p>
 	<small>{text("app-yesterday")}</small>
 	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} /><span class="name">{name}</span></p>)}
 </div>
 <div class="chat">
-	<p class="you">{text("plugins-just-chat-card-question")}</p>
-	<div class="in" style="--at: 0.8s"><AgentMark agent="claude" /><p>{text("plugins-just-chat-card-answer")}</p></div>
-	<div class="in" style="--at: 1.2s"><i></i><p>{text("plugins-just-chat-card-example")}</p></div>
+	<p class="you">{text("plugins-just-chat-question")}</p>
+	<div class="in" style="--at: 0.8s"><AgentMark agent="claude" /><p set:html={html("plugins-just-chat-answer-month")} /></div>
+	<div class="in" style="--at: 1.2s"><i></i><p set:html={html("plugins-just-chat-answer-numbers")} /></div>
 </div>
 
 <style>

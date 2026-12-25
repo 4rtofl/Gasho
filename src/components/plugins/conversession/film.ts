@@ -6,10 +6,8 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { besideIn } from "../kit/look.ts";
 
-export const topic = text("plugins-conversession-login");
-export const word = text("plugins-conversession-you-say");
-const asking = typing(topic, 45);
-const saying = typing(word, 60);
+export const topic = () => text("plugins-conversession-login");
+export const word = () => text("plugins-conversession-you-say");
 
 /** Wider than the other windows: the list of the meetings is beside what is said. */
 export const WIDTH = 1400;
@@ -17,8 +15,8 @@ const beside = besideIn(WIDTH);
 /** Without that list. */
 const zoom = WIDTH / (WIDTH - 248 - 260);
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	(asking: number = typing(topic(), 45), saying: number = typing(word(), 60)) => [
 		{
 			name: text("plugins-conversession-film-start"),
 			length: 11600 + asking,

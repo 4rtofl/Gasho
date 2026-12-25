@@ -5,8 +5,8 @@
 import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	() => [
 		{
 			name: text("plugins-session-list-rewind-film-open"),
 			length: 13100,

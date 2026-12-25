@@ -2,16 +2,17 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import type { APIRoute, GetStaticPaths } from "astro";
-import { changelog } from "../../components/changelog/releases";
-import { docs } from "../../components/docs/pages";
-import { questions } from "../../components/faq/questions";
-import { plugins } from "../../components/plugins/catalog";
-import { image } from "../../og/image";
-import { type Card, pages, rows } from "../../og/pages";
-import { pictures } from "../../og/plugins";
-import { phrases } from "../../phrases";
-import { text } from "../../texts";
+import type { APIRoute } from "astro";
+import { changelog } from "../../../components/changelog/releases";
+import { docs } from "../../../components/docs/pages";
+import { questions } from "../../../components/faq/questions";
+import { plugins } from "../../../components/plugins/catalog";
+import { everyLanguage, has, language } from "../../../languages";
+import { image } from "../../../og/image";
+import { type Card, pages, rows } from "../../../og/pages";
+import { pictures } from "../../../og/plugins";
+import { phrases } from "../../../phrases";
+import { text } from "../../../texts";
 
 /** A title on lines of up to eight letters, broken between phrases. */
 const lines = (title: string) => {
@@ -29,14 +30,16 @@ const lines = (title: string) => {
 };
 
 /** An image for every page that has a header. It is at the page's own address, under /og/. */
-export const getStaticPaths = (async () => {
+export const getStaticPaths = everyLanguage(async () => {
+	// Its pages have the English ones (Page.astro).
+	if (language().fonts) return [];
 	const versions = (await changelog()).flatMap((row) => (row.kind === "release" ? [row.version] : []));
 	const cards: Record<string, Card> = pages(
-		questions.map(({ q }) => q),
+		questions().map(({ q }) => q),
 		versions,
-		plugins.map(({ name }) => name),
+		plugins().map(({ name }) => name),
 	);
-	for (const { id, name, use } of plugins) {
+	for (const { id, name, use } of plugins()) {
 		const picture = pictures[id];
 		if (!picture) throw new Error(`プラグイン ${id} の OGP 画像がありません（src/og/plugins.ts）`);
 		cards[`plugins/${id}`] = { tag: text("pages-plugins"), title: lines(name), about: use, picture: picture() };
@@ -45,8 +48,9 @@ export const getStaticPaths = (async () => {
 		const heads = [...(entry.body ?? "").matchAll(/^## (.+)$/gm)].map(([, head = ""]) => head.replaceAll("`", ""));
 		cards[path ? `docs/${path}` : "docs"] = { tag: "Docs", title: lines(title), picture: rows(heads) };
 	}
-	return Object.entries(cards).map(([page, card]) => ({ params: { page }, props: { card } }));
-}) satisfies GetStaticPaths;
+	const own = Object.entries(cards).filter(([page]) => has(language().id, `/${page}/`));
+	return own.map(([page, card]) => ({ params: { page }, props: { card } }));
+});
 
 export const GET: APIRoute<{ card: Card }> = async ({ props }) =>
 	new Response(new Uint8Array(await image(props.card)), { headers: { "Content-Type": "image/jpeg" } });

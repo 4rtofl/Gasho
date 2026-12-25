@@ -59,9 +59,9 @@ export async function parts(): Promise<Part[]> {
 				text: plain(texts[i] ?? ""),
 			}));
 		});
-	const questions = faq.map(({ id, q, a }) => ({
+	const questions = faq().map(({ id, q, a }) => ({
 		href: `/faq/#${id}`,
-		page: site.faq.label,
+		page: site().faq.label,
 		heading: q,
 		text: html(a.join(" ")),
 	}));

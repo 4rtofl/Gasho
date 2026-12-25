@@ -5,10 +5,10 @@
 import { text } from "../../../texts.ts";
 import { film } from "../../film/script.ts";
 
-export const request = text("plugins-ayu-dark-draft");
+export const request = () => text("plugins-ayu-dark-draft");
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	() => [
 		{
 			name: text("plugins-ayu-dark-film-change"),
 			length: 9400,

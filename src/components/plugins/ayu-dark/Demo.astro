@@ -16,8 +16,9 @@ import SettingsMenu from "../kit/SettingsMenu.astro";
 import Themes from "../kit/Themes.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
-import { during, request, scenes, still } from "./film.ts";
+import { request, story } from "./film.ts";
 
+const { scenes, still, during } = story();
 const settings = during(["settings", "back"]);
 const first = during(["plain", "settings"], ["back", "side"]);
 const second = during(["side"]);
@@ -55,7 +56,7 @@ const fields = [
 								repository="sample-site"
 								states={states}
 								turns={[{ number: 1, when: first }, { number: 2, when: second }]}
-								write={{ text: request, written: true }}
+								write={{ text: request(), written: true }}
 							>
 								<div {...first}>
 									<Answer at="16:40" request={text("plugins-ayu-dark-table-request")} took={text("plugins-kit-took-minutes", { time: "16:42", count: 2 })}>

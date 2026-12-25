@@ -8,8 +8,10 @@ import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Mark from "../kit/Mark.astro";
 import Window from "../kit/Window.astro";
-import { scenes, still, WIDTH } from "./film.ts";
+import { story, WIDTH } from "./film.ts";
 import Page from "./Page.astro";
+
+const { scenes, still } = story();
 ---
 
 <Film

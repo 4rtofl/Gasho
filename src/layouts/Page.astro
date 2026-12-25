@@ -10,6 +10,7 @@ import "@fontsource-variable/noto-sans-jp";
 import "../styles/global.css";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import { addressOf, apart, has, language, nearest, shown, written } from "../languages.ts";
 import { text } from "../texts.ts";
 
 interface Props {
@@ -20,14 +21,30 @@ interface Props {
 }
 const { title, description, data } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
-const page = Astro.url.pathname.replace(/^\/|\/$/g, "");
+const { path } = apart(Astro.url.pathname);
+const page = path.slice(1, -1);
+const { id, direction, fonts } = language();
+/** The languages that have the page, for search engines, and the one for who reads none of them. */
+const others = shown().filter((language) => has(language.id, path) && page !== "404");
+const all =
+	others.length > 1 ? [...others.map(({ id }) => [id, id] as const), ["x-default", nearest(path, "en")] as const] : [];
+/** Those of the system for its letters, or for a few that the fonts of the site do not have. */
+const system = [...(fonts ?? []).map((name) => `"${name}"`), "system-ui"].join(", ");
+const style =
+	id === written
+		? undefined
+		: `--font: "Geist Variable", ${system}, sans-serif; --app-font: "Inter Variable", ${system}, sans-serif; --mono: "Geist Mono Variable", ui-monospace, ${system}, monospace`;
+const { language: spoken, region } = new Intl.Locale(id).maximize();
 /** What is served at any address without a page. */
 const lost = page === "404";
-/** Drawn by pages/og/. */
-const image = new URL(`/og/${page && !lost ? page : "index"}.jpg`, Astro.site);
+/** Drawn by pages/og/, which has not the letters of every language. */
+const image = new URL(
+	addressOf(fonts ? nearest("/", "en") : id, `/og/${page && !lost ? page : "index"}.jpg`),
+	Astro.site,
+);
 const site = {
 	"@graph": [
-		{ "@type": "WebSite", name: "Gasho", url, inLanguage: "ja" },
+		{ "@type": "WebSite", name: "Gasho", url, inLanguage: id },
 		{
 			"@type": "SoftwareApplication",
 			name: "Gasho",
@@ -48,7 +65,7 @@ const inside = page.startsWith("docs");
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={id} dir={id === written ? undefined : direction} style={style}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,12 +73,13 @@ const inside = page.startsWith("docs");
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#0e0f11" />
 		{lost ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+		{all.map(([hreflang, id]) => <link rel="alternate" hreflang={hreflang} href={new URL(addressOf(id, path), Astro.site)} />)}
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-		<link rel="alternate" type="application/rss+xml" title="Gasho Change log" href="/changelog/rss.xml" />
+		<link rel="alternate" type="application/rss+xml" title="Gasho Change log" href="/changelog/rss.xml" hreflang={id === written ? undefined : written} />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Gasho" />
-		<meta property="og:locale" content="ja_JP" />
+		<meta property="og:locale" content={/^[A-Z]+$/.test(region ?? "") ? `${spoken}_${region}` : spoken} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		{!lost && <meta property="og:url" content={url} />}

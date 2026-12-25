@@ -7,9 +7,11 @@
 import { text } from "../../texts.ts";
 import Composer from "./Composer.astro";
 import Session from "./Session.astro";
-import { during, requests } from "./scenes.ts";
+import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
+
+const { during } = story();
 ---
 
 <Session
@@ -24,7 +26,7 @@ import Working from "./Working.astro";
 >
 	<p class="none" {...during(["empty", "added"])}>{text("app-no-talk")}</p>
 	<div {...during(["added"])}>
-		<Turn heading={text("app-prompt", { count: 1, time: "14:20" })}>{requests.add}</Turn>
+		<Turn heading={text("app-prompt", { count: 1, time: "14:20" })}>{requests().add}</Turn>
 		<Working
 			doing={[{ text: text("window-form-reads") }]}
 			tools={[{ name: "Bash", on: "sed -n 1,200p src/pages/contact.tsx", under: {} }]}
@@ -34,7 +36,7 @@ import Working from "./Working.astro";
 		slot="composer"
 		placeholder={text("window-form-placeholder")}
 		model={text("app-default")}
-		text={requests.add}
+		text={requests().add}
 		empty={during(["empty", "adding"])}
 		typing={during(["adding", "added"])}
 		working={during(["added"])}

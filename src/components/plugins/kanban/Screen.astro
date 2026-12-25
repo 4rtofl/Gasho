@@ -13,8 +13,9 @@ import { text } from "../../../texts.ts";
 import "../kit/kit.css";
 import Card from "./Card.astro";
 import { columns, handed, returned } from "./cards.ts";
-import { during } from "./film.ts";
+import { story } from "./film.ts";
 
+const { during } = story();
 const before = during(["board", "handed"]);
 const working = during(["handed", "shipped"]);
 const shipped = during(["shipped"]);
@@ -52,7 +53,7 @@ const counts = (id: string, count: number) => {
 	<i class="along" {...during(["along"])}></i>
 	<div class="columns">
 		{
-			columns.map(({ id, name, color, width, brief, cards }) => (
+			columns().map(({ id, name, color, width, brief, cards }) => (
 				<div class:list={["column", { mine: id === "mine" }]} style={`--width: ${width}; --column: ${color}`}>
 					<div class="head">
 						<i class:list={["kit-dot", { pulse: id === "agent" }]} style={`--dot: 8; --color: ${color}`} />
@@ -68,21 +69,21 @@ const counts = (id: string, count: number) => {
 					<div class="cards">
 						{id === "mine" && (
 							<>
-								<Card card={returned[1]} move="arrives from-right" {...during(["returned", "resting"])} />
-								<Card card={returned[1]} {...during(["resting"])} />
-								<Card card={handed[0]} spot="card" {...before} />
+								<Card card={returned()[1]} move="arrives from-right" {...during(["returned", "resting"])} />
+								<Card card={returned()[1]} {...during(["resting"])} />
+								<Card card={handed()[0]} spot="card" {...before} />
 								<i class="gone" {...during(["handed", "along"])} />
 								{cards.map((card) => <Card card={card} />)}
 							</>
 						)}
 						{id === "agent" && (
 							<>
-								<Card card={handed[1]} move="arrives from-left" wraps {...working} />
-								<Card card={returned[0]} wraps {...inPlace} />
+								<Card card={handed()[1]} move="arrives from-left" wraps {...working} />
+								<Card card={returned()[0]} wraps {...inPlace} />
 								<i class="gone" {...during(["returned", "resting"], ["shipped", "whole"])} />
 							</>
 						)}
-						{id === "github" && <Card card={handed[2]} move="arrives from-agent" wraps {...shipped} />}
+						{id === "github" && <Card card={handed()[2]} move="arrives from-agent" wraps {...shipped} />}
 						{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} wraps />)}
 						{cards.length === 0 && <p class="none">{text("plugins-kanban-empty")}</p>}
 					</div>

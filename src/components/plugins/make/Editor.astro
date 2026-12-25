@@ -4,11 +4,12 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The code of the plugin (sample.ts), and the terminal that builds it and links it to Gasho.
-import { added, COMMAND, during, LETTER, written } from "./film.ts";
+import { added, COMMAND, LETTER, story, written } from "./film.ts";
 import { paint } from "./paint.ts";
 import { build, link, name, source } from "./sample.ts";
 
-const lines = source.split("\n");
+const { during } = story();
+const lines = source().split("\n");
 const first = lines.findIndex((line) => line.startsWith("const requests"));
 const rest = lines.slice(first + 1, lines.indexOf("}") + 1);
 const filled = during(["saved"]);
@@ -17,14 +18,14 @@ const filled = during(["saved"]);
 <div class="tab">src/web/index.tsx<i {...during(["writing", "saved"], ["adding", "resaved"])}></i></div>
 <div class="source">
 	<i class="near" data-spot="code"></i>
-	<p class="edited"><s>const</s> requests = [<u data-typed={LETTER} {...during(["writing", "saved"])}>{written}</u><u {...filled}>{written}</u><u data-typed={LETTER} {...during(["adding", "resaved"])}>{added}</u><u {...during(["resaved"])}>{added}</u>];</p>
+	<p class="edited"><s>const</s> requests = [<u data-typed={LETTER} {...during(["writing", "saved"])}>{written()}</u><u {...filled}>{written()}</u><u data-typed={LETTER} {...during(["adding", "resaved"])}>{added()}</u><u {...during(["resaved"])}>{added()}</u>];</p>
 	{rest.map((line) => <p set:html={paint(line) || " "} />)}
 </div>
 <div class="terminal" data-spot="terminal">
 	<p><b>$</b> <span data-typed={COMMAND} {...during(["building", "built"])}>{build}</span><span {...during(["built"])}>{build}</span></p>
 	<p class="appears done" {...during(["built"])}>gasho-plugin: built requests 0.1.0 in dist</p>
 	<p {...during(["linking"])}><b>$</b> <span data-typed={COMMAND} {...during(["linking", "linked"])}>{link}</span><span {...during(["linked"])}>{link}</span></p>
-	<p class="appears done" {...during(["linked"])}>linked {name} 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
+	<p class="appears done" {...during(["linked"])}>linked {name()} 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
 	<p {...during(["ready"])}><b>$</b> {build} --watch</p>
 	<p class="appears done" {...during(["rebuilt"])}>gasho-plugin: 14:07:12 built requests</p>
 </div>

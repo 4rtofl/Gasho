@@ -6,11 +6,10 @@ import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
-export const request = text("plugins-git-request");
-const typed = typing(request, 60);
+export const request = () => text("plugins-git-request");
 
-export const { scenes, still, during } = film(
-	[
+export const story = film(
+	(typed: number = typing(request(), 60)) => [
 		{
 			name: text("plugins-git-film-issue"),
 			length: 18000 + typed,

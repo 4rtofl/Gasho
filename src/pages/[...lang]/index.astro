@@ -3,27 +3,30 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import AgentsFigure from "../components/home/AgentsFigure.astro";
-import AutomationsDay from "../components/home/AutomationsDay.astro";
-import Dial from "../components/home/Dial.astro";
-import Introduction from "../components/home/Introduction.astro";
-import KanbanBoard from "../components/home/KanbanBoard.astro";
-import MachinesFigure from "../components/home/MachinesFigure.astro";
-import PluginMap from "../components/home/PluginMap.astro";
-import ServerFigure from "../components/home/ServerFigure.astro";
-import Stop from "../components/home/Stop.astro";
-import { topics } from "../components/home/topics.ts";
-import { browserOnly, plugins } from "../components/plugins/catalog.ts";
-import Rail from "../components/Rail.astro";
-import SectionHead from "../components/SectionHead.astro";
-import Page from "../layouts/Page.astro";
-import { html, text } from "../texts.ts";
+import AgentsFigure from "../../components/home/AgentsFigure.astro";
+import AutomationsDay from "../../components/home/AutomationsDay.astro";
+import Dial from "../../components/home/Dial.astro";
+import Introduction from "../../components/home/Introduction.astro";
+import KanbanBoard from "../../components/home/KanbanBoard.astro";
+import MachinesFigure from "../../components/home/MachinesFigure.astro";
+import PluginMap from "../../components/home/PluginMap.astro";
+import ServerFigure from "../../components/home/ServerFigure.astro";
+import Stop from "../../components/home/Stop.astro";
+import { topics } from "../../components/home/topics.ts";
+import { browserOnly, plugins } from "../../components/plugins/catalog.ts";
+import Rail from "../../components/Rail.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import { everyLanguage, language, written } from "../../languages.ts";
+import Page from "../../layouts/Page.astro";
+import { html, text } from "../../texts.ts";
 
-const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
-const all = plugins.length;
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
+
+const boardInApp = !browserOnly().some(({ id }) => id === "kanban");
+const all = plugins().length;
 const pluginsSay =
-	browserOnly.length > 0
-		? text("home-plugins-says", { inApp: all - browserOnly.length, all })
+	browserOnly().length > 0
+		? text("home-plugins-says", { inApp: all - browserOnly().length, all })
 		: text("home-plugins-all", { all });
 ---
 
@@ -39,7 +42,7 @@ const pluginsSay =
 				<a class="button" href="/download/" set:html={html("home-download")} />
 				<a class="button try" href="/start/">{text("pages-start")}</a>
 			</div>
-			<p class="free">{text("home-free")}<span data-for="default"><span class="phrase">{text("home-free-default")}</span></span><span data-for="macos"><span class="phrase">{text("home-free-macos")}</span></span><span data-for="windows"><span class="phrase">{text("home-free-windows")}</span></span><span data-for="linux"><span class="phrase">{text("home-free-linux")}</span></span></p>
+			<p class="free">{text("home-free")}<span data-for="default"><span class="phrase">{text("home-free-default")}</span></span><span data-for="macos"><span class="phrase">{text("home-free-macos")}</span></span><span data-for="windows"><span class="phrase">{text("home-free-windows")}</span></span><span data-for="linux"><span class="phrase">{text("home-free-linux")}</span></span>{language().id !== written && <span class="phrase"> {text("edition-japanese")}</span>}</p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -47,7 +50,7 @@ const pluginsSay =
 	<div class="stage wrap"><Introduction /></div>
 
 	<div class="rails close wrap">
-		<div class="between"><Rail past={topics.length} /></div>
+		<div class="between"><Rail past={topics().length} /></div>
 
 		<Stop topic="triggers">
 			<SectionHead links={[[text("home-triggers-link"), "/automations/"]]}>
@@ -107,7 +110,7 @@ const pluginsSay =
 <style is:global>
 	/* Where the browser does not find the phrases, the build has marked them (phrases.ts). */
 	@supports not (word-break: auto-phrase) {
-		main :is(p, li, dd, b) {
+		main :is(p, li, dd, b):where(:lang(ja)) {
 			overflow-wrap: break-word;
 			text-wrap: wrap;
 			word-break: keep-all;

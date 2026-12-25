@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../texts.ts";
 import type { Release } from "./releases.ts";
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 	changes: NonNullable<Release["added"]>;
 }
 const { title, changes } = Astro.props;
+const between = text("common-between");
 
 /** `1176` is an Issue of 4rtofl/Gasho.Epic, and `GPUI#25` a pull request of 4rtofl/Gasho.GPUI. */
 const link = (ref: number | string) => {
@@ -24,12 +26,12 @@ const link = (ref: number | string) => {
 <h3>{title}</h3>
 <ul>
 	{
-		changes.map(({ text, in: places = [], by, refs = [] }) => (
+		changes.map(({ text: says, in: places = [], by, refs = [] }) => (
 			<li data-change>
-				<p>{text}</p>
+				<p>{says}</p>
 				<p class="meta">
-					{places.length > 0 && <span>{places.join("・")}</span>}
-					<span>{by.join("・")}</span>
+					{places.length > 0 && <span>{places.join(between)}</span>}
+					<span>{by.join(between)}</span>
 					{refs.length > 0 && <span class="refs">{refs.map(link).map(({ label, href }) => <a href={href}>{label}</a>)}</span>}
 				</p>
 			</li>

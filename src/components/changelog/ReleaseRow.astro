@@ -6,6 +6,7 @@
 // One version: a line that opens to its changes. The dots are on the lines of those who made it (pages/changelog.astro).
 import Plus from "@lucide/astro/icons/plus";
 import { type Author, authors } from "../../authors.ts";
+import { text } from "../../texts.ts";
 import Changes from "./Changes.astro";
 import type { Release } from "./releases.ts";
 
@@ -18,6 +19,8 @@ interface Props {
 const { id, version, release, by } = Astro.props;
 const { summary, major, added = [], fixed = [], internal } = release;
 const changes = added.length + fixed.length;
+const between = text("common-between");
+const aside = { count: internal?.refs.length ?? 0, names: internal?.by.join(between) ?? "" };
 ---
 
 {
@@ -32,14 +35,14 @@ const changes = added.length + fixed.length;
 				{by.map((author) => <span class="dot" style={`--line-number: ${authors.indexOf(author)}`} aria-hidden="true" />)}
 				<span class="version">{version}</span>
 				<span class="summary">{summary}</span>
-				{changes > 1 && <span class="more">ほか {changes - 1} 件</span>}
-				<span class="by">{by.join("・")}</span>
+				{changes > 1 && <span class="more">{text("changelog-more", { count: changes - 1 })}</span>}
+				<span class="by">{by.join(between)}</span>
 				<Plus size={16} />
 			</summary>
 			<div class="changes">
-				{added.length > 0 && <Changes title="追加・改善" changes={added} />}
-				{fixed.length > 0 && <Changes title="修正" changes={fixed} />}
-				{internal && <p class="internal">{changes > 0 && "ほかに"}開発環境の変更 {internal.refs.length} 件（{internal.by.join("・")}）</p>}
+				{added.length > 0 && <Changes title={text("changelog-added")} changes={added} />}
+				{fixed.length > 0 && <Changes title={text("changelog-fixed")} changes={fixed} />}
+				{internal && <p class="internal">{changes > 0 ? text("changelog-internal-more", aside) : text("changelog-internal", aside)}</p>}
 			</div>
 		</details>
 	)

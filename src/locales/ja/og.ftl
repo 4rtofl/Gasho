@@ -19,10 +19,6 @@ og-how-agents = Claude Code・Codex
 og-agents = 複数の<br>エージェントを<br>同じ画面で操作
 og-agents-readme = README の手順
 
-og-machines = パソコンを<br>閉じても<br>作業を継続
-og-machines-sessions = { $count } つのセッション
-og-machines-closed = 閉じている
-
 # What starts an agent, with what it does then (-does).
 og-automations = レビューや CI を<br>トリガーに<br>自動実行
 og-automations-morning = 平日の朝

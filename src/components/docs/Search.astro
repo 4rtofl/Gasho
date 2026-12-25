@@ -32,7 +32,7 @@ const said = Array.from({ length: 9 }, (_, count) =>
 
 <script>
 	import type { Part } from "./index.ts";
-	import { search } from "./search.ts";
+	import { type Found, search } from "./search.ts";
 
 	const dialog = document.querySelector<HTMLDialogElement>("dialog.search");
 	const input = dialog?.querySelector("input");
@@ -68,15 +68,20 @@ const said = Array.from({ length: 9 }, (_, count) =>
 			);
 		const show = async () => {
 			const typed = input.value;
-			if (typed.trim() === "") {
+			const letters = typed.trim().length;
+			let found: Found[] = [];
+			if (letters > 0) {
+				const url = dialog.dataset["parts"] ?? "";
+				parts ??= fetch(url).then((response) => response.json());
+				found = search(await parts, typed, said.length - 1);
+				if (input.value !== typed) return;
+			}
+			// One letter is only the beginning of what will be typed.
+			if (found.length === 0 && letters < 2) {
 				list.replaceChildren(...pages);
 				none.hidden = true;
 				says.textContent = "";
 			} else {
-				const url = dialog.dataset["parts"] ?? "";
-				parts ??= fetch(url).then((response) => response.json());
-				const found = search(await parts, typed, said.length - 1);
-				if (input.value !== typed) return;
 				list.replaceChildren(
 					...found.map(({ part, heading, excerpt }) => {
 						const option = template.content.firstElementChild?.cloneNode(true) as HTMLAnchorElement;

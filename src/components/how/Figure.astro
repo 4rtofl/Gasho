@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // What goes through which part of Gasho, on whose machine. One thing after another lights its way, and pressing a number
-// of machines moves the machines around the parts (script.ts). Without scripts, the first thing's way is lit.
+// of machines moves the machines around the parts (script.ts) and says how to install Gasho on so many. Without scripts,
+// the first thing's way is lit.
 import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
@@ -27,14 +28,14 @@ import {
 import { type Kept, type Thing, things } from "./things.ts";
 
 type Name = [name: string, does: string, short?: string];
-const app: Name = [text("machines-app"), text("how-it-works-app-does")];
-const daemon: Name = [text("machines-daemon"), text("how-it-works-daemon-does")];
+const app: Name = [text("common-app"), text("how-it-works-app-does")];
+const daemon: Name = ["gasho-daemon", text("how-it-works-daemon-does")];
 const agent = text("how-it-works-agents");
 /** What the parts are, with what the narrow boxes of a slim page say instead. */
 const names: Record<Part, Name> = {
 	app,
 	app2: app,
-	server: [text("machines-server"), text("how-it-works-server-does")],
+	server: [text("common-server"), text("how-it-works-server-does")],
 	daemon,
 	agent: [agent, text("how-it-works-agents-first")],
 	daemon2: daemon,
@@ -45,7 +46,7 @@ const names: Record<Part, Name> = {
 };
 /** Whose the machines are, for each number of them that has the machine. On a slim page, only a short name fits beside the line. */
 const owners = (shape: Shape): Record<Machine, Partial<Record<Setup, string>>> => ({
-	first: { one: text("how-it-works-one-machine"), two: text("machines-at-hand"), many: text("sample-home-mac") },
+	first: { one: text("how-it-works-one-machine"), two: text("common-at-hand"), many: text("sample-home-mac") },
 	home: {
 		two: shape === "wide" ? text("how-it-works-always-on") : text("how-it-works-always-on-short"),
 		many: "mac-mini",
@@ -96,10 +97,28 @@ const said: Record<Thing["id"], { name: string; goes: Said; kept: Said; outside:
 	},
 };
 
-const setups: { id: Setup; name: string }[] = [
-	{ id: "one", name: text("how-it-works-one") },
-	{ id: "two", name: text("how-it-works-two") },
-	{ id: "many", name: text("how-it-works-many") },
+const setups: { id: Setup; name: string; says: string; link: string; href: string }[] = [
+	{
+		id: "one",
+		name: text("how-it-works-one"),
+		says: text("how-it-works-one-says"),
+		link: text("how-it-works-one-link"),
+		href: "/docs/",
+	},
+	{
+		id: "two",
+		name: text("how-it-works-two"),
+		says: text("how-it-works-two-says"),
+		link: text("how-it-works-two-link"),
+		href: "/download/#installer",
+	},
+	{
+		id: "many",
+		name: text("how-it-works-many"),
+		says: text("how-it-works-many-says"),
+		link: text("how-it-works-many-link"),
+		href: "/docs/daemon-setup/#インストールする",
+	},
 ];
 const setup = "two";
 const shapes: Shape[] = ["wide", "slim"];
@@ -113,7 +132,7 @@ const away = unreached(lit);
 const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
 ---
 
-<div class="how" data-setup={setup} data-kept={JSON.stringify(kept)}>
+<div class="how" id="choose" data-setup={setup} data-kept={JSON.stringify(kept)}>
 	<div class="choices">
 		<div class="group" role="radiogroup" aria-label={text("how-it-works-choose-data")}>
 			<span class="label">{text("how-it-works-choices-data")}</span>
@@ -221,6 +240,18 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 			})
 		}
 	</div>
+
+	<div class="rows" aria-live="polite">
+		{
+			setups.map(({ id, name, says, link, href }) => (
+				<section class:list={["row", "install", { chosen: id === setup }]} data-install={id}>
+					<h2>{name}</h2>
+					<p>{says}</p>
+					<a href={href}>{link}</a>
+				</section>
+			))
+		}
+	</div>
 </div>
 
 <script>
@@ -231,6 +262,7 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 <style>
 	.how {
 		overflow: clip;
+		scroll-margin-top: 14px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 16px;
 		background: var(--inset);
@@ -457,6 +489,22 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		text-wrap: wrap;
 		word-break: normal;
 	}
+	.install {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 4px 32px;
+		padding: 16px 26px 18px;
+	}
+	.install a {
+		font-size: 15px;
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.install a:hover {
+		text-decoration-color: currentColor;
+	}
 	@media (max-width: 1000px) {
 		.wide {
 			display: none;
@@ -529,6 +577,10 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 			margin-top: 5px;
 			font-size: 14px;
 		}
+		.install {
+			align-content: start;
+			padding: 14px 16px 16px;
+		}
 	}
 	/* Nothing can be chosen there: all of them, one under the other. */
 	@media (scripting: none), print {
@@ -549,6 +601,9 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 			clip-path: none;
 			font-size: 17px;
 			font-weight: 620;
+		}
+		.install h2 {
+			padding: 0;
 		}
 	}
 </style>

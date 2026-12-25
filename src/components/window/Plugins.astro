@@ -11,10 +11,10 @@ import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Search from "@lucide/astro/icons/search";
 import { text } from "../../texts.ts";
-import { monogram, plugins } from "../plugins/catalog.ts";
+import { monogram, type PluginId, plugins } from "../plugins/catalog.ts";
 import { during } from "./scenes.ts";
 
-const installed = ["ok", "word-meaning"];
+const installed: PluginId[] = ["ok", "word-meaning"];
 const fold = (name: string) => name.toLowerCase();
 const found = plugins.toSorted((a, b) => (fold(a.name) < fold(b.name) ? -1 : 1));
 const genres = [
@@ -27,23 +27,6 @@ const genres = [
 	text("window-plugins-themes"),
 	text("window-plugins-others"),
 ];
-/** Of 4rtofl/Gasho.Plugins in December 2026. */
-const versions: Record<string, string> = {
-	"ayu-dark": "1.0.4",
-	conversession: "1.1.0",
-	git: "1.2.0",
-	github: "2.2.0",
-	"github-implement": "1.12.4",
-	"github-review": "1.42.4",
-	"just-chat": "1.3.0",
-	kaimami: "1.2.0",
-	kanban: "1.3.8",
-	ok: "1.3.2",
-	"remote-control-shell": "1.1.3",
-	"session-list-rewind": "1.1.0",
-	"vscode-dark-2026": "1.0.4",
-	"word-meaning": "1.2.1",
-};
 ---
 
 <div class="page">
@@ -62,12 +45,12 @@ const versions: Record<string, string> = {
 	</div>
 	<div class="cards">
 		{
-			found.map(({ id, name, genre, does, permissions }) => (
+			found.map(({ id, name, version, genre, does, permissions }) => (
 				<div class="card" data-spot={id}>
 					<div class="name"><span class="mark">{monogram(name)}</span><span><b>{name}</b><small>{genre}</small></span></div>
 					<div class="does">{does}</div>
 					<div class="bottom">
-						{versions[id] && <span>v{versions[id]}</span>}
+						<span>v{version}</span>
 						{permissions && <span class="chip"><Lock />{text("window-plugins-permissions", { count: Object.keys(permissions).length })}</span>}
 						{id === "kanban" ? (
 							<>

@@ -8,7 +8,6 @@ import { text } from "../texts.ts";
 export const pages = {
 	customize: { label: text("pages-customize"), href: "/customize/" },
 	agents: { label: text("pages-agents"), href: "/agents/" },
-	machines: { label: text("pages-machines"), href: "/machines/" },
 	automations: { label: text("pages-automations"), href: "/automations/" },
 	screen: { label: text("pages-screen"), href: "/screen/" },
 	how: { label: text("pages-how"), href: "/how-it-works/" },

@@ -155,9 +155,18 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				const input = (value) => document.querySelector(`.choices [value="${value}"]`);
 				const { os } = document.documentElement.dataset;
 				if (os) input(os).checked = true;
+				let moved = false;
 				const place = () => {
-					input("here").disabled = input("windows").checked;
-					if (input("here").disabled) input("there").checked = true;
+					const only = input("windows").checked;
+					if (only && input("here").checked) {
+						input("there").checked = true;
+						moved = true;
+					} else if (!only && moved) {
+						// Back from Windows, to what was chosen before it.
+						input("here").checked = true;
+						moved = false;
+					}
+					input("here").disabled = only;
 				};
 				// A link to a part that only one of the places has.
 				if (["#remote", "#installer"].includes(location.hash)) input("there").checked = true;

@@ -41,6 +41,6 @@ pricing-same = <span class="phrase">どのプランでも</span><span class="phr
 pricing-same-says = 会員登録も、クレジットカードの登録も不要です。
 pricing-other = Gasho 以外にかかる費用
 pricing-agents = エージェントの料金
-pricing-agents-text = 提供元に払う、プランか API の料金。<a href="/faq/#tokens">Gasho が会話の見出しを作る分</a>も含まれます。
+pricing-agents-text = 提供元に払う、プランか API の料金。<a href="/docs/usage/#会話の表示">Gasho が会話の見出しを作る分</a>も含まれます。
 pricing-vps = マシンの費用
 pricing-vps-text = VPS を使う場合の料金。手元の Mac や Linux なら不要です。

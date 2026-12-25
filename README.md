@@ -46,7 +46,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 | Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
 | プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-<ID>.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
-| ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` にも追加する                                                                                    |
+| ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` と、`src/data/published.txt` にも追加する                                                       |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
 | リンクを共有したときの画像                | `src/og/pages.ts`。ページのタイトルを変更したら、このファイルのタイトルも変更する。プラグインを追加した場合は `plugins.ts` にも絵を追加する（ないとビルドが失敗する）。Docs の画像は、タイトルと見出しから生成する |
 | サイトのアイコン                          | `public/icon.svg`。左手と右手を別のグループに分けている。iPhone のホーム画面用の PNG は、ビルド時に `src/pages/apple-touch-icon.png.ts` がこのファイルから生成する                                                 |
@@ -74,15 +74,20 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 - `src/locales.ts`：`src/locales/` の識別子が、ない・使われていない・重なっている場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/sentences.ts`：Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/phrases.ts`：見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
-- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる
+- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる
+- `src/parts.ts`：エラーが表示されないまま図や見た目が壊れる、次の書き方を検出し、直すファイルを表示して、ビルドを失敗させる
+  - ほかのコンポーネントの要素に当たる CSS と、どの要素にも当たらない CSS（`src/selectors.ts` が、生成した HTML と照らし合わせる）
+  - 動く図の場面（`press` と `look`）が指す `data-spot` が、図の中にない
+  - 同じページに、中身の違う `@keyframes` や、同じ `id`・選択肢の `name` が 2 つある
 - `src/sections.ts`：各ページのセクションを Docs の検索対象に追加する
+- `src/finds.ts`：Docs とトラブルシューティングの検索で、よく使われる語の結果が 2 件目までに出ない場合に、語と結果を表示し、ビルドを失敗させる
 - `src/fonts.ts`：使用する文字だけを含むフォントを生成し、ページごとに埋め込む。太さは 400 から 700 まで使える。`npm run dev` では、npm のフォントをそのまま使う
 
 ### コンポーネントを使うとき
 
 - セクションの見出し・説明の 1 文・リンクには `src/components/SectionHead.astro` を使う。説明は、見出しと図を見ても分からないことだけを書く
-- 横に長い表には `src/components/Table.astro` を使う。狭い画面では、1 行ごとに分けて表示される
 - コマンドを載せるページには `src/components/Copy.astro` を置く。すべての `pre` にコピーボタンが付く
+- ほかのコンポーネントの要素を `:global()` で選ぶときは、`.card :global(b)` のように、自分のクラスから書く。どのコンポーネントにも当てる CSS は、`<style is:global>` か `src/styles/global.css` に書く
 - 画面に固定する要素（`position: sticky`）は、`top` に `var(--over, 0px)` を加える。上にスクロールしたときに表示されるヘッダー（`src/components/header.ts`）と重ならなくなる
 
 ## Gasho の新しいバージョンが公開されたら
@@ -113,7 +118,7 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 
 ```ftl
 # @until 4rtofl/Gasho.Epic#1565
-faq-windows-answer = アプリは Windows でも使えます。ただし、…
+faq-os-answer = アプリは Mac・Windows・Linux で使えます。…
 faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{ $webPort }</code> で開けます。…
 ```
 
@@ -192,14 +197,15 @@ v1.122:
 | サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                   | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
 | 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro` | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
 | 画面操作の対応 OS                                           | `docs/screen.md`                                                 | Gasho.Senju の README                                                                  |
-| エージェントを実行できる OS                                 | `src/locales/ja/machines.ftl`・`docs/getting-started.md`         | Gasho.Daemon の README                                                                 |
+| エージェントを実行できる OS                                 | `src/locales/ja/how-it-works.ftl`・`docs/getting-started.md`     | Gasho.Daemon の README                                                                 |
 | インストールのコマンド                                      | `src/install.ts`                                                 | 各リポジトリの `scripts/install.sh`                                                    |
-| 登録コードの使用回数 1 回                                   | `download.astro`・`how-it-works.astro`・`docs/`                  | Gasho.Hub の `go/internal/auth/auth.go`                                                |
+| 登録コードの使用回数 1 回                                   | `download.astro`・`docs/`                                        | Gasho.Hub の `go/internal/auth/auth.go`                                                |
 | 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                             | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                   | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
 | LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`                   | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`       | Gasho.Senju の `core/src/record.rs`                                                    |
 | エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| アプリを更新する手順                                        | `docs/usage.md`                                                  | [Gasho.Epic#1752](https://github.com/4rtofl/Gasho.Epic/issues/1752) が閉じたら見直す   |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
 
 「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。

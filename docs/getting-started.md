@@ -43,7 +43,7 @@ Gasho は ADE（Agentic Development Environment）、つまり AI エージェ�
 
 この手順では、3 つとも同じマシンにインストールします。Gasho サーバーと `gasho-daemon` のインストール先はホームフォルダーなので、`sudo` は不要です。
 
-- エージェントを実行するマシンがスリープすると、[作業も停止します](https://gasho.app/machines/#stops)
+- エージェントを実行するマシンがスリープすると、[作業も停止します](https://gasho.app/how-it-works/#stops)
 - Windows のパソコンから操作する場合は、手順 1 と 2 を Mac か Linux のマシンで、手順 3 を Windows で行います
 - アプリの画面では、`gasho-daemon` をインストールしたマシンは「working server」と表示されます
 

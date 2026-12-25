@@ -3,12 +3,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What goes on and what stops, before, while and after something of Gasho is away: a line for the work and one for the
-// app. A line that is whole goes on, and a broken one has stopped. All of it is in docs/daemon-setup.md.
+// What goes on and what stops, before, while and after a machine is away: a line for the work and one for the app. A line
+// that is whole goes on, and a broken one has stopped. What the programs alone do is in docs/daemon-setup.md, too.
 import { text } from "../../texts.ts";
 
 type Part = { on: boolean; text?: string | undefined };
-interface Happening {
+interface Stop {
 	name: string;
 	/** The answer in short. */
 	short: string;
@@ -17,75 +17,58 @@ interface Happening {
 const on = (text?: string): Part => ({ on: true, text });
 const off = (text?: string): Part => ({ on: false, text });
 
-const happenings: Happening[] = [
+const stops: Stop[] = [
 	{
-		name: text("machines-computer"),
-		short: text("machines-computer-short"),
+		name: text("how-it-works-stops-computer"),
+		short: text("how-it-works-stops-computer-short"),
 		lines: [
-			{ of: text("machines-work"), work: true, during: on(), after: on() },
+			{ of: text("how-it-works-stops-work"), work: true, during: on(), after: on() },
 			{
-				of: text("machines-app"),
-				during: off(text("machines-computer-while")),
-				after: on(text("machines-computer-after")),
+				of: text("common-app"),
+				during: off(text("how-it-works-stops-computer-while")),
+				after: on(text("how-it-works-stops-computer-after")),
 			},
 		],
 	},
 	{
-		name: text("machines-hub"),
-		short: text("machines-hub-short"),
+		name: text("how-it-works-stops-sleep"),
+		short: text("how-it-works-stops-sleep-short"),
 		lines: [
-			{ of: text("machines-work"), work: true, during: on(), after: on() },
-			{ of: text("machines-app"), during: off(text("machines-hub-while")), after: on(text("machines-hub-after")) },
-		],
-	},
-	{
-		name: text("machines-update"),
-		short: text("machines-update-short"),
-		lines: [
-			{ of: text("machines-claude"), work: true, during: on(), after: on() },
+			{ of: text("how-it-works-stops-work"), work: true, during: off(), after: on() },
 			{
-				of: text("machines-others"),
-				work: true,
-				during: off(text("machines-update-while")),
-				after: on(text("machines-update-after")),
+				of: text("common-app"),
+				during: off(text("how-it-works-stops-sleep-while")),
+				after: on(text("how-it-works-stops-sleep-after")),
 			},
 		],
 	},
 	{
-		name: text("machines-sleep"),
-		short: text("machines-sleep-short"),
-		lines: [
-			{ of: text("machines-work"), work: true, during: off(), after: on() },
-			{ of: text("machines-app"), during: off(text("machines-sleep-while")), after: on(text("machines-sleep-after")) },
-		],
-	},
-	{
-		name: text("machines-restart"),
-		short: text("machines-restart-short"),
+		name: text("how-it-works-stops-restart"),
+		short: text("how-it-works-stops-restart-short"),
 		lines: [
 			{
-				of: text("machines-claude"),
+				of: text("how-it-works-stops-claude"),
 				work: true,
-				during: off(text("machines-restart-claude-while")),
-				after: off(text("machines-restart-claude-after")),
+				during: off(text("how-it-works-stops-restart-claude-while")),
+				after: off(text("how-it-works-stops-restart-claude-after")),
 			},
 			{
-				of: text("machines-others"),
+				of: text("how-it-works-stops-others"),
 				work: true,
-				during: off(text("machines-restart-others-while")),
-				after: on(text("machines-restart-others-after")),
+				during: off(text("how-it-works-stops-restart-others-while")),
+				after: on(text("how-it-works-stops-restart-others-after")),
 			},
 		],
 	},
 ];
-const phases = [text("machines-before"), text("machines-while"), text("machines-after")];
+const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-while"), text("how-it-works-stops-after")];
 ---
 
-<div class="happens">
+<div class="stops">
 	<div class="heads" aria-hidden="true"><span></span><div class="line"><span></span>{phases.map((phase) => <span>{phase}</span>)}</div></div>
 	<ol>
 		{
-			happenings.map(({ name, short, lines }) => (
+			stops.map(({ name, short, lines }) => (
 				<li>
 					<div><h3>{name}</h3><p>{short}</p></div>
 					<div class="lines">
@@ -93,7 +76,7 @@ const phases = [text("machines-before"), text("machines-while"), text("machines-
 							<div class:list={["line", { work }]}>
 								<b>{of}</b>
 								{[on(), during, after].map((part, i) => (
-									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? text("machines-goes-on") : text("machines-stopped"))}</span>{part.text}</div>
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? text("how-it-works-stops-goes-on") : text("how-it-works-stops-stopped"))}</span>{part.text}</div>
 								))}
 							</div>
 						))}
@@ -122,7 +105,7 @@ const phases = [text("machines-before"), text("machines-while"), text("machines-
 		font-size: 13px;
 	}
 	li {
-		padding: 26px 0 28px;
+		padding: 24px 0;
 		border-top: 1px solid var(--rule);
 	}
 	li:last-child {
@@ -141,7 +124,7 @@ const phases = [text("machines-before"), text("machines-while"), text("machines-
 	.lines {
 		display: grid;
 		align-content: start;
-		gap: 22px;
+		gap: 18px;
 		padding-top: 4px;
 	}
 	.line {

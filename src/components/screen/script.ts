@@ -167,7 +167,7 @@ export function run(root: HTMLElement) {
 			player.follow(i);
 		}
 		if (pictures.getBoundingClientRect().bottom > innerHeight)
-			root.scrollIntoView({ behavior: motion.welcome ? "smooth" : "auto" });
+			root.scrollIntoView({ behavior: motion.welcome ? "auto" : "instant" });
 	};
 
 	for (const [i, radio] of radios.entries()) {

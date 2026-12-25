@@ -3,43 +3,32 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /**
- * Whether figures may move, on every page and also the next time. They do, but not where the system asks for less motion.
- * There they wait until the reader presses a button that plays something. A press on one that stops holds everywhere.
+ * Whether figures may move, on every page and also the next time. They do until the reader presses a button that stops
+ * one, also where the system asks for less motion: a figure that stands still there does not tell that it can move. What
+ * moves the page itself (scrolling, going to another page) does follow the system.
  */
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const KEY = "motion";
-/** `plays` is only for where the system asks for less motion. */
-type Said = "plays" | "stopped" | undefined;
+const STOPPED = "stopped";
 
-function read(): Said {
-	try {
-		const said = localStorage.getItem(KEY);
-		return said === "plays" || said === "stopped" ? said : undefined;
-	} catch {
-		// Storage can be blocked. Then it holds for the page.
-		return said;
-	}
-}
-
-let said: Said;
-said = read();
 const listeners = new Set<(welcome: boolean) => void>();
-const isWelcome = () => (said ? said === "plays" : !calm.matches);
-let welcome = isWelcome();
+let welcome = true;
 
-function tell() {
-	if (welcome === isWelcome()) return;
-	welcome = !welcome;
+function tell(next: boolean) {
+	if (welcome === next) return;
+	welcome = next;
 	for (const listener of listeners) listener(welcome);
 }
-/** In another tab, or while the page was away. */
+/** What was pressed the last time, in another tab, or while the page was away. */
 function hear() {
-	said = read();
-	tell();
+	try {
+		tell(localStorage.getItem(KEY) !== STOPPED);
+	} catch {
+		// Storage can be blocked. Then it holds for the page.
+	}
 }
+hear();
 addEventListener("storage", hear);
 addEventListener("pageshow", ({ persisted }) => persisted && hear());
-calm.addEventListener("change", tell);
 
 export const motion = {
 	get welcome() {
@@ -48,12 +37,10 @@ export const motion = {
 	/** The reader has pressed play, or stop. */
 	ask(plays: boolean) {
 		if (plays === welcome) return;
-		// Where nothing asks for less motion, nothing is kept, so that it does not count once the system does.
-		said = plays ? (calm.matches ? "plays" : undefined) : "stopped";
 		try {
-			said ? localStorage.setItem(KEY, said) : localStorage.removeItem(KEY);
+			plays ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, STOPPED);
 		} catch {}
-		tell();
+		tell(plays);
 	},
 	onChange(listener: (welcome: boolean) => void) {
 		listeners.add(listener);

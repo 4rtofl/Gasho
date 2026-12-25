@@ -63,7 +63,7 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 - 選択肢がある図は、押された場面から続ける（`pick()`）。文字や数を入力する図は、入力している間は自動で切り替えない（`hold()`）
 - 場面が替わっても図の高さを変えない。文の長さが違う場合は `src/components/film/reserve.ts` で一番高い場面にそろえる
 - JavaScript が動作しない環境でも、静止した状態で内容が伝わるようにする
-- アニメーションの CSS は、`prefers-reduced-motion` ではなく `[data-on]` を条件にする。「視差効果を減らす」を設定している人には自動再生せず、「再生」を押すと、すべてのページの図が動く。「停止」と「再生」のどちらを押したかは、次に開いたときも残る（`src/components/film/motion.ts`）
+- アニメーションの CSS は、`prefers-reduced-motion` ではなく `[data-on]` を条件にする。図は「視差効果を減らす」を設定していても自動で動く。「停止」を押すと、すべてのページの図が止まり、次に開いたときも止まったままになる（`src/components/film/motion.ts`）
 
 画面に図が 2 つ以上ある場合は、一番よく見えている 1 つだけが動きます（`src/components/film/turn.ts`）。
 

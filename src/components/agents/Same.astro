@@ -3,8 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window with a session of each agent: the same screen for all, but for what the agent has not. Which one is
-// open is a radio button, so it needs no script.
+// The app's window with a session of each agent, one after another: the same screen for all, but for what the agent has
+// not. Which one is open is a radio button, so without scripts it can be chosen, too.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Bell from "@lucide/astro/icons/bell";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
@@ -15,6 +15,8 @@ import FolderOpen from "@lucide/astro/icons/folder-open";
 import List from "@lucide/astro/icons/list";
 import Plus from "@lucide/astro/icons/plus";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 import { repositories } from "../home/sample.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
 import { menu } from "../window/menu.ts";
@@ -28,6 +30,7 @@ const [repository] = repositories;
 		<legend>エージェント</legend>
 		{agents.map(({ id, name, session }, i) => <label><input type="radio" name="agent" value={id} checked={i === 0} /><AgentMark agent={id} /><span>{name}<small>{session}</small></span></label>)}
 	</fieldset>
+	<div class="progress"><Controls choices scenes={agents.map(({ name, differs }) => ({ name, length: reading(...differs) }))} /></div>
 	<div class="window" aria-hidden="true">
 		<div class="sidebar">
 			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
@@ -68,14 +71,22 @@ const [repository] = repositories;
 	<div class="differs" aria-live="polite">{agents.map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}</div>
 </div>
 
+<script>
+	import { loopChoices } from "../film/loop.ts";
+	for (const root of document.querySelectorAll<HTMLElement>(".same")) loopChoices(root);
+</script>
+
 <style>
 	fieldset {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 10px;
-		margin: 0 0 14px;
+		margin: 0;
 		padding: 0;
 		border: 0;
+	}
+	.progress {
+		padding-bottom: 16px;
 	}
 	legend {
 		position: absolute;

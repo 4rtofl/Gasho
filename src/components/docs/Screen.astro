@@ -3,8 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window with a number on each part, over the list of docs/usage.md that says what they are (the slot). The
-// part of the item under the pointer is lit, and the other way round.
+// The app's window with a number on each part, over the list of docs/usage.md that says what they are (the slot). One
+// part after another is lit, and its item with it: by itself, under the pointer, or as the list goes by.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
@@ -23,14 +23,24 @@ import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 import { reactions } from "../home/sample.ts";
 import { menu } from "../window/menu.ts";
 
 interface Props {
 	/** Without the numbers: the items of the list say in `data-about` which part they are about. */
 	bare?: boolean;
+	/** What the items of the list are called, where they do not begin with a name of their own. */
+	names?: readonly string[];
 }
-const { bare } = Astro.props;
+const { bare, names } = Astro.props;
+const list = await Astro.slots.render("default");
+const scenes = [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(([, item = ""], i) => {
+	const name = names?.[i] ?? item.match(/<strong>(.*?)<\/strong>/s)?.[1];
+	if (!name) throw new Error(`画面の図の ${i + 1} 番目の項目に、名前がありません`);
+	return { name, length: reading(item) };
+});
 const repositories = [
 	{
 		name: "sample-app",
@@ -52,6 +62,7 @@ const limits = [
 ---
 
 <div class:list={["screen", { bare }]}>
+	<div class="view">
 	<div class="window" aria-hidden="true">
 		<div class="sidebar">
 			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
@@ -102,7 +113,9 @@ const limits = [
 		</div>
 		<i class="light"></i>
 	</div>
-	<slot />
+	<Controls choices scenes={scenes} />
+	</div>
+	<Fragment set:html={list} />
 </div>
 
 <script>
@@ -556,17 +569,20 @@ const limits = [
 		box-shadow: inset 0 0 0 1px var(--rule-strong);
 		color: var(--ink-soft);
 	}
-	/* The window stays while the list goes by under it, and what goes by is not seen around it. */
-	.window {
+	/* It stays while the list goes by under it, and what goes by is not seen around it. */
+	.view {
 		position: sticky;
 		top: calc(var(--over, 0px) + 8px);
 		z-index: 1;
-		box-shadow:
-			0 0 0 1px var(--rule-strong),
-			0 0 0 12px var(--paper);
+		background: var(--paper);
+		box-shadow: 0 0 0 12px var(--paper);
 	}
-	@media (max-height: 700px) and (min-width: 561px) {
-		.window {
+	.window {
+		position: relative;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+	}
+	@media (max-height: 760px) and (min-width: 561px) {
+		.view {
 			position: relative;
 		}
 	}
@@ -595,8 +611,8 @@ const limits = [
 			display: none;
 		}
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.screen :global(li) {
+	.screen[data-on] {
+		:global(li) {
 			transition: color 0.2s;
 		}
 		.light {

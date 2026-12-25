@@ -8,9 +8,6 @@
 
 plugins-about = Gasho に機能を追加したり、サイドバーの一覧や画面の配色を変えたりするプラグインの一覧です。TypeScript か Rust で自作することもできます。
 plugins-lead = Gasho に画面や機能を追加したり、配色を変えたりできます。
-# Where the system asks for less motion, a button starts the pictures.
-plugins-moves-start = アニメーションを再生
-plugins-moves-stop = アニメーションを停止
 
 plugins-group-pulls = Issue と PR を扱う
 plugins-group-beside = 会話しながら使う

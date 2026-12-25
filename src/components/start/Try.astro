@@ -4,8 +4,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-// The first work with the app, done by pressing its buttons. What a screen shows is in elements that name the screens
-// they are on (`on`), and the script hides the others. Without scripts, the first screen is there with all the steps.
+// The first work with the app. It goes on by itself, or by pressing its buttons. What a screen shows is in elements that
+// name the screens they are on (`on`), and the script hides the others. Without scripts, the first screen is there with
+// all the steps.
 import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
@@ -25,10 +26,15 @@ import Send from "@lucide/astro/icons/send";
 import Settings from "@lucide/astro/icons/settings";
 import ShieldEllipsis from "@lucide/astro/icons/shield-ellipsis";
 import Zap from "@lucide/astro/icons/zap";
-import { type Screen, steps } from "./steps.ts";
+import Controls from "../film/Controls.astro";
+import { type Screen, screens, steps, times } from "./steps.ts";
 
 const first: Screen = "write";
 const on = (...ids: Screen[]) => ({ "data-on": ids.join(" "), hidden: !ids.includes(first) });
+const scenes = steps.map(({ title }, i) => ({
+	name: title,
+	length: times.reduce((sum, time, at) => sum + (screens[at]?.step === i ? time : 0), 0),
+}));
 /** The session of the first work, and that of the one that asks. */
 const login: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel", "waits"];
 const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
@@ -57,7 +63,7 @@ const sessions = [
 		{
 			steps.map(({ title, press, wait, text }, i) => (
 				<li aria-current={i === 0 ? "step" : undefined}>
-					<button type="button" data-step={i}><span class="number">{i + 1}<span class="of"> / {steps.length}</span></span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
+					<button type="button" data-step={i}><span class="number">{i + 1}</span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
 					<div class="about"><div>
 						<p>{press && <b class="press">{press}</b>}{wait && <b class="wait">{wait}</b>}{text}</p>
 						{i === steps.length - 1 && (
@@ -142,7 +148,7 @@ const sessions = [
 					<div><button type="button" class="primary" data-next>許可</button><span class="secondary">今後も許可（Bash(npm test:*)）</span><span class="refuse">拒否</span></div>
 				</div>
 				<div class="composer">
-					<span class="here" aria-hidden="true" {...on("write")}>ここを押すと始まります</span>
+					<span class="here" aria-hidden="true" {...on("write")}>ここを押します</span>
 					<p {...on("write")}>パスワードを間違えるとクラッシュするのを修正して、PR を作って</p>
 					<p {...on("answer")}>{more}</p>
 					<p class="soft" {...on("working", "ask", "testing")}>割り込んで指示する</p>
@@ -221,6 +227,7 @@ const sessions = [
 			</div>
 		</div>
 	</div>
+	<div class="progress"><Controls choices scenes={scenes} /></div>
 	<p class="says" aria-live="polite"></p>
 </div>
 
@@ -232,16 +239,17 @@ const sessions = [
 <style>
 	.try {
 		/* From the top of the page to the window, and a little under it (pages/start.astro). */
-		--above: 259px;
+		--above: 330px;
 		display: grid;
 		grid-template-columns: 292px minmax(0, 1fr);
-		gap: 28px 48px;
+		grid-template-rows: auto 1fr;
+		gap: 0 48px;
 		align-items: start;
 		scroll-margin-top: 14px;
 	}
 	@media (max-height: 860px) {
 		.try {
-			--above: 229px;
+			--above: 300px;
 		}
 	}
 	[hidden] {
@@ -252,6 +260,12 @@ const sessions = [
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.steps {
+		grid-row: 1 / 3;
+	}
+	.progress {
+		grid-column: 2;
 	}
 	.steps li {
 		border-bottom: 1px solid var(--rule);
@@ -277,9 +291,6 @@ const sessions = [
 	}
 	.steps [aria-current] button {
 		font-weight: 620;
-	}
-	.of {
-		display: none;
 	}
 	.says {
 		position: absolute;
@@ -356,11 +367,12 @@ const sessions = [
 			grid-template-rows: 1fr;
 			padding: 0 0 16px 30px;
 		}
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.about {
-			transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+		.progress {
+			display: none;
 		}
+	}
+	.try[data-on] .about {
+		transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 
 	/* The app. Its width is 876 of --u, and it needs 500 of it from top to bottom. */
@@ -460,43 +472,48 @@ const sessions = [
 		outline: 2px solid #51a2ff;
 		outline-offset: calc(7 * var(--u));
 	}
-	@media (prefers-reduced-motion: no-preference) {
+	.try[data-on] {
 		.window button::after {
 			animation: here 1.5s ease-in-out infinite alternate;
 			transition: inset 0.15s;
 		}
-		@keyframes here {
-			from {
-				opacity: 0.3;
-			}
-		}
 		.window :global(.spinner) {
 			animation: turn 0.9s linear infinite;
 		}
-		@keyframes turn {
-			to {
-				rotate: 1turn;
-			}
-		}
-		[data-moved] :is(.answer, .permission, .asking, .now, .request, .activity .tool, .comes, .lists .one) {
+		&[data-moved] :is(.answer, .permission, .asking, .now, .request, .activity .tool, .comes, .lists .one) {
 			animation: try-come 0.35s ease-out backwards;
 		}
-		:is([data-screen="working"], [data-screen="building"]) .activity .tool {
+		&:is([data-screen="working"], [data-screen="building"]) .activity .tool {
 			animation-delay: 0.7s;
 		}
-		:is([data-screen="working"], [data-screen="building"]) .activity .second {
+		&:is([data-screen="working"], [data-screen="building"]) .activity .second {
 			animation-delay: 1.6s;
 		}
 		.comes.second {
 			animation-delay: 0.5s !important;
 		}
-		@keyframes try-come {
-			from {
-				opacity: 0;
-				translate: 0 calc(8 * var(--u));
-			}
+	}
+	.try[data-playing][data-paused] .window :global(*),
+	.try[data-playing][data-paused] .window button::after {
+		animation-play-state: paused !important;
+	}
+	@keyframes here {
+		from {
+			opacity: 0.3;
 		}
 	}
+	@keyframes turn {
+		to {
+			rotate: 1turn;
+		}
+	}
+	@keyframes try-come {
+		from {
+			opacity: 0;
+			translate: 0 calc(8 * var(--u));
+		}
+	}
+
 
 	.window small {
 		display: block;
@@ -1004,47 +1021,45 @@ const sessions = [
 	/* On a phone, the sidebar or the screen: what the step is about. The text of the step is above the window. */
 	@media (max-width: 1000px) {
 		.try {
+			grid-template-rows: none;
 			grid-template-columns: minmax(0, 1fr);
-			gap: 16px;
+			gap: 12px;
+		}
+		/* The button and the name of the step first. What it says is as high for all of them. */
+		.progress,
+		.steps {
+			grid-area: auto;
+		}
+		.progress {
+			order: -1;
+		}
+		.steps {
+			display: grid;
+			align-items: end;
+			min-height: 84px;
+		}
+		.steps li {
+			grid-area: 1 / 1;
+			border: 0 !important;
 		}
 		.steps li:not([aria-current]) {
+			visibility: hidden;
+		}
+		.steps button[data-step] {
 			display: none;
-		}
-		.steps li,
-		.steps li:first-child {
-			border: 0;
-		}
-		.steps button {
-			padding: 0 0 4px;
-			font-size: 17px;
-		}
-		.number {
-			width: auto;
-			margin-right: 14px;
-		}
-		.of {
-			display: inline;
-			color: var(--ink-soft);
-			font-weight: 400;
 		}
 		.about,
 		[aria-current] .about {
-			min-height: 84px;
 			padding: 0;
+		}
+		.steps li:not([aria-current]) .about {
+			grid-template-rows: 1fr;
 		}
 		.window {
 			max-height: none;
 		}
 	}
 	@media (max-width: 700px) {
-		.about,
-		[aria-current] .about {
-			min-height: 138px;
-		}
-		[data-screen="write"] [aria-current] .about {
-			min-height: 0;
-			padding-bottom: 4px;
-		}
 		.window {
 			aspect-ratio: 350 / 520;
 			max-height: max(400px, 100svh - 186px);
@@ -1053,13 +1068,6 @@ const sessions = [
 			--across: 350;
 			--down: 505;
 			display: block;
-		}
-		/* The first button to press is in sight without going down. */
-		[data-screen="write"] .window {
-			aspect-ratio: 350 / 230;
-		}
-		[data-screen="write"] .app {
-			--down: 230;
 		}
 		/* What to press first takes its place. */
 		.window .nothing {

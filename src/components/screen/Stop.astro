@@ -3,11 +3,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// How to stop what the agent does, on the computer that the reader chooses. All of them are in the page, and the choice
-// is CSS alone, so that it works without scripts and is printed whole.
+// How to stop what the agent does, on one kind of computer after another, or on the one that the reader chooses. All of
+// them are in the page, and the choice is CSS alone, so that it works without scripts and is printed whole.
 import Mouse from "@lucide/astro/icons/mouse";
 import Radio from "@lucide/astro/icons/radio";
 import { glibc } from "../../facts.ts";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 
 const usual = ["Ctrl", "Alt", "Shift", "S"];
 const systems = [
@@ -75,6 +77,7 @@ const systems = [
 			</>
 		))}
 	</div>
+	<div class="progress"><Controls choices scenes={systems.map(({ name, note = "", touched, so = "", mark, needs }) => ({ name, length: reading(note, touched, so, mark, needs) }))} /></div>
 	<div class="all" aria-live="polite">
 		{
 			systems.map(({ id, name, needs, keys, note, touched, so, mark }) => (
@@ -95,6 +98,11 @@ const systems = [
 	</div>
 </div>
 
+<script>
+	import { loopChoices } from "../film/loop.ts";
+	for (const root of document.querySelectorAll<HTMLElement>(".stop")) loopChoices(root);
+</script>
+
 <style>
 	.stop {
 		border: 1px solid var(--rule-strong);
@@ -105,9 +113,12 @@ const systems = [
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 6px;
-		padding: 16px 20px;
-		border-bottom: 1px solid var(--rule);
+		padding: 16px 20px 0;
 		font-size: 14px;
+	}
+	.progress {
+		padding: 0 20px 16px;
+		border-bottom: 1px solid var(--rule);
 	}
 	.choices span {
 		margin: 0 4px 0 14px;
@@ -242,8 +253,11 @@ const systems = [
 		}
 		.choices {
 			gap: 6px 5px;
-			padding: 14px 16px;
+			padding: 14px 16px 0;
 			font-size: 13.5px;
+		}
+		.progress {
+			padding: 0 16px 14px;
 		}
 		label {
 			padding-inline: 10px;
@@ -284,19 +298,9 @@ const systems = [
 			font-size: 17px;
 		}
 	}
-	@media screen and (max-width: 860px) {
-		/* One under the other they are long, and the longest would leave a gap under the rest. */
-		.stop:has([value="macos"]:not(:checked)) [data-computer="macos"],
-		.stop:has([value="windows"]:not(:checked)) [data-computer="windows"],
-		.stop:has([value="gnome"]:not(:checked)) [data-computer="gnome"],
-		.stop:has([value="kde"]:not(:checked)) [data-computer="kde"],
-		.stop:has([value="hyprland"]:not(:checked)) [data-computer="hyprland"],
-		.stop:has([value="x11"]:not(:checked)) [data-computer="x11"] {
-			display: none;
-		}
-	}
 	@media print {
-		.choices {
+		.choices,
+		.progress {
 			display: none;
 		}
 		.stop .one[data-computer] {

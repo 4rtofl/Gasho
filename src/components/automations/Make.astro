@@ -3,11 +3,18 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Puts together the words to ask for a Reaction with. Without scripts, those for the first happening are there.
+// Puts together the words to ask for a Reaction with, for one kind of happening after another. Without scripts, those for
+// the first are there.
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 import { asking, command, kinds } from "./make.ts";
 
 const [first] = kinds;
 const [choice] = first?.choices ?? [];
+const scenes = kinds.map((kind) => ({
+	name: kind.name,
+	length: reading(...kind.choices.slice(0, 1).map((choice) => asking(kind, choice))),
+}));
 ---
 
 {
@@ -17,6 +24,7 @@ const [choice] = first?.choices ?? [];
 				{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
 			</div>
 			<div class="words">
+				<div class="progress"><Controls choices scenes={scenes} /></div>
 				<div class="choices" role="radiogroup" aria-label="条件">
 					{first.choices.map(({ name }, i) => <label><input type="radio" name="choice" value={i} checked={i === 0} />{name}</label>)}
 				</div>
@@ -30,37 +38,55 @@ const [choice] = first?.choices ?? [];
 }
 
 <script>
+	import { loop } from "../film/loop.ts";
+	import { reserve } from "../film/reserve.ts";
 	import { asking, command, kinds } from "./make.ts";
 
 	for (const make of document.querySelectorAll<HTMLElement>(".make")) {
-		const choices = make.querySelector(".choices");
+		const choices = make.querySelector<HTMLElement>(".choices");
 		const template = choices?.querySelector("label");
-		make.addEventListener("change", ({ target }) => {
-			if (!(target instanceof HTMLInputElement) || !choices || !template) return;
-			const kind = kinds.find(({ id }) => id === make.querySelector<HTMLInputElement>("[name=kind]:checked")?.value);
-			if (!kind) return;
-			if (target.name === "kind") {
-				choices.replaceChildren(
-					...kind.choices.map(({ name }, i) => {
-						const label = template.cloneNode(true) as HTMLLabelElement;
-						const input = label.querySelector("input") as HTMLInputElement;
-						input.value = String(i);
-						input.checked = i === 0;
-						label.replaceChildren(input, name);
-						return label;
-					}),
-				);
-			}
-			const choice = kind.choices[Number(make.querySelector<HTMLInputElement>("[name=choice]:checked")?.value ?? 0)];
-			if (!choice) return;
-			for (const [name, text] of [
-				["asking", asking(kind, choice)],
-				["command", command(kind, choice)],
-			] as const) {
-				const code = make.querySelector(`[data-${name}] code`);
-				if (code) code.textContent = text;
-			}
+		const radios = [...make.querySelectorAll<HTMLInputElement>("[name=kind]")];
+		if (!choices || !template) continue;
+		const texts = ([["asking", asking], ["command", command]] as const).flatMap(([name, words]) => {
+			const code = make.querySelector<HTMLElement>(`[data-${name}] code`);
+			return code ? [{ code, words }] : [];
 		});
+		const fill = (row: HTMLElement, kind: (typeof kinds)[number]) =>
+			row.replaceChildren(
+				...kind.choices.map(({ name }, i) => {
+					const label = template.cloneNode(true) as HTMLLabelElement;
+					const input = label.querySelector("input") as HTMLInputElement;
+					input.value = String(i);
+					input.checked = i === 0;
+					// To measure it.
+					if (row !== choices) input.removeAttribute("name");
+					label.replaceChildren(input, name);
+					return label;
+				}),
+			);
+		let shown = 0;
+
+		const player = loop(make, {
+			begin(scene) {
+				const kind = kinds[scene];
+				const radio = radios[scene];
+				if (!kind || !radio) return;
+				radio.checked = true;
+				// A condition that the reader has chosen stays while its kind does.
+				if (scene !== shown) fill(choices, kind);
+				shown = scene;
+				const choice = kind.choices[Number(choices.querySelector<HTMLInputElement>(":checked")?.value ?? 0)];
+				if (!choice) return;
+				for (const { code, words } of texts) code.textContent = words(kind, choice);
+			},
+		});
+		make.addEventListener("change", ({ target }) => {
+			const kind = radios.findIndex((radio) => radio === target);
+			player.pick(kind < 0 ? shown : kind);
+		});
+		reserve(choices, kinds.map((kind) => (copy) => fill(copy, kind)));
+		for (const { code, words } of texts)
+			reserve(code, kinds.flatMap((kind) => kind.choices.map((choice) => words(kind, choice))));
 	}
 </script>
 
@@ -110,9 +136,13 @@ const [choice] = first?.choices ?? [];
 		border-color: var(--ink);
 		background: var(--ink);
 	}
+	.progress {
+		margin: -16px 0 18px;
+	}
 	.choices {
 		display: flex;
 		flex-wrap: wrap;
+		align-content: start;
 		gap: 6px;
 		min-height: 34px;
 	}
@@ -150,15 +180,13 @@ const [choice] = first?.choices ?? [];
 		font: 500 15.5px / 1.9 var(--font);
 		white-space: pre-wrap;
 	}
-	/* The words change under the hand: the boxes keep their heights. */
-	[data-asking] {
-		min-height: 87px;
-	}
-	[data-command] {
-		min-height: 128px;
+	/* The boxes keep their heights (reserve.ts). */
+	pre code {
+		display: block;
 	}
 	@media (scripting: none) {
-		.kinds {
+		.kinds,
+		.progress {
 			display: none;
 		}
 	}
@@ -169,6 +197,9 @@ const [choice] = first?.choices ?? [];
 		}
 		.make {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.progress {
+			margin-top: -20px;
 		}
 		.kinds {
 			display: flex;

@@ -110,3 +110,33 @@ export const requests = [
 /** What the visitor may write, until they do. */
 export const label = "変更";
 export const working = "#f6339a";
+
+/**
+ * What the window shows by itself at each depth, one after another, in ms. The numbers are of the themes, the plugins
+ * and the requests above; `now` is what is there before anything moves.
+ */
+export const shows: { now: number; scenes: { name: string; length: number }[] }[] = [
+	{
+		now: 0,
+		scenes: [
+			{ name: "半分ずつ比べる", length: 4500 },
+			{ name: "カスタマイズ後", length: 3500 },
+			{ name: "元の画面", length: 3500 },
+		],
+	},
+	{ now: 1, scenes: themes.map(({ name }) => ({ name, length: 4500 })) },
+	{ now: plugins.length - 1, scenes: plugins.map(({ name }) => ({ name, length: 4500 })) },
+	{
+		now: 1,
+		scenes: [
+			{ name: "変更前", length: 4000 },
+			{ name: "CI が落ちている PR", length: 8000 },
+			{ name: "Draft の PR", length: 8000 },
+		],
+	},
+	{ now: 0, scenes: [label, "差分", "レビュー"].map((name) => ({ name, length: 4000 })) },
+	{ now: 0, scenes: ["ピンク", "青", "紫"].map((name) => ({ name, length: 4000 })) },
+];
+/** Where the line is in the scenes of the first, and the colors in those of the last. */
+export const splits = [47, 8, 92];
+export const ambers = [working, "#2b7fff", "#8e51ff"];

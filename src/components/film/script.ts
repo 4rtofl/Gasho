@@ -62,6 +62,10 @@ export function keystrokes(text: string, letter = 48): number[] {
 /** How long a text takes to be typed, for the time of the beat after it. */
 export const typing = (text: string, letter?: number) => keystrokes(text, letter).at(-1) ?? 0;
 
+/** How long a scene is there for its words to be read, in ms. They may have tags. */
+export const reading = (...words: string[]) =>
+	Math.min(12_000, Math.max(4000, 1500 + words.join("").replace(/<[^>]*>/g, "").length * 70));
+
 type MomentOf<Scenes extends readonly Scene[]> = Extract<Scenes[number]["beats"][number], { moment: string }>["moment"];
 
 /**

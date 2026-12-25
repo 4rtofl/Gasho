@@ -4,30 +4,34 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // A conversation of the terminal goes on in the app: the buttons to press are the app's own. What a step shows names
-// the steps it is on (`on`). It is drawn at its end, where the next request is on its way, and played from the start.
+// the steps it is on (`on`). It is drawn at its end, where the next request is on its way, and played from the start, by
+// itself or by pressing the button that is framed.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import Bell from "@lucide/astro/icons/bell";
-import Check from "@lucide/astro/icons/check";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import Square from "@lucide/astro/icons/square";
 import X from "@lucide/astro/icons/x";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 import { menu } from "../window/menu.ts";
 
 const steps = [
 	{
-		title: "「Gasho に移す」を押す",
-		text: "会話中のフォルダー（worktree）をアプリで開くと、画面の上部に表示されます。",
+		name: "「Gasho に移す」を押す",
+		about: "会話中のフォルダー（worktree）をアプリで開くと、画面の上部に表示されます。",
 	},
 	{
-		title: "ターミナルの会話を終了する",
-		text: "この worktree の会話がすべて終了します。実行中の作業と、バックグラウンドのコマンドも止まります。",
+		name: "ターミナルの会話を終了する",
+		about: "この worktree の会話がすべて終了します。実行中の作業と、バックグラウンドのコマンドも止まります。",
 	},
 	{
-		title: "過去の会話から同じ会話を開く",
-		text: "会話の記録は残っているので、時計のボタンから開けます。Claude は、それまでの内容を引き継いで続けます。",
+		name: "過去の会話から同じ会話を開く",
+		about: "会話の記録は残っているので、時計のボタンから開けます。Claude は、それまでの内容を引き継いで続けます。",
 	},
+	{ name: "同じ会話を続ける", about: "同じ会話を Gasho で開き、次の指示を実行しています。" },
 ];
+const scenes = steps.map(({ name, about }) => ({ name, about, length: 1500 + reading(about) }));
 const last = 5;
 const on = (...at: number[]) => ({ "data-on": at.join(" "), hidden: !at.includes(last) });
 const name = "ログインエラーの修正";
@@ -60,17 +64,7 @@ const others = [
 ---
 
 <div class="move" data-at={last}>
-	<ol>
-		{
-			steps.map(({ title, text }, i) => (
-				<li><span class="number"><b>{i + 1}</b><Check size={14} stroke-width={2.4} /></span><div><b>{title}</b><p>{text}</p></div></li>
-			))
-		}
-	</ol>
-	<div class="says">
-		<p aria-live="polite" data-says>同じ会話を Gasho で開き、次の指示を実行しています。</p>
-		<button type="button" data-again hidden>最初から試す</button>
-	</div>
+	<div class="progress"><Controls scenes={scenes} now={scenes.length - 1} /></div>
 	<div class="both">
 		<div class="terminal">
 			<div class="bar"><i></i><i></i><i></i><span>login-error — zsh</span></div>
@@ -140,99 +134,55 @@ const others = [
 </div>
 
 <script>
+	import { loop } from "../film/loop.ts";
+	import { reserve } from "../film/reserve.ts";
+
+	/** Which steps of the figure are in a scene, and from when, as a share of its time. */
+	const scenes = [[0], [1], [2, 3], [4, 5]];
+	const SECOND = 0.45;
+
+	const put = (within: HTMLElement, at: number) => {
+		for (const part of within.querySelectorAll<HTMLElement>("[data-on]"))
+			part.hidden = !part.dataset.on?.split(" ").includes(String(at));
+	};
+
 	for (const root of document.querySelectorAll<HTMLElement>(".move")) {
-		const items = [...root.querySelectorAll("li")];
-		const says = root.querySelector("[data-says]");
-		const again = root.querySelector<HTMLElement>("[data-again]");
-		const said = says?.textContent ?? "";
-		const last = Number(root.dataset.at);
-		// What each step of the figure is about, among those of the list.
-		const about = [0, 1, 2, 2, 3, 3];
-		let at = last;
-		if (again) again.hidden = false;
-		root.addEventListener("click", ({ target, detail }) => {
-			const button = target instanceof Element && target.closest<HTMLElement>("[data-next], [data-again]");
-			if (!button) return;
-			at = "again" in button.dataset ? 0 : at + 1;
+		let at = Number(root.dataset.at);
+		const show = (next = 0) => {
+			if (next === at) return;
+			at = next;
 			root.dataset.at = String(at);
-			for (const part of root.querySelectorAll<HTMLElement>("[data-on]"))
-				part.hidden = !part.dataset.on?.split(" ").includes(String(at));
-			items.forEach((item, i) => {
-				item.classList.toggle("past", i < (about[at] ?? 0));
-				item.toggleAttribute("aria-current", false);
-				if (i === about[at]) item.setAttribute("aria-current", "step");
-			});
-			if (says)
-				says.textContent =
-					at === last
-						? said
-						: at === last - 1
-							? "同じ会話が開きました。送信ボタンを押すと、続きの指示が送られます。"
-							: "枠で囲まれたボタンを押すと次に進みます。";
-			if (again) again.hidden = at === 0;
+			put(root, at);
+		};
+		const player = loop(root, {
+			still: scenes.length - 1,
+			first: 0,
+			pressed: "[data-next]",
+			begin: (scene) => show(scenes[scene]?.[0]),
+			draw(scene, time, moves, length) {
+				const [first, second = first] = scenes[scene] ?? [];
+				if (moves) show(time < length * SECOND ? first : second);
+			},
+		});
+		root.addEventListener("click", ({ target, detail }) => {
+			if (!(target instanceof Element && target.closest("[data-next]"))) return;
+			show(at + 1);
+			player.hold(scenes.findIndex((steps) => steps.includes(at)));
 			// Who goes on with the keys finds the next one to press.
 			if (detail === 0)
-				[...root.querySelectorAll<HTMLElement>("[data-next], [data-again]")]
+				[...root.querySelectorAll<HTMLElement>("[data-next], [data-film-toggle]")]
+					.reverse()
 					.find((next) => next.offsetParent)
 					?.focus({ preventScroll: true });
 		});
+		for (const window of root.querySelectorAll<HTMLElement>(".terminal, .app"))
+			reserve(window, scenes.flat().map((at) => (copy) => put(copy, at)));
 	}
 </script>
 
 <style>
-	ol {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 36px;
-		margin: 0 0 20px;
-		padding: 0;
-		list-style: none;
-	}
-	li {
-		display: grid;
-		grid-template-columns: 26px minmax(0, 1fr);
-		gap: 13px;
-		align-items: start;
-		color: var(--ink-soft);
-		transition: color 0.25s;
-	}
-	li > div > b {
-		font-size: 15.5px;
-		font-weight: 620;
-		line-height: 26px;
-	}
-	li p {
-		margin-top: 3px;
-		color: var(--ink-soft);
-		font-size: 14px;
-		line-height: 1.75;
-		text-wrap: wrap;
-	}
-	.number {
-		display: grid;
-		place-items: center;
-		width: 26px;
-		height: 26px;
-		border: 1.5px solid var(--rule-strong);
-		border-radius: 50%;
-		font-size: 13px;
-	}
-	.number b {
-		font-weight: 600;
-	}
-	.move[data-at="5"] li,
-	li[aria-current],
-	li.past {
-		color: var(--ink);
-	}
-	li[aria-current] .number {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
-	}
-	li:not(.past) .number :global(svg),
-	li.past .number b {
-		display: none;
+	.progress {
+		margin: -16px 0 20px;
 	}
 
 	.both {
@@ -640,40 +590,12 @@ const others = [
 		border-color: #ff646766;
 		color: #ff8a8c;
 	}
-	.says {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 18px;
-		align-items: center;
-		justify-content: space-between;
-		min-height: 36px;
-		margin-bottom: 14px;
-		font-size: 14.5px;
-	}
-	.says button {
-		flex: none;
-		padding: 6px 15px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 8px;
-		background: none;
-		color: var(--ink);
-		font: 550 13.5px / 1.6 var(--font);
-		cursor: pointer;
-	}
-	.says button:hover {
-		border-color: var(--ink);
-	}
 	/* They are flex and grid boxes. */
 	.move [hidden] {
 		display: none;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.dialog,
-		.history,
-		.session,
-		.ended {
-			animation: move-come 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
-		}
+	.move[data-on] :is(.dialog, .history, .session, .ended) {
+		animation: move-come 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 	@keyframes move-come {
 		from {
@@ -683,22 +605,6 @@ const others = [
 	}
 
 	@media (max-width: 860px) {
-		ol {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-			margin-bottom: 18px;
-		}
-		/* The step the visitor is at, above the window. */
-		li {
-			padding: 7px 0;
-		}
-		li:not([aria-current]) p {
-			display: none;
-		}
-		/* At the end, the last one stays as it was. */
-		.move:is([data-at="4"], [data-at="5"]) li:last-child p {
-			display: block;
-		}
 		.both {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 14px;

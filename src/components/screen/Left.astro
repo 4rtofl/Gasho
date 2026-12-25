@@ -7,6 +7,8 @@
 // form that it is kept in. Where a picture only passes, it is faint.
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import { eventDays, recordMegabytes, typedLetters } from "../../facts.ts";
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 
 const things = [
 	{ id: "shot", name: "スクリーンショット" },
@@ -50,12 +52,17 @@ const places = [
 		typed: { kept: "wrong", word: "ここで生成される", about: "入力する文字は AI モデルが生成します。" },
 	},
 ];
+const scenes = things.map(({ id, name }) => ({
+	name,
+	length: reading(...places.flatMap((place) => Object.values(place[id as "shot" | "typed"]).map(String))),
+}));
 ---
 
 <div class="left">
 	<div class="choices" role="radiogroup" aria-label="表示するデータ">
 		{things.map(({ id, name }, i) => <label><input type="radio" name="left" value={id} checked={i === 0} autocomplete="off" />{name}</label>)}
 	</div>
+	<div class="progress"><Controls choices scenes={scenes} /></div>
 	<ol aria-live="polite">
 		{
 			places.map(({ name, program, ...place }, i) => (
@@ -86,6 +93,11 @@ const places = [
 	</ol>
 </div>
 
+<script>
+	import { loopChoices } from "../film/loop.ts";
+	for (const root of document.querySelectorAll<HTMLElement>(".left")) loopChoices(root);
+</script>
+
 <style>
 	.left {
 		border: 1px solid var(--rule-strong);
@@ -94,9 +106,12 @@ const places = [
 	.choices {
 		display: flex;
 		gap: 6px;
-		padding: 16px 20px;
-		border-bottom: 1px solid var(--rule);
+		padding: 16px 20px 0;
 		font-size: 14px;
+	}
+	.progress {
+		padding: 0 20px 16px;
+		border-bottom: 1px solid var(--rule);
 	}
 	label {
 		padding: 7px 13px;
@@ -258,17 +273,18 @@ const places = [
 	}
 
 	/* What is shown comes from the frame before it. */
-	@media (prefers-reduced-motion: no-preference) {
-		.frame > * {
-			animation: left-comes 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at) * 0.14s) backwards;
-		}
-		.frame[data-thing="typed"] > * {
-			--from: 24px;
-			animation-delay: calc((3 - var(--at)) * 0.14s);
-		}
-		.way {
-			transition: rotate 0.3s;
-		}
+	[data-on][data-playing] .frame > * {
+		animation: left-comes 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--at) * 0.14s) backwards;
+	}
+	[data-on][data-playing] .frame[data-thing="typed"] > * {
+		--from: 24px;
+		animation-delay: calc((3 - var(--at)) * 0.14s);
+	}
+	[data-playing][data-paused] .frame > * {
+		animation-play-state: paused;
+	}
+	[data-on] .way {
+		transition: rotate 0.3s;
 	}
 	@keyframes left-comes {
 		from {

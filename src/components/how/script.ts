@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { motion } from "../film/motion.ts";
+import { loop } from "../film/loop.ts";
 import {
 	arrange,
 	type Box,
@@ -32,8 +32,9 @@ export function how(root: HTMLElement) {
 	});
 	let thing = things[0] as Thing;
 	let setup = root.dataset.setup as Setup;
-	let moving = 0;
-	let flowing = 0;
+	/** How long the machines have moved in this scene, before the way is lit. */
+	let moved = 0;
+	const chosen = [...root.querySelectorAll<HTMLInputElement>("[name=thing]")];
 
 	const some = () => (setup === "many" ? "many" : "few");
 	const ways = () => thing.ways[some()];
@@ -102,60 +103,68 @@ export function how(root: HTMLElement) {
 		}
 	}
 
-	function flow() {
-		cancelAnimationFrame(flowing);
-		const steps = ways().length;
-		const start = performance.now();
-		const tick = (now: number) => {
-			const step = Math.min(steps, Math.max(0.01, (now - start) / LINE));
+	/** Where the machines come from, while they move. */
+	let from: Boxes[] | undefined;
+	/** What is lit, to do it only once. */
+	let lit = "";
+
+	/** The machines a part of the way to their places, from 0 to 1. */
+	function move(from: Boxes[], t: number) {
+		for (const [i, drawing] of drawings.entries()) {
+			const [a, b] = [from[i] as Boxes, arrange(drawing.shape, setup) as Boxes];
+			drawing.boxes = Object.fromEntries(
+				Object.entries(b).map(([id, box]) => [id, box.map((end, n) => (a[id as Part][n] ?? 0) * (1 - t) + end * t)]),
+			) as unknown as Boxes;
+			place(drawing.shape, drawing.svg, drawing.boxes);
+		}
+	}
+
+	const player = loop(root, {
+		begin(scene) {
+			thing = things[scene] ?? thing;
+			lit = "";
+			moved = 0;
+			if (from) from = drawings.map(({ boxes }) => boxes);
+			const radio = chosen[scene];
+			if (radio) radio.checked = true;
+			for (const row of root.querySelectorAll<HTMLElement>("[data-row]"))
+				row.classList.toggle("chosen", row.dataset.row === thing.id);
+		},
+		/** First the machines, then the way, line by line. While nothing moves, all of it is there. */
+		draw(_, time, moves) {
+			if (from) {
+				const t = moves ? ease(Math.min(1, time / MOVE)) : 1;
+				move(from, t);
+				if (t < 1) return light(0);
+				from = undefined;
+				moved = MOVE;
+			}
+			const steps = ways().length;
+			const step = moves ? Math.min(steps, Math.max(0.01, (time - moved) / LINE)) : steps;
+			const now = `${thing.id} ${setup} ${step}`;
+			if (now === lit) return;
+			lit = now;
 			light(step);
-			if (step < steps) flowing = requestAnimationFrame(tick);
-		};
-		tick(start);
-	}
-
-	function move() {
-		cancelAnimationFrame(moving);
-		cancelAnimationFrame(flowing);
-		for (const { shape, svg } of drawings) {
-			for (const text of svg.querySelectorAll(".owner")) {
-				const name = owner(shape, text.parentElement?.dataset.box as Machine, setup);
-				// One that goes away keeps its name on the way out.
-				if (name) text.textContent = name;
-			}
-		}
-		const from = drawings.map(({ boxes }) => boxes);
-		const to = drawings.map(({ shape }) => arrange(shape, setup) as Boxes);
-		light(0);
-		const start = performance.now();
-		const tick = (now: number) => {
-			const t = !motion.welcome ? 1 : ease(Math.min(1, (now - start) / MOVE));
-			for (const [i, drawing] of drawings.entries()) {
-				const [a, b] = [from[i] as Boxes, to[i] as Boxes];
-				drawing.boxes = Object.fromEntries(
-					Object.entries(b).map(([id, box]) => [id, box.map((end, n) => (a[id as Part][n] ?? 0) * (1 - t) + end * t)]),
-				) as unknown as Boxes;
-				place(drawing.shape, drawing.svg, drawing.boxes);
-			}
-			if (t < 1) moving = requestAnimationFrame(tick);
-			else flow();
-		};
-		tick(start);
-	}
-
-	root.addEventListener("change", ({ target }) => {
-		if (!(target instanceof HTMLInputElement)) return;
-		if (target.name === "setup") {
-			setup = target.value as Setup;
-			move();
-			return;
-		}
-		thing = things.find(({ id }) => id === target.value) ?? thing;
-		for (const row of root.querySelectorAll<HTMLElement>("[data-row]"))
-			row.classList.toggle("chosen", row.dataset.row === thing.id);
-		flow();
+		},
 	});
 
-	// A press lights the way step by step, whatever the system says of motion. When the page opens, all of it is lit.
-	document.fonts.ready.then(() => light(ways().length));
+	for (const [i, radio] of chosen.entries()) radio.addEventListener("change", () => player.pick(i));
+	for (const radio of root.querySelectorAll<HTMLInputElement>("[name=setup]"))
+		radio.addEventListener("change", () => {
+			setup = radio.value as Setup;
+			for (const { shape, svg } of drawings) {
+				for (const text of svg.querySelectorAll(".owner")) {
+					const name = owner(shape, text.parentElement?.dataset.box as Machine, setup);
+					// One that goes away keeps its name on the way out.
+					if (name) text.textContent = name;
+				}
+			}
+			from = drawings.map(({ boxes }) => boxes);
+			player.pick(things.indexOf(thing));
+		});
+
+	// When the page opens, all of the first way is lit.
+	document.fonts.ready.then(() => {
+		if (!player.started) light(ways().length);
+	});
 }

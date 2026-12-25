@@ -4,12 +4,30 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // An agent checks the app on another computer's screen. What the reader lets it do decides where it is asked about and
-// how far it gets (rules.ts). It is drawn at its end, with what the agent found, and played from the first question.
+// how far it gets (rules.ts). It is drawn at its end, with what the agent found, and played from the first question for
+// one choice after another. The reader can answer the questions, too.
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import List from "@lucide/astro/icons/list";
 import MonitorSmartphone from "@lucide/astro/icons/monitor-smartphone";
-import { calls, policies, words } from "./rules.ts";
+import Controls from "../film/Controls.astro";
+import { ANSWERED, calls, decide, policies, type State, TAKES, words } from "./rules.ts";
+
+/** How long it is there with each choice: until it is through, and then for its end to be read. */
+const scenes = policies.map(({ id, name }) => {
+	const state: State = { policy: id, refused: false, stopped: false };
+	let length = 4500;
+	for (const { level } of calls) {
+		const answer = decide(state, level);
+		if (typeof answer === "object") break;
+		if (answer === "asks") {
+			state.granted = level;
+			length += ANSWERED;
+		}
+		length += TAKES;
+	}
+	return { name, length };
+});
 ---
 
 <div class="check" data-stage="done" data-doing={calls.length - 1}>
@@ -21,9 +39,10 @@ import { calls, policies, words } from "./rules.ts";
 			))}
 		</div>
 	</fieldset>
+	<div class="progress"><Controls choices scenes={scenes} now={policies.findIndex(({ id }) => id === "ask")} /></div>
 
 	<div class="result">
-		<output data-says>Claude が 5 回の操作で動作を確認しました。</output>
+		<output aria-live="polite" data-says>Claude が 5 回の操作で動作を確認しました。</output>
 		<button type="button" data-again hidden>最初から試す</button>
 	</div>
 
@@ -111,7 +130,13 @@ import { calls, policies, words } from "./rules.ts";
 		gap: 0 24px;
 		clear: both;
 		padding-top: 2px;
-		border-bottom: 1px solid var(--rule);
+	}
+	.progress {
+		padding: 0 24px 14px;
+		border-block: 1px solid var(--rule);
+	}
+	.progress :global(.controls) {
+		padding-top: 14px;
 	}
 	label {
 		padding: 7px 0 12px;
@@ -277,6 +302,11 @@ import { calls, policies, words } from "./rules.ts";
 		background: #383838;
 	}
 	.buttons button:focus-visible {
+		outline: 2px solid #fafafa;
+		outline-offset: 2px;
+	}
+	/* It answers by itself. */
+	.buttons [data-pressed] {
 		outline: 2px solid #fafafa;
 		outline-offset: 2px;
 	}
@@ -593,6 +623,10 @@ import { calls, policies, words } from "./rules.ts";
 	.does {
 		font: 400 13px / 1.6 var(--mono);
 	}
+	/* The row is as high without a result. */
+	.end::before {
+		content: "\200b";
+	}
 	li:not([data-call=""]) {
 		color: var(--ink);
 	}
@@ -621,8 +655,11 @@ import { calls, policies, words } from "./rules.ts";
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 0 18px;
 		}
+		.progress {
+			padding: 0 16px 14px;
+		}
 		.result {
-			min-height: 64px;
+			min-height: 72px;
 			padding: 0 16px;
 		}
 		output {
@@ -691,6 +728,7 @@ import { calls, policies, words } from "./rules.ts";
 	}
 	@media (scripting: none) {
 		fieldset,
+		.progress,
 		[data-stop] {
 			display: none;
 		}

@@ -56,3 +56,11 @@ export const clock = (at: number) => `${Math.floor(at / 60)}:${String(Math.floor
 /** The day on the page. */
 export const start = minutes("8:30");
 export const end = minutes("20:00");
+
+/** The scenes of the figure: the parts of the day, and then the day as a whole. */
+export const scenes = [
+	{ name: "午前", from: start, to: minutes("12:00"), length: 5000 },
+	{ name: "午後", from: minutes("12:00"), to: minutes("16:00"), length: 5600 },
+	{ name: "夕方", from: minutes("16:00"), to: end, length: 5000 },
+	{ name: "1 日の結果", from: end, to: end, length: 6000 },
+];

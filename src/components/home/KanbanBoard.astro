@@ -9,11 +9,12 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 import Check from "@lucide/astro/icons/check";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import { phrases } from "../../phrases.ts";
+import Controls from "../film/Controls.astro";
 import { columns, oldest } from "./board.ts";
-import Once from "./Once.astro";
 import { requests, rule } from "./rules.ts";
 
 const [pressed] = requests;
+const scenes = ["CI が失敗した PR", "Draft の PR", "更新のない PR"].map((name) => ({ name, length: 6000 }));
 const [first, ...others] = columns;
 const cards = columns
 	.flatMap(({ cards, why, name }) => cards.map((card) => ({ ...card, why, home: name })))
@@ -27,7 +28,6 @@ const drawn = [
 const gone = (card: (typeof cards)[number], column?: string) => card.is === pressed.id && card.home === column;
 ---
 
-<Once>
 	<div class="trial">
 		<div class="requests" role="group" aria-label="Claude への指示">
 			{
@@ -39,7 +39,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 				))
 			}
 		</div>
-		<div class="kanban" data-watch>
+		<div class="kanban">
 			<div class="board" aria-hidden="true">
 				<div class="top">
 					<b>カンバン</b>
@@ -90,14 +90,17 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 			</div>
 		</div>
 		<p class="said" aria-live="polite"></p>
+		<Controls choices scenes={scenes} />
 	</div>
-</Once>
 
 <script>
+	import { loop } from "../film/loop.ts";
+	import { reserve } from "../film/reserve.ts";
 	import type { RequestId } from "./rules.ts";
 
-	/** How long Claude seems to work on a request, in ms. */
+	/** How long Claude seems to work on a request, in ms, and how long the board is as it was before the first one. */
 	const WORK = 1100;
+	const BEFORE = 1200;
 	const trial = document.querySelector<HTMLElement>(".trial");
 	const all = <T extends HTMLElement = HTMLElement>(selector: string) => [
 		...(trial?.querySelectorAll<T>(selector) ?? []),
@@ -181,29 +184,62 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	function ask(id: RequestId) {
 		asked = [...asked.filter((other) => other !== id), id];
 		talk(true);
-		clearTimeout(timer);
-		timer = window.setTimeout(settle, WORK);
 	}
 
+	/** What the scene has still to bring about, each at its time. */
+	let ahead: { at: number; does: () => void }[] = [];
+	const ids = buttons.map(({ dataset }) => dataset.request as RequestId);
+	const [board] = all(".kanban");
+	const player =
+		trial && board
+			? loop(trial, {
+					watched: board,
+					begin(scene, cut) {
+						clearTimeout(timer);
+						const id = ids[scene];
+						const start = scene === 0 ? BEFORE : 0;
+						ahead = id
+							? [
+									{ at: start, does: () => ask(id) },
+									{ at: start + WORK, does: settle },
+								]
+							: [];
+						asked = cut ? ids.slice(0, scene) : asked.filter((other) => ids.indexOf(other) < scene);
+						talk(false);
+						sort(!cut);
+					},
+					draw(_, time, moves) {
+						while (moves && ahead[0] && time >= ahead[0].at) ahead.shift()?.does();
+					},
+				})
+			: undefined;
 	for (const button of buttons) {
 		const id = button.dataset.request as RequestId;
 		button.addEventListener("click", () => {
-			if (!asked.includes(id)) return ask(id);
+			player?.hold();
 			clearTimeout(timer);
-			asked = asked.filter((other) => other !== id);
-			settle();
+			if (asked.includes(id)) {
+				asked = asked.filter((other) => other !== id);
+				settle();
+				return;
+			}
+			ask(id);
+			timer = window.setTimeout(settle, WORK);
 		});
 	}
-	const follow = (state?: string) => {
-		clearTimeout(timer);
-		asked = state ? [] : ["failed"];
-		talk(false);
-		sort(false);
-		if (state === "on") timer = window.setTimeout(() => ask("failed"), 700);
-	};
-	const once = trial?.closest<HTMLElement>(".once");
-	once?.addEventListener("once", ({ detail }) => follow(detail));
-	follow(once?.dataset.moves);
+	const [chat] = all(".chat");
+	if (chat)
+		reserve(
+			chat,
+			ids.map((id) => (copy: HTMLElement) => {
+				for (const part of copy.querySelectorAll<HTMLElement>("[data-turn], [data-line], .working"))
+					part.hidden = (part.dataset.turn ?? part.dataset.line) !== id;
+				for (const part of copy.querySelectorAll<HTMLElement>(".answer")) part.hidden = false;
+			}),
+		);
+	asked = ["failed"];
+	talk(false);
+	sort(false);
 </script>
 
 <style>
@@ -269,6 +305,9 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 	}
 	button[data-works] i > :global(:nth-child(2)) {
 		animation: turn 0.8s linear infinite;
+	}
+	[data-playing][data-paused] :global(svg) {
+		animation-play-state: paused !important;
 	}
 	.said {
 		position: absolute;
@@ -650,6 +689,7 @@ const gone = (card: (typeof cards)[number], column?: string) => card.is === pres
 		.bar,
 		.talk > [data-turn],
 		.rule > span:not(.added),
+		.rule .old,
 		.rule:not(:has(.added:not([hidden]))) {
 			display: none;
 		}

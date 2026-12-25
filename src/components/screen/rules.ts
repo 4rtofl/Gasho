@@ -29,6 +29,10 @@ export interface State {
 	stopped: boolean;
 }
 
+/** How long a call takes on the computer's screen, and a question is there before it is answered by itself, in ms. */
+export const TAKES = 1150;
+export const ANSWERED = 2400;
+
 export const words: Record<Level, string> = { view: "見る", operate: "操作する" };
 
 /** Whether a call goes, has to be asked about, or is refused, with why when it is not the answer. */

@@ -4,6 +4,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The lines of a pull request that a reviewer has commented on, before and after the agent has dealt with them.
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
+
 const commit = "a1f3c02";
 const file = [
 	{ n: 12, is: "  const submit = async () => {" },
@@ -26,6 +29,18 @@ const file = [
 	},
 	{ n: 39, is: "        ログイン" },
 ];
+const times = [
+	{
+		id: "before",
+		name: "指摘されたとき",
+		length: reading(...file.flatMap(({ is = "", comment = "" }) => [is, comment])),
+	},
+	{
+		id: "after",
+		name: "返信したあと",
+		length: reading(...file.flatMap(({ now = "", reply = "" }) => [now, reply, reply])),
+	},
+];
 ---
 
 <div class="review">
@@ -44,27 +59,39 @@ const file = [
 			<span><b>PR #42</b> src/LoginForm.tsx</span>
 			<fieldset>
 				<legend>表示する時点</legend>
-				<label><input type="radio" name="review" value="before" />指摘されたとき</label><label><input type="radio" name="review" value="after" checked />返信したあと</label>
+				{times.map(({ id, name }) => <label><input type="radio" name="review" value={id} checked={id === "after"} />{name}</label>)}
 			</fieldset>
 		</div>
-		{
-			file.map(({ n, is, now, comment, reply, skips }) =>
-				comment ? (
-					<div class="comment">
-						<p><i class="mio">M</i><span><b>mio</b>{comment}</span></p>
-						<p class="reply"><i>Y</i><span><b>you</b>{reply}<code>{commit}</code></span></p>
+		<div class="progress"><Controls choices scenes={times} now={1} /></div>
+		<div class="both">
+			{
+				times.map(({ id }) => (
+					<div data-time={id}>
+						{file.map(({ n, is, now, comment, reply, skips }) =>
+							comment ? (
+								<div class="comment">
+									<p><i class="mio">M</i><span><b>mio</b>{comment}</span></p>
+									{id === "after" && <p class="reply"><i>Y</i><span><b>you</b>{reply}<code>{commit}</code></span></p>}
+								</div>
+							) : (
+								<>
+									{skips && <div class="skip">…</div>}
+									<div class:list={["code-line", { old: now && id === "after" }]}><s>{n}</s><code>{is}</code></div>
+									{now && id === "after" && <div class="code-line new"><s>{n}</s><code>{now}</code></div>}
+								</>
+							),
+						)}
 					</div>
-				) : (
-					<>
-						{skips && <div class="skip">…</div>}
-						<div class:list={["code-line", { old: now }]}><s>{n}</s><code>{is}</code></div>
-						{now && <div class="code-line new"><s>{n}</s><code>{now}</code></div>}
-					</>
-				),
-			)
-		}
+				))
+			}
+		</div>
 	</div>
 </div>
+
+<script>
+	import { loopChoices } from "../film/loop.ts";
+	for (const root of document.querySelectorAll<HTMLElement>(".review")) loopChoices(root, { first: 0 });
+</script>
 
 <style>
 	.review {
@@ -140,9 +167,21 @@ const file = [
 		gap: 10px 20px;
 		align-items: center;
 		justify-content: space-between;
-		padding: 10px 12px 10px 18px;
-		border-bottom: 1px solid var(--rule);
+		padding: 10px 12px 0 18px;
 		color: var(--ink-soft);
+	}
+	.progress {
+		padding: 0 12px 12px 18px;
+		border-bottom: 1px solid var(--rule);
+	}
+	/* Both in one place, so that the height stays. */
+	.both {
+		display: grid;
+		padding: 10px 0 12px;
+	}
+	.both > div {
+		grid-area: 1 / 1;
+		min-width: 0;
 	}
 	.head b {
 		margin-right: 8px;
@@ -192,12 +231,6 @@ const file = [
 		gap: 18px;
 		font: 400 13px / 2 var(--mono);
 		white-space: pre;
-	}
-	.diff > .head + .code-line {
-		margin-top: 10px;
-	}
-	.diff > .code-line:last-child {
-		margin-bottom: 12px;
 	}
 	s {
 		flex: none;
@@ -265,14 +298,9 @@ const file = [
 		background: #ffd230;
 	}
 
-	.review:has([value="before"]:checked) :is(.new, .reply) {
-		display: none;
-	}
-	.review:has([value="before"]:checked) .old {
-		background: none;
-	}
-	/* It is not there yet, and leaves its room, so that nothing jumps. */
-	.review:has([value="before"]:checked) .answer {
+	/* The answer is not there yet, and leaves its room. */
+	.review:has([value="before"]:checked) :is([data-time="after"], .answer),
+	.review:has([value="after"]:checked) [data-time="before"] {
 		visibility: hidden;
 	}
 
@@ -294,7 +322,10 @@ const file = [
 	}
 	@media (max-width: 600px) {
 		.head {
-			padding: 12px;
+			padding: 12px 12px 0;
+		}
+		.progress {
+			padding: 0 12px 12px;
 		}
 		.code-line {
 			gap: 10px;

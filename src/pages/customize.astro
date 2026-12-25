@@ -7,8 +7,9 @@ import MoveHorizontal from "@lucide/astro/icons/move-horizontal";
 import Copy from "../components/Copy.astro";
 import App from "../components/customize/App.astro";
 import Lines from "../components/customize/Lines.astro";
-import { plugins as parts, requests, themes } from "../components/customize/values.ts";
+import { plugins as parts, requests, shows, themes } from "../components/customize/values.ts";
 import Written from "../components/customize/Written.astro";
+import Controls from "../components/film/Controls.astro";
 import { browserOnly, plugins, typescriptInApp } from "../components/plugins/catalog.ts";
 import SectionHead from "../components/SectionHead.astro";
 import Page from "../layouts/Page.astro";
@@ -142,12 +143,15 @@ const depths = [
 					<input type="range" min="0" max="100" value="47" step="1" aria-label={text("customize-window-split")} />
 				</div>
 			</div>
+			<div class="plays">
+				{shows.map(({ now, scenes }, depth) => <div data-at-depth={depth} hidden={depth > 0}><Controls choices scenes={scenes} now={now} /></div>)}
+			</div>
 			<div class="under">
-				<ol data-of="0">
+				<ol data-at-depth="0">
 					<li class="names" aria-hidden="true"><span>{text("customize-list-way")}</span><span>{text("customize-list-code")}</span><span>{text("customize-list-where")}</span></li>
 					{depths.map(({ id, name, written, works }) => <li><a href={`#${id}`}><b>{name}</b><span>{written}</span><span class="works">{works}</span></a></li>)}
 				</ol>
-				{([1, 2, 3, 4, 5] as const).map((depth) => <div data-of={depth} hidden><Written depth={depth} /></div>)}
+				{([1, 2, 3, 4, 5] as const).map((depth) => <div data-at-depth={depth} hidden><Written depth={depth} /></div>)}
 			</div>
 		</div>
 	</div>
@@ -263,7 +267,7 @@ const depths = [
 		box-shadow: inset 0 0 0 1px var(--ink);
 	}
 	.stage {
-		--tall: min(100vh - 100px, 800px);
+		--tall: min(100vh - 40px, 880px);
 		position: sticky;
 		top: max((100vh - var(--tall)) / 2, var(--over, 0px) + 12px);
 		display: flex;
@@ -372,17 +376,23 @@ const depths = [
 		outline: 2px solid #fafafa;
 		outline-offset: 3px;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.window {
-			transition: --split 1.1s cubic-bezier(0.3, 0, 0.1, 1);
-		}
+	.walk[data-moves-on] .window:not([data-held]) {
+		transition: --split 1.1s cubic-bezier(0.3, 0, 0.1, 1);
 	}
-	.window[data-held] {
-		transition: none;
+	.plays {
+		flex: none;
+	}
+	.plays :global(.controls) {
+		padding-top: 0;
+	}
+	@media (scripting: none) {
+		.plays {
+			display: none;
+		}
 	}
 	.under {
 		flex: none;
-		height: 246px;
+		height: 274px;
 	}
 	ol {
 		margin: 0;
@@ -465,7 +475,7 @@ const depths = [
 			--head: 44px;
 			--indent: 44px;
 			--heading: 25px;
-			--window: min(36vh, 300px);
+			--window: min(33vh, 300px);
 			display: flex;
 			flex-direction: column;
 			gap: 0;
@@ -478,7 +488,7 @@ const depths = [
 			order: 2;
 			min-height: 0;
 			padding-bottom: 72px;
-			scroll-margin-top: calc(var(--window) + 24px);
+			scroll-margin-top: calc(var(--window) + 100px);
 		}
 		.text .opening {
 			order: 0;

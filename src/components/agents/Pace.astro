@@ -3,10 +3,17 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The weekly limit as the app draws it, with its line at where the week is now. Both can be moved.
+// The weekly limit as the app draws it, with its line at where the week is now, for three weeks. Both can be moved.
+import Controls from "../film/Controls.astro";
+
+const weeks = [
+	{ name: "ペースを下回っている", used: 28, day: 3 },
+	{ name: "ペースを上回っている", used: 55, day: 3 },
+	{ name: "上限に近い", used: 92, day: 6 },
+];
 ---
 
-<div class="pace">
+<div class="pace" data-weeks={JSON.stringify(weeks)}>
 	<div class="card">
 		<div class="line"><b>週の上限（すべてのモデル）</b><b data-percent>28%</b></div>
 		<div class="bar"><i class="used"></i><i class="now"></i></div>
@@ -17,9 +24,17 @@
 		<label>経過日数<input type="range" min="1" max="7" value="3" name="today" data-today /></label>
 	</div>
 	<p aria-live="polite" data-says>バーが線の手前にあるので、1 週間均等に使うペースを下回っています。</p>
+	<Controls scenes={weeks.map(({ name }) => ({ name, length: 6500 }))} />
 </div>
 
 <script>
+	import { loop } from "../film/loop.ts";
+	import { reserve } from "../film/reserve.ts";
+
+	const under = "バーが線の手前にあるので、1 週間均等に使うペースを下回っています。";
+	const over =
+		"バーが線を超えているので、1 週間均等に使うペースを上回っています。このまま使い続けると、リセット前に上限に達します。";
+
 	for (const root of document.querySelectorAll<HTMLElement>(".pace")) {
 		const used = root.querySelector<HTMLInputElement>("[data-used]");
 		const today = root.querySelector<HTMLInputElement>("[data-today]");
@@ -36,16 +51,26 @@
 			root.dataset["tone"] = percent >= 90 ? "danger" : percent >= 70 ? "warn" : "";
 			say("percent", `${percent}%`);
 			say("day", today.value);
-			say(
-				"says",
-				percent <= passed
-					? "バーが線の手前にあるので、1 週間均等に使うペースを下回っています。"
-					: "バーが線を超えているので、1 週間均等に使うペースを上回っています。このまま使い続けると、リセット前に上限に達します。",
-			);
+			say("says", percent <= passed ? under : over);
 		};
-		used.addEventListener("input", show);
-		today.addEventListener("input", show);
 		show();
+		const weeks: { used: number; day: number }[] = JSON.parse(root.dataset.weeks ?? "[]");
+		const player = loop(root, {
+			begin(scene) {
+				const week = weeks[scene];
+				if (!week) return;
+				used.value = String(week.used);
+				today.value = String(week.day);
+				show();
+			},
+		});
+		for (const range of [used, today])
+			range.addEventListener("input", () => {
+				show();
+				player.hold();
+			});
+		const says = root.querySelector<HTMLElement>("[data-says]");
+		if (says) reserve(says, [under, over]);
 	}
 </script>
 
@@ -89,6 +114,14 @@
 		width: var(--used);
 		border-radius: 4px;
 		background: var(--tone);
+	}
+	[data-on]:not(:has(:active)) .used {
+		transition:
+			width 0.7s cubic-bezier(0.3, 0, 0.2, 1),
+			background 0.7s;
+	}
+	[data-on]:not(:has(:active)) .now {
+		transition: left 0.7s cubic-bezier(0.3, 0, 0.2, 1);
 	}
 	.now {
 		position: absolute;

@@ -232,8 +232,9 @@ const notes = ["", "コード不要", "Claude が書き換え", "画面部分", 
 		background: var(--rule);
 		box-shadow: inset 2px 0 0 var(--ink);
 	}
+	/* It leaves its room, so that the lines after it stay where they are. */
 	.rule:not(.on) {
-		display: none;
+		visibility: hidden;
 	}
 	.gap {
 		margin-top: 20px;
@@ -291,10 +292,8 @@ const notes = ["", "コード不要", "Claude が書き換え", "画面部分", 
 		outline: 1.5px solid var(--ink);
 		outline-offset: 3px;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.switch::after {
-			transition: translate 0.2s;
-		}
+	:global([data-moves-on]) .switch::after {
+		transition: translate 0.2s;
 	}
 
 	@container (max-width: 560px) {

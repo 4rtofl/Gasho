@@ -3,8 +3,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// What goes through which part of Gasho, on whose machine. Pressing a thing lights its way, and pressing a number of
-// machines moves the machines around the parts (script.ts). Without scripts, the first thing's way is lit.
+// What goes through which part of Gasho, on whose machine. One thing after another lights its way, and pressing a number
+// of machines moves the machines around the parts (script.ts). Without scripts, the first thing's way is lit.
+import Controls from "../film/Controls.astro";
+import { reading } from "../film/script.ts";
 import {
 	arrange,
 	border,
@@ -33,12 +35,16 @@ const setups: { id: Setup; name: string }[] = [
 const setup = "two";
 const shapes: Shape[] = ["wide", "slim"];
 const [first] = things;
+const scenes = things.map(({ name, goes, kept, outside }) => ({
+	name,
+	length: 2000 + reading(goes[0], kept[0], outside[0]),
+}));
 const lit = first?.ways.few.flat() ?? [];
 const away = unreached(lit);
 const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
 ---
 
-<div class="how" data-setup={setup} >
+<div class="how" data-setup={setup}>
 	<div class="choices">
 		<div class="group" role="radiogroup" aria-label="表示するデータ">
 			<span class="label">データ</span>
@@ -49,6 +55,8 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 			{setups.map(({ id, name }) => <label><input type="radio" name="setup" value={id} checked={id === setup} />{name}</label>)}
 		</div>
 	</div>
+
+	<div class="progress"><Controls choices scenes={scenes} /></div>
 
 	<div class="figure">
 		{
@@ -160,7 +168,10 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: 10px 32px;
-		padding: 16px 24px;
+		padding: 16px 24px 0;
+	}
+	.progress {
+		padding: 0 24px 16px;
 		border-bottom: 1px solid var(--rule);
 	}
 	.group {
@@ -202,7 +213,8 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		pointer-events: none;
 	}
 	@media (scripting: none) {
-		.choices {
+		.choices,
+		.progress {
 			display: none;
 		}
 	}
@@ -384,7 +396,10 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		}
 		.choices {
 			flex-direction: column;
-			padding: 14px 16px;
+			padding: 14px 16px 0;
+		}
+		.progress {
+			padding: 0 16px 14px;
 		}
 		.label {
 			width: 62px;
@@ -421,12 +436,9 @@ const at = (x: number, y: number) => `translate(${x.toFixed(1)} ${y.toFixed(1)})
 		.outside .name {
 			transform: translateY(8.5px);
 		}
-		/* One under the other they are long, and the longest would leave a gap under the rest. */
-		.row:not(.chosen) {
-			display: none;
-		}
 		dl {
 			grid-template-columns: minmax(0, 1fr);
+			align-content: start;
 		}
 		dl div {
 			padding: 16px;

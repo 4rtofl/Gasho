@@ -2,8 +2,11 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { loop } from "../film/loop.ts";
 import { motion } from "../film/motion.ts";
-import { screens, steps } from "./steps.ts";
+import { screens, steps, times } from "./steps.ts";
+
+const firstOf = (step: number) => screens.findIndex((screen) => screen.step === step);
 
 export function run(root: HTMLElement) {
 	const parts = [...root.querySelectorAll<HTMLElement>("[data-on]")];
@@ -12,7 +15,7 @@ export function run(root: HTMLElement) {
 	let at = 0;
 	let waiting = 0;
 
-	function show(next: number, focus: boolean) {
+	function show(next: number) {
 		clearTimeout(waiting);
 		at = next;
 		const screen = screens[at];
@@ -28,25 +31,42 @@ export function run(root: HTMLElement) {
 		});
 		const { title = "", press = "", wait = "" } = steps[screen.step] ?? {};
 		if (says) says.textContent = "goesOn" in screen ? wait : `${title}。${press}`;
-		if ("goesOn" in screen) waiting = window.setTimeout(() => show(at + 1, focus), screen.goesOn);
+	}
+
+	const player = loop(root, {
+		pressed: "[data-next]",
+		begin: (scene) => show(firstOf(scene)),
+		draw(scene, time, moves) {
+			if (!moves) return;
+			let screen = firstOf(scene);
+			let end = times[screen] ?? 0;
+			while (time >= end && screens[screen + 1]?.step === scene) end += times[++screen] ?? 0;
+			if (screen !== at) show(screen);
+		},
+	});
+
+	/** The reader goes on to a screen, and through those that go on by themselves, whatever becomes of the figure. */
+	function goTo(next: number, focus: boolean) {
+		show(next);
+		const screen = screens[next];
+		if (!screen) return;
+		player.follow(screen.step);
+		if ("goesOn" in screen) waiting = window.setTimeout(() => goTo(next + 1, focus), screen.goesOn);
+		const item = items[screen.step];
 		const button = [...root.querySelectorAll<HTMLElement>("[data-next]")].find((button) => button.offsetParent);
 		// Who goes on with the keys finds the next one to press, and at the end where to go from here.
-		if (focus) (button ?? items[screen.step]?.querySelector<HTMLElement>(".next a"))?.focus({ preventScroll: true });
-		if ([button, items[screen.step]].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
-			root.scrollIntoView({
-				behavior: motion.welcome ? "smooth" : "auto",
-			});
+		if (focus) (button ?? item?.querySelector<HTMLElement>(".next a"))?.focus({ preventScroll: true });
+		if ([button, item].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
+			root.scrollIntoView({ behavior: motion.welcome ? "smooth" : "auto" });
 	}
 
 	root.addEventListener("click", ({ target, detail }) => {
 		const button = target instanceof Element && target.closest<HTMLElement>("[data-next], [data-step], [data-again]");
 		if (!button) return;
 		if (button.dataset.pick) root.dataset.pick = button.dataset.pick;
-		if (button.dataset.step)
-			show(
-				screens.findIndex(({ step }) => step === Number(button.dataset.step)),
-				false,
-			);
-		else show("again" in button.dataset ? 0 : at + 1, detail === 0);
+		if (button.dataset.step) return player.pick(Number(button.dataset.step));
+		const next = "again" in button.dataset ? 0 : at + 1;
+		player.hold(screens[next]?.step);
+		goTo(next, detail === 0);
 	});
 }

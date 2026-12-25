@@ -20,7 +20,7 @@ const keys = [
 ---
 
 <div class="keys">
-	<Screen bare>
+	<Screen bare names={keys.map(({ keys: [first = ""] }) => first)}>
 		<ul>{keys.map(({ about, keys, does }) => <li data-about={about}><span>{keys.map((key) => <kbd>{key}</kbd>)}</span><p>{does}</p></li>)}</ul>
 	</Screen>
 </div>
@@ -32,11 +32,10 @@ const keys = [
 		gap: 44px;
 		align-items: start;
 	}
-	.keys :global(.screen > .window) {
+	.keys :global(.screen > .view) {
 		position: sticky;
 		top: calc(var(--over, 0px) + 24px);
 		order: 1;
-		box-shadow: 0 0 0 1px var(--rule-strong);
 	}
 	.keys ul {
 		margin: 0;
@@ -71,13 +70,11 @@ const keys = [
 			grid-template-columns: minmax(0, 1fr);
 			gap: 22px;
 		}
-		.keys :global(.screen > .window) {
+		.keys :global(.screen > .view) {
 			top: calc(var(--over, 0px) + 8px);
 			z-index: 1;
 			order: 0;
-			box-shadow:
-				0 0 0 1px var(--rule-strong),
-				0 0 0 12px var(--paper);
+			box-shadow: 0 0 0 12px var(--paper);
 		}
 	}
 </style>

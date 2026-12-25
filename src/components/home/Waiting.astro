@@ -6,7 +6,7 @@
 // Two pieces of the app: a session that stops with a question, and the home, where it goes to the first place.
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
-import Once from "./Once.astro";
+import Timeline from "./Timeline.astro";
 
 /** In the order they are drawn in. */
 const sessions = [
@@ -25,9 +25,14 @@ const from = (i: number) => {
 	return `--x: ${(was % 2) - (i % 2)}; --y: ${Math.floor(was / 2) - Math.floor(i / 2)}; --below: ${i === 0 ? 2 : -1}`;
 };
 const choices = ["入力欄の下（推奨）", "画面の上部"];
+const scenes = [
+	{ name: "質問で止まる", length: 3500 },
+	{ name: "先頭に表示", length: 3000 },
+	{ name: "選んで回答", length: 5500 },
+];
 ---
 
-<Once>
+<Timeline scenes={scenes}>
 	<div class="waiting" role="img" aria-label="ホームの図。質問で止まった「登録画面」が確認待ちになり、一覧の先頭に表示される。開くと、Claude からの質問に選択肢で回答できる">
 		<div class="crop home" aria-hidden="true">
 			{
@@ -59,14 +64,15 @@ const choices = ["入力欄の下（推奨）", "画面の上部"];
 			</div>
 		</div>
 	</div>
-</Once>
+</Timeline>
 
 <style>
 	.waiting {
 		/* When it asks, goes to the first place, and is answered. */
-		--asks: 0.8s;
-		--goes: 1.5s;
-		--answers: 3.6s;
+		--asks: 1.4s;
+		--goes: 3.7s;
+		--answers: 8s;
+		--leaves: 10s;
 		display: grid;
 		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 		gap: 24px;
@@ -315,8 +321,8 @@ const choices = ["入力欄の下（推奨）", "画面の上部"];
 	}
 	:global([data-moves]) .pointer {
 		animation:
-			waiting-says 0.3s 2.5s backwards,
-			waiting-points 1.9s 2.7s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+			waiting-says 0.3s 6.8s backwards,
+			waiting-points 1.9s 7.1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
 	}
 	@keyframes waiting-goes {
 		from {

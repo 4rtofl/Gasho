@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The three ways in which the agent waits for an answer, as they are in the app. An answer says what comes of it.
+// The three ways in which the agent waits for an answer, as they are in the app, one after another. An answer, by itself
+// or by the reader, says what comes of it.
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import ClipboardList from "@lucide/astro/icons/clipboard-list";
@@ -11,11 +12,12 @@ import List from "@lucide/astro/icons/list";
 import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
 import PencilLine from "@lucide/astro/icons/pencil-line";
 import ShieldAlert from "@lucide/astro/icons/shield-exclamation-point";
+import Controls from "../film/Controls.astro";
 
 const kinds = [
-	{ id: "permission", name: "権限の確認" },
-	{ id: "question", name: "質問" },
-	{ id: "plan", name: "計画の承認" },
+	{ id: "permission", name: "権限の確認", length: 8000 },
+	{ id: "question", name: "質問", length: 10_000 },
+	{ id: "plan", name: "計画の承認", length: 11_000 },
 ];
 const options = [
 	{ name: "入力欄の下に表示（推奨）", about: "ほかの入力エラーと同じ表示方法です。" },
@@ -28,6 +30,7 @@ const options = [
 		<legend>確認の種類</legend>
 		{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
 	</fieldset>
+	<div class="progress"><Controls choices scenes={kinds} /></div>
 	<div class="window">
 		{
 			kinds.map(({ id }) => (
@@ -40,7 +43,7 @@ const options = [
 								<b class="kind"><ShieldAlert />権限の確認</b>
 								<p class="command"><strong>Bash</strong> npm test</p>
 								<div class="buttons">
-									<button type="button" class="primary" data-says="コマンドを実行し、作業を続けます。">許可</button>
+									<button type="button" class="primary" data-main data-says="コマンドを実行し、作業を続けます。">許可</button>
 									<button type="button" data-says="コマンドを実行します。npm test で始まるコマンドは、次回から確認されません。">今後も許可（Bash(npm test:*)）</button>
 									<button type="button" class="stop" data-says="コマンドを実行せずに作業を中断し、次の指示を待ちます。">拒否</button>
 								</div>
@@ -58,7 +61,7 @@ const options = [
 								<div class="buttons">
 									<small><span data-count>0</span> / 1 問に答えました</small>
 									<button type="button" class="quiet" data-says="質問に回答せずに作業を中断し、次の指示を待ちます。">答えずに止める</button>
-									<button type="button" class="primary" data-send data-says="回答を受け取り、作業を続けます。">回答する</button>
+									<button type="button" class="primary" data-main data-send data-says="回答を受け取り、作業を続けます。">回答する</button>
 								</div>
 							</div>
 						)}
@@ -68,7 +71,7 @@ const options = [
 								<small>Claude が計画を立てました。この計画で進めますか？</small>
 								<div class="steps"><b>ログインエラーの修正</b><ol><li>クラッシュの原因を修正</li><li>入力欄の下にエラーメッセージを表示</li><li>同じ入力のテストを追加</li></ol></div>
 								<div class="buttons">
-									<button type="button" class="primary" data-says="Claude Code を auto モードに切り替えて、作業を始めます。">はい、auto モードで進める</button>
+									<button type="button" class="primary" data-main data-says="Claude Code を auto モードに切り替えて、作業を始めます。">はい、auto モードで進める</button>
 									<button type="button" data-says="作業を始めます。ファイルを編集する前に、毎回確認が表示されます。">はい、編集はその都度承認する</button>
 									<button type="button" data-says="入力欄が開きます。修正してほしい点を送ると、計画を立て直します。">直してほしいところを伝える</button>
 									<button type="button" class="quiet" data-says="作業を中断し、次の指示を待ちます。">止める</button>
@@ -81,7 +84,7 @@ const options = [
 			))
 		}
 	</div>
-	<output hidden>ボタンを押すと、その後の動作がここに表示されます。</output>
+	<output aria-live="polite" hidden>ボタンを押すと、その後の動作がここに表示されます。</output>
 </div>
 
 <script>
@@ -94,9 +97,20 @@ const options = [
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px 26px;
-		margin: 24px 0 14px;
+		margin: 24px 0 0;
 		padding: 0;
 		border: 0;
+	}
+	.progress {
+		padding-bottom: 16px;
+	}
+	.progress :global(.controls) {
+		padding-top: 12px;
+	}
+	@media (scripting: none) {
+		.progress {
+			display: none;
+		}
 	}
 	legend,
 	input {

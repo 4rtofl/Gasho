@@ -30,6 +30,7 @@ app-answer = 回答する
 app-continue = 続けて指示する
 app-interrupt = 割り込んで指示する
 app-no-talk = まだ会話がありません
+app-open-session = セッションを開く
 app-switch-account = アカウントを切り替え
 app-switch = 切り替える
 app-just-now = たった今

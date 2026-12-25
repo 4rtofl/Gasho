@@ -9,22 +9,30 @@ import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
 import Check from "@lucide/astro/icons/check";
 import Cross from "@lucide/astro/icons/x";
 import Zap from "@lucide/astro/icons/zap";
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import { reactions } from "../home/sample.ts";
 
 const reaction = reactions[1];
+const { name } = reaction;
 const night = [
-	{ at: "23:48", icon: Cross, is: "failed", what: "PR #44 の CI が失敗", more: "依存関係を更新 · typecheck" },
-	{ at: "23:49", icon: Zap, what: `「${reaction.name}」が起動`, more: "update-deps の worktree" },
-	{ at: "23:57", icon: ArrowUp, what: "修正の commit を push", more: "新しい型に合わせて呼び出しを修正" },
-	{ at: "0:02", icon: Check, is: "passed", what: "CI が成功", more: "typecheck · test · build" },
+	{
+		at: "23:48",
+		icon: Cross,
+		is: "failed",
+		what: text("examples-night-failed"),
+		more: text("examples-night-failed-more"),
+	},
+	{ at: "23:49", icon: Zap, what: text("examples-night-started", { name }), more: text("examples-night-started-more") },
+	{ at: "23:57", icon: ArrowUp, what: text("examples-night-pushed"), more: text("examples-night-pushed-more") },
+	{ at: "0:02", icon: Check, is: "passed", what: text("examples-night-passed"), more: "typecheck · test · build" },
 ];
-const morning = "翌朝、アプリで結果を見る";
+const morning = text("examples-night-morning");
 const post = {
-	title: "型の不一致を修正して push しました",
-	about: "ライブラリの更新で、<code>parse()</code> の戻り値の型が変わっていました。",
-	points: ["呼び出している 3 か所を新しい型に合わせて修正", "ほかのテストはローカルで成功"],
+	title: text("examples-night-answer"),
+	about: html("examples-night-answer-why"),
+	points: [text("examples-night-answer-does"), text("examples-night-answer-tests")],
 };
 const scenes = [
 	...night.map(({ what }) => ({ name: what, length: 2800 })),
@@ -35,12 +43,12 @@ const scenes = [
 <div class="night">
 	<div class="ask">
 		<div>
-			<small>1. サイドバーの「Reactions」で「新しい Reaction」を押し、名前を付ける</small>
-			<p class="named"><i>{reaction.emoji}</i>{reaction.name}</p>
+			<small>{text("examples-night-first")}</small>
+			<p class="named"><i>{reaction.emoji}</i>{name}</p>
 		</div>
 		<div>
-			<small>2. 開いた会話で指示を送る</small>
-			<pre data-phrases>sample-app の PR の CI が失敗したら、その PR の worktree で原因を調べて修正し、push して</pre>
+			<small>{text("examples-night-second")}</small>
+			<pre data-phrases>{text("examples-night-text")}</pre>
 		</div>
 	</div>
 	<div class="hours">
@@ -50,14 +58,14 @@ const scenes = [
 			<div class="morning" data-comes>
 				<h3>{morning}</h3>
 				<div class="post">
-					<small>1 件目 · {reaction.name} が動いた · 23:49</small>
-					<p class="event"><Zap size={14} />出来事：CI の終了 #44 依存関係を更新（失敗）</p>
+					<small>{text("examples-night-post", { count: 1, name, time: "23:49" })}</small>
+					<p class="event"><Zap size={14} />{text("examples-night-event")}</p>
 					<div class="answer">
-						<span><b>Claude</b>完了 23:58 · 9 分</span>
+						<span><b>Claude</b>{text("examples-night-answered")}</span>
 						<strong>{post.title}</strong>
 						<p set:html={post.about} />
 						<ul>{post.points.map((point) => <li>{point}</li>)}</ul>
-						<span class="open">セッションを開く<ArrowUpRight size={13} /></span>
+						<span class="open">{text("app-open-session")}<ArrowUpRight size={13} /></span>
 					</div>
 				</div>
 			</div>

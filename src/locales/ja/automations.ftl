@@ -4,57 +4,39 @@
 
 ### 自動処理 (/automations/): what starts Claude Code by itself, how to ask for it, and how to be asked before a push.
 
-automations-about = レビュー・CI・コメント・時刻をトリガーに、Claude Code のセッションを自動で起動できます。1 日の動作例と作り方、push の前に確認を求める設定を紹介します。
+automations-about = レビュー・CI・コメント・時刻をトリガーに、Claude Code のセッションを自動で起動できます。動作例と作り方、push の前に確認を求める設定を紹介します。
 automations-heading = レビューや CI をトリガーに<br>Claude&nbsp;Code を起動する
-automations-starts = GitHub のイベントや時刻をトリガーに、決めておいた指示を送ります。
+# "Reactions" is what the app calls them.
+automations-starts = GitHub のイベントや時刻をトリガーに、決めておいた指示を送ります。自動処理は、アプリでは「Reactions」と表示されます。
 
-## A day of a repository: what happens in it, and what the Reactions do of that
+## Three examples: what happens, the instruction that is sent then, and what comes of it
 
-# The parts of the day, and all of it at its end.
-automations-day-morning = 午前
-automations-day-afternoon = 午後
-automations-day-evening = 夕方
-automations-day-whole = 1 日の結果
-# For screen readers, what is moved to another time of the day.
-automations-day-time = 時刻
-automations-day-count = 起動したセッション <b data-count>{ $count }</b><span>（1 日 { $reactionSessions } まで）</span>
-# The first line, which has everything that happens on it.
-automations-day-line = GitHub と時刻
-automations-day-line-says = GitHub は { $reactionMinutes } 分ごとに確認
-# When each Reaction starts, and what it does then, on a line each.
-automations-day-morning-says = <span>平日の 9:00、</span><span>オープン中の PR の状況をまとめる</span>
-automations-day-review-says = <span>Request changes が付いたとき、</span><span>指摘に対応して返信する</span>
-automations-day-checks-says = <span>PR の CI が失敗したとき、</span><span>原因を調べて修正し、push する</span>
-automations-day-asked-says = <span>レビューを依頼されたとき、</span><span>確認する点をまとめる</span>
-automations-day-switch = { $name }を有効にする
-# What happens, and what comes of it.
-automations-day-weekday = 平日の朝
-automations-day-weekday-result = 返信が必要な PR は 2 件
-automations-day-changes = #42 に Request changes
-automations-day-changes-result = 2 件の指摘に対応して返信
-automations-day-failed = #44 の CI が失敗
-automations-day-failed-result = 型の不一致を修正して push
-automations-day-asked = #47 のレビュー依頼
-automations-day-asked-result = 確認する点を 3 つに整理
-automations-day-approved = #42 が承認された
-automations-day-changes-later = #36 に Request changes
-automations-day-changes-later-result = worktree がないため起動せず
-automations-day-failed-later = #41 の CI が失敗
-automations-day-failed-later-result = リンク切れを修正
+# Over the instruction of each.
+automations-runs-asked = 決めておいた指示
+# What happens, what is sent to Claude Code (-asked), and what it answers (-result).
+automations-runs-failed = CI が失敗した
+automations-runs-failed-asked = 原因を調べて修正して
+automations-runs-failed-result = 失敗したテストの原因を修正して push しました
+automations-runs-review = レビューで修正を依頼された
+automations-runs-review-asked = 指摘に対応して返信して
+automations-runs-review-result = 2 件の指摘に対応して返信しました
+automations-runs-morning = 朝 9 時になった
+automations-runs-morning-on = 平日
+automations-runs-morning-asked = PR の状況をまとめて
+automations-runs-morning-result = 返信が必要な PR は 2 件です
 
 ## How to make one
 
 automations-make = 自動処理を会話で作る
-# "Reaction" is the app's word for it.
-automations-make-says = アプリの「Reactions」で「新しい Reaction」を押し、いつ、何をするかを書いて送ります。
+automations-make-says = アプリの「Reactions」で「新しい Reaction」を押し、次のような文を送ります。
 automations-make-link = トリガー・条件・止め方を見る
 automations-make-before = GitHub のイベントを使うには、先にエージェントを実行するマシンで <code>gh auth login</code> を実行しておきます。<br>コメントやレビューをトリガーにする場合は、投稿者を条件に指定してください。指定しないと、第三者のコメントや自分の返信でも起動します。
 
-# The names of the two lists of the figure, for screen readers, and the headings over what it puts together.
+# The names of the two lists of the figure, for screen readers.
 automations-make-kinds = トリガー
 automations-make-choices = 条件
-automations-make-asking = 会話で送る指示
-automations-make-command = 同じ内容で作成するコマンド
+# Opens the command that makes the same one. One of the two ways is enough.
+automations-make-command = 会話の代わりに、コマンドで作る
 
 # For every trigger: its conditions, what to send to have a Reaction for each (-text), and in the command the name of the
 # Reaction (-title) and what it sends (-prompt).
@@ -63,8 +45,8 @@ automations-review-changes = 変更の要求（Request changes）
 automations-review-changes-text = { $repository } の PR に Request changes のレビューが付いたら、<br>その PR の worktree で、指摘を読んで、必要なものを修正して返信して
 automations-review-approved = 承認
 automations-review-approved-text = { $repository } の PR が承認されたら、<br>その PR の worktree で、指摘を読んで、必要なものを修正して返信して
-automations-review-author = mio のレビュー
-automations-review-author-text = { $repository } の PR に mio のレビューが付いたら、<br>その PR の worktree で、指摘を読んで、必要なものを修正して返信して
+automations-review-author = チームリーダーのレビュー
+automations-review-author-text = { $repository } の PR にチームリーダー（{ $author }）のレビューが付いたら、<br>その PR の worktree で、指摘を読んで、必要なものを修正して返信して
 automations-review-prompt = PR #{ $number } に付いたレビューを読んで、必要なものを修正して返信して
 automations-asked = レビューの依頼
 automations-asked-me = 自分への依頼

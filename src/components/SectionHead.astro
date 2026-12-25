@@ -1,0 +1,99 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The top of a section, over its figure: the heading in the default slot, where to read on at the end of its row, and in
+// `says` at most one sentence, of what neither the heading nor the figure says.
+interface Props {
+	/** What is there, and its address. */
+	links?: readonly (readonly [label: string, href: string])[];
+	/** Marks next to the heading: "Beta". */
+	tags?: readonly string[];
+}
+const { links = [], tags = [] } = Astro.props;
+const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim() : "";
+---
+
+<div class="section-head">
+	<h2><slot />{tags.map((tag) => <span class="tag">{tag}</span>)}</h2>
+	{says && <p set:html={says} />}
+	{links.length > 0 && <div class="links">{links.map(([label, href]) => <a href={href}>{label}</a>)}</div>}
+</div>
+
+<style>
+	.section-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 8px 40px;
+		align-items: baseline;
+	}
+	h2 {
+		font-size: var(--heading);
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.36;
+		letter-spacing: -0.04em;
+	}
+	.tag {
+		display: inline-block;
+		margin-left: 14px;
+		padding: 0 10px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 7px;
+		font-size: 14px;
+		font-weight: 560;
+		line-height: 26px;
+		letter-spacing: 0;
+		vertical-align: middle;
+	}
+	.tag + .tag {
+		margin-left: 6px;
+	}
+	p {
+		grid-column: 1 / -1;
+		font-size: 18px;
+		line-height: 1.7;
+		letter-spacing: -0.005em;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		grid-area: 1 / 2;
+		gap: 4px 24px;
+		font-size: 15px;
+	}
+	.section-head :global(a) {
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+		white-space: nowrap;
+	}
+	.section-head :global(a:hover) {
+		text-decoration-color: currentColor;
+	}
+	/* They break also what stays on one line (phrases.ts). */
+	.section-head a :global(wbr) {
+		display: none;
+	}
+	/* Last, so that the sentence is read with its heading. */
+	@media (max-width: 1140px) {
+		.section-head {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.links {
+			grid-area: auto;
+		}
+	}
+	@media (max-width: 860px) {
+		p {
+			font-size: 16px;
+		}
+		.tag:first-of-type {
+			margin-left: 10px;
+		}
+		.tag {
+			font-size: 12.5px;
+			line-height: 22px;
+		}
+	}
+</style>

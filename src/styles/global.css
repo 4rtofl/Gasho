@@ -20,6 +20,8 @@
 	--app-font: "Inter Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
 	--mono: "Geist Mono Variable", "Noto Sans JP Variable", ui-monospace, "Hiragino Sans", monospace;
 	--grain: url("/grain.png") 0 0 / 256px;
+	/* The size of the heading of a section (components/SectionHead.astro). */
+	--heading: clamp(24px, max(3.4vw, min(6.2vw, 27px)), 44px);
 	color-scheme: dark;
 }
 @media (min-resolution: 1.5dppx) {

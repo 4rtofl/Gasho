@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The plugins by what they are for, each a link to its page, and one figure for all of them: a part of the screen of the
-// plugin that it has come to, close up. It stands beside the list, and on a phone below the plugin that it shows.
+// plugin that it has come to, close up. It stands beside the list, and on a phone above it.
 import "./kit/crop.css";
 import "./kit/kit.css";
 import { text } from "../../texts.ts";
@@ -14,15 +14,13 @@ import { crops } from "./crops.ts";
 import { groups } from "./groups.ts";
 import { asStyle, themes } from "./kit/themes.ts";
 
-let at = 0;
 const listed = groups.map(({ ids, ...group }) => ({
 	...group,
-	at: ++at,
 	rows: ids.map((id, i) => {
 		const plugin = plugins.find((plugin) => plugin.id === id);
 		const Crop = crops.get(id);
 		if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像がありません`);
-		return { ...plugin, Crop, href: `/plugins/${id}/`, at: ++at, joins: i > 0 };
+		return { ...plugin, Crop, href: `/plugins/${id}/`, joins: i > 0 };
 	}),
 }));
 const rows = listed.flatMap(({ rows }) => rows);
@@ -31,7 +29,7 @@ const [first] = rows;
 const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 ---
 
-<div class="list" style={`--shown: ${first?.at}`}>
+<div class="list">
 	<div class="stage">
 		<div class="screen" style={asStyle(themes.gasho)}>
 			{rows.map(({ href, Crop }) => <a href={href} tabindex="-1" aria-hidden="true" data-now={href === first?.href ? "" : undefined}><div class="crop"><Crop /></div></a>)}
@@ -40,13 +38,13 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 	</div>
 	<div class="groups">
 		{
-			listed.map(({ id, name, at, rows }) => (
+			listed.map(({ id, name, rows }) => (
 				<section aria-labelledby={id}>
-					<h2 id={id} style={`--at: ${at}`}>{name}</h2>
+					<h2 id={id}>{name}</h2>
 					<ul>
-						{rows.map(({ use, name, inApp, href, at }) => (
+						{rows.map(({ use, name, inApp, href }) => (
 							<li>
-								<a href={href} style={`--at: ${at}`} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}{inApp && browserOnly.length > 0 && <small>{text("plugins-in-app")}</small>}</span></a>
+								<a href={href} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}{inApp && browserOnly.length > 0 && <small>{text("plugins-in-app")}</small>}</span></a>
 							</li>
 						))}
 					</ul>
@@ -188,32 +186,20 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 		li small {
 			order: 0;
 		}
+		/* As heavy, but not wider: it could take one more line, and move the rows below it. */
+		li [data-now] b {
+			font-weight: 500;
+			-webkit-text-stroke: 0.45px;
+		}
 	}
-	/* The figure is one of the rows. */
 	@media (max-width: 760px) {
 		.list {
 			--tall: 300px;
-			display: flex;
-			flex-direction: column;
-			gap: 0;
-			/* What moves in it is not to scroll the page. */
-			overflow-anchor: none;
-		}
-		.groups,
-		section,
-		ul,
-		li {
-			display: contents;
-		}
-		h2,
-		li a {
-			order: calc(var(--at) * 2);
+			display: block;
 		}
 		.stage {
 			position: static;
-			align-self: stretch;
-			order: calc(var(--shown) * 2 + 1);
-			padding: 14px 0 28px;
+			margin-bottom: 40px;
 		}
 		li a {
 			font-size: 15.5px;
@@ -223,20 +209,14 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 
 <script>
 	import { loop } from "../film/loop.ts";
-	import { motion } from "../film/motion.ts";
 
-	const list = document.querySelector<HTMLElement>(".list");
-	const stage = list?.querySelector<HTMLElement>(".stage");
-	const screen = list?.querySelector<HTMLElement>(".screen");
-	const buttons = list?.querySelector<HTMLElement>(".buttons");
+	const screen = document.querySelector<HTMLElement>(".screen");
+	const buttons = document.querySelector<HTMLElement>(".buttons");
 	const pictures = [...document.querySelectorAll<HTMLElement>(".screen > a")];
 	const links = [...document.querySelectorAll<HTMLElement>(".groups a")];
-	/** Otherwise, the figure is in the list, below the plugin that it shows. */
-	const beside = matchMedia("(min-width: 760.02px)");
 	let now = 0;
 
-	if (list && stage && screen && buttons) {
-		const below = (scene: number) => links[scene]?.getBoundingClientRect().bottom ?? 0;
+	if (screen && buttons) {
 		const player = loop(buttons, {
 			watched: screen,
 			begin(scene) {
@@ -244,7 +224,6 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 				for (const picture of pictures) picture.removeAttribute("data-playing");
 				for (const parts of [pictures, links])
 					for (const [i, part] of parts.entries()) part.toggleAttribute("data-now", i === scene);
-				list.style.setProperty("--shown", links[scene]?.style.getPropertyValue("--at") ?? "");
 				// Started anew, also when it is the same one.
 				screen.getBoundingClientRect();
 			},
@@ -256,43 +235,21 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 				if (moves && time > 0)
 					for (const animation of picture.getAnimations({ subtree: true })) animation.currentTime = time;
 			},
-			skips(scene) {
-				if (beside.matches || scene === now) return false;
-				// In the list, it goes only where it can be seen, and so does not leave whoever looks at it.
-				const top = below(scene) - (scene > now ? stage.offsetHeight : 0);
-				return top < 0 || top + screen.offsetHeight * 0.6 > innerHeight;
-			},
-		});
-
-		/** In the list, it comes to whoever has scrolled away from it. The plugins that they look at stay where they are. */
-		function come() {
-			const { top, bottom, height } = screen?.getBoundingClientRect() ?? new DOMRect();
-			if (beside.matches || !motion.welcome || Math.min(bottom, innerHeight) - Math.max(top, 0) > height * 0.6) return;
-			const next = links.findLastIndex((_, i) => below(i) > 0 && below(i) + height < innerHeight);
-			if (next < 0) return;
-			const before = below(next);
-			player.pick(next);
-			scrollBy({ top: below(next) - before, behavior: "instant" });
-		}
-		let rest = 0;
-		addEventListener("scroll", () => clearTimeout(rest), { passive: true });
-		addEventListener("scrollend", () => {
-			rest = window.setTimeout(come, 400);
 		});
 
 		for (const [i, link] of links.entries()) {
 			const show = () => {
+				const { top, bottom, height } = screen.getBoundingClientRect();
+				// On a phone, most of the list is where the figure is out of view, and it would start to move there.
+				if (Math.min(bottom, innerHeight) - Math.max(top, 0) < height / 2) return;
 				if (i !== now) player.pick(i);
 				player.wait(true);
 			};
 			link.addEventListener("pointerenter", ({ pointerType }) => {
-				// In the list, it would push away what is pointed at.
-				if (pointerType === "mouse" && beside.matches) show();
+				if (pointerType === "mouse") show();
 			});
 			link.addEventListener("focus", () => {
-				if (!link.matches(":focus-visible")) return;
-				show();
-				for (const part of beside.matches ? [] : [stage, link]) part.scrollIntoView({ block: "nearest", behavior: "instant" });
+				if (link.matches(":focus-visible")) show();
 			});
 			for (const event of ["pointerleave", "blur"]) link.addEventListener(event, () => player.wait(false));
 		}

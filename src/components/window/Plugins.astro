@@ -30,6 +30,7 @@ const genres = [
 ---
 
 <div class="page">
+	<i class="upper" data-spot="first-plugin"></i>
 	<div class="top">
 		<div class="title">{text("app-plugins")}</div>
 		<div class="reload"><RefreshCw />{text("app-reload")}</div>
@@ -37,7 +38,7 @@ const genres = [
 	</div>
 	<div class="filters">
 		<div class="tabs">
-			<span>{text("window-plugins-installed")}<span class="count" {...during(["empty", "installed"])}>{installed.length}</span><span class="count" {...during(["installed"])}>{installed.length + 1}</span></span>
+			<span>{text("window-plugins-installed")}<span class="count" {...during(["empty", "themed"])}>{installed.length}</span><span class="count" {...during(["themed"])}>{installed.length + 1}</span></span>
 			<span class="open">{text("app-search")}<span class="count">{found.length}</span></span>
 			<span>{text("window-plugins-updates")}<span class="count">0</span></span>
 		</div>
@@ -46,17 +47,17 @@ const genres = [
 	<div class="cards">
 		{
 			found.map(({ id, name, version, genre, does, permissions }) => (
-				<div class="card" data-spot={id}>
+				<div class="card">
 					<div class="name"><span class="mark">{monogram(name)}</span><span><b>{name}</b><small>{genre}</small></span></div>
 					<div class="does">{does}</div>
 					<div class="bottom">
 						<span>v{version}</span>
 						{permissions && <span class="chip"><Lock />{text("window-plugins-permissions", { count: Object.keys(permissions).length })}</span>}
-						{id === "kanban" ? (
+						{id === "ayu-dark" ? (
 							<>
 								<span class="add" data-spot="install" {...during(["empty", "installing"])}><Plus /></span>
-								<span class="add in" {...during(["installing", "installed"])}><LoaderCircle class="busy" /></span>
-								<span class="add in" {...during(["installed"])}><Check /></span>
+								<span class="add in" {...during(["installing", "themed"])}><LoaderCircle class="busy" /></span>
+								<span class="add in" {...during(["themed"])}><Check /></span>
 							</>
 						) : installed.includes(id) ? (
 							<span class="add in"><Check /></span>
@@ -71,18 +72,22 @@ const genres = [
 </div>
 
 <style>
-	/* It ends where the window does: on a phone, where the cards are one below the other, it is scrolled to the last. */
+	/* What does not fit into the window is below it. */
 	.page {
 		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
+		inset: 0 0 auto;
 		box-sizing: border-box;
 		width: 100%;
 		max-width: calc(1080 * var(--u));
-		min-height: 100%;
 		margin: 0 auto;
 		padding: calc(32 * var(--u)) calc(28 * var(--u));
+	}
+	/* What the camera looks at: the first card with all that is above it. */
+	.upper {
+		position: absolute;
+		inset: 0 auto auto 0;
+		width: 30%;
+		height: calc(312 * var(--u));
 	}
 	.top,
 	.filters,
@@ -121,7 +126,7 @@ const genres = [
 	}
 	.search {
 		width: calc(300 * var(--u));
-		background: var(--raised);
+		background: var(--surface);
 		color: var(--soft);
 	}
 	.filters {
@@ -135,15 +140,15 @@ const genres = [
 		padding: calc(3 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(20 * var(--u));
-		background: var(--raised);
+		background: var(--surface);
 	}
 	.tabs > span {
 		padding: calc(5 * var(--u)) calc(14 * var(--u));
 		border-radius: calc(17 * var(--u));
 	}
 	.tabs .open {
-		background: #262626;
-		color: #fafafa;
+		background: var(--hover);
+		color: var(--text);
 		font-weight: 600;
 	}
 	.count {
@@ -162,7 +167,7 @@ const genres = [
 	}
 	.genres .picked {
 		border-color: var(--soft);
-		color: #fafafa;
+		color: var(--text);
 	}
 	.cards {
 		display: grid;
@@ -177,7 +182,7 @@ const genres = [
 		padding: calc(16 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(18 * var(--u));
-		background: var(--raised);
+		background: var(--surface);
 	}
 	.name {
 		gap: calc(12 * var(--u));
@@ -206,7 +211,7 @@ const genres = [
 		height: calc(38 * var(--u));
 		border: 1px solid #ffffff24;
 		border-radius: calc(10 * var(--u));
-		background: #1c1c1c;
+		background: var(--raised);
 		font-size: calc(13 * var(--u));
 		font-weight: 600;
 	}
@@ -245,10 +250,10 @@ const genres = [
 		width: calc(30 * var(--u));
 		height: calc(30 * var(--u));
 		margin-left: auto;
-		border: 1px solid #fafafa;
+		border: 1px solid var(--text);
 		border-radius: 50%;
-		background: #fafafa;
-		color: #0a0a0a;
+		background: var(--text);
+		color: var(--paper);
 	}
 	.in {
 		border-color: #ffffff24;
@@ -266,6 +271,10 @@ const genres = [
 	@container (max-width: 560px) {
 		.page {
 			padding: calc(16 * var(--u));
+		}
+		.upper {
+			width: 100%;
+			height: calc(355 * var(--u));
 		}
 		.top {
 			flex-wrap: wrap;

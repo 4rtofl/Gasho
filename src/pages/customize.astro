@@ -224,6 +224,7 @@ const depths = [
 		white-space: nowrap;
 	}
 	.text section > p :global(a) {
+		padding-block: 3px;
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
@@ -553,6 +554,18 @@ const depths = [
 	@media (min-width: 641px) and (max-width: 1080px) {
 		.walk {
 			--window: min(42vh, 440px);
+		}
+	}
+	/* A phone on its side, or a page at twice its size, has no room for the text under the window. */
+	@media (max-width: 1080px) and (max-height: 500px) {
+		.walk {
+			--window: min(100svh - 100px, 300px);
+		}
+		.stage {
+			position: static;
+		}
+		.text section {
+			scroll-margin-top: 24px;
 		}
 	}
 </style>

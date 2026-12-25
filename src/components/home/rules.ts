@@ -23,7 +23,7 @@ export const requests = [
 ] as const;
 export type RequestId = (typeof requests)[number]["id"];
 
-/** What Claude writes in the introduction, in the form that a plugin of the board has. The requests add to it after `busy`. */
+/** What Claude wrote before, in the form that a plugin of the board has. The requests add to it after `busy`. */
 export const rule = {
 	before: [
 		"export const state = (card, info) => {",

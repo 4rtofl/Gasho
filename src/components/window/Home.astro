@@ -331,8 +331,8 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		height: calc(35 * var(--u));
 		padding: 0 calc(15 * var(--u));
 		border-radius: calc(10 * var(--u));
-		background: #e5e5e5;
-		color: #171717;
+		background: var(--primary);
+		color: var(--on-primary);
 		font-size: calc(14 * var(--u));
 		font-weight: 600;
 	}
@@ -355,7 +355,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		font-size: calc(12.5 * var(--u));
 	}
 	.tile b {
-		color: #fafafa;
+		color: var(--text);
 	}
 	/* What the camera looks at. */
 	.tile .upper {
@@ -428,7 +428,8 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: calc(12 * var(--u)) calc(15 * var(--u)) calc(12.5 * var(--u));
 		border: 1px solid var(--edge);
 		border-radius: calc(14 * var(--u));
-		background: #131313;
+		/* Not to be seen through, on its way over the others. */
+		background: color-mix(in srgb, var(--paper), #fff 3.7%);
 		white-space: nowrap;
 	}
 	.session b {
@@ -442,7 +443,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		position: relative;
 		z-index: 1;
 		border-color: #fe9a0066;
-		background: #1b140b;
+		background: color-mix(in srgb, var(--paper), #fe9a00 7%);
 	}
 	/* It asks where it is, and then goes before the others. */
 	:global([data-playing]) .moves {
@@ -510,7 +511,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: calc(24 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(20 * var(--u));
-		background: #171717;
+		background: var(--card);
 		box-shadow: 0 calc(20 * var(--u)) calc(60 * var(--u)) #000a;
 	}
 	.heading {
@@ -535,7 +536,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: 0 calc(14 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(11 * var(--u));
-		background: #0a0a0a;
+		background: var(--paper);
 	}
 	.options {
 		position: absolute;
@@ -546,7 +547,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: calc(5 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(13 * var(--u));
-		background: #171717;
+		background: var(--card);
 		box-shadow: 0 calc(12 * var(--u)) calc(30 * var(--u)) #000c;
 	}
 	.option {
@@ -567,7 +568,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 	@keyframes light {
 		from,
 		to {
-			background: #262626;
+			background: var(--hover);
 		}
 	}
 	.option span + span {
@@ -621,7 +622,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		60% {
 			opacity: 1;
 			scale: 1;
-			box-shadow: 0 0 0 calc(2 * var(--u)) #fafafa;
+			box-shadow: 0 0 0 calc(2 * var(--u)) var(--text);
 		}
 	}
 </style>

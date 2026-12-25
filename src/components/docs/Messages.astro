@@ -141,6 +141,9 @@ const count = listed.reduce((sum, { items }) => sum + items.length, 0);
 	.group li + li {
 		margin-top: 7px;
 	}
+	.group a {
+		padding-block: 3px;
+	}
 	@media (max-width: 640px) {
 		.group {
 			grid-template-columns: minmax(0, 1fr);

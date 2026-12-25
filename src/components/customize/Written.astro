@@ -190,6 +190,7 @@ const [failed, draft] = requests.map(({ why }) => why);
 		grid-template-columns: repeat(2, max-content);
 		gap: 0 32px;
 		padding-left: 4ch;
+		line-height: 24px;
 	}
 	.value {
 		border-radius: 4px;
@@ -223,7 +224,8 @@ const [failed, draft] = requests.map(({ why }) => why);
 	}
 	.text {
 		width: 9ch;
-		height: 20px;
+		height: 24px;
+		margin-block: -2px;
 		padding: 0 4px;
 		border: 0;
 		border-bottom: 1px solid var(--ink);
@@ -231,6 +233,12 @@ const [failed, draft] = requests.map(({ why }) => why);
 		background: var(--rule);
 		color: var(--ink);
 		font: inherit;
+	}
+	/* Safari on a phone makes the page larger for a field with smaller letters. */
+	@media (pointer: coarse) {
+		.text {
+			font-size: 16px;
+		}
 	}
 	.faint {
 		color: var(--ink-soft);
@@ -240,6 +248,10 @@ const [failed, draft] = requests.map(({ why }) => why);
 	.rule {
 		margin: 0 -18px;
 		padding: 0 18px;
+	}
+	.added label {
+		display: inline-block;
+		line-height: 24px;
 	}
 	.removed {
 		color: var(--ink-soft);

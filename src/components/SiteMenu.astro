@@ -1,0 +1,225 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The pages about what Gasho does, under one button of the header. Without scripts, the button opens and closes it.
+import Blocks from "@lucide/astro/icons/blocks";
+import Bot from "@lucide/astro/icons/bot";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Play from "@lucide/astro/icons/circle-play";
+import Question from "@lucide/astro/icons/circle-question-mark";
+import Examples from "@lucide/astro/icons/list-checks";
+import Screen from "@lucide/astro/icons/mouse-pointer-click";
+import Route from "@lucide/astro/icons/route";
+import Server from "@lucide/astro/icons/server";
+import Terminal from "@lucide/astro/icons/square-terminal";
+import Zap from "@lucide/astro/icons/zap";
+import { pages } from "./site.ts";
+
+const groups = [
+	{
+		name: "できること",
+		links: [
+			{ ...pages.customize, icon: Blocks, about: "色から、画面、本体のコードまで" },
+			{ ...pages.agents, icon: Bot, about: "Claude Code・Codex など 4 種類" },
+			{ ...pages.machines, icon: Server, about: "手元を閉じても、作業は続く" },
+			{ ...pages.automations, icon: Zap, about: "レビューや CI、時刻をきっかけに始める" },
+			{ ...pages.screen, icon: Screen, about: "作ったアプリを、開いて確かめさせる" },
+			{ ...pages.how, icon: Route, about: "何が残り、どこを通るか" },
+		],
+	},
+	{
+		name: "使い始める",
+		links: [
+			{ ...pages.start, icon: Play, about: "このサイトの中で、1 回進めてみる" },
+			{ ...pages.examples, icon: Examples, about: "Issue・レビュー・CI を任せる" },
+			{ ...pages.terminal, icon: Terminal, about: "いまの claude と、何が変わるか" },
+			{ ...pages.faq, icon: Question, about: "料金・データ・対応している OS" },
+		],
+	},
+];
+const { pathname } = Astro.url;
+const here = groups.some(({ links }) => links.some(({ href }) => pathname.startsWith(href)));
+---
+
+<details data-menu>
+	<summary class:list={{ here }}>できること<ChevronDown size={14} /></summary>
+	<div class="panel">
+		{
+			groups.map(({ name, links }) => (
+				<div>
+					<p>{name}</p>
+					<ul>
+						{links.map(({ label, href, icon: Icon, about }) => (
+							<li><a href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}><Icon size={18} stroke-width={1.6} /><span>{label}<small>{about}</small></span></a></li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+	</div>
+</details>
+
+<script>
+	for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-menu]")) {
+		const button = menu.querySelector("summary");
+		let later = 0;
+		/** Whether the pointer opened it: a click right after must not close it. */
+		let hovered = 0;
+		const close = () => {
+			clearTimeout(later);
+			menu.open = false;
+		};
+		menu.addEventListener("pointerenter", ({ pointerType }) => {
+			if (pointerType !== "mouse") return;
+			clearTimeout(later);
+			if (menu.open) return;
+			later = window.setTimeout(() => {
+				menu.open = true;
+				hovered = performance.now();
+			}, 90);
+		});
+		menu.addEventListener("pointerleave", ({ pointerType }) => {
+			if (pointerType !== "mouse") return;
+			clearTimeout(later);
+			later = window.setTimeout(close, 220);
+		});
+		button?.addEventListener("click", (event) => {
+			clearTimeout(later);
+			if (menu.open && performance.now() - hovered < 500) event.preventDefault();
+		});
+		menu.addEventListener("focusout", ({ relatedTarget }) => {
+			if (relatedTarget instanceof Node && !menu.contains(relatedTarget)) close();
+		});
+		addEventListener("keydown", ({ key }) => {
+			if (key !== "Escape" || !menu.open) return;
+			const inside = menu.contains(document.activeElement);
+			close();
+			if (inside) button?.focus();
+		});
+		addEventListener("pointerdown", ({ target }) => {
+			if (menu.open && target instanceof Node && !menu.contains(target)) close();
+		});
+	}
+</script>
+
+<style>
+	details {
+		position: relative;
+	}
+	summary {
+		display: flex;
+		gap: 5px;
+		align-items: center;
+		padding: 10px 0;
+		cursor: pointer;
+		list-style: none;
+		white-space: nowrap;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover,
+	summary.here,
+	[open] > summary {
+		color: var(--ink);
+	}
+	summary :global(svg) {
+		transition: rotate 0.2s;
+	}
+	[open] > summary :global(svg) {
+		rotate: 180deg;
+	}
+	/* The gap over it is its own, so that the pointer gets there. */
+	.panel {
+		position: absolute;
+		top: 100%;
+		left: -25px;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 4px;
+		width: 660px;
+		padding: 16px 12px 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 15px;
+		background: linear-gradient(var(--veil, #0000) 0 0), var(--grain), var(--paper);
+		box-shadow: 0 24px 60px -12px #00000059;
+		color: var(--ink);
+	}
+	.panel p {
+		padding: 0 12px 6px;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		display: grid;
+		grid-template-columns: 18px minmax(0, 1fr);
+		gap: 13px;
+		padding: 9px 12px 10px;
+		border-radius: 9px;
+		font-size: 14.5px;
+		font-weight: 560;
+		line-height: 1.5;
+	}
+	a :global(svg) {
+		margin-top: 2px;
+		color: var(--ink-soft);
+	}
+	a:hover,
+	a[aria-current] {
+		background: var(--inset);
+	}
+	a:hover :global(svg) {
+		color: var(--ink);
+	}
+	small {
+		display: block;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+		font-weight: 400;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[open] > .panel {
+			animation: menu-come 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
+	}
+	@keyframes menu-come {
+		from {
+			opacity: 0;
+			transform: translateY(-6px);
+		}
+	}
+	/* The whole width of the window's page, in one column. */
+	@media (max-width: 860px) {
+		details {
+			position: static;
+		}
+		.panel {
+			top: var(--tall);
+			right: 20px;
+			left: 20px;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+			width: auto;
+			max-height: calc(100dvh - var(--tall) - 16px);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+	}
+	@media (max-width: 400px) {
+		summary {
+			gap: 2px;
+		}
+	}
+	@media (max-width: 345px) {
+		summary :global(svg) {
+			display: none;
+		}
+	}
+</style>

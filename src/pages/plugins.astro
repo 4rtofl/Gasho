@@ -3,87 +3,47 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { Code } from "astro:components";
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
 import Copy from "../components/Copy.astro";
-import { plugins } from "../components/plugins/catalog.ts";
-import Picture from "../components/plugins/Picture.astro";
+import Card from "../components/plugins/Card.astro";
+import { browserOnly, typescriptInApp } from "../components/plugins/catalog.ts";
+import { groups } from "../components/plugins/groups.ts";
+import Make from "../components/plugins/make/Make.astro";
 import Page from "../layouts/Page.astro";
 
 const repository = "https://github.com/4rtofl/Gasho.Plugins";
-
-/** The web part of Remote Control Shell, without its comments. */
-const example = `import { SquareTerminal } from "lucide-react";
-import { definePlugin } from "@gasho/plugin-sdk";
-import { ShellPanel } from "./panel";
-
-export default definePlugin({
-  sessionHeader: [
-    {
-      id: "shell",
-      label: "シェル",
-      icon: SquareTerminal,
-      panel: { id: "shell" },
-    },
-  ],
-  sessionPanels: { shell: ShellPanel },
-});`;
-const shell = plugins.find(({ id }) => id === "remote-control-shell");
 ---
 
 <Page
 	title="プラグイン — Gasho"
 	description="Gasho の画面に部品を足したり、一覧や配色を置き換えたりするプラグインの一覧です。無いものは、TypeScript か Rust で自分で作れます。"
 >
-	<div class="wrap">
+	<article class="wrap" data-phrases>
 		<div class="intro">
 			<h1>プラグイン</h1>
 			<div>
-				<p class="lead">Gasho の画面に部品を足したり、一覧や配色を置き換えたりします。要るものだけを入れて、いつでも外せます。</p>
-				<p>
-					入れるときは、アプリの「プラグイン」で「探す」を開き、「入れる」を押します。使う権限がここで出るので、確かめてから入れます。
-				</p>
-				<p class="now">
-					いまアプリで動くのは、テーマと Just Chat です。ほかのプラグインの画面は、ブラウザーで開く Gasho（Gasho サーバーの 7740 番のポート）に出ます。アプリに出す作業は、<a
-						href="https://github.com/4rtofl/Gasho.Epic/issues/1177">GitHub の Issue</a
-					>で進めています。
-				</p>
+				<p class="lead">Gasho は、Claude Code や Codex を並べて動かすアプリです。プラグインを入れると、その画面に部品が増えたり、一覧や配色が替わったりします。</p>
+				{browserOnly.length > 0 && <p class="only">Gasho は、アプリのほかにブラウザーでも開けて、同じセッションが出ます。<span class="badge">ブラウザーだけ</span>の付いたものは、いまはブラウザーで使います。<a href="https://github.com/4rtofl/Gasho.Epic/issues/1678">アプリでも使えるようにする開発</a>を進めています。</p>}
+				<!-- Where the system asks for less motion, the pictures wait for this. -->
+				<button class="moves" type="button" hidden><span><Play aria-hidden="true" />絵の動きを再生する</span><span hidden><Pause aria-hidden="true" />絵を止める</span></button>
 			</div>
 		</div>
 
-		<ul class="cards">
-			{
-				plugins.map(({ id, name, genre, does, permissions, inApp, shows }) => (
-					<li>
-						<a href={`${repository}/tree/main/${id}`}>
-							<Picture shows={shows} />
-							<span class="genre">{genre}{inApp && <span class="badge">アプリで動きます</span>}</span>
-							<h2>{name}</h2>
-							<p>{does}</p>
-							{permissions && <p class="permissions">使う権限：{permissions.join("、")}</p>}
-						</a>
-					</li>
-				))
-			}
-			<li class="own">
-				<a href="#make"><span><span class="phrase">ここに無いものは、</span><span class="phrase">自分で作れます</span></span></a>
-			</li>
-		</ul>
+		{
+			groups.map(({ id: group, name, note, rows }) => (
+				<section class="group" id={group}>
+					<h2>{name}</h2>
+					{note && <p class="note">{note}</p>}
+					<div class="cards">{Object.entries(rows).map(([id, width]) => <Card id={id} width={width} />)}</div>
+				</section>
+			))
+		}
 
 		<section id="make">
 			<h2><span class="phrase">足りないものは、</span><span class="phrase">自分で作る</span></h2>
-			<p class="lead">
-				プラグインは、設定を書いた JSON と、短いコードを入れたフォルダーです。画面の部分は React と TypeScript で、マシンで動く部分は Node.js か Rust で書きます。
-			</p>
-			<div class="example">
-				<div>
-					<p class="caption">Remote Control Shell の、画面の部分</p>
-					<Code code={example} lang="tsx" theme="css-variables" />
-				</div>
-				<div>
-					<p class="caption">セッションのヘッダーに「シェル」が出て、押すとパネルが開く</p>
-					{shell && <Picture shows={shell.shows} />}
-				</div>
-			</div>
+			<p class="lead">決まった指示を会話の下にボタンで並べるプラグインが、36 行で書けます。Gasho につないでおくと、保存するたびに、開いている画面が入れ替わります。</p>
+			<div class="making"><Make /></div>
 			<ul class="points">
 				<li>
 					<h3>部品を足せる場所</h3>
@@ -91,16 +51,16 @@ const shell = plugins.find(({ id }) => id === "remote-control-shell");
 				</li>
 				<li>
 					<h3>Gasho の部品を使える</h3>
-					<p>会話、入力欄、ターミナル、Markdown の表示は、SDK の部品を置くだけで使えます。セッションを起動する、発言を送る、といった操作もできます。</p>
+					<p>画面は React と TypeScript、エージェントを動かすマシンで動く部分は Node.js か Rust で書きます。会話、入力欄、ターミナル、Markdown の表示は、SDK の部品を置くだけで使えます。{!typescriptInApp && "TypeScript で書いた画面は、いまはブラウザーで開く Gasho に出ます。"}</p>
 				</li>
 				<li>
-					<h3>保存すると、画面に出る</h3>
-					<p>作っているフォルダーを Gasho につないでおくと、保存するたびに、開いている画面のプラグインが入れ替わります。</p>
+					<h3>自分だけでも、チームでも</h3>
+					<p>ビルドしたフォルダーは、そのまま自分の Gasho に入れられます。「探す」に、この 14 個の代わりに、チームのリポジトリのプラグインを並べることもできます。</p>
 				</li>
 			</ul>
-			<p class="more"><a href="/docs/plugins/">プラグインを作る手順</a><a href={repository}>公開しているプラグインのコード</a></p>
+			<p class="more"><a href="/plugins/make/">このプラグインを、手順どおりに作る</a><a href="/plugins/make/#ask">Claude に頼んで作る</a><a href={repository}>公開しているプラグインのコード</a></p>
 		</section>
-	</div>
+	</article>
 	<Copy />
 </Page>
 
@@ -109,127 +69,122 @@ const shell = plugins.find(({ id }) => id === "remote-control-shell");
 		display: grid;
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 		gap: 20px 40px;
-		padding: 60px 0 72px;
+		padding: 40px 0 48px;
 	}
-	.intro p + p {
-		margin-top: 14px;
+	.intro .only {
+		max-width: 700px;
+		margin-top: 18px;
 	}
-	.intro p {
+	.badge {
+		display: inline-block;
+		margin-right: 7px;
+		padding: 0 8px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 5px;
 		color: var(--ink-soft);
-		font-size: 15px;
-		line-height: 1.9;
+		font-size: 12px;
+		line-height: 20px;
+	}
+	.only,
+	.note {
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.85;
 	}
 	.intro .lead,
-	section .lead {
+	#make .lead {
 		max-width: 700px;
 		color: var(--ink);
 		font-size: 17px;
 		line-height: 1.9;
 	}
-	.now {
-		padding-left: 18px;
-		border-left: 1.25px solid var(--line);
-	}
-	.now a,
+	.intro a,
 	.more a {
 		color: var(--ink);
 		text-decoration: underline 1px var(--rule-strong);
 		text-underline-offset: 5px;
 	}
-	.now a:hover,
+	.intro a {
+		white-space: nowrap;
+	}
+	.intro a:hover,
 	.more a:hover {
 		text-decoration-color: currentColor;
 	}
 
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 60px 38px;
+	.moves {
+		margin-top: 22px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		cursor: pointer;
 	}
-	.cards a {
-		display: block;
-		height: 100%;
-	}
-	.cards a:hover h2 {
-		text-decoration: underline 1px;
-		text-underline-offset: 5px;
-	}
-	.genre {
+	.moves span {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		margin-top: 18px;
-		color: var(--ink-soft);
-		font-size: 13px;
-		line-height: 22px;
-	}
-	.badge {
-		padding: 0 8px;
+		gap: 10px;
+		height: 42px;
+		padding: 0 18px 0 14px;
 		border: 1px solid var(--rule-strong);
-		border-radius: 5px;
-		font-size: 12px;
-		line-height: 20px;
-	}
-	.cards h2 {
-		font-size: 20px;
-		font-weight: 660;
-		line-height: 1.6;
-		letter-spacing: -0.03em;
-	}
-	.cards p {
-		margin-top: 6px;
-		color: var(--ink-soft);
+		border-radius: 999px;
 		font-size: 14.5px;
-		line-height: 1.8;
+		font-weight: 600;
 	}
-	.cards .permissions {
-		font-size: 13px;
+	.moves:hover span {
+		border-color: currentColor;
 	}
-	.own a {
-		display: grid;
-		place-items: center;
-		height: auto;
-		aspect-ratio: 300 / 190;
-		border: 1.25px dashed var(--rule-strong);
-		border-radius: 12px;
-		color: var(--ink-soft);
-		font-size: 15.5px;
-		text-align: center;
+	.moves [hidden] {
+		display: none;
 	}
-	.own a:hover {
-		border-color: var(--ink-soft);
-		color: var(--ink);
+	.moves :global(svg) {
+		width: 16px;
+		height: 16px;
+		fill: currentColor;
 	}
 
-	section {
+	.group + .group {
+		margin-top: 104px;
+	}
+	.group h2 {
+		margin-bottom: 22px;
+		font-size: 22px;
+		font-weight: 640;
+		letter-spacing: -0.03em;
+	}
+	.group .note {
+		max-width: 760px;
+		margin: -8px 0 24px;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 48px 28px;
+	}
+
+	#make {
 		padding: 132px 0 140px;
 	}
-	section h2 {
+	#make h2 {
 		font-size: clamp(28px, 3.4vw, 44px);
 		font-weight: 700;
 		font-feature-settings: "palt";
 		line-height: 1.35;
 		letter-spacing: -0.04em;
 	}
-	section .lead {
+	#make .lead {
 		margin-top: 18px;
 		color: var(--ink-soft);
 	}
-	.example {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 28px 38px;
-		margin-top: 48px;
-	}
-	.caption {
-		margin-bottom: 12px;
-		color: var(--ink-soft);
-		font-size: 14px;
+	.making {
+		/* Where the button that plays is, clear of the buttons that the film is about, and of the end of the window. */
+		--above: min(87%, 100% - 78px);
+		margin-top: 44px;
 	}
 	.points {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 28px 38px;
+		gap: 28px;
 		margin-top: 60px;
 	}
 	.points li {
@@ -255,28 +210,47 @@ const shell = plugins.find(({ id }) => id === "remote-control-shell");
 		font-size: 15.5px;
 	}
 
-	@media (max-width: 1000px) {
-		.cards {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 48px 28px;
-		}
-	}
 	@media (max-width: 860px) {
 		.intro {
 			grid-template-columns: minmax(0, 1fr);
-			padding: 36px 0 56px;
+			padding: 28px 0 40px;
 		}
-		.example,
 		.points {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		section {
+		#make {
 			padding: 88px 0 96px;
 		}
 	}
 	@media (max-width: 600px) {
+		.making {
+			--above: 51%;
+		}
+	}
+	@media (max-width: 700px) {
+		.group + .group {
+			margin-top: 72px;
+		}
 		.cards {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 40px;
 		}
 	}
 </style>
+
+<script>
+	import { motion } from "../components/film/motion.ts";
+
+	const button = document.querySelector<HTMLElement>(".moves");
+	const [start, stop] = button?.children ?? [];
+	function show(plays: boolean) {
+		start?.toggleAttribute("hidden", plays);
+		stop?.toggleAttribute("hidden", !plays);
+	}
+	if (button && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		show(motion.welcome);
+		motion.onChange(show);
+		button.addEventListener("click", () => motion.ask(!motion.welcome));
+		button.hidden = false;
+	}
+</script>

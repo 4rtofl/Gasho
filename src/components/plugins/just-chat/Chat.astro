@@ -1,0 +1,414 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The page of the plugin: the chats on the left, and the one that is open, or the buttons that start one.
+import AppWindow from "@lucide/astro/icons/app-window";
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import MessageCircle from "@lucide/astro/icons/message-circle";
+import Paperclip from "@lucide/astro/icons/paperclip";
+import Pencil from "@lucide/astro/icons/pencil";
+import SquarePen from "@lucide/astro/icons/square-pen";
+import Trash from "@lucide/astro/icons/trash";
+import Wrench from "@lucide/astro/icons/wrench";
+import AgentMark from "../kit/AgentMark.astro";
+import { during, question } from "./film.ts";
+
+const agents = [
+	{ agent: "claude", name: "Claude" },
+	{ agent: "codex", name: "GPT" },
+	{ agent: "antigravity", name: "Gemini" },
+] as const;
+const starting = during(["starting", "started"]);
+const started = during(["started"]);
+const untitled = during(["started", "sent"]);
+const titled = during(["answered"]);
+const answering = during(["sent", "answered"]);
+const title = "409 と 422 の使い分け";
+---
+
+<div class="bar"><span class="kit-button small"><AppWindow />別ウィンドウで開く</span></div>
+<div class="page">
+	<div class="list">
+		<div class="new"><SquarePen />新しいチャット</div>
+		<p class="empty" {...during(["choosing", "started"])}>チャットはまだありません。</p>
+		<div {...started}>
+			<small>今日</small>
+			<div class="row appears" data-spot="chat">
+				<i class="open"></i>
+				<AgentMark agent="claude" />
+				<span {...untitled}>新しいチャット</span><span class="first" {...answering}>{question}</span><span class="appears" {...titled}>{title}</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="start" {...during(["choosing", "started"])}>
+		<div class="mark"><MessageCircle /></div>
+		<b>Just Chat</b>
+		<div class="agents">
+			<i {...starting}></i>
+			{
+				agents.map(({ agent, name }) => (
+					<span class="agent" data-spot={agent}>
+						{agent === "claude" && <i class="busy" {...starting} />}
+						<AgentMark agent={agent} />
+						<span class="label">{name} でチャットを始める</span>
+						<span class="starting">起動しています…</span>
+					</span>
+				))
+			}
+		</div>
+		<small>mac-mini で動きます · <u>設定で変える</u></small>
+	</div>
+
+	<div class="chat" {...started}>
+		<div class="heading">
+			<div>
+				<b {...untitled}>新しいチャット</b><b {...answering}>{question}</b><b class="appears" {...titled}>{title}</b>
+				<small><AgentMark agent="claude" />mac-mini · Claude Code</small>
+			</div>
+			<Pencil /><Trash />
+		</div>
+		<div class="talk">
+			<p class="none" {...during(["started", "sent"])}>まだ会話がありません</p>
+			<div class="mine appears" {...during(["sent"])}>{question}<time>16:20</time></div>
+			<div class="answer appears" {...titled}>
+				<div class="tools"><ChevronRight /><Wrench />ツール 2 回</div>
+				<p><b>409</b> です。送った中身は正しく、同じメールの登録とぶつかるためです。</p>
+				<p><b>422</b> は、中身を受け付けられないときに使います。</p>
+			</div>
+		</div>
+		<div class="input" data-spot="chat-field">
+			<i class="glow" {...answering}></i>
+			<div class="text">
+				<span {...during(["started", "typing"], ["sent"])}>メッセージを入力…</span>
+				<span class="typed" data-typed="60" {...during(["typing", "sent"])}>{question}</span>
+			</div>
+			<div class="row2">
+				<Paperclip />
+				<span class="send" data-spot="chat-send">
+					<i class="ready" {...during(["typing", "sent"])}></i>
+					<ArrowUp />
+					<i class="stop" {...answering}></i>
+				</span>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.bar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: flex-end;
+		height: calc(38 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.page {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+		font-size: calc(14 * var(--u));
+	}
+	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.first {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.empty {
+		padding: calc(12 * var(--u)) calc(8 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.list {
+		flex: none;
+		width: calc(288 * var(--u));
+		padding: calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		background: var(--surface);
+	}
+	.new {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: calc(8 * var(--u));
+		height: calc(36 * var(--u));
+		margin-bottom: calc(8 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: var(--paper);
+		font-weight: 500;
+	}
+	.new[data-hover] {
+		background: #242424;
+	}
+	.list small {
+		display: block;
+		padding: calc(5 * var(--u)) calc(8 * var(--u));
+		font-weight: 500;
+	}
+	.row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(32 * var(--u));
+		margin-bottom: calc(2 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(8 * var(--u));
+		color: var(--soft);
+		white-space: nowrap;
+	}
+	.row:has(> .open:not([hidden])) {
+		background: #242424;
+		color: var(--text);
+		font-weight: 500;
+	}
+	.open {
+		position: absolute;
+	}
+
+	.start {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding-top: calc(64 * var(--u));
+	}
+	.start > b {
+		margin: calc(12 * var(--u)) 0 calc(24 * var(--u));
+		font-size: calc(20 * var(--u));
+		font-weight: 600;
+	}
+	.mark {
+		--icon: 24;
+		display: grid;
+		place-items: center;
+		width: calc(48 * var(--u));
+		height: calc(48 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		background: var(--surface);
+	}
+	.agents {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: calc(8 * var(--u));
+		margin-bottom: calc(24 * var(--u));
+	}
+	.agent {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(40 * var(--u));
+		padding: 0 calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: var(--surface);
+		white-space: nowrap;
+	}
+	.agent[data-hover] {
+		background: var(--hover);
+	}
+	i:not([hidden]) ~ .agent {
+		opacity: 0.5;
+	}
+	.starting,
+	.busy:not([hidden]) ~ .label {
+		display: none;
+	}
+	.busy {
+		position: absolute;
+	}
+	.busy:not([hidden]) ~ .starting {
+		display: inline;
+	}
+
+	.chat {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.heading {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: calc(14 * var(--u));
+		padding: calc(8 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+	}
+	.heading div {
+		flex: 1;
+	}
+	.heading b {
+		display: block;
+		color: var(--text);
+		font-weight: 600;
+	}
+	.heading b[hidden] {
+		display: none;
+	}
+	.heading small {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(5 * var(--u));
+	}
+	.talk {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: calc(16 * var(--u));
+		width: 100%;
+		max-width: calc(768 * var(--u));
+		margin: 0 auto;
+		padding: calc(16 * var(--u)) calc(24 * var(--u));
+	}
+	.none {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		color: var(--soft);
+	}
+	.mine {
+		align-self: flex-end;
+		max-width: 85%;
+		padding: calc(10 * var(--u)) calc(14 * var(--u));
+		border-radius: calc(18 * var(--u)) calc(18 * var(--u)) calc(8 * var(--u));
+		background: #e5e5e51a;
+	}
+	time {
+		display: block;
+		color: var(--soft);
+		font-size: calc(10 * var(--u));
+		text-align: right;
+	}
+	.answer {
+		line-height: 1.7;
+	}
+	.answer p {
+		margin-top: calc(10 * var(--u));
+	}
+	.answer b {
+		font-weight: 600;
+	}
+	.tools {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		padding: calc(5 * var(--u)) calc(10 * var(--u));
+		border: 1px solid #ffffff0f;
+		border-radius: calc(10 * var(--u));
+		background: #12121299;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.input {
+		position: relative;
+		width: calc(100% - 24 * var(--u));
+		max-width: calc(744 * var(--u));
+		margin: 0 auto calc(12 * var(--u));
+		padding: calc(8 * var(--u));
+		border: 1px solid #ffffff17;
+		border-radius: calc(24 * var(--u));
+		background: var(--surface);
+	}
+	.input[data-hover] {
+		border-color: #ffffff40;
+	}
+	.text {
+		padding: calc(6 * var(--u)) calc(10 * var(--u));
+		color: #8a8a8a;
+		font-size: calc(15 * var(--u));
+		line-height: 1.6;
+	}
+	.typed {
+		color: var(--text);
+	}
+	.row2 {
+		--icon: 17;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-left: calc(10 * var(--u));
+		color: var(--soft);
+	}
+	.send {
+		--icon: 18;
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: calc(40 * var(--u));
+		height: calc(40 * var(--u));
+		border-radius: 50%;
+		background: #ffffff14;
+		color: #737373;
+	}
+	.send > :global(svg) {
+		position: relative;
+	}
+	.send:has(.ready:not([hidden])) {
+		background: #fff;
+		color: #171717;
+	}
+	.ready {
+		position: absolute;
+	}
+	.stop {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		border-radius: calc(14 * var(--u));
+		background: #fff;
+	}
+	.stop::before {
+		width: calc(12 * var(--u));
+		height: calc(12 * var(--u));
+		border-radius: calc(3 * var(--u));
+		background: #171717;
+		content: "";
+	}
+	/* The light around the field while the answer is on its way. */
+	.glow {
+		position: absolute;
+		inset: -1px;
+		border-radius: inherit;
+		box-shadow:
+			calc(-12 * var(--u)) 0 calc(26 * var(--u)) #4285f433,
+			calc(12 * var(--u)) 0 calc(26 * var(--u)) #fb923c33,
+			0 calc(-8 * var(--u)) calc(26 * var(--u)) #34d39926;
+	}
+	:global([data-playing]) .glow {
+		animation: chat-glow 2.4s infinite;
+	}
+	@keyframes chat-glow {
+		50% {
+			opacity: 0.35;
+		}
+	}
+	/* On a phone, there is room for the chats or for one of them. */
+	@container (max-width: 560px) {
+		.list {
+			display: none;
+		}
+	}
+</style>

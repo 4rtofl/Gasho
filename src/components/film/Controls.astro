@@ -1,0 +1,181 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The buttons of a film: one that stops it and starts it again, and one for each scene, if there are several.
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import type { Scene } from "./script.ts";
+
+interface Props {
+	scenes: readonly Scene[];
+	/** The scene that the still picture is from. */
+	now: number;
+}
+const { scenes, now } = Astro.props;
+/** Names alone are short enough for one row, and for two on a phone. */
+const short = scenes.length > 1 && scenes.every(({ about }) => !about);
+---
+
+<div class:list={["controls", { short }]} style={`--scenes: ${scenes.length}`}>
+	<button class="toggle" type="button" data-film-toggle>
+		<span class="play"><Play size={14} fill="currentColor" /><span>再生</span></span><span class="stop"><Pause size={14} fill="currentColor" /><span>停止</span></span>
+	</button>
+	{
+		scenes.length > 1 &&
+			scenes.map(({ name, about }, i) => (
+				<button class="scene" type="button" data-film-scene={i} aria-current={i === now ? "true" : undefined}><b>{name}</b>{about && <span>{about}</span>}</button>
+			))
+	}
+</div>
+
+<style>
+	.controls {
+		display: grid;
+		grid-template-columns: repeat(var(--scenes), minmax(0, 1fr)) auto;
+		gap: 0 24px;
+		align-items: start;
+		padding-top: 24px;
+	}
+	button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink-soft);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.toggle {
+		height: 38px;
+		padding: 0 16px 0 13px;
+		border-radius: 19px;
+		box-shadow: inset 0 0 0 1px var(--rule-strong);
+		color: var(--ink);
+		font-size: 13.5px;
+		font-weight: 560;
+	}
+	.toggle:only-child {
+		justify-self: start;
+	}
+	/* After the scenes, with its name only for those who do not see it. */
+	.toggle:not(:only-child) {
+		order: 1;
+		width: 38px;
+		padding: 0;
+	}
+	.toggle:not(:only-child) > span {
+		justify-content: center;
+		gap: 0;
+	}
+	.toggle:not(:only-child) span span {
+		position: absolute;
+		width: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.toggle:hover {
+		background: var(--rule);
+	}
+	.toggle span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	:global(.film:not([data-on])) .stop,
+	:global(.film[data-on]) .play {
+		display: none;
+	}
+	/* Without scripts there is nothing to start. */
+	:global(.film:not([data-ready])) .toggle {
+		visibility: hidden;
+	}
+	/* The large button in the window is there instead. At the end of a row, it stays where the row ends. */
+	:global(.film[data-ready]:not([data-on], [data-playing])) .controls:not(.short) .toggle {
+		visibility: hidden;
+	}
+	.scene {
+		padding-top: 12px;
+		background:
+			linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--progress, 0) * 100%) 2px no-repeat,
+			linear-gradient(var(--rule-strong) 0 0) 0 0 / 100% 1px no-repeat;
+		font-size: 13.5px;
+		line-height: 1.7;
+	}
+	b {
+		display: block;
+		font-size: 15.5px;
+		font-weight: 620;
+	}
+	.scene:hover b,
+	[aria-current="true"] b {
+		color: var(--ink);
+	}
+	/* What the still is of. */
+	[aria-current="true"] {
+		--progress: 1;
+	}
+	@media (max-width: 1140px) {
+		.controls:not(.short) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: 20px;
+		}
+		.controls:not(.short) .toggle:not(:only-child) {
+			order: -1;
+			grid-column: 1 / -1;
+			width: auto;
+			padding: 0 16px 0 13px;
+			justify-self: start;
+		}
+		.controls:not(.short) .toggle:not(:only-child) > span {
+			gap: 8px;
+		}
+		.controls:not(.short) .toggle:not(:only-child) span span {
+			position: static;
+			width: auto;
+			clip-path: none;
+		}
+	}
+	@media (max-width: 860px) {
+		.controls {
+			gap: 16px;
+			padding-top: 18px;
+		}
+		.scene {
+			font-size: 12.5px;
+		}
+		b {
+			font-size: 14.5px;
+		}
+	}
+	@media (max-width: 560px) {
+		.short {
+			grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+			gap: 24px 16px;
+		}
+		.short .scene {
+			padding-top: 8px;
+		}
+		/* Next to both rows. */
+		.short .toggle {
+			grid-area: 1 / 3 / 3;
+			align-self: center;
+		}
+	}
+	/* In a contrast theme: its colors, also where a background or a shadow draws the line. */
+	@media (forced-colors: active) {
+		.controls {
+			--ink: CanvasText;
+			--ink-soft: CanvasText;
+			--ink-faint: GrayText;
+			--line: CanvasText;
+			--rule: GrayText;
+			--rule-strong: CanvasText;
+			--paper: Canvas;
+			forced-color-adjust: none;
+			color: CanvasText;
+		}
+	}
+</style>

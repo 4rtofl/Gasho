@@ -1,0 +1,282 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The panel of the plugin: what is open in the repository, and one of them.
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import CircleDot from "@lucide/astro/icons/circle-dot";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import PanelHead from "../kit/PanelHead.astro";
+import { during } from "./film.ts";
+
+const bug = { name: "bug", color: "#d73a4a" };
+const wish = { name: "enhancement", color: "#a2eeef" };
+const issues = [
+	{ number: 31, title: "送信したあとに、何も出ない", by: "mio", ago: "2 時間前", label: bug, spot: "issue-31" },
+	{ number: 29, title: "ページごとに、共有の画像を出す", by: "sora", ago: "昨日", label: wish },
+	{ number: 26, title: "トップページの最初の文が長い", by: "ren", ago: "3 日前", label: wish },
+	{ number: 22, title: "返信のメールに、受付番号を入れる", by: "mio", ago: "7 日前", label: wish },
+];
+const pulls = [
+	{
+		number: 33,
+		title: "送れたことを、その場に出す",
+		by: "you",
+		ago: "3 分前",
+		review: "承認済み",
+		branch: "fix/31-sent → main",
+		spot: "pull-33",
+	},
+	{
+		number: 30,
+		title: "入力欄の文字を大きくする",
+		by: "you",
+		ago: "1 時間前",
+		review: "レビュー待ち",
+		branch: "feat/field-size → main",
+	},
+	{
+		number: 27,
+		title: "返信のメールに受付番号を入れる",
+		by: "ren",
+		ago: "昨日",
+		review: "レビュー待ち",
+		branch: "feat/reply-number → main",
+	},
+];
+---
+
+<div {...during(["pulls", "pull"])}>
+	<PanelHead about="example/sample-site">Pull requests</PanelHead>
+	<div class="content">
+		<div class="rows">
+			{
+				pulls.map(({ number, title, by, ago, review, branch, spot }) => (
+					<div class="row" data-spot={spot}>
+						<GitPullRequest />
+						<div>
+							{title}
+							<small><span>#{number}</span><span>{by}</span><span>更新 {ago}</span><span class:list={{ good: review === "承認済み" }}>{review}</span><code>{branch}</code></small>
+						</div>
+					</div>
+				))
+			}
+		</div>
+		<p class="soft">14:27 に読み込み</p>
+	</div>
+</div>
+<div {...during(["list", "issue"])}>
+	<PanelHead about="example/sample-site">Issues</PanelHead>
+	<div class="content">
+		<div class="rows">
+			{
+				issues.map(({ number, title, by, ago, label, spot }) => (
+					<div class="row" data-spot={spot}>
+						<CircleDot />
+						<div>
+							{title}
+							<small><span>#{number}</span><span>{by}</span><span>更新 {ago}</span><span class="label"><i style={`background: ${label.color}`} />{label.name}</span></small>
+						</div>
+					</div>
+				))
+			}
+		</div>
+		<p class="soft">14:02 に読み込み</p>
+	</div>
+</div>
+<div {...during(["issue", "pulls"])}>
+	<PanelHead about="example/sample-site">Issue #31</PanelHead>
+	<div class="content item">
+		<p class="soft back"><ArrowLeft />Issues の一覧</p>
+		<div data-spot="issue-title">
+			<strong class="title">送信したあとに、何も出ない</strong>
+			<p class="soft state"><span class="kit-badge success"><CircleDot />Open</span>mio が 一昨日作成<span>更新 2 時間前</span></p>
+			<p class="state"><span class="label soft"><i style={`background: ${bug.color}`}></i>{bug.name}</span></p>
+		</div>
+		<div class="card">
+			<p><b>mio</b>一昨日</p>
+			<p>送信しても、届いたか分からない。「受け付けました」と出したい。</p>
+		</div>
+		<div class="card">
+			<p><b>sora</b>2 時間前</p>
+			<p data-spot="comment">二度押しも起きています。送っているあいだは、押せなくしませんか。</p>
+		</div>
+	</div>
+</div>
+<div {...during(["pull"])}>
+	<PanelHead about="example/sample-site">Pull request #33</PanelHead>
+	<div class="content item">
+		<p class="soft back"><ArrowLeft />Pull requests の一覧</p>
+		<div>
+			<strong class="title">送れたことを、その場に出す</strong>
+			<p class="soft state"><span class="kit-badge success"><GitPullRequest />Open</span>you が 6 分前に作成<span>更新 3 分前</span></p>
+		</div>
+		<div class="summary soft" data-spot="summary">
+			<code>fix/31-sent → main</code>
+			<p><span><b class="good">+62</b> <b class="bad">−8</b></span><span>4 ファイル</span><span>2 コミット</span><span class="good">承認済み</span></p>
+			<p class="checks" data-spot="checks"><i {...during(["checks"])}></i><ChevronRight /><span>チェック： <b class="good">成功 3</b></span></p>
+			<ul {...during(["checks"])}>{["lint", "test", "build"].map((name) => <li><CircleCheck />{name}</li>)}</ul>
+		</div>
+		<div class="card">
+			<p><b>you</b>6 分前</p>
+			<p>送れたら、ボタンの下に受付番号を出す。</p>
+		</div>
+		<div class="card" data-spot="pull-end">
+			<p><b>mio</b>3 分前<span class="kit-badge success">承認</span></p>
+			<p>手元でも、二度押しできないことを確かめました。</p>
+		</div>
+	</div>
+</div>
+
+<style>
+	.content {
+		padding: calc(16 * var(--u));
+		font-size: calc(14 * var(--u));
+		line-height: 1.55;
+	}
+	.soft,
+	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.content > .soft {
+		margin-top: calc(12 * var(--u));
+	}
+	.rows,
+	.card,
+	.summary {
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+	}
+	.row {
+		--icon: 16;
+		display: flex;
+		gap: calc(10 * var(--u));
+		padding: calc(10 * var(--u)) calc(12 * var(--u));
+	}
+	.row > :global(svg) {
+		margin-top: calc(3 * var(--u));
+		color: #00d492;
+	}
+	.row + .row {
+		border-top: 1px solid var(--edge);
+	}
+	.row[data-hover] {
+		border-radius: calc(14 * var(--u));
+		background: var(--raised);
+	}
+	small,
+	.state {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+	}
+	small {
+		margin-top: calc(2 * var(--u));
+	}
+	code {
+		overflow: hidden;
+		font-family: var(--mono);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.label {
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+		padding: 0 calc(7 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+	}
+	.label i {
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		border-radius: 50%;
+	}
+	.good {
+		color: #00d492;
+	}
+	.bad {
+		color: #ff6467;
+	}
+	.item {
+		display: flex;
+		flex-direction: column;
+		gap: calc(14 * var(--u));
+	}
+	.item > .back {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--u));
+		margin: 0;
+	}
+	.title {
+		display: block;
+		margin: 0 0 calc(6 * var(--u));
+		font-size: calc(18 * var(--u));
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	.state + .state {
+		margin-top: calc(8 * var(--u));
+	}
+	.card > p {
+		padding: calc(9 * var(--u)) calc(12 * var(--u));
+	}
+	.card > p:first-child {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		padding: calc(5 * var(--u)) calc(12 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0;
+		background: #0f0f0f;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.card b {
+		color: #e2e2e2;
+		font-weight: 500;
+	}
+	.card .kit-badge {
+		margin-left: auto;
+	}
+	.summary {
+		--icon: 14;
+		display: flex;
+		flex-direction: column;
+		gap: calc(5 * var(--u));
+		padding: calc(9 * var(--u)) calc(12 * var(--u));
+	}
+	.summary p {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+	}
+	.summary .checks {
+		gap: calc(4 * var(--u));
+	}
+	.checks:has(> i:not([hidden])) > :global(svg) {
+		rotate: 90deg;
+	}
+	.summary ul {
+		display: grid;
+		gap: calc(4 * var(--u));
+		padding-left: calc(18 * var(--u));
+	}
+	.summary li {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+	}
+	.summary li > :global(svg) {
+		color: #00d492;
+	}
+	.summary b {
+		font-weight: 400;
+	}
+</style>

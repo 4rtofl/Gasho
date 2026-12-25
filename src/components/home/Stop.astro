@@ -9,19 +9,16 @@ import { lineOf, type TopicId, topics } from "./topics.ts";
 
 interface Props {
 	/** The topic whose line arrives here. */
-	topic?: TopicId;
-	/** For a section without a topic: the last topic whose line has already arrived. */
-	after?: TopicId;
-	size?: "full" | "large" | "small" | "last";
+	topic: TopicId;
 }
-const { topic, after, size = "large" } = Astro.props;
-const line = lineOf(topic ?? after ?? "plugins");
+const { topic } = Astro.props;
+const line = lineOf(topic);
 ---
 
-<section class:list={["stop", size]} id={topic}>
-	<Rail past={line} arrives={topic !== undefined} />
+<section class="stop" id={topic}>
+	<Rail past={line} arrives />
 	<div class="words">
-		{topic && <p class="topic">{topics[line]?.name}</p>}
+		<p class="topic">{topics[line]?.name}</p>
 		<slot />
 	</div>
 	{Astro.slots.has("side") && <div class="side"><slot name="side" /></div>}
@@ -32,20 +29,10 @@ const line = lineOf(topic ?? after ?? "plugins");
 	.stop {
 		position: relative;
 		display: grid;
-		padding: 22px 0 120px var(--indent);
-	}
-	.large,
-	.small {
-		grid-template-columns: minmax(0, 430px) minmax(0, 531px);
-		justify-content: space-between;
-	}
-	.small {
-		padding-top: 20px;
-		padding-bottom: 84px;
-	}
-	.last {
-		--arrival: 64px;
-		padding-top: 50px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 24px;
+		/* At the bottom is the button of the figure. */
+		padding: 22px 0 124px var(--indent);
 	}
 	.topic {
 		color: var(--ink);
@@ -55,43 +42,29 @@ const line = lineOf(topic ?? after ?? "plugins");
 		letter-spacing: -0.01em;
 		font-feature-settings: "palt";
 	}
+	/* Not up to the text next to it. */
 	.words :global(h3) {
-		font-size: 34px;
+		max-width: 470px;
+		font-size: 38px;
 		font-weight: 700;
-		line-height: 50px;
+		line-height: 54px;
 		letter-spacing: -0.035em;
 		font-feature-settings: "palt";
-	}
-	.small .words :global(h3) {
-		font-size: 25px;
-		font-weight: 680;
-		line-height: 40px;
-		letter-spacing: -0.03em;
-	}
-	.full .words :global(h3) {
-		font-size: clamp(27px, 3.3vw, 42px);
-		line-height: 1.4;
 	}
 	.topic + :global(h3) {
 		margin-top: 10px;
 	}
-	.words :global(p:not(.topic)),
 	.side > :global(p) {
 		color: var(--ink-soft);
 		font-size: 16.5px;
 		line-height: 1.9;
 	}
-	.words :global(p:not(.topic)) {
-		margin-top: 16px;
-	}
-	.full .words :global(p) {
-		max-width: 640px;
-	}
-	.last .words :global(p) {
-		max-width: 560px;
-	}
 	.side > :global(p) {
-		padding-top: 44px;
+		/* On the first line of the heading. */
+		padding-top: 57px;
+	}
+	.side > :global(p + p) {
+		padding-top: 14px;
 	}
 	/* The figures change their shape by their own width. */
 	.figure {
@@ -100,8 +73,7 @@ const line = lineOf(topic ?? after ?? "plugins");
 		margin-top: 44px;
 	}
 	@media (max-width: 1140px) {
-		.large,
-		.small {
+		.stop {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.side {
@@ -111,28 +83,27 @@ const line = lineOf(topic ?? after ?? "plugins");
 			margin-top: -20px;
 			padding-top: 0;
 		}
+		.side > :global(p + p) {
+			margin-top: 0;
+		}
 	}
 	@media (max-width: 860px) {
 		.stop {
-			padding-bottom: 88px;
+			padding-bottom: 86px;
 		}
-		.small {
-			padding-bottom: 64px;
+		.figure {
+			margin-top: 28px;
 		}
 		.topic {
 			font-size: 16.5px;
 		}
 		.words :global(h3) {
-			font-size: 25px;
-			line-height: 38px;
+			font-size: 26px;
+			line-height: 39px;
 		}
-		.small .words :global(h3) {
-			font-size: 20px;
-			line-height: 32px;
-		}
-		.words :global(p:not(.topic)),
 		.side > :global(p) {
 			font-size: 15.5px;
+			line-height: 1.8;
 		}
 	}
 </style>

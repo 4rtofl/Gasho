@@ -1,0 +1,496 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A day of a repository. What happens is on the first line; what meets a Reaction's conditions goes down to it and
+// starts a session. It shows the end of the day, and plays from the morning when it is asked to (script.ts).
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import { clock, end, happenings, minutes, reactions, start } from "./day.ts";
+
+const share = (at: number) => ((at - start) / (end - start)) * 100;
+const hours = [9, 12, 15, 18];
+const row = (id?: string) => reactions.findIndex((reaction) => reaction.id === id);
+const started = happenings.filter((happening) => happening.minutes).length;
+---
+
+<div class="day" style={`--rows: ${reactions.length}`}>
+	<div class="controls">
+		<button type="button" data-play><span class="play"><Play size={15} />1 日を再生</span><span class="pause"><Pause size={15} />止める</span></button>
+		<input name="time" type="range" min={start} max={end} value={end} step="1" aria-label="時刻" aria-valuetext={clock(end)} />
+		<output data-clock aria-live="off">{clock(end)}</output>
+		<p>起動したセッション <b data-count>{started}</b><span>（1 日 20 まで）</span></p>
+	</div>
+
+	<div class="chart">
+		<div class="lane head">
+			<div class="reaction"><b>GitHub と時計</b><span>GitHub は 1 分おきに見る</span></div>
+		</div>
+		{
+			reactions.map(({ id, emoji, name, when, does }, i) => (
+				<label class="lane" style={`--row: ${i + 1}`}>
+					<span class="reaction"><b><i>{emoji}</i>{name}</b><span>{when}、</span><span>{does}</span></span>
+					<input type="checkbox" role="switch" name={id} checked data-reaction={id} aria-label={`${name}を動かす`} />
+				</label>
+			))
+		}
+		<ol class="track">
+			{hours.map((hour) => <li class="hour" style={`--at: ${share(hour * 60)}%`} aria-hidden="true"><span>{hour}:00</span></li>)}
+			<li class="now over" style="--at: 100%" aria-hidden="true"></li>
+			{
+				happenings.map(({ at, what, starts, minutes: long, result }, i) => (
+					<li
+						class:list={["happening", { matches: starts }]}
+						style={`--at: ${share(minutes(at))}%; --row: ${row(starts) + 1}; --level: ${i % 2}`}
+						data-at={minutes(at)}
+						data-long={long}
+						data-starts={starts}
+					>
+						<span class="what"><time>{at}</time>{what}</span>
+						{starts && <span class="drop" aria-hidden="true" />}
+						{starts && <span class:list={["run", { skipped: !long }]}><i aria-hidden="true" /><span class="result">{result}</span>{long && <span class="doing">作業中</span>}</span>}
+					</li>
+				))
+			}
+		</ol>
+	</div>
+	<ul class="marks" aria-label="点の意味">
+		<li><i class="met"></i>条件に合った出来事</li>
+		<li><i></i>条件に合わない出来事</li>
+		<li><i class="busy"></i>作業中のセッション</li>
+		<li><i class="done"></i>終わったセッション</li>
+	</ul>
+</div>
+
+<script>
+	import { day } from "./script.ts";
+	for (const figure of document.querySelectorAll<HTMLElement>(".day")) day(figure);
+</script>
+
+<style>
+	.day {
+		--side: 316px;
+		--first: 96px;
+		--high: 78px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 16px;
+		background: var(--inset);
+		overflow: clip;
+	}
+	.controls {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 14px 24px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 14px;
+	}
+	.controls button {
+		width: 132px;
+		padding: 6px 0;
+		border: 1px solid var(--ink);
+		border-radius: 8px;
+		background: var(--ink);
+		color: var(--paper);
+		font: 560 14px / 1.6 var(--font);
+		cursor: pointer;
+	}
+	.controls button span {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+	}
+	.day:not([data-playing]) .pause,
+	.day[data-playing] .play {
+		display: none;
+	}
+	.controls input {
+		flex: 1;
+		max-width: 420px;
+		accent-color: var(--ink);
+		cursor: pointer;
+	}
+	output {
+		width: 46px;
+		font-variant-numeric: tabular-nums;
+	}
+	.controls p {
+		margin-left: auto;
+		color: var(--ink-soft);
+	}
+	.controls p b {
+		color: var(--ink);
+		font-weight: 620;
+		font-variant-numeric: tabular-nums;
+	}
+	@media (scripting: none) {
+		.controls,
+		.lane input {
+			display: none;
+		}
+	}
+
+	.chart {
+		position: relative;
+		display: grid;
+		grid-template-rows: var(--first) repeat(var(--rows), var(--high));
+		padding-bottom: 34px;
+	}
+	.lane {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 24px;
+		border-bottom: 1px solid var(--rule);
+	}
+	label.lane {
+		cursor: pointer;
+	}
+	.lane > * {
+		position: relative;
+	}
+	.reaction {
+		display: flex;
+		flex-direction: column;
+		width: calc(var(--side) - 92px);
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 1.6;
+	}
+	.reaction b {
+		color: var(--ink);
+		font-size: 15px;
+		font-weight: 620;
+	}
+	.reaction i {
+		margin-right: 7px;
+		font-style: normal;
+	}
+	.lane input {
+		position: absolute;
+		left: calc(var(--side) - 62px);
+		width: 36px;
+		height: 21px;
+		margin: 0;
+		border: 1px solid var(--ink-soft);
+		border-radius: 11px;
+		appearance: none;
+		cursor: pointer;
+		transition:
+			background 0.2s,
+			border-color 0.2s;
+	}
+	.lane input::before {
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 13px;
+		height: 13px;
+		border-radius: 50%;
+		background: var(--ink-soft);
+		transition: translate 0.2s;
+		content: "";
+	}
+	.lane input:checked {
+		border-color: var(--ink);
+		background: var(--ink);
+	}
+	.lane input:checked::before {
+		background: var(--paper);
+		translate: 15px;
+	}
+
+	.track {
+		position: absolute;
+		inset: 0 28px 0 var(--side);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		pointer-events: none;
+	}
+	.hour,
+	.now {
+		position: absolute;
+		top: 0;
+		bottom: 34px;
+		left: var(--at);
+		border-left: 1px solid var(--rule);
+	}
+	.hour span {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+		line-height: 34px;
+		translate: -50%;
+	}
+	.now {
+		border-color: var(--ink);
+	}
+	/* The whole day is there: a line at its end would be one more thing that happened. */
+	.over {
+		visibility: hidden;
+	}
+	/* What happens is a point on the first line; its words are above it on two heights, so that near ones fit. */
+	.happening {
+		position: absolute;
+		top: 0;
+		left: var(--at);
+		transition: opacity 0.2s;
+	}
+	.what {
+		position: absolute;
+		top: calc(16px + var(--level) * 27px);
+		left: 1px;
+		z-index: 1;
+		padding: 0 6px 0 7px;
+		background: var(--inset);
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 1.5;
+		white-space: nowrap;
+	}
+	/* The line from the words to the point goes behind the words of the others. */
+	.happening::before {
+		position: absolute;
+		top: calc(20px + var(--level) * 27px);
+		left: 0;
+		height: calc(var(--first) - 24px - var(--level) * 27px);
+		border-left: 1px solid var(--ink-faint);
+		content: "";
+	}
+	.happening::after {
+		position: absolute;
+		top: calc(var(--first) - 5px);
+		left: -4px;
+		width: 9px;
+		height: 9px;
+		border: 1.3px solid var(--ink-soft);
+		border-radius: 50%;
+		background: var(--inset);
+		content: "";
+	}
+	time {
+		margin-right: 6px;
+		font-variant-numeric: tabular-nums;
+	}
+	.matches .what {
+		color: var(--ink);
+	}
+	.matches::after {
+		border-color: var(--ink);
+		background: var(--ink);
+	}
+	.drop {
+		position: absolute;
+		top: calc(var(--first) - 4px);
+		left: 0;
+		height: calc((var(--row) - 0.5) * var(--high) + 4px);
+		border-left: 1.25px solid var(--line);
+		transform-origin: top;
+	}
+	.run {
+		position: absolute;
+		top: calc(var(--first) + (var(--row) - 0.5) * var(--high) - 15px);
+		left: -5px;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding-right: 8px;
+		background: var(--inset);
+		font-size: 14px;
+		line-height: 30px;
+		white-space: nowrap;
+	}
+	.run i {
+		forced-color-adjust: none;
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: var(--idle);
+	}
+	.run.skipped {
+		color: var(--ink-soft);
+	}
+	.run.skipped i {
+		border: 1.3px solid var(--ink-soft);
+		background: var(--inset);
+	}
+	.working .run i {
+		background: var(--busy);
+	}
+	.doing,
+	.working .result {
+		display: none;
+	}
+	.working .doing {
+		display: block;
+		color: var(--ink-soft);
+	}
+	.later {
+		opacity: 0;
+	}
+	/* The switch of its Reaction is off. */
+	.off .drop,
+	.off .run {
+		visibility: hidden;
+	}
+	.off .what {
+		color: var(--ink-soft);
+	}
+	.off::after {
+		border-color: var(--ink-soft);
+		background: var(--inset);
+	}
+	.lane:has(input:not(:checked)) .reaction {
+		opacity: 0.5;
+	}
+
+	.marks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 24px;
+		margin: 0;
+		padding: 12px 24px;
+		border-top: 1px solid var(--rule);
+		color: var(--ink-soft);
+		font-size: 13px;
+		list-style: none;
+	}
+	.marks li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.marks i {
+		forced-color-adjust: none;
+		width: 9px;
+		height: 9px;
+		border: 1.3px solid var(--ink-soft);
+		border-radius: 50%;
+	}
+	.marks .met {
+		border-color: var(--ink);
+		background: var(--ink);
+	}
+	.marks .busy {
+		border-color: var(--busy);
+		background: var(--busy);
+	}
+	.marks .done {
+		border-color: var(--idle);
+		background: var(--idle);
+	}
+
+	/* Where the words of the day do not fit beside each other, it goes down the page, and each result is under what started it. */
+	@media (max-width: 1180px) {
+		.controls {
+			flex-wrap: wrap;
+			gap: 10px 14px;
+			padding: 14px 16px;
+		}
+		.controls input {
+			flex: 1 1 100px;
+			min-width: 0;
+		}
+		.controls p {
+			width: 100%;
+			margin: 0;
+			font-size: 13px;
+		}
+		.chart {
+			display: block;
+			padding: 0;
+		}
+		.head {
+			display: none;
+		}
+		.lane {
+			padding: 12px 16px;
+		}
+		.marks {
+			padding: 12px 16px;
+		}
+		.reaction {
+			width: auto;
+			padding-right: 60px;
+		}
+		.lane input {
+			right: 16px;
+			left: auto;
+		}
+		.track {
+			position: static;
+			padding: 14px 16px 18px;
+		}
+		.hour,
+		.now {
+			display: none;
+		}
+		.happening {
+			position: relative;
+			left: auto;
+			padding: 0 0 0 22px;
+			border-left: 1px solid var(--rule-strong);
+		}
+		.happening .what {
+			position: relative;
+			top: 0;
+			right: auto;
+			left: auto;
+			display: block;
+			padding: 7px 0;
+			background: none;
+			font-size: 14px;
+			white-space: normal;
+		}
+		.happening::before {
+			content: none;
+		}
+		.happening::after {
+			top: 13px;
+			left: -5px;
+		}
+		.drop {
+			display: none;
+		}
+		.happening .run {
+			position: relative;
+			top: 0;
+			right: auto;
+			left: 0;
+			flex-direction: row;
+			padding: 0 0 10px;
+			white-space: normal;
+			line-height: 1.6;
+		}
+		.off .run {
+			display: none;
+		}
+	}
+	/* The Reactions beside the day. */
+	@media (min-width: 700px) and (max-width: 1180px) {
+		.chart {
+			display: grid;
+			grid-template-rows: repeat(var(--rows), 1fr);
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+		}
+		.lane {
+			grid-column: 1;
+			border-right: 1px solid var(--rule);
+		}
+		.lane:nth-last-child(2) {
+			border-bottom: 0;
+		}
+		.track {
+			grid-row: 1 / -1;
+			grid-column: 2;
+			padding: 14px 24px 18px;
+		}
+	}
+</style>

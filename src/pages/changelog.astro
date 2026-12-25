@@ -3,7 +3,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import ArrowDown from "@lucide/astro/icons/arrow-down";
 import Plus from "@lucide/astro/icons/plus";
+import Rss from "@lucide/astro/icons/rss";
+import Search from "@lucide/astro/icons/search";
 import { type Author as AuthorName, authors } from "../authors.ts";
 import Author from "../components/Author.astro";
 import ReleaseRow from "../components/changelog/ReleaseRow.astro";
@@ -35,20 +38,29 @@ const words = [
 	<div class="page wrap">
 		<div class="intro">
 			<h1>Change log</h1>
-			<p class="lead">Gasho の全バージョンの変更です。行を押すと、変更ごとの作成者と、元の Issue や PR が出ます。</p>
+			<p class="lead">Gasho の全バージョンの変更です。行を押すと、変更ごとの作成者と、元の Issue・PR が出ます。</p>
+			<search>
+				<label class="field"><Search size={16} /><input name="search" type="search" placeholder="変更を探す" aria-label="変更を探す" autocomplete="off" spellcheck="false" /></label>
+				<p class="count" role="status"></p>
+			</search>
 			<div class="tools">
-				<button type="button">すべて開く</button>
-				<nav aria-label="バージョン">
+				<button type="button" data-open>すべて開く</button>
+				<button type="button" data-major aria-pressed="false">大きな変化だけを見る</button>
+				<nav aria-label="古い版へ移る">
+					<span aria-hidden="true"><ArrowDown size={14} />古い版へ</span>
 					<a href="#v1.100">1.100</a>
 					<a href="#v1.50">1.50</a>
 					<a href="#v1.0">1.0</a>
 					<a href="#hub">1.0 より前</a>
 				</nav>
 			</div>
+			<div class="about">
 			<details class="words">
 				<summary><Plus size={14} />この一覧に出る名前</summary>
 				<dl>{words.map(([word, meaning]) => <><dt>{word}</dt><dd>{meaning}</dd></>)}</dl>
 			</details>
+			<a class="feed" href="/changelog/rss.xml"><Rss size={14} />RSS</a>
+			</div>
 		</div>
 
 		<div class="authors">
@@ -80,12 +92,12 @@ const words = [
 					}
 					if (row.kind === "day") {
 						return (
-							<div class="day" style={`--row: ${index + 1}; --versions: ${row.versions}`}>
+							<div class:list={["day", { minor: !row.major }]} style={`--row: ${index + 1}; --versions: ${row.versions}`}>
 								<h2><time datetime={row.date.toISOString().slice(0, 10)}>{day(row.date)}</time></h2>
 							</div>
 						);
 					}
-					return <div class="release" style={at}><ReleaseRow {...row} /></div>;
+					return <div class:list={["release", { minor: !row.release.major }]} style={at}><ReleaseRow {...row} /></div>;
 				})
 			}
 		</div>
@@ -93,13 +105,47 @@ const words = [
 </Page>
 
 <script>
+	import { find } from "../components/changelog/find.ts";
+
 	const releases = document.querySelectorAll<HTMLDetailsElement>(".release > details");
-	const button = document.querySelector<HTMLButtonElement>(".tools button");
+	const button = document.querySelector<HTMLButtonElement>("[data-open]");
 	button?.addEventListener("click", () => {
 		const open = button.textContent === "すべて開く";
 		for (const release of releases) release.open = open;
 		button.textContent = open ? "すべて閉じる" : "すべて開く";
 	});
+
+	const page = document.querySelector<HTMLElement>(".page");
+	const major = document.querySelector<HTMLButtonElement>("[data-major]");
+	major?.addEventListener("click", () => {
+		const only = major.getAttribute("aria-pressed") !== "true";
+		major.setAttribute("aria-pressed", String(only));
+		page?.toggleAttribute("data-only-major", only);
+	});
+	const list = document.querySelector<HTMLElement>(".list");
+	const input = document.querySelector<HTMLInputElement>("search input");
+	const count = document.querySelector<HTMLElement>(".count");
+	if (list && input && count) {
+		const show = () => {
+			const { versions, changes } = find(list, input.value);
+			const typed = input.value.trim() !== "";
+			if (button) button.textContent = typed && changes > 0 ? "すべて閉じる" : "すべて開く";
+			if (!typed) count.textContent = "";
+			else if (versions === 0) count.textContent = "見つかりませんでした。別の言葉で探してください。";
+			else count.textContent = `${versions} 個のバージョンで見つかりました`;
+			// The links to versions lead to rows that may be hidden now.
+			page?.setAttribute("data-found", typed ? String(versions) : "all");
+			const url = new URL(location.href);
+			if (typed) url.searchParams.set("q", input.value.trim());
+			else url.searchParams.delete("q");
+			history.replaceState(null, "", url);
+		};
+		input.addEventListener("input", show);
+		const asked = new URLSearchParams(location.search).get("q");
+		// What the browser kept of the field when the page is opened again counts too.
+		if (asked) input.value = asked;
+		if (input.value) show();
+	}
 
 	const openLinked = () => {
 		const linked = document.getElementById(location.hash.slice(1));
@@ -118,7 +164,7 @@ const words = [
 		padding-bottom: 150px;
 	}
 	.intro {
-		padding: 60px 0 52px var(--indent);
+		padding: 48px 0 30px var(--indent);
 	}
 	.lead {
 		margin-top: 16px;
@@ -126,12 +172,66 @@ const words = [
 		font-size: 16.5px;
 		line-height: 1.9;
 	}
+	search {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 20px;
+		margin-top: 28px;
+	}
+	@media (scripting: none) {
+		search,
+		button {
+			display: none;
+		}
+	}
+	.field {
+		display: flex;
+		flex: 0 1 420px;
+		align-items: center;
+		gap: 11px;
+		padding: 0 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 8px;
+		background: var(--inset);
+		color: var(--ink-soft);
+	}
+	.field:focus-within {
+		border-color: var(--ink);
+	}
+	input {
+		width: 100%;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		font-size: 16px;
+		appearance: none;
+	}
+	input::placeholder {
+		color: var(--ink-soft);
+		opacity: 1;
+	}
+	.count {
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	:global(::highlight(found)) {
+		text-decoration: underline 2px;
+		text-underline-offset: 4px;
+	}
+	.list :global([hidden]) {
+		display: none;
+	}
 	.tools {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px 24px;
-		margin-top: 26px;
+		margin-top: 18px;
 	}
 	button {
 		height: 40px;
@@ -146,21 +246,70 @@ const words = [
 	button:hover {
 		border-color: var(--ink-soft);
 	}
+	[aria-pressed="true"] {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	/* What is typed is looked for in all versions. */
+	[data-only-major]:not([data-found]:not([data-found="all"])) .minor {
+		display: none;
+	}
+	[data-found]:not([data-found="all"]) [data-major],
+	[data-only-major] nav {
+		display: none;
+	}
 	nav {
 		display: flex;
 		gap: 22px;
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
-	nav a {
+	nav a,
+	nav span {
 		padding: 8px 0;
 	}
-	nav a:hover,
+	nav span {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	nav a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	nav a:hover {
+		text-decoration-color: currentColor;
+	}
 	.words summary:hover {
 		color: var(--ink);
 	}
+	.feed {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 8px 0;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.feed:hover {
+		color: var(--ink);
+	}
+	.about {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 26px;
+		margin-top: 8px;
+	}
+	.words[open] {
+		width: 100%;
+	}
+	[data-found]:not([data-found="all"]) :is(nav, .about),
+	[data-found="0"] :is(.tools, .authors, .list) {
+		display: none;
+	}
 	.words {
-		margin-top: 14px;
 		color: var(--ink-soft);
 		font-size: 14.5px;
 	}
@@ -183,7 +332,7 @@ const words = [
 
 	.authors {
 		position: relative;
-		padding: 0 0 34px var(--indent);
+		padding: 0 0 22px var(--indent);
 	}
 	.authors p {
 		color: var(--ink-soft);
@@ -193,20 +342,22 @@ const words = [
 	.authors li {
 		display: flex;
 		align-items: center;
-		height: 38px;
+		height: 34px;
 		font-size: 15px;
 		font-weight: 560;
 	}
 	/* From the author's picture to the left and down. */
 	.start {
 		position: absolute;
-		top: calc(46px + var(--line-number) * 38px);
-		bottom: 0;
+		top: calc(44px + var(--line-number) * 34px);
+		bottom: -1px;
 		left: calc(var(--first-line) + var(--line-number) * var(--line-gap));
-		width: calc(var(--indent) - 9px - var(--first-line) - var(--line-number) * var(--line-gap));
+		width: calc(var(--indent) - 8px - var(--first-line) - var(--line-number) * var(--line-gap));
 		border: solid var(--line);
 		border-width: 1.25px 0 0 1.25px;
 		border-top-left-radius: 26px;
+		/* Without its sides that have no border: a browser may draw a faint line there. */
+		clip-path: inset(0 1px 1px 0);
 	}
 
 	.list {
@@ -246,12 +397,41 @@ const words = [
 	}
 	.day h2 {
 		position: sticky;
-		top: 0;
+		top: var(--over, 0px);
+		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
 		padding: 13px 0;
 		color: var(--ink-soft);
 		font-size: 13.5px;
 		font-weight: 400;
 		line-height: 24px;
+	}
+	/* The names and the feed beside the buttons, and under them once they are open. */
+	@media (min-width: 1080px) {
+		.intro {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: 26px;
+			align-items: end;
+		}
+		.intro > :not(.tools, .about),
+		.about:has([open]) {
+			grid-column: 1 / -1;
+		}
+		.about {
+			height: 40px;
+			align-items: center;
+		}
+		.about:has([open]) {
+			height: auto;
+			align-items: start;
+		}
+	}
+	@media (min-width: 861px) {
+		/* On the line of the larger row beside it. */
+		.day:has(+ .release > :global(.major)) h2,
+		[data-only-major] .day h2 {
+			padding-top: 25px;
+		}
 	}
 	@media (max-width: 860px) {
 		.page {

@@ -3,297 +3,60 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window, drawn in HTML at 1400 px wide and scaled to its place: --u is one of those pixels.
-// The introduction (home/Introduction.astro) shows and hides its parts. Until it plays, the window stands still.
-import BookOpen from "@lucide/astro/icons/book-open";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
-import CircleUser from "@lucide/astro/icons/circle-user";
-import House from "@lucide/astro/icons/house";
-import KeyRound from "@lucide/astro/icons/key-round";
-import ListFilter from "@lucide/astro/icons/list-filter";
-import Plus from "@lucide/astro/icons/plus";
-import Puzzle from "@lucide/astro/icons/puzzle";
-import Settings from "@lucide/astro/icons/settings";
+// The app's window in the introduction (scenes.ts), with all of its screens.
 import SquareKanban from "@lucide/astro/icons/square-kanban";
 import { reactions, repositories } from "../home/sample.ts";
 import Board from "./Board.astro";
 import Form from "./Form.astro";
 import Home from "./Home.astro";
 import Login from "./Login.astro";
+import { menu } from "./menu.ts";
 import Plugins from "./Plugins.astro";
 import Reaction from "./Reaction.astro";
-import State from "./State.astro";
-import { during, type Moment, type Span } from "./scenes.ts";
+import { during } from "./scenes.ts";
+import Window from "./Window.astro";
 
 /** When each screen is there. */
-const login: Span = ["empty", "plugins"];
-const plugins: Span = ["plugins", "board"];
-const board: Span = ["board", "reaction"];
-const reaction: Span = ["reaction", "home"];
-const home: Span = ["home", "launched"];
-const form: Span = ["launched"];
+const login = during(["empty", "plugins"]);
+const plugins = during(["plugins", "board"]);
+const board = during(["board", "reaction"]);
+const reaction = during(["reaction", "home"]);
+const home = during(["home", "launched"], ["overview"]);
+const form = during(["launched", "overview"]);
 
-const menu = [
-	{ icon: House, label: "ホーム", spot: "home", open: during(home) },
-	{ icon: KeyRound, label: "端末" },
-	{ icon: Puzzle, label: "プラグイン", spot: "plugins", open: during(plugins) },
-	{ icon: SquareKanban, label: "カンバン", spot: "board", open: during(board), from: during(["installed"]) },
-	{ icon: Settings, label: "設定" },
-];
-/** The worktrees that the introduction works in: when their screen is open, and when their agent starts. */
-const worked: Record<string, { open: object; since: Moment }> = {
-	"login-error": { open: during(login), since: "asked" },
-	"contact-form": { open: during(form), since: "continued" },
+/** The worktrees that the introduction works in. */
+const worked: Record<string, object> = {
+	"login-error": { open: login, idle: during(["empty", "asked"]), busy: during(["asked"]) },
+	"sign-up": { asks: during(["waiting"]) },
+	"contact-form": { open: form, idle: during(["empty", "added"]), busy: during(["added"]) },
 };
 ---
 
-<div
-	class="window"
-	role="img"
-	aria-label="Gasho の画面。左にメニューと worktree の一覧、中央にエージェントとの会話、右に作業工程、下に指示を書く欄がある"
+<Window
+	menu={[
+		{ ...menu.home, open: home },
+		menu.terminals,
+		{ ...menu.plugins, open: plugins },
+		{ icon: SquareKanban, label: "カンバン", spot: "board", open: board, when: during(["installed"]) },
+		menu.settings,
+	]}
+	reactions={reactions.map(({ emoji }) => emoji)}
+	repositories={repositories.map(({ name, worktrees }) => ({
+		name,
+		worktrees: worktrees.map((worktree) => ({ ...worktree, ...worked[worktree.name] })),
+	}))}
 >
-	<div class="screen" aria-hidden="true">
-		<div class="sidebar">
-			<div class="brand"><img src="/icon.svg" alt="" /><span>Gasho</span></div>
-			{
-				menu.map(({ icon: Icon, label, spot, open, from }) => (
-					<div class="menu appears" data-spot={spot} {...from}>
-						{open && <i class="chosen" {...open} />}
-						<Icon /><span>{label}</span>
-					</div>
-				))
-			}
-			<div class="heading"><b>Reactions</b><ChevronDown /></div>
-			<div class="reactions" data-spot="reaction">{reactions.map(({ emoji }) => <span>{emoji}</span>)}</div>
-			<div class="heading"><span>worktree</span><span class="tools"><ListFilter /><BookOpen /></span></div>
-			{
-				repositories.map(({ name, worktrees }) => (
-					<>
-						<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
-						{worktrees.map(({ name, busy }) => (
-							<div class="worktree">
-								{worked[name] && <i class="chosen" {...worked[name].open} />}
-								<State busy={busy} since={worked[name]?.since} />
-								<span>{name}</span>
-							</div>
-						))}
-					</>
-				))
-			}
-			<div class="account"><CircleUser /><span>アカウント</span></div>
-		</div>
-		<div class="main" {...during(login)}><Login /></div>
-		<div class="main" {...during(plugins)}><Plugins /></div>
-		<div class="main" {...during(board)}><Board /></div>
-		<div class="main" {...during(reaction)}><Reaction /></div>
-		<div class="main" {...during(home)}><Home /></div>
-		<div class="main" {...during(form)}><Form /></div>
-		<div class="pointer" hidden><svg viewBox="0 0 24 24"><path d="M2 1.5v17.6l4.7-4.3 3 6.9 3-1.3-3-6.8h6.4z" /></svg></div>
-	</div>
-</div>
+	<div class="main" {...login}><Login /></div>
+	<div class="main" {...plugins}><Plugins /></div>
+	<div class="main" {...board}><Board /></div>
+	<div class="main" {...reaction}><Reaction /></div>
+	<div class="main" {...home}><Home /></div>
+	<div class="main" {...form}><Form /></div>
+</Window>
 
 <style>
-	.window {
-		container-type: inline-size;
-		overflow: hidden;
-		border-radius: 14px;
-		box-shadow: 0 0 0 1px var(--rule-strong);
-	}
-	.screen {
-		--u: calc(100cqw / 1400);
-		--edge: #ffffff1a;
-		--soft: #a1a1a1;
-		--faint: #6b6b6b;
-		--raised: #121212;
-		position: relative;
-		display: flex;
-		aspect-ratio: 1400 / 880;
-		overflow: hidden;
-		background: #0a0a0a;
-		color: #fafafa;
-		font-family: var(--app-font);
-		font-size: calc(14 * var(--u));
-		line-height: 1.5;
-	}
-	.screen :global([hidden]) {
+	/* Before it is played, nobody has put the board in. */
+	:global(:is(.film:not([data-moment]), .stage[data-still]) .menu[data-spot="board"]) {
 		display: none;
-	}
-	.screen :global(svg) {
-		flex: none;
-		width: calc(var(--icon, 16) * var(--u));
-		height: calc(var(--icon, 16) * var(--u));
-	}
-
-	.sidebar {
-		position: relative;
-		flex: none;
-		width: calc(248 * var(--u));
-		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--edge);
-		color: var(--soft);
-	}
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: calc(10 * var(--u));
-		height: calc(60 * var(--u));
-		padding: 0 calc(9 * var(--u));
-		color: #fafafa;
-		font-size: calc(17 * var(--u));
-		font-weight: 600;
-	}
-	.brand img {
-		width: calc(23 * var(--u));
-		height: calc(23 * var(--u));
-	}
-	.menu,
-	.account {
-		--icon: 18;
-		display: flex;
-		align-items: center;
-		gap: calc(14 * var(--u));
-	}
-	.menu {
-		position: relative;
-		height: calc(36 * var(--u));
-		padding: 0 calc(11 * var(--u));
-	}
-	/* Behind the letters of the item, which it makes white. */
-	.chosen {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		border-radius: calc(9 * var(--u));
-		background: #262626;
-	}
-	:has(> .chosen:not([hidden])) {
-		z-index: 0;
-		color: #fafafa;
-	}
-	.account {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		height: calc(53 * var(--u));
-		padding: 0 calc(19 * var(--u));
-		border-top: 1px solid var(--edge);
-	}
-	.heading {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: calc(42 * var(--u));
-		padding: 0 calc(9 * var(--u));
-		color: #8a8a8a;
-		font-size: calc(12.5 * var(--u));
-	}
-	.heading b {
-		font-weight: 400;
-	}
-	.reactions {
-		display: flex;
-		width: max-content;
-		padding: 0 calc(8 * var(--u)) calc(4 * var(--u));
-	}
-	.reactions span {
-		display: grid;
-		place-items: center;
-		width: calc(30 * var(--u));
-		height: calc(30 * var(--u));
-		margin-right: calc(-5 * var(--u));
-		border-radius: 50%;
-		background: #262626;
-		box-shadow: 0 0 0 calc(2 * var(--u)) #0a0a0a;
-		font-size: calc(15 * var(--u));
-	}
-	.tools {
-		display: flex;
-		gap: calc(12 * var(--u));
-		color: #c4c4c4;
-	}
-	.repository {
-		--icon: 13;
-		display: flex;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		height: calc(35 * var(--u));
-		padding: 0 calc(8 * var(--u)) 0 calc(6 * var(--u));
-		font-size: calc(12.5 * var(--u));
-		font-weight: 500;
-	}
-	.repository > :global(:last-child) {
-		--icon: 15;
-		margin-left: auto;
-	}
-	.worktree {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: calc(17 * var(--u));
-		height: calc(35 * var(--u));
-		padding: 0 calc(15 * var(--u));
-	}
-	.main {
-		position: relative;
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-width: 0;
-	}
-
-	/* What the introduction moves. */
-	.screen :global([data-typed])::after {
-		display: inline-block;
-		width: calc(1.5 * var(--u));
-		height: 1.2em;
-		margin-left: calc(1 * var(--u));
-		background: #fafafa;
-		vertical-align: text-bottom;
-		content: "";
-	}
-	.pointer {
-		--icon: 24;
-		position: absolute;
-		top: 0;
-		left: 0;
-		z-index: 2;
-		fill: #111;
-		stroke: #fff;
-		stroke-width: 1.6;
-		stroke-linejoin: round;
-		translate: calc(var(--x, 0.6) * 100cqw) calc(var(--y, 0.5) * 100cqw);
-		scale: 1;
-		transform-origin: 2px 2px;
-		transition:
-			translate 0.6s cubic-bezier(0.4, 0, 0.1, 1),
-			scale 0.12s;
-	}
-	.pointer[data-pressing] {
-		scale: 0.8;
-	}
-	[data-playing] :global(.appears) {
-		animation: appear 0.3s ease-out;
-	}
-	@keyframes appear {
-		from {
-			opacity: 0;
-			translate: 0 calc(7 * var(--u));
-		}
-	}
-	[data-paused] :global(*) {
-		animation-play-state: paused !important;
-	}
-
-	/* Too narrow to scale: the letters keep a size that can be read, and the panels at the sides go. */
-	@container (max-width: 760px) {
-		.screen {
-			--u: 0.8px;
-			height: 620px;
-			aspect-ratio: auto;
-		}
-		.sidebar {
-			display: none;
-		}
 	}
 </style>

@@ -1,0 +1,166 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
+import { WINDOW } from "../kit/look.ts";
+import Permission from "../kit/Permission.astro";
+import Session from "../kit/Session.astro";
+import Shelf from "../kit/Shelf.astro";
+import { themes } from "../kit/themes.ts";
+import Window from "../kit/Window.astro";
+import { during, request, scenes, still } from "./film.ts";
+
+const shelf = during(["shelf", "back"]);
+const first = during(["plain", "shelf"], ["back", "side"]);
+const second = during(["side"]);
+const states: Is[] = [
+	{ is: "idle", when: during(["plain", "side"]) },
+	{ is: "waiting", when: second },
+];
+const fields = [
+	["お名前", "name", "必須"],
+	["メール", "email", "必須"],
+	["種類", "kind", "任意"],
+	["内容", "body", "必須"],
+];
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={WINDOW}
+	phone={[520, 720]}
+	label="「プラグイン」で ayu Dark を入れると、黒い画面が紺に替わる。左に標準、右に ayu Dark を並べると、許可と送信のボタンが、白から黄に変わっている"
+>
+	{
+		[undefined, { colors: themes.ayu }].map((theme) => (
+			<div class:list={["window", { over: theme }]}>
+				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "all"])} /></>}
+				<div class="full">
+					<Window worktree="contact-form" at={{ プラグイン: shelf }} states={{ "contact-form": states }} theme={theme}>
+						<div class="fill" {...shelf}><Shelf id="ayu-dark" others={3} out={during(["shelf", "going"])} going={during(["going", "worn"])} in={during(["worn"])} /></div>
+						<div class="fill talk" {...during(["plain", "shelf"], ["back"])}>
+							<Session
+								name="問い合わせのフォーム"
+								worktree="contact-form"
+								repository="sample-site"
+								states={states}
+								turns={[{ number: 1, when: first }, { number: 2, when: second }]}
+								write={{ text: request, written: true }}
+							>
+								<div {...first}>
+									<Answer at="16:40" request="フォームの項目を、表にまとめて" took="16:42 · 2 分">
+										<strong class="title">項目は 4 つです</strong>
+										<p>送る名前は、<code>src/form.ts</code> の型と同じです。</p>
+										<table>
+											<thead><tr><th>項目</th><th>送る名前</th><th>入力</th></tr></thead>
+											<tbody>{fields.map(([label, name, need]) => <tr><td>{label}</td><td><code>{name}</code></td><td>{need}</td></tr>)}</tbody>
+										</table>
+									</Answer>
+								</div>
+								<div {...second}>
+									<Answer turn={2} at="16:44" request="メールの形を、送る前に確かめて" took="" when={during(["plain", "plain"])}>
+										<div slot="work" {...second}>
+											<Working
+												doing={[{ text: "直した所を、テストで確かめます" }]}
+												tools={[
+													{ name: "Edit", on: "src/form.ts", done: {} },
+													{ name: "Bash", on: "npm test", under: {} },
+												]}
+											/>
+										</div>
+									</Answer>
+								</div>
+								<div slot="queue" {...second}><Permission tool="Bash" on="npm test" /></div>
+							</Session>
+						</div>
+					</Window>
+				</div>
+				{theme && <b />}
+			</div>
+		))
+	}
+</Film>
+
+<style>
+	/* The window in the theme lies over the same one without it. For the comparison, its left edge moves in, and what is
+	   in it moves the other way, so that it stays where it is. */
+	.window,
+	.full {
+		position: absolute;
+		inset: 0;
+	}
+	.window {
+		isolation: isolate;
+	}
+	.over {
+		overflow: hidden;
+		opacity: 0;
+	}
+	.over:has(> .worn:not([hidden])) {
+		opacity: 1;
+	}
+	:global([data-playing]) .over {
+		transition:
+			opacity 0.6s,
+			transform 1.3s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	:global([data-playing]) .over .full {
+		transition: transform 1.3s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	.over:has(> .side:not([hidden])) {
+		transform: translateX(50%);
+	}
+	.over:has(> .side:not([hidden])) .full {
+		transform: translateX(-50%);
+	}
+	/* What the app mixes from its text color. */
+	.over :global(.now) {
+		background: color-mix(in srgb, var(--paper), var(--text) 4%);
+	}
+	.over :global(.permission) {
+		background: var(--raised);
+	}
+	.over > b {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(2 * var(--u));
+		background: #ffffff59;
+		opacity: 0;
+	}
+	.over:has(> .side:not([hidden])) > b {
+		opacity: 1;
+	}
+	.fill {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+	}
+	.talk {
+		display: flex;
+		flex-direction: column;
+	}
+	table {
+		width: 100%;
+		margin-top: calc(12 * var(--u));
+		border-collapse: collapse;
+	}
+	th,
+	td {
+		padding: calc(7 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		font-weight: 400;
+		text-align: left;
+	}
+	th {
+		background: var(--raised);
+		color: var(--soft);
+		font-size: calc(12.5 * var(--u));
+	}
+</style>

@@ -15,8 +15,8 @@ SPDX-License-Identifier: MPL-2.0
 ### 起動する
 
 ```sh
-gasho-daemon session launch --cwd ../my-app-issue-42 \
-  --name issue-42 --prompt 'Issue #42 を実装して'
+gasho-daemon session launch --cwd ../my-app-issue-40 \
+  --name issue-40 --prompt 'Issue #40 を実装して'
 ```
 
 | 付けるもの | 決めること |
@@ -36,22 +36,36 @@ gasho-daemon session launch --cwd ../my-app-issue-42 \
 ### 指示を送る
 
 ```sh
-gasho-daemon session send issue-42 --text 'テストも足して'
-gasho-daemon session send issue-42 --file 指示.md
-gasho-daemon session send issue-42 --text '続きを進めて' \
-  --at 2026-12-24T09:00+09:00
+gasho-daemon session send issue-40 --text 'テストも足して'
+gasho-daemon session send issue-40 --file 指示.md
+gasho-daemon session send issue-40 --text '続きを進めて' \
+  --at 2027-01-12T09:00+09:00
 ```
 
-セッションは、名前か ID で指します。`--at` を付けると、その時刻に送ります。待っているものは `gasho-daemon session scheduled` で見て、`gasho-daemon session unschedule <ID>` で取り消します。
+セッションは、名前か ID で指します。`--at` を付けると、その時刻に送ります。これから先の日時を書きます。待っているものは `gasho-daemon session scheduled` で見て、`gasho-daemon session unschedule <ID>` で取り消します。
 
-### 見る・枝分かれさせる・終わらせる
+### 見る・フォークする・終わらせる
 
 | コマンド | すること |
 | --- | --- |
-| `gasho-daemon session list` | 起動しているセッションの一覧 |
-| `gasho-daemon attach <名前>` | 動いている Claude Code の画面を開く。Ctrl+] で抜けても、セッションは動き続ける |
+| `gasho-daemon session list` | 起動しているセッションの一覧。名前・状態・フォルダー・ID・エージェントが 1 行ずつ出る |
+| `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出す。`--answer <答え>` を付けると答える。質問がいくつもあるときは、`--answer` を質問の数だけ、出た順に並べる。権限の確認と計画の承認には使えない |
+| `gasho-daemon attach <ターミナルの名前>` | 動いている Claude Code の画面を開く。`gasho-` で始まる名前は、何も付けずに `gasho-daemon attach` を流すと並ぶ。Ctrl+] で抜けても、セッションは動き続ける |
 | `gasho-daemon session fork <名前>` | ここまでの会話を引き継いだ、新しいセッションを作る |
 | `gasho-daemon session remove <名前>` | セッションを終わらせて、Gasho の一覧から外す。会話の記録は残る |
+
+### 終わったかを調べる
+
+`session list` の状態を見ます。`--json` を付けると、JSON で出ます。
+
+| 状態 | 意味 |
+| --- | --- |
+| `busy` | 作業中 |
+| `waiting` | 確認か質問で止まっている |
+| `idle` | 次の指示を待っている。休止しているときも含む |
+| `unknown` | 状態を読めない |
+
+回答の文を出すコマンドはありません。スクリプトで結果を使うときは、「結果を result.md に書いて」のように、指示の中でファイルに書かせます。
 
 ## worktree
 
@@ -86,7 +100,7 @@ API のキーは、ファイルか、標準入力（`--key-stdin`）から読み
 | `gasho-daemon doctor` | 要るものがそろっているかを見る |
 | `gasho-daemon update [版]` | 最新の版か、書いた版にする |
 | `gasho-daemon register --server <URL> --code <登録コード>` | Gasho サーバーに登録する。登録し直すときも同じ |
-| `gasho-daemon hooks install` | [通知と権限の確認に使う hooks](daemon-setup.md#通知を使う) を入れる |
+| `gasho-daemon hooks install` | [通知・権限の確認・計画の承認に使う hooks](daemon-setup.md#確認と通知をアプリで受ける) を入れる |
 | `gasho-daemon service install` | 設定を読み直して、起動し直す |
 
 ほかのコマンドと付けられるものは、`gasho-daemon --help` で見られます。

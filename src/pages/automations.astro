@@ -1,0 +1,180 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Day from "../components/automations/Day.astro";
+import Make from "../components/automations/Make.astro";
+import Copy from "../components/Copy.astro";
+import Table from "../components/Table.astro";
+import Page from "../layouts/Page.astro";
+
+const limits = [
+	{
+		name: "push の前、返信の前",
+		cells: [
+			'確認を出すかは、Claude Code の権限の設定のとおりです。Gasho は、その設定を変えずに起動します。確認が出たセッションは、アプリで答えるまで待ちます。<a href="#ask">push の前に確認を出す設定</a>',
+		],
+	},
+	{
+		name: "知らない人のコメント",
+		cells: [
+			"書いた人を条件にしなければ、だれのコメントでも起動し、エージェントがその文を読みます。公開しているリポジトリでは、書いた人を絞ってください。",
+		],
+	},
+	{
+		name: "今すぐ止めたい",
+		cells: [
+			"自動処理ごとのスイッチで、次からの起動が止まります。もう動いているセッションは、開いて「停止」を押します。スイッチを切っているあいだの出来事は、入れ直しても、あとから処理しません。",
+		],
+	},
+	{
+		name: "起動しすぎ",
+		cells: [
+			"全部の自動処理を合わせて、1 日 20 セッションまでです。同じ出来事では、1 つの自動処理につき 1 回だけ起動します。レビューへの自分の返信も、GitHub ではレビューに数えられます。返事までさせるときは、判定か書いた人で絞ります。",
+		],
+	},
+];
+/** The official recipe for a human checkpoint. */
+const asks = JSON.stringify({ permissions: { ask: ["Bash(git push *)", "Bash(gh pr create *)"] } }, null, 2);
+---
+
+<Page title="レビューや CI で始まる自動処理 — Gasho" description="レビュー・CI・コメント・時刻をきっかけに、セッションが始まります。何が起き、どこで止められるかを、1 日の図で見せます。">
+	<div class="wrap">
+		<div class="intro">
+			<h1><span class="phrase">レビューが付いたら、</span><span class="phrase">直し始める。</span></h1>
+			<p>GitHub の出来事や、決めた時刻をきっかけに、Gasho が Claude Code のセッションを起動して、頼んでおいた文を送ります。アプリでは「Reactions」、コマンドでは <code>automation</code> と呼びます。</p>
+		</div>
+		<Day />
+		<p class="note">これは 1 日の例です。スイッチを切ると、その自動処理は何も起動しません。</p>
+
+		<section id="make">
+			<div class="text">
+				<h2>会話で頼んで作る</h2>
+				<p>アプリの「新しい Reaction」を押し、絵文字と名前を決めると、会話が開きます。そこに、いつ何をするかを書くと、書いたときから動き始めます。変えるときも、同じ会話に書きます。</p>
+			</div>
+			<Make />
+		</section>
+
+		<section class="beside" id="limits">
+			<div class="text">
+				<h2><span class="phrase">どこで</span><span class="phrase">止められるか</span></h2>
+				<p>起動したセッションが何をしたかは、アプリの「Reactions」の、その自動処理の会話に出ます。いつ起動し、なぜ見送ったかは、「記録」で見られます。</p>
+				<p>GitHub の出来事は、そのマシンの GitHub CLI（<code>gh</code>）で見ます。先に <code>gh auth login</code> を済ませます。</p>
+			</div>
+			<Table heads={["気になること", "Gasho の動き"]} rows={limits} />
+		</section>
+
+		<section class="beside" id="ask">
+			<div class="text">
+				<h2><span class="phrase">push の前に、</span><span class="phrase">確認を出す</span></h2>
+				<p>Claude Code の auto モードでは、作業しているリポジトリへの push と、頼まれた PR の作成に、確認が出ません。エージェントを動かすマシンの設定に次の行を足すと、その前で止まり、アプリに「許可」「拒否」が出ます。</p>
+				<p>アプリで答えるには、先に、そのマシンで <code>gasho-daemon hooks install</code> を流しておきます。</p>
+			</div>
+			<div>
+				<p class="file"><code>~/.claude/settings.json</code></p>
+				<pre tabindex="0"><code>{asks}</code></pre>
+				<p class="note">このファイルがもうあるときは、書いてあるものを残して、<code>permissions</code> を足します。<code>permissions</code> もあれば、その中に <code>ask</code> を足します。</p>
+				<p class="note">止まるのは、この形で始まるコマンドです。<code>git -C . push</code> のように書かれると、止まりません。どの書き方でも止めるなら、コマンドの全文を調べる PreToolUse フックを使います。<a href="https://code.claude.com/docs/ja/auto-mode-config#add-a-human-checkpoint">公式の説明</a></p>
+			</div>
+		</section>
+
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/docs/automations/">きっかけと条件の一覧</a><a href="/how-it-works/">何がどこを通るか</a></div>
+	</div>
+	<Copy />
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 20px 60px;
+		align-items: end;
+		padding: 48px 0 34px;
+	}
+	.intro p,
+	.text p {
+		color: var(--ink-soft);
+		font-size: 16.5px;
+		line-height: 1.95;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.note {
+		margin-top: 18px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.85;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.note a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.note a:hover {
+		text-decoration-color: currentColor;
+	}
+	.file {
+		margin-bottom: 10px;
+		font-size: 13.5px;
+	}
+	section {
+		margin-top: 120px;
+	}
+	h2 {
+		font-size: 30px;
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.text p {
+		max-width: 44em;
+		margin-top: 16px;
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	.text + :global(.make) {
+		margin-top: 32px;
+	}
+	.beside {
+		display: grid;
+		grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+		gap: 28px 72px;
+	}
+	code {
+		color: var(--ink);
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 14px 26px;
+		margin: 100px 0 140px;
+		font-size: 15px;
+	}
+	.action a:not(.button) {
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.action a:not(.button):hover {
+		text-decoration-color: currentColor;
+	}
+	@media (max-width: 1000px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 40px 0 28px;
+		}
+		.beside {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		section {
+			margin-top: 84px;
+		}
+		.action {
+			margin: 72px 0 100px;
+		}
+	}
+</style>

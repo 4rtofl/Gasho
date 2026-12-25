@@ -25,8 +25,8 @@ curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 | `gasho-hub` | 7742 | アプリと `gasho-daemon` がつながる |
 | `gasho-web` | 7740 | ブラウザーで開く Gasho の画面を配る |
 
-- ほかのマシンからつなぐときは、ファイアウォールで両方のポートを通します
-- Linux では、`loginctl enable-linger <ユーザー>` を一度流しておきます。ログインしていないあいだも動きます
+- ほかのマシンからつなぐときは、ファイアウォールで 7742 を通します。ブラウザーでも開くなら、7740 も通します
+- Linux では、`loginctl enable-linger` を一度流しておきます。ログアウトしているあいだも動きます
 - プラグインを使うときは、このマシンにも [GitHub CLI](https://cli.github.com/) を入れて、`gh auth login` をしておきます
 
 ## アプリとマシンを登録する
@@ -37,81 +37,127 @@ curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 gasho-hub pair
 ```
 
-- **アプリ**：初めに出る「この端末を登録する」に、`http://<Gasho サーバー>:7742` と登録コードを入れます
+- **アプリ**：初めに出る「この端末を登録する」に、登録コードを入れます。Gasho サーバーが別のマシンなら、「接続先サーバー」の「変更」を押して、`http://<Gasho サーバー>:7742` も入れます
 - **エージェントを動かすマシン**：[gasho-daemon を入れるコマンド](daemon-setup.md#入れる)の `--code` に渡します
 
-登録したあとのアプリからも、「端末」の画面の「コードを発行」で出せます。登録を取り消すと、その端末は 30 秒以内に切れます。
+登録したあとのアプリからも、「端末」の画面の「＋」で出せます。登録を取り消すと、その端末は 30 秒以内に切れます。
 
 ```sh
-gasho-hub devices        # 登録したものの一覧
-gasho-hub revoke <ID>    # 取り消す
+# 登録したものの一覧
+gasho-hub devices
+# 取り消す
+gasho-hub revoke <ID>
 ```
 
 ## 外からもつなぐ
 
-`http://` の通信は暗号化されません。`http://` で使ってよいのは、次の 3 つだけです。
+アプリと `gasho-daemon` は、Gasho サーバーの URL でつなぎます。どこからつなぐかで、URL と、しておくことが変わります。
 
-- 同じマシンの中（`http://127.0.0.1:7742`）
-- [Tailscale](https://tailscale.com/) のアドレス。通信は Tailscale が暗号化します
-- 自宅の LAN のような、信頼できるネットワークの中
+| つなぐ所 | 入れる URL | しておくこと |
+| --- | --- | --- |
+| Gasho サーバーと同じマシン | `http://127.0.0.1:7742` | なし |
+| 自宅などの、信頼できる LAN の中 | `http://<LAN のアドレス>:7742` | なし |
+| 外から、または VPS へ、Tailscale で | `http://<Tailscale のアドレス>:7742` | [Tailscale でつなぐ](#tailscale-でつなぐ) |
+| 外から、HTTPS で | `https://<自分の名前>:8443` | [HTTPS でつなぐ](#https-でつなぐ) |
 
-ノート PC のように持ち出す機械は、LAN の中で使うときも、Tailscale か HTTPS の URL で登録します。
+`http://` の通信は暗号化されません（Tailscale の中では、Tailscale が暗号化します）。ノート PC のように持ち出すパソコンは、Tailscale か HTTPS の URL に変えておきます。家の中でも外でも、同じ URL でつながります。
 
 ### Tailscale でつなぐ
 
-はじめは、LAN からの接続だけを受けます。Tailscale からも受けるには、Gasho サーバーのマシンの `~/.config/gasho/hub.env` と `~/.config/gasho/web.env` の両方に、次の行を書きます。
+はじめは、LAN からの接続だけを受けます。Tailscale からの接続も受けるようにします。VPS のように LAN の外にあるマシンでは、Gasho サーバーを入れる前に 1 と 2 を済ませておくと、アプリをはじめから Tailscale のアドレスで登録できます。
 
-```ini
-GASHO_ALLOW_NETS=lan,tailscale
-```
+1. Gasho サーバーのマシンと、外で使うパソコンの両方に [Tailscale](https://tailscale.com/download) を入れて、同じアカウントでログインする
+2. Gasho サーバーのマシンで次を流して、`hub.env` と `web.env` の両方に `GASHO_ALLOW_NETS` の行を足す。もうその行があれば、ファイルを開いて直す
 
-書いたら、起動し直します。
+   ```sh
+   mkdir -p ~/.config/gasho
+   echo 'GASHO_ALLOW_NETS=lan,tailscale' |
+     tee -a ~/.config/gasho/hub.env ~/.config/gasho/web.env
+   ```
 
-```sh
-gasho-hub service install
-gasho-web service install
-```
+3. 同じマシンで、Gasho サーバーを起動し直し、Tailscale のアドレスを出す
 
-アプリと `gasho-daemon` には、`http://<Tailscale のアドレス>:7742` を入れます。
+   ```sh
+   gasho-hub service install
+   gasho-web service install
+   tailscale ip -4
+   ```
+
+4. 外で使うパソコンを、スマートフォンのテザリングなど、別の回線につなぐ。アプリを一度終わらせて開き直すと、つながらないので、「サーバー URL」の欄が出る
+5. `http://<出たアドレス>:7742` に書き換えて、「再接続」を押す
+
+登録はそのまま残ります。これから登録するアプリでは、登録の画面の「接続先サーバー」の「変更」で、同じ URL を入れます。LAN の中にある `gasho-daemon` は、変えなくてかまいません。
 
 ### HTTPS でつなぐ
 
-[Tailscale Serve](https://tailscale.com/kb/1312/serve) などのプロキシを Gasho サーバーと同じマシンで動かし、`https://` を受けさせます。たとえば、`https://gasho.example.ts.net` を 7740 へ、`https://gasho.example.ts.net:8443` を 7742 へ渡すときは、次のように書きます。
+`https://` を受けるプロキシを、Gasho サーバーと同じマシンで動かします。例では、[Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) などで `gasho.example.ts.net` という名前を使います。
 
-```ini
-# ~/.config/gasho/hub.env
-GASHO_HUB_HOST=127.0.0.1
-GASHO_HUB_ALLOW_ORIGINS=https://gasho.example.ts.net
-```
+1. プロキシに、`https://gasho.example.ts.net` を 7740 へ、`https://gasho.example.ts.net:8443` を 7742 へ渡させる
+2. Gasho サーバーのマシンの 2 つのファイルに、次のように書く
 
-```ini
-# ~/.config/gasho/web.env
-GASHO_WEB_HOST=127.0.0.1
-GASHO_HUB_URL=https://gasho.example.ts.net:8443
-```
+   ```ini
+   # ~/.config/gasho/hub.env
+   GASHO_HUB_HOST=127.0.0.1
+   GASHO_HUB_ALLOW_ORIGINS=https://gasho.example.ts.net
+   ```
 
-書いたら、Tailscale のときと同じ 2 つのコマンドで起動し直します。アプリと `gasho-daemon` には、`https://gasho.example.ts.net:8443` を入れます。
+   ```ini
+   # ~/.config/gasho/web.env
+   GASHO_WEB_HOST=127.0.0.1
+   GASHO_HUB_URL=https://gasho.example.ts.net:8443
+   ```
 
-- `http://` では、ほかのマシンからつながらなくなります。`http://` で登録していた機械は、新しい URL で登録し直します
+3. `gasho-hub service install` と `gasho-web service install` を流して、起動し直す
+4. アプリと `gasho-daemon` の URL を、`https://gasho.example.ts.net:8443` にする（[URL を変えたとき](#url-を変えたとき)）
+
+気を付けること：
+
+- この設定にすると、`http://` でつなげるのは、Gasho サーバーと同じマシンだけになります
 - プロキシを通る接続は、`GASHO_ALLOW_NETS` では絞れません。つないでよい相手は、プロキシの側で絞ります
 
 ### URL を変えたとき
 
-同じホストのままでポートを変えたときと、`http://` を `https://` に変えたときは、登録した機械が新しい URL を自分で見つけます。
+ホストの名前・アドレス・ポートを変えたときと、`http://` を `https://` に変えたときは、次のようにします。
 
-ホストの名前やアドレスを変えたときは、それぞれの機械で登録し直します。`gasho-daemon` は、Gasho サーバーで `gasho-hub pair` を流してコードを出し、登録し直すマシンで次を流します。
+- **アプリ**：つながらなくなったら、アプリを一度終わらせて開き直します。「サーバー URL」の欄が出るので、新しい URL に変えて、「再接続」を押します。登録は残ります
+- **エージェントを動かすマシン**：Gasho サーバーと同じマシンは、`http://127.0.0.1:7742` のままで動きます。ほかのマシンは登録し直します。Gasho サーバーで `gasho-hub pair` を流してコードを出し、そのマシンで次を流します
 
 ```sh
 gasho-daemon register --server <新しい URL> --code <登録コード>
 ```
 
-前の登録は一覧に残るので、`gasho-hub revoke <ID>` で取り消します。
+流すと、`gasho-daemon` が起動し直します。Claude Code の作業は続きます。ほかのエージェントは作業中だと止まることがあり、待っている計画の承認にはアプリから答えられなくなるので、どちらも済ませてから流します。
+
+登録し直したマシンは、新しいマシンとして一覧に出ます。worktree に付けた名前と見出しは、付け直します。前の登録も一覧に残るので、`gasho-hub revoke <ID>` で取り消します。
+
+## 別のマシンに移す
+
+ノート PC で始めて、あとから、いつも動くマシンに Gasho サーバーを置くときの手順です。
+
+1. 新しいマシンに [Gasho サーバーを入れる](#入れる)
+2. 前のマシンで、[Gasho サーバーを止める](uninstall.md#3-gasho-サーバーを外す)。行うのは、リンク先の 3 だけです。その下の「4. ファイルを消す」まで行うと、そのマシンの `gasho-daemon` の登録、足したアカウントのログイン、登録したリポジトリ、自動処理も消えます
+3. 新しいマシンで `gasho-hub pair` を流して、コードを出す。アプリを一度終わらせて開き直すと、「Gasho サーバーにつながりません」と出る。「登録し直す」を押し、「接続先サーバー」の「変更」で `http://<新しいマシン>:7742` を入れて、コードで登録する
+4. エージェントを動かすマシンごとに、新しいコードを出して登録し直す。`gasho-daemon` が起動し直し、Claude Code の作業は続く。ほかのエージェントの作業と、待っている計画の承認は、済ませてから流す
+
+   ```sh
+   gasho-daemon register --server http://<新しいマシン>:7742 \
+     --code <登録コード>
+   ```
+
+セッション・登録したリポジトリ・自動処理は、エージェントを動かすマシンにあるので、そのまま出ます。次のものは Gasho サーバーにあるので、引き継ぎません。
+
+- プラグインと、そのデータ
+- worktree に付けた名前と見出し、通知の一覧
+- アプリの「設定」で、[「すべて」の端末で変わるもの](usage.md#設定を変える)
+- `hub.env` と `web.env` に書いた設定。新しいマシンに書き直します
+- ブラウザーと、Gasho Senju を入れたパソコンの登録。新しいコードで登録し直します
 
 ## 更新する
 
 自動では更新しません。新しい版が出ると、アプリの「端末」の画面に出ます。「すべて更新」を押すか、Gasho サーバーの右の「…」から更新します。
 
-- セッションは止まりません。Gasho サーバーを起動し直す数秒のあいだだけ、アプリの接続が切れます
+- Gasho サーバーを更新しても、セッションは止まりません。起動し直す数秒のあいだだけ、アプリの接続が切れます
+- 「すべて更新」では、`gasho-daemon` も更新します。Claude Code のほかのエージェントは、[作業中だと止まることがあります](daemon-setup.md#更新する)
 - 新しい版が起動しなければ、自動で前の版に戻ります。新しい版で動き始めたあとも、同じ「…」から前の版に戻せます
 - データベースは、更新の前に写しを残します
 
@@ -121,20 +167,20 @@ gasho-daemon register --server <新しい URL> --code <登録コード>
 
 | 名前 | 書くファイル | 決めること |
 | --- | --- | --- |
-| `GASHO_HUB_PORT` | `hub.env` | `gasho-hub` のポート（7742） |
-| `GASHO_HUB_HOST` | `hub.env` | `gasho-hub` が受けるアドレス（`0.0.0.0`。すべて） |
+| `GASHO_HUB_PORT` | `hub.env` | `gasho-hub` のポート。はじめは 7742 |
+| `GASHO_HUB_HOST` | `hub.env` | `gasho-hub` が受けるアドレス。はじめは `0.0.0.0`（すべて） |
 | `GASHO_HUB_ALLOW_ORIGINS` | `hub.env` | ブラウザーで開く Gasho を、別の名前やポートで出すときの URL |
 | `GASHO_PLUGIN_REPO` | `hub.env` | [プラグインの一覧](plugins.md#使う配る)を取るリポジトリ |
-| `GASHO_WEB_PORT` | 両方 | `gasho-web` のポート（7740） |
-| `GASHO_WEB_HOST` | `web.env` | `gasho-web` が受けるアドレス（`0.0.0.0`。すべて） |
+| `GASHO_WEB_PORT` | 両方 | `gasho-web` のポート。はじめは 7740 |
+| `GASHO_WEB_HOST` | `web.env` | `gasho-web` が受けるアドレス。はじめは `0.0.0.0`（すべて） |
 | `GASHO_HUB_URL` | `web.env` | ブラウザーから見た `gasho-hub` の URL。ポートを変えたときと、プロキシを使うとき |
-| `GASHO_ALLOW_NETS` | 両方 | つないでよい相手（`lan`）。`lan`・`tailscale`・`203.0.113.0/24` のようなアドレスの範囲を、`,` で並べる |
+| `GASHO_ALLOW_NETS` | 両方 | つないでよい相手。はじめは `lan` だけで、同じマシンと、`192.168.…`・`10.…`・`172.16.…`〜`172.31.…` のような、社内や家の中のアドレスを指す。`tailscale` や、`203.0.113.0/24` のようなアドレスの範囲を、`,` で並べて足す |
 
 ## 動かないとき
 
-- **ログを見る**：Linux は `journalctl --user -u gasho-hub -n 100`、macOS は `~/Library/Logs/gasho-hub.log`
-- **入れたのに始まらない**：7742 をほかのプログラムが使っていると、常駐を始めずに終わります。そのプログラムを止めて、画面に出たコマンドで始めます
-- **アプリがつながらない**：同じマシンのブラウザーで `http://127.0.0.1:7740` が開くかを見ます。同じマシンで開いて、ほかのマシンからつながらないときは、ファイアウォールと `GASHO_ALLOW_NETS` を確かめます
+ログを見ます。Linux では `journalctl --user -u gasho-hub -n 100`、macOS では `~/Library/Logs/gasho-hub.log` です。
+
+アプリがつながらないときと、入れたのに始まらないときの直し方は、「[うまく動かないとき](troubleshooting.md#アプリがつながらない)」にあります。
 
 ## ファイルの場所
 

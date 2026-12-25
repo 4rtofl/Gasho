@@ -1,0 +1,503 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Three machines at work, the Gasho server on one of them, and the app on two computers. Every one of them can be
+// switched off, to see what goes on and what the app shows then. Only the sentence below needs the script.
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import Laptop from "@lucide/astro/icons/laptop";
+import LaptopClosed from "@lucide/astro/icons/laptop-minimal";
+import Monitor from "@lucide/astro/icons/monitor";
+import Server from "@lucide/astro/icons/server";
+import { machines, server, tell, viewers } from "./machines.ts";
+---
+
+<div class="stops">
+	<p aria-live="polite" data-tell>{tell([], ["macbook"])}</p>
+	<div class="machines">
+		{
+			machines.map(({ name, os, repositories }) => (
+				<div class="machine" data-machine={name}>
+					<label><Server size={17} /><b>{name}<small>{os}</small></b><span class="is on">動いている</span><span class="is off">スリープ</span><input type="checkbox" role="switch" name={name} checked data-machine={name} aria-label={`${name} を動かす`} /></label>
+					<ul>{repositories.flatMap(({ worktrees }) => worktrees.map((worktree) => <li><i class={worktree.busy ? "busy" : "idle"} />{worktree.name}</li>))}</ul>
+				</div>
+			))
+		}
+	</div>
+	<div class="server"><b>Gasho サーバー</b><span>{server} で動く</span></div>
+	<div class="viewers">
+		{
+			viewers.map(({ id, name }) => (
+				<div class="viewer" data-viewer={id}>
+					<label>{id === "macbook" ? <Laptop size={17} /> : <Monitor size={17} />}<b>{name}</b><span class="is on">開いている</span><span class="is off">閉じた</span><input type="checkbox" role="switch" name={id} checked={id !== "macbook"} data-viewer={id} aria-label={`${name}を開く`} /></label>
+					<div class="window" aria-hidden="true">
+						<div class="closed"><LaptopClosed size={34} stroke-width="1.4" />閉じている</div>
+						<div class="brand"><img src="/icon.svg" alt="" />Gasho<em>再接続中…</em></div>
+						<div class="list">
+							{machines.flatMap(({ name: machine, repositories }) => repositories.map((repository) => (
+								<div class="group" data-machine={machine}>
+									<div class="repository"><ChevronDown size={12} />{repository.name}<span>{machine}</span></div>
+									{repository.worktrees.map((worktree) => <div class="row"><i class={worktree.busy ? "busy" : "idle"} />{worktree.name}<em>オフライン</em></div>)}
+								</div>
+							)))}
+						</div>
+					</div>
+				</div>
+			))
+		}
+	</div>
+	<ul class="legend"><li><i class="busy" />作業中・確認待ち</li><li><i class="idle" />次の指示を待っている</li><li><i class="off" />オフライン</li></ul>
+</div>
+
+<script>
+	import { tell } from "./machines.ts";
+
+	for (const root of document.querySelectorAll<HTMLElement>(".stops")) {
+		const line = root.querySelector("[data-tell]");
+		const off = (kind: "machine" | "viewer") =>
+			[...root.querySelectorAll<HTMLInputElement>(`input[data-${kind}]`)]
+				.filter((input) => !input.checked)
+				.map((input) => input.dataset[kind] ?? "");
+		const show = () => {
+			if (line) line.textContent = tell(off("machine"), off("viewer"));
+		};
+		root.addEventListener("change", show);
+		// The browser may keep the switches as they were when the page is opened again.
+		show();
+	}
+</script>
+
+<style>
+	.stops {
+		--gap: 34px;
+		padding: 24px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 16px;
+		background: var(--inset);
+	}
+	.machines {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.machine,
+	.viewer {
+		position: relative;
+	}
+	.machine {
+		border: 1px solid var(--rule-strong);
+		border-radius: 12px;
+		background: var(--paper);
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 48px;
+		padding: 0 14px;
+		font-size: 14.5px;
+		cursor: pointer;
+	}
+	.machine label {
+		border-bottom: 1px solid var(--rule);
+	}
+	label b {
+		font-weight: 620;
+	}
+	small {
+		margin-left: 8px;
+		color: var(--ink-soft);
+		font-size: 12.5px;
+		font-weight: 400;
+	}
+	.is {
+		margin-left: auto;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	label:has(:checked) .off,
+	label:not(:has(:checked)) .on {
+		display: none;
+	}
+	input {
+		position: relative;
+		flex: none;
+		width: 36px;
+		height: 21px;
+		margin: 0;
+		border: 1px solid var(--ink-soft);
+		border-radius: 11px;
+		appearance: none;
+		cursor: pointer;
+		transition:
+			background 0.2s,
+			border-color 0.2s;
+	}
+	input::before {
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 13px;
+		height: 13px;
+		border-radius: 50%;
+		background: var(--ink-soft);
+		transition: translate 0.2s;
+		content: "";
+	}
+	input:checked {
+		border-color: var(--ink);
+		background: var(--ink);
+	}
+	input:checked::before {
+		background: var(--paper);
+		translate: 15px;
+	}
+
+	ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px 14px;
+		margin: 0;
+		padding: 14px 16px 16px;
+		font-size: 14px;
+		list-style: none;
+	}
+	li,
+	.row,
+	.repository,
+	.brand {
+		display: flex;
+		align-items: center;
+		white-space: nowrap;
+	}
+	li {
+		gap: 9px;
+	}
+	i {
+		forced-color-adjust: none;
+		flex: none;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		transition: background 0.3s;
+	}
+	.busy {
+		background: var(--busy);
+	}
+	.idle {
+		background: var(--idle);
+	}
+
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 22px;
+		justify-content: center;
+		padding: 20px 0 0;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	i.off {
+		background: var(--ink-faint);
+	}
+
+	/* The way to the Gasho server, and from it to the app. */
+	.machine::after,
+	.viewer::before {
+		position: absolute;
+		left: 50%;
+		width: 0;
+		height: var(--gap);
+		border-left: 1.5px solid var(--line);
+		content: "";
+	}
+	.machine::after {
+		top: 100%;
+	}
+	.viewer::before {
+		bottom: 100%;
+	}
+	.server {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		height: 44px;
+		margin: var(--gap) 0;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: var(--paper);
+		font-size: 14.5px;
+	}
+	.server b {
+		font-weight: 620;
+	}
+	.server span {
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+
+	.viewers {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 420px));
+		gap: 20px;
+		justify-content: space-evenly;
+	}
+	.viewer {
+		border: 1px solid var(--rule-strong);
+		border-radius: 12px;
+		background: var(--paper);
+	}
+	.window {
+		position: relative;
+		height: 398px;
+		margin: 0 8px 8px;
+		overflow: clip;
+		border-radius: 8px;
+		background: #0a0a0a;
+		forced-color-adjust: none;
+		color: #fafafa;
+		font: 400 13.5px / 1.5 var(--app-font);
+	}
+	.brand {
+		gap: 9px;
+		height: 46px;
+		padding: 0 14px;
+		border-bottom: 1px solid #ffffff1f;
+		font-size: 14.5px;
+		font-weight: 600;
+	}
+	.brand img {
+		width: 19px;
+		height: 19px;
+	}
+	.brand em {
+		margin-left: auto;
+		color: #ff6467;
+		font-size: 12px;
+		font-style: normal;
+		font-weight: 400;
+	}
+	.list {
+		padding: 6px 8px;
+		color: #a3a3a3;
+	}
+	.repository {
+		gap: 6px;
+		height: 30px;
+		padding: 0 6px;
+		color: #d4d4d4;
+		font-size: 12.5px;
+		font-weight: 560;
+	}
+	.repository span {
+		overflow: hidden;
+		color: #a3a3a3;
+		font-weight: 400;
+		text-overflow: ellipsis;
+	}
+	.row {
+		gap: 12px;
+		height: 27px;
+		padding: 0 10px;
+	}
+	.row em {
+		margin-left: auto;
+		padding: 0 6px;
+		border-radius: 5px;
+		background: #ffffff1a;
+		font-size: 11px;
+		font-style: normal;
+	}
+	.window em {
+		visibility: hidden;
+	}
+
+	/* A machine asleep: its work, its line, and its rows in the app. */
+	.machine:not(:has(:checked)) :is(ul, label),
+	.viewer:not(:has(:checked)) label {
+		color: var(--ink-soft);
+	}
+	.machine:not(:has(:checked)) i {
+		background: var(--ink-faint);
+	}
+	.machine:not(:has(:checked))::after,
+	.viewer:not(:has(:checked))::before,
+	.stops:has(input[data-machine="mac-mini"]:not(:checked)) :is(.machine, .viewer)::after,
+	.stops:has(input[data-machine="mac-mini"]:not(:checked)) .viewer::before {
+		border-left-style: dashed;
+		opacity: 0.45;
+	}
+	.stops:has(input[data-machine="mac-mini"]:not(:checked)) .server {
+		border-style: dashed;
+		color: var(--ink-soft);
+	}
+	/* Without the Gasho server the app stays as it was, and says that it connects again. */
+	.stops:has(input[data-machine="mac-mini"]:not(:checked)) .brand em,
+	.stops:not(:has(input[data-machine="mac-mini"]:not(:checked))):has(input[data-machine="build-server"]:not(:checked)) .group[data-machine="build-server"] em,
+	.stops:not(:has(input[data-machine="mac-mini"]:not(:checked))):has(input[data-machine="gpu-server"]:not(:checked)) .group[data-machine="gpu-server"] em {
+		visibility: visible;
+	}
+	.stops:not(:has(input[data-machine="mac-mini"]:not(:checked))):has(input[data-machine="build-server"]:not(:checked)) .group[data-machine="build-server"] i,
+	.stops:not(:has(input[data-machine="mac-mini"]:not(:checked))):has(input[data-machine="gpu-server"]:not(:checked)) .group[data-machine="gpu-server"] i {
+		background: #737373;
+	}
+	.stops:has(input[data-machine="mac-mini"]:not(:checked)) .list {
+		opacity: 0.5;
+	}
+	.closed {
+		display: none;
+	}
+	.viewer:not(:has(:checked)) {
+		.window {
+			display: grid;
+			align-content: start;
+			justify-content: center;
+			padding-top: 26px;
+			background: none;
+		}
+		.window > * {
+			display: none;
+		}
+		.window > .closed {
+			display: grid;
+			gap: 10px;
+			justify-items: center;
+			color: var(--ink-soft);
+		}
+	}
+
+	p {
+		display: grid;
+		align-content: center;
+		min-height: 3.6em;
+		margin-bottom: 18px;
+		font-size: 16px;
+		line-height: 1.8;
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	@media (max-width: 1140px) {
+		.machines small,
+		.machine .is {
+			display: none;
+		}
+		.machine input {
+			margin-left: auto;
+		}
+		.machine b {
+			white-space: nowrap;
+		}
+		.machine ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 860px) {
+		.stops {
+			--gap: 22px;
+			padding: 12px;
+			border-radius: 14px;
+		}
+		.machines,
+		.viewers {
+			gap: 8px;
+		}
+		label {
+			flex-wrap: wrap;
+			gap: 3px 6px;
+			padding: 9px 10px;
+			font-size: 13px;
+		}
+		label > :global(svg) {
+			display: none;
+		}
+		label b {
+			flex: 1 0 100%;
+			white-space: nowrap;
+		}
+		small {
+			display: none;
+		}
+		.is {
+			margin-left: 0;
+			font-size: 11.5px;
+		}
+		input {
+			margin-left: auto;
+		}
+		ul {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 9px 10px 11px;
+			font-size: 12px;
+		}
+		li {
+			gap: 6px;
+		}
+		.window {
+			height: 392px;
+			margin: 0 4px 4px;
+			font-size: 12px;
+		}
+		.brand {
+			padding: 0 10px;
+			font-size: 13px;
+		}
+		.list {
+			padding: 4px 2px;
+		}
+		.repository {
+			gap: 4px;
+			font-size: 11px;
+		}
+		.row {
+			gap: 6px;
+			padding: 0 4px;
+		}
+		.row em {
+			padding: 0 3px;
+			font-size: 9.5px;
+		}
+		.brand em {
+			font-size: 11px;
+		}
+		p {
+			min-height: 7.4em;
+			margin-bottom: 12px;
+			padding: 0 4px;
+			font-size: 14.5px;
+			text-align: left;
+			text-wrap: wrap;
+		}
+	}
+	/* The gray dot says it. */
+	@media (max-width: 420px) {
+		.row em {
+			display: none;
+		}
+	}
+	/* A machine is a row, with its switch at the end. */
+	@media (max-width: 380px) {
+		.machines {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.machine ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.machine label b {
+			flex: 1;
+		}
+		.machine:not(:last-child)::after,
+		.brand img {
+			display: none;
+		}
+		.brand {
+			gap: 6px;
+			padding: 0 6px;
+		}
+		.brand em {
+			font-size: 10px;
+		}
+	}
+</style>

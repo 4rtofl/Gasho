@@ -14,7 +14,7 @@ const groups = await docs();
 			<>
 				<p>{name}</p>
 				<ul>
-					{docs.map(({ title, href }) => <li><a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{title}</a></li>)}
+					{docs.map(({ title, href }) => <li><a href={href} data-phrases aria-current={Astro.url.pathname === href ? "page" : undefined}>{title}</a></li>)}
 				</ul>
 			</>
 		))

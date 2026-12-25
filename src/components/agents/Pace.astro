@@ -1,0 +1,130 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The weekly limit as the app draws it, with its line at where the week is now. Both can be moved.
+---
+
+<div class="pace">
+	<div class="card">
+		<div class="line"><b>週の上限（すべてのモデル）</b><b data-percent>28%</b></div>
+		<div class="bar"><i class="used"></i><i class="now"></i></div>
+		<div class="line small"><span>12月26日（土）23:00 にリセット</span><span>現在：7日中<span data-day>3</span>日目</span></div>
+	</div>
+	<div class="ranges">
+		<label>使った量<input type="range" min="0" max="99" value="28" name="used" data-used /></label>
+		<label>週の何日目か<input type="range" min="1" max="7" value="3" name="today" data-today /></label>
+	</div>
+	<p aria-live="polite" data-says>バーが線の手前なので、週に均等に使うより少ない量です。</p>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>(".pace")) {
+		const used = root.querySelector<HTMLInputElement>("[data-used]");
+		const today = root.querySelector<HTMLInputElement>("[data-today]");
+		const say = (name: string, text: string) => {
+			const at = root.querySelector(`[data-${name}]`);
+			if (at) at.textContent = text;
+		};
+		if (!used || !today) continue;
+		const show = () => {
+			const percent = used.valueAsNumber;
+			const passed = ((today.valueAsNumber - 0.5) / 7) * 100;
+			root.style.setProperty("--used", `${percent}%`);
+			root.style.setProperty("--passed", `${passed}%`);
+			root.dataset["tone"] = percent >= 90 ? "danger" : percent >= 70 ? "warn" : "";
+			say("percent", `${percent}%`);
+			say("day", today.value);
+			say(
+				"says",
+				percent <= passed
+					? "バーが線の手前なので、週に均等に使うより少ない量です。"
+					: "バーが線を越えているので、週に均等に使うより多い量です。このまま使うと、リセットの前に上限に着きます。",
+			);
+		};
+		used.addEventListener("input", show);
+		today.addEventListener("input", show);
+		show();
+	}
+</script>
+
+<style>
+	.pace {
+		--used: 28%;
+		--passed: 35.7%;
+		--tone: #a3a3a3;
+	}
+	.pace[data-tone="warn"] {
+		--tone: #fe9a00;
+	}
+	.pace[data-tone="danger"] {
+		--tone: #fb2c36;
+	}
+	.card {
+		padding: 22px 24px;
+		border-radius: 14px;
+		background: #141414;
+		forced-color-adjust: none;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: #fafafa;
+		font: 400 14.5px / 1.6 var(--app-font);
+	}
+	.line {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 16px;
+	}
+	.bar {
+		position: relative;
+		height: 8px;
+		margin: 11px 0 12px;
+		border-radius: 4px;
+		background: #2e2e2e;
+	}
+	.used {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: var(--used);
+		border-radius: 4px;
+		background: var(--tone);
+	}
+	.now {
+		position: absolute;
+		inset: -4px auto -4px var(--passed);
+		width: 4px;
+		margin-left: -2px;
+		border: solid #141414;
+		border-width: 0 1px;
+		background: #fafafa;
+	}
+	.small {
+		color: #a3a3a3;
+		font-size: 13px;
+	}
+	.ranges {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px 32px;
+		margin-top: 22px;
+	}
+	label {
+		color: var(--ink-soft);
+		font-size: 13.5px;
+	}
+	input {
+		display: block;
+		width: 100%;
+		height: 28px;
+		margin: 2px 0 0;
+		accent-color: var(--ink);
+		cursor: pointer;
+	}
+	p {
+		min-height: 3.6em;
+		margin-top: 10px;
+		font-size: 14.5px;
+		line-height: 1.8;
+	}
+</style>

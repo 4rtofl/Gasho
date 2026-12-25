@@ -15,7 +15,12 @@ export const links = (): AstroIntegration => ({
 					const html = readFileSync(new URL(pathname === "404/" ? "404.html" : `${pathname}index.html`, dir), "utf8");
 					const values = (name: string) =>
 						[...html.matchAll(RegExp(`\\s${name}="([^"]*)"`, "g"))].map((m) => m[1] ?? "");
-					return [`/${pathname}`, { ids: values("id"), hrefs: new Set(values("href")) }];
+					// The picture that a link to the page is shown with.
+					const image = /property="og:image" content="([^"]*)"/.exec(html)?.[1];
+					return [
+						`/${pathname}`,
+						{ ids: values("id"), hrefs: new Set([...values("href"), ...(image ? [image] : [])]) },
+					];
 				}),
 			);
 			const broken = [...built].flatMap(([path, { hrefs }]) =>

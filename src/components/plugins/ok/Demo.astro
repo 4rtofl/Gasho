@@ -1,0 +1,187 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import Answer from "../kit/Answer.astro";
+import type { Is } from "../kit/Dot.astro";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Suggestions from "./Suggestions.astro";
+
+const states: Is[] = [
+	{ is: "busy", when: during(["working", "answered"], ["committing", "committed"], ["opening", "opened"]) },
+	{ is: "idle", when: during(["answered", "committing"], ["committed", "opening"], ["opened"]) },
+];
+const pages = [
+	{ number: 1, when: during(["working", "committing"]) },
+	{ number: 2, when: during(["committing", "opening"]) },
+	{ number: 3, when: during(["opening"]) },
+];
+const [first, second, third] = pages.map(({ when }) => when);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[520, 720]}
+	label="返答が終わると、次に送りそうな指示が 3 つ並ぶ。1 つ押すとそのまま送られ、次の作業が始まる。数字のキーを押し続けても送れる。PR ができると、次の候補がまた 3 つ並ぶ"
+>
+	<Window worktree="update-deps" states={{ "update-deps": states }}>
+		<Session name="依存を更新する" worktree="update-deps" repository="sample-app" machine="build-server" states={states} turns={pages}>
+			<i class="near" data-spot="page"></i>
+			<div {...first}>
+				<Answer at="15:18" request="依存を新しい版に上げて" took="15:31 · 13 分" when={during(["answered", "committing"])}>
+					<div slot="work" {...during(["working", "answered"])}>
+						<Working
+							doing={[{ text: "上げたあとのテストを流しています" }]}
+							tools={[
+								{ name: "Edit", on: "package.json", done: {} },
+								{ name: "Bash", on: "npm install", done: {} },
+								{ name: "Bash", on: "npm test", under: {} },
+							]}
+						/>
+					</div>
+					<strong class="title">6 つの依存を、新しい版に上げました</strong>
+					<p>型のエラーが 2 つ出たので、直してあります。テストはすべて通りました。コミットしますか？</p>
+					<Suggestions
+						slot="end"
+						spot="yes"
+						predicting={during(["answered", "suggested"])}
+						offered={during(["suggested", "committing"])}
+						sending={during(["sending", "committing"])}
+						texts={["はい、コミットして", "変えた所を見せて", "テストも足して"]}
+					/>
+				</Answer>
+			</div>
+			<div {...second}>
+				<Answer turn={2} at="15:32" request="はい、コミットして" took="15:32 · 20 秒" when={during(["committed", "opening"])}>
+					<div slot="work" {...during(["committing", "committed"])}>
+						<Working doing={[{ text: "変えたファイルをコミットしています" }]} tools={[{ name: "Bash", on: "git commit", under: {} }]} />
+					</div>
+					<strong class="title">コミットしました</strong>
+					<p>4 ファイルを <code>chore/update-deps</code> に入れました。</p>
+					<div slot="end" class="end">
+						<i class="near close" data-spot="ring"></i>
+						<Suggestions
+							predicting={during(["committed", "offered"])}
+							offered={during(["offered", "opening"])}
+							sending={during(["sent", "opening"])}
+							held={during(["holding", "sent"])}
+							texts={["PR を作って", "ほかの依存も上げて", "変更の一覧を書いて"]}
+						/>
+					</div>
+				</Answer>
+			</div>
+			<div {...third}>
+				<Answer turn={3} at="15:33" request="PR を作って" took="15:34 · 31 秒" when={during(["opened"])}>
+					<div slot="work" {...during(["opening", "opened"])}>
+						<Working doing={[{ text: "PR の本文を書いています" }]} tools={[{ name: "Bash", on: "gh pr create", under: {} }]} />
+					</div>
+					<strong class="title">PR を作りました</strong>
+					<p>#44「依存を更新する」です。CI が動いています。</p>
+					<Suggestions slot="end" predicting={during(["opened", "renewed"])} offered={during(["renewed"])} texts={["CI が通ったら教えて", "mio にレビューを頼んで", "上げた依存を一覧にして"]} />
+				</Answer>
+			</div>
+			<div class="queue" slot="queue" {...during(["sending", "committing"], ["sent", "opening"])}>
+				<span>送った指示 1 件</span>
+				<div><b {...during(["sending", "committing"])}>はい、コミットして</b><b {...during(["sent", "opening"])}>PR を作って</b><small>送っています…</small></div>
+			</div>
+		</Session>
+	</Window>
+	{/* The key that is held, right under what it sends. */}
+	<div slot="titles" class="key" {...during(["reaching", "released"])}><i {...during(["holding", "sent"])}></i><b>1</b></div>
+</Film>
+
+<style>
+	/* Where the camera goes: the end of the conversation. */
+	.near {
+		position: absolute;
+		top: calc(150 * var(--u));
+		left: calc(50% - 384 * var(--u));
+		width: calc(768 * var(--u));
+		height: calc(400 * var(--u));
+	}
+	.key {
+		position: absolute;
+		top: 78%;
+		left: 8.6%;
+		width: clamp(52px, 8cqw, 100px);
+		aspect-ratio: 1;
+		border-radius: 20%;
+		background: #050505;
+		box-shadow: 0 0 0 1px #ffffff2e;
+	}
+	.key b {
+		display: grid;
+		place-items: center;
+		height: 100%;
+		border-radius: inherit;
+		background: #262626;
+		box-shadow: inset 0 0 0 1px #ffffff2e;
+		color: #fafafa;
+		font: 500 clamp(22px, 3.4cqw, 44px) / 1 var(--font);
+		transform: translateY(-9%);
+		transition:
+			transform 0.12s ease-out,
+			background 0.12s;
+	}
+	.key:has(> i:not([hidden])) b {
+		background: #1c1c1c;
+		transform: translateY(-1%);
+	}
+	:global([data-playing]) .key {
+		animation: ok-key 0.3s ease-out;
+	}
+	@keyframes ok-key {
+		from {
+			opacity: 0;
+		}
+	}
+	.queue {
+		padding: calc(8 * var(--u)) calc(12 * var(--u));
+		border-bottom: 1px solid #ffffff0f;
+		font-size: calc(12 * var(--u));
+	}
+	.queue div {
+		margin-top: calc(6 * var(--u));
+		padding: calc(6 * var(--u)) calc(12 * var(--u));
+		border: 1px dashed #3a3a42;
+		border-radius: calc(10 * var(--u));
+		background: #17171b;
+	}
+	.queue b {
+		display: block;
+		color: #fafafad9;
+		font-size: calc(14 * var(--u));
+		font-weight: 400;
+	}
+	.queue b[hidden] {
+		display: none;
+	}
+	.end {
+		position: relative;
+	}
+	.near.close {
+		top: calc(-112 * var(--u));
+		left: calc(51 * var(--u));
+		width: calc(415 * var(--u));
+		height: calc(196 * var(--u));
+	}
+	@container (max-width: 560px) {
+		.near.close {
+			left: calc(-40 * var(--u));
+			width: calc(330 * var(--u));
+		}
+		/* Here, the numbers take two lines. */
+		.key {
+			top: 68.4%;
+			left: 10.5%;
+			width: 46px;
+		}
+	}
+</style>

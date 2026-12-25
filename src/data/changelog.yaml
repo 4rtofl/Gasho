@@ -2,6 +2,257 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.128:
+  date: 2026-12-25
+  summary: iPhone のアプリに向けて、指で使える画面にした
+  added:
+    - text: 指で使う端末で、時計やキーボードに隠れない範囲に画面を収め、右クリックのメニューを長押しで出す。これを使う iPhone のアプリは、まだ配っていない
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1662]
+
+v1.127:
+  date: 2026-12-25
+  summary: アプリが、自分の新しい版に置き換わる
+  major: true
+  added:
+    - text: 新しい版が出ると、アプリの上の帯で知らせる。「更新して開き直す」を押すと、ダウンロードして置き換わる。新しい版が起動しなければ、前の版に戻る
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [998]
+  fixed:
+    - text: プラグインの更新のあいだに呼び出しが失敗するのと、1 つのプラグインの大きな答えや長いエラーで、ほかのプラグインまで止まるのを直した
+      in: [daemon, プラグイン]
+      by: [4rna-y]
+      refs: [1356, 1671]
+    - text: 起動したプロセスに、ログインの端末や、別のコマンドの出力が渡ることがあるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1682]
+
+v1.126:
+  date: 2026-12-24
+  summary: 質問で止まったセッションに、自動処理で答えられる
+  added:
+    - text: セッションが質問で止まったときや、ターンを終えたときをきっかけに、Reactions を動かせる。質問には、コマンドでも答えられる
+      in: [Gasho Canary, daemon]
+      by: [totosuki]
+      refs: [1251]
+
+v1.125:
+  date: 2026-12-24
+  summary: Linux のアプリが、Ubuntu 22.04 から動く
+  added:
+    - text: Linux 用のアプリが、Ubuntu 22.04 と 24.04 でも動く
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [GPUI#780]
+  fixed:
+    - text: 保存の途中で落ちるか、ディスクがいっぱいになると、アプリの登録と設定が消えるのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1246]
+    - text: アプリが一覧を読めないとき、「一覧を待っています…」のまま止まるのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1247]
+    - text: 保存の途中で落ちると、登録したリポジトリとタブの固定が消えるのを直した。ディスクがいっぱいでも、daemon は動き続ける
+      in: [daemon]
+      by: [totosuki]
+      refs: [1582, 1626]
+    - text: フォルダーの置き方や名前によって、worktree を消せない、git graph や過去の会話が出ない、という不具合を直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1594]
+    - text: 「止める」を押し直しても止まらないことがあるのと、閉じたターミナルが裏に残るのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1595]
+    - text: 会話のページの題に、書き直す前の返答の題が出ることがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1586]
+    - text: プラグインが途中で落ちる、更新した内容にならない、続けて操作した結果が出ない、という不具合を直した
+      in: [サーバー, daemon, Web 版]
+      by: [totosuki]
+      refs: [1481, 1482, 1597, 1605, 1610, 1611, 1652]
+    - text: 手元のフォルダーをつないで（--link）プラグインを足すと、元のファイルが消えることがあるのを直した
+      in: [サーバー]
+      by: [totosuki]
+      refs: [1600]
+    - text: サーバーを前のバージョンに戻せないのと、更新に失敗したあとに画面が止まるのを直した
+      in: [サーバー]
+      by: [totosuki]
+      refs: [1480, 1601]
+    - text: インストールが途中で止まると、やり直しても始まらないのを直した。Mac の bash の設定も、そのまま読まれる
+      in: [サーバー, daemon, Web 版]
+      by: [totosuki]
+      refs: [1604, 1629, 1654]
+    - text: 色の多い出力がたまったターミナルを遅い回線で開くと、最後まで出ないのを直した
+      in: [サーバー]
+      by: [totosuki]
+      refs: [1607]
+    - text: 質問に書いた答えが消える、読み込み中のまま止まる、別の画面に引き戻される、という不具合を直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [1631, 1633]
+    - text: Senju が、エージェントに見せていない画面で押すことと、止めても動き続けることがあるのを直した
+      in: [Senju]
+      by: [totosuki]
+      refs: [1574, 1642]
+    - text: Senju の、キーボードの配列による打ち違いと、止めるキーが使えなくなるのを直した
+      in: [Senju]
+      by: [totosuki]
+      refs: [1576, 1578, 1646, 1647, 1650, 1658]
+    - text: Linux の Senju で日本語を打つと、コピーしてあったものが消えることがあるのを直した
+      in: [Senju]
+      by: [totosuki]
+      refs: [1644]
+    - text: macOS の Senju が、登録を取り消されたときに、理由を出さずに終わるのを直した
+      in: [Senju]
+      by: [totosuki]
+      refs: [1584]
+  internal:
+    by: [4rna-y, totosuki]
+    refs: [1017, 1580, 1590, 1661]
+
+v1.124:
+  date: 2026-12-23
+  summary: アプリで、選んだ文の意味を調べるプラグインが動く
+  major: true
+  added:
+    - text: プラグインの画面を、アプリの部品で描けるようにした。最初に動くのは、回答の文を選んで意味を調べる Word Meaning
+      in: [Gasho Canary, プラグイン]
+      by: [4rna-y]
+      refs: [1177]
+    - text: macOS のアプリを .app で配るようにした。開いても、ターミナルのウィンドウは出ない
+      in: [アプリ, インストーラー]
+      by: [4rna-y]
+      refs: [1441]
+    - text: 画面の操作の許可のカードに出るマシンの名前と文を、サーバーに登録した情報で作る
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [1426]
+  fixed:
+    - text: 日本語のファイル名の画像や、書きかけのコードブロックがあると、アプリが落ちるのを直した
+      in: [アプリ]
+      by: [totosuki]
+      refs: [1347, 1506]
+    - text: 入力欄に貼ったタブの文字や、選んだモデルが消えることがあるのを直した
+      in: [アプリ]
+      by: [totosuki]
+      refs: [1515, 1521]
+    - text: ファイルの欄で CPU を使い続けることと、並べ替えの途中で項目が止まることがあるのを直した
+      in: [アプリ]
+      by: [totosuki]
+      refs: [1523, 1524]
+    - text: 入力欄を押すと、裏に隠れた「再生成」が押されることがあるのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1541]
+    - text: サイドバーの worktree をマウスで動かせないことがあるのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1542]
+    - text: 送った直後に接続が切れると、書いた文が消えるのを直した
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1543, 1561]
+    - text: プラグインの詳細で「外す」を選べないのと、実際の動きと合わない表示を直した
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [1546]
+    - text: daemon を 1.123 に上げると、許可の確認が画面に出ないことがあるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1555]
+    - text: 会話の記録に思わぬ文字があると、daemon が落ちるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1361]
+    - text: サーバーとの通信が途切れたあと、daemon がつなぎ直さないことがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1479]
+    - text: 送信待ちの文が残っていると、daemon を更新できないことがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1477]
+    - text: 時刻を決めて送る文の一覧が、壊れることがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1516]
+    - text: 自動処理の文が、どの文字で始まっていても、エージェントに届くようにした
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1424]
+    - text: 登録済みのアカウントにログインし直すと、同じ行が増えるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1446]
+    - text: 質問に書いた答えや並べた順が消える、つなぎ直しても表示が戻らない、という不具合を直した
+      in: [Web 版]
+      by: [totosuki]
+      refs: [1518, 1522, 1528, 1529, 1530, 1533, 1534]
+    - text: Senju の登録が消える、画面のロックのあとに動かなくなる、Linux で違う画面を押す、という不具合を直した
+      in: [Senju]
+      by: [totosuki]
+      refs: [1497, 1498, 1501, 1502]
+
+v1.123:
+  date: 2026-12-23
+  summary: レビューを済ませた人に、もう一度レビューを頼める
+  added:
+    - text: Issue と PR のプラグインで、レビューを済ませた人の横のボタンから、もう一度レビューを頼める
+      in: [プラグイン]
+      by: [totosuki]
+      refs: [1209]
+    - text: Qwen Code の許可の確認に、いつも画面のカードで答えられる
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1423]
+    - text: 登録コードを、環境変数でも渡せる。種類を付けたコードは、その種類の登録だけに使える
+      in: [サーバー, daemon, Senju]
+      by: [4rna-y]
+      refs: [1429]
+    - text: サーバーの URL が自動で変わるのを、同じホストの中だけにした。http で登録するときは、注意が出る
+      in: [アプリ, daemon, Senju]
+      by: [4rna-y]
+      refs: [1430]
+    - text: ほかのプログラムが 7741 番を使っていても、daemon が起動する
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1425]
+    - text: Windows の Senju の登録のウィンドウを、インストーラーと同じ見た目にした
+      in: [Senju]
+      by: [4rna-y]
+      refs: [1453]
+  fixed:
+    - text: ログインで足したアカウントを既定にすると、新しいセッションが最初の画面で止まるのを直した
+      in: [daemon]
+      by: [4rna-y]
+      refs: [1325]
+    - text: シェルの応答が遅いときに欄を開き直すと、動いているシェルが終わるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1366]
+    - text: Codex のアカウントをログアウトすると、使っていたセッションが動かなくなることがあるのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1443]
+    - text: Qwen Code などのセッションのタブを、固定できないのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1476]
+    - text: 起動の途中で変えた設定が、プラグインに届かないのを直した
+      in: [daemon]
+      by: [totosuki]
+      refs: [1478]
+    - text: 設定の検索に、無くなった項目が出るのを直した
+      in: [Web 版]
+      by: [4rna-y]
+      refs: [1450]
+
 v1.122:
   date: 2026-12-22
   summary: プラグインを、Gasho サーバーの中でも動かせる
@@ -122,6 +373,7 @@ v1.117:
 v1.116:
   date: 2026-12-21
   summary: インストーラーを公開した
+  major: true
   added:
     - text: macOS・Linux・Windows のインストーラーを、GitHub Releases で公開した
       in: [インストーラー]
@@ -146,7 +398,7 @@ v1.116:
 
 v1.115:
   date: 2026-12-21
-  summary: Claude の CVP を使うセッションが、モデル名で分かる
+  summary: CVP（セキュリティの仕事向けの制度）を使うセッションが分かる
   added:
     - text: CVP（サイバーセキュリティの仕事で断られにくくなる Claude の制度）をアカウントごとに設定すると、モデル名に CVP と出る
       in: [アプリ, Web 版]
@@ -434,6 +686,7 @@ v1.99:
 v1.98:
   date: 2026-12-17
   summary: エージェントが、パソコンの画面を操作できる
+  major: true
   added:
     - text: Senju で、エージェントが Windows・macOS・Linux の画面を見て操作できる（Senju の公開は 1.104）
       in: [アプリ, Web 版, プラグイン, Senju]
@@ -612,6 +865,7 @@ v1.91:
 v1.90:
   date: 2026-12-15
   summary: Qwen Code のセッションを使える
+  major: true
   added:
     - text: Qwen Code のセッションを Gasho から起動し、Effort を選べる
       in: [Web 版]
@@ -918,6 +1172,7 @@ v1.70:
 v1.69:
   date: 2026-12-11
   summary: 違うアカウントのセッションを、同時に動かせる
+  major: true
   added:
     - text: セッションごとに Claude Code のアカウントを選び、並行して動かせる
       in: [アプリ, Web 版]
@@ -1218,6 +1473,7 @@ v1.57:
 v1.56:
   date: 2026-12-10
   summary: GitHub の出来事で、セッションを自動で起動できる
+  major: true
   added:
     - text: GitHub の出来事をきっかけにセッションを起動し、文を送る自動処理を、会話で作れる
       in: [Web 版]
@@ -1406,6 +1662,7 @@ v1.42:
 v1.41:
   date: 2026-12-09
   summary: アプリで、プラグインを入れられる
+  major: true
   added:
     - text: プラグインの画面で、カタログからの追加・更新・削除・設定ができる
       in: [アプリ]
@@ -1517,6 +1774,7 @@ v1.31:
 v1.30:
   date: 2026-12-09
   summary: Antigravity のセッションを使える
+  major: true
   added:
     - text: Antigravity CLI（agy）のセッションを、Gasho から起動して使える
       in: [Web 版]
@@ -1540,6 +1798,7 @@ v1.29:
 v1.28:
   date: 2026-12-09
   summary: デスクトップアプリを公開した
+  major: true
   added:
     - text: macOS・Linux・Windows のアプリを、GitHub Releases で公開した
       in: [アプリ]
@@ -1927,6 +2186,7 @@ v1.1:
 v1.0:
   date: 2026-12-02
   summary: サーバーを Go、daemon を Rust で書き直した
+  major: true
   added:
     - text: Gasho サーバー（gasho-hub）を Go で書き直した
       in: [サーバー]
@@ -2067,6 +2327,7 @@ hub-v0.18:
 hub-v0.17:
   date: 2026-11-19
   summary: Codex のセッションを使える
+  major: true
   added:
     - text: Codex のセッションを起動して操作できる
       by: [4rna-y]
@@ -2156,6 +2417,7 @@ hub-v0.8:
 hub-v0.7:
   date: 2026-11-16
   summary: スマートフォンに、通知が届く
+  major: true
   added:
     - text: ホーム画面に置いた Gasho に、通知が届く
       by: [4rna-y]
@@ -2211,6 +2473,7 @@ hub-v0.2:
 hub-v0.1:
   date: 2026-11-15
   summary: 最初の公開。ブラウザーで、セッションを見て操作できる
+  major: true
   added:
     - text: ブラウザーの画面で会話を読み、メッセージや、質問への答えを送れる
       by: [4rna-y]
@@ -2484,6 +2747,7 @@ daemon-v0.13:
 daemon-v0.12:
   date: 2026-11-14
   summary: プラグインで、機能を足せる
+  major: true
   added:
     - text: プラグインで機能を足せるようにし、GitHub の Issue と PR をプラグインに移した
       by: [4rna-y]
@@ -2506,6 +2770,7 @@ daemon-v0.11:
 daemon-v0.10:
   date: 2026-11-14
   summary: 最初の公開。画面からセッションを起動して入力できる
+  major: true
   added:
     - text: Gasho から起動したセッションに、ブラウザーの画面から入力できる
       by: [4rna-y]

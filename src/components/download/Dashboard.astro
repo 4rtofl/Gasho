@@ -8,6 +8,7 @@ import CircleCheck from "@lucide/astro/icons/circle-check";
 import PanelsTopLeft from "@lucide/astro/icons/panels-top-left";
 import Plus from "@lucide/astro/icons/plus";
 import Server from "@lucide/astro/icons/server";
+import { newestVersions } from "../changelog/releases.ts";
 
 const columns = [
 	{ name: "Hub", program: "gasho-hub" },
@@ -16,21 +17,30 @@ const columns = [
 	{ name: "Senju", program: "gasho-senju" },
 	{ name: "Claude Code", program: "claude" },
 ];
-const latest = "1.122.0";
+const [latest] = await newestVersions();
 /** What a cell shows: a version that is in, a newer one, a button, or nothing that can go in. */
 const none = { kind: "none", text: "—" };
 const put = { kind: "action", text: "インストール" };
-const current = { kind: "in", text: latest };
+const current = (text: string) => ({ kind: "in", text });
 const old = { kind: "old", text: `→ ${latest}` };
 const loggedIn = { kind: "in", text: "ログイン済み" };
 const machines = [
-	{ name: "このコンピューター", system: "macOS 26.2 · arm64", here: true, cells: [none, put, current, put, none] },
-	{ name: "mac-mini", system: "macOS 26.2 · arm64", cells: [current, current, none, current, loggedIn] },
+	{
+		name: "このコンピューター",
+		system: "macOS 26.2 · arm64",
+		here: true,
+		cells: [none, put, current(latest), put, none],
+	},
+	{
+		name: "mac-mini",
+		system: "macOS 26.2 · arm64",
+		cells: [current(latest), current(latest), none, current(latest), loggedIn],
+	},
 	{ name: "build-server", system: "Ubuntu 24.04 · x86_64", cells: [none, old, none, none, loggedIn] },
 	{
 		name: "gpu-server",
 		system: "Ubuntu 24.04 · x86_64",
-		cells: [none, current, none, none, { kind: "action", text: "ログインする" }],
+		cells: [none, current(latest), none, none, { kind: "action", text: "ログインする" }],
 	},
 ];
 ---
@@ -73,6 +83,7 @@ const machines = [
 		border: 1px solid #ffffff24;
 		border-radius: 14px;
 		background: #0a0a0a;
+		forced-color-adjust: none;
 		color: #fafafa;
 		font: 500 13px / 1.5 var(--app-font);
 	}

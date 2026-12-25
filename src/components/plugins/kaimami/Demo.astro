@@ -1,0 +1,77 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Eye from "@lucide/astro/icons/eye";
+import Film from "../../film/Film.astro";
+import Working from "../../window/Working.astro";
+import { WINDOW } from "../kit/look.ts";
+import Session from "../kit/Session.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Panel from "./Panel.astro";
+
+const opened = during(["opened"]);
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={WINDOW}
+	phone={[520, 720]}
+	label="作業中のセッションで「覗く」を押すと、会話が動いている横のパネルに、いま・済んだこと・次と残りが出る。テストが落ちた理由を質問すると、答えがその上に足される。会話には何も増えない"
+>
+	<Window worktree="readme">
+		<i class="near" data-spot="answers"></i><i class="near steps" data-spot="steps"></i>
+		<Session
+			name="README を書き直す"
+			worktree="readme"
+			repository="sample-app"
+			states={[{ is: "busy" }]}
+			links={[{ icon: Eye, label: "覗く", spot: "peek", open: opened }]}
+			panel={opened}
+			aside={during(["tested", "wondering"], ["fixing"])}
+		>
+			<div class="turn">1 件目 · あなた · 10:19</div>
+			<div class="request">README を、初めての人向けに書き直して</div>
+			<Working
+				doing={[]}
+				tools={[
+					{ name: "Edit", on: "README.md", under: during(["working", "stepped"]), done: during(["stepped"]) },
+					{ name: "Edit", on: "README.md", when: during(["stepped"]), under: during(["stepped", "tested"]), done: during(["tested"]) },
+					{ name: "Bash", on: "npm test", when: during(["tested"]), under: during(["tested", "failed"]), failed: during(["failed"]) },
+					{ name: "Read", on: "cli/help.txt", when: during(["looking"]), under: during(["looking", "fixing"]), done: during(["fixing"]) },
+					{ name: "Edit", on: "README.md", when: during(["fixing"]), under: during(["fixing", "again"]), done: during(["again"]) },
+					{ name: "Bash", on: "npm test", when: during(["again"]), under: during(["again", "passed"]), done: during(["passed"]) },
+				]}
+			/>
+			<Panel slot="panel" />
+		</Session>
+	</Window>
+</Film>
+
+<style>
+	/* Where the camera goes: the top of the panel, with its answers. */
+	.near {
+		position: absolute;
+		top: calc(118 * var(--u));
+		right: 0;
+		width: calc(490 * var(--u));
+		height: calc(240 * var(--u));
+	}
+	.steps {
+		top: calc(174 * var(--u));
+		right: auto;
+		left: calc(15 * var(--u));
+	}
+	.turn {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		color: color-mix(in srgb, var(--text) 75%, transparent);
+		font-size: calc(15 * var(--u));
+	}
+</style>

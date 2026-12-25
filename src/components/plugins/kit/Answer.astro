@@ -1,0 +1,90 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A turn of a conversation: the request, and the agent's answer to it in the slot. A plugin may add to its end.
+import Copy from "@lucide/astro/icons/copy";
+import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import type { When } from "../../film/script.ts";
+
+interface Props {
+	/** The number of the turn. */
+	turn?: number;
+	at: string;
+	request: string;
+	/** On the right of the agent's name. */
+	took: string;
+	/** When the answer is there. */
+	when?: When;
+}
+const { turn = 1, at, request, took, when } = Astro.props;
+---
+
+<div class="turn">{turn} 件目 · あなた · {at}</div>
+<div class="request">{request}</div>
+<slot name="work" />
+<div class="answer" {...when}>
+	<div class="from"><b>Claude</b><span>完了</span><span>{took}</span></div>
+	<slot />
+	<div class="actions"><Copy /><RotateCcw /></div>
+	<slot name="end" />
+</div>
+
+<style>
+	.turn {
+		color: var(--soft);
+		font-size: calc(13 * var(--u));
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+		color: color-mix(in srgb, var(--text) 75%, transparent);
+		font-size: calc(15 * var(--u));
+	}
+	.answer {
+		margin-top: calc(20 * var(--u));
+		padding: calc(20 * var(--u)) calc(24 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(20 * var(--u));
+		background: var(--surface);
+		line-height: 1.7;
+	}
+	.from {
+		display: flex;
+		align-items: baseline;
+		gap: calc(12 * var(--u));
+		margin-bottom: calc(8 * var(--u));
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.from b {
+		margin-right: auto;
+		color: var(--text);
+		font-size: calc(13 * var(--u));
+		font-weight: 500;
+	}
+	.answer :global(.title) {
+		display: block;
+		margin: 0 0 calc(6 * var(--u));
+		font-size: calc(17 * var(--u));
+		font-weight: 600;
+		line-height: 1.5;
+	}
+	.answer :global(p + p) {
+		margin-top: calc(8 * var(--u));
+	}
+	.answer :global(code) {
+		padding: calc(1 * var(--u)) calc(5 * var(--u));
+		border-radius: calc(5 * var(--u));
+		background: var(--raised);
+		font-family: var(--mono);
+		font-size: calc(12.5 * var(--u));
+	}
+	.actions {
+		--icon: 15;
+		display: flex;
+		gap: calc(18 * var(--u));
+		margin-top: calc(12 * var(--u));
+		color: var(--soft);
+	}
+</style>

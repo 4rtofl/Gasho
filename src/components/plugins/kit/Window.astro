@@ -1,0 +1,315 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The app's window with its sidebar, for a film (film/Film.astro). In the slot is the screen on its right.
+import BookOpen from "@lucide/astro/icons/book-open";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleUser from "@lucide/astro/icons/circle-user";
+import House from "@lucide/astro/icons/house";
+import KeyRound from "@lucide/astro/icons/key-round";
+import ListFilter from "@lucide/astro/icons/list-filter";
+import Plus from "@lucide/astro/icons/plus";
+import Puzzle from "@lucide/astro/icons/puzzle";
+import Settings from "@lucide/astro/icons/settings";
+import type { When } from "../../film/script.ts";
+import { repositories } from "../../home/sample.ts";
+import Dot, { type Is } from "./Dot.astro";
+import { asStyle, type Colors } from "./themes.ts";
+
+type Icon = typeof House;
+interface Props {
+	/** What the plugin puts in the menu. */
+	item?: { icon: Icon; label: string };
+	/** The open worktree. Without it, the plugin's own page is open. */
+	worktree?: string;
+	/** What the agents do, where it is not as in home/sample.ts. The attributes say when. */
+	states?: Record<string, Is[]>;
+	/** The worktrees that come on top of the ones of a repository, and when. */
+	added?: Record<string, { name: string; states: Is[]; when: When }[]>;
+	/** The sidebar stays on a phone, for a plugin that changes it. */
+	narrow?: boolean;
+	/** The colors of a theme, and when the window wears them. */
+	theme?: { colors: Colors; when?: When } | undefined;
+	/** The items of the app's own menu that are open instead of the worktree, and when. */
+	at?: Record<string, When>;
+	/** When the open worktree is there, if it goes in the end. */
+	until?: object;
+}
+const { item, worktree, states = {}, until, narrow, added = {}, theme, at = {} } = Astro.props;
+const menu: { icon: Icon; label: string }[] = [
+	{ icon: House, label: "ホーム" },
+	{ icon: KeyRound, label: "端末" },
+	{ icon: Puzzle, label: "プラグイン" },
+	...(item ? [item] : []),
+	{ icon: Settings, label: "設定" },
+];
+---
+
+<div class="app" style={theme && asStyle(theme.colors, "its-")}>
+	{theme && <i class="wears" {...theme.when} />}
+		<div class:list={["sidebar", { narrow }]} data-spot="sidebar">
+			<div class="brand"><img src="/icon.svg" alt="" /><span>Gasho</span></div>
+			{
+				menu.map(({ icon: Icon, label }) => (
+					<div class:list={["menu", { chosen: !worktree && label === item?.label }]} data-spot={`menu-${label}`}>
+						{at[label] && <i class="at" {...at[label]} />}
+						<Icon /><span>{label}</span>
+					</div>
+				))
+			}
+			<slot name="list">
+				<div class="heading"><span>worktree</span><span class="tools"><ListFilter /><BookOpen /></span></div>
+				{
+					repositories.map(({ name, worktrees }) => (
+						<>
+							<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
+							{added[name]?.map(({ name, states, when }) => (
+								<div class="worktree comes" {...when}><Dot states={states} /><span>{name}</span></div>
+							))}
+							{worktrees.map(({ name, busy }) => (
+								<div class:list={["worktree", { chosen: name === worktree }]} data-spot={`worktree-${name}`} {...(name === worktree && until)}>
+									<Dot states={states[name] ?? [{ is: busy ? "busy" : "idle" }]} />
+									<span>{name}</span>
+								</div>
+							))}
+						</>
+					))
+				}
+			</slot>
+			<div class="account"><CircleUser /><span>アカウント</span></div>
+		</div>
+		<div class="main"><i class="beside" data-spot="beside"></i><slot /></div>
+</div>
+
+<style>
+	/* Registered, so that one color goes over into the other when a theme comes on. */
+	@property --w-paper {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #0a0a0a;
+	}
+	@property --w-side {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #0a0a0a;
+	}
+	@property --w-surface {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #121212;
+	}
+	@property --w-raised {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #1b1b1b;
+	}
+	@property --w-hover {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #262626;
+	}
+	@property --w-edge {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #ffffff1a;
+	}
+	@property --w-text {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #fafafa;
+	}
+	@property --w-soft {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #a1a1a1;
+	}
+	@property --w-primary {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #e5e5e5;
+	}
+	@property --w-on-primary {
+		syntax: "<color>";
+		inherits: true;
+		initial-value: #171717;
+	}
+	.app {
+		--w-paper: #0a0a0a;
+		--w-side: #0a0a0a;
+		--w-surface: #121212;
+		--w-raised: #1b1b1b;
+		--w-hover: #262626;
+		--w-edge: #ffffff1a;
+		--w-text: #fafafa;
+		--w-soft: #a1a1a1;
+		--w-primary: #e5e5e5;
+		--w-on-primary: #171717;
+		--paper: var(--w-paper);
+		--side: var(--w-side);
+		--surface: var(--w-surface);
+		--raised: var(--w-raised);
+		--hover: var(--w-hover);
+		--edge: var(--w-edge);
+		--text: var(--w-text);
+		--soft: var(--w-soft);
+		--primary: var(--w-primary);
+		--on-primary: var(--w-on-primary);
+		position: absolute;
+		inset: 0;
+		display: flex;
+		background: var(--paper);
+		color: var(--text);
+	}
+	.app:has(> .wears:not([hidden])) {
+		--w-paper: var(--its-paper);
+		--w-side: var(--its-side);
+		--w-surface: var(--its-surface);
+		--w-raised: var(--its-raised);
+		--w-hover: var(--its-hover);
+		--w-edge: var(--its-edge);
+		--w-text: var(--its-text);
+		--w-soft: var(--its-soft);
+		--w-primary: var(--its-primary);
+		--w-on-primary: var(--its-on-primary);
+	}
+	.app:has(.at:not([hidden])) .worktree.chosen {
+		background: none;
+		color: inherit;
+	}
+	.at,
+	.wears {
+		position: absolute;
+	}
+	:global([data-playing]) .app {
+		transition: --w-paper 0.6s, --w-side 0.6s, --w-surface 0.6s, --w-raised 0.6s, --w-hover 0.6s, --w-edge 0.6s, --w-text 0.6s, --w-soft 0.6s, --w-primary 0.6s, --w-on-primary 0.6s;
+	}
+	.sidebar {
+		position: relative;
+		z-index: 1;
+		flex: none;
+		width: calc(248 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+		color: var(--soft);
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(60 * var(--u));
+		padding: 0 calc(9 * var(--u));
+		color: var(--text);
+		font-size: calc(17 * var(--u));
+		font-weight: 600;
+	}
+	.brand img {
+		width: calc(23 * var(--u));
+		height: calc(23 * var(--u));
+	}
+	.menu,
+	.account {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(14 * var(--u));
+	}
+	.menu {
+		height: calc(36 * var(--u));
+		padding: 0 calc(11 * var(--u));
+	}
+	.chosen,
+	.menu:has(> .at:not([hidden])) {
+		border-radius: calc(9 * var(--u));
+		background: var(--hover);
+		color: var(--text);
+	}
+	.account {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		height: calc(53 * var(--u));
+		padding: 0 calc(19 * var(--u));
+		border-top: 1px solid var(--edge);
+		background: var(--paper);
+	}
+	.heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(42 * var(--u));
+		padding: 0 calc(9 * var(--u));
+		color: #8a8a8a;
+		font-size: calc(12.5 * var(--u));
+	}
+	.tools {
+		display: flex;
+		gap: calc(12 * var(--u));
+		color: #c4c4c4;
+	}
+	.repository {
+		--icon: 13;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(8 * var(--u)) 0 calc(6 * var(--u));
+		font-size: calc(12.5 * var(--u));
+		font-weight: 500;
+	}
+	.repository > :global(:last-child) {
+		--icon: 15;
+		margin-left: auto;
+	}
+	.worktree {
+		display: flex;
+		align-items: center;
+		gap: calc(17 * var(--u));
+		height: calc(35 * var(--u));
+		padding: 0 calc(15 * var(--u));
+	}
+	:global([data-playing]) .comes {
+		animation: window-comes 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes window-comes {
+		from {
+			opacity: 0;
+			translate: calc(-12 * var(--u)) 0;
+		}
+	}
+	/* The rows under a worktree that goes take its place. */
+	:global([data-playing]) .worktree:not(.comes)[hidden] ~ :is(.worktree, .repository) {
+		animation: window-rise 0.55s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes window-rise {
+		from {
+			translate: 0 calc(35 * var(--u));
+		}
+	}
+	.main {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+	/* Where the camera goes, for look.ts: any part in this corner does. */
+	.beside {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 50%;
+		height: 50%;
+	}
+	@container (max-width: 560px) {
+		.sidebar:not(.narrow) {
+			display: none;
+		}
+		.narrow {
+			width: calc(204 * var(--u));
+		}
+	}
+</style>

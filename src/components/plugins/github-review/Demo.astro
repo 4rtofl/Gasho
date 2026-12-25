@@ -1,0 +1,49 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import GitPullRequestArrow from "@lucide/astro/icons/git-pull-request-arrow";
+import Film from "../../film/Film.astro";
+import Window from "../kit/Window.astro";
+import { during, scenes, still } from "./film.ts";
+import Page from "./Page.astro";
+---
+
+<Film
+	scenes={scenes}
+	still={still}
+	size={[1400, 720]}
+	phone={[520, 720]}
+	label="溜まった Pull request のレビューをまとめて始めると、worktree とセッションが 1 件ずつできる。終わると判定と理由が読め、差し戻しを頼むと、その PR は一覧から外れ、worktree も消える"
+>
+	<Window
+		item={{ icon: GitPullRequestArrow, label: "レビュー" }}
+		added={{
+			"sample-app": [
+				{
+					name: "review-sample-app-47",
+					when: during(["third"]),
+					states: [
+						{ is: "busy", when: during(["third", "good"]) },
+						{ is: "idle", when: during(["good"]) },
+					],
+				},
+				{
+					name: "review-sample-app-49",
+					when: during(["second", "cleared"]),
+					states: [
+						{ is: "busy", when: during(["second", "bad"], ["asked"]) },
+						{ is: "idle", when: during(["bad", "asked"]) },
+					],
+				},
+			],
+			"sample-site": [
+				{ name: "review-sample-site-32", states: [{ is: "busy" }], when: during(["fourth"]) },
+				{ name: "review-sample-site-28", states: [{ is: "busy" }], when: during(["started"]) },
+			],
+		}}
+	>
+		<Page />
+	</Window>
+</Film>

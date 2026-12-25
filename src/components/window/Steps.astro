@@ -1,0 +1,101 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The steps of the agent's work beside its answer, while it waits to go on.
+import Check from "@lucide/astro/icons/check";
+
+interface Props {
+	/** The last one is the step now. */
+	steps: string[];
+	waits: { on: string; then: string };
+}
+const { steps, waits } = Astro.props;
+const [now, ...before] = steps.toReversed();
+---
+
+<div class="steps appears">
+	<div class="count"><b>作業工程</b><span>{steps.length} / {steps.length}</span></div>
+	{before.toReversed().map((name) => <div class="step"><span class="mark"><Check stroke-width={3} /></span>{name}</div>)}
+	<div class="step now">
+		<span class="mark"></span>
+		<div>
+			<b>{now}</b>
+			<div class="waits">
+				<span>待っているもの</span>{waits.on}
+				<span>終わったら</span>{waits.then}
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.steps {
+		padding-top: calc(24 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	b {
+		font-weight: 600;
+	}
+	.count {
+		display: flex;
+		align-items: baseline;
+		gap: calc(8 * var(--u));
+		margin-bottom: calc(12 * var(--u));
+	}
+	.count span {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.step {
+		position: relative;
+		display: flex;
+		gap: calc(10 * var(--u));
+		min-height: calc(40 * var(--u));
+		line-height: calc(20 * var(--u));
+	}
+	/* The line down to the next mark. */
+	.step:not(.now)::before {
+		position: absolute;
+		top: calc(23 * var(--u));
+		bottom: calc(3 * var(--u));
+		left: calc(9 * var(--u));
+		width: calc(2 * var(--u));
+		border-radius: calc(1 * var(--u));
+		background: #ffffff40;
+		content: "";
+	}
+	.mark {
+		--icon: 12;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+		border-radius: 50%;
+		background: #ffffff26;
+	}
+	.now .mark {
+		border: calc(2 * var(--u)) solid #51a2ff;
+		background: radial-gradient(#51a2ff calc(4 * var(--u)), #0000 calc(4.6 * var(--u)));
+	}
+	:global([data-playing]) .now .mark::after {
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+		border-radius: 50%;
+		box-shadow: 0 0 0 calc(2 * var(--u)) #51a2ff;
+		animation: ping 1.6s ease-out infinite;
+		content: "";
+	}
+	.waits {
+		display: flex;
+		flex-direction: column;
+		margin-top: calc(4 * var(--u));
+		font-size: calc(12 * var(--u));
+		line-height: 1.625;
+	}
+	.waits span {
+		color: #8ec5ff;
+	}
+</style>

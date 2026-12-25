@@ -4,26 +4,17 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The dot of a session: orange while its agent works.
-import { during, type Moment } from "./scenes.ts";
+import type { When } from "../film/script.ts";
 
 interface Props {
-	busy?: boolean;
-	/** When the agent starts to work, in the introduction. */
-	since?: Moment | undefined;
+	/** Always, or from when until when. Then `idle` has the rest of the time. */
+	busy?: boolean | When | undefined;
+	idle?: When | undefined;
 }
-const { busy = false, since } = Astro.props;
+const { busy = false, idle } = Astro.props;
 ---
 
-{
-	since ? (
-		<>
-			<i {...during(["empty", since])} />
-			<i class="busy" {...during([since])} />
-		</>
-	) : (
-		<i class:list={{ busy }} />
-	)
-}
+{typeof busy === "object" ? <><i {...idle} /><i class="busy" {...busy} /></> : <i class:list={{ busy }} />}
 
 <style>
 	i {
@@ -36,18 +27,22 @@ const { busy = false, since } = Astro.props;
 	.busy {
 		background: var(--busy);
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.busy {
-			animation: ping 1.9s ease-out infinite;
-		}
+	:global([data-playing]) .busy::after {
+		display: block;
+		height: 100%;
+		border-radius: 50%;
+		background: var(--busy);
+		animation: ping 1.9s ease-out infinite;
+		content: "";
 	}
 	@keyframes ping {
 		from {
-			box-shadow: 0 0 0 0 #fe9a0099;
+			opacity: 0.6;
 		}
 		75%,
 		to {
-			box-shadow: 0 0 0 calc(7 * var(--u)) #fe9a0000;
+			opacity: 0;
+			scale: 2.4;
 		}
 	}
 </style>

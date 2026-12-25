@@ -1,0 +1,265 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Plus from "@lucide/astro/icons/plus";
+import Copy from "../components/Copy.astro";
+import Check from "../components/screen/Check.astro";
+import Left from "../components/screen/Left.astro";
+import Stop from "../components/screen/Stop.astro";
+import Table from "../components/Table.astro";
+import Page from "../layouts/Page.astro";
+
+/** What is different from the one line. */
+const systems = [
+	{
+		name: "macOS",
+		cells: [
+			"入れたあとに、画面収録とアクセシビリティを許します。メニューバーの印から Gasho Senju を終わらせて、もう一度開きます。",
+		],
+	},
+	{
+		name: "Linux",
+		cells: [
+			"先に、PipeWire のライブラリーを入れておきます。GNOME や KDE Plasma には、たいてい入っています。Hyprland でログインのときに始めるには、<code>~/.config/hypr/<wbr>hyprland.conf</code> に <code>exec-once = ~/.local/bin/<wbr>gasho-senju run</code> を足します。",
+		],
+	},
+	{
+		name: "Windows",
+		cells: [
+			'上の行の代わりに、<a href="https://github.com/4rtofl/Gasho.Senju/releases">zip をダウンロード</a>して開き、出てきた画面に Gasho サーバーの URL と登録コードを入れます。',
+		],
+	},
+];
+const ends = [
+	{
+		name: "そのセッションの許可",
+		cells: ["セッションが終わると消えます。ホームで「やめさせる」を押しても消え、次に使うときは、また聞かれます。"],
+	},
+	{
+		name: "そのパソコンの許可のすべて",
+		cells: ["操作されるパソコンで止めるか、設定を「使わせない」に変えると消えます。"],
+	},
+	{
+		name: "エージェントのマシンの、全部のセッションの許可",
+		cells: ["そのマシンとの接続が切れると消えます。つながったあとに使うと、また聞かれます。"],
+	},
+];
+
+const files = [
+	{
+		name: "macOS",
+		cells: [
+			"<code>~/.local/state/gasho/</code>",
+			'メニューバーの印から終わらせて、<code>open -a "Gasho Senju" --args run --no-log</code> で開きます。ログインのときに自動で開いたものは、記録を書きます。',
+		],
+	},
+	{
+		name: "Windows",
+		cells: [
+			"<code>%LOCALAPPDATA%\\gasho\\</code>",
+			"通知領域のアイコンのメニューで、「ログを書く」をオフにします。次に起動したときも、書きません。",
+		],
+	},
+	{
+		name: "Linux",
+		cells: [
+			"<code>~/.local/state/gasho/</code>",
+			"<code>gasho-senju run --no-log</code> で起動します。ログインのときにも書かないようにするには、<code>~/.config/<wbr>autostart/<wbr>local.gasho.senju.desktop</code> の <code>Exec</code> の行にも <code>--no-log</code> を足します。",
+		],
+	},
+];
+
+const waits = [
+	{ name: "画面がロックされている（macOS・Windows）", cells: ["ロックは解きません。人が解くのを待ちます。"] },
+	{ name: "OS が許可を聞いている", cells: ["画面収録・アクセシビリティ・UAC などの確認は、人が答えます。"] },
+	{
+		name: "管理者の権限で動く窓がある（Windows）",
+		cells: [
+			"その窓がいちばん前にあるあいだは、人が済ませるのを待ちます。後ろにあっても、押したい所がその窓に重なるなら、その操作だけを断ります。",
+		],
+	},
+];
+---
+
+<Page title="エージェントによる画面の操作 — Gasho" description="エージェントが、別のパソコンの画面を見て、押し、文字を打って、作ったアプリを確かめます。どこで聞かれ、どう止めるかを、その場で試せます。">
+	<div class="wrap">
+		<div class="intro">
+			<h1><span class="phrase">作ったアプリを、</span><span class="phrase">動かして</span><span class="phrase">確かめさせる。</span></h1>
+			<p>画面のあるパソコンに、Gasho Senju というプログラムを入れると、エージェントがその画面を見て、押し、文字を打てます。どこまで許すかは、あなたが決めます。いまは Beta です。</p>
+		</div>
+		<Check />
+
+		<section class="wide" id="stop">
+			<h2><span class="phrase">操作を</span><span class="phrase">止めるには</span></h2>
+			<div class="text"><p>操作されるパソコンの前で、止めるキーを押します。止まっているあいだは、どの命令も断られます。もう一度押すと、また動きます。</p></div>
+			<Stop />
+		</section>
+
+		<section id="permissions">
+			<h2><span class="phrase">許可は、</span><span class="phrase">あなたの答えで決まる</span></h2>
+			<div class="text">
+				<p>あなたの答えのとおりに、Gasho サーバーが操作を通します。許していない操作は、エージェントのマシンから頼まれても、操作されるパソコンに届きません。</p>
+				<p>操作を「このセッションのあいだ」許すと、そのパソコンを操作できるのは、そのセッションだけになります。ほかのセッションが操作しようとすると、「このセッションに移す」か「断る」を選びます。設定を「聞かずに操作させる」にしたパソコンは、いくつものセッションが同時に操作できます。</p>
+				<div class="table"><Table heads={["許可", "消えるとき"]} rows={ends} /></div>
+			</div>
+		</section>
+
+		<section class="wide" id="shots">
+			<h2><span class="phrase">撮った画面と</span><span class="phrase">打った文字の</span><span class="phrase">行き先</span></h2>
+			<div class="text">
+				<p>撮るのは、画面の全体です。アプリや窓を選んで許すことはできないので、見せたくないものは閉じておいてください。打った文字も記録に残るので、確かめるときのパスワードは、試すためのものを使ってください。</p>
+			</div>
+			<div>
+				<Left />
+				<details>
+					<summary><Plus size={16} /><span><code>senju.jsonl</code> の置き場と、書かないようにする方法</span></summary>
+					<Table heads={["パソコン", "置き場", "書かないようにするには"]} rows={files} />
+					<p>消すときは、Gasho Senju を終わらせてから、<code>senju.jsonl</code> と、あれば <code>senju.jsonl.1</code> を消します。</p>
+				</details>
+				<p class="more"><a href="/how-it-works/">ほかのデータが、どこを通るか</a></p>
+			</div>
+		</section>
+
+		<section id="people">
+			<h2><span class="phrase">人にしか</span><span class="phrase">できないこと</span></h2>
+			<div class="text">
+				<p>次のところでは、エージェントの命令を断って、アプリの「端末」の画面に「人の操作が要ります」と出します。済ませると、また動きます。</p>
+				<div class="table"><Table heads={["起きること", "Gasho Senju の動き"]} rows={waits} /></div>
+			</div>
+		</section>
+
+		<section id="install">
+			<h2>入れる</h2>
+			<div class="text">
+				<p>登録コードを、アプリの「端末」の「＋」で出します。操作されるパソコンが macOS か Linux なら、次を流します。</p>
+				<pre><code>{"curl -fsSL https://gasho.4rtofl.org/senju/install.sh |\n  sh -s -- --server http://<Gasho サーバー>:7742 --code <登録コード>"}</code></pre>
+				<div class="table"><Table heads={["OS", "すること"]} rows={systems} quiet /></div>
+				<p>使えるのは、入れたあとに起動した、Claude Code・Codex・Antigravity のセッションです。Qwen Code では使えません。<a href="https://github.com/4rtofl/Gasho.Senju#readme">OS ごとの入れ方と、要るもの</a></p>
+			</div>
+		</section>
+
+		<div class="action"><a class="button" href="/download/">ダウンロード</a><a href="/docs/usage/">使い方</a><a href="/automations/">自動処理</a></div>
+	</div>
+	<Copy />
+</Page>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		gap: 20px 60px;
+		align-items: end;
+		padding: 40px 0 28px;
+	}
+	.intro p,
+	.text p {
+		color: var(--ink-soft);
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.intro p {
+		font-size: 16.5px;
+		line-height: 1.95;
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+		gap: 28px 72px;
+		margin-top: 120px;
+	}
+	.wide > :global(div:not(.text)) {
+		grid-column: 1 / -1;
+	}
+	.text > p:first-child {
+		margin-top: 5px;
+	}
+	.text > p {
+		max-width: 720px;
+	}
+	.table,
+	details {
+		margin-top: 40px;
+	}
+	details {
+		margin-top: 22px;
+	}
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		padding: 8px 0;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		cursor: pointer;
+	}
+	summary:hover,
+	[open] summary {
+		color: var(--ink);
+	}
+	summary :global(svg) {
+		flex: none;
+	}
+	[open] summary {
+		margin-bottom: 22px;
+	}
+	.text :global(.code) {
+		margin-top: 24px;
+	}
+	h2 {
+		font-size: 30px;
+		font-weight: 700;
+		font-feature-settings: "palt";
+		line-height: 1.4;
+		letter-spacing: -0.035em;
+	}
+	.text p {
+		margin-top: 16px;
+		font-size: 15.5px;
+		line-height: 1.9;
+	}
+	details p {
+		margin-top: 14px;
+		color: var(--ink-soft);
+		font-size: 14.5px;
+	}
+	.more {
+		margin-top: 14px;
+		font-size: 15px;
+	}
+	.more a,
+	.text > p a,
+	.action a:not(.button) {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	.more a:hover,
+	.text > p a:hover,
+	.action a:not(.button):hover {
+		text-decoration-color: currentColor;
+	}
+	.action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 14px 26px;
+		margin: 100px 0 140px;
+		font-size: 15px;
+	}
+	@media (max-width: 1000px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 40px 0 28px;
+		}
+		section {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 18px;
+			margin-top: 84px;
+		}
+		.action {
+			margin: 72px 0 100px;
+		}
+	}
+</style>

@@ -1,0 +1,120 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import Sparkles from "@lucide/astro/icons/sparkles";
+
+const texts = ["CI の結果を教えて", "マージして", "ほかの画面も直して"];
+---
+
+<div class="answer">
+	<b>入力の確かめ方を直しました</b>
+	<p>前後の空白を除いてから確かめます。テストを 1 つ足し、PR #42 を更新しました。</p>
+	<div class="next swap">
+		<p class="soft out" style="--at: 1s"><Sparkles />次の指示を予測しています…</p>
+		<div class="offers">
+			{
+				texts.map((text, i) => (
+					<span class="offer pop" style={`--at: ${1.1 + i * 0.12}s`}>
+						<i>{i + 1}<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" />{i === 0 && <circle class="held" cx="10" cy="10" r="9" pathLength="1" />}</svg></i>
+						{text}
+					</span>
+				))
+			}
+		</div>
+	</div>
+</div>
+
+<style>
+	.answer {
+		position: absolute;
+		top: 34px;
+		right: 28px;
+		left: 28px;
+		padding: 24px 26px 30px;
+		border: 1px solid var(--edge);
+		border-radius: 20px;
+		background: var(--surface);
+	}
+	.answer > b {
+		font-size: 17px;
+	}
+	.answer > p {
+		margin-top: 6px;
+	}
+	.next {
+		align-items: start;
+		margin-top: 18px;
+		padding-top: 16px;
+		border-top: 1px solid var(--edge);
+	}
+	.next p {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+	}
+	.offers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 9px;
+	}
+	.offer {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 36px;
+		padding: 0 16px 0 7px;
+		border: 1px solid var(--edge);
+		border-radius: 18px;
+		background: var(--paper);
+		font-size: 15px;
+	}
+	i {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		color: var(--soft);
+		font-size: 12px;
+	}
+	i > .ring {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		rotate: -90deg;
+	}
+	circle {
+		fill: none;
+		stroke: #a1a1a140;
+		stroke-width: 1.8;
+	}
+	.held {
+		stroke: #fafafa;
+		stroke-dasharray: 1;
+		stroke-dashoffset: 0;
+	}
+	:global([data-playing]) .held {
+		animation: ok-crop-hold 1.4s 1.9s backwards linear;
+	}
+	@keyframes ok-crop-hold {
+		from {
+			stroke-dashoffset: 1;
+		}
+	}
+	@container (max-width: 420px) {
+		.answer {
+			top: 18px;
+			right: 18px;
+			left: 18px;
+			padding: 16px 20px 20px;
+		}
+		.next {
+			margin-top: 12px;
+			padding-top: 12px;
+		}
+	}
+</style>

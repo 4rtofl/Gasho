@@ -1,0 +1,188 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import FolderGit from "@lucide/astro/icons/folder-git-2";
+import { type Card, session } from "./cards.ts";
+
+interface Props {
+	card: Card;
+	/** One line only. */
+	brief?: true | undefined;
+	/** In a narrow column, where what it has below takes two lines. */
+	wraps?: boolean;
+	/** How it comes in. */
+	move?: string;
+	spot?: string;
+	[attribute: string]: unknown;
+}
+const { card, brief, wraps, move, spot, ...when } = Astro.props;
+const { pull, name, repository, ago, title, why, chips, session: state } = card;
+---
+
+{
+	brief ? (
+		<div class="card brief" {...when}>
+			<pull.icon color={pull.color} /><b>{name}</b>{ago && <small>{ago}</small>}
+		</div>
+	) : (
+		<div class:list={["card", move, { wraps }]} data-spot={spot} {...when}>
+			<div class="line"><pull.icon color={pull.color} /><b>{name}</b>{ago && <small>{ago}</small>}</div>
+			<p class:list={["title", { branch: title.includes("/") }]}>{title}</p>
+			<p class="why">{why}</p>
+			<div class="chips">
+				<span><FolderGit />{repository}</span>
+				{chips.map((chip) => <span>{chip}</span>)}
+				{state && <span><i class:list={["kit-dot", { pulse: state === "working" }]} style={`--dot: 6; --color: ${session[state]}`} />{name}</span>}
+			</div>
+		</div>
+	)
+}
+
+<style>
+	.card {
+		--icon: 14;
+		position: relative;
+		--height: 118;
+		display: flex;
+		flex-direction: column;
+		gap: calc(4 * var(--u));
+		height: calc(var(--height) * var(--u));
+		padding: calc(12 * var(--u));
+		border: 1px solid #ffffff0f;
+		border-radius: calc(12 * var(--u));
+		background: #0f0f0f;
+	}
+	.line,
+	.brief {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: calc(8 * var(--u));
+	}
+	.brief {
+		--height: 36;
+		padding: 0 calc(10 * var(--u));
+	}
+	b {
+		flex: 1;
+		overflow: hidden;
+		color: #f5f5f5;
+		font-size: calc(13 * var(--u));
+		font-weight: 500;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.brief b {
+		font-size: calc(12 * var(--u));
+	}
+	small {
+		color: #737373;
+		font-size: calc(11 * var(--u));
+		white-space: nowrap;
+	}
+	.title {
+		overflow: hidden;
+		color: #a1a1a1;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.branch {
+		color: #737373;
+		font-family: var(--mono);
+		font-size: calc(11 * var(--u));
+	}
+	.wraps {
+		--height: 142;
+	}
+	.why {
+		overflow: hidden;
+		color: #a1a1a1;
+		font-size: calc(11 * var(--u));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.chips {
+		--icon: 12;
+		display: flex;
+		flex-wrap: wrap;
+		gap: calc(4 * var(--u));
+		margin-top: auto;
+	}
+	.chips span {
+		display: inline-flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(10 * var(--u));
+		background: #ffffff0f;
+		color: #a1a1a1;
+		font-size: calc(11 * var(--u));
+		line-height: calc(20 * var(--u));
+		white-space: nowrap;
+	}
+
+	.card[data-hover] {
+		border-color: #ffffff26;
+		background: #171717;
+	}
+
+	/* From one column to the next. The others make room. */
+	.arrives {
+		z-index: 1;
+	}
+	/* From the second card of the wide column to the first here. */
+	.from-left {
+		--way: calc(-312 * var(--u)) calc(126 * var(--u));
+	}
+	/* From the narrow column on the left, at the same height. */
+	.from-agent {
+		--way: calc(-232 * var(--u)) 0;
+	}
+	.from-right {
+		--way: calc(312 * var(--u)) 0;
+	}
+	@container (max-width: 560px) {
+		.card:not(.brief) {
+			--height: 142;
+		}
+		.from-left {
+			--way: calc(-262 * var(--u)) calc(150 * var(--u));
+		}
+		.from-right {
+			--way: calc(262 * var(--u)) 0;
+		}
+	}
+	:global([data-playing]) .arrives {
+		animation: arrive 0.95s cubic-bezier(0.5, 0, 0.1, 1);
+	}
+	@keyframes arrive {
+		from {
+			translate: var(--way);
+		}
+		45% {
+			border-color: #ffffff59;
+			box-shadow: 0 calc(18 * var(--u)) calc(36 * var(--u)) #000c;
+		}
+	}
+	:global(.gone) {
+		position: absolute;
+	}
+	:global([data-playing] .gone:not([hidden])) ~ .card {
+		animation: card-close-up 0.7s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes card-close-up {
+		from {
+			translate: 0 calc((var(--height) + 8) * var(--u));
+		}
+	}
+	:global([data-playing]) .arrives:not([hidden]) ~ .card {
+		animation: sink 0.7s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes sink {
+		from {
+			translate: 0 calc((var(--height) + 8) * -1 * var(--u));
+		}
+	}
+</style>

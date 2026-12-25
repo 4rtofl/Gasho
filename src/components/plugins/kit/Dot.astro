@@ -1,0 +1,59 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The state of a session in the sidebar, in the tabs and in its header: each of them from when until when.
+import Bell from "@lucide/astro/icons/bell";
+import type { When } from "../../film/script.ts";
+
+export interface Is {
+	is: "busy" | "idle" | "waiting";
+	when?: When;
+}
+interface Props {
+	states: Is[];
+}
+const { states } = Astro.props;
+---
+
+<span class="state">{states.map(({ is, when }) => <i class={is} {...when}>{is === "waiting" && <Bell />}</i>)}</span>
+
+<style>
+	.state {
+		--icon: 15;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(10 * var(--u));
+		height: calc(20 * var(--u));
+		color: #fe9a00;
+	}
+	i {
+		grid-area: 1 / 1;
+		width: calc(10 * var(--u));
+		height: calc(10 * var(--u));
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.waiting {
+		display: grid;
+		place-items: center;
+		background: none;
+	}
+	.busy {
+		background: #fe9a00;
+	}
+	:global([data-playing]) .busy {
+		animation: dot-ping 1.9s ease-out infinite;
+	}
+	@keyframes dot-ping {
+		from {
+			box-shadow: 0 0 0 0 #fe9a0099;
+		}
+		75%,
+		to {
+			box-shadow: 0 0 0 calc(7 * var(--u)) #fe9a0000;
+		}
+	}
+</style>

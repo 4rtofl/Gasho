@@ -1,0 +1,238 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What goes on and what stops, before, while and after something of Gasho is away: a line for the work and one for the
+// app. A line that is whole goes on, and a broken one has stopped.
+type Part = { on: boolean; text?: string | undefined };
+interface Happening {
+	name: string;
+	/** The answer in short, and what the lines do not say, as HTML. */
+	short: string;
+	more?: string;
+	lines: { of: string; work?: boolean; during: Part; after: Part }[];
+}
+const on = (text?: string): Part => ({ on: true, text });
+const off = (text?: string): Part => ({ on: false, text });
+
+const happenings: Happening[] = [
+	{
+		name: "見ているパソコンを閉じる",
+		short: "作業は続きます",
+		lines: [
+			{ of: "作業", work: true, during: on(), after: on() },
+			{
+				of: "アプリ",
+				during: off("ほかのパソコンで、同じ一覧と会話を見られる"),
+				after: on("そのあいだの回答と確認が出る"),
+			},
+		],
+	},
+	{
+		name: "Gasho サーバーが止まる",
+		short: "作業は続きます",
+		lines: [
+			{ of: "作業", work: true, during: on(), after: on() },
+			{
+				of: "アプリ",
+				during: off("「再接続中…」と出て、指示を送れない"),
+				after: on("自分でつながり直し、確認にも答えられる"),
+			},
+		],
+	},
+	{
+		name: "gasho-daemon を更新する",
+		short: "Claude Code は続きます",
+		lines: [
+			{
+				of: "Claude Code",
+				work: true,
+				during: on(),
+				after: on("更新の前から待っていた計画の承認は、ターミナルで答える"),
+			},
+			{
+				of: "ほかのエージェント",
+				work: true,
+				during: off("Antigravity と Qwen Code は、作業中なら止まる。Codex も、止まることがある"),
+				after: on("次の指示で続きから進む"),
+			},
+			{ of: "アプリ", during: off("つながり直すまで「オフライン」と出る"), after: on() },
+		],
+	},
+	{
+		name: "エージェントのマシンがスリープする",
+		short: "そのマシンの作業が止まります",
+		more: "ほかのマシンの作業は続きます。",
+		lines: [
+			{ of: "作業", work: true, during: off("止まる"), after: on() },
+			{ of: "アプリ", during: off("「オフライン」と出て、指示を送れない"), after: on("自分でつながり直す") },
+		],
+	},
+	{
+		name: "エージェントのマシンを起動し直す",
+		short: "作業は途中で終わります",
+		more: "書きかけのファイルと、会話の記録は残ります。Gasho は、そのマシンにログインすると自動で動き始めます。Linux では、<code>loginctl enable-linger</code> を流しておくと、ログインも要りません。",
+		lines: [
+			{
+				of: "Claude Code",
+				work: true,
+				during: off("終わる。送るのを待っていた指示は消える"),
+				after: off("動いていたものは、一覧から消える。「過去の会話を開き直す」から選ぶと、同じ会話の続きから進む"),
+			},
+			{
+				of: "ほかのエージェント",
+				work: true,
+				during: off("終わる。送るのを待っていた指示は残る"),
+				after: on("一覧に残る。待っていた指示も自動で送る"),
+			},
+			{
+				of: "予約した指示",
+				during: off("このあいだに時刻を過ぎたものは、送られない"),
+				after: on("これからの分は送られる。Claude Code の会話あてなら、その会話を先に開き直す"),
+			},
+			{ of: "アプリ", during: off("「オフライン」と出る"), after: on("自分でつながり直す") },
+		],
+	},
+];
+const phases = ["前", "そのあいだ", "戻ったあと"];
+---
+
+<div class="happens">
+	<div class="heads" aria-hidden="true"><span></span><div class="line"><span></span>{phases.map((phase) => <span>{phase}</span>)}</div></div>
+	<ol>
+		{
+			happenings.map(({ name, short, more, lines }) => (
+				<li>
+					<div><h3>{name}</h3><p class="short">{short}</p>{more && <p set:html={more} />}</div>
+					<div class="lines">
+						{lines.map(({ of, work, during, after }) => (
+							<div class:list={["line", { work }]}>
+								<b>{of}</b>
+								{[on(), during, after].map((part, i) => (
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? "動いている" : "止まっている")}</span>{part.text}</div>
+								))}
+							</div>
+						))}
+					</div>
+				</li>
+			))
+		}
+	</ol>
+</div>
+
+<style>
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.heads,
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+		gap: 0 40px;
+	}
+	.heads {
+		padding-bottom: 12px;
+		color: var(--ink-soft);
+		font-size: 13px;
+	}
+	li {
+		padding: 26px 0 28px;
+		border-top: 1px solid var(--rule);
+	}
+	li:last-child {
+		border-bottom: 1px solid var(--rule);
+	}
+	h3 {
+		font-size: 16.5px;
+		font-weight: 620;
+		line-height: 1.6;
+	}
+	p {
+		margin-top: 4px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.75;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.short {
+		color: var(--ink);
+		font-size: 15px;
+	}
+	.lines {
+		display: grid;
+		align-content: start;
+		gap: 22px;
+		padding-top: 4px;
+	}
+	.line {
+		display: grid;
+		grid-template-columns: 146px 64px minmax(0, 1fr) minmax(0, 1fr);
+	}
+	b {
+		padding-right: 14px;
+		font-size: 13.5px;
+		font-weight: 560;
+		line-height: 1.5;
+	}
+	.part {
+		--color: var(--ink);
+		position: relative;
+		min-height: 20px;
+		padding: 22px 22px 0 0;
+		color: var(--ink-soft);
+		font-size: 14px;
+		line-height: 1.65;
+	}
+	.work .part {
+		--color: var(--busy);
+	}
+	.part::before {
+		position: absolute;
+		top: 9px;
+		right: 0;
+		left: 0;
+		height: 3px;
+		background: var(--color);
+		content: "";
+	}
+	.part.off::before {
+		right: 6px;
+		left: 6px;
+		background: repeating-linear-gradient(90deg, var(--ink-faint) 0 3px, #0000 3px 9px);
+	}
+	.said {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+	}
+	@media (max-width: 1000px) {
+		.heads,
+		li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.lines {
+			margin-top: 18px;
+		}
+	}
+	@media (max-width: 680px) {
+		.line {
+			grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+		}
+		.heads .line > :first-child {
+			display: none;
+		}
+		b {
+			grid-column: 1 / -1;
+		}
+		.part {
+			padding-right: 12px;
+			font-size: 13px;
+		}
+	}
+</style>

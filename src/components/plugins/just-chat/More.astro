@@ -1,0 +1,20 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What to ask here, and what to ask in a session: whether the answer needs the files.
+import More from "../kit/More.astro";
+import Which from "../kit/Which.astro";
+
+const asked = [
+	["この正規表現は、何に一致する？", 0],
+	["Cookie とトークンは、どう違う？", 0],
+	["ログインのエラーを直して", 1],
+	["テストが落ちる理由を調べて", 1],
+] as const;
+---
+
+<More title="ファイルを見せなくても済む質問に向いています" text="Just Chat の AI が使えるのは、Web の検索と取得だけです。フォルダーを読んだり、コマンドを動かしたりはできません。コードを読ませたいときは、いつものセッションに聞きます。">
+	<Which lines="聞きたいこと" columns={[{ name: "Just Chat" }, { name: "セッション" }]} rows={asked} />
+</More>

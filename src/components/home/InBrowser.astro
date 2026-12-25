@@ -1,0 +1,28 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Says that the app does not show this plugin yet, or how many it shows, and nothing once it does: catalog.ts decides.
+import { browserOnly, plugins } from "../plugins/catalog.ts";
+
+interface Props {
+	plugin?: string;
+}
+const { plugin } = Astro.props;
+const missing = browserOnly.find(({ id }) => id === plugin);
+---
+
+{missing && <>いまは、<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と使えます。</>}
+{!plugin && browserOnly.length > 0 && <><span class="phrase">いまアプリで使えるのは</span> {plugins.length - browserOnly.length}&nbsp;個、<a href="/faq/#browser">ブラウザーで Gasho を開く</a>と {plugins.length}&nbsp;個です。</>}
+
+<style>
+	a {
+		color: var(--ink);
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	a:hover {
+		text-decoration-color: currentColor;
+	}
+</style>

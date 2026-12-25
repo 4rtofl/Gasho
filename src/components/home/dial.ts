@@ -30,7 +30,7 @@ export interface DialShape {
 	groups: { label?: string; angles: number[] }[];
 }
 
-export interface DialLine {
+interface DialLine {
 	topic: Topic;
 	path: string;
 	dot: Point;

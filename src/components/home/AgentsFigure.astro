@@ -1,0 +1,322 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The two choices, each in the app's own dialog: the agent of a new session, and then the account that a conversation goes
+// on with, between how much is used of the one and of the other.
+import Chevron from "@lucide/astro/icons/chevron-down";
+import Pointer from "@lucide/astro/icons/mouse-pointer-2";
+import Once from "./Once.astro";
+
+const agents = ["Claude Code", "Codex", "Antigravity", "Qwen Code"];
+const picked = "Codex";
+const before = { account: "仕事用", used: 72 };
+const after = { account: "個人用", used: 8 };
+---
+
+<Once>
+	<div class="both">
+	<div class="card" role="img" aria-label={`新しいセッションを起動する画面。エージェントを、${agents.join("・")} から選ぶ`}>
+		<div class="new" aria-hidden="true">
+			<b>新しいセッションを起動する</b>
+			<p>working server でセッションを起動します。Gasho から入力できます。</p>
+			<div class="field machine">working server<span>mac-mini<Chevron size={16} /></span></div>
+			<div class="field">エージェント<span>{agents[0]}<Chevron size={16} /></span></div>
+			<div class="menu">{agents.map((name, i) => <span class:list={{ first: i === 0, picked: name === picked }}>{name}{name === picked && <Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} />}</span>)}</div>
+		</div>
+	</div>
+	<div
+		class="card"
+		role="img"
+		aria-label={`会話の途中で、アカウントを切り替える画面。5時間の上限を ${before.used}% 使った${before.account}から、${after.used}% の${after.account}に替えて、同じ会話を続けている`}
+	>
+		<div class="limit" aria-hidden="true">
+			<p><b>5時間の上限</b>{before.account}<span class="warns">{before.used}%</span></p>
+			<i class="warns" style={`--used: ${before.used}%`}></i>
+		</div>
+		<div class="dialog" aria-hidden="true">
+			<b>アカウントを切り替え</b>
+			<p>このセッションを休止し、選んだアカウントで同じ会話を再開します。</p>
+			<p>今のアカウント：{before.account}</p>
+			<div class="option"><i></i>{after.account}<span>Max</span></div>
+			<div class="buttons"><span>キャンセル</span><span class="press">切り替える<Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} /></span></div>
+		</div>
+		<div class="limit then" aria-hidden="true">
+			<p><b>5時間の上限</b>{after.account}<span>{after.used}%</span></p>
+			<i style={`--used: ${after.used}%`}></i>
+		</div>
+	</div>
+	</div>
+</Once>
+
+<style>
+	.both {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.card {
+		position: relative;
+		padding: 20px 22px 24px;
+		border: 1px solid #ffffff42;
+		border-radius: 16px;
+		background: #0a0a0a;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
+		color: #fafafa;
+		font-family: var(--app-font);
+		font-size: 14.5px;
+		line-height: 1.6;
+	}
+	p {
+		color: #a1a1a1;
+	}
+	b {
+		color: #fafafa;
+		font-weight: 600;
+	}
+	.new {
+		font-size: 13.5px;
+	}
+	.new > b {
+		font-size: 16px;
+	}
+	.field {
+		margin-top: 14px;
+		color: #a1a1a1;
+		font-size: 12.5px;
+	}
+	.field > span {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 38px;
+		margin-top: 5px;
+		padding: 0 13px;
+		border: 1px solid #ffffff29;
+		border-radius: 9px;
+		color: #fafafa;
+		font-size: 13.5px;
+		white-space: nowrap;
+	}
+	.field:not(.machine) > span {
+		border-color: #fafafa80;
+	}
+	.menu {
+		display: grid;
+		margin-top: 5px;
+		padding: 5px;
+		border: 1px solid #ffffff29;
+		border-radius: 11px;
+		background: #171717;
+		transform-origin: top;
+	}
+	.menu > span {
+		position: relative;
+		padding: 5px 10px;
+		border-radius: 7px;
+	}
+	.menu .picked {
+		background: #ffffff1a;
+	}
+	.menu :global(svg) {
+		position: absolute;
+		top: 55%;
+		left: 74px;
+	}
+	.limit p {
+		display: flex;
+		gap: 10px;
+	}
+	.limit span {
+		margin-left: auto;
+		color: #fafafa;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+	.limit span.warns {
+		color: #fbbf24;
+	}
+	.limit i {
+		display: block;
+		overflow: hidden;
+		height: 6px;
+		margin-top: 7px;
+		border-radius: 3px;
+		background: #ffffff1a;
+	}
+	.limit i::before {
+		display: block;
+		width: var(--used);
+		height: 100%;
+		border-radius: inherit;
+		background: #3987e5;
+		transform-origin: 0 0;
+		content: "";
+	}
+	.limit i.warns::before {
+		background: #f59e0b;
+	}
+	.dialog {
+		margin: 20px 0;
+		padding: 18px 20px;
+		border: 1px solid #ffffff29;
+		border-radius: 14px;
+		background: #171717;
+		font-size: 13.5px;
+	}
+	.dialog b {
+		font-size: 16px;
+	}
+	.dialog p {
+		margin-top: 5px;
+	}
+	.option {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-top: 14px;
+		padding: 9px 13px;
+		border: 1px solid #fafafab3;
+		border-radius: 10px;
+		background: #fafafa0f;
+	}
+	.option i {
+		width: 14px;
+		height: 14px;
+		border: 4px solid #fafafa;
+		border-radius: 50%;
+		background: #171717;
+	}
+	.option span {
+		margin-left: auto;
+		color: #a1a1a1;
+		font-size: 12px;
+	}
+	.buttons {
+		display: flex;
+		justify-content: flex-end;
+		gap: 8px;
+		margin-top: 16px;
+	}
+	.buttons > span {
+		padding: 6px 15px;
+		border: 1px solid #ffffff29;
+		border-radius: 9px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.buttons .press {
+		position: relative;
+		border-color: #fafafa;
+		background: #fafafa;
+		color: #171717;
+	}
+	.press :global(svg) {
+		position: absolute;
+		top: 60%;
+		left: 72%;
+	}
+
+	/* One after another: an agent is picked. An account is used up to there, another is chosen, and there is room again. */
+	:global([data-moves]) .menu {
+		animation: unfold 0.2s 0.9s ease-out backwards;
+	}
+	:global([data-moves]) .menu :global(svg) {
+		animation: from-field 1.3s 0.3s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .menu .picked {
+		animation: unpicked 0.12s 1.35s backwards;
+	}
+	:global([data-moves]) .limit:first-child i::before {
+		animation: fill 0.7s 1.9s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+	}
+	:global([data-moves]) .dialog {
+		animation: come 0.35s 2.5s ease-out backwards;
+	}
+	:global([data-moves]) .press :global(svg) {
+		animation: reach 0.7s 2.85s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .press {
+		animation: press 0.24s 3.6s;
+	}
+	:global([data-moves]) .then {
+		animation: come 0.35s 3.95s ease-out backwards;
+	}
+	:global([data-moves]) .then i::before {
+		animation: fill 0.5s 4.2s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+	}
+	@container (max-width: 760px) {
+		.both {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 14px;
+			margin-left: calc(-1 * var(--beyond, 0px));
+		}
+	}
+	@container (max-width: 480px) {
+		.new > p,
+		.dialog > p:has(+ p),
+		.machine {
+			display: none;
+		}
+	}
+	@media (max-width: 440px) {
+		.card {
+			padding-inline: 16px;
+		}
+		.dialog {
+			padding-inline: 15px;
+		}
+	}
+	@keyframes unfold {
+		from {
+			opacity: 0;
+			scale: 1 0.9;
+		}
+	}
+	/* From the field, where it opens the list, to the agent. */
+	@keyframes from-field {
+		from {
+			opacity: 0;
+			translate: 120px 20px;
+		}
+		20% {
+			opacity: 1;
+		}
+		45%,
+		55% {
+			translate: 40px -62px;
+		}
+	}
+	@keyframes unpicked {
+		from {
+			background: #fff0;
+		}
+	}
+	@keyframes come {
+		from {
+			opacity: 0;
+			translate: 0 10px;
+		}
+	}
+	@keyframes fill {
+		from {
+			scale: 0 1;
+		}
+	}
+	@keyframes reach {
+		from {
+			opacity: 0;
+			translate: -150px 60px;
+		}
+		25% {
+			opacity: 1;
+		}
+	}
+	@keyframes press {
+		50% {
+			scale: 0.95;
+		}
+	}
+</style>

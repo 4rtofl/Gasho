@@ -1,0 +1,210 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What a theme is: names and values of colors. Some of this one's gasho-plugin.json, each with the part of the window it colors.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import More from "../kit/More.astro";
+import { asStyle, themes } from "../kit/themes.ts";
+
+/** `x`: how far into the window its line goes, in percent. */
+const colors = [
+	{ key: "sidebar", value: "#191A1B", where: "サイドバー", x: 5 },
+	{ key: "background", value: "#121314", where: "会話の背景", x: 33 },
+	{ key: "card", value: "#202122", where: "カード", x: 38 },
+	{ key: "foreground", value: "#BBBEBF", where: "文字", x: 38 },
+	{ key: "primary", value: "#297AA0", where: "ボタン", x: 83.5 },
+];
+---
+
+<More title="中身は、色の名前と値だけです" text="VS Code の Dark 2026（2026-dark.json）の値をもとにした JSON が 1 つあるだけで、コードは入っていません。値を書き換えれば、自分の配色になります。">
+	<p slot="words"><a href="/customize/#color">値を変えて、画面で試す</a></p>
+	<div class="theme">
+		<ul>
+			{colors.map(({ key, value, where }) => <li><code>"{key}": <i style={`background: ${value}`} /><b>"{value}"</b>,</code><span>{where}</span></li>)}
+		</ul>
+		<div class="window" style={asStyle(themes.vscode)} aria-hidden="true">
+			<div class="side"><span>ホーム</span><span class="on">api-types</span><span>sign-up</span><span>readme</span></div>
+			<p class="asked">API の型を 1 か所にまとめて</p>
+			<div class="card"><b>型を api/order.ts にまとめました</b><p>cart.ts と invoice.ts も、これを読み込みます。</p></div>
+			<div class="say"><i><ArrowUp size={17} /></i></div>
+			{colors.map(({ value, x }, i) => <s style={`--row: ${i}; width: ${x}%; --color: ${value}`} />)}
+		</div>
+	</div>
+</More>
+
+<style>
+	.theme {
+		--row-height: 58px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	/* A line from each to the window, and on to what it colors there. */
+	li {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		height: var(--row-height);
+		font-size: 15px;
+	}
+	li::after {
+		flex: 1;
+		height: 1px;
+		background: var(--rule-strong);
+		content: "";
+	}
+	code {
+		width: 262px;
+		color: var(--ink-soft);
+		font: 400 15px / 1.6 var(--mono);
+	}
+	code b {
+		color: var(--ink);
+		font-weight: 500;
+	}
+	code i {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		margin-right: 7px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 3px;
+		vertical-align: -1px;
+	}
+	.window {
+		position: relative;
+		height: calc(5 * var(--row-height));
+		overflow: hidden;
+		border-radius: 14px;
+		background: var(--paper);
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: var(--text);
+		font: 14px / 1.6 var(--app-font);
+	}
+	/* What has letters stands between the lines, or to the right of where one ends. */
+	.side {
+		position: absolute;
+		inset: 0 auto 0 0;
+		display: grid;
+		grid-auto-rows: var(--row-height);
+		align-items: center;
+		width: 27%;
+		padding: calc(var(--row-height) / 2) 9px;
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+		color: var(--soft);
+	}
+	.side span {
+		padding: 3px 12px;
+		border-radius: 8px;
+	}
+	.side .on {
+		background: var(--hover);
+		color: var(--text);
+	}
+	.asked {
+		position: absolute;
+		top: calc(var(--row-height) - 11px);
+		left: 33%;
+		color: var(--soft);
+	}
+	.card {
+		position: absolute;
+		top: calc(2 * var(--row-height));
+		right: 6%;
+		left: 33%;
+		height: calc(2 * var(--row-height));
+		padding-left: 9%;
+		border: 1px solid var(--edge);
+		border-radius: 14px;
+		background: var(--raised);
+		line-height: calc(var(--row-height) - 1px);
+		white-space: nowrap;
+	}
+	.card b {
+		font-weight: 600;
+	}
+	.say {
+		position: absolute;
+		right: 6%;
+		bottom: 7px;
+		left: 33%;
+		height: calc(var(--row-height) - 14px);
+		border: 1px solid var(--edge);
+		border-radius: 22px;
+		background: var(--surface);
+	}
+	.say i {
+		position: absolute;
+		inset: 4px 4px 4px auto;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+	s {
+		position: absolute;
+		top: calc((var(--row) + 0.5) * var(--row-height));
+		left: 0;
+		height: 1px;
+		background: #ffffff52;
+	}
+	s::after {
+		position: absolute;
+		top: -5px;
+		right: -11px;
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: var(--color);
+		box-shadow: 0 0 0 1px #ffffffb3;
+		content: "";
+	}
+	@media (max-width: 1080px) {
+		.theme {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 22px;
+		}
+		li {
+			height: 40px;
+		}
+		li::after,
+		s {
+			display: none;
+		}
+	}
+	@media (max-width: 480px) {
+		li,
+		code {
+			font-size: 13.5px;
+		}
+		code {
+			width: 238px;
+		}
+		.window {
+			font-size: 12px;
+		}
+		.side {
+			padding-inline: 5px;
+		}
+		.side span {
+			padding-inline: 8px;
+		}
+		.card {
+			display: grid;
+			align-content: center;
+			gap: 6px;
+			padding: 0 4%;
+			line-height: 1.6;
+			white-space: normal;
+		}
+	}
+</style>

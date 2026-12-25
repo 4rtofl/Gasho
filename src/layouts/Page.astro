@@ -14,9 +14,36 @@ import SiteHeader from "../components/SiteHeader.astro";
 interface Props {
 	title: string;
 	description: string;
+	/** What the page is, for search engines (schema.org). */
+	data?: object;
 }
-const { title, description } = Astro.props;
+const { title, description, data } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
+const page = Astro.url.pathname.replace(/^\/|\/$/g, "");
+/** What is served at any address without a page. */
+const lost = page === "404";
+/** Drawn by pages/og/. */
+const image = new URL(`/og/${page && !lost ? page : "index"}.jpg`, Astro.site);
+const site = {
+	"@graph": [
+		{ "@type": "WebSite", name: "Gasho", url, inLanguage: "ja" },
+		{
+			"@type": "SoftwareApplication",
+			name: "Gasho",
+			description,
+			url,
+			image,
+			applicationCategory: "DeveloperApplication",
+			operatingSystem: "macOS, Windows, Linux",
+			offers: { "@type": "Offer", price: 0, priceCurrency: "JPY" },
+			license: "https://www.mozilla.org/MPL/2.0/",
+			sameAs: "https://github.com/4rtofl/Gasho",
+		},
+	],
+};
+const about = data ?? (page === "" ? site : undefined);
+/** What is read of a page of the Docs is beside the list of them ([...page].astro). */
+const inside = page.startsWith("docs");
 ---
 
 <!doctype html>
@@ -27,15 +54,23 @@ const url = new URL(Astro.url.pathname, Astro.site);
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#0e0f11" />
-		<link rel="canonical" href={url} />
+		{lost ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="alternate" type="application/rss+xml" title="Gasho Change log" href="/changelog/rss.xml" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Gasho" />
+		<meta property="og:locale" content="ja_JP" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:url" content={url} />
-		<meta property="og:image" content={new URL("/og.jpg", Astro.site)} />
+		{!lost && <meta property="og:url" content={url} />}
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={title} />
 		<meta name="twitter:card" content="summary_large_image" />
+		{about && <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", ...about }).replaceAll("<", "\\u003c")} />}
+		{/* Browsers that know these rules get a page of the site while the pointer is over a link to it. */}
+		<script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] })} />
 		<script is:inline>
 			// The site starts dark. A saved light theme goes on before the first paint.
 			try {
@@ -48,8 +83,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
 		</script>
 	</head>
 	<body>
+		<a class="to-content" href="#content">本文へ</a>
 		<SiteHeader />
-		<main><slot /></main>
+		<main id={inside ? undefined : "content"} tabindex={inside ? undefined : "-1"}><slot /></main>
 		<SiteFooter />
 	</body>
 </html>

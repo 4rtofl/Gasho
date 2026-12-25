@@ -5,30 +5,38 @@
 
 // A turn while the agent works on it: what it is doing now, and the tools it has used so far.
 import Check from "@lucide/astro/icons/check";
+import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
-import { during, type Moment } from "./scenes.ts";
+import type { When } from "../film/script.ts";
 
 interface Props {
-	/** Each until the next. */
-	doing: { text: string; from: Moment }[];
-	tools: { name: string; on: string; from: Moment; done?: Moment }[];
+	/** None while the agent has written nothing yet: then only its tools show. */
+	doing: { text: string; when?: When }[];
+	/** When it is there at all, when it runs, when it is done, and when it has failed. */
+	tools: { name: string; on: string; when?: When; under?: When; done?: When; failed?: When }[];
 }
 const { doing, tools } = Astro.props;
+const errors = tools.flatMap(({ failed }) => failed ?? []);
 ---
 
-<div class="now appears">
-	<span class="spinner"><LoaderCircle /></span>
-	<div>
-		<small>いまの様子</small>
-		{doing.map(({ text, from }, i) => <b {...during([from, doing[i + 1]?.from])}>{text}</b>)}
-	</div>
-</div>
-<div class="activity appears"><b>Activity</b><i></i><span>実行中</span></div>
 {
-	tools.map(({ name, on, from, done }) => (
-		<div class="tool appears" {...during([from])}>
-			{done && <span class="mark" {...during([done])}><Check stroke-width={3} /></span>}
-			<span class="mark spinner" {...during([from, done])}><LoaderCircle /></span>
+	doing.length > 0 && (
+		<div class="now appears">
+			<span class="spinner"><LoaderCircle /></span>
+			<div>
+				<small>いまの様子</small>
+				{doing.map(({ text, when }) => <b {...when}>{text}</b>)}
+			</div>
+		</div>
+	)
+}
+<div class="activity appears"><b>Activity</b><i></i><span>実行中</span>{errors.map((when, i) => <span class="error" {...when}>エラー {i + 1} 件</span>)}</div>
+{
+	tools.map(({ name, on, when, under, done, failed }) => (
+		<div class="tool appears" {...when}>
+			{done && <span class="mark" {...done}><Check stroke-width={3} /></span>}
+			{under && <span class="mark spinner" {...under}><LoaderCircle /></span>}
+			{failed && <span class="mark failed" {...failed}><CircleAlert /></span>}
 			<span>{name}</span>
 			<span class="on">{on}</span>
 		</div>
@@ -50,7 +58,7 @@ const { doing, tools } = Astro.props;
 		margin-top: calc(2 * var(--u));
 		color: #51a2ff;
 	}
-	.spinner {
+	:global([data-playing]) .spinner {
 		animation: turn 0.9s linear infinite;
 	}
 	@keyframes turn {
@@ -78,6 +86,7 @@ const { doing, tools } = Astro.props;
 		background: var(--idle);
 	}
 	.tool {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: calc(10 * var(--u));
@@ -85,6 +94,16 @@ const { doing, tools } = Astro.props;
 		font-family: var(--mono);
 		font-size: calc(12.5 * var(--u));
 		white-space: nowrap;
+	}
+	/* The line down from the one before. */
+	.tool + .tool::before {
+		position: absolute;
+		top: calc(-5 * var(--u));
+		left: calc(9.5 * var(--u));
+		width: 1px;
+		height: calc(10 * var(--u));
+		background: var(--edge);
+		content: "";
 	}
 	.on {
 		overflow: hidden;
@@ -101,6 +120,14 @@ const { doing, tools } = Astro.props;
 		border-radius: 50%;
 		background: #00bc7d2b;
 		color: #34d399;
+	}
+	.mark.failed {
+		--icon: 14;
+		background: #fb2c3633;
+	}
+	.mark.failed,
+	.error {
+		color: #ff6467;
 	}
 	.mark.spinner {
 		--icon: 15;

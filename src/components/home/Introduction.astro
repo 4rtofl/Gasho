@@ -3,192 +3,166 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window with somebody at work in it (window/scenes.ts), and the buttons that stop it or choose a scene.
-import Pause from "@lucide/astro/icons/pause";
-import Play from "@lucide/astro/icons/play";
+// The app's window with somebody at work in it (window/scenes.ts). The lines of the dial go on behind its buttons.
+import Controls from "../film/Controls.astro";
+import Film from "../film/Film.astro";
 import Rail from "../Rail.astro";
 import AppWindow from "../window/AppWindow.astro";
-import { scenes } from "../window/scenes.ts";
+import { during, scenes, still } from "../window/scenes.ts";
+import InBrowser from "./InBrowser.astro";
 import { topics } from "./topics.ts";
 ---
 
-<div class="rails">
-	<AppWindow />
-	<div class="controls">
-		<Rail past={topics.length} />
-		<button class="toggle" type="button">
-			<span class="play"><Play size={14} fill="currentColor" />再生</span><span class="stop"><Pause size={14} fill="currentColor" />停止</span>
-		</button>
-		{
-			scenes.map(({ name, about }, i) => (
-				<button class="scene" type="button" aria-current={i === 0 ? "true" : undefined}><b>{name}</b><span>{about}</span></button>
-			))
-		}
-	</div>
+<div class="rails close introduction">
+	<Film
+		scenes={scenes}
+		still={still}
+		size={[1400, 780]}
+		label="Gasho のホームの画面。3 台のマシンで 10 個のセッションがあり、5 個が作業中、1 個が確認待ち。確認待ちの「登録の画面」が、一覧の先頭に出ている"
+	>
+		<AppWindow />
+		<p slot="titles" class="later" {...during(["later", "reading"])}><b>14:05</b><span>PR #42 に、変更の要求が付いた</span></p>
+		<div slot="controls" class="below">
+			<Rail past={topics.length} />
+			<Controls scenes={scenes} now={still.scene} />
+			<p class="where">会話で列を変える機能は、Beta です。<InBrowser plugin="kanban" /></p>
+		</div>
+	</Film>
 </div>
 
 <script>
-	import { drawer } from "../window/draw.ts";
+	import { trace } from "./lines.ts";
+	import { topics } from "./topics.ts";
 
-	const screen = document.querySelector<HTMLElement>(".screen");
-	const toggle = document.querySelector<HTMLButtonElement>(".toggle");
-	const buttons = document.querySelectorAll<HTMLButtonElement>(".scene");
-	if (screen && toggle) {
-		const draw = drawer(screen);
-		let scene = 0;
-		/** In ms, from the start of the scene. */
-		let time = 0;
-		// Somebody who has asked their system for less motion starts it themselves.
-		let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-		let seen = false;
-		let frame = 0;
-		let last = 0;
-
-		const begin = (next: number) => {
-			scene = next;
-			time = 0;
-			for (const [i, button] of buttons.entries()) {
-				button.style.removeProperty("--progress");
-				button.setAttribute("aria-current", String(i === scene));
-			}
-		};
-		const cut = (next: number) => {
-			begin(next);
-			for (const part of screen.children) part.animate({ opacity: [0, 1] }, 400);
-		};
-		const step = (now: number) => {
-			// Not more than this, when the tab has been in the background.
-			time += Math.min(now - last, 100);
-			last = now;
-			const progress = draw(scene, time);
-			buttons[scene]?.style.setProperty("--progress", String(progress));
-			if (progress >= 1) scene + 1 < buttons.length ? begin(scene + 1) : cut(0);
-			frame = requestAnimationFrame(step);
-		};
-		const update = () => {
-			const playing = wanted && seen;
-			toggle.toggleAttribute("data-on", wanted);
-			document.documentElement.toggleAttribute("data-still", !wanted);
-			screen.toggleAttribute("data-paused", !playing);
-			cancelAnimationFrame(frame);
-			if (!playing) return;
-			if (!screen.hasAttribute("data-playing")) cut(scene);
-			screen.toggleAttribute("data-playing", true);
-			last = Number(document.timeline.currentTime);
-			frame = requestAnimationFrame(step);
-		};
-
-		const play = () => {
-			wanted = true;
-			update();
-			if (!seen) screen.scrollIntoView({ block: "nearest" });
-		};
-
-		toggle.addEventListener("click", () => {
-			if (!wanted) return play();
-			wanted = false;
-			update();
-		});
-		screen.addEventListener("click", () => toggle.click());
-		for (const [i, button] of buttons.entries()) {
-			button.addEventListener("click", () => {
-				cut(i);
-				play();
-			});
-		}
-		update();
-		new IntersectionObserver(
-			() => {
-				const { top, bottom, height } = screen.getBoundingClientRect();
-				const inView = Math.min(bottom, innerHeight) - Math.max(top, 0);
-				// A phone on its side has no room for all of it.
-				const enough = inView >= Math.min(height, innerHeight) * (seen ? 0.25 : 0.6);
-				if (enough === seen) return;
-				seen = enough;
-				update();
-			},
-			{ threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
-		).observe(screen);
-	}
+	// The line of what a scene is about stays bright until another one, or until the end of the scene.
+	document.querySelector<HTMLElement>(".introduction .film")?.addEventListener("film-cue", ({ detail }) => {
+		const line = topics.findIndex(({ id }) => id === detail);
+		trace(line < 0 ? undefined : line);
+	});
 </script>
 
 <style>
-	.controls {
+	.introduction :global(.film .start > span) {
+		height: 54px;
+		background: #ecebe6;
+		box-shadow: none;
+	}
+	/* It would say the same as the big one. */
+	.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .toggle) {
+		visibility: hidden;
+	}
+	/* On the edge of the window, where the text of the page starts: it is not one of the app's buttons, and covers none of
+	   its words. Nothing is cut off by the frame until the camera moves. */
+	@media (min-width: 960px) {
+		.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .frame) {
+			contain: layout;
+			overflow: visible;
+		}
+		.introduction :global(.film[data-ready]:not([data-on], [data-playing]) .stage) {
+			border-radius: 14px;
+		}
+		.introduction :global(.film .start) {
+			grid-template-rows: 0 auto 1fr;
+			justify-items: start;
+			padding-left: max(492px, min(100% - 576px, 50% + 32px));
+		}
+		.introduction :global(.film .start > span) {
+			margin-top: -27px;
+			/* The half on the page has its color in the light theme. */
+			box-shadow:
+				0 0 0 1px #0e0f1140,
+				0 5px 18px #0e0f1138;
+		}
+	}
+	/* There is no place without words. */
+	@media (max-width: 959px) {
+		.introduction {
+			--above: 84%;
+		}
+		.introduction :global(.start) {
+			background: linear-gradient(#0a0a0a00 62%, #0a0a0a 84%);
+		}
+	}
+	@media (max-width: 560px) {
+		.introduction {
+			--above: 86%;
+		}
+		.introduction :global(.start) {
+			background: linear-gradient(#0a0a0a00 77%, #0a0a0a 87%);
+		}
+	}
+	.below {
 		position: relative;
-		display: grid;
-		grid-template-columns: auto repeat(4, minmax(0, 1fr));
-		gap: 0 24px;
-		align-items: start;
-		padding: 24px 0 0 var(--indent);
+		padding-left: var(--indent);
 	}
-	button {
-		padding: 0;
-		border: 0;
-		background: none;
+	/* During the scene with the board. */
+	.where {
+		position: absolute;
+		top: 100%;
+		margin: 6px 0 0;
+		visibility: hidden;
 		color: var(--ink-soft);
-		font: inherit;
-		text-align: start;
-		cursor: pointer;
+		font-size: 13px;
 	}
-	.toggle {
-		height: 38px;
-		margin-right: 8px;
-		padding: 0 16px 0 13px;
-		border-radius: 19px;
-		box-shadow: inset 0 0 0 1px var(--rule-strong);
-		color: var(--ink);
-		font-size: 13.5px;
-		font-weight: 560;
-	}
-	.toggle:hover {
-		background: var(--rule);
-	}
-	.toggle span {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-	.toggle:not([data-on]) .stop,
-	.toggle[data-on] .play {
-		display: none;
-	}
-	.scene {
-		padding-top: 12px;
-		background:
-			linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--progress, 0) * 100%) 2px no-repeat,
-			linear-gradient(var(--rule-strong) 0 0) 0 0 / 100% 1px no-repeat;
-		font-size: 13.5px;
-		line-height: 1.7;
-	}
-	b {
-		display: block;
-		font-size: 15.5px;
-		font-weight: 620;
-	}
-	.scene:hover b,
-	[aria-current="true"] b {
-		color: var(--ink);
-	}
-	@media (max-width: 1140px) {
-		.controls {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			row-gap: 20px;
-		}
-		.toggle {
-			grid-column: 1 / -1;
-			justify-self: start;
-		}
-	}
-	@media (max-width: 860px) {
-		.controls {
-			gap: 16px;
-			padding-top: 18px;
-		}
-		.scene {
+	@media (max-width: 560px) {
+		.where {
+			margin-top: 12px;
 			font-size: 12.5px;
+			line-height: 1.6;
 		}
-		b {
-			font-size: 14.5px;
+	}
+	:global(.film[data-playing][data-scene="1"]) .where {
+		visibility: visible;
+	}
+	.later {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5em;
+		background: #0a0a0a;
+		color: #a1a1a1;
+		font-size: clamp(16px, 2cqw, 28px);
+	}
+	.later b {
+		color: #fafafa;
+		font-size: 3.4em;
+		font-weight: 660;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+	:global([data-playing]) .later {
+		animation: later 1.4s both;
+	}
+	/* Once nothing is behind it. */
+	:global([data-playing]) .later > * {
+		animation: later-says 1.4s both;
+	}
+	@keyframes later {
+		0%,
+		100% {
+			opacity: 0;
+		}
+		14%,
+		84% {
+			opacity: 1;
+		}
+	}
+	@keyframes later-says {
+		0%,
+		13% {
+			opacity: 0;
+		}
+		27% {
+			opacity: 1;
+		}
+	}
+	/* On a wide screen, the window goes well beyond the text on both sides, as long as all of it fits on the screen. */
+	@media (min-width: 1440px) {
+		.introduction :global(.frame) {
+			margin-inline: calc(-1 * round(down, clamp(0px, min(100vw - 1408px, 143vh - 1216px) / 2, 120px), 40px));
 		}
 	}
 </style>

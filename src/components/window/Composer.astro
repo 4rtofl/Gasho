@@ -8,52 +8,73 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
+import Gauge from "@lucide/astro/icons/gauge";
 import List from "@lucide/astro/icons/list";
 import Paperclip from "@lucide/astro/icons/paperclip";
-import { during, type Moment } from "./scenes.ts";
+import type { When } from "../film/script.ts";
 
 interface Props {
-	/** The request that the introduction types, and what the field says before that. */
-	text: string;
-	placeholder: string;
-	/** The part's name for the pointer. */
-	spot: string;
-	/** From when it is typed, and when it is sent. */
-	typing: Moment;
-	sent: Moment;
-	/** Each turn, from when it is there and when it is done. */
-	turns: { from: Moment; done?: Moment }[];
+	/** What the field says while it is empty. */
+	placeholder?: string;
+	model?: string;
+	/** The request that is typed. */
+	text?: string;
+	/** Its name for the pointer. */
+	spot?: string;
+	/** When each state of the field is there. A field that does not change has one of them, with `{}`. */
+	empty?: When;
+	typing?: When;
+	working?: When;
+	done?: When;
+	/** The turns of the conversation, when there are any: when each is the last one, and when it is under way and done. */
+	paged?: When;
+	turns?: { last?: When; under?: When; done?: When /** Started by an event. */; post?: When }[];
 }
-const { text, placeholder, spot, typing, sent, turns } = Astro.props;
-const done = turns[0]?.done;
+const {
+	placeholder = "続けて指示する",
+	model = "Opus",
+	text,
+	spot = "ask",
+	empty,
+	typing,
+	working,
+	done,
+	paged,
+	turns = [],
+} = Astro.props;
 ---
 
-<div class="composer">
-	<div class="pager" {...during([sent])}>
-		<ChevronLeft />
-		{
-			turns.map(({ from, done }) => (
-				<>
-					<i class="tick" {...during([from, done])} />
-					{done && <i class="tick done" {...during([done])} />}
-				</>
-			))
-		}
-		{turns.map(({ from }, i) => <span {...during([from, turns[i + 1]?.from])}>{i + 1} / {i + 1}</span>)}
-		<ChevronRight />
-		<span class="list"><List /><span>一覧</span></span>
-	</div>
+<div class="composer" data-spot="composer">
+	{working && <i class="glow" {...working}></i>}
+	{
+		turns.length > 0 && (
+			<div class="pager" {...paged}>
+				<ChevronLeft />
+				{turns.map(({ under, done, post }) => (
+					<>
+						{under && <i class="tick" {...under} />}
+						{done && <i class="tick done" {...done} />}
+						{post && <i class="tick post" {...post} />}
+					</>
+				))}
+				{turns.map(({ last }, i) => <span {...last}>{i + 1} / {i + 1}</span>)}
+				<ChevronRight />
+				<span class="list"><List /><span>一覧</span></span>
+			</div>
+		)
+	}
 	<div class="field">
-		<span class="placeholder" data-spot={spot} {...during(["empty", typing])}>{placeholder}</span>
-		<span class="typed" data-typed {...during([typing, sent])}>{text}</span>
-		<span class="placeholder" {...during([sent, done])}>割り込んで指示する</span>
-		{done && <span class="placeholder" {...during([done])}>続けて指示する</span>}
+		{empty && <span class="placeholder" data-spot={spot} data-field {...empty}>{placeholder}</span>}
+		{typing && <span class="typed" data-typed {...typing}>{text}</span>}
+		{working && <span class="placeholder" {...working}>割り込んで指示する</span>}
+		{done && <span class="placeholder" {...done}>続けて指示する</span>}
 	</div>
 	<div class="send">
-		<Paperclip /><span class="model"><span>既定</span><ChevronDown /></span>
-		<span class="submit" {...during(["empty", typing], ...(done ? [[done] as const] : []))}><ArrowUp /></span>
-		<span class="submit ready" data-spot="send" {...during([typing, sent])}><ArrowUp /></span>
-		<span class="submit stop" {...during([sent, done])}><i></i></span>
+		<Paperclip /><span class="model"><span>{model}</span><ChevronDown /></span><span class="model"><Gauge /><span>Effort</span><ChevronDown /></span>
+		{empty && <span class="submit" {...empty}><ArrowUp /></span>}
+		{typing && <span class="submit ready" data-spot="send" {...typing}><ArrowUp /></span>}
+		{working && <span class="submit stop" {...working}><i></i></span>}
+		{done && <span class="submit" {...done}><ArrowUp /></span>}
 	</div>
 </div>
 
@@ -65,7 +86,33 @@ const done = turns[0]?.done;
 		left: calc(192 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(22 * var(--u));
+		isolation: isolate;
+	}
+	/* Around it while the agent works. */
+	.glow {
+		position: absolute;
+		inset: calc(-4 * var(--u));
+		z-index: -2;
+		border-radius: calc(26 * var(--u));
+		background: conic-gradient(#6d7cff, #34d1bf, #ffb44c, #ff6b8b, #6d7cff);
+		filter: blur(calc(16 * var(--u)));
+		opacity: 0.2;
+	}
+	:global([data-playing]) .glow {
+		animation: glow 2.4s ease-in-out infinite;
+	}
+	@keyframes glow {
+		50% {
+			opacity: 0.36;
+		}
+	}
+	.composer::before {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
 		background: var(--raised);
+		content: "";
 	}
 	.pager {
 		--icon: 17;
@@ -88,13 +135,16 @@ const done = turns[0]?.done;
 		width: calc(7 * var(--u));
 		height: calc(23 * var(--u));
 		border-radius: calc(3 * var(--u));
-		background: #e5b13d;
+		background: #e3b341;
 		box-shadow:
 			0 0 0 calc(2 * var(--u)) var(--raised),
 			0 0 0 calc(3 * var(--u)) #fafafa;
 	}
 	.done {
-		background: #4cc35a;
+		background: #56d364;
+	}
+	.post {
+		background: #79c0ff;
 	}
 	/* Only the turn on the page has its tick at full height. */
 	.tick:has(~ .tick:not([hidden])) {
@@ -153,10 +203,10 @@ const done = turns[0]?.done;
 		border-radius: calc(3 * var(--u));
 		background: #171717;
 	}
-	@container (max-width: 760px) {
+	@container (max-width: 560px) {
 		.composer {
-			right: calc(20 * var(--u));
-			left: calc(20 * var(--u));
+			right: calc(16 * var(--u));
+			left: calc(16 * var(--u));
 		}
 	}
 </style>

@@ -1,0 +1,1169 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+// The first work with the app, done by pressing its buttons. What a screen shows is in elements that name the screens
+// they are on (`on`), and the script hides the others. Without scripts, the first screen is there with all the steps.
+import Bell from "@lucide/astro/icons/bell";
+import Check from "@lucide/astro/icons/check";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+import FolderPlus from "@lucide/astro/icons/folder-plus";
+import Hand from "@lucide/astro/icons/hand";
+import House from "@lucide/astro/icons/house";
+import KeyRound from "@lucide/astro/icons/key-round";
+import ListFilter from "@lucide/astro/icons/list-filter";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import Moon from "@lucide/astro/icons/moon";
+import PencilLine from "@lucide/astro/icons/pencil-line";
+import Plus from "@lucide/astro/icons/plus";
+import Puzzle from "@lucide/astro/icons/puzzle";
+import Send from "@lucide/astro/icons/send";
+import Settings from "@lucide/astro/icons/settings";
+import ShieldEllipsis from "@lucide/astro/icons/shield-ellipsis";
+import Zap from "@lucide/astro/icons/zap";
+import { type Screen, steps } from "./steps.ts";
+
+const first: Screen = "write";
+const on = (...ids: Screen[]) => ({ "data-on": ids.join(" "), hidden: !ids.includes(first) });
+/** The session of the first work, and that of the one that asks. */
+const login: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel", "waits"];
+const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
+const next: Screen[] = ["started", "parallel", "waits"];
+const more =
+	"README を書き直す作業と、会員登録の画面を作る作業を、worktree を分けて、別のセッションで進めて。できたら PR を作って";
+const lengths = [
+	{ id: "8", name: "8 文字以上（推奨）", about: "入力しやすい長さです。" },
+	{ id: "12", name: "12 文字以上", about: "長いぶん、推測されにくくなります。" },
+];
+const tiles = [
+	{ icon: Zap, name: "作業中", count: 0, about: "なし" },
+	{ icon: Hand, name: "確認待ち", count: 0, about: "なし" },
+	{ icon: Moon, name: "待機中", count: 3, about: "会員登録の画面 ほか 2 件", all: true },
+	{ icon: Send, name: "送った指示", count: 4, about: "過去24時間" },
+];
+const sessions = [
+	{ name: "会員登録の画面", branch: "feat/sign-up", ago: "たった今" },
+	{ name: "README の書き直し", branch: "docs/readme", ago: "2 分前" },
+	{ name: "ログインのエラー", branch: "fix/login-error", ago: "8 分前" },
+];
+---
+
+<div class="try" data-screen={first} data-pick="8">
+	<ol class="steps">
+		{
+			steps.map(({ title, press, wait, text }, i) => (
+				<li aria-current={i === 0 ? "step" : undefined}>
+					<button type="button" data-step={i}><span class="number">{i + 1}<span class="of"> / {steps.length}</span></span><Check class="done" size={15} stroke-width={2.4} />{title}</button>
+					<div class="about"><div>
+						<p>{press && <b class="press">{press}</b>}{wait && <b class="wait">{wait}</b>}{text}</p>
+						{i === steps.length - 1 && (
+							<div class="next">
+								<a class="button" href="/download/">ダウンロード</a>
+								<a href="/customize/">どこまで作り変えられるか</a>
+								<button type="button" class="again" data-again>はじめから試す</button>
+							</div>
+						)}
+					</div></div>
+				</li>
+			))
+		}
+	</ol>
+
+	<div class="window">
+		<div class="app">
+			<div class="sidebar">
+				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
+				<div class="menu" {...on(...login, "question", "picked", "building", "built")}><House />ホーム</div>
+				<button type="button" class="menu" data-next {...on("done")}><House />ホーム<em>1</em></button>
+				<div class="menu chosen" {...on("home")}><House />ホーム<em>1</em></div>
+				<div class="menu"><KeyRound />端末</div>
+				<div class="menu"><Puzzle />プラグイン</div>
+				<div class="menu"><Settings />設定</div>
+				<div class="heading"><span>Reactions</span><ChevronDown /></div>
+				<p class="no-reaction soft">Reaction はまだありません</p>
+				<div class="heading"><span>worktree</span><ListFilter /><FolderPlus /></div>
+				<div class="name"><ChevronDown />sample-app<Plus /></div>
+				<div class="worktree chosen" {...on("write")}><i class="state"></i>main</div>
+				<div class="worktree chosen" {...on("working", "testing")}><i class="state busy"></i>main</div>
+				<div class="worktree chosen" {...on("ask")}><i class="state busy"></i>main<em>確認</em></div>
+				<div class="worktree chosen" {...on("answer", ...next)}><i class="state"></i>fix/login-error</div>
+				<div class="worktree" {...on(...signUp, "home")}><i class="state"></i>fix/login-error</div>
+				<div class="worktree comes" {...on(...next, "question", "picked", "building", "built")}><i class="state busy"></i>docs/readme</div>
+				<div class="worktree" {...on("done", "home")}><Bell class="bell" />docs/readme</div>
+				<div class="worktree comes second" {...on("started", "parallel")}><i class="state busy"></i>feat/sign-up</div>
+				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>確認</em></button>
+				<div class="worktree chosen" {...on("question", "picked")}><i class="state busy"></i>feat/sign-up<em>確認</em></div>
+				<div class="worktree chosen" {...on("building")}><i class="state busy"></i>feat/sign-up</div>
+				<div class="worktree chosen" {...on("built", "done")}><i class="state"></i>feat/sign-up</div>
+				<div class="worktree" {...on("home")}><i class="state"></i>feat/sign-up</div>
+			</div>
+
+			<div class="session" {...on(...login)}>
+				<div class="tabs">
+					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>ログインのエラー</span></span>
+					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>ログインのエラー</span>
+					<Plus />
+				</div>
+				<p class="nothing soft" {...on("write")}>まだ会話がありません</p>
+				<div class="talk">
+					<p class="turn soft" {...on("working", "ask", "testing", "answer")}>1 件目 · あなた · 11:09</p>
+					<p class="turn soft" {...on(...next)}>2 件目 · あなた · 11:14</p>
+					<p class="request" {...on("working", "ask", "testing", "answer")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+					<div class="now" {...on("working", "ask", "testing")}>
+						<LoaderCircle class="spinner" />
+						<div><small class="soft">いまの様子</small><b {...on("working")}>落ちる場所を探している</b><b {...on("ask", "testing")}>直したので、テストを流して確かめる</b></div>
+					</div>
+					<div class="activity" {...on("working", "ask", "testing")}>
+						<b>Activity</b>
+						<div class="tool"><Check class="ok" />Read<span>src/LoginForm.tsx</span></div>
+						<div class="tool second"><Check class="ok" />Edit<span>src/LoginForm.tsx</span></div>
+						<div class="tool" {...on("testing")}><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
+					</div>
+					<div class="answer" {...on("answer")}>
+						<div class="from"><b>Claude</b><span class="soft">2 分 14 秒</span></div>
+						<b class="conclusion">ログインのエラーを直して、PR #42 を出した</b>
+						<p>パスワードが違うときに、LoginForm が undefined を読んで落ちていました。</p>
+						<ul><li>undefined のときは、エラーの文を出す</li><li>同じ入力のテストを 2 件足した</li></ul>
+					</div>
+					<p class="request" {...on(...next)}>{more}</p>
+					<div class="answer" {...on(...next)}>
+						<div class="from"><b>Claude</b><span class="soft">41 秒</span></div>
+						<b class="conclusion">2 つの worktree を作り、それぞれで始めた</b>
+						<ul><li>docs/readme：README を書き直す</li><li>feat/sign-up：会員登録の画面を作る</li></ul>
+					</div>
+				</div>
+				<div class="permission" {...on("ask")}>
+					<b><ShieldEllipsis />権限の確認</b>
+					<p><strong>Bash</strong><span>npm test</span></p>
+					<div><button type="button" class="primary" data-next>許可</button><span class="secondary">今後も許可（Bash(npm test:*)）</span><span class="refuse">拒否</span></div>
+				</div>
+				<div class="composer">
+					<span class="here" aria-hidden="true" {...on("write")}>ここを押すと、始まります</span>
+					<p {...on("write")}>ログインでパスワードが違うときに落ちるのを直して、PR を出して</p>
+					<p {...on("answer")}>{more}</p>
+					<p class="soft" {...on("working", "ask", "testing")}>割り込んで指示する</p>
+					<p class="soft" {...on(...next)}>続けて指示する</p>
+					<button type="button" class="send" data-next aria-label="送る" {...on("write", "answer")}><ArrowUp /></button>
+					<span class="send" {...on("working", "ask", "testing", ...next)}><ArrowUp /></span>
+				</div>
+			</div>
+
+			<div class="session" {...on(...signUp)}>
+				<div class="tabs">
+					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>会員登録の画面</span>
+					<Plus />
+				</div>
+				<div class="talk">
+					<p class="turn soft">1 件目 · あなた · 11:15</p>
+					<p class="request">会員登録の画面を作って、PR を出して</p>
+					<div class="now" {...on("building")}>
+						<LoaderCircle class="spinner" />
+						<div><small class="soft">いまの様子</small><b><span class="eight">8</span><span class="twelve">12</span> 文字より短いと、登録できないようにしている</b></div>
+					</div>
+					<div class="activity" {...on("building")}>
+						<b>Activity</b>
+						<div class="tool"><Check class="ok" />Edit<span>src/SignUpForm.tsx</span></div>
+						<div class="tool second"><LoaderCircle class="spinner" />Bash<span>npm test</span></div>
+					</div>
+					<div class="answer" {...on("built", "done")}>
+						<div class="from"><b>Claude</b><span class="soft">4 分 37 秒</span></div>
+						<b class="conclusion">会員登録の画面を作って、PR #46 を出した</b>
+						<p>メールアドレスとパスワードで登録すると、ログインした状態でホームに移ります。</p>
+						<ul><li>パスワードは <span class="eight">8</span><span class="twelve">12</span> 文字以上。短いときは、入力欄の下で知らせる</li><li>短いパスワードと、使われているアドレスのテストを足した</li></ul>
+					</div>
+				</div>
+				<div class="asking" {...on("question", "picked")}>
+					<b class="kind"><MessageCircleQuestion /><span>Claude からの質問</span></b>
+					<span class="chip">パスワード</span>
+					<b class="asks">パスワードは、何文字以上にしますか？</b>
+					{lengths.map(({ id, name, about }, i) => (
+						<>
+							<button type="button" class="option" data-next data-pick={id} {...on("question")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></button>
+							<div class:list={["option", i === 0 ? "eight-row" : "twelve-row"]} {...on("picked")}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></div>
+						</>
+					))}
+					<div class="option"><i><PencilLine /></i><span class="own">その他（自分の言葉で答える）</span></div>
+					<div class="end">
+						<span class="soft"><span {...on("question")}>0</span><span {...on("picked")}>1</span> / 1 問に答えました</span>
+						<span class="soft">答えずに止める</span>
+						<span class="primary off" {...on("question")}>回答する</span>
+						<button type="button" class="primary" data-next {...on("picked")}>回答する</button>
+					</div>
+				</div>
+				<div class="composer" {...on("building", "built", "done")}>
+					<p class="soft"><span {...on("building")}>割り込んで指示する</span><span {...on("built", "done")}>続けて指示する</span></p>
+					<span class="send"><ArrowUp /></span>
+				</div>
+			</div>
+
+			<div class="home" {...on("home")}>
+				<b class="page">ホーム</b>
+				<span class="soft">1 台の working server・3 セッション</span>
+				<div class="tiles">
+					{tiles.map(({ icon: Icon, name, count, about, all }) => <div class="tile"><span class="soft"><Icon />{name}</span><b>{count}</b><small>{about}</small><i class:list={["meter", { all }]}></i></div>)}
+				</div>
+				<div class="lists">
+					<div class="tile">
+						<b class="list">セッション</b>
+						<div class="cards">
+							{sessions.map(({ name, branch, ago }) => <div class="one"><span><i class="state"></i><small>{ago}</small></span><b>{name}</b><small>sample-app · {branch}</small></div>)}
+						</div>
+					</div>
+					<div class="tile">
+						<b class="list"><Bell />通知（1）</b>
+						<div class="one told"><CircleCheck /><span><b>README の書き直し</b><small>README を書き直して、PR #41 を出した</small></span></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<p class="says" aria-live="polite"></p>
+</div>
+
+<script>
+	import { run } from "./script.ts";
+	for (const root of document.querySelectorAll<HTMLElement>(".try")) run(root);
+</script>
+
+<style>
+	.try {
+		/* From the top of the page to the window, and a little under it (pages/start.astro). */
+		--above: 259px;
+		display: grid;
+		grid-template-columns: 292px minmax(0, 1fr);
+		gap: 28px 48px;
+		align-items: start;
+		scroll-margin-top: 14px;
+	}
+	@media (max-height: 860px) {
+		.try {
+			--above: 229px;
+		}
+	}
+	[hidden] {
+		display: none !important;
+	}
+	ol,
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.steps li {
+		border-bottom: 1px solid var(--rule);
+	}
+	.steps li:first-child {
+		border-top: 1px solid var(--rule);
+	}
+	.steps button {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		padding: 11px 0;
+		border: 0;
+		background: none;
+		color: var(--ink-soft);
+		font: 400 15px / 1.6 var(--font);
+		text-align: left;
+		cursor: pointer;
+	}
+	.steps button:hover,
+	.steps [aria-current] button {
+		color: var(--ink);
+	}
+	.steps [aria-current] button {
+		font-weight: 620;
+	}
+	.of {
+		display: none;
+	}
+	.says {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	.next {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 20px;
+		margin-top: 16px;
+	}
+	.next .button {
+		margin-right: 40px;
+	}
+	.next a:not(.button),
+	.steps .next .again {
+		width: fit-content;
+		padding: 0;
+		color: var(--ink);
+		font-size: 14.5px;
+		font-weight: 400;
+		text-decoration: underline 1px var(--rule-strong);
+		text-underline-offset: 5px;
+	}
+	/* There is nothing to press until the agent has got that far. */
+	[data-waits] .press,
+	.try:not([data-waits]) .wait {
+		display: none;
+	}
+	.number,
+	.steps :global(.done) {
+		flex: none;
+		width: 30px;
+		font-variant-numeric: tabular-nums;
+	}
+	.steps :global(.done) {
+		display: none;
+		margin-right: 15px;
+		width: 15px;
+	}
+	.steps .past :global(.done) {
+		display: block;
+	}
+	.steps .past .number {
+		display: none;
+	}
+	.about {
+		display: grid;
+		grid-template-rows: 0fr;
+		overflow: hidden;
+	}
+	.about > div {
+		min-height: 0;
+		overflow: hidden;
+	}
+	.about p {
+		color: var(--ink-soft);
+		font-size: 14.5px;
+		line-height: 1.85;
+		text-wrap: wrap;
+		word-break: normal;
+	}
+	.about b {
+		display: block;
+		margin-bottom: 2px;
+		color: var(--ink);
+		font-weight: 560;
+	}
+	[aria-current] .about {
+		grid-template-rows: 1fr;
+		padding: 0 0 16px 30px;
+	}
+	@media (scripting: none) {
+		.about {
+			grid-template-rows: 1fr;
+			padding: 0 0 16px 30px;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.about {
+			transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
+	}
+
+	/* The app. Its width is 876 of --u, and it needs 500 of it from top to bottom. */
+	.window {
+		--soft: #a3a3a3;
+		--edge: #ffffff1f;
+		--raised: #171717;
+		container-type: size;
+		position: relative;
+		width: 100%;
+		aspect-ratio: 876 / 590;
+		/* The button to press is in sight together with what the step says. */
+		max-height: max(430px, 100svh - var(--above));
+		overflow: clip;
+		border: 1px solid var(--rule-strong);
+		border-radius: 14px;
+		background: #0a0a0a;
+		forced-color-adjust: none;
+		color: #fafafa;
+	}
+	.app {
+		--across: 876;
+		--down: 500;
+		--u: min(100cqw / var(--across), 100cqh / var(--down));
+		position: absolute;
+		inset: 0;
+		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
+	}
+	.window :global(svg) {
+		flex: none;
+		width: calc(var(--icon, 15) * var(--u));
+		height: calc(var(--icon, 15) * var(--u));
+	}
+	.window b {
+		font-weight: 600;
+	}
+	.window p {
+		line-height: 1.65;
+		text-wrap: wrap;
+	}
+	.soft {
+		color: var(--soft);
+	}
+	.window button,
+	.primary,
+	.secondary {
+		border: 1px solid transparent;
+		font: 500 calc(12 * var(--u)) / 1 var(--app-font);
+		white-space: nowrap;
+	}
+	.primary,
+	.secondary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: calc(6 * var(--u));
+		height: calc(30 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.primary {
+		background: #e5e5e5;
+		color: #171717;
+	}
+	.secondary {
+		border-color: var(--edge);
+		background: #1f1f1f;
+		color: #fafafa;
+	}
+	/* The one to press. */
+	.window button {
+		position: relative;
+		cursor: pointer;
+	}
+	.window button::after {
+		position: absolute;
+		inset: calc(-5 * var(--u));
+		border: 2px solid #fafafa;
+		border-radius: inherit;
+		border-radius: calc(12 * var(--u));
+		content: "";
+		pointer-events: none;
+	}
+	.window .send::after {
+		border-radius: 50%;
+	}
+	.window .menu::after,
+	.window .worktree::after,
+	.window .option::after {
+		inset: calc(-1 * var(--u));
+		border-radius: calc(9 * var(--u));
+	}
+	.window button:hover::after {
+		inset: calc(-3 * var(--u));
+	}
+	.window button:focus-visible {
+		outline: 2px solid #51a2ff;
+		outline-offset: calc(7 * var(--u));
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.window button::after {
+			animation: here 1.5s ease-in-out infinite alternate;
+			transition: inset 0.15s;
+		}
+		@keyframes here {
+			from {
+				opacity: 0.3;
+			}
+		}
+		.window :global(.spinner) {
+			animation: turn 0.9s linear infinite;
+		}
+		@keyframes turn {
+			to {
+				rotate: 1turn;
+			}
+		}
+		[data-moved] :is(.answer, .permission, .asking, .now, .request, .activity .tool, .comes, .lists .one) {
+			animation: try-come 0.35s ease-out backwards;
+		}
+		:is([data-screen="working"], [data-screen="building"]) .activity .tool {
+			animation-delay: 0.7s;
+		}
+		:is([data-screen="working"], [data-screen="building"]) .activity .second {
+			animation-delay: 1.6s;
+		}
+		.comes.second {
+			animation-delay: 0.5s !important;
+		}
+		@keyframes try-come {
+			from {
+				opacity: 0;
+				translate: 0 calc(8 * var(--u));
+			}
+		}
+	}
+
+	.window small {
+		display: block;
+		color: var(--soft);
+		font-size: calc(11.5 * var(--u));
+	}
+	.app {
+		display: grid;
+		grid-template-columns: calc(196 * var(--u)) minmax(0, 1fr);
+	}
+	.sidebar {
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--edge);
+		background: #0f0f0f;
+		color: #d4d4d4;
+		white-space: nowrap;
+	}
+	.brand,
+	.menu,
+	.heading,
+	.name,
+	.worktree {
+		display: flex;
+		align-items: center;
+	}
+	.brand {
+		gap: calc(8 * var(--u));
+		height: calc(50 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		color: #fafafa;
+		font-size: calc(15 * var(--u));
+		font-weight: 600;
+	}
+	.brand img {
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+	}
+	.menu {
+		gap: calc(12 * var(--u));
+		height: calc(32 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.chosen {
+		background: #262626;
+		color: #fafafa;
+	}
+	.heading {
+		--icon: 14;
+		gap: calc(12 * var(--u));
+		margin: calc(18 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
+		color: var(--soft);
+		font-size: calc(11.5 * var(--u));
+	}
+	.heading span {
+		margin-right: auto;
+	}
+	.no-reaction {
+		margin: 0 calc(10 * var(--u));
+		font-size: calc(11.5 * var(--u));
+	}
+	.name {
+		--icon: 12;
+		gap: calc(6 * var(--u));
+		height: calc(30 * var(--u));
+		padding: 0 calc(10 * var(--u)) 0 calc(6 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 550;
+	}
+	.name :global(svg:last-child) {
+		margin-left: auto;
+	}
+	.worktree {
+		--icon: 13;
+		gap: calc(12 * var(--u));
+		height: calc(31 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.window button.menu,
+	.window button.worktree {
+		width: 100%;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+	}
+	.menu em {
+		margin-left: auto;
+		padding: 0 calc(7 * var(--u));
+		border-radius: calc(6 * var(--u));
+		background: #ffffff14;
+		font-size: calc(11 * var(--u));
+		font-style: normal;
+	}
+	.worktree em {
+		margin-left: auto;
+		padding: 0 calc(7 * var(--u));
+		border-radius: calc(6 * var(--u));
+		background: #fe9a0026;
+		color: #ffb900;
+		font-size: calc(11 * var(--u));
+		font-style: normal;
+	}
+	.window :global(.bell) {
+		margin: 0 calc(-2 * var(--u));
+		color: #ffb900;
+	}
+	.state {
+		flex: none;
+		width: calc(9 * var(--u));
+		height: calc(9 * var(--u));
+		border-radius: 50%;
+		background: #00bc7d;
+	}
+	.busy {
+		background: #fe9a00;
+	}
+	[data-pick="8"] .twelve,
+	[data-pick="12"] .eight {
+		display: none;
+	}
+
+	.window :global(.ok) {
+		color: #34d399;
+	}
+	.session {
+		position: relative;
+		min-width: 0;
+	}
+	.window .nothing {
+		position: absolute;
+		inset: calc(180 * var(--u)) 0 auto;
+		text-align: center;
+	}
+	.tabs {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(20 * var(--u));
+		height: calc(40 * var(--u));
+		padding: 0 calc(22 * var(--u));
+		border-bottom: 1px solid var(--edge);
+		color: var(--soft);
+	}
+	.tab {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: 100%;
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 #fafafa;
+		color: #fafafa;
+		font-size: calc(12.5 * var(--u));
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.talk {
+		padding: calc(20 * var(--u)) calc(56 * var(--u)) 0;
+	}
+	.request {
+		margin-top: calc(4 * var(--u));
+	}
+	.turn {
+		font-size: calc(12 * var(--u));
+	}
+	.now {
+		display: flex;
+		gap: calc(12 * var(--u));
+		margin-top: calc(16 * var(--u));
+		padding: calc(13 * var(--u)) calc(16 * var(--u));
+		border-radius: calc(14 * var(--u));
+		background: var(--raised);
+	}
+	.window .now small {
+		margin: 0 0 calc(2 * var(--u));
+	}
+	.window :global(.spinner) {
+		margin-top: calc(2 * var(--u));
+		color: #51a2ff;
+	}
+	.activity {
+		margin-top: calc(18 * var(--u));
+	}
+	.tool {
+		--icon: 14;
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+		height: calc(32 * var(--u));
+		font: 400 calc(12.5 * var(--u)) / 1 var(--mono);
+	}
+	.tool span {
+		color: var(--soft);
+	}
+	.window .tool :global(.spinner) {
+		margin: 0;
+	}
+	.answer {
+		margin-top: calc(16 * var(--u));
+		padding: calc(16 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		background: var(--raised);
+	}
+	.from {
+		display: flex;
+		justify-content: space-between;
+		font-size: calc(12 * var(--u));
+	}
+	.conclusion {
+		display: block;
+		margin: calc(8 * var(--u)) 0 calc(6 * var(--u));
+		font-size: calc(16 * var(--u));
+		line-height: 1.5;
+	}
+	.answer li {
+		padding-left: calc(18 * var(--u));
+		text-indent: calc(-18 * var(--u));
+	}
+	.answer li::before {
+		display: inline-block;
+		width: calc(18 * var(--u));
+		padding-left: calc(4 * var(--u));
+		text-indent: 0;
+		content: "•";
+	}
+	.answer p + ul {
+		margin-top: calc(6 * var(--u));
+	}
+	.permission {
+		position: absolute;
+		right: calc(56 * var(--u));
+		bottom: calc(92 * var(--u));
+		left: calc(56 * var(--u));
+		padding: calc(14 * var(--u)) calc(16 * var(--u));
+		border: 1px solid #fe9a0059;
+		border-radius: calc(14 * var(--u));
+		background: #1a1508;
+	}
+	.permission > b {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		color: #ffb900;
+		font-size: calc(12 * var(--u));
+	}
+	.permission p {
+		margin: calc(6 * var(--u)) 0 calc(12 * var(--u)) calc(23 * var(--u));
+		font: 400 calc(13 * var(--u)) / 1.5 var(--mono);
+	}
+	.permission strong {
+		margin-right: calc(10 * var(--u));
+		font-weight: 600;
+	}
+	.permission p span {
+		color: #d4d4d4;
+	}
+	.permission > div {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+	}
+	.refuse {
+		color: #ff6467;
+		font-size: calc(12 * var(--u));
+	}
+	.home {
+		--icon: 13;
+		padding: calc(20 * var(--u)) calc(22 * var(--u));
+	}
+	.page {
+		display: block;
+		font-size: calc(17 * var(--u));
+		line-height: 1.4;
+	}
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: calc(12 * var(--u));
+		margin: calc(14 * var(--u)) 0 calc(12 * var(--u));
+	}
+	.lists {
+		display: grid;
+		grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+		gap: calc(12 * var(--u));
+		align-items: start;
+	}
+	.tile {
+		min-width: 0;
+		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(12 * var(--u));
+		background: #0f0f0f;
+	}
+	.tile > span,
+	.list {
+		display: flex;
+		align-items: center;
+		gap: calc(7 * var(--u));
+		font-size: calc(12 * var(--u));
+	}
+	.tile > span + b {
+		display: block;
+		font-size: calc(22 * var(--u));
+		line-height: 1.5;
+	}
+	.window .tile small {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.meter {
+		display: block;
+		height: calc(4 * var(--u));
+		margin-top: calc(12 * var(--u));
+		border-radius: 99px;
+		background: #ffffff12;
+	}
+	.all {
+		background: #00bc7d;
+	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: calc(10 * var(--u));
+	}
+	.one {
+		min-width: 0;
+		padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+		border: 1px solid #ffffff0f;
+		border-radius: calc(11 * var(--u));
+		background: #ffffff08;
+	}
+	.list + * {
+		margin-top: calc(10 * var(--u));
+	}
+	.one > span:first-child {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.one b {
+		display: block;
+		margin-top: calc(4 * var(--u));
+	}
+	.told {
+		display: flex;
+		gap: calc(9 * var(--u));
+		background: #171717;
+	}
+	.told :global(svg) {
+		margin-top: calc(3 * var(--u));
+	}
+	.told b {
+		margin: 0;
+	}
+	.window .told small {
+		white-space: normal;
+	}
+	.asking {
+		--icon: 15;
+		position: absolute;
+		right: calc(56 * var(--u));
+		bottom: calc(18 * var(--u));
+		left: calc(56 * var(--u));
+		padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(10 * var(--u));
+		border: 1px solid #0b4763;
+		border-radius: calc(16 * var(--u));
+		background: #191919;
+	}
+	.kind {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		color: #00bcff;
+		font-size: calc(12 * var(--u));
+	}
+	.kind span {
+		color: #d4d4d4;
+	}
+	.chip {
+		display: inline-block;
+		margin-top: calc(8 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-radius: calc(7 * var(--u));
+		background: #052f4a;
+		color: #74d4ff;
+		font-size: calc(11.5 * var(--u));
+		font-weight: 600;
+	}
+	.asks {
+		display: block;
+		margin: calc(4 * var(--u)) 0;
+	}
+	.option,
+	.window button.option {
+		display: flex;
+		align-items: center;
+		gap: calc(13 * var(--u));
+		width: 100%;
+		margin-top: calc(5 * var(--u));
+		padding: calc(4 * var(--u)) calc(8 * var(--u));
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		white-space: normal;
+	}
+	.option i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(29 * var(--u));
+		height: calc(29 * var(--u));
+		border: 1px solid #ffffff1a;
+		border-radius: 50%;
+		background: #242424;
+		color: #d4d4d4;
+		font-size: calc(12 * var(--u));
+		font-style: normal;
+	}
+	[data-pick="8"] .eight-row i,
+	[data-pick="12"] .twelve-row i {
+		background: #fafafa;
+		color: #171717;
+	}
+	.option b {
+		font-weight: 560;
+	}
+	.own {
+		flex: 1;
+		padding: calc(5 * var(--u)) calc(12 * var(--u));
+		border: 1px solid #ffffff1a;
+		border-radius: calc(10 * var(--u));
+		background: #0f0f0f;
+		color: #8f8f8f;
+	}
+	.end {
+		display: flex;
+		align-items: center;
+		gap: calc(16 * var(--u));
+		margin: calc(12 * var(--u)) calc(-16 * var(--u)) 0;
+		padding: calc(10 * var(--u)) calc(12 * var(--u)) 0 calc(16 * var(--u));
+		border-top: 1px solid #ffffff14;
+		font-size: calc(12 * var(--u));
+	}
+	.end > :first-child {
+		margin-right: auto;
+	}
+	.off {
+		opacity: 0.4;
+	}
+	.composer {
+		position: absolute;
+		right: calc(56 * var(--u));
+		bottom: calc(18 * var(--u));
+		left: calc(56 * var(--u));
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: calc(16 * var(--u));
+		padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)) calc(18 * var(--u));
+		border: 1px solid #ffffff33;
+		border-radius: calc(18 * var(--u));
+		background: var(--raised);
+	}
+	.composer p {
+		align-self: center;
+	}
+	/* Of the page, not of the app: what to press first, while the screen is empty. */
+	.here {
+		position: absolute;
+		right: calc(10 * var(--u));
+		bottom: calc(100% + 22 * var(--u));
+		padding: calc(5 * var(--u)) calc(14 * var(--u));
+		border-radius: calc(16 * var(--u));
+		background: #fafafa;
+		color: #0a0a0a;
+		font-weight: 600;
+	}
+	.here::after {
+		position: absolute;
+		top: 100%;
+		right: calc(17 * var(--u));
+		height: calc(28 * var(--u));
+		border-left: 1.5px solid #fafafa;
+		content: "";
+	}
+	.window .send {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(32 * var(--u));
+		height: calc(32 * var(--u));
+		border-radius: 50%;
+		background: #e5e5e5;
+		color: #171717;
+	}
+	.window span.send {
+		background: #404040;
+		color: #a3a3a3;
+	}
+
+	/* On a phone, the sidebar or the screen: what the step is about. The text of the step is above the window. */
+	@media (max-width: 1000px) {
+		.try {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 16px;
+		}
+		.steps li:not([aria-current]) {
+			display: none;
+		}
+		.steps li,
+		.steps li:first-child {
+			border: 0;
+		}
+		.steps button {
+			padding: 0 0 4px;
+			font-size: 17px;
+		}
+		.number {
+			width: auto;
+			margin-right: 14px;
+		}
+		.of {
+			display: inline;
+			color: var(--ink-soft);
+			font-weight: 400;
+		}
+		.about,
+		[aria-current] .about {
+			min-height: 84px;
+			padding: 0;
+		}
+		.window {
+			max-height: none;
+		}
+	}
+	@media (max-width: 700px) {
+		.about,
+		[aria-current] .about {
+			min-height: 138px;
+		}
+		[data-screen="write"] [aria-current] .about {
+			min-height: 0;
+			padding-bottom: 4px;
+		}
+		.window {
+			aspect-ratio: 350 / 520;
+			max-height: max(400px, 100svh - 186px);
+		}
+		.app {
+			--across: 350;
+			--down: 505;
+			display: block;
+		}
+		/* The first button to press is in sight without going down. */
+		[data-screen="write"] .window {
+			aspect-ratio: 350 / 230;
+		}
+		[data-screen="write"] .app {
+			--down: 230;
+		}
+		.window .nothing {
+			top: calc(54 * var(--u));
+		}
+		.end {
+			gap: calc(12 * var(--u));
+			font-size: calc(11 * var(--u));
+			white-space: nowrap;
+		}
+		.sidebar {
+			position: absolute;
+			z-index: 2;
+			inset: 0 auto 0 0;
+			width: calc(214 * var(--u));
+		}
+		.try:not([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .sidebar {
+			display: none;
+		}
+		/* The sidebar is over the session. */
+		:is([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .session::after {
+			position: absolute;
+			z-index: 1;
+			inset: 0;
+			background: #000000a6;
+			content: "";
+		}
+		.session {
+			height: 100%;
+		}
+		.home {
+			padding: calc(16 * var(--u)) calc(14 * var(--u));
+		}
+		.tiles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: calc(8 * var(--u));
+			margin: calc(10 * var(--u)) 0 calc(8 * var(--u));
+		}
+		.tiles .tile {
+			padding: calc(7 * var(--u)) calc(12 * var(--u));
+		}
+		.tiles .tile > b {
+			line-height: 1.25;
+		}
+		.meter,
+		.tiles small {
+			display: none;
+		}
+		.lists {
+			grid-template-columns: minmax(0, 1fr);
+			gap: calc(8 * var(--u));
+		}
+		.lists .tile {
+			padding: calc(10 * var(--u)) calc(12 * var(--u));
+		}
+		/* What was not seen comes first. */
+		.lists .tile:last-child {
+			order: -1;
+		}
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+			gap: calc(6 * var(--u));
+		}
+		.cards .one {
+			display: flex;
+			align-items: center;
+			gap: calc(10 * var(--u));
+			padding: calc(5 * var(--u)) calc(12 * var(--u));
+		}
+		.cards .one > span {
+			display: contents;
+		}
+		.cards .one b {
+			margin: 0;
+		}
+		.cards .one span small {
+			order: 1;
+			margin-left: auto;
+		}
+		.cards .one > small {
+			display: none;
+		}
+		.talk {
+			padding: calc(16 * var(--u)) calc(14 * var(--u)) 0;
+		}
+		.permission,
+		.asking,
+		.composer {
+			right: calc(12 * var(--u));
+			left: calc(12 * var(--u));
+		}
+		.permission {
+			bottom: calc(84 * var(--u));
+		}
+		.permission .secondary {
+			overflow: hidden;
+			padding: 0 calc(9 * var(--u));
+		}
+	}
+	@media (min-width: 600px) and (max-width: 700px) {
+		.window {
+			max-width: 560px;
+			margin: 0 auto;
+		}
+	}
+</style>

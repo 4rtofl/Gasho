@@ -1,0 +1,135 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A plugin on the page that lists them: a part of its screen, close up, that moves when it comes into sight or under the
+// pointer.
+import "./kit/crop.css";
+import "./kit/kit.css";
+import { browserOnly, plugins } from "./catalog.ts";
+import { crops } from "./crops.ts";
+import { asStyle, themes } from "./kit/themes.ts";
+
+interface Props {
+	id: string;
+	/** Of twelve columns. */
+	width: number;
+}
+const { id, width } = Astro.props;
+const plugin = plugins.find((plugin) => plugin.id === id);
+const Crop = crops.get(id);
+if (!plugin || !Crop) throw new Error(`プラグイン ${id} の絵がありません`);
+---
+
+<a href={`/plugins/${id}/`} style={`--span: ${width}`}>
+	<div class="crop" style={asStyle(themes.gasho)} aria-hidden="true"><Crop /></div>
+	<h3>{plugin.use}</h3>
+	<p><b>{plugin.name}</b>{browserOnly.length > 0 && <span>{plugin.inApp ? "アプリとブラウザー" : "ブラウザーだけ"}</span>}</p>
+</a>
+
+<style>
+	a {
+		grid-column: span var(--span);
+		min-width: 0;
+	}
+	.crop {
+		height: 330px;
+		border-radius: 14px;
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		transition: box-shadow 0.2s;
+	}
+	a:hover .crop {
+		box-shadow: 0 0 0 1px var(--ink-soft);
+	}
+	h3 {
+		margin-top: 18px;
+		font-size: 19px;
+		font-weight: 640;
+		line-height: 1.55;
+		letter-spacing: -0.03em;
+	}
+	p {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 6px;
+		color: var(--ink-soft);
+		font-size: 15px;
+	}
+	b {
+		color: var(--ink);
+		font-weight: 560;
+	}
+	p span {
+		padding: 0 8px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 5px;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 20px;
+		letter-spacing: 0;
+	}
+	a:hover h3 {
+		text-decoration: underline 1px;
+		text-underline-offset: 5px;
+	}
+	@media (max-width: 1000px) {
+		a {
+			grid-column: span 6;
+		}
+		a:first-of-type:nth-last-of-type(odd) {
+			grid-column: 1 / -1;
+		}
+	}
+	@media (max-width: 700px) {
+		a {
+			grid-column: 1 / -1;
+		}
+		.crop {
+			height: 300px;
+		}
+	}
+</style>
+
+<script>
+	import { motion } from "../film/motion.ts";
+
+	/** How long a card moves, at most. */
+	const LENGTH = 4800;
+	const timers = new WeakMap<Element, number>();
+
+	function play(crop: Element) {
+		if (!motion.welcome || crop.hasAttribute("data-playing")) return;
+		crop.setAttribute("data-playing", "");
+		timers.set(
+			crop,
+			window.setTimeout(() => crop.removeAttribute("data-playing"), LENGTH),
+		);
+	}
+	const seen = new IntersectionObserver(
+		(entries) => {
+			for (const { target, isIntersecting } of entries) {
+				if (!isIntersecting || !motion.welcome) continue;
+				seen.unobserve(target);
+				play(target);
+			}
+		},
+		{ threshold: 0.6 },
+	);
+	const crops = document.querySelectorAll(".crop");
+	motion.onChange((welcome) => {
+		for (const crop of crops) {
+			seen.unobserve(crop);
+			clearTimeout(timers.get(crop));
+			crop.removeAttribute("data-playing");
+			if (welcome) seen.observe(crop);
+		}
+	});
+	for (const crop of crops) {
+		seen.observe(crop);
+		const link = crop.closest("a");
+		link?.addEventListener("pointerenter", () => play(crop));
+		link?.addEventListener("focus", () => play(crop));
+	}
+</script>

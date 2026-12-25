@@ -1,0 +1,492 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Two pieces of the app: a session that stops with a question, and the home, where it goes to the first place.
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
+import PenLine from "@lucide/astro/icons/pen-line";
+import Once from "./Once.astro";
+
+/** In the order they are drawn in. */
+const sessions = [
+	{
+		name: "登録の画面",
+		place: "feat/sign-up · build-server",
+		model: "claude-opus-5-6",
+		ago: "いま",
+		asks: "質問への回答を待っています",
+	},
+	{ name: "ログインのエラー", place: "fix/login-error · mac-mini", model: "claude-opus-5-6", ago: "いま" },
+	{ name: "README", place: "docs/readme · mac-mini", model: "claude-sonnet-5-6", ago: "4 分前" },
+	{ name: "依存の更新", place: "chore/update-deps · build-server", model: "gpt-6.2", ago: "9 分前" },
+	{ name: "トップ", place: "feat/top-page · gpu-server", model: "gemini-4-neon", ago: "12 分前" },
+	{ name: "API の型", place: "feat/api-types · build-server", model: "gpt-6.2", ago: "3 時間前", idle: true },
+];
+/** Before it asks, that one is after those that have done something since. */
+const LAST = 4;
+/** How many places away each of them was: in two columns, and in one, which has only the first three. */
+const from = (i: number) => {
+	const was = i === 0 ? LAST : i <= LAST ? i - 1 : i;
+	return `--x: ${(was % 2) - (i % 2)}; --y: ${Math.floor(was / 2) - Math.floor(i / 2)}; --below: ${i === 0 ? 2 : -1}`;
+};
+const choices = [
+	{ name: "入力欄の下（推奨）", about: "直す欄が、すぐに分かります。" },
+	{ name: "画面の上", about: "まとめて読めます。" },
+];
+---
+
+<Once>
+	<div class="waiting">
+		<div class="crop home">
+			{
+				sessions.map(({ name, place, model, ago, asks, idle }, i) => (
+					<div class:list={["session", { asks }]} style={from(i)}>
+						<div class="state">
+							{asks ? <span class="badge"><i />確認待ち</span> : <i class:list={{ idle }} />}
+							{asks && <i class="before" />}
+							<small class="ago">{ago}</small>
+							{asks && <small class="before ago">18 分前</small>}
+						</div>
+						<b>{name}</b>
+						<small>{place}</small>
+						{asks && <small class="why">{asks}</small>}
+						<span class="model">{model}</span>
+					</div>
+				))
+			}
+		</div>
+		<div class="crop opened">
+			<div class="header">
+				<small><ArrowLeft size={12} />ホーム</small>
+				<div><b>登録の画面</b><span class="badge"><i />確認待ち</span></div>
+				<small>build-server · /work/sign-up</small>
+			</div>
+			<div class="turn"><small>3 件目 · あなた · 13:58</small>入力を確かめて、間違いを知らせて</div>
+			<div class="now"><LoaderCircle size={15} /><span><small>いまの様子</small>登録の画面に、入力の確認を足しています。</span></div>
+			<div class="question">
+				<div class="kind"><MessageCircleQuestion size={15} />Claude からの質問</div>
+				<span class="chip">エラーの文</span>
+				<b>入力の間違いは、どこに出しますか？</b>
+				{
+					choices.map(({ name, about }, i) => (
+						<div class:list={["choice", { chosen: i === 0 }]}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></div>
+					))
+				}
+				<div class="choice"><i><PenLine size={14} /></i><span class="write">その他（自分の言葉で答える）</span></div>
+				<div class="send"><small><span class="none">0</span><span class="one">1</span> / 1 問に答えました</small><b>回答する</b></div>
+				<svg class="pointer" viewBox="0 0 16 22" width="17"><path d="M1.5 1.5v15.2l3.6-3.4 2.6 6 2.7-1.2-2.6-5.8h5z" /></svg>
+			</div>
+		</div>
+	</div>
+</Once>
+
+<style>
+	.waiting {
+		/* When it asks, goes to the first place, and is answered. */
+		--asks: 0.8s;
+		--goes: 1.5s;
+		--answers: 3.6s;
+		display: grid;
+		/* The second is under the text above (index.astro). */
+		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
+		gap: 24px;
+	}
+	.crop {
+		position: relative;
+		border: 1px solid #ffffff42;
+		border-radius: 16px;
+		background: #0a0a0a;
+		/* A picture of the app keeps its colors (contrast themes). */
+		forced-color-adjust: none;
+		color: #a3a3a3;
+		font: 13px / 1.55 var(--app-font);
+		white-space: nowrap;
+	}
+	.crop b {
+		color: #fafafa;
+		font-weight: 600;
+	}
+	small {
+		display: block;
+		overflow: hidden;
+		font-size: 12px;
+		text-overflow: ellipsis;
+	}
+	i {
+		font-style: normal;
+	}
+	.badge {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		padding: 0 10px 0 9px;
+		border-radius: 12px;
+		background: #fe9a001f;
+		color: #ffb900;
+		font-size: 12px;
+		line-height: 22px;
+	}
+	.badge i {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--busy);
+	}
+
+	.home {
+		--gap: 11px;
+		display: grid;
+		/* As the app does it at this width. */
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: var(--gap);
+		padding: 16px;
+	}
+	.session {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		padding: 10px 15px 12px;
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+		background: #131313;
+	}
+	.session > b {
+		display: block;
+		margin-top: 3px;
+		font-size: 14.5px;
+	}
+	.state {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 22px;
+	}
+	.state > i {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--busy);
+	}
+	.state > .idle {
+		background: var(--idle);
+	}
+	.before {
+		position: absolute;
+		left: 0;
+		opacity: 0;
+	}
+	.before.ago {
+		right: 0;
+		left: auto;
+	}
+	.asks {
+		z-index: 1;
+		border-color: #fe9a0080;
+		background: #1b140a;
+	}
+	.asks .why {
+		color: #ffb900;
+	}
+	.model {
+		align-self: start;
+		margin-top: auto;
+		padding: 0 7px;
+		border-radius: 6px;
+		background: #ffffff0f;
+		font-size: 11.5px;
+		line-height: 19px;
+	}
+	.why {
+		margin-bottom: 7px;
+	}
+
+	.opened {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.turn {
+		padding: 14px 20px 12px;
+		color: #fafafa;
+		font-size: 13.5px;
+	}
+	/* Until it asks. */
+	.now {
+		position: absolute;
+		top: 164px;
+		right: 16px;
+		left: 16px;
+		display: flex;
+		gap: 12px;
+		padding: 12px 15px;
+		border-radius: 14px;
+		background: #171717;
+		color: #fafafa;
+		opacity: 0;
+	}
+	.now > :global(svg) {
+		flex: none;
+		margin-top: 3px;
+		color: #51a2ff;
+	}
+	.header {
+		padding: 14px 20px 13px;
+		border-bottom: 1px solid #ffffff1a;
+	}
+	.header small:first-child {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.header > div {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 3px;
+		font-size: 17px;
+	}
+	.question {
+		/* For the way of the pointer. */
+		container-type: inline-size;
+		position: relative;
+		margin: auto 16px 16px;
+		padding: 11px 15px 0;
+		border: 1px solid #ffffff24;
+		border-radius: 17px;
+		background: #171717;
+	}
+	.kind {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 12px;
+		font-weight: 500;
+	}
+	.kind > :global(svg) {
+		color: #00bcff;
+	}
+	.chip {
+		display: inline-block;
+		margin: 11px 0 5px;
+		padding: 0 7px;
+		border-radius: 6px;
+		background: #00a6f426;
+		color: #74d4ff;
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 19px;
+	}
+	.question > b {
+		display: block;
+		font-size: 14px;
+	}
+	.choice {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-top: 12px;
+	}
+	.choice > i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border: 1px solid #ffffff0f;
+		border-radius: 50%;
+		background: #ffffff0d;
+		font-size: 12px;
+	}
+	.choice b {
+		font-size: 13px;
+	}
+	.chosen > i {
+		border-color: #00bcff4d;
+		background: #00a6f426;
+		color: #74d4ff;
+	}
+	.write {
+		flex: 1;
+		overflow: hidden;
+		padding: 0 11px;
+		border: 1px solid #ffffff1a;
+		border-radius: 9px;
+		color: #8a8a8a;
+		font-size: 12.5px;
+		line-height: 32px;
+		text-overflow: ellipsis;
+	}
+	.send {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 47px;
+		margin: 14px -15px 0;
+		padding: 0 7px 0 15px;
+		border-top: 1px solid #ffffff0f;
+	}
+	.send small {
+		position: relative;
+	}
+	.none {
+		position: absolute;
+		opacity: 0;
+	}
+	.send b {
+		padding: 0 13px;
+		border-radius: 10px;
+		background: #f5f5f5;
+		color: #171717;
+		font-size: 12.5px;
+		line-height: 32px;
+	}
+	.pointer {
+		position: absolute;
+		right: 26px;
+		bottom: 0;
+		overflow: visible;
+		fill: #0a0a0a;
+		stroke: #fafafa;
+		stroke-width: 1.4;
+	}
+
+	:global([data-moves]) .session {
+		animation: waiting-goes 0.8s var(--goes) cubic-bezier(0.5, 0, 0.1, 1) backwards;
+	}
+	:global([data-moves]) .asks {
+		animation:
+			waiting-goes 0.8s var(--goes) cubic-bezier(0.5, 0, 0.1, 1) backwards,
+			waiting-asks 0.3s var(--asks) ease-out backwards;
+	}
+	:global([data-moves]) :is(.badge, .why, .asks .ago:not(.before)) {
+		animation: waiting-says 0.3s var(--asks) ease-out backwards;
+	}
+	:global([data-moves]) .before {
+		animation: waiting-says 0.2s var(--asks) reverse backwards;
+	}
+	:global([data-moves]) .now {
+		animation: waiting-says 0.2s var(--asks) reverse backwards;
+	}
+	:global([data-moves]) .now > :global(svg) {
+		animation: waiting-turns 0.9s linear 2;
+	}
+	:global([data-moves]) .question {
+		animation: waiting-opens 0.4s var(--asks) cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+	}
+	:global([data-moves]) .chosen > i {
+		animation: waiting-not-chosen 0.2s var(--answers) backwards;
+	}
+	:global([data-moves]) .none {
+		animation: waiting-says 1ms var(--answers) reverse backwards;
+	}
+	:global([data-moves]) .one {
+		animation: waiting-says 1ms var(--answers) backwards;
+	}
+	:global([data-moves]) .send b {
+		animation: waiting-cannot 0.2s var(--answers) backwards;
+	}
+	:global([data-moves]) .pointer {
+		animation:
+			waiting-says 0.3s 2.5s backwards,
+			waiting-points 1.9s 2.7s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+	}
+	@keyframes waiting-goes {
+		from {
+			translate: calc(var(--x) * (100% + var(--gap))) calc(var(--y) * (100% + var(--gap)));
+		}
+	}
+	@keyframes waiting-asks {
+		from {
+			border-color: #ffffff1a;
+			background: #131313;
+		}
+	}
+	@keyframes waiting-turns {
+		to {
+			rotate: 1turn;
+		}
+	}
+	@keyframes waiting-says {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@keyframes waiting-opens {
+		from {
+			opacity: 0;
+			translate: 0 24px;
+		}
+	}
+	@keyframes waiting-not-chosen {
+		from {
+			border-color: #ffffff0f;
+			background: #ffffff0d;
+			color: #a3a3a3;
+		}
+	}
+	@keyframes waiting-cannot {
+		from {
+			opacity: 0.4;
+		}
+	}
+	/* To the first choice, and then to the button. */
+	@keyframes waiting-points {
+		from {
+			translate: -40px -40px;
+		}
+		42%,
+		58% {
+			translate: calc(46px - 100cqw) -156px;
+		}
+	}
+	@container (max-width: 900px) {
+		.waiting {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.home {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.session {
+			--x: 0 !important;
+			--y: var(--below) !important;
+		}
+		.session:nth-child(n + 4) {
+			display: none;
+		}
+	}
+	/* One below the other. */
+	@container (max-width: 680px) {
+		.waiting {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 14px;
+			margin-left: calc(-1 * var(--beyond, 0px));
+		}
+		.home {
+			padding: 12px;
+		}
+		/* What it says is in the window below. */
+		.session .why {
+			display: none;
+		}
+		.model {
+			margin-top: 8px;
+		}
+		.turn {
+			display: none;
+		}
+		.now {
+			top: 104px;
+		}
+		.question {
+			margin: 12px;
+		}
+	}
+</style>

@@ -1,0 +1,26 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Which of the four plugins about GitHub does what.
+import More from "../kit/More.astro";
+import Which from "../kit/Which.astro";
+
+const columns = [
+	{ name: "Git" },
+	{ name: "GitHub", href: "/plugins/github/" },
+	{ name: "GitHub Implement", href: "/plugins/github-implement/" },
+	{ name: "GitHub Review", href: "/plugins/github-review/" },
+];
+const rows = [
+	["リポジトリの Issue と PR を、一覧から選んで読む", 0],
+	["CI の実行・Projects・Packages を見る", 1],
+	["いまの worktree の PR に、コメントしてマージする", 2],
+	["ほかの人の PR を取ってきて、エージェントにレビューさせる", 3],
+] as const;
+---
+
+<More title="名前の似た 4 つは、こう使い分けます" text="Git という名前ですが、読むのは GitHub の Issue と PR です。Git と GitHub は読むだけで、残りの 2 つはコメントやマージもします。4 つを一緒に入れても使えます。">
+	<Which lines="すること" columns={columns} rows={rows} />
+</More>

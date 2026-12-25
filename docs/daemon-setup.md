@@ -22,7 +22,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 登録が済むと、裏で動き始めます。マシンを起動し直したあとは、ログインすると自動で始まります。
 
 - アプリに出る名前は、ホスト名になります。`--name <名前>` で変えられます
-- Linux では、`loginctl enable-linger <ユーザー>` を一度流しておきます。ログインしていないあいだも動きます
+- Linux では、`loginctl enable-linger` を一度流しておきます。ログアウトしているあいだも動きます
 - 登録コードを付けずに流すと、`gasho-daemon` のコマンドだけが入ります。あとで `gasho-daemon register --server <URL> --code <登録コード>` を流すと、登録して動き始めます
 - `http://` を使ってよい場面は、「[外からもつなぐ](hub-setup.md#外からもつなぐ)」にまとめています。公の IP アドレスへの `http://` では、`--allow-http` を付けないと登録できません
 
@@ -34,21 +34,21 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
 | --- | --- |
 | `✓` | そろっている |
 | `!` | 無くても動くが、書いてある機能が使えない |
-| `✗` | 直さないと動かない |
+| `✗` | 直さないと、書いてあるものが動かない |
 
-| 要るもの | 使うところ |
+| 要るもの | 何に使うか |
 | --- | --- |
-| [Claude Code](https://code.claude.com/docs/ja/overview) | 無いと `✗` になります。先に `claude` を起動して、ログインしておきます |
+| [Claude Code](https://code.claude.com/docs/ja/overview) | エージェントと、会話の見出し。先に `claude` を起動して、ログインしておきます。無くても、Codex のセッションは起動できます。見出しは付かず、この行に `✗` が出続けます |
 | `git` | ブランチグラフ、worktree の一覧 |
 | [GitHub CLI](https://cli.github.com/)（`gh`） | GitHub からの clone、[自動処理](automations.md)、GitHub のプラグイン |
-| Node.js 24 以上 | プラグインの、working server で動く部分 |
-| hooks | 通知と、権限の確認への回答（次の「[通知を使う](#通知を使う)」） |
+| Node.js 24 以上 | プラグインの、このマシンで動く部分 |
+| hooks | 通知と、権限の確認・計画の承認への回答（次の「[確認と通知をアプリで受ける](#確認と通知をアプリで受ける)」） |
 
-Codex・Antigravity・Qwen Code は、使うものだけを、それぞれの手順で入れてログインしておきます。
+Codex・Antigravity・Qwen Code は、使うものだけを、それぞれの手順で入れてログインしておきます。使える機能の違いは、「[エージェントとアカウント](https://gasho.app/agents/)」のページにあります。
 
-## 通知を使う
+## 確認と通知をアプリで受ける
 
-応答が終わったことや確認待ちを通知で受け取り、権限の確認にアプリから答えるには、Claude Code の hooks に Gasho の行を足します。1 台につき 1 回だけ流します。
+Claude Code の権限の確認と計画の承認にアプリから答え、回答が終わったことや確認待ちを通知で受け取るには、Claude Code の hooks に Gasho の行を足します。1 台につき 1 回だけ流します。
 
 ```sh
 gasho-daemon hooks install
@@ -58,6 +58,9 @@ gasho-daemon hooks install
 - 足す中身は、`gasho-daemon hooks print` で先に見られます
 - 動いているセッションにも、数秒で反映されます
 - 質問への回答は、hooks が無くてもアプリからできます
+- Codex・Antigravity・Qwen Code の通知と確認は、hooks を足さなくてもアプリに届きます
+- ターミナルで起動した `claude` の会話は、通知されません。確認は、いままでどおりターミナルに出ます。指示と回答のはじめの 300 文字は、Gasho サーバーの操作の記録に 7 日残ります
+- `gasho-daemon` が止まっているあいだも、Claude Code はふだんどおり動きます
 
 ## アカウントを足す
 
@@ -72,17 +75,21 @@ Claude Code・Codex・Antigravity は、そのマシンでログインしてい�
 自動では更新しません。新しい版が出ると、アプリの「端末」の画面に出ます。「すべて更新」を押すか、そのマシンの右の「…」から更新します。ターミナルからもできます。
 
 ```sh
-gasho-daemon update            # 最新の版に
-gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
+# 最新の版にする
+gasho-daemon update
+# 版を決める。前の版に戻すときも使う
+gasho-daemon update <版>
 ```
 
-- セッションは止まりません。Claude Code を動かしているのは、`gasho-daemon` とは別のプログラムです
+- Claude Code のセッションは止まりません。動かしているのは、`gasho-daemon` とは別のプログラムです
+- Antigravity と Qwen Code のセッションは、作業中なら止まります。Codex も止まることがあります。どれも、次の指示で続きから始まります
+- 計画の承認を待っていれば、先に答えます。起動し直したあとは、アプリから答えられません
 - 送るのを待っている指示があれば、送り終えてから切り替えます。5 分たっても残っているときは、更新をやめます
 - 新しい版が起動しなければ、自動で前の版に戻ります
 
 ## 設定
 
-`~/.config/gasho/daemon.env` に、1 行に 1 つ、`名前=値` の形で書きます。書いたら、`gasho-daemon service install` で起動し直します。
+`~/.config/gasho/daemon.env` に、1 行に 1 つ、`名前=値` の形で書きます。書いたら、ふだん `claude` を使うターミナルで `gasho-daemon service install` を流して、起動し直します。Claude Code の作業は続きます。ほかのエージェントは作業中だと止まることがあり、待っている計画の承認にはアプリから答えられなくなるので、どちらも済ませてから流します。
 
 | 名前 | 決めること |
 | --- | --- |
@@ -91,15 +98,14 @@ gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
 | `GASHO_HIBERNATE_AFTER_MINUTES` | 使っていないセッションを休止するまでの分（90） |
 | `GASHO_HIBERNATE` | `off` で、休止しない |
 | `GASHO_PLUGINS` | `none` で、このマシンではプラグインを動かさない |
-| `GASHO_HOOK_PORT` | hooks を受けるポート（7741）。変えたら、`gasho-daemon hooks install` を流し直す |
+| `GASHO_HOOK_PORT` | hooks を受けるポート（7741）。同じマシンの中からだけつながる。変えたら、`gasho-daemon hooks install` を流し直す |
 | `GASHO_HOOK_SECRET` | hooks の送り手を確かめる値。ほかの人もログインするマシンでは、長いでたらめな文字を書く |
 
 ## 動かないとき
 
-- **まず `gasho-daemon doctor` を流す**：登録・Gasho サーバーとの接続・Claude Code・hooks を順に見て、直し方を出します
-- **ログを見る**：Linux は `journalctl --user -u gasho-daemon -n 100`、macOS は `~/Library/Logs/gasho-daemon.log`
-- **権限の確認がアプリに出ない**：`gasho-daemon hooks install` を流し、セッションを起動し直します
-- **「まだ Claude Code に信頼されていません」と出る**：そのフォルダーの中身を確かめて、「信頼して起動する」を押します
+`gasho-daemon doctor` を流します。`✗` の行が原因で、直し方はその下に出ます。登録の直し方に出る URL のポートは、7740 でなく 7742 にして流します。ログは、Linux では `journalctl --user -u gasho-daemon -n 100`、macOS では `~/Library/Logs/gasho-daemon.log` です。
+
+出た文ごとの直し方は、「[うまく動かないとき](troubleshooting.md)」にあります。
 
 ## ファイルの場所
 
@@ -114,8 +120,10 @@ gasho-daemon update <版>       # 版を決めて。前の版に戻すときも
 配っているファイルが GitHub Actions で作られたことは、GitHub CLI で確かめられます。
 
 ```sh
-curl -fsSLO https://gasho.4rtofl.org/daemon/<版>/gasho-daemon-linux-x64.tar.gz
-gh attestation verify gasho-daemon-linux-x64.tar.gz -R 4rtofl/Gasho.Daemon
+url=https://gasho.4rtofl.org/daemon/<版>
+curl -fsSLO "$url/gasho-daemon-linux-x64.tar.gz"
+gh attestation verify \
+  gasho-daemon-linux-x64.tar.gz -R 4rtofl/Gasho.Daemon
 ```
 
 プラグインの SDK を GitHub Packages から入れる設定は、「[SDK を入れる](plugins.md#1-sdk-を入れる)」にあります。

@@ -1,0 +1,97 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The instructions that were sent before are the model of the next buttons (`learn`).
+import More from "../kit/More.astro";
+
+const first = ["はい、コミットして", "テストを足して", "差分を見せて"];
+const sent = ["コミットして、PR は Draft で作って", "失敗する場合のテストも足して", "変えた所を 3 行で教えて"];
+---
+
+<More title="使うほど、自分の言い方になります" text="自分で送った指示を、エージェントを動かすマシンに記録し、次の候補を作るときの手本にします。同じフォルダーで送ったものを先に使います。">
+	<div class="learning">
+		<div>
+			<h3>はじめ</h3>
+			<div class="card"><p>直しました。テストも通っています。</p><ul>{first.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
+		</div>
+		<div>
+			<h3>自分で打って送った指示</h3>
+			<ol>{sent.map((text) => <li>{text}</li>)}</ol>
+		</div>
+		<div>
+			<h3>そのあと</h3>
+			<div class="card"><p>直しました。テストも通っています。</p><ul>{sent.map((text, i) => <li><i>{i + 1}</i>{text}</li>)}</ul></div>
+		</div>
+	</div>
+</More>
+
+<style>
+	.learning {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 38px;
+	}
+	h3 {
+		margin-bottom: 14px;
+		color: var(--ink-soft);
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: 0;
+	}
+	.card {
+		padding: 16px 18px 18px;
+		border: 1px solid #ffffff1a;
+		border-radius: 14px;
+		background: #121212;
+		color: #d4d4d4;
+		font-size: 14px;
+	}
+	.card ul {
+		display: grid;
+		justify-items: start;
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.card li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 4px 13px 4px 5px;
+		border: 1px solid #ffffff1a;
+		border-radius: 16px;
+		background: #1b1b1b;
+		color: #fafafa;
+		font-size: 13px;
+		line-height: 1.6;
+	}
+	.card i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border: 1px solid #ffffff33;
+		border-radius: 50%;
+		color: #a1a1a1;
+		font: 500 11px / 1 var(--mono);
+	}
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	ol li {
+		padding: 14px 0;
+		border-top: 1px solid var(--rule-strong);
+		font-size: 15px;
+		line-height: 1.7;
+	}
+	@media (max-width: 860px) {
+		.learning {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
+		}
+	}
+</style>

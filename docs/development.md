@@ -10,7 +10,7 @@ Gasho のソースは、すべて GitHub の [4rtofl](https://github.com/4rtofl)
 
 ## 不具合を知らせる、変更を提案する
 
-どの部分のことでも、[4rtofl/Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) に立てます。「不具合」か「変更の提案」のテンプレートを選んでください。どのリポジトリのことかが分からなくてもかまいません。このサイトと Docs のまちがいも、同じところで受け付けています。
+どの部分のことでも、[4rtofl/Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) に立てます。「不具合」か「変更の提案」のテンプレートを選んでください。どのリポジトリのことかが分からなくてもかまいません。このサイトと Docs のまちがいも、同じところで受け付けています。使い方の質問は、[Q&A](https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a) で受け付けています。
 
 直すのは 4rtofl のメンバーです。main に入った変更は、15 分ごとに新しい版として出ます。版ごとの変更は、[Change log](https://gasho.app/changelog/) で見られます。
 
@@ -34,6 +34,6 @@ fork からの PR は受け付けていません。メンバーが守る決ま�
 
 ## 手元で動かす
 
-ビルドと試験のコマンドは、それぞれのリポジトリの `CONTRIBUTING.md` の「手元で確かめる」にあります。
+ビルドとテストのコマンドは、それぞれのリポジトリの `CONTRIBUTING.md` の「手元で確かめる」にあります。
 
 プラグインだけを作るなら、リポジトリは要りません。「[作ってみる](plugins.md#作ってみる)」の手順で始められます。

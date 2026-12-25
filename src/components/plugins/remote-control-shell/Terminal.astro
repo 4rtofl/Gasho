@@ -1,0 +1,154 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The panel with the terminal of the session's folder.
+import X from "@lucide/astro/icons/x";
+import type { When } from "../../film/script.ts";
+import { during, LETTER, serve } from "./film.ts";
+
+const update = (at: string, file: string) =>
+	`<b class="dim">${at}</b> <b class="cyan">[vite]</b> <b class="dim">(client)</b> <b class="green">hmr update</b> <b class="dim">/src/${file}</b>`;
+const lines: { when: When; html: string }[] = [
+	{ when: during(["started"]), html: "&nbsp;" },
+	{ when: during(["started"]), html: "&gt; sample-app@1.4.0 dev" },
+	{ when: during(["started"]), html: "&gt; vite" },
+	{ when: during(["served"]), html: "&nbsp;" },
+	{
+		when: during(["served"]),
+		html: '  <b class="green">VITE</b> <b class="dim">ready in</b> 412 <b class="dim">ms</b>',
+	},
+	{ when: during(["served"]), html: "&nbsp;" },
+	{ when: during(["served"]), html: '  <b class="green">➜</b>  Local:   <b class="cyan">http://localhost:5173/</b>' },
+	{ when: during(["served"]), html: '  <b class="green">➜</b>  <b class="dim">Network: use --host to expose</b>' },
+	{ when: during(["updated"]), html: update("15:20:41", "sign-up.tsx") },
+	{ when: during(["restyled"]), html: update("15:21:07", "sign-up.css") },
+	{ when: during(["repaired"]), html: update("15:23:19", "strength.ts") },
+];
+---
+
+<div class="heading">
+	<div><b>シェル</b><small>build-server · /work/sign-up</small></div>
+	<span class="kit-button small">終了</span>
+	<span class="close" data-spot="close"><X /></span>
+</div>
+<div class="content">
+	<i class="near" data-spot="terminal"></i>
+	<i class="both" data-spot="both"></i>
+	<i class="recent" data-spot="recent"></i>
+	<div class="terminal">
+		<div {...during(["opened"])}>
+			<p>
+				<b class="green">you@build-server</b>:<b class="blue">/work/sign-up</b>$ <span data-typed={LETTER} {...during(["serving", "started"])}>{serve}</span><span {...during(["started"])}>{serve}</span><i class="cursor" {...during(["opened", "started"])}></i>
+			</p>
+			{lines.map(({ when, html }) => <p {...when} set:html={html} />)}
+			<p {...during(["started"])}><i class="cursor"></i></p>
+		</div>
+	</div>
+</div>
+
+<style>
+	.heading {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--edge);
+	}
+	.heading div {
+		flex: 1;
+	}
+	.heading b {
+		display: block;
+		font-size: calc(16 * var(--u));
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	small {
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.close {
+		display: grid;
+		place-items: center;
+		width: calc(28 * var(--u));
+		height: calc(28 * var(--u));
+		border-radius: calc(8 * var(--u));
+	}
+	.close[data-hover] {
+		background: var(--raised);
+	}
+	.content {
+		height: calc(100% - 67 * var(--u));
+		padding: calc(16 * var(--u));
+	}
+	.terminal {
+		height: 100%;
+		padding: calc(8 * var(--u)) calc(10 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		background: #16171b;
+		color: #e6e6e6;
+		font: calc(13 * var(--u)) / 1.55 var(--mono);
+		white-space: pre;
+	}
+	/* Where the camera goes. */
+	.near {
+		position: absolute;
+		top: 0;
+		right: calc(15 * var(--u));
+		width: calc(590 * var(--u));
+		height: calc(300 * var(--u));
+	}
+	/* From the agent's steps in the conversation to the end of a line in the log. */
+	.both {
+		position: absolute;
+		top: calc(70 * var(--u));
+		right: calc(186 * var(--u));
+		width: calc(836 * var(--u));
+		height: calc(420 * var(--u));
+	}
+	p {
+		min-height: 1.55em;
+	}
+	.terminal :global(b) {
+		font-weight: 400;
+	}
+	.terminal :global(.green) {
+		color: #86d18b;
+	}
+	.terminal :global(.blue) {
+		color: #6aa8f0;
+	}
+	.terminal :global(.cyan) {
+		color: #5fd1d8;
+	}
+	.terminal :global(.dim) {
+		color: color-mix(in srgb, #e6e6e6 50%, #16171b);
+	}
+	/* The end of the log. */
+	.recent {
+		position: absolute;
+		top: calc(141 * var(--u));
+		right: calc(140 * var(--u));
+		width: calc(470 * var(--u));
+		height: calc(230 * var(--u));
+	}
+	.cursor {
+		display: inline-block;
+		width: calc(8 * var(--u));
+		height: 1.2em;
+		background: #e6e6e6;
+		vertical-align: text-bottom;
+	}
+	:global([data-playing]) .cursor {
+		animation: blink 1.1s steps(1) infinite;
+	}
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+</style>

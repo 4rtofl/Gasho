@@ -657,7 +657,7 @@ const changed = [
 		}
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
+	:global([data-moves-on]) {
 		.app {
 			transition:
 				translate 0.6s cubic-bezier(0.3, 0, 0.1, 1),

@@ -57,10 +57,11 @@ const [first] = cases;
 
 <script>
 	import { loop } from "../film/loop.ts";
+	import { reserve } from "../film/reserve.ts";
 	import { cases, tell } from "./machines.ts";
 
 	for (const root of document.querySelectorAll<HTMLElement>(".stops")) {
-		const line = root.querySelector("[data-tell]");
+		const line = root.querySelector<HTMLElement>("[data-tell]");
 		const switches = [...root.querySelectorAll<HTMLInputElement>("input")];
 		const off = (kind: "machine" | "viewer") =>
 			switches.filter((input) => input.dataset[kind] && !input.checked).map((input) => input.dataset[kind] ?? "");
@@ -80,6 +81,7 @@ const [first] = cases;
 		});
 		// The browser may keep the switches as they were when the page is opened again.
 		show();
+		if (line) reserve(line, cases.map(({ asleep, closed }) => tell(asleep, closed)));
 	}
 </script>
 

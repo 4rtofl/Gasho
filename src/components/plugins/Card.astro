@@ -3,8 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// A plugin on the page that lists them: a part of its screen, close up, that moves when it comes into sight or under the
-// pointer.
+// A plugin on the page that lists them: a part of its screen, close up, that moves while `data-playing` is set on it
+// (pages/plugins.astro).
 import "./kit/crop.css";
 import "./kit/kit.css";
 import { browserOnly, plugins } from "./catalog.ts";
@@ -39,7 +39,8 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像があり�
 		box-shadow: 0 0 0 1px var(--rule-strong);
 		transition: box-shadow 0.2s;
 	}
-	a:hover .crop {
+	a:hover .crop,
+	.crop[data-playing] {
 		box-shadow: 0 0 0 1px var(--ink-soft);
 	}
 	h3 {
@@ -91,45 +92,3 @@ if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像があり�
 		}
 	}
 </style>
-
-<script>
-	import { motion } from "../film/motion.ts";
-
-	/** How long a card moves, at most. */
-	const LENGTH = 4800;
-	const timers = new WeakMap<Element, number>();
-
-	function play(crop: Element) {
-		if (!motion.welcome || crop.hasAttribute("data-playing")) return;
-		crop.setAttribute("data-playing", "");
-		timers.set(
-			crop,
-			window.setTimeout(() => crop.removeAttribute("data-playing"), LENGTH),
-		);
-	}
-	const seen = new IntersectionObserver(
-		(entries) => {
-			for (const { target, isIntersecting } of entries) {
-				if (!isIntersecting || !motion.welcome) continue;
-				seen.unobserve(target);
-				play(target);
-			}
-		},
-		{ threshold: 0.6 },
-	);
-	const crops = document.querySelectorAll(".crop");
-	motion.onChange((welcome) => {
-		for (const crop of crops) {
-			seen.unobserve(crop);
-			clearTimeout(timers.get(crop));
-			crop.removeAttribute("data-playing");
-			if (welcome) seen.observe(crop);
-		}
-	});
-	for (const crop of crops) {
-		seen.observe(crop);
-		const link = crop.closest("a");
-		link?.addEventListener("pointerenter", () => play(crop));
-		link?.addEventListener("focus", () => play(crop));
-	}
-</script>

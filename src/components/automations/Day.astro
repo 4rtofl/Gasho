@@ -4,11 +4,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // A day of a repository. What happens is on the first line; what meets a Reaction's conditions goes down to it and
-// starts a session. It shows the end of the day, and plays from the morning when it is asked to (script.ts).
-import Pause from "@lucide/astro/icons/pause";
-import Play from "@lucide/astro/icons/play";
+// starts a session. It is drawn at the end of the day, and played from the morning (script.ts).
 import { reactionMinutes, reactionSessions } from "../../facts.ts";
-import { clock, end, happenings, minutes, reactions, start } from "./day.ts";
+import Controls from "../film/Controls.astro";
+import { clock, end, happenings, minutes, reactions, scenes, start } from "./day.ts";
 
 const share = (at: number) => ((at - start) / (end - start)) * 100;
 const hours = [9, 12, 15, 18];
@@ -17,8 +16,8 @@ const started = happenings.filter((happening) => happening.minutes).length;
 ---
 
 <div class="day" style={`--rows: ${reactions.length}`}>
-	<div class="controls">
-		<button type="button" data-play><span class="play"><Play size={15} />1 日を再生</span><span class="pause"><Pause size={15} />停止</span></button>
+	<div class="progress"><Controls scenes={scenes} now={scenes.length - 1} /></div>
+	<div class="time">
 		<input name="time" type="range" min={start} max={end} value={end} step="1" aria-label="時刻" aria-valuetext={clock(end)} />
 		<output data-clock aria-live="off">{clock(end)}</output>
 		<p>起動したセッション <b data-count>{started}</b><span>（1 日 {reactionSessions} まで）</span></p>
@@ -38,7 +37,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		}
 		<ol class="track">
 			{hours.map((hour) => <li class="hour" style={`--at: ${share(hour * 60)}%`} aria-hidden="true"><span>{hour}:00</span></li>)}
-			<li class="now over" style="--at: 100%" aria-hidden="true"></li>
+			<li class="now-line over" style="--at: 100%" aria-hidden="true"></li>
 			{
 				happenings.map(({ at, what, starts, minutes: long, result }, i) => (
 					<li
@@ -79,7 +78,10 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		background: var(--inset);
 		overflow: clip;
 	}
-	.controls {
+	.progress {
+		padding: 0 24px;
+	}
+	.time {
 		display: flex;
 		align-items: center;
 		gap: 16px;
@@ -87,27 +89,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		border-bottom: 1px solid var(--rule);
 		font-size: 14px;
 	}
-	.controls button {
-		width: 132px;
-		padding: 6px 0;
-		border: 1px solid var(--ink);
-		border-radius: 8px;
-		background: var(--ink);
-		color: var(--paper);
-		font: 560 14px / 1.6 var(--font);
-		cursor: pointer;
-	}
-	.controls button span {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 7px;
-	}
-	.day:not([data-playing]) .pause,
-	.day[data-playing] .play {
-		display: none;
-	}
-	.controls input {
+	.time input {
 		flex: 1;
 		max-width: 420px;
 		accent-color: var(--ink);
@@ -117,17 +99,18 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		width: 46px;
 		font-variant-numeric: tabular-nums;
 	}
-	.controls p {
+	.time p {
 		margin-left: auto;
 		color: var(--ink-soft);
 	}
-	.controls p b {
+	.time p b {
 		color: var(--ink);
 		font-weight: 620;
 		font-variant-numeric: tabular-nums;
 	}
 	@media (scripting: none) {
-		.controls,
+		.progress,
+		.time,
 		.lane input {
 			display: none;
 		}
@@ -213,7 +196,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		pointer-events: none;
 	}
 	.hour,
-	.now {
+	.now-line {
 		position: absolute;
 		top: 0;
 		bottom: 34px;
@@ -229,7 +212,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		line-height: 34px;
 		translate: -50%;
 	}
-	.now {
+	.now-line {
 		border-color: var(--ink);
 	}
 	/* The whole day is there: a line at its end would be one more thing that happened. */
@@ -390,16 +373,19 @@ const started = happenings.filter((happening) => happening.minutes).length;
 
 	/* Where the words of the day do not fit beside each other, it goes down the page, and each result is under what started it. */
 	@media (max-width: 1180px) {
-		.controls {
+		.progress {
+			padding: 0 16px;
+		}
+		.time {
 			flex-wrap: wrap;
 			gap: 10px 14px;
 			padding: 14px 16px;
 		}
-		.controls input {
+		.time input {
 			flex: 1 1 100px;
 			min-width: 0;
 		}
-		.controls p {
+		.time p {
 			width: 100%;
 			margin: 0;
 			font-size: 13px;
@@ -430,7 +416,7 @@ const started = happenings.filter((happening) => happening.minutes).length;
 			padding: 14px 16px 18px;
 		}
 		.hour,
-		.now {
+		.now-line {
 			display: none;
 		}
 		.happening {

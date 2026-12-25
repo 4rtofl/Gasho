@@ -2,17 +2,20 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { loop } from "../film/loop.ts";
+
 /** How far the light reaches around a part, in px. */
 const ROOM = 5;
 
-/** Lights the part of the window that the item under the pointer is about, and the item of the part under it. */
+/** Lights one part of the window after another, and the item that is about it, or those that the reader is at. */
 export function screen(root: HTMLElement) {
+	const view = root.querySelector<HTMLElement>(".view");
 	const window = root.querySelector<HTMLElement>(".window");
 	const light = root.querySelector<HTMLElement>(".light");
 	const items = [...root.querySelectorAll<HTMLElement>("li")];
 	const about = items.map((item, i) => item.dataset.about ?? String(i + 1));
 	const parts = about.map((part) => root.querySelector<HTMLElement>(`[data-part="${part}"]`));
-	if (!window || !light) return;
+	if (!view || !window || !light) return;
 	let shown = -1;
 
 	function show(i: number) {
@@ -34,22 +37,30 @@ export function screen(root: HTMLElement) {
 		light.style.height = `${Math.min(outer.height - 3, bottom - outer.top + ROOM) - y}px`;
 	}
 
+	const player = loop(root, { watched: view, begin: show });
+	/** The reader is at an item: it stays lit, and goes on from there once they are not. */
+	function be(at: number) {
+		player.wait(at >= 0);
+		if (at >= 0 && at !== shown) player.pick(at);
+		else if (at < 0 && !player.moves) show(-1);
+	}
+
 	root.addEventListener("pointerover", ({ target, pointerType }) => {
 		if (pointerType !== "mouse" || !(target instanceof Element)) return;
 		const item = target.closest("li");
-		show(item ? items.indexOf(item) : about.indexOf(target.closest<HTMLElement>("[data-part]")?.dataset.part ?? ""));
+		be(item ? items.indexOf(item) : about.indexOf(target.closest<HTMLElement>("[data-part]")?.dataset.part ?? ""));
 	});
-	root.addEventListener("pointerleave", () => show(-1));
+	root.addEventListener("pointerleave", () => be(-1));
 
 	/** Where the window stays above the list, it is the item that has come to be under it. */
 	function follow() {
-		if (!window || getComputedStyle(window).position !== "sticky") return;
-		const { bottom, left } = window.getBoundingClientRect();
+		if (!view || getComputedStyle(view).position !== "sticky") return;
+		const { bottom, left } = view.getBoundingClientRect();
 		const [first, last] = [items[0], items.at(-1)].map((item) => item?.getBoundingClientRect());
 		const line = bottom + 48;
 		if (!first || !last || first.right <= left) return;
-		if (first.top > bottom + 12 || last.bottom < line - 30) return show(-1);
-		show(items.findIndex((item) => item.getBoundingClientRect().bottom > line));
+		if (first.top > bottom + 12 || last.bottom < line - 30) return be(-1);
+		be(items.findIndex((item) => item.getBoundingClientRect().bottom > line));
 	}
 	addEventListener("scroll", follow, { passive: true });
 }

@@ -29,6 +29,11 @@ const weeks = [
 
 <script>
 	import { loop } from "../film/loop.ts";
+	import { reserve } from "../film/reserve.ts";
+
+	const under = "バーが線の手前にあるので、1 週間均等に使うペースを下回っています。";
+	const over =
+		"バーが線を超えているので、1 週間均等に使うペースを上回っています。このまま使い続けると、リセット前に上限に達します。";
 
 	for (const root of document.querySelectorAll<HTMLElement>(".pace")) {
 		const used = root.querySelector<HTMLInputElement>("[data-used]");
@@ -46,12 +51,7 @@ const weeks = [
 			root.dataset["tone"] = percent >= 90 ? "danger" : percent >= 70 ? "warn" : "";
 			say("percent", `${percent}%`);
 			say("day", today.value);
-			say(
-				"says",
-				percent <= passed
-					? "バーが線の手前にあるので、1 週間均等に使うペースを下回っています。"
-					: "バーが線を超えているので、1 週間均等に使うペースを上回っています。このまま使い続けると、リセット前に上限に達します。",
-			);
+			say("says", percent <= passed ? under : over);
 		};
 		show();
 		const weeks: { used: number; day: number }[] = JSON.parse(root.dataset.weeks ?? "[]");
@@ -69,6 +69,8 @@ const weeks = [
 				show();
 				player.hold();
 			});
+		const says = root.querySelector<HTMLElement>("[data-says]");
+		if (says) reserve(says, [under, over]);
 	}
 </script>
 

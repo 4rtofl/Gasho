@@ -125,9 +125,11 @@ export function loop(
 	});
 	/** All of it on the screen: first the button that stops it, then as much of the figure as there is room for. */
 	function bring() {
-		const { top, bottom } = watched.getBoundingClientRect();
-		const end = Math.max(bottom, controls?.getBoundingClientRect().bottom ?? 0);
-		if (end - top > innerHeight && watched === root) return;
+		const [figure, buttons] = [watched, controls ?? watched].map((part) => part.getBoundingClientRect());
+		if (!figure || !buttons) return;
+		const [top, end] = [Math.min(figure.top, buttons.top), Math.max(figure.bottom, buttons.bottom)];
+		const buttonsLast = watched !== root && buttons.top >= figure.top;
+		if (end - top > innerHeight && !buttonsLast) return;
 		scrollBy({ top: Math.max(end + 20 - innerHeight, Math.min(top, 0)) });
 	}
 	function play() {
@@ -163,6 +165,24 @@ export function loop(
 		update();
 	}
 
+	/** What the reader has done goes on by itself, and has come to this scene. */
+	function follow(next: number) {
+		if (moves()) return;
+		scene = next;
+		changed = true;
+		mark(next);
+	}
+
+	/** As when the page opened. It begins again at its next turn. */
+	function rest() {
+		started = held = changed = sought = false;
+		scene = first;
+		time = 0;
+		root.removeAttribute("data-playing");
+		mark(still);
+		update();
+	}
+
 	controls?.querySelector("[data-film-toggle]")?.addEventListener("click", press);
 	for (const [i, bar] of bars.entries()) {
 		if (!(bar instanceof HTMLButtonElement)) continue;
@@ -189,6 +209,8 @@ export function loop(
 		press,
 		pick,
 		hold,
+		follow,
+		rest,
 		/** The time stands still, without anything else to be seen of it. */
 		wait(on: boolean) {
 			waits = on;

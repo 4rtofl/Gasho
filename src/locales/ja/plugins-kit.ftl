@@ -62,5 +62,8 @@ plugins-kit-login-issue = パスワードを間違えても何も表示されな
 
 plugins-kit-readme-request = README を初心者向けに書き直して
 
+plugins-kit-strength-request = 登録画面にパスワードの強度を表示して
+plugins-kit-strength-doing = 入力欄の下に強度を表示しています
+
 # The name of a session.
 plugins-kit-tests = テストの追加

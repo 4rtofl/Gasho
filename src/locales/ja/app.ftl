@@ -10,6 +10,7 @@ app-plugins = プラグイン
 app-settings = 設定
 app-account = アカウント
 app-files = ファイル
+app-shell = シェル
 app-list = 一覧
 app-copy = コピー
 app-close = 閉じる

@@ -99,6 +99,11 @@ export const everyLanguage =
 const alone = /^\/(?:changelog|docs|gasho)\//;
 /** Whether a language has a page. */
 export const has = (id: string, path: string) => id === written || !alone.test(path);
+/** The languages that have a page, or none for /404/: it is served at the addresses that have no page. */
+export const having = (path: string) => shown().filter(({ id }) => path !== "/404/" && has(id, path));
 /** The language to read a page in: this one, where it has the page, or else English, or else Japanese. */
 export const nearest = (path: string, id = language().id) =>
 	[id, "en"].find((id) => has(id, path) && shown().some((language) => language.id === id)) ?? written;
+
+/** The fonts of the system for the letters of a language, as CSS names them. */
+export const systemFonts = ({ fonts = [] }: Language) => [...fonts.map((name) => `"${name}"`), "system-ui"].join(", ");

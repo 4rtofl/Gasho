@@ -20,6 +20,7 @@ app-brief = 簡潔
 app-working = 作業中
 app-waiting = 確認待ち
 app-idle = 待機中
+app-running = 実行中
 app-done = 完了
 app-happening = いまの様子
 app-sent = 送った指示

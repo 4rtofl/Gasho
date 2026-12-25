@@ -52,3 +52,6 @@ plugins-kit-birthday-answer = 生年月日のチェックを追加しました
 plugins-kit-resend-request = 送信に失敗したら再送するようにして
 plugins-kit-resend-answer = 失敗時は 2 回まで再送するようにしました
 plugins-kit-resend-tests = テストを 3 件追加し、すべて成功しています。
+
+# The Issue that it is about.
+plugins-kit-login-issue = パスワードを間違えても何も表示されない

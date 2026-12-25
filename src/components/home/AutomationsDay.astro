@@ -3,7 +3,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// A day of the Reactions: what was asked for once, when it happened, and what came of it.
+// What starts a session by itself, on a card as large as that of what comes of it, which is below: only the first of
+// them is a time.
+import ArrowDown from "@lucide/astro/icons/arrow-down";
+import CircleX from "@lucide/astro/icons/circle-x";
+import Clock from "@lucide/astro/icons/clock";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request-arrow";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import { html, text } from "../../texts.ts";
 import { reactions } from "./sample.ts";
@@ -12,41 +17,45 @@ import Timeline from "./Timeline.astro";
 const [, ci, morning] = reactions;
 const runs = [
 	{
-		at: "9:00",
+		icon: Clock,
+		event: text("home-day-morning"),
 		reaction: morning,
-		asked: html("home-day-morning-asked"),
-		result: text("home-day-morning-result"),
+		result: html("home-day-morning-result"),
 	},
 	{
+		icon: CircleX,
+		event: text("home-day-ci"),
+		on: "PR #44",
 		at: "11:52",
 		reaction: ci,
-		asked: html("home-day-ci-asked"),
-		result: text("home-day-ci-result"),
+		result: html("home-day-ci-result"),
 	},
 	{
+		icon: GitPullRequest,
+		event: text("home-day-review"),
+		on: "PR #45",
 		at: "16:20",
 		reaction: { emoji: "📖", name: text("sample-review-notes") },
-		asked: html("home-day-review-asked"),
-		result: text("home-day-review-result"),
+		result: html("home-day-review-result"),
 	},
 ];
-const scenes = [
-	{ name: text("home-day-morning"), length: 4000 },
-	{ name: text("home-day-ci"), length: 4000 },
-	{ name: text("home-day-review"), length: 5500 },
-];
+const scenes = runs.map(({ event }, i) => ({ name: event, length: i < runs.length - 1 ? 4000 : 5500 }));
 ---
 
-<Timeline scenes={scenes}>
+<Timeline scenes={scenes} named={false}>
 	<div class="day" role="img" aria-label={text("home-day")}>
 		{
-			runs.map(({ at, reaction, asked, result }, i) => (
+			runs.map(({ icon: Icon, event, on, at, reaction, result }, i) => (
 				<div class="run" aria-hidden="true" style={`--nth: ${i}`}>
-					<p class="asked" set:html={asked} />
-					<div class="when"><i /><time>{at}</time><span class="way" /></div>
+					<div class="event">
+						<span class="sign"><Icon /></span>
+						{at && <small>{on}<time>{at}</time></small>}
+						<b>{event}</b>
+					</div>
+					<span class="so"><ArrowDown /></span>
 					<div class="card">
 						<p class="state"><span class="emoji">{reaction.emoji}</span><span>{reaction.name}</span><span class="works"><LoaderCircle size={13} />{text("app-working")}</span></p>
-						<b class="done">{result}</b>
+						<b class="done" set:html={result} />
 					</div>
 				</div>
 			))
@@ -56,14 +65,12 @@ const scenes = [
 
 <style>
 	.day {
-		--gap: 24px;
-		--from: 0 1;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 var(--gap);
+		gap: 0 24px;
 	}
 	.run {
-		/* When it happens, on the way of the day from left to right. */
+		/* When it happens. */
 		--then: calc(0.3s + var(--nth) * 4s);
 		display: grid;
 		grid-row: span 3;
@@ -72,64 +79,60 @@ const scenes = [
 	p {
 		margin: 0;
 	}
-	.asked {
-		align-self: end;
-		color: var(--ink);
-		font-size: 18px;
-		font-weight: 560;
-		line-height: 1.6;
-		letter-spacing: -0.01em;
-		font-feature-settings: "palt";
-	}
 
-	.asked :global(span) {
-		display: block;
-	}
-	.when {
-		display: flex;
+	.event {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 16px 12px;
+		align-content: start;
 		align-items: center;
-		gap: 11px;
-		height: 74px;
+		padding: 18px 20px 22px;
+		border: 1.5px solid var(--ink);
+		border-radius: 16px;
+		background: var(--paper);
+		color: var(--ink);
 	}
-	.when i {
-		width: 11px;
-		height: 11px;
-		border-radius: 50%;
-		background: var(--ink);
+	.sign {
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+	}
+	.sign :global(svg) {
+		width: 32px;
+		height: 32px;
+	}
+	small {
+		display: flex;
+		justify-content: space-between;
+		color: var(--ink-soft);
+		font-size: 13px;
+		line-height: 1.6;
 	}
 	time {
-		color: var(--ink);
-		font-size: 21px;
-		font-weight: 640;
 		font-variant-numeric: tabular-nums;
+	}
+	.event b {
+		grid-column: 1 / -1;
+		font-size: 22px;
+		font-weight: 680;
+		line-height: 1.4;
 		letter-spacing: -0.02em;
+		font-feature-settings: "palt";
 	}
-	/* The line of the day, which goes on over the gap to the next. */
-	.way {
-		flex: 1;
-		height: 1px;
-		margin: 0 calc(9px - var(--gap)) 0 3px;
-		background: var(--ink-faint);
-	}
-	.run:last-child .way {
-		margin-right: 0;
-	}
-	/* The day so far. */
-	.way::before {
-		display: block;
-		height: 100%;
-		background: var(--busy);
-		opacity: 0;
-		transform-origin: 0 50%;
-		content: "";
+	.so {
+		display: grid;
+		place-items: center;
+		height: 44px;
+		color: var(--ink);
 	}
 
 	/* From the app, which is dark also on a light page. */
 	.card {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
-		padding: 18px 20px 24px;
+		gap: 12px;
+		padding: 16px 20px 22px;
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
 		background: #0a0a0a;
@@ -140,19 +143,19 @@ const scenes = [
 	}
 	.card b {
 		color: #fafafa;
-		font-size: 18px;
-		font-weight: 600;
-		line-height: 1.5;
+		font-size: 16px;
+		font-weight: 500;
+		line-height: 1.6;
 	}
 	.emoji {
 		display: grid;
 		flex: none;
 		place-items: center;
-		width: 38px;
-		height: 38px;
+		width: 32px;
+		height: 32px;
 		border-radius: 50%;
 		background: #ffffff14;
-		font-size: 18px;
+		font-size: 16px;
 	}
 	.state {
 		display: flex;
@@ -169,45 +172,42 @@ const scenes = [
 		color: #ffb900;
 	}
 
-	:global([data-moves]) .way::before {
-		animation: day-goes 4s var(--then) linear backwards;
-		opacity: 1;
+	:global([data-moves]) .event {
+		animation:
+			day-comes 0.4s var(--then) ease-out backwards,
+			day-strikes 1.2s var(--then) ease-out;
 	}
-	:global([data-moves]) .when i {
-		animation: day-strikes 1.1s var(--then) ease-out backwards;
+	:global([data-moves]) .so {
+		animation: day-goes 0.4s calc(var(--then) + 0.9s) ease-out backwards;
 	}
-	:global([data-moves]) .state > span:not(.works) {
-		animation: day-comes 0.5s var(--then) ease-out backwards;
+	:global([data-moves]) .card {
+		animation: day-comes 0.4s calc(var(--then) + 1.1s) ease-out backwards;
 	}
 	:global([data-moves]) .card .done {
-		animation: day-done 0.35s calc(var(--then) + 2s) ease-out backwards;
+		animation: day-done 0.35s calc(var(--then) + 2.5s) ease-out backwards;
 	}
 	:global([data-moves]) .works {
 		display: flex;
-		animation: day-works 2s var(--then) step-end both;
+		animation: day-works 1.4s calc(var(--then) + 1.1s) step-end both;
 	}
 	:global([data-moves]) .works :global(svg) {
-		animation: turn 0.9s linear 3;
-	}
-	@keyframes day-goes {
-		from {
-			scale: var(--from);
-		}
-	}
-	@keyframes day-strikes {
-		0% {
-			background: var(--ink-faint);
-			scale: 0.7;
-		}
-		25% {
-			background: var(--busy);
-			box-shadow: 0 0 0 6px color-mix(in srgb, var(--busy) 38%, transparent);
-			scale: 1.1;
-		}
+		animation: turn 0.9s linear 4;
 	}
 	@keyframes day-comes {
 		from {
-			opacity: 0.3;
+			opacity: 0.4;
+		}
+	}
+	@keyframes day-strikes {
+		20% {
+			box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 30%, transparent);
+			scale: 1.02;
+		}
+	}
+	@keyframes day-goes {
+		from {
+			opacity: 0;
+			translate: 0 -12px;
 		}
 	}
 	@keyframes day-done {
@@ -231,87 +231,74 @@ const scenes = [
 		}
 	}
 
-	/* The day goes down, next to what happens in it. */
+	/* Each on a line of its own: what comes of it is next to it. */
 	@container (max-width: 860px) {
 		.day {
-			--from: 1 0;
 			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
 		}
 		.run {
-			position: relative;
 			grid-row: auto;
-			grid-template-rows: auto 1fr;
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-			gap: 0 24px;
-			padding: 0 0 40px 26px;
+			grid-template-rows: none;
+			grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.2fr);
 		}
-		.run:last-child {
-			padding-bottom: 0;
-		}
-		.when {
-			grid-row: 1;
-			height: 32px;
-		}
-		.when i {
-			position: absolute;
-			left: 0;
-		}
-		.way {
-			position: absolute;
-			top: 27px;
-			bottom: -5px;
-			left: 5px;
-			width: 1px;
+		.so {
 			height: auto;
-			margin: 0;
-		}
-		.run:last-child .way {
-			display: none;
-		}
-		.way::before {
-			transform-origin: 50% 0;
-		}
-		.asked {
-			grid-row: 2;
-			align-self: start;
-			margin-top: 6px;
-		}
-		.card {
-			grid-row: 1 / 3;
-			grid-column: 2;
-			padding: 16px;
+			rotate: -90deg;
 		}
 	}
+	/* What comes of it is below it again. */
 	@container (max-width: 560px) {
-		.run {
-			grid-template-rows: none;
-			grid-template-columns: 62px minmax(0, 1fr);
-			gap: 0 8px;
-			padding-bottom: 28px;
+		.day {
+			gap: 26px;
 		}
-		.when {
-			grid-column: 1;
+		.run {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.event {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			gap: 12px;
+			padding: 13px 16px 13px 14px;
+		}
+		.sign {
+			width: 28px;
+			height: 28px;
+		}
+		.sign :global(svg) {
+			width: 26px;
 			height: 26px;
 		}
-		.way {
-			top: 24px;
-			bottom: -2px;
-		}
-		.asked {
+		.event b {
 			grid-row: 1;
 			grid-column: 2;
-			margin-top: 0;
-			font-size: 16px;
+			font-size: 19px;
+		}
+		small {
+			grid-column: 3;
+			flex-direction: column;
+			font-size: 12px;
+			line-height: 1.45;
+			text-align: end;
+		}
+		.so {
+			height: 30px;
+			rotate: none;
+		}
+		.so :global(svg) {
+			width: 20px;
+			height: 20px;
 		}
 		.card {
-			grid-row: 2;
-			grid-column: 1 / -1;
-			gap: 10px;
-			margin-top: 12px;
-			padding: 14px 16px 16px;
+			gap: 8px;
+			padding: 12px 16px 14px 14px;
+		}
+		.emoji {
+			width: 28px;
+			height: 28px;
+			font-size: 14px;
 		}
 		.card b {
-			font-size: 16px;
+			font-size: 15px;
 		}
 	}
 </style>

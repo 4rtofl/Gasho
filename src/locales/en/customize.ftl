@@ -4,7 +4,7 @@
 
 customize-about = Four ways to customize Gasho: change the colors, add plugins, make your own plugin, or edit the code of the app itself. A sample screen changes as you read.
 customize-heading = Make Gasho yours,<br>from colors to code
-customize-ways = Here are four ways, from the easiest.
+customize-ways = Here are four ways, starting with the easiest.
 
 customize-color = Change the colors
 customize-color-says = Pick a theme in “Settings”, and the whole screen changes right away.
@@ -15,7 +15,7 @@ customize-own = Make a plugin
 customize-own-says = Write it in React and TypeScript, and the screen updates every time you save.
 customize-own-link = See how to make a plugin
 customize-code = Edit the app’s own code
-customize-code-says = You can also change what plugins can’t, such as the orange that shows an agent is working.
+customize-code-says = You can also change what plugins can’t, such as the orange color that shows an agent is working.
 customize-code-link = See the repositories
 
 customize-parts-some = Some work in the app

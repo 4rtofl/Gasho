@@ -6,13 +6,13 @@ plugins-kanban-done = Done
 
 plugins-kanban-why-no-pull = No PR yet
 plugins-kanban-why-working = Claude is working
-plugins-kanban-why-asks = Claude waits for an answer
+plugins-kanban-why-asks = Claude is waiting for an answer
 plugins-kanban-why-ci = CI is running
 plugins-kanban-why-ci-failed = CI failed
 plugins-kanban-why-review = PR awaiting review
 plugins-kanban-why-merged = Merged
 
-plugins-kanban-og-image-pull = Add OGP images
+plugins-kanban-og-image-pull = Add OG images
 plugins-kanban-contact-form-pull = Add a contact form
 
 plugins-kanban-count = { $repositories ->

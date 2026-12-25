@@ -21,4 +21,4 @@ og-plugins-just-chat-answer = 409 for a conflict with the current state, and 422
 
 og-plugins-conversession-token = It can use the same API.
 og-plugins-conversession-cookie = I’m for an HttpOnly cookie.
-og-plugins-conversession-where = Let’s decide where it’s used first.
+og-plugins-conversession-where = First, where will it be used?

@@ -6,7 +6,7 @@ plugins-word-meaning-ask = Look up the meaning
 plugins-word-meaning-asking = Looking up the meaning…
 plugins-word-meaning-again = Look it up again
 
-plugins-word-meaning-same = A retry has the same number, so this step is { $word }.
+plugins-word-meaning-same = A retry has the same request number, so this step is { $word }.
 plugins-word-meaning-same-word = idempotent
 plugins-word-meaning-same-means = Here, however many times the same message arrives, it’s accepted only once.
 plugins-word-meaning-conflict = Merging main caused a { $word } in <code>form.ts</code>, so I changed it to match the new style.

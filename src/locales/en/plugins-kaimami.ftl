@@ -27,5 +27,5 @@ plugins-kaimami-card-now = Rewriting the examples under “Usage”
 plugins-kaimami-card-finished = “Introduction” and “Installation”
 
 plugins-kaimami-fork-request = Add a sign-up page
-plugins-kaimami-fork-question = Will the tests pass?
-plugins-kaimami-fork-answer = Just 1 fails
+plugins-kaimami-fork-question = Do the tests pass?
+plugins-kaimami-fork-answer = All but 1

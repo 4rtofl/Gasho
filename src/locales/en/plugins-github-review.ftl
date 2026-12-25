@@ -61,4 +61,4 @@ plugins-github-review-return-sent = Sent “Request changes” to the session.
 
 plugins-github-review-template-says = Review pull request #{ $number } “{ $title }” at { $url }. The branch is { $branch }.
 plugins-github-review-template-tests = Check the tests
-plugins-github-review-template-tests-says = Read the tests of #{ $number }, and list the cases that are missing.
+plugins-github-review-template-tests-says = Read the tests in #{ $number }, and list the cases that are missing.

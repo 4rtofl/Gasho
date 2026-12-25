@@ -49,7 +49,7 @@ screen-login-wrong = Wrong password. Enter it again.
 screen-login-wrong-short = Wrong password.
 
 screen-stop = Stop it from the keyboard
-screen-stop-says = On the computer the agent controls, press the four keys at the same time. Press them again to resume.
+screen-stop-says = On the computer the agent controls, press these four keys at the same time. Press them again to resume.
 screen-stop-link = See how each OS differs
 
 screen-stop-choose = OS of the computer the agent controls

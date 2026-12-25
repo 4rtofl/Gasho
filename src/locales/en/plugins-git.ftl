@@ -23,7 +23,7 @@ plugins-git-awaits-review = Awaiting review
 plugins-git-approval = Approved
 
 plugins-git-no-message = No message after sending
-plugins-git-og-image = Give each page an OGP image
+plugins-git-og-image = Give each page an OG image
 plugins-git-long-lead = Intro on the home page is too long
 plugins-git-reply-number = Put a reference number in the reply
 plugins-git-message-pull = Show a message after sending

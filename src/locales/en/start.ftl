@@ -3,13 +3,13 @@
 # SPDX-License-Identifier: MPL-2.0
 
 start-about = Try Gasho in your browser without installing it. Ask for a bug fix, run two tasks in parallel, and answer an agent’s question.
-start-heading = Try it in your browser
-start-says = Click the buttons with a white outline, one after another, to go from sending a prompt to getting a PR.
+start-heading = Try the demo in your browser
+start-says = Click each button with a white outline to go from sending a prompt to getting a PR.
 
 start-send = Send a prompt
 start-send-press = Click the send button at the bottom right.
 start-send-wait = Claude Code has started working.
-start-allow = Answer a request
+start-allow = Answer a permission request
 start-allow-press = Click “Allow”.
 start-allow-wait = It’s running the tests.
 start-both = Ask for two tasks at once

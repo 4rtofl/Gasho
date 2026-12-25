@@ -38,6 +38,6 @@ pricing-same = Every plan is the same
 pricing-same-says = There’s no sign-up, and no credit card needed.
 pricing-other = What you pay for outside Gasho
 pricing-agents = Agents
-pricing-agents-text = What you pay an AI service for a plan or API usage. That includes <a href="/docs/usage/#会話の表示">what Gasho uses to write conversation headings</a>.
+pricing-agents-text = What you pay an AI service for a plan or API usage. That includes <a href="/docs/usage/#会話の表示">what Gasho uses to write conversation headings</a>, the short titles of your conversations.
 pricing-vps = Machines
 pricing-vps-text = The price of a VPS, if you use one. With your own Mac or Linux machine, there’s nothing to pay.

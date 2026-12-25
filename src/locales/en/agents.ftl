@@ -4,7 +4,7 @@
 
 agents-about = Use Claude Code, Codex, Antigravity, and Qwen Code in one window. Figures show what each agent can do in Gasho, and how to use separate accounts for work and personal use.
 agents-heading = Use several agents<br>in one window
-agents-official = Gasho runs the official CLIs that you install and log in to. The models you can use and what you pay stay the same as in your current plan.
+agents-official = Gasho runs the official CLIs that you install and log in to, with the models and the plan you already have.
 
 agents-choose = Agents
 agents-login-request = Fix the crash when the password is wrong
@@ -26,11 +26,11 @@ agents-antigravity-differs = Antigravity starts in auto mode, so it doesn’t as
 agents-qwen-differs = By default, Qwen Code doesn’t ask. It decides by itself whether to run a command.
 
 agents-differences = Compare what each agent can do
-agents-differences-says = With every agent, you can send prompts, answer its requests, and attach files.
+agents-differences-says = With every agent, you can send prompts, answer when it asks, and attach files.
 agents-differences-link = See all the differences
 agents-can = Supported
 agents-cannot = Not supported
-agents-can-plan = Approve plans
+agents-can-plan = Approve an agent’s plan
 agents-can-fork = Fork conversations
 agents-can-usage = See usage and limits
 agents-can-accounts = Use several accounts
@@ -39,7 +39,7 @@ agents-can-start = <a href="/automations/">Start from an automation</a>
 agents-can-phone = <a href="/docs/iphone/">Continue a conversation in the Claude app on your phone</a>
 
 agents-accounts = Separate accounts for work and personal use
-agents-accounts-says = With Claude Code, once the work is done, you can continue the same conversation with another account.
+agents-accounts-says = With Claude Code, once a reply is finished, you can continue the same conversation with another account.
 agents-accounts-link = See how to use accounts
 
 agents-switch = Switch accounts
@@ -58,7 +58,7 @@ agents-limits-link = See how to schedule a prompt
 
 agents-later-near = Close to the limit
 agents-later-pick = Choose a time after the reset
-agents-later-goes-on = It’s sent then, and work goes on
+agents-later-goes-on = It’s sent at that time, and work goes on
 agents-later-picture = A session that has used { $used }% of the 5-hour limit, where a prompt to continue is scheduled for { $sent }, after the reset. At { $sent } the prompt is sent, and the work goes on
 agents-later-reset = Resets at { $time }
 agents-later-request = Continue with the rest

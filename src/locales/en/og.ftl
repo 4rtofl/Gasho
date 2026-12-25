@@ -23,7 +23,7 @@ og-automations-review-does = Makes them and replies
 og-automations-failed = CI failed
 og-automations-failed-does = Fixes the cause and pushes
 
-og-start = Try it in<br>your browser
+og-start = Try the<br>demo in your<br>browser
 og-start-request = Fix the login error
 og-start-looks = Find the cause
 og-start-changes = Fix the code

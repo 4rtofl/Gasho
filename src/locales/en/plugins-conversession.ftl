@@ -44,7 +44,7 @@ plugins-conversession-writing = Writing the minutes…
 plugins-conversession-login = Cookies or tokens for login?
 plugins-conversession-says-token = I’d go with a token. If we make an app later, it can use the same API as is.
 plugins-conversession-says-cookie = I’m for an HttpOnly cookie. Scripts can’t read it, so it’s harder to steal.
-plugins-conversession-says-where = Shall we decide where it will be used first? The answer depends on that.
+plugins-conversession-says-where = First, where will it be used? The answer depends on that.
 plugins-conversession-says-both = True. A cookie for the browser alone, and a token on top if there’s an app.
 plugins-conversession-thinks-csrf = Nobody has brought up CSRF protection yet.
 plugins-conversession-says-plans = It depends on the plans for the app. Once we know when, we can decide.
@@ -67,5 +67,5 @@ plugins-conversession-next-cookie = Write the code that issues the cookie, and a
 
 plugins-conversession-card-token = If we make an app later, a token.
 plugins-conversession-card-cookie = Scripts can’t read a cookie.
-plugins-conversession-card-where = Shall we decide where it’s used first?
+plugins-conversession-card-where = First, where will it be used?
 plugins-conversession-card-you = Assume there won’t be an app

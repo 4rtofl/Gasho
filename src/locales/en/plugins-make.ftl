@@ -16,11 +16,11 @@ plugins-make-film-save = It updates as soon as you save
 
 plugins-make-sdk = Install the SDK
 plugins-make-sdk-token = You need a GitHub token to download the SDK. Create a <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token (classic)</a> with only the <code>read:packages</code> scope, put it in place of <code>&lt;token&gt;</code>, and run this.
-plugins-make-sdk-saved = The token is saved in <code>~/.npmrc</code>, and replaces any GitHub Packages token already there. <a href="/docs/plugins/#1-sdk-をインストールする">See how to use the token of GitHub CLI, and how to fix errors</a>
+plugins-make-sdk-saved = The token is saved in <code>~/.npmrc</code>, and replaces any GitHub Packages token already there. <a href="/docs/plugins/#1-sdk-をインストールする">See how to use your GitHub CLI token, and how to fix errors</a>
 plugins-make-sdk-folder = Make a folder, and install the SDK.
-plugins-make-manifest = Write its name and permissions
+plugins-make-manifest = Set its name and permissions
 plugins-make-manifest-permission = The buttons send prompts, so add <code>session.input</code> to <code>permissions</code>. <a href="/docs/plugins/#2-gasho-pluginjson-を作成する">See what the other fields mean</a>
-plugins-make-button = Write the code of the buttons
+plugins-make-button = Write the code for the buttons
 plugins-make-button-when = The component you pass to <code>conversationEnd</code> is shown at the bottom of the conversation. With <code>when</code>, it’s shown only while the agent is idle.
 plugins-make-install = Build it, and install it in Gasho
 plugins-make-install-done = It’s done when you see <code>built</code> and <code>linked</code>.
@@ -36,7 +36,7 @@ plugins-make-screen = { $count ->
     [one] { $count } button below the conversation in Gasho
    *[other] { $count } buttons below the conversation in Gasho
 }
-plugins-make-screen-none = The buttons will be here
+plugins-make-screen-none = The buttons will appear here
 plugins-make-screen-two = After step 4
 plugins-make-screen-three = After step 5
 
@@ -54,10 +54,10 @@ plugins-make-wish = Make a Gasho plugin in this folder.
 plugins-make-wish-does = What to make: buttons below the conversation for the prompts I send often. Clicking one sends its prompt to the open session. Don’t show them while the agent is working.
 plugins-make-wish-buttons = Prompts for the buttons: “{ $first }”, “{ $second }”, “{ $third }”
 plugins-make-wish-read = Read these first:
-plugins-make-wish-read-types = node_modules/@gasho/plugin-sdk/lib/index.d.ts (the types of the places on the screen you can add to, and of the functions you can use)
+plugins-make-wish-read-types = node_modules/@gasho/plugin-sdk/lib/index.d.ts (the types of the places on the screen you can add to, and of the functions you can call)
 plugins-make-wish-read-docs = https://gasho.app/docs/plugins/ (how to make a plugin, and how to write gasho-plugin.json)
 plugins-make-wish-read-code = https://github.com/4rtofl/Gasho.Plugins/tree/main/ok (the code of a plugin that does something similar)
-plugins-make-wish-manifest = For api in gasho-plugin.json, write the newest version that any place or function you used needs. In permissions, write only the ones it uses.
+plugins-make-wish-manifest = In gasho-plugin.json, set api to the newest version required by the places and functions you use. In permissions, write only the ones it uses.
 plugins-make-wish-install = When npx gasho-plugin build succeeds, install it with gasho-hub plugin add --link dist.
 
 plugins-make-birthday-says = Dates in the future can no longer be registered.

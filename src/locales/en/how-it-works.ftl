@@ -21,13 +21,13 @@ how-it-works-maker-has = Update checks, downloads
 how-it-works-never = Not sent
 how-it-works-always-on = Always-on machine (Mac or Linux)
 how-it-works-keeps-all = Saved: full text
-how-it-works-keeps-first = Saved: first { $keptLetters } characters
+how-it-works-keeps-first = Saved: first { $keptLetters } chars
 how-it-works-keeps-repository = Saved: repository
 how-it-works-keeps-login = Saved: login
 
 how-it-works-goes = Route
 how-it-works-kept = Where it’s saved
-how-it-works-sent = Sent outside to
+how-it-works-sent = Sent to
 how-it-works-record-kept = Anthropic also keeps a record of Claude Code conversations.
 how-it-works-prompt = Prompts
 how-it-works-prompt-goes = App → Gasho server → gasho-daemon → agent → AI service
@@ -47,7 +47,7 @@ how-it-works-files-to = AI services, and GitHub when you push
 how-it-works-login = Login
 how-it-works-login-goes = Agent → AI service
 how-it-works-login-kept = On the machine that runs the agent
-how-it-works-login-kept-more = Gasho never sends the credentials that a login leaves on the machine. Login codes and API keys you enter in the app pass through the Gasho server.
+how-it-works-login-kept-more = Gasho never sends your saved login. Login codes and API keys you enter in the app pass through the Gasho server.
 how-it-works-login-to = The AI service you log in to
 how-it-works-updates = Update checks
 how-it-works-updates-goes = App and Gasho server → Gasho’s developers and GitHub
@@ -55,7 +55,7 @@ how-it-works-updates-kept = Not saved
 how-it-works-updates-to = Gasho’s developers and GitHub
 
 how-it-works-services = What leaves your machines
-how-it-works-services-says = Gasho’s developers receive only the requests to check for updates and to download.
+how-it-works-services-says = Gasho’s developers receive only update checks and download requests.
 how-it-works-data = What, and when
 how-it-works-to = Sent to
 how-it-works-stop = Can you turn it off?
@@ -66,7 +66,7 @@ how-it-works-anthropic = Anthropic
 how-it-works-work = Prompts, replies, and the files agents read
 how-it-works-work-when = While an agent works
 how-it-works-work-stop = Agents need it to work
-how-it-works-record = Records of conversations
+how-it-works-record = Conversation records, which Anthropic also keeps
 how-it-works-record-when = While a Claude Code session is open
 how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Turn it off in the settings of Claude Code</a>
 how-it-works-title = Prompts and replies, to write a heading for each conversation
@@ -83,12 +83,12 @@ how-it-works-others-stop = <a href="/docs/spec/#外部に送信されるデー�
 
 how-it-works-machines = Choose how many machines to use
 how-it-works-machines-says = Data takes the same route, however many you use.
-how-it-works-one = With 1, work stops when you close your computer
+how-it-works-one = With 1 machine, work stops when you close your computer
 how-it-works-one-machine = Your computer (Mac or Linux)
 how-it-works-one-link = See how to install it on one machine
-how-it-works-two = With 2, work goes on after you close your computer
+how-it-works-two = With 2 machines, work goes on after you close your computer
 how-it-works-two-link = See how to install it on another machine
-how-it-works-many = With 3 or more, you can pick a machine for each task
+how-it-works-many = With 3 or more machines, you can pick one for each task
 how-it-works-many-link = See how to add a machine
 
 how-it-works-stops = What happens when a machine stops

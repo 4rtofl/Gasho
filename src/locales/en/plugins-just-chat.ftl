@@ -12,7 +12,7 @@ plugins-just-chat-tools = { $count ->
 
 plugins-just-chat-question = How should I write a date so that people in any country get it?
 plugins-just-chat-title = Writing dates
-plugins-just-chat-answer-month = Spell out the month, as in <b>26 Dec 2026</b>.
+plugins-just-chat-answer-month = Write the month as a word, as in <b>26 Dec 2026</b>.
 plugins-just-chat-answer-numbers = With numbers only, as in <b>12/26/2026</b>, the order of month and day depends on the country.
 
 plugins-just-chat-card-label = English labels

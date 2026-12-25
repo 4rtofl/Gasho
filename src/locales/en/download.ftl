@@ -33,21 +33,21 @@ download-file = { $kind } · { $megabytes } MB
 download-later = You’ll open it in step { $step }.
 download-phone = Gasho doesn’t support phones or tablets. Open this page on a computer.
 
-download-command = Install it from the terminal
-download-command-says = The installer can only set up another machine.
+download-command = Set up the rest in the terminal
+download-command-says = There is also an installer, but it only sets up other machines.
 download-ready = Get git and Claude Code ready
-download-ready-claude = Install <a href="https://code.claude.com/docs/en/overview">Claude Code</a>, then run <code>claude</code> and log in. <a href="/docs/#codex-だけで使う場合">If you only use Codex</a>
+download-ready-claude = Install <a href="https://code.claude.com/docs/en/overview">Claude Code</a>, then run <code>claude</code> and log in. <a href="/docs/#codex-だけで使う場合">See what to do if you only use Codex</a>
 download-ready-macos = If <code>git --version</code> shows a version, git is ready.
 download-ready-linux = On Ubuntu, install git and curl with <code>sudo apt install git curl</code>.
 download-hub = Install the Gasho server
 download-hub-done = It’s done when the last line says <code>gasho-web serves the screen</code>.
 download-daemon = Install gasho-daemon and register it
-download-pair-first = Get a registration code for gasho-daemon. This is the first of two.
+download-pair-first = Get a registration code, which connects gasho-daemon to the Gasho server. This is the first of two.
 download-pair-text = The code is to the right of <code>registration code:</code>. It’s valid for { $codeMinutes } minutes and works only once. If <code>gasho-hub</code> isn’t found, open a new terminal.
 download-pair-paste = Paste the code here to add it to the next command
 download-pair-wrong = A registration code has 8 letters and numbers. Copy it again.
-download-daemon-text = It’s done if the list at the end has no <code>✗</code>. If it has one, follow the instructions after <code>→</code>.
-download-hooks = Let the app answer permission requests
+download-daemon-text = It’s done when the list at the end has no <code>✗</code>. If there is one, follow the instructions after <code>→</code>.
+download-hooks = Get permission requests in the app
 download-hooks-text = It’s done when you see <code>installed Gasho hooks into</code>. This adds settings to <code>~/.claude/settings.json</code>.
 download-connect = Open the app and register it
 download-open-macos = Unzip <a href="{ $href }">the app</a>, move <code>{ $app }.app</code> to the Applications folder, and open it.
@@ -55,10 +55,10 @@ download-open-linux = Start <a href="{ $href }">the app</a> with these commands.
 download-connect-again = In the terminal, get the second registration code, for the app.
 download-connect-code = Enter it under “Registration code” in the app, and click “Register”. It’s done when “Home” opens.
 
-download-remote = Install it with the installer
+download-remote = Set up the rest with the installer
 download-other-ready = Get the other machine ready
 download-other-ready-sleep = Set it to never sleep, because work stops while it sleeps.
-download-other-ready-claude = Install git, curl, and <a href="https://code.claude.com/docs/en/overview">Claude Code</a>, then run <code>claude</code> and log in. <a href="/docs/#codex-だけで使う場合">If you only use Codex</a>
+download-other-ready-claude = Install git, curl, and <a href="https://code.claude.com/docs/en/overview">Claude Code</a>, then run <code>claude</code> and log in. <a href="/docs/#codex-だけで使う場合">See what to do if you only use Codex</a>
 download-other-ready-vps = For a VPS or another machine outside your LAN, <a href="/docs/hub-setup/#vps-にインストールする">set up Tailscale first</a>.
 download-ssh = Connect to it from this computer over SSH
 download-ssh-who = user@address

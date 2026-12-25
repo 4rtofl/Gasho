@@ -8,6 +8,7 @@ app-home = ホーム
 app-account = アカウント
 app-files = ファイル
 app-list = 一覧
+app-working = 作業中
 app-happening = いまの様子
 app-confirm = 確認
 app-permission = 権限の確認

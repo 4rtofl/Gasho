@@ -3,35 +3,36 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Puts together the words to ask for a Reaction with, for one kind of happening after another. Without scripts, those for
-// the first are there.
+// The words to ask for a Reaction with, for one kind of happening after another (make.ts). Without scripts, those for the
+// first are there.
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
-import { asking, command, kinds } from "./make.ts";
+import { kinds } from "./make.ts";
 
 const [first] = kinds;
 const [choice] = first?.choices ?? [];
-const scenes = kinds.map((kind) => ({
-	name: kind.name,
-	length: reading(...kind.choices.slice(0, 1).map((choice) => asking(kind, choice))),
+const scenes = kinds.map(({ name, choices }) => ({
+	name,
+	length: reading(...choices.slice(0, 1).map(({ asking }) => asking)),
 }));
 ---
 
 {
 	first && choice && (
-		<div class="make">
-			<div class="kinds" role="radiogroup" aria-label="トリガー">
+		<div class="make" data-choices={JSON.stringify(kinds.map(({ choices }) => choices))}>
+			<div class="kinds" role="radiogroup" aria-label={text("automations-make-kinds")}>
 				{kinds.map(({ id, name }, i) => <label><input type="radio" name="kind" value={id} checked={i === 0} />{name}</label>)}
 			</div>
 			<div class="words">
 				<div class="progress"><Controls choices scenes={scenes} /></div>
-				<div class="choices" role="radiogroup" aria-label="条件">
+				<div class="choices" role="radiogroup" aria-label={text("automations-make-choices")}>
 					{first.choices.map(({ name }, i) => <label><input type="radio" name="choice" value={i} checked={i === 0} />{name}</label>)}
 				</div>
-				<h3>会話で送る指示</h3>
-				<pre data-asking><code>{asking(first, choice)}</code></pre>
-				<h3>同じ内容で作成するコマンド</h3>
-				<pre data-command><code>{command(first, choice)}</code></pre>
+				<h3>{text("automations-make-asking")}</h3>
+				<pre data-asking><code>{choice.asking}</code></pre>
+				<h3>{text("automations-make-command")}</h3>
+				<pre data-command><code>{choice.command}</code></pre>
 			</div>
 		</div>
 	)
@@ -40,20 +41,21 @@ const scenes = kinds.map((kind) => ({
 <script>
 	import { loop } from "../film/loop.ts";
 	import { reserve } from "../film/reserve.ts";
-	import { asking, command, kinds } from "./make.ts";
+	import type { Choice } from "./make.ts";
 
 	for (const make of document.querySelectorAll<HTMLElement>(".make")) {
 		const choices = make.querySelector<HTMLElement>(".choices");
 		const template = choices?.querySelector("label");
 		const radios = [...make.querySelectorAll<HTMLInputElement>("[name=kind]")];
 		if (!choices || !template) continue;
-		const texts = ([["asking", asking], ["command", command]] as const).flatMap(([name, words]) => {
-			const code = make.querySelector<HTMLElement>(`[data-${name}] code`);
+		const kinds: Choice[][] = JSON.parse(make.dataset.choices ?? "[]");
+		const texts = (["asking", "command"] as const).flatMap((words) => {
+			const code = make.querySelector<HTMLElement>(`[data-${words}] code`);
 			return code ? [{ code, words }] : [];
 		});
-		const fill = (row: HTMLElement, kind: (typeof kinds)[number]) =>
+		const fill = (row: HTMLElement, kind: Choice[]) =>
 			row.replaceChildren(
-				...kind.choices.map(({ name }, i) => {
+				...kind.map(({ name }, i) => {
 					const label = template.cloneNode(true) as HTMLLabelElement;
 					const input = label.querySelector("input") as HTMLInputElement;
 					input.value = String(i);
@@ -75,9 +77,9 @@ const scenes = kinds.map((kind) => ({
 				// A condition that the reader has chosen stays while its kind does.
 				if (scene !== shown) fill(choices, kind);
 				shown = scene;
-				const choice = kind.choices[Number(choices.querySelector<HTMLInputElement>(":checked")?.value ?? 0)];
+				const choice = kind[Number(choices.querySelector<HTMLInputElement>(":checked")?.value ?? 0)];
 				if (!choice) return;
-				for (const { code, words } of texts) code.textContent = words(kind, choice);
+				for (const { code, words } of texts) code.textContent = choice[words];
 			},
 		});
 		make.addEventListener("change", ({ target }) => {
@@ -86,7 +88,7 @@ const scenes = kinds.map((kind) => ({
 		});
 		reserve(choices, kinds.map((kind) => (copy) => fill(copy, kind)));
 		for (const { code, words } of texts)
-			reserve(code, kinds.flatMap((kind) => kind.choices.map((choice) => words(kind, choice))));
+			reserve(code, kinds.flat().map((choice) => choice[words]));
 	}
 </script>
 

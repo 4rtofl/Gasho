@@ -8,3 +8,7 @@ sample-login-error = ログインエラー
 sample-login-error-answer = ログインエラーを修正し、PR #42 を作成しました
 sample-sign-up = 登録画面
 sample-update-deps = 依存関係の更新
+sample-review = レビュー対応
+sample-ci-fix = CI の修正
+sample-morning = 朝のまとめ
+sample-review-notes = レビューの下読み

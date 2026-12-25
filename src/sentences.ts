@@ -14,6 +14,7 @@ import {
 	attachedMegabytes,
 	catalogHours,
 	codeMinutes,
+	downloads,
 	edition,
 	eventDays,
 	grouped,
@@ -104,6 +105,10 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
 	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],
 	[say`Ubuntu ${ubuntu} 以降`, ["getting-started", "troubleshooting"]],
+	...(["macos", "windows", "linux"] as const).map((system): (typeof said)[number] => [
+		{ text: `](${downloads.app.folder}${downloads.app[system].file})` },
+		["getting-started"],
+	]),
 	[say`展開します。${edition.now}`, ["getting-started"]],
 	[say`Mac：\`${edition.name}.app\` を`, ["getting-started"]],
 	[say`「アプリケーション」の \`${edition.name}.app\` |`, ["uninstall"]],

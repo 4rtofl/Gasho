@@ -285,6 +285,7 @@ plugins-may-github-read fa82fba1 a2768cc7
 plugins-may-github-write 4dea8005 b95d489e
 plugins-may-files-read 2985a8c5 3dd24ec9
 plugins-may-session-read 59041b58 25c33ca7
+plugins-may-session-ask abee125d 2fc88881
 plugins-kanban-does 2c101e07 eaf57ab2
 plugins-github-implement-does 7c5b1338 5bb09bba
 plugins-github-review-does 5fffba23 a766dd13

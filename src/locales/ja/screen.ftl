@@ -39,7 +39,6 @@ screen-off = 画面を見ようとしても、拒否されます。
 screen-check-request = test-pc で、パスワードを間違えてもクラッシュしないか確認して
 screen-check-answered = Claude の回答 · { $time }
 screen-check-answer = パスワードを間違えてもクラッシュせず、入力欄の下にエラーメッセージが表示されました。
-screen-permission = 画面の許可
 screen-wants-view = test-pc の画面を見る
 screen-wants-operate = test-pc の画面を操作する
 screen-permission-note = 操作するには、見るのも含みます。

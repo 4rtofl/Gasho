@@ -63,7 +63,6 @@ docs-screen-now = 追加したテストを実行しています。
 
 docs-answers-choose = 確認の種類
 docs-answers-says = ボタンを押すと、その後の動作がここに表示されます。
-docs-answers-write = 指示を書く
 # A command that has to be allowed.
 docs-answers-allow-says = コマンドを実行し、作業を続けます。
 docs-answers-always-says = コマンドを実行します。npm test で始まるコマンドは、次回から確認されません。
@@ -76,14 +75,12 @@ docs-answers-under = 入力欄の下に表示（推奨）
 docs-answers-under-about = ほかの入力エラーと同じ表示方法です。
 docs-answers-over = 画面上部に表示
 docs-answers-over-about = 画面を閉じるまで表示されます。
-docs-answers-other = その他（自分の言葉で答える）
 # The number is put in by the page: 1 once an option is chosen.
 docs-answers-count = <span data-count>0</span> / 1 問に答えました
 docs-answers-stop = 答えずに止める
 docs-answers-stop-says = 質問に回答せずに作業を中断し、次の指示を待ちます。
 docs-answers-send-says = 回答を受け取り、作業を続けます。
 # A plan that has to be approved.
-docs-answers-plan = 計画の承認
 docs-answers-plan-asks = Claude が計画を立てました。この計画で進めますか？
 docs-answers-plan-name = ログインエラーの修正
 docs-answers-plan-first = クラッシュの原因を修正
@@ -145,7 +142,7 @@ docs-trouble-notice-hooks = gasho-daemon hooks install を実行する
 docs-trouble-notice-again = 同じコマンドで設定し直す
 docs-trouble-notice-settings = アプリの設定の「通知」を確認する
 docs-trouble-update = 更新できない
-docs-trouble-update-first = アプリの「端末」画面か上部のバナーで、理由を確認する
+docs-trouble-update-first = アプリの「端末」画面で、理由を確認する
 docs-trouble-update-run = … への更新に失敗しました（…）。何も変えていません。
 docs-trouble-update-left = 残っているので
 docs-trouble-update-left-so = 指示の送信が終わってから、再度更新する

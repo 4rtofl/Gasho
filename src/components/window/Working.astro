@@ -7,23 +7,28 @@
 import Check from "@lucide/astro/icons/check";
 import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
+import Pause from "@lucide/astro/icons/pause";
 import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 
 interface Props {
 	/** None while the agent has written nothing yet: then only its tools show. */
 	doing: { text: string; when?: When }[];
-	/** When it is there at all, when it runs, when it is done, and when it has failed. */
-	tools: { name: string; on: string; when?: When; under?: When; done?: When; failed?: When }[];
+	/** When it is there at all, when it runs, when it waits for an answer, when it is done, and when it has failed. */
+	tools: { name: string; on: string; when?: When; under?: When; asks?: When; done?: When; failed?: When }[];
+	/** When the agent waits for an answer, and when it works. Without them, it always works. */
+	asks?: When;
+	works?: When;
 }
-const { doing, tools } = Astro.props;
+const { doing, tools, asks, works = asks ? undefined : {} } = Astro.props;
 const errors = tools.flatMap(({ failed }) => failed ?? []);
 ---
 
 {
 	doing.length > 0 && (
 		<div class="now appears">
-			<span class="spinner"><LoaderCircle /></span>
+			{works && <span class="spinner" {...works}><LoaderCircle /></span>}
+			{asks && <i {...asks} />}
 			<div>
 				<small>{text("app-happening")}</small>
 				{doing.map(({ text, when }) => <b {...when}>{text}</b>)}
@@ -31,10 +36,11 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		</div>
 	)
 }
-<div class="activity appears"><b>Activity</b><i></i><span>{text("app-running")}</span>{errors.map((when, i) => <span class="error" {...when}>{text("window-errors", { count: i + 1 })}</span>)}</div>
+<div class="activity appears"><b>Activity</b>{works && <><i {...works}></i><span {...works}>{text("app-running")}</span></>}{asks && <span class="asks" {...asks}><i />{text("app-waiting")}</span>}{errors.map((when, i) => <span class="error" {...when}>{text("window-errors", { count: i + 1 })}</span>)}</div>
 {
-	tools.map(({ name, on, when, under, done, failed }) => (
+	tools.map(({ name, on, when, under, asks, done, failed }) => (
 		<div class="tool appears" {...when}>
+			{asks && <span class="mark asks" {...asks}><Pause stroke-width={3} /></span>}
 			{done && <span class="mark" {...done}><Check stroke-width={3} /></span>}
 			{under && <span class="mark spinner" {...under}><LoaderCircle /></span>}
 			{failed && <span class="mark failed" {...failed}><CircleAlert /></span>}
@@ -86,6 +92,24 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		border-radius: 50%;
 		background: var(--idle);
 	}
+	.now > i {
+		flex: none;
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		margin-top: calc(6 * var(--u));
+		border-radius: 50%;
+	}
+	.now > i,
+	.activity .asks i {
+		background: #ffb900;
+	}
+	.activity .asks {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--u));
+		color: #ffb900;
+		font-weight: 600;
+	}
 	.tool {
 		position: relative;
 		display: flex;
@@ -125,6 +149,10 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 	.mark.failed {
 		--icon: 14;
 		background: #fb2c3633;
+	}
+	.mark.asks {
+		background: #ffb90026;
+		color: #ffb900;
 	}
 	.mark.failed,
 	.error {

@@ -13,6 +13,7 @@ plugins-may-github-read = Read from GitHub
 plugins-may-github-write = Write to GitHub
 plugins-may-files-read = Read files in repositories
 plugins-may-session-read = Read session conversations
+plugins-may-session-ask = Ask a copy of a session
 
 plugins-kanban-does = Shows your worktrees and pull requests in the columns of a board
 plugins-github-implement-does = Reads the issue and pull request of a worktree, and acts on them

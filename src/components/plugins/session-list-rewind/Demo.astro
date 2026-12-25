@@ -8,10 +8,10 @@ import History from "@lucide/astro/icons/rotate-ccw-clock";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
+import Asks from "../../window/Asks.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Dot from "../kit/Dot.astro";
-import Permission from "../kit/Permission.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { story } from "./film.ts";
@@ -40,6 +40,7 @@ const tabs = [
 const asked = during(["asked", "allowed"]);
 const allowed = during(["allowed", "resumed"]);
 const resumed = during(["resumed"]);
+const works = during(["allowed"]);
 ---
 
 <Film
@@ -108,7 +109,7 @@ const resumed = during(["resumed"]);
 			</Session>
 		</div>
 		<div class="screen" {...during(["asked"])}>
-			<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "busy" }]}>
+			<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "asks", when: asked }, { is: "busy", when: works }]} placeholder={text("app-interrupt")}>
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">{text("app-prompt", { count: 1, time: "15:18" })}</p>
 				<p class="request">{text("plugins-kit-strength-request")}</p>
@@ -116,12 +117,15 @@ const resumed = during(["resumed"]);
 				<Working
 					doing={[{ text: text("plugins-session-list-rewind-library-asks"), when: asked }, { text: text("plugins-session-list-rewind-library-doing"), when: allowed }, { text: text("plugins-kit-strength-doing"), when: resumed }]}
 					tools={[
-						{ name: "Read", on: "src/sign-up.tsx", done: {} },
-						{ name: "Bash", on: "npm install zxcvbn", under: during(["asked", "resumed"]), done: resumed },
+						{ name: "Bash", on: "npm install zxcvbn", asks: asked, under: allowed, done: resumed },
 						{ name: "Edit", on: "src/sign-up.tsx", when: resumed, under: {} },
 					]}
+					asks={asked}
+					works={works}
 				/>
-				<div slot="queue" {...asked}><Permission tool="Bash" on="npm install zxcvbn" /></div>
+				<Asks slot="asks" kind="permission" tool="Bash" on="npm install zxcvbn" {...asked}>
+					<Fragment slot="answers"><b class="primary" data-spot="allow">{text("app-allow")}</b><span class="deny">{text("app-deny")}</span></Fragment>
+				</Asks>
 			</Session>
 		</div>
 	</Window>

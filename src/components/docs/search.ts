@@ -10,6 +10,10 @@ const also: Record<string, string[]> = {
 	導入: ["インストール"],
 	外す: ["アンインストール", "解除"],
 	アンインストール: ["削除"],
+	install: ["インストール"],
+	uninstall: ["アンインストール"],
+	始め方: ["クイックスタート"],
+	使い方: ["基本操作"],
 	消: ["削除"],
 	消す: ["削除"],
 	片付け: ["削除"],
@@ -116,23 +120,44 @@ const also: Record<string, string[]> = {
 	daemon: ["gasho-daemon"],
 };
 
+/** The same text with its katakana as hiragana, which people type for one another. */
+export const hiragana = (text: string) =>
+	text.replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+const byKana = <T>(table: Record<string, T>) =>
+	new Map(Object.entries(table).map(([word, value]) => [hiragana(word), value]));
+
 /** Between what is written in Latin letters and in Japanese, the Docs have a space, and what is typed often has none: "1台". */
 const joints = /(?<=[a-z0-9])(?=[ぁ-んァ-ヶ一-龠])|(?<=[ぁ-んァ-ヶー一-龠])(?=[a-z0-9])/gi;
 /** Words that are a part of another, which is not what they mean. */
-const alone: Record<string, string> = {
+const alone = byKana({
 	ログ: "(?<![ァ-ヶー])ログ(?!イン|アウト)",
 	インストール: "(?<!アン)インストール",
-};
-const literal = (text: string) => alone[text] ?? text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(joints, "\\s?");
+	install: "(?<!un)install",
+	hub: "(?<!git)hub",
+});
+const literal = (text: string) =>
+	alone.get(hiragana(text)) ??
+	text
+		.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+		.replace(joints, "\\s?")
+		.replace(/[ぁ-ゖァ-ヶ]/g, (kana) => {
+			const same = hiragana(kana);
+			return `[${same}${String.fromCharCode(same.charCodeAt(0) + 0x60)}]`;
+		});
+const others = byKana(also);
+/** A word, or one that means the same. */
+const either = (word: string) => [word, ...(others.get(hiragana(word.toLowerCase())) ?? [])].map(literal).join("|");
 /** What finds a word, or one that means the same. */
-export const finder = (word: string) =>
-	RegExp([word, ...(also[word.toLowerCase()] ?? [])].map(literal).join("|"), "gi");
+export const finder = (word: string) => RegExp(either(word), "gi");
 
 /** The words of what is typed, cut where the browser says that one ends, without the kana that a verb changes. */
 function cut(typed: string) {
 	if (!("Segmenter" in Intl)) return [];
-	const segments = new Intl.Segmenter("ja", { granularity: "word" }).segment(typed);
-	const words = [...segments].filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment);
+	const segmenter = new Intl.Segmenter("ja", { granularity: "word" });
+	const segments = (text: string) =>
+		[...segmenter.segment(text)].filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment);
+	// It cuts アンインストール in two, of which the second means the opposite.
+	const words = typed.split(/(アンインストール)/).flatMap((text, i) => (i % 2 ? [text] : segments(text)));
 	return [
 		...new Set(
 			words.map((word) => word.replace(/(?<=[一-龠])[ぁ-ん]+$/, "")).filter((word) => /[^ぁ-ん\d]/.test(word)),
@@ -149,13 +174,7 @@ export interface Found {
 
 /** The text in pieces, found and not. */
 export function mark(text: string, words: string[]) {
-	const all = RegExp(
-		`(${words
-			.flatMap((word) => [word, ...(also[word] ?? [])])
-			.map(literal)
-			.join("|")})`,
-		"gi",
-	);
+	const all = RegExp(`(${words.map(either).join("|")})`, "gi");
 	return text
 		.split(all)
 		.map((text, i) => ({ text, found: i % 2 === 1 }))
@@ -171,23 +190,33 @@ function around(text: string, words: string[]) {
 	return `${from > 0 && from !== sentence ? "…" : ""}${text.slice(from, from + 90).trim()}${from + 90 < text.length ? "…" : ""}`;
 }
 
+const features = /^\/(?:docs\/)?(?:automations|(?:published-)?plugins|screen|iphone)\//;
+/** Whether a part is about one feature or one message, and comes after those about all of Gasho. */
+const narrow = ({ href, heading }: Part) => features.test(href) || heading?.startsWith("「");
+
 /** Every part that has the words, or at least so many of them, the best first: of all, one whose heading is what is typed. */
 function rank(parts: Part[], words: string[], typed: string, least = words.length) {
 	const finders = words.map(finder);
+	const whole = RegExp(literal(typed), "i");
 	return parts
 		.map((part) => {
-			let score = (part.heading ?? part.page).toLowerCase().includes(typed) ? 24 : 0;
+			let score = whole.test(part.heading ?? part.page) ? 24 : 0;
 			let has = 0;
+			let named = false;
 			for (const finder of finders) {
 				const inHeading = (part.heading ?? part.page).search(finder) >= 0;
 				const inPage = part.page.search(finder) >= 0;
 				const times = part.text.match(finder)?.length ?? 0;
 				if (!inHeading && !inPage && times === 0) continue;
 				has += 1;
-				score += 4 + (inHeading ? 8 : 0) + (inPage ? 2 : 0) + Math.min(times, 3);
+				named ||= inPage;
+				// How often the text says it is for those without it in the heading: the others stay in the order of the list.
+				score += 4 + (inHeading ? 8 : Math.min(times, 3)) + (inPage ? 4 : 0);
 			}
-			// The beginning of a page is about all of it.
-			return { part, words, score: has < least ? 0 : score + (part.heading ? 0 : 1) };
+			if (narrow(part) && !named) score -= 2;
+			// The beginning of a page is about all of it, and all the more when nothing but its title is typed.
+			if (!part.heading) score += part.page.toLowerCase() === typed ? 2 : 1;
+			return { part, words, score: has < least ? 0 : score };
 		})
 		.filter(({ score }) => score > 0)
 		.sort((a, b) => b.score - a.score);

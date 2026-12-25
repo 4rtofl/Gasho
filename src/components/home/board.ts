@@ -3,22 +3,20 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import GitBranch from "@lucide/astro/icons/git-branch";
-import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import GitPullRequestDraft from "@lucide/astro/icons/git-pull-request-draft";
 import { text } from "../../texts.ts";
 import type { RequestId } from "./rules.ts";
 
 /** The state of a card's pull request. */
-export const pulls = {
+const pulls = {
 	open: { icon: GitPullRequest, color: "#34d399" },
 	draft: { icon: GitPullRequestDraft, color: "#a3a3a3" },
 	none: { icon: GitBranch, color: "#737373" },
-	merged: { icon: GitMerge, color: "#a684ff" },
 };
 const { open, draft, none } = pulls;
 
-export interface Card {
+interface Card {
 	pull: { icon: typeof GitBranch; color: string };
 	name: string;
 	/** The minutes since its open pull request last changed. */
@@ -35,8 +33,8 @@ export interface Card {
 export const oldest = (a: Card, b: Card) => (b.since ?? 0) - (a.since ?? 0);
 
 /**
- * The Kanban plugin's board, a while after the introduction: with the rule that Claude wrote there. The columns after
- * these are behind the conversation, as in the app.
+ * The Kanban plugin's board, with a rule that Claude wrote before. The columns after these are behind the conversation,
+ * as in the app.
  */
 export const columns: { name: string; color: string; why?: string; cards: Card[] }[] = [
 	{

@@ -37,12 +37,14 @@ const links = [
 	header {
 		--tall: 76px;
 		position: sticky;
-		top: calc(-1 * var(--tall));
+		top: calc(-1 * var(--high, var(--tall)));
 		z-index: 20;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 28px;
-		height: var(--tall);
+		gap: 4px 28px;
+		/* Higher where the browser makes only the letters larger. Then header.ts says how high it is. */
+		min-height: var(--tall);
 		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
 	:global([data-header]) header,
@@ -74,7 +76,8 @@ const links = [
 	}
 	nav {
 		display: flex;
-		gap: 30px;
+		flex-wrap: wrap;
+		gap: 0 30px;
 		margin-left: auto;
 		color: var(--ink-soft);
 		font-size: 14.5px;
@@ -94,7 +97,7 @@ const links = [
 	}
 	@media (max-width: 960px) {
 		nav {
-			gap: 20px;
+			gap: 0 20px;
 			font-size: 14px;
 		}
 	}
@@ -102,7 +105,6 @@ const links = [
 	@media (max-width: 860px) {
 		header {
 			--tall: 98px;
-			flex-wrap: wrap;
 			align-content: start;
 			gap: 4px 12px;
 			padding-top: 14px;
@@ -111,11 +113,11 @@ const links = [
 			margin-right: auto;
 		}
 		nav {
-			flex-wrap: wrap;
 			order: 1;
 			gap: 0 min(20px, 4vw);
 			width: 100%;
-			margin: 0;
+			/* The room under its letters goes on below the header. */
+			margin: 0 0 -3px;
 		}
 		/* It is in the footer too. Without it, the others fit in one row. */
 		nav > a:last-child {

@@ -4,10 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The app's window in the introduction (scenes.ts), with all of its screens.
-import SquareKanban from "@lucide/astro/icons/square-kanban";
-import { text } from "../../texts.ts";
 import { reactions, repositories } from "../home/sample.ts";
-import Board from "./Board.astro";
+import { themes } from "../plugins/kit/themes.ts";
 import Form from "./Form.astro";
 import Home from "./Home.astro";
 import Login from "./Login.astro";
@@ -18,9 +16,8 @@ import { during } from "./scenes.ts";
 import Window from "./Window.astro";
 
 /** When each screen is there. */
-const login = during(["empty", "plugins"]);
-const plugins = during(["plugins", "board"]);
-const board = during(["board", "reaction"]);
+const login = during(["empty", "plugins"], ["back", "reaction"]);
+const plugins = during(["plugins", "back"]);
 const reaction = during(["reaction", "home"]);
 const home = during(["home", "launched"], ["overview"]);
 const form = during(["launched", "overview"]);
@@ -34,11 +31,11 @@ const worked: Record<string, object> = {
 ---
 
 <Window
+	theme={{ colors: themes.ayu, when: during(["themed"]) }}
 	menu={[
 		{ ...menu.home, open: home },
 		menu.terminals,
 		{ ...menu.plugins, open: plugins },
-		{ icon: SquareKanban, label: text("app-board"), spot: "board", open: board, when: during(["installed"]) },
 		menu.settings,
 	]}
 	reactions={reactions.map(({ emoji }) => emoji)}
@@ -49,7 +46,6 @@ const worked: Record<string, object> = {
 >
 	<div class="main" {...login}><Login /></div>
 	<div class="main" {...plugins}><Plugins /></div>
-	<div class="main" {...board}><Board /></div>
 	<div class="main" {...reaction}><Reaction /></div>
 	<div class="main" {...home}><Home /></div>
 	<div class="main" {...form}><Form /></div>

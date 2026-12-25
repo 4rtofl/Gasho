@@ -7,7 +7,7 @@
 screen-about = エージェントがパソコンの画面を見て操作し、開発中のアプリの動作を確認します。操作を許可する流れと停止キー、記録に残るものを、図で紹介します。
 screen-heading = アプリの動作確認を<br>エージェントに任せる
 # Gasho Senju is the program that takes the pictures and types.
-screen-senju = 操作対象のパソコンに、画面操作用のプログラム「Gasho Senju」を入れると、エージェントがその画面を見て操作できます。
+screen-senju = 操作対象のパソコンに、画面操作用のプログラム「Gasho Senju」をインストールすると、エージェントがその画面を見て操作できます。
 screen-beta = Beta
 
 ## The first figure: an agent checks an app on test-pc, and what it may do there is asked about
@@ -74,7 +74,7 @@ screen-call-zoom = 拡大 (240, 300) 400x30
 screen-call-zoom-says = 表示されたメッセージを読む
 screen-level-view = 見る
 screen-level-operate = 操作する
-screen-waits = 回答待ち
+screen-waits = 確認待ち
 screen-refused = 拒否
 screen-refused-stopped = 拒否（停止中）
 screen-refused-off = 拒否（使わせない設定）
@@ -127,13 +127,13 @@ screen-left-made = ここで生成される
 screen-left-computer = 操作対象のパソコン
 screen-left-computer-shot = 撮影して送るだけです。
 screen-left-computer-typed = <code>senju.jsonl</code> に記録されます。{ $recordMegabytes } MB を超えると、古いものから削除されます。
-screen-left-server-shot = エージェントのマシンに中継するだけです。
+screen-left-server-shot = 中継するだけです。
 screen-left-server-typed = 操作の記録に { $eventDays } 日間残ります。
-screen-left-machine = エージェントのマシン
+screen-left-machine = エージェントを実行するマシン
 screen-left-machine-program = Claude Code など
 screen-left-machine-shot = Claude Code では <code>~/.claude/<wbr>projects/</code> に保存されます。
 screen-left-machine-typed = 全文が残ります。
-screen-left-provider = エージェントの提供元
+screen-left-provider = AI サービス
 screen-left-provider-program = Anthropic・OpenAI など
 screen-left-provider-shot = AI モデルが画面を読み取ります。
 screen-left-provider-typed = 入力する文字は AI モデルが生成します。

@@ -207,8 +207,11 @@ v1.122:
 | エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                      | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | アプリを更新する手順                                        | `docs/usage.md`                                                  | [Gasho.Epic#1752](https://github.com/4rtofl/Gasho.Epic/issues/1752) が閉じたら見直す   |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                  | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
+| 最初の映像で配色を変える操作（1.128）                       | `window/scenes.ts`・`window/Plugins.astro`                       | Gasho.GPUI の「プラグイン」の画面                                                      |
 
 「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。
+
+最初の映像の配色は、「プラグイン」で ayu Dark をインストールして変えています。[4rtofl/Gasho.Epic#1255](https://github.com/4rtofl/Gasho.Epic/issues/1255) を含むアプリが公開されたら、「設定」の「表示」でテーマを選ぶ操作に変更します。
 
 ## ライセンス
 

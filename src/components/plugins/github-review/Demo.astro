@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import GitPullRequestArrow from "@lucide/astro/icons/git-pull-request-arrow";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Window from "../kit/Window.astro";
 import { during, scenes, still } from "./film.ts";
@@ -15,7 +16,7 @@ import Page from "./Page.astro";
 	still={still}
 	size={[1400, 720]}
 	phone={[520, 720]}
-	label="複数の PR のレビューをまとめて始めると、worktree とセッションが 1 件ずつ作成される。完了すると判定と理由を確認でき、差し戻しを依頼すると、その PR は一覧から外れ、worktree も削除される"
+	label={text("plugins-github-review-film")}
 >
 	<Window
 		item={{ icon: GitPullRequestArrow, label: "レビュー" }}

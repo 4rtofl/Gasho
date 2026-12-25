@@ -4,8 +4,9 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
-import { browserOnly, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
+import { browserOnly, type Plugin, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
 import {
+	accounts,
 	appUpdateHours,
 	askedLetters,
 	attachedFiles,
@@ -24,12 +25,14 @@ import {
 	reactionMinutes,
 	reactionPulls,
 	reactionSessions,
+	recordMegabytes,
 	serverUpdateMinutes,
 	shownLetters,
 	sleepMinutes,
 	titleAnswerLetters,
 	titlePromptLetters,
 	tokenDays,
+	typedLetters,
 	ubuntu,
 	waitingLetters,
 	webPort,
@@ -53,6 +56,14 @@ const say = (parts: TemplateStringsArray, ...values: (string | number)[]): Sente
 };
 /** A command that has a block of its own. */
 const typed = (command: string): Sentence => ({ text: `\`\`\`sh\n${command}\n\`\`\`` });
+
+/** The plugins of a line of a table, in the order of catalog.ts. */
+const listed = (which: (plugin: Plugin) => boolean | undefined): Sentence => ({
+	text: ` | ${plugins
+		.filter(which)
+		.map(({ name }) => name)
+		.join("・")} |`,
+});
 
 /** What docs/ says, with the pages that say it. One that no longer holds has to go from them. */
 const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
@@ -84,6 +95,9 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[say`**アプリの更新の確認**：起動時と ${appUpdateHours} 時間ごと`, ["spec"]],
 	[say`続けて開いても、${webUpdateMinutes} 分に 1 回まで`, ["spec"]],
 	[say`**プラグインの一覧**：${catalogHours} 時間ごと`, ["spec"]],
+	[say`操作の記録に、${typedLetters} 文字まで ${eventDays} 日間残る`, ["screen"]],
+	[say`${recordMegabytes} MB を超えると`, ["screen"]],
+	[say`エージェントごとに ${accounts} 個まで`, ["usage"]],
 	[say`| ${hubPort} | Gasho サーバーの \`gasho-hub\` |`, ["spec"]],
 	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
 	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],
@@ -97,6 +111,7 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	[typed(block(commands.pair)), ["hub-setup"]],
 	[typed(block(commands.daemonAway)), ["daemon-setup"]],
 	[typed(block(commands.hooks)), ["daemon-setup"]],
+	[typed(block(commands.senju)), ["screen"]],
 	[typed(startOnLinux), ["getting-started"]],
 	...(["hub", "pair", "daemon", "hooks"] as const).map((name): (typeof said)[number] => [
 		typed(block(commands[name])),
@@ -105,6 +120,8 @@ const said: [sentence: Sentence, pages: string[], holds?: boolean][] = [
 	]),
 	[{ text: "ほかのプラグインの画面は、ブラウザーで開いた Gasho（" }, ["plugins"], browserOnly.length > 0],
 	[{ text: `ブラウザーで \`http://<Gasho サーバー>:${webPort}\` を開いて` }, ["plugins"], !typescriptInApp],
+	[listed(({ gh }) => gh), ["published-plugins"]],
+	[listed(({ node }) => node), ["published-plugins"]],
 ];
 
 /**

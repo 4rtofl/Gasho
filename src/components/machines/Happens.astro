@@ -4,13 +4,14 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // What goes on and what stops, before, while and after something of Gasho is away: a line for the work and one for the
-// app. A line that is whole goes on, and a broken one has stopped.
+// app. A line that is whole goes on, and a broken one has stopped. All of it is in docs/daemon-setup.md.
+import { text } from "../../texts.ts";
+
 type Part = { on: boolean; text?: string | undefined };
 interface Happening {
 	name: string;
-	/** The answer in short, and what the lines do not say, as HTML. */
+	/** The answer in short. */
 	short: string;
-	more?: string;
 	lines: { of: string; work?: boolean; during: Part; after: Part }[];
 }
 const on = (text?: string): Part => ({ on: true, text });
@@ -18,99 +19,81 @@ const off = (text?: string): Part => ({ on: false, text });
 
 const happenings: Happening[] = [
 	{
-		name: "操作しているパソコンを閉じる",
-		short: "作業は続きます",
+		name: text("machines-computer"),
+		short: text("machines-computer-short"),
 		lines: [
-			{ of: "作業", work: true, during: on(), after: on() },
+			{ of: text("machines-work"), work: true, during: on(), after: on() },
 			{
-				of: "アプリ",
-				during: off("ほかのパソコンで同じ一覧と会話を表示できる"),
-				after: on("閉じている間の回答と確認が表示される"),
+				of: text("machines-app"),
+				during: off(text("machines-computer-while")),
+				after: on(text("machines-computer-after")),
 			},
 		],
 	},
 	{
-		name: "Gasho サーバーが止まる",
-		short: "作業は続きます",
+		name: text("machines-hub"),
+		short: text("machines-hub-short"),
 		lines: [
-			{ of: "作業", work: true, during: on(), after: on() },
+			{ of: text("machines-work"), work: true, during: on(), after: on() },
+			{ of: text("machines-app"), during: off(text("machines-hub-while")), after: on(text("machines-hub-after")) },
+		],
+	},
+	{
+		name: text("machines-update"),
+		short: text("machines-update-short"),
+		lines: [
+			{ of: text("machines-claude"), work: true, during: on(), after: on() },
 			{
-				of: "アプリ",
-				during: off("「再接続中…」と表示され、指示を送れない"),
-				after: on("自動で再接続し、確認にも答えられる"),
+				of: text("machines-others"),
+				work: true,
+				during: off(text("machines-update-while")),
+				after: on(text("machines-update-after")),
 			},
 		],
 	},
 	{
-		name: "gasho-daemon を更新する",
-		short: "Claude Code は続きます",
+		name: text("machines-sleep"),
+		short: text("machines-sleep-short"),
 		lines: [
-			{
-				of: "Claude Code",
-				work: true,
-				during: on(),
-				after: on("更新前から承認待ちだった計画には、ターミナルで答える"),
-			},
-			{
-				of: "ほかのエージェント",
-				work: true,
-				during: off("Antigravity と Qwen Code は、作業中なら止まる。Codex も止まることがある"),
-				after: on("次の指示を送ると、続きから再開する"),
-			},
-			{ of: "アプリ", during: off("再接続するまで「オフライン」と表示される"), after: on() },
+			{ of: text("machines-work"), work: true, during: off(), after: on() },
+			{ of: text("machines-app"), during: off(text("machines-sleep-while")), after: on(text("machines-sleep-after")) },
 		],
 	},
 	{
-		name: "エージェントを実行するマシンがスリープする",
-		short: "そのマシンの作業が止まります",
-		more: "ほかのマシンの作業は続きます。",
-		lines: [
-			{ of: "作業", work: true, during: off("止まる"), after: on() },
-			{ of: "アプリ", during: off("「オフライン」と表示され、指示を送れない"), after: on("自動で再接続する") },
-		],
-	},
-	{
-		name: "エージェントを実行するマシンを再起動する",
-		short: "実行中の作業は中断されます",
-		more: "編集中のファイルと会話の記録は残ります。Gasho は、そのマシンにログインすると自動で起動します。Linux では、先に <code>loginctl enable-linger</code> を実行しておくと、ログインしなくても起動します。",
+		name: text("machines-restart"),
+		short: text("machines-restart-short"),
 		lines: [
 			{
-				of: "Claude Code",
+				of: text("machines-claude"),
 				work: true,
-				during: off("終了する。送信待ちの指示は消える"),
-				after: off("実行中だったセッションは一覧から消える。「過去の会話を開き直す」で選ぶと、続きから再開できる"),
+				during: off(text("machines-restart-claude-while")),
+				after: off(text("machines-restart-claude-after")),
 			},
 			{
-				of: "ほかのエージェント",
+				of: text("machines-others"),
 				work: true,
-				during: off("終了する。送信待ちの指示は残る"),
-				after: on("一覧に残る。送信待ちの指示も自動で送信される"),
+				during: off(text("machines-restart-others-while")),
+				after: on(text("machines-restart-others-after")),
 			},
-			{
-				of: "予約した指示",
-				during: off("止まっている間に予約の時刻を過ぎた指示は、送信されない"),
-				after: on("そのあとの予約は送信される。Claude Code の会話に送る場合は、先にその会話を開き直しておく"),
-			},
-			{ of: "アプリ", during: off("「オフライン」と表示される"), after: on("自動で再接続する") },
 		],
 	},
 ];
-const phases = ["停止前", "停止中", "復帰後"];
+const phases = [text("machines-before"), text("machines-while"), text("machines-after")];
 ---
 
 <div class="happens">
 	<div class="heads" aria-hidden="true"><span></span><div class="line"><span></span>{phases.map((phase) => <span>{phase}</span>)}</div></div>
 	<ol>
 		{
-			happenings.map(({ name, short, more, lines }) => (
+			happenings.map(({ name, short, lines }) => (
 				<li>
-					<div><h3>{name}</h3><p class="short">{short}</p>{more && <p set:html={more} />}</div>
+					<div><h3>{name}</h3><p>{short}</p></div>
 					<div class="lines">
 						{lines.map(({ of, work, during, after }) => (
 							<div class:list={["line", { work }]}>
 								<b>{of}</b>
 								{[on(), during, after].map((part, i) => (
-									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? (i === 1 ? "動作を継続" : "動作中") : "停止")}</span>{part.text}</div>
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="said">{phases[i]}：{!part.text && (part.on ? text("machines-goes-on") : text("machines-stopped"))}</span>{part.text}</div>
 								))}
 							</div>
 						))}
@@ -152,15 +135,8 @@ const phases = ["停止前", "停止中", "復帰後"];
 	}
 	p {
 		margin-top: 4px;
-		color: var(--ink-soft);
-		font-size: 14px;
-		line-height: 1.75;
-		text-wrap: wrap;
-		word-break: normal;
-	}
-	.short {
-		color: var(--ink);
 		font-size: 15px;
+		line-height: 1.75;
 	}
 	.lines {
 		display: grid;
@@ -183,7 +159,6 @@ const phases = ["停止前", "停止中", "復帰後"];
 		position: relative;
 		min-height: 20px;
 		padding: 22px 22px 0 0;
-		color: var(--ink-soft);
 		font-size: 14px;
 		line-height: 1.65;
 	}

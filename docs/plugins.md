@@ -10,7 +10,7 @@ Gasho の画面や機能を拡張する仕組みです。公開されている�
 
 現在アプリで動作するのは、配色を変更するテーマ、フォルダーを選ばずに AI とチャットできる Just Chat、回答の中で選択した語の意味を表示する Word Meaning です。ほかのプラグインの画面は、ブラウザーで開いた Gasho（`http://<Gasho サーバー>:7740`）に表示されます。アプリへの対応は、[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) で進めています。
 
-公開中のプラグインは、[プラグインのページ](https://gasho.app/plugins/)で確認できます。
+公開中のプラグインは、[プラグインのページ](https://gasho.app/plugins/)で確認できます。必要なものと、使い方・設定は「[公開中のプラグイン](published-plugins.md)」にまとめています。
 
 ## インストールとアンインストール
 
@@ -75,6 +75,8 @@ npm install -D @gasho/plugin-sdk@npm:@4rtofl/gasho-plugin-sdk@^1
 npm install -D lucide-react
 ```
 
+`E401` または `E403` のエラーになる場合は、トークンに `read:packages` の権限があるか確認してください。
+
 ### 2. gasho-plugin.json を作成する
 
 プラグインの名前や構成を `gasho-plugin.json` に記述します。
@@ -94,6 +96,8 @@ npm install -D lucide-react
 ```
 
 - **`genre`**：プラグインの一覧での分類です。`integration`（連携）・`workflow`（作業の管理）・`monitoring`（監視）・`appearance`（見た目）・`devtools`（開発ツール）・`theme`（テーマ）・`other`（その他）から 1 つ選択します
+- **`api`**：使用する機能に対応した、プラグイン API の[バージョン](#画面に追加できる場所)です
+- **`web`・`daemon`**：画面側とマシン側の、ビルドで `dist/` に作られるファイルの名前です
 - **`permissions`**：指示の送信やセッションの起動など、[権限が必要な操作](#プラグインの権限)を行う場合に追加します（例：`"permissions": ["session.input", "session.launch"]`）。このプラグインは読み取りだけを行うため、不要です
 
 ### 3. マシン側の処理を書く
@@ -168,6 +172,8 @@ export default definePlugin({
 });
 ```
 
+エディターに型エラーが表示される場合は、`npm install -D @types/react` を実行し、`jsx` を `react-jsx` にした `tsconfig.json` を追加します。
+
 ### 5. ビルドして Gasho にインストールする
 
 Gasho サーバーをインストールしたマシンで、次のコマンドを実行します。`--link` を付けると、ビルドした `dist/` をコピーせずに直接参照します。
@@ -199,6 +205,8 @@ gasho-hub plugin add --link dist
 | `fileViewers`・`attachmentViewers` | ファイルと添付ファイルの表示 |
 | `settings` | 設定画面 |
 
+会話・入力欄・ターミナル・Markdown の表示には、SDK のコンポーネントを使えます。作りたいものに近い[公開中のプラグインのコード](https://github.com/4rtofl/Gasho.Plugins)も参考になります。右のパネルを作る場合は Git、サイドバーから開くページを作る場合はカンバンが近い例です。
+
 各項目の型と、その項目に必要な API のバージョンは、[SDK の型定義](https://github.com/4rtofl/Gasho.Web/blob/main/packages/plugin-sdk/src/index.ts)に記載しています。`gasho-plugin.json` の `api` には、使用した項目に必要なバージョンのうち、最も新しいものを指定してください。
 
 ## マシン側で使える API
@@ -223,7 +231,9 @@ gasho-hub plugin add --link dist
 設定画面とテーマは、`gasho-plugin.json` に記述するだけで追加できます。
 
 - **設定**：`settings` に、項目ごとの `type`（`boolean`・`number`・`string`・`select`）・`scope`・`default`・`label` を記述すると、設定画面に入力欄が表示されます。`scope` を `server` にすると、すべての端末で同じ値を使用します
-- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります
+- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります。色を選びながら作る場合は、[カスタマイズのページ](https://gasho.app/customize/#color)で作成したファイルをコピーできます
+
+作成したテーマは、Gasho サーバーのマシンで `gasho-hub plugin add <フォルダー>` を実行するとインストールされます。コマンドでインストールした場合、使用中のテーマは自動では無効になりません。先に、アプリの「プラグイン」で無効にしてください。文字や線の一部にはダークテーマ用の色が残るため、現時点では暗い配色をおすすめします。
 
 ## Rust で作る（API 2.x）
 
@@ -236,5 +246,5 @@ TypeScript のプラグインと異なり、実行できる操作が制限され
 ## 作成したプラグインを使う・配布する
 
 - **自分の Gasho で使う**：`gasho-hub plugin add dist` を実行すると、ビルドしたファイルをコピーしてインストールします。一覧は `gasho-hub plugin list`、アンインストールは `gasho-hub plugin remove <ID>` です
-- **公開の一覧に追加する**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「変更の提案」からお知らせください。一覧のプラグインは、[4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) で管理しています
+- **公開の一覧に追加する**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「変更の提案」からお知らせください。一覧のプラグインは [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) で管理していて、Issue と PR のルールは [`AGENTS.md`](https://github.com/4rtofl/Gasho.Plugins/blob/main/AGENTS.md) にあります
 - **チーム独自の一覧を使う**：Gasho サーバーの `hub.env` に `GASHO_PLUGIN_REPO=<owner>/<リポジトリ>` を設定します。指定するリポジトリには、Gasho.Plugins と同じ形式のリリース（`catalog.json`）が必要です

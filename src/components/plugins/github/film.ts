@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { beside } from "../kit/look.ts";
 
@@ -11,8 +12,7 @@ const typed = typing(request, 60);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "失敗した原因をログの末尾で見つける",
-			about: "失敗したジョブは、最初から開いた状態で表示されます。",
+			name: text("plugins-github-film-log"),
 			length: 7200,
 			beats: [
 				{ at: 0, moment: "runs", look: beside },
@@ -21,8 +21,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "修正を指示して、成功するまで見届ける",
-			about: "新しい実行もパネルに表示され、終わると結果に変わります。",
+			name: text("plugins-github-film-fix"),
 			length: 15600 + typed,
 			beats: [
 				{ at: 0, moment: "read", look: { at: "log", zoom: 2.5, phone: 1 } },

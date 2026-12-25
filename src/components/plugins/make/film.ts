@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { text } from "../../../texts.ts";
 import { film, typing } from "../../film/script.ts";
 import { another, build, link, requests } from "./sample.ts";
 
@@ -18,8 +19,7 @@ const linked = typing(link, COMMAND);
 export const { scenes, still, during } = film(
 	[
 		{
-			name: "よく使う指示を配列に書く",
-			about: "配列に書いた数だけ、ボタンが作られます。",
+			name: text("plugins-own-film-write"),
 			length: 5000 + typed + built,
 			beats: [
 				{ at: 0, moment: "empty" },
@@ -32,8 +32,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "ビルドして Gasho にインストールする",
-			about: "会話の下にボタンが表示され、押すと指示が送信されます。",
+			name: text("plugins-own-film-install"),
 			length: 9400 + linked,
 			beats: [
 				{ at: 0, moment: "linking" },
@@ -45,8 +44,7 @@ export const { scenes, still, during } = film(
 			],
 		},
 		{
-			name: "保存するとすぐに反映される",
-			about: "ページを再読み込みしなくても、表示が更新されます。",
+			name: text("plugins-own-film-save"),
 			length: 7300 + more,
 			beats: [
 				{ at: 0, moment: "ready" },

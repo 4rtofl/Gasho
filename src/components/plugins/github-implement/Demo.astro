@@ -7,6 +7,7 @@ import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import Plus from "@lucide/astro/icons/plus";
 import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
@@ -33,7 +34,7 @@ const states: Is[] = [
 	still={still}
 	size={WINDOW}
 	phone={[520, 720]}
-	label="セッションの隣のタブ #42 で PR を開くと、mio がコードの行に付けたコメントが差分と一緒に表示される。会話に戻って修正を指示すると、mio の承認が届いてタブに 1 と表示される。マージすると「worktree とセッションを削除」が表示され、削除するとサイドバーから login-error がなくなる"
+	label={text("plugins-github-implement-film")}
 >
 	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "gone"])}>
 		<div class="kit-tabs" {...during(["talking", "removed"])}>

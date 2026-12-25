@@ -37,14 +37,14 @@ npm run translations  # 訳のない文を、言語ごとに表示する
 | インストールのコマンド                    | `src/install.ts`                                                                                                                                                                                                   |
 | トップページの 6 つの項目                 | `src/components/home/topics.ts`。円の図の名前と線の順番にも使われる。`index.astro` のセクションの見出しにも同じ名前を入れる（ないとビルドが失敗する）。並べ替える場合は、セクションの順番も合わせる                |
 | トップページの動画に表示するアプリの画面  | `src/components/window/`。動作の順番と時間は `scenes.ts`                                                                                                                                                           |
-| その他のページ                            | `src/pages/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）                                                                                                                 |
+| その他のページ                            | `src/pages/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）。文は `src/locales/ja/<ページ名>.ftl`（ないページは、まだコードにある）                                         |
 | 図に表示する架空の worktree・PR・マシン   | `src/components/home/sample.ts`・`board.ts`。すべての図で共通                                                                                                                                                      |
 | よくある質問                              | `src/locales/ja/faq.ftl`。書き方は「[サイトの文を編集する](#サイトの文を編集する)」を参照。質問の順番は `src/components/faq/questions.ts`                                                                          |
 | Docs                                      | `docs/`。書き方は「[Docs を編集する](#docs-を編集する)」を参照                                                                                                                                                     |
 | エージェント向けの一覧                    | `src/pages/llms.txt.ts`。Docs の一覧は `docs/` から生成し、Markdown も `/docs/<ファイル名>.md` で配信する                                                                                                          |
 | 検索で見つからない語                      | `src/components/docs/search.ts` の `also` に言い換えを追加する                                                                                                                                                     |
 | Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
-| プラグインの一覧と個別ページ              | `src/components/plugins/catalog.ts` と、同じフォルダーにあるプラグインごとのフォルダー                                                                                                                             |
+| プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-make.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
 | ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` にも追加する                                                                                    |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
@@ -102,7 +102,7 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 
 ## サイトの文を編集する
 
-「よくある質問」と、ヘッダー・メニュー・フッターの文は、`src/locales/ja/` の `.ftl` ファイル（[Fluent](https://projectfluent.org/)）に、識別子を付けて記述します。ほかのページの文は、まだ各ページのコードにあります。
+サイトの文は、`src/locales/ja/` の `.ftl` ファイル（[Fluent](https://projectfluent.org/)）に、ページごとに分け、識別子を付けて記述します。まだ移していないページの文は、各ページのコードにあります。
 
 ```ftl
 # @until 4rtofl/Gasho.Epic#1565
@@ -183,13 +183,14 @@ v1.122:
 | ----------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | サイドバーの再描画の時間 3.8 ms・選択行の移動の時間 1.26 ms | `docs/spec.md`                                                      | [4rtofl/Gasho.GPUI#329](https://github.com/4rtofl/Gasho.GPUI/pull/329) の計測結果      |
 | 対応 OS の条件（glibc と Ubuntu のバージョンを除く）        | `download.astro`・`docs/getting-started.md`・`screen/Stop.astro`    | Gasho.GPUI の README の「リリース」と、Gasho.Senju の README                           |
+| エージェントを実行できる OS                                 | `src/locales/ja/machines.ftl`・`docs/getting-started.md`            | Gasho.Daemon の README                                                                 |
 | インストールのコマンド                                      | `src/install.ts`                                                    | 各リポジトリの `scripts/install.sh`                                                    |
 | 登録コードの使用回数 1 回                                   | `download.astro`・`how-it-works.astro`・`home/Begin.astro`・`docs/` | Gasho.Hub の `go/internal/auth/auth.go`                                                |
 | 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                                | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                                      | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
 | LAN の外にあるマシンへのインストール手順                    | `download.astro`・`docs/troubleshooting.md`                         | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
-| 画面操作の記録が 2 つのファイルに分かれること               | `screen.astro`・`screen/Left.astro`・`docs/uninstall.md`            | Gasho.Senju の `core/src/record.rs`                                                    |
-| エージェントごとの対応表（1.128）                           | `agents/agents.ts`                                                  | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`          | Gasho.Senju の `core/src/record.rs`                                                    |
+| エージェントごとの対応表（1.128）                           | `docs/usage.md`・`agents/Differences.astro`                         | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`                     | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
 
 「記載箇所」の `home/`・`download/` などは、`src/components/` の中のフォルダーです。

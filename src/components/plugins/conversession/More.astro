@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // How the time of a meeting goes (`phaseOf`: 35%, 45%, 20%), to scale, and what happens in each part.
+import { text } from "../../../texts.ts";
 import More from "../kit/More.astro";
 
 const minutes = 15;
@@ -12,22 +13,17 @@ const clock = (share: number) => {
 	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 const phases = [
-	{ name: "序盤", from: 0, to: 0.35, does: "最初に全員がほかの意見を見ずに答え、そのあと論点と案を出し合う。" },
-	{
-		name: "中盤",
-		from: 0.35,
-		to: 0.8,
-		does: "意見が分かれた点を掘り下げる。必要に応じて Web を検索する。",
-	},
-	{ name: "終盤", from: 0.8, to: 1, does: "合意できる点と残る論点を整理する。" },
+	{ name: text("plugins-conversession-first"), from: 0, to: 0.35, does: text("plugins-conversession-first-does") },
+	{ name: text("plugins-conversession-middle"), from: 0.35, to: 0.8, does: text("plugins-conversession-middle-does") },
+	{ name: text("plugins-conversession-late"), from: 0.8, to: 1, does: text("plugins-conversession-late-does") },
 ];
 const ends = [
-	{ name: "ラスト1周", does: "発言の少ない AI から順に、1 回ずつまとめを述べる。" },
-	{ name: "議事録", does: "合意点、対立点、未解決の論点、次にすることを書き出す。" },
+	{ name: text("plugins-conversession-round"), does: text("plugins-conversession-round-does") },
+	{ name: text("plugins-conversession-minutes"), does: text("plugins-conversession-minutes-does") },
 ];
 ---
 
-<More title="15 分の会議の流れ" text="制限時間は変更できます（初期設定は 15 分）。AI が話す内容は序盤・中盤・終盤で変わり、時間になると最後のまとめと議事録の作成に進みます。">
+<More title={text("plugins-conversession-time")} says={text("plugins-conversession-time-says")}>
 	<div class="meeting">
 		<ol class="phases">
 			{
@@ -36,7 +32,7 @@ const ends = [
 				))
 			}
 		</ol>
-		<ol class="ends">{ends.map(({ name, does }) => <li><b>{name}</b><small>時間終了後</small><p>{does}</p></li>)}</ol>
+		<ol class="ends">{ends.map(({ name, does }) => <li><b>{name}</b><small>{text("plugins-conversession-after")}</small><p>{does}</p></li>)}</ol>
 	</div>
 </More>
 
@@ -83,7 +79,6 @@ const ends = [
 	}
 	li p {
 		margin-top: 8px;
-		color: var(--ink-soft);
 		font-size: 14px;
 		line-height: 1.8;
 	}

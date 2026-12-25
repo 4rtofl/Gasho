@@ -56,12 +56,6 @@ const started = happenings.filter((happening) => happening.minutes).length;
 			}
 		</ol>
 	</div>
-	<ul class="marks" aria-label="凡例">
-		<li><i class="met"></i>条件に一致したイベント</li>
-		<li><i></i>条件に一致しないイベント</li>
-		<li><i class="busy"></i>作業中のセッション</li>
-		<li><i class="done"></i>完了したセッション</li>
-	</ul>
 </div>
 
 <script>
@@ -352,42 +346,6 @@ const started = happenings.filter((happening) => happening.minutes).length;
 		opacity: 0.5;
 	}
 
-	.marks {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 24px;
-		margin: 0;
-		padding: 12px 24px;
-		border-top: 1px solid var(--rule);
-		color: var(--ink-soft);
-		font-size: 13px;
-		list-style: none;
-	}
-	.marks li {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-	.marks i {
-		forced-color-adjust: none;
-		width: 9px;
-		height: 9px;
-		border: 1.3px solid var(--ink-soft);
-		border-radius: 50%;
-	}
-	.marks .met {
-		border-color: var(--ink);
-		background: var(--ink);
-	}
-	.marks .busy {
-		border-color: var(--busy);
-		background: var(--busy);
-	}
-	.marks .done {
-		border-color: var(--idle);
-		background: var(--idle);
-	}
-
 	/* Where the words of the day do not fit beside each other, it goes down the page, and each result is under what started it. */
 	@media (max-width: 1180px) {
 		.controls {
@@ -412,9 +370,6 @@ const started = happenings.filter((happening) => happening.minutes).length;
 			display: none;
 		}
 		.lane {
-			padding: 12px 16px;
-		}
-		.marks {
 			padding: 12px 16px;
 		}
 		.reaction {

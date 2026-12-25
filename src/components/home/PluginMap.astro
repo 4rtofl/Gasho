@@ -4,23 +4,24 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Switches for the plugins, and the screen of a session that they put their parts in, each framed and at the end of a
-// line from its switch. What a theme does shows next to the colors from before it: it goes over all of the screen, and
-// then back to a part of it.
+// line from its switch.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleDot from "@lucide/astro/icons/circle-dot";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
+import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
 import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
+import { browserOnly, type PluginId } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
 import { menu } from "../window/menu.ts";
 import { repositories } from "./sample.ts";
 
 /** They go on one after another. As drawn, all of them are on. */
-const plugins = [
+const plugins: { id: PluginId; name: string; does: string; short: string; length: number }[] = [
 	{
 		id: "word-meaning",
 		name: "Word Meaning",
@@ -36,19 +37,23 @@ const plugins = [
 		length: 3200,
 	},
 	{
-		id: "ayu-dark",
-		name: "ayu Dark",
-		does: text("home-plugins-theme-does"),
-		short: text("home-plugins-theme"),
-		length: 5400,
+		id: "ok",
+		name: "OK",
+		does: text("home-plugins-next-does"),
+		short: text("home-plugins-next"),
+		length: 4400,
 	},
 ];
-const part = (id: string) => ({
+const part = (id: PluginId) => ({
 	"data-plugin": id,
 	"data-short": plugins.find((plugin) => plugin.id === id)?.short,
 });
+/** Those that the app does not show yet have a mark. */
+const away = browserOnly().map(({ id }) => id);
 /** The sentence around the word that has its meaning over it. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
+/** What could be sent next. */
+const offers = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("plugins-ok-card-others")];
 const { settings } = menu();
 ---
 
@@ -59,8 +64,8 @@ const { settings } = menu();
 				plugins.map(({ id, name, does, short, length }) => (
 					<label>
 						<i class="line" data-film-scene data-length={length} aria-hidden="true" />
-						<input type="checkbox" role="switch" name={id} checked aria-label={text("home-plugins-switch", { short, does, name })} />
-						<span class="short">{short}</span>
+						<input type="checkbox" role="switch" name={id} checked aria-label={text("home-plugins-switch", { short, does, name })} aria-describedby={away.includes(id) ? `${id}-where` : undefined} />
+						<span class="short">{short}{away.includes(id) && <small id={`${id}-where`}>{text("home-browser-only")}</small>}</span>
 						<span class="switch" aria-hidden="true" />
 					</label>
 				))
@@ -69,57 +74,53 @@ const { settings } = menu();
 	</div>
 
 	<svg class="wires" aria-hidden="true"></svg>
-	<div class="frame" style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
+	<div class="frame" style={asStyle(themes.gasho)}>
 	<div class="app" role="img" aria-label={text("home-plugins-picture")}>
-		{
-			[false, true].map((themed) => (
-				<div class:list={["screen", { themed }]} aria-hidden="true">
-					<div class="sidebar">
-						<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
-						{[menu().home, menu().terminals, menu().plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
-						<span class="menu"><settings.icon size={15} />{settings.label}</span>
-						<div class="list">
-							<span class="heading">worktree</span>
-							{
-								repositories.map(({ name, worktrees }) => (
-									<>
-										<span class="repository"><ChevronDown size={12} />{name}<Plus size={13} /></span>
-										{worktrees.map(({ name, busy }) => (
-											<span class:list={["row", { chosen: name === "login-error" }]}><i class:list={{ busy: busy && name !== "login-error" }} />{name}</span>
-										))}
-									</>
-								))
-							}
-						</div>
-					</div>
+		<div class="screen" aria-hidden="true">
+			<div class="sidebar">
+				<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
+				{[menu().home, menu().terminals, menu().plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
+				<span class="menu"><settings.icon size={15} />{settings.label}</span>
+				<div class="list">
+					<span class="heading">worktree</span>
+					{
+						repositories.map(({ name, worktrees }) => (
+							<>
+								<span class="repository"><ChevronDown size={12} />{name}<Plus size={13} /></span>
+								{worktrees.map(({ name, busy }) => (
+									<span class:list={["row", { chosen: name === "login-error" }]}><i class:list={{ busy: busy && name !== "login-error" }} />{name}</span>
+								))}
+							</>
+						))
+					}
+				</div>
+			</div>
 
-					<div class="main">
-						<div class="tabs">
-							<History size={15} />
-							<span class="tab open"><i />{text("sample-login-error")}<X size={13} /></span>
-							<span class="tab other"><i />{text("sample-review")}<X size={13} /></span>
-							<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
-							<Plus size={15} />
-						</div>
-						<div class="header">
-							<div><b>{text("sample-login-error")}</b><small>mac-mini · /work/login-error</small></div>
-						</div>
-						<div class="page">
-							<small>{text("app-prompt", { count: 2, time: "11:09" })}</small>
-							<p>{text("window-login-ask")}</p>
-							<div class="answer">
-								<div class="from"><b>Claude</b><small>{text("window-done", { time: "11:31", minutes: 22 })}</small></div>
-								<strong set:html={html("home-plugins-answer")} />
-								<p>{beforeWord}<span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
-								<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
-							</div>
-						</div>
-						<div class="composer">{text("app-continue")}<span><ArrowUp size={16} /></span></div>
+			<div class="main">
+				<div class="tabs">
+					<History size={15} />
+					<span class="tab open"><i />{text("sample-login-error")}<X size={13} /></span>
+					<span class="tab other"><i />{text("sample-review")}<X size={13} /></span>
+					<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
+					<Plus size={15} />
+				</div>
+				<div class="header">
+					<div><b>{text("sample-login-error")}</b><small>mac-mini · /work/login-error</small></div>
+				</div>
+				<div class="page">
+					<small>{text("app-prompt", { count: 2, time: "11:09" })}</small>
+					<p>{text("window-login-ask")}</p>
+					<div class="answer">
+						<div class="from"><b>Claude</b><small>{text("window-done", { time: "11:31", minutes: 22 })}</small></div>
+						<strong set:html={html("home-plugins-answer")} />
+						<p>{beforeWord}<span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
+						<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
+						<div class="part offers" {...part("ok")}><Sparkles size={14} />{offers.map((offer, i) => <span><small>{i + 1}</small>{offer}</span>)}</div>
 					</div>
 				</div>
-			))
-		}
-		<div class="part theme" aria-hidden="true" {...part("ayu-dark")}></div>
+				<div class="composer">{text("app-continue")}<span><ArrowUp size={16} /></span></div>
+			</div>
+		</div>
 
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>
@@ -136,8 +137,7 @@ const { settings } = menu();
 	const frame = plugins?.querySelector<HTMLElement>(".frame");
 	const switches = [...document.querySelectorAll<HTMLInputElement>(".switches input")].map((input) => ({
 		input,
-		/** On the screen as it was, and on the one with the theme. */
-		parts: [...document.querySelectorAll<HTMLElement>(`[data-plugin="${input.name}"]`)],
+		part: document.querySelector<HTMLElement>(`[data-plugin="${input.name}"]`),
 	}));
 	type Switch = (typeof switches)[number];
 
@@ -199,36 +199,28 @@ const { settings } = menu();
 				.finished.then(() => path.remove());
 		}
 	}
-	function show({ input, parts }: Switch) {
-		for (const part of parts) part.hidden = !input.checked;
+	function show({ input, part }: Switch) {
+		if (part) part.hidden = !input.checked;
 	}
 	/** On a narrow screen, there is no room for the line. */
 	const wide = matchMedia("(min-width: 861px)");
 	function turnOn(plugin: Switch) {
-		const { input, parts } = plugin;
-		const [first] = parts;
+		const { input, part } = plugin;
+		if (!part) return;
 		input.checked = true;
 		show(plugin);
 		const knob = input.parentElement?.querySelector(".switch");
-		const draws = wide.matches && knob && first;
+		const draws = wide.matches && knob;
 		if (draws) {
-			wire(knob, first);
-			for (const part of parts) part.hidden = true;
+			wire(knob, part);
+			part.hidden = true;
 		}
 		setTimeout(
 			() => {
 				show(plugin);
 				if (!input.checked) return;
-				for (const part of parts) {
-					if (part.matches(".theme")) {
-						app?.classList.remove("spreads");
-						void app?.offsetWidth;
-						app?.classList.add("spreads");
-						continue;
-					}
-					part.animate({ opacity: [0, 1], translate: ["0 6px", "none"] }, { duration: 320, easing: "ease-out" });
-					part.animate({ boxShadow: ["0 0 0 7px #ffffff59", "0 0 0 7px #fff0"] }, { duration: 800 });
-				}
+				part.animate({ opacity: [0, 1], translate: ["0 6px", "none"] }, { duration: 320, easing: "ease-out" });
+				part.animate({ boxShadow: ["0 0 0 7px #ffffff59", "0 0 0 7px #fff0"] }, { duration: 800 });
 			},
 			draws ? DRAW - 60 : 0,
 		);
@@ -270,11 +262,6 @@ const { settings } = menu();
 </script>
 
 <style>
-	@property --from {
-		syntax: "<length-percentage>";
-		inherits: true;
-		initial-value: 0px;
-	}
 	.plugins {
 		position: relative;
 	}
@@ -325,6 +312,15 @@ const { settings } = menu();
 		line-height: 1.6;
 		white-space: nowrap;
 	}
+	.short small {
+		margin-left: 8px;
+		padding: 2px 8px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 6px;
+		color: var(--ink-soft);
+		font-size: 12px;
+		vertical-align: 1px;
+	}
 	.switch {
 		width: 34px;
 		height: 20px;
@@ -357,10 +353,6 @@ const { settings } = menu();
 	.app {
 		--wire: #fff;
 		--sidebar: 216px;
-		/* Where the screen with the theme begins, left of the word that is explained: after the space next to the page
-		   (.page), and the half of a line in it. */
-		--begins: calc(var(--sidebar) + max(0px, (100% - var(--sidebar) - 680px) / 2) + 236px);
-		--from: var(--begins);
 		position: relative;
 		overflow: hidden;
 		border-radius: 14px;
@@ -371,7 +363,7 @@ const { settings } = menu();
 	.screen {
 		isolation: isolate;
 		display: flex;
-		height: 460px;
+		height: 500px;
 		background: var(--paper);
 		color: var(--text);
 	}
@@ -385,24 +377,7 @@ const { settings } = menu();
 		pointer-events: none;
 		content: "";
 	}
-	/* The theme of vscode-ayu, on the same screen over the other one. */
-	.themed {
-		position: absolute;
-		inset: 0;
-		clip-path: inset(0 0 0 var(--from));
-		--paper: var(--ayu-paper);
-		--side: var(--ayu-side);
-		--surface: var(--ayu-surface);
-		--raised: var(--ayu-raised);
-		--hover: var(--ayu-hover);
-		--edge: var(--ayu-edge);
-		--text: var(--ayu-text);
-		--soft: var(--ayu-soft);
-		--primary: var(--ayu-primary);
-		--on-primary: var(--ayu-on-primary);
-	}
-	[hidden],
-	.app:has(> .theme[hidden]) .themed {
+	[hidden] {
 		display: none !important;
 	}
 	.part {
@@ -427,50 +402,6 @@ const { settings } = menu();
 	}
 	.items::before {
 		bottom: -12px;
-	}
-	.theme {
-		position: absolute;
-		inset: 0 0 0 var(--from);
-		z-index: 1;
-		border: 1.5px solid #fff;
-		border-radius: 0 14px 14px 0;
-		outline: none;
-	}
-	/* On its edge, between the answer and the field below it. */
-	.theme::before {
-		bottom: 76px;
-		left: -1px;
-		translate: -50%;
-	}
-	.spreads {
-		animation: theme-spreads 2.8s cubic-bezier(0.5, 0, 0.2, 1);
-	}
-	/* Not over the text that is at the edge of the whole screen. */
-	.spreads > .theme::before {
-		animation: theme-named 2.8s;
-	}
-	.plugins[data-playing][data-paused] .spreads,
-	.plugins[data-playing][data-paused] .spreads > .theme::before {
-		animation-play-state: paused;
-	}
-	@keyframes theme-spreads {
-		from {
-			--from: 100%;
-		}
-		35%,
-		60% {
-			--from: 0%;
-		}
-	}
-	@keyframes theme-named {
-		10%,
-		80% {
-			opacity: 1;
-		}
-		20%,
-		70% {
-			opacity: 0;
-		}
 	}
 	.app :is(b, strong) {
 		font-weight: 600;
@@ -667,6 +598,32 @@ const { settings } = menu();
 		box-shadow: 0 6px 16px #0009;
 		line-height: 1.65;
 	}
+	/* As high as the space that it leaves while it is away, so that the figure keeps its height. */
+	.offers {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		width: max-content;
+		height: 36px;
+		margin-top: 12px;
+		padding: 0 7px 0 10px;
+		color: var(--soft);
+		white-space: nowrap;
+	}
+	.answer:has(> .offers[hidden]) {
+		margin-bottom: 48px;
+	}
+	.offers > span {
+		padding: 1px 11px;
+		border: 1px solid var(--edge);
+		border-radius: 13px;
+		background: var(--paper);
+		color: var(--text);
+		font-size: 12.5px;
+	}
+	.offers small {
+		margin-right: 7px;
+	}
 	.composer {
 		display: flex;
 		align-items: center;
@@ -694,7 +651,6 @@ const { settings } = menu();
 	@media (max-width: 1140px) {
 		.app {
 			--sidebar: 184px;
-			--begins: calc(var(--sidebar) + max(0px, (100% - var(--sidebar) - 680px) / 2) + 226px);
 		}
 		.page {
 			padding-inline: 18px;
@@ -726,6 +682,13 @@ const { settings } = menu();
 			text-wrap: balance;
 			white-space: normal;
 		}
+		.short small {
+			margin: 0;
+			padding: 0;
+			border: 0;
+			font-size: 10.5px;
+			font-weight: 450;
+		}
 		:checked ~ .short {
 			box-shadow: inset 0 0 0 1.5px var(--ink);
 			color: var(--ink);
@@ -739,25 +702,8 @@ const { settings } = menu();
 		.frame {
 			margin-top: 12px;
 		}
-		/* The theme is below the edge here, and that is over the answer. */
-		.app {
-			--begins: 173px;
-		}
 		.screen {
 			height: auto;
-		}
-		.themed {
-			clip-path: inset(var(--from) 0 0 0);
-		}
-		.theme {
-			inset: var(--from) 0 0;
-			border-radius: 0 0 14px 14px;
-		}
-		.theme::before {
-			top: -9px;
-			bottom: auto;
-			left: 14px;
-			translate: none;
 		}
 		.tabs,
 		.header {
@@ -781,6 +727,16 @@ const { settings } = menu();
 		}
 		.answer:has(.meaning:not([hidden])) ul {
 			visibility: hidden;
+		}
+		/* Below the meaning, which is higher than the list. */
+		.offers {
+			margin-top: 28px;
+		}
+		.answer:has(> .offers[hidden]) {
+			margin-bottom: 64px;
+		}
+		.offers > :nth-child(n + 4) {
+			display: none;
 		}
 		.composer {
 			width: calc(100% - 24px);

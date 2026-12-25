@@ -1,0 +1,206 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the sidebar has while the settings are open (`render_sidebar_list` of Gasho.GPUI): it lies over the one of the
+// window. What it says of the version is left out, since that would soon be an old one.
+import Bell from "@lucide/astro/icons/bell";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import CodeXml from "@lucide/astro/icons/code-xml";
+import Info from "@lucide/astro/icons/info";
+import PanelLeft from "@lucide/astro/icons/panel-left";
+import Puzzle from "@lucide/astro/icons/puzzle";
+import Search from "@lucide/astro/icons/search";
+import Settings from "@lucide/astro/icons/settings";
+import SquareTerminal from "@lucide/astro/icons/square-terminal";
+import Type from "@lucide/astro/icons/type";
+import { text } from "../../../texts.ts";
+import type { When } from "../../film/script.ts";
+
+interface Props {
+	when: When;
+	/** 「一般」 is open first, and then 「表示」. Without them, it is 「表示」 all the time. */
+	general?: When;
+	display?: When;
+	/** The names of the plugins that have settings. */
+	plugins?: string;
+}
+interface Row {
+	icon: typeof Settings;
+	/** Of its tile. */
+	color: string;
+	name: string;
+	/** What it is set to. */
+	is?: string;
+	open?: When | undefined;
+	spot?: string;
+}
+const { when, general, display = {}, plugins } = Astro.props;
+const ofAgent = (agent: string) => text("plugins-kit-settings-agent-is", { agent });
+const groups: { title?: string; rows: Row[] }[] = [
+	{
+		rows: [
+			{
+				icon: Settings,
+				color: "#525252",
+				name: text("plugins-kit-settings-general"),
+				is: text("plugins-kit-settings-general-is"),
+				open: general,
+			},
+			{
+				icon: Type,
+				color: "#0084d1",
+				name: text("plugins-kit-settings-display"),
+				is: text("plugins-kit-settings-display-is"),
+				open: display,
+				spot: "settings-display",
+			},
+			{
+				icon: Bell,
+				color: "#ec003f",
+				name: text("plugins-kit-settings-notices"),
+				is: text("plugins-kit-settings-notices-is"),
+			},
+		],
+	},
+	{
+		title: text("plugins-kit-settings-agents"),
+		rows: [
+			{ icon: SquareTerminal, color: "#ca3500", name: "Claude Code", is: ofAgent("Claude Code") },
+			{ icon: CodeXml, color: "#007a55", name: "Codex", is: ofAgent("Codex") },
+		],
+	},
+	{
+		rows: [
+			{
+				icon: PanelLeft,
+				color: "#7f22fe",
+				name: text("plugins-kit-settings-sidebar"),
+				is: text("plugins-kit-settings-sidebar-is"),
+			},
+			...(plugins ? [{ icon: Puzzle, color: "#a800b7", name: text("app-plugins"), is: plugins }] : []),
+		],
+	},
+	{ rows: [{ icon: Info, color: "#525252", name: text("plugins-kit-settings-version") }] },
+];
+---
+
+<div class="menu-of" {...when}>
+	<i class="all" data-spot="settings-menu"></i>
+	<p class="back" data-spot="settings-back"><ChevronLeft />{text("plugins-kit-settings-back")}</p>
+	<b>{text("app-settings")}</b>
+	<p class="find"><Search />{text("plugins-kit-settings-find")}</p>
+	{
+		groups.map(({ title, rows }) => (
+			<div class="group">
+				{title && <small>{title}</small>}
+				{rows.map(({ icon: Icon, color, name, is, open, spot }) => (
+					<p class="entry" data-spot={spot}>
+						{open && <i class="open" {...open} />}
+						<i class="tile" style={`background: ${color}`}><Icon /></i>
+						<span>{name}{is && <span class="is">{is}</span>}</span>
+					</p>
+				))}
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.menu-of {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		padding: 0 calc(8 * var(--u));
+		background: var(--side);
+	}
+	.menu-of > b {
+		display: block;
+		padding: 0 calc(10 * var(--u)) calc(8 * var(--u));
+		color: var(--text);
+		font-size: calc(18 * var(--u));
+		font-weight: 600;
+	}
+	/* All of it, for the camera. A phone has no room for it beside the screen. */
+	.all {
+		position: absolute;
+		inset: 0 0 auto;
+		height: calc(300 * var(--u));
+		pointer-events: none;
+	}
+	.back,
+	.find,
+	.entry {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+	}
+	.back {
+		height: calc(56 * var(--u));
+		padding: 0 calc(10 * var(--u));
+	}
+	.find {
+		--icon: 15;
+		gap: calc(8 * var(--u));
+		height: calc(36 * var(--u));
+		margin-bottom: calc(8 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		font-size: calc(13 * var(--u));
+	}
+	.group {
+		display: grid;
+		gap: calc(2 * var(--u));
+		margin-top: calc(4 * var(--u));
+	}
+	small {
+		display: block;
+		padding: calc(16 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u));
+		color: var(--dim, var(--soft));
+		font-size: calc(12 * var(--u));
+	}
+	.entry {
+		position: relative;
+		gap: calc(8 * var(--u));
+		height: calc(44 * var(--u));
+		padding: 0 calc(6 * var(--u));
+		line-height: calc(20 * var(--u));
+		white-space: nowrap;
+	}
+	/* Behind the letters of its entry, which it makes white. */
+	.open {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: calc(10 * var(--u));
+		background: var(--hover);
+	}
+	.entry:has(> .open:not([hidden])) {
+		z-index: 0;
+		color: var(--text);
+	}
+	.is {
+		display: block;
+		color: var(--dim, var(--soft));
+		font-size: calc(11 * var(--u));
+		line-height: calc(16 * var(--u));
+	}
+	.tile {
+		--icon: 16;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(28 * var(--u));
+		height: calc(28 * var(--u));
+		border-radius: calc(8 * var(--u));
+		color: #fff;
+	}
+	@container (max-width: 560px) {
+		.all {
+			display: none;
+		}
+	}
+</style>

@@ -48,16 +48,13 @@ window-login-step-fix = Fix the error
 window-login-step-tests = Add tests
 window-login-step-pull = Open a PR
 window-login-step-ci = Wait for CI
-window-login-cause = With a wrong password, <code>LoginForm</code> read <code>undefined</code> and crashed.
+window-login-cause = With a wrong password, <code>LoginForm</code> read { $word } and crashed.
 window-login-fix-shows = Shows an error message below the field
 window-login-fix-tests = Added 2 tests for a wrong password
 window-login-reports = I’ll report the result when CI finishes.
 window-login-waits = CI for PR #42 to finish
 window-login-then = Report the CI result
 
-window-plugins-search = Search by name or feature
-window-plugins-installed = Installed
-window-plugins-updates = Updates
 window-plugins-links = Integrations
 window-plugins-work = Work management
 window-plugins-watch = Monitoring
@@ -65,10 +62,6 @@ window-plugins-look = Appearance
 window-plugins-tools = Developer tools
 window-plugins-themes = Themes
 window-plugins-others = Other
-window-plugins-permissions = { $count ->
-    [one] { $count } action
-   *[other] { $count } actions
-}
 
 window-board-reloaded = Reloaded <b>my-board</b>. { $count ->
     [one] { $count } card has moved to another column.
@@ -111,7 +104,6 @@ window-home-names = { $first }, { $second }, and { $count } more
 window-home-none = None
 window-home-sessions = Sessions
 window-home-form = Form wording
-window-home-waits = Waiting for an answer to a question
 window-home-machine = { $system } • Connected • { $sessions ->
     [one] { $sessions } session
    *[other] { $sessions } sessions

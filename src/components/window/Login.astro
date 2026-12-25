@@ -5,6 +5,7 @@
 
 // The session of the first scene: the agent goes through its steps, and answers with a pull request.
 import { html, text } from "../../texts.ts";
+import Word from "../plugins/word-meaning/Word.astro";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
 import Progress from "./Progress.astro";
@@ -14,6 +15,8 @@ import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 
 const { during } = story();
+/** The sentence around the word that a plugin explains. */
+const [beforeWord, afterWord] = html("window-login-cause", { word: "|" }).split("|");
 const steps = [
 	{
 		name: text("window-login-step-cause"),
@@ -85,7 +88,18 @@ const steps = [
 		<Turn heading={text("app-prompt", { count: 2, time: "11:09" })}>{requests().fix}</Turn>
 		<div class="answered">
 			<Answer state={text("window-working-since", { time: "11:22" })} conclusion={text("sample-login-error-answer")}>
-				<p set:html={html("window-login-cause")} />
+				<p>
+					<Fragment set:html={beforeWord} /><code><Word
+						spot="word"
+						word="undefined"
+						meaning={text("home-plugins-word")}
+						back={42}
+						selected={during(["selecting", "calm"])}
+						offer={during(["selected", "wondering"])}
+						asking={during(["wondering", "told"])}
+						told={during(["told", "calm"])}
+					/></code><Fragment set:html={afterWord} />
+				</p>
 				<ul>
 					<li>{text("window-login-fix-shows")}</li>
 					<li>{text("window-login-fix-tests")}</li>
@@ -146,8 +160,8 @@ const steps = [
 	.end {
 		position: relative;
 	}
-	/* Back from another screen, all of it is there at once. */
-	:global(.film[data-moment="back"]) .end :global(*) {
+	/* Back from another screen, all of it is there at once. Only what the plugin shows comes later. */
+	:global(.film[data-scene]:not([data-scene="0"])) .end :global(:not(.word, .word *)) {
 		animation: none !important;
 	}
 	/* What the camera looks at: the answer and the steps, without the title above. */

@@ -93,6 +93,7 @@ const depths = [
 					<Fragment slot="says">{text("customize-parts-says", { count: plugins.length })}</Fragment>
 				</SectionHead>
 				<div class="inline"><Written depth={2} /></div>
+				<p set:html={html("customize-parts-before")} />
 				{away.length > 0 && <p set:html={html("customize-parts-browser", { these })} />}
 				<p><a href="/plugins/">{text("customize-parts-link")}</a></p>
 			</section>
@@ -117,7 +118,7 @@ const depths = [
 					{text("customize-own")}
 					<Fragment slot="says">{text("customize-own-says")}</Fragment>
 				</SectionHead>
-				{!typescriptInApp && <p class="tags"><span>{text("customize-browser-only")}</span></p>}
+				{!typescriptInApp && <p class="tags"><span>{text("customize-own-only")}</span></p>}
 				<div class="inline"><Written depth={4} /></div>
 				<p><a href="/docs/plugins/#プラグインを作る">{text("customize-own-link")}</a></p>
 			</section>
@@ -214,6 +215,9 @@ const depths = [
 	}
 	.text section > :global(.code) {
 		margin-top: 14px;
+	}
+	.text section > p :global(code) {
+		white-space: nowrap;
 	}
 	.text section > p :global(a) {
 		text-decoration: underline 1px var(--rule-strong);

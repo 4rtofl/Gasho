@@ -6,7 +6,7 @@
 
 customize-about = 配色の変更から、プラグインの追加と自作、アプリ本体のコードの書き換えまで、Gasho をカスタマイズする 5 つの方法を、画面の見本を変えながら紹介します。
 customize-heading = 配色からアプリ本体まで<br>自分で変えられる
-customize-ways = 手軽なものから順に、5 つの方法があります。
+customize-ways = 方法は 5 つあります。下に進むほど、変えられる範囲が広がります。
 
 ## The list of the five, under the window. The names are the headings of the sections, too.
 
@@ -40,24 +40,27 @@ customize-color-says = 配色を JSON ファイルに書くと、アプリとブ
 # What the buttons with the names of the themes are for, for screen readers.
 customize-color-choices = ベースにする配色
 customize-color-how = <code>my-theme/gasho-plugin.json</code> に保存し、Gasho サーバーのマシンで次のコマンドを実行します。
-customize-color-before = 使用中のテーマがある場合は、先に無効にします。
+customize-color-before = 使用中のテーマがある場合は、先にアプリの「プラグイン」で無効にします。
 
 # { $count }: the plugins of the catalog.
 customize-parts-says = カタログの { $count } 個から選んで入れると、再起動せずに画面に追加されます。
+customize-parts-before = 先に、Gasho サーバーのマシンで <code>gh auth login</code> を実行しておきます。
 # { $these }: customize-parts-all, or the names of those that the app does not show yet.
 # @until 4rtofl/Gasho.Epic#1678
 customize-parts-browser = { $these }は、今のところ<a href="/faq/#browser">ブラウザーで開いた Gasho</a> でだけ動きます。
-customize-parts-all = この { $count } つ
+customize-parts-all = 見本に出ている { $count } つ
 customize-parts-link = プラグインの一覧を見る
 
-customize-rules-says = カンバンのカードをどの列に置くかを、Claude に指示して変えられます。
+customize-rules-says = カンバンのプラグインでは、カードをどの列に置くかを、Claude に指示して変えられます。
 customize-rules-choices = Claude への指示
 customize-rules-link = カンバンのプラグインを見る
 
-customize-own-says = 画面は React と TypeScript で書き、保存するたびに表示が更新されます。
-customize-own-link = この「変更」ボタンの作り方を見る
+customize-own-says = React と TypeScript で書くと、保存するたびに表示が更新されます。
+customize-own-link = プラグインの作り方を見る
+# @until 4rtofl/Gasho.Epic#1678
+customize-own-only = TypeScript はブラウザーのみ
 
-customize-code-says = 作業中を示すオレンジ色のように、プラグインで変えられない部分も変えられます。
+customize-code-says = 作業中を示すオレンジ色など、プラグインでは変えられない部分も変えられます。
 customize-code-link = リポジトリの一覧を見る
 
 customize-beta = Beta

@@ -6,12 +6,12 @@
 
 machines-about = エージェントを実行するマシンと、操作に使うパソコンは別々に選べます。マシン構成の選び方と、マシンが止まったときに作業がどうなるかを、図で紹介します。
 machines-heading = パソコンを閉じても<br>作業は続く
-machines-apart = エージェントを別のマシンで動かせば、手元のパソコンに必要なのはアプリだけです。
+machines-apart = エージェントを常時稼働のマシンで動かせば、手元のパソコンに必要なのはアプリだけです。
 
 ## Which machines
 
 machines-choose = 1 台から始めて、後からマシンを足す
-machines-choose-says = どの構成でも、アプリの使い方は同じです。
+machines-choose-says = Gasho サーバーはアプリとマシンをつなぎ、gasho-daemon はエージェントを動かします。
 machines-choose-link = Gasho サーバーを別のマシンに移す
 
 # What is on a machine, in the pictures
@@ -23,22 +23,22 @@ machines-always = 常時稼働のマシン
 machines-more = 追加するマシン
 
 machines-one = 1 台で使う
-machines-one-says = すぐに始められます。パソコンを閉じると、作業も止まります。
+machines-one-says = Mac か Linux なら、すぐに始められます。パソコンを閉じると、作業も止まります。
 machines-one-link = インストール手順を見る
 machines-apart-name = 常時稼働のマシンで実行する
-machines-apart-says = パソコンを閉じても作業は続きます。操作は Windows からもできます。
-machines-apart-link = インストーラーの使い方を見る
+machines-apart-says = パソコンを閉じても作業は続きます。マシンは、スリープしない設定にしておきます。
+machines-apart-link = 常時稼働のマシンに入れる手順を見る
 machines-many = 複数のマシンを使う
 machines-many-says = ビルドや GPU の作業を、向いたマシンで実行します。リポジトリとログインは、マシンごとに用意します。
 machines-many-link = マシンを追加する手順を見る
 
 # @until 4rtofl/Gasho.Epic#1565
-machines-choose-limits = エージェントを実行できるのは、Apple シリコンの Mac と、x86_64 の Linux です。<br>進行中の会話は、別のマシンに移せません。
+machines-choose-limits = エージェントを実行できるのは、Apple シリコンの Mac と、x86_64 の Linux です。<br>外出先からは、<a href="/docs/hub-setup/#接続に使用する-url">Tailscale か HTTPS</a> で接続します。<br>進行中の会話は、別のマシンに移せません。
 
 ## What goes on when one of them stops: a line for the work and one for the app, before, while and after
 
-machines-stops = マシンが止まっても、続きから再開できる
-machines-stops-says = 手元のパソコンや Gasho サーバーが止まっている間も、作業は続きます。
+machines-stops = 止まったときに作業がどうなるかを確かめる
+machines-stops-says = 手元のパソコンを閉じても、Gasho サーバーのプログラムが止まっても、作業は続きます。
 machines-stops-link = 止まったときの動作をすべて見る
 machines-before = 停止前
 machines-while = 停止中

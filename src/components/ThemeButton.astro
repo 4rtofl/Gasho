@@ -33,6 +33,16 @@ import { text } from "../texts.ts";
 			// The colors still change for this visit.
 		}
 	});
+	/** What was pressed in another tab, or while the page was away, as for the figures (film/motion.ts). */
+	const hear = () => {
+		try {
+			show(localStorage.getItem("theme") === "light");
+		} catch {
+			// Storage can be blocked. Then each page has its own.
+		}
+	};
+	addEventListener("storage", hear);
+	addEventListener("pageshow", ({ persisted }) => persisted && hear());
 </script>
 
 <style>

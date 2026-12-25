@@ -368,6 +368,9 @@ const trail = {
 			text-decoration-color: var(--rule-strong);
 			text-underline-offset: 4px;
 		}
+		td a {
+			padding-block: 3px;
+		}
 		:is(p, li, td) a:hover {
 			text-decoration-color: currentColor;
 		}
@@ -432,8 +435,8 @@ const trail = {
 				margin-top: 5px;
 				color: var(--ink-soft);
 			}
-			/* A line can end between two of them, also before a "/". */
-			td > code {
+			/* A line can end between two of them, also before a "/", but not before the "、" after one (phrases.ts). */
+			td > :is(code, .with-mark) {
 				display: inline-block;
 			}
 			td[data-label]::before {

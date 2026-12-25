@@ -329,7 +329,8 @@ const sessions = [
 	.next a:not(.button),
 	.steps .next .again {
 		width: fit-content;
-		padding: 0;
+		margin-block: -1px;
+		padding: 1px 0;
 		color: var(--ink);
 		font-size: 14.5px;
 		font-weight: 400;
@@ -363,8 +364,11 @@ const sessions = [
 		grid-template-rows: 0fr;
 		overflow: hidden;
 	}
+	/* As it opens and closes, it cuts off what is in it, but not the outlines of its links. */
 	.about > div {
 		min-height: 0;
+		margin: 0 0 -6px -6px;
+		padding: 0 0 6px 6px;
 		overflow: hidden;
 	}
 	.about p {
@@ -397,7 +401,7 @@ const sessions = [
 			visibility 0s;
 	}
 	/* The keyboard and screen readers would still get to what is closed. It stays in sight until it has closed. */
-	@media (min-width: 1000.02px) and (scripting: enabled) {
+	@media (min-width: 1150.02px) and (scripting: enabled) {
 		.steps li:not([aria-current]) .about {
 			visibility: hidden;
 			transition-delay: 0s, 0.35s;
@@ -1047,9 +1051,11 @@ const sessions = [
 		color: #a3a3a3;
 	}
 
-	/* On a phone, the sidebar or the screen: what the step is about. The text of the step is above the window. */
-	@media (max-width: 1000px) {
+	/* Beside the steps, the window would be too small to read. The text of the step is above it. */
+	@media (max-width: 1150px) {
 		.try {
+			/* From the top of the figure, which is where the page scrolls to. */
+			--above: 200px;
 			grid-template-rows: none;
 			grid-template-columns: minmax(0, 1fr);
 			gap: 12px;
@@ -1062,6 +1068,9 @@ const sessions = [
 		.progress {
 			order: -1;
 		}
+	}
+	/* One step at a time. Without scripts, all of them stay over the window. */
+	@media (max-width: 1150px) and (scripting: enabled) {
 		.steps {
 			display: grid;
 			align-items: end;
@@ -1081,9 +1090,20 @@ const sessions = [
 		[aria-current] .about {
 			padding: 0;
 		}
+		.about,
+		.about > div {
+			overflow: visible;
+		}
 		.steps li:not([aria-current]) .about {
 			grid-template-rows: 1fr;
 		}
+	}
+	@media (max-width: 1150px) and (scripting: none) {
+		.steps {
+			margin-bottom: 16px;
+		}
+	}
+	@media (max-width: 1000px) {
 		.window {
 			max-height: none;
 		}

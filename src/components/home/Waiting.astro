@@ -4,26 +4,18 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Two pieces of the app: a session that stops with a question, and the home, where it goes to the first place.
-import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import MessageCircleQuestion from "@lucide/astro/icons/message-circle-question-mark";
-import PenLine from "@lucide/astro/icons/pen-line";
 import Once from "./Once.astro";
 
 /** In the order they are drawn in. */
 const sessions = [
-	{
-		name: "登録画面",
-		place: "feat/sign-up · build-server",
-		model: "claude-opus-5-6",
-		ago: "いま",
-		asks: "質問への回答を待っています",
-	},
-	{ name: "ログインエラー", place: "fix/login-error · mac-mini", model: "claude-opus-5-6", ago: "いま" },
-	{ name: "README", place: "docs/readme · mac-mini", model: "claude-sonnet-5-6", ago: "4 分前" },
-	{ name: "依存関係の更新", place: "chore/update-deps · build-server", model: "gpt-6.2", ago: "9 分前" },
-	{ name: "トップページ", place: "feat/top-page · gpu-server", model: "gemini-4-neon", ago: "12 分前" },
-	{ name: "API の型定義", place: "feat/api-types · build-server", model: "gpt-6.2", ago: "3 時間前", idle: true },
+	{ name: "登録画面", place: "sample-app · build-server", ago: "いま", asks: true },
+	{ name: "ログインエラー", place: "sample-app · mac-mini", ago: "いま" },
+	{ name: "README", place: "sample-app · mac-mini", ago: "4 分前" },
+	{ name: "依存関係の更新", place: "sample-app · build-server", ago: "9 分前" },
+	{ name: "トップページ", place: "sample-site · gpu-server", ago: "12 分前" },
+	{ name: "API の型定義", place: "sample-app · build-server", ago: "3 時間前", idle: true },
 ];
 /** Before it asks, that one is after those that have done something since. */
 const LAST = 4;
@@ -32,17 +24,14 @@ const from = (i: number) => {
 	const was = i === 0 ? LAST : i <= LAST ? i - 1 : i;
 	return `--x: ${(was % 2) - (i % 2)}; --y: ${Math.floor(was / 2) - Math.floor(i / 2)}; --below: ${i === 0 ? 2 : -1}`;
 };
-const choices = [
-	{ name: "入力欄の下（推奨）", about: "修正する欄がすぐに分かります。" },
-	{ name: "画面の上部", about: "まとめて確認できます。" },
-];
+const choices = ["入力欄の下（推奨）", "画面の上部"];
 ---
 
 <Once>
-	<div class="waiting">
-		<div class="crop home">
+	<div class="waiting" role="img" aria-label="ホームの図。質問で止まった「登録画面」が確認待ちになり、一覧の先頭に表示される。開くと、Claude からの質問に選択肢で回答できる">
+		<div class="crop home" aria-hidden="true">
 			{
-				sessions.map(({ name, place, model, ago, asks, idle }, i) => (
+				sessions.map(({ name, place, ago, asks, idle }, i) => (
 					<div class:list={["session", { asks }]} style={from(i)}>
 						<div class="state">
 							{asks ? <span class="badge"><i />確認待ち</span> : <i class:list={{ idle }} />}
@@ -52,31 +41,20 @@ const choices = [
 						</div>
 						<b>{name}</b>
 						<small>{place}</small>
-						{asks && <small class="why">{asks}</small>}
-						<span class="model">{model}</span>
 					</div>
 				))
 			}
 		</div>
-		<div class="crop opened">
-			<div class="header">
-				<small><ArrowLeft size={12} />ホーム</small>
-				<div><b>登録画面</b><span class="badge"><i />確認待ち</span></div>
-				<small>build-server · /work/sign-up</small>
-			</div>
-			<div class="turn"><small>3 件目 · あなた · 13:58</small>入力チェックを追加して</div>
-			<div class="now"><LoaderCircle size={15} /><span><small>いまの様子</small>登録画面に入力チェックを追加しています。</span></div>
+		<div class="crop opened" aria-hidden="true">
+			<div class="header"><b>登録画面</b><span class="badge"><i />確認待ち</span></div>
+			<div class="now"><LoaderCircle size={16} />入力チェックを追加しています。</div>
 			<div class="question">
 				<div class="kind"><MessageCircleQuestion size={15} />Claude からの質問</div>
-				<span class="chip">エラー表示</span>
 				<b>入力エラーはどこに表示しますか？</b>
 				{
-					choices.map(({ name, about }, i) => (
-						<div class:list={["choice", { chosen: i === 0 }]}><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></div>
-					))
+					choices.map((name, i) => <div class:list={["choice", { chosen: i === 0 }]}><i>{i + 1}</i>{name}</div>)
 				}
-				<div class="choice"><i><PenLine size={14} /></i><span class="write">その他（自分の言葉で答える）</span></div>
-				<div class="send"><small><span class="none">0</span><span class="one">1</span> / 1 問に答えました</small><b>回答する</b></div>
+				<div class="send"><b>回答する</b></div>
 				<svg class="pointer" viewBox="0 0 16 22" width="17"><path d="M1.5 1.5v15.2l3.6-3.4 2.6 6 2.7-1.2-2.6-5.8h5z" /></svg>
 			</div>
 		</div>
@@ -90,8 +68,7 @@ const choices = [
 		--goes: 1.5s;
 		--answers: 3.6s;
 		display: grid;
-		/* The second is under the text above (index.astro). */
-		grid-template-columns: minmax(0, 1fr) calc((82.286% - 24px) / 2);
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 		gap: 24px;
 	}
 	.crop {
@@ -102,7 +79,7 @@ const choices = [
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
 		color: #a3a3a3;
-		font: 13px / 1.55 var(--app-font);
+		font: 14px / 1.55 var(--app-font);
 		white-space: nowrap;
 	}
 	.crop b {
@@ -112,7 +89,7 @@ const choices = [
 	small {
 		display: block;
 		overflow: hidden;
-		font-size: 12px;
+		font-size: 13px;
 		text-overflow: ellipsis;
 	}
 	i {
@@ -126,8 +103,8 @@ const choices = [
 		border-radius: 12px;
 		background: #fe9a001f;
 		color: #ffb900;
-		font-size: 12px;
-		line-height: 22px;
+		font-size: 13px;
+		line-height: 24px;
 	}
 	.badge i {
 		width: 6px;
@@ -149,22 +126,22 @@ const choices = [
 		display: flex;
 		position: relative;
 		flex-direction: column;
-		padding: 10px 15px 12px;
+		padding: 14px 18px 18px;
 		border: 1px solid #ffffff1a;
 		border-radius: 14px;
 		background: #131313;
 	}
 	.session > b {
 		display: block;
-		margin-top: 3px;
-		font-size: 14.5px;
+		margin-top: 6px;
+		font-size: 17px;
 	}
 	.state {
 		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 22px;
+		height: 24px;
 	}
 	.state > i {
 		width: 9px;
@@ -189,73 +166,50 @@ const choices = [
 		border-color: #fe9a0080;
 		background: #1b140a;
 	}
-	.asks .why {
-		color: #ffb900;
-	}
-	.model {
-		align-self: start;
-		margin-top: auto;
-		padding: 0 7px;
-		border-radius: 6px;
-		background: #ffffff0f;
-		font-size: 11.5px;
-		line-height: 19px;
-	}
-	.why {
-		margin-bottom: 7px;
-	}
 
 	.opened {
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
 	}
-	.turn {
-		padding: 14px 20px 12px;
-		color: #fafafa;
-		font-size: 13.5px;
-	}
 	/* Until it asks. */
 	.now {
 		position: absolute;
-		top: 164px;
+		top: 76px;
 		right: 16px;
 		left: 16px;
 		display: flex;
+		align-items: center;
 		gap: 12px;
-		padding: 12px 15px;
+		padding: 16px 18px;
 		border-radius: 14px;
 		background: #171717;
 		color: #fafafa;
+		font-size: 15px;
 		opacity: 0;
 	}
 	.now > :global(svg) {
 		flex: none;
-		margin-top: 3px;
 		color: #51a2ff;
 	}
 	.header {
-		padding: 14px 20px 13px;
-		border-bottom: 1px solid #ffffff1a;
-	}
-	.header small:first-child {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-	.header > div {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-top: 3px;
+		height: 60px;
+		padding: 0 20px;
+		border-bottom: 1px solid #ffffff1a;
 		font-size: 17px;
 	}
 	.question {
 		/* For the way of the pointer. */
 		container-type: inline-size;
 		position: relative;
-		margin: auto 16px 16px;
-		padding: 11px 15px 0;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		margin: 16px;
+		padding: 18px 20px 0;
 		border: 1px solid #ffffff24;
 		border-radius: 17px;
 		background: #171717;
@@ -264,86 +218,61 @@ const choices = [
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 12px;
+		font-size: 13px;
 		font-weight: 500;
 	}
 	.kind > :global(svg) {
 		color: #00bcff;
 	}
-	.chip {
-		display: inline-block;
-		margin: 11px 0 5px;
-		padding: 0 7px;
-		border-radius: 6px;
-		background: #00a6f426;
-		color: #74d4ff;
-		font-size: 11px;
-		font-weight: 500;
-		line-height: 19px;
-	}
 	.question > b {
 		display: block;
-		font-size: 14px;
+		margin: 10px 0 14px;
+		font-size: 20px;
 	}
 	.choice {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		margin-top: 12px;
+		gap: 14px;
+		margin-top: 14px;
+		color: #fafafa;
+		font-size: 17px;
+	}
+	.choice:has(+ .send) {
+		margin-bottom: 18px;
 	}
 	.choice > i {
 		display: grid;
 		flex: none;
 		place-items: center;
-		width: 32px;
-		height: 32px;
+		width: 40px;
+		height: 40px;
 		border: 1px solid #ffffff0f;
 		border-radius: 50%;
 		background: #ffffff0d;
-		font-size: 12px;
-	}
-	.choice b {
-		font-size: 13px;
+		color: #a3a3a3;
+		font-size: 14.5px;
 	}
 	.chosen > i {
 		border-color: #00bcff4d;
 		background: #00a6f426;
 		color: #74d4ff;
 	}
-	.write {
-		flex: 1;
-		overflow: hidden;
-		padding: 0 11px;
-		border: 1px solid #ffffff1a;
-		border-radius: 9px;
-		color: #8a8a8a;
-		font-size: 12.5px;
-		line-height: 32px;
-		text-overflow: ellipsis;
-	}
 	.send {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		height: 47px;
-		margin: 14px -15px 0;
-		padding: 0 7px 0 15px;
+		justify-content: flex-end;
+		height: 62px;
+		margin: auto -20px 0;
+		padding: 0 10px;
 		border-top: 1px solid #ffffff0f;
 	}
-	.send small {
-		position: relative;
-	}
-	.none {
-		position: absolute;
-		opacity: 0;
-	}
 	.send b {
-		padding: 0 13px;
-		border-radius: 10px;
+		padding: 0 17px;
+		border-radius: 11px;
 		background: #f5f5f5;
 		color: #171717;
-		font-size: 12.5px;
-		line-height: 32px;
+		font-size: 14px;
+		line-height: 40px;
 	}
 	.pointer {
 		position: absolute;
@@ -363,7 +292,7 @@ const choices = [
 			waiting-goes 0.8s var(--goes) cubic-bezier(0.5, 0, 0.1, 1) backwards,
 			waiting-asks 0.3s var(--asks) ease-out backwards;
 	}
-	:global([data-moves]) :is(.badge, .why, .asks .ago:not(.before)) {
+	:global([data-moves]) :is(.badge, .asks .ago:not(.before)) {
 		animation: waiting-says 0.3s var(--asks) ease-out backwards;
 	}
 	:global([data-moves]) .before {
@@ -380,12 +309,6 @@ const choices = [
 	}
 	:global([data-moves]) .chosen > i {
 		animation: waiting-not-chosen 0.2s var(--answers) backwards;
-	}
-	:global([data-moves]) .none {
-		animation: waiting-says 1ms var(--answers) reverse backwards;
-	}
-	:global([data-moves]) .one {
-		animation: waiting-says 1ms var(--answers) backwards;
 	}
 	:global([data-moves]) .send b {
 		animation: waiting-cannot 0.2s var(--answers) backwards;
@@ -444,7 +367,7 @@ const choices = [
 		}
 		42%,
 		58% {
-			translate: calc(46px - 100cqw) -156px;
+			translate: calc(60px - 100cqw) -138px;
 		}
 	}
 	@container (max-width: 900px) {
@@ -471,19 +394,6 @@ const choices = [
 		}
 		.home {
 			padding: 12px;
-		}
-		/* What it says is in the window below. */
-		.session .why {
-			display: none;
-		}
-		.model {
-			margin-top: 8px;
-		}
-		.turn {
-			display: none;
-		}
-		.now {
-			top: 104px;
 		}
 		.question {
 			margin: 12px;

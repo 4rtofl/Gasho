@@ -6,20 +6,16 @@
 // The way of a request: through the reader's own machines to the AI service, and past those who make Gasho.
 import Once from "./Once.astro";
 
-const own = [
-	{ name: "アプリ", about: "手元のパソコン" },
-	{ name: "Gasho サーバー", about: "自宅の Mac か VPS" },
-	{ name: "エージェント", about: "Claude Code・Codex ほか" },
-];
+const own = [{ name: "アプリ" }, { name: "Gasho サーバー", about: "自宅の Mac か VPS" }, { name: "エージェント" }];
 ---
 
 <Once>
-	<div class="ways" role="img" aria-label="指示と回答は、自分のマシンで動くアプリ・Gasho サーバー・エージェントを経由して、Claude などの AI サービスとやり取りされる。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけ">
+	<div class="ways" role="img" aria-label="指示と回答は、自分で用意するマシンで動くアプリ・Gasho サーバー・エージェントを経由して、Claude などの AI サービスとやり取りされる。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけ">
 		<div class="own" aria-hidden="true">
-			<b>自分のマシン</b>
-			{own.map(({ name, about }) => <div class="end"><i /><strong>{name}</strong><small>{about}</small></div>)}
+			<b>自分で用意するマシン</b>
+			{own.map(({ name, about }) => <div class="end"><i /><strong>{name}</strong>{about && <small>{about}</small>}</div>)}
 		</div>
-		<div class="end service" aria-hidden="true"><i /><strong>AI サービス</strong><small>Claude など</small></div>
+		<div class="end service" aria-hidden="true"><i /><strong>AI サービス</strong></div>
 		<small class="what" aria-hidden="true">指示と回答</small>
 		<div class="way" aria-hidden="true"><i></i><i></i></div>
 		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong><small><span class="phrase">更新の確認と</span><span class="phrase">ダウンロードのみ</span></small></div>
@@ -29,11 +25,14 @@ const own = [
 
 <style>
 	.ways {
-		--dot: 11px;
-		--in: 28px;
+		--dot: 14px;
+		--in: 32px;
 		/* As wide as the names outside of the frame. */
-		--out: 124px;
-		--apart: 96px;
+		--out: 152px;
+		--apart: 112px;
+		/* From the top of the frame to the names of what is in it, and from there to its dots. */
+		--title: 54px;
+		--stop: 44px;
 		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) var(--out);
@@ -43,26 +42,26 @@ const own = [
 	.own {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		padding: 18px 0 24px var(--in);
+		padding: 22px 0 34px var(--in);
 		border-radius: 16px;
 		background: color-mix(in srgb, var(--ink) 3.5%, transparent);
 		box-shadow: inset 0 0 0 1px var(--rule-strong);
 	}
 	.own > b {
 		grid-column: 1 / -1;
-		font-size: 13.5px;
+		font-size: 16px;
 		font-weight: 560;
-		line-height: 22px;
+		line-height: 32px;
 	}
 	.end {
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		padding-top: 54px;
+		padding-top: calc(var(--stop) + 30px);
 	}
 	.end > i {
 		position: absolute;
-		top: 30px;
+		top: var(--stop);
 		left: 0;
 		z-index: 1;
 		width: var(--dot);
@@ -71,22 +70,22 @@ const own = [
 		background: var(--ink);
 	}
 	strong {
-		font-size: 16.5px;
+		font-size: 21px;
 		font-weight: 640;
-		line-height: 26px;
+		line-height: 32px;
+		letter-spacing: -0.02em;
 	}
 	small {
-		color: var(--ink-soft);
-		font-size: 13px;
-		line-height: 21px;
+		font-size: 14.5px;
+		line-height: 24px;
 	}
 	/* As high as those in the frame. */
 	.service {
-		margin-top: 40px;
+		margin-top: var(--title);
 	}
 	.way {
 		position: absolute;
-		top: 74px;
+		top: calc(var(--title) + var(--stop) + var(--dot) / 2 - 1.5px);
 		right: calc(var(--out) - var(--dot));
 		left: var(--in);
 		height: 3px;
@@ -96,7 +95,7 @@ const own = [
 	/* Above the way, where it is out of the frame. */
 	.what {
 		position: absolute;
-		top: 49px;
+		top: calc(var(--title) + var(--stop) - 24px);
 		right: var(--out);
 		width: var(--apart);
 		text-align: center;
@@ -140,12 +139,12 @@ const own = [
 	/* Out of the frame, below what is said and answered. */
 	.maker {
 		grid-column: 2;
-		margin-top: 6px;
+		margin-top: 10px;
 	}
 	/* What gets there, on its way. */
 	.maker small {
 		position: absolute;
-		top: 9px;
+		top: calc(var(--stop) - 24px);
 		right: calc(100% + 14px);
 		white-space: nowrap;
 	}
@@ -156,9 +155,10 @@ const own = [
 	.aside {
 		position: absolute;
 		right: var(--out);
-		bottom: 44px;
-		left: calc(var(--in) + 5px);
-		height: 41px;
+		/* From the frame to the dot of the last one. */
+		bottom: calc(62px - var(--dot) / 2);
+		left: calc(var(--in) + var(--dot) / 2);
+		height: calc(10px + var(--stop) + var(--dot) / 2);
 		border: 0 dashed var(--ink-soft);
 		border-width: 0 0 1px 1px;
 		border-bottom-left-radius: 14px;
@@ -173,6 +173,14 @@ const own = [
 			column-gap: 0;
 			margin-left: calc(-1 * var(--beyond, 0px));
 		}
+		strong {
+			font-size: 17px;
+			line-height: 26px;
+		}
+		small {
+			font-size: 13.5px;
+			line-height: 21px;
+		}
 		.own {
 			grid-column: 1 / -1;
 			grid-template-columns: minmax(0, 1fr);
@@ -186,15 +194,15 @@ const own = [
 			justify-content: space-between;
 			gap: 10px;
 			height: 44px;
-			padding: 0 0 0 28px;
+			padding: 0 0 0 30px;
 		}
 		.own .end > i {
-			top: 17px;
+			top: 15px;
 		}
 		.service,
 		.maker {
 			margin: 0;
-			padding: 40px 0 0 28px;
+			padding: 42px 0 0 30px;
 		}
 		.service {
 			left: var(--in);
@@ -207,11 +215,11 @@ const own = [
 			top: 48px;
 		}
 		.way {
-			top: 64px;
+			top: 68px;
 			right: auto;
-			left: calc(var(--in) + 4px);
+			left: calc(var(--in) + 5.5px);
 			width: 3px;
-			height: calc(var(--frame) - 12px);
+			height: calc(var(--frame) - 13px);
 			background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
 		}
 		.way i {
@@ -229,14 +237,14 @@ const own = [
 		.what {
 			top: calc(var(--frame) + 10px);
 			right: auto;
-			left: calc(var(--in) + 28px);
+			left: calc(var(--in) + 30px);
 			width: auto;
 		}
 		.aside {
 			top: var(--frame);
 			right: auto;
 			bottom: auto;
-			left: calc(50% + 5px);
+			left: calc(50% + 7px);
 			height: 48px;
 			border-width: 0 0 0 1px;
 			border-radius: 0;

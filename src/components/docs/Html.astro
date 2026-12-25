@@ -5,18 +5,62 @@
 
 // The HTML of a page of docs/, with the app's icons in its sentences: `<!-- icon: folder-plus -->` stands for one, on
 // GitHub for nothing.
+import Bell from "@lucide/astro/icons/bell";
 import FolderPlus from "@lucide/astro/icons/folder-plus";
+import ListFilter from "@lucide/astro/icons/list-filter";
 
 interface Props {
 	html: string;
 }
-const icons = new Map([["folder-plus", FolderPlus]]);
+const icons = new Map([
+	["bell", Bell],
+	["folder-plus", FolderPlus],
+	["list-filter", ListFilter],
+]);
+/** A session's state: the dots of the lists, and the marks of the prompts over the field. */
+const states = ["idle", "busy", "done", "work", "ask"];
 const pieces = Astro.props.html.split(/<!-- icon: ([\w-]+) -->/).map((piece, i) => {
 	if (i % 2 === 0) return { piece };
 	const Icon = icons.get(piece);
-	if (!Icon) throw new Error(`docs/ の icon: ${piece} が src/components/docs/Html.astro にありません`);
-	return { Icon };
+	if (Icon) return { Icon };
+	if (!states.includes(piece))
+		throw new Error(`docs/ の icon: ${piece} が src/components/docs/Html.astro にありません`);
+	return { state: piece };
 });
 ---
 
-{pieces.map(({ piece, Icon }) => Icon ? <Icon class="glyph" /> : <Fragment set:html={piece} />)}
+{pieces.map(({ piece, Icon, state }) => Icon ? <Icon class="glyph" /> : state ? <i class:list={["state", state]} /> : <Fragment set:html={piece} />)}
+
+<style>
+	.state {
+		display: inline-block;
+		width: 9px;
+		height: 9px;
+		margin-right: 8px;
+		border-radius: 50%;
+		forced-color-adjust: none;
+	}
+	.idle {
+		background: var(--idle);
+	}
+	.busy {
+		background: var(--busy);
+	}
+	.done,
+	.work,
+	.ask {
+		width: 6px;
+		height: 15px;
+		border-radius: 2.5px;
+		vertical-align: -0.15em;
+	}
+	.done {
+		background: #56d364;
+	}
+	.work {
+		background: #e3b341;
+	}
+	.ask {
+		background: #79b8ff;
+	}
+</style>

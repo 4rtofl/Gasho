@@ -177,6 +177,14 @@ const [failed, draft] = requests.map(({ why }) => why);
 		font: 400 12.5px / 20px var(--mono);
 		white-space: pre;
 	}
+	/* Around the block, which would cut it off. */
+	.written .code:focus-visible {
+		outline: none;
+	}
+	.written:has(> .code:focus-visible) {
+		outline: 1.5px solid var(--ink);
+		outline-offset: 3px;
+	}
 	.colors {
 		display: grid;
 		grid-template-columns: repeat(2, max-content);

@@ -203,6 +203,10 @@ const scenes = policies.map((policy) => {
 		position: absolute;
 		clip-path: inset(50%);
 	}
+	/* These labels are taller than the others (global.css). */
+	.policies input {
+		scroll-margin-bottom: 100px;
+	}
 	label b {
 		display: block;
 		font-size: 15px;

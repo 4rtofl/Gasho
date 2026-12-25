@@ -78,36 +78,18 @@ window-plugins-others = その他
 # { $count }: what the plugin may do.
 window-plugins-permissions = 操作 { $count }
 
-## The Kanban board, and the panel on its right, where Claude writes its rule
+## The Kanban board, and the panel on its right, where Claude writes its rule. Not in the introduction: the figure of the
+## board on the top page (components/home/) and the one on /customize/ have them.
 
-window-board-counts = { $repositories } 個の repo・{ $cards } 枚のカード
 window-board-reloaded = <b>my-board</b> を読み込み直しました。{ $count } 枚のカードの列が変わりました。
-window-board-none = なし
-# Why a card is in its column.
-window-board-ci = CI 実行中
-window-board-merged = マージ済み
-
 # The button and the title of the panel.
 window-board-make = プラグインを作る
-window-board-talk = 新しい会話
-window-board-new = 新しく作る
-# { $repositories }: their names.
-window-board-used = 使っている repo：{ $repositories }
-window-board-plugin = 新しいプラグイン
-window-board-name = 名前
-window-board-use = 使う repo
-window-board-no-plugins = プラグインなし
-window-board-sample = 見本（example）を写して始める
-window-board-first = はじめに頼むこと
+# In the plugin's own words, as what the panel suggests.
 window-board-idea-failed = CI が落ちている PR のカードを「自分の番」に置く
 window-board-idea-draft = Draft の PR のカードを「自分の番」に置く
-window-board-idea-labels = PR のラベルで、カードを置く列を決める
 window-board-placeholder = どのカードを、どの列に置くかを書く
-window-board-sends = 送ると my-board を作り、{ $repositories } で使います
 
 window-board-ask = 全部「自分の番」に入っているので、進捗ごとに列を分けて
-window-board-reads = カードの情報を調べています。
-window-board-writes = 列を決めるルールを書いています。
 window-board-answer = 進捗に応じてカードを列に分けるようにしました
 
 ## A Reaction: what the conversation about it settles, and what comes of it

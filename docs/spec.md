@@ -75,7 +75,7 @@ Gasho は、Claude Code や Codex の公式コマンドをそのまま実行し�
 | `api.github.com` | Gasho サーバーと、エージェントを実行するマシンの `gh` | プラグインの一覧、Issue と PR のカード、自動処理 |
 | `avatars.githubusercontent.com` | アプリ | Issue と PR のカードに表示する作成者のアイコン |
 | 回答に含まれる画像の配信元 | アプリ | 画像の表示 |
-| エージェントの提供元のサービス（Qwen Code と API 接続では、設定した接続先） | エージェントを実行するマシン | エージェントの動作と、使用量の取得に必要。Claude Code の通信先は、[公式の一覧](https://code.claude.com/docs/ja/network-config)を参照 |
+| AI サービス（Qwen Code と API 接続では、設定した接続先） | エージェントを実行するマシン | エージェントの動作と、使用量の取得に必要。Claude Code の通信先は、[公式の一覧](https://code.claude.com/docs/ja/network-config)を参照 |
 
 インストールしたプラグインや、エージェントが実行するコマンドは、上記以外にも接続することがあります。ブラウザーで開いた Gasho の通知をオンにすると、Gasho サーバーは、ブラウザーの提供元の通知サービスにも接続します。通知の内容は暗号化されます。
 

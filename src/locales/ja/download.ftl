@@ -110,7 +110,7 @@ download-on = 対応 OS
 download-step-daemon = エージェントを実行するマシン
 download-step-daemon-text = マシンを選び（複数可）、「接続する」「インストール」の順に押します。一覧にないマシンは、「＋」から <code class="one-word">ユーザー名@アドレス</code> で追加します。
 download-step-server = Gasho サーバー
-download-step-server-text = 上で選んだマシンのうち、いつも起動している 1 台にインストールします。
+download-step-server-text = 上で選んだマシンのうち、常時稼働の 1 台にインストールします。
 download-step-server-on = macOS（Apple シリコン）・Linux（x86_64）
 download-step-app = 手元のパソコン
 download-step-app-text = アプリをインストールします。Gasho サーバーへの登録も、自動で行われます。

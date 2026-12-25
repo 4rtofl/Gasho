@@ -11,7 +11,6 @@ const about = (topic: TopicId) => topic;
 /** What is typed in the introduction. */
 export const requests = {
 	fix: text("window-login-ask"),
-	arrange: text("window-board-ask"),
 	teach: text("window-reaction-ask"),
 	add: text("window-form-ask"),
 } as const;
@@ -20,7 +19,6 @@ const typed = (at: number, request: string) => at + typing(request) + 450;
 
 const send = {
 	fix: typed(1900, requests.fix),
-	arrange: typed(9000, requests.arrange),
 	teach: typed(2600, requests.teach),
 	add: typed(7950, requests.add),
 };
@@ -49,29 +47,18 @@ export const { scenes, still, during } = film(
 		},
 		{
 			name: text("window-change"),
-			length: send.arrange + 10800,
+			length: 13600,
 			beats: [
 				{ at: 0, moment: "start" },
 				{ at: 900, moment: "plugins", press: "plugins" },
-				{ at: 1000, look: { at: "kanban", zoom: 1.8, phone: 1.6, over: 1300 } },
+				{ at: 1000, look: { at: ["menu", "first-plugin"], zoom: 1.8, phone: 1.6, over: 1300 } },
 				{ at: 3000, moment: "installing", press: "install", cue: about("plugins") },
-				{ at: 3500, moment: "installed" },
-				// From the plugin to what it has added to the menu.
-				{ at: 3600, look: { at: ["menu", "board"], zoom: 1, phone: 1.6, over: 800 } },
-				{ at: 5000, moment: "board", press: "board", cue: about("board") },
-				{ at: 5100, look: { at: "columns", zoom: 1.215, phone: 1.59, over: 1200 } },
-				{ at: 6900, moment: "making", press: "make" },
-				// Only the panel, until its rule moves the cards.
-				{ at: 7000, look: { at: "request", zoom: 2.6, phone: 1.64, over: 1500 } },
-				{ at: 9000, moment: "arranging", press: "arrange" },
-				{ at: send.arrange, moment: "arranged", press: "send" },
-				{ at: send.arrange + 100, look: { at: "arrangement", zoom: 2.6, phone: 1.59, over: 950 } },
-				{ at: send.arrange + 1400, moment: "rewriting" },
-				{ at: send.arrange + 2400, moment: "arrangement", look: { at: "code", zoom: 2.415, phone: 1.92, over: 800 } },
-				{ at: send.arrange + 4300, look: { at: "sorting", zoom: 1.733, phone: 1.59, over: 1600 } },
-				{ at: send.arrange + 5900, moment: "moved" },
-				{ at: send.arrange + 8100, look: { over: 900 } },
-				{ at: send.arrange + 9600, moment: "closed", press: "close" },
+				// The app has the colors of a theme as soon as it is in.
+				{ at: 3500, moment: "themed" },
+				{ at: 4700, look: { over: 1200 } },
+				{ at: 6900, moment: "back", press: "worktree-login-error" },
+				{ at: 7900, look: { at: "answer", zoom: 1.45, phone: 1.6, over: 1300 } },
+				{ at: 11800, look: {} },
 			],
 		},
 		{

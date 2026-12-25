@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u.
+// The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u. All of
+// its screens take their colors from here, by the names that the pictures of the plugins have, too (themes.ts).
 import BookOpen from "@lucide/astro/icons/book-open";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleUser from "@lucide/astro/icons/circle-user";
@@ -11,10 +12,13 @@ import ListFilter from "@lucide/astro/icons/list-filter";
 import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
+import { type Colors, themes } from "../plugins/kit/themes.ts";
 import type { MenuItem } from "./menu.ts";
 import State from "./State.astro";
 
 interface Props {
+	/** A theme, and when the window has its colors. */
+	theme: { colors: Colors; when: When };
 	menu: MenuItem[];
 	/** Emoji. */
 	reactions?: string[];
@@ -30,15 +34,22 @@ interface Props {
 		}[];
 	}[];
 }
-const { menu, reactions = [], repositories } = Astro.props;
+const { theme, menu, reactions = [], repositories } = Astro.props;
+/** A card is a dialog, and what Claude is doing now. Of the themes, ayu Dark has it in the color of what is raised. */
+const own = { ...themes.gasho, card: "#171717" };
+const theirs = { ...theme.colors, card: theme.colors.raised };
+const colors = Object.entries(own)
+	.map(([name, color]) => `--${name}: color-mix(in srgb, ${color}, ${theirs[name as keyof typeof own]} var(--themed))`)
+	.join("; ");
 ---
 
-<div class="window">
+<div class="window" style={colors}>
+	<i class="wears" {...theme.when} />
 	<div class="sidebar" data-spot="sidebar">
 		<div class="brand"><i></i><span>Gasho</span></div>
 		<div class="entries"><i data-spot="menu"></i>{
-			menu.map(({ icon: Icon, label, spot, open, when }) => (
-				<div class="menu appears" data-spot={spot} {...when}>
+			menu.map(({ icon: Icon, label, spot, open }) => (
+				<div class="menu" data-spot={spot}>
 					{open && <i class="chosen" {...(typeof open === "object" && open)} />}
 					<Icon /><span>{label}</span>
 				</div>
@@ -74,9 +85,36 @@ const { menu, reactions = [], repositories } = Astro.props;
 </div>
 
 <style>
+	/* How far the window has gone from its own colors to those of the theme. Registered, so that it can be on its way. */
+	@property --themed {
+		syntax: "<percentage>";
+		inherits: true;
+		initial-value: 0%;
+	}
 	.window {
+		--themed: 0%;
 		display: flex;
 		height: 100%;
+		background: var(--paper);
+		color: var(--text);
+	}
+	.window:has(> .wears:not([hidden])) {
+		--themed: 100%;
+	}
+	:global([data-playing]) .window:has(> .wears:not([hidden])) {
+		animation: window-themed 0.5s;
+	}
+	@keyframes window-themed {
+		from {
+			--themed: 0%;
+		}
+	}
+	.wears {
+		position: absolute;
+	}
+	/* Before it is played, nobody has put the theme in. */
+	:global(:is(.film:not([data-moment]), .stage[data-still])) .window {
+		--themed: 0% !important;
 	}
 
 	.sidebar {
@@ -85,6 +123,7 @@ const { menu, reactions = [], repositories } = Astro.props;
 		width: calc(248 * var(--u));
 		padding: 0 calc(8 * var(--u));
 		border-right: 1px solid var(--edge);
+		background: var(--side);
 		color: var(--soft);
 	}
 	.brand {
@@ -93,7 +132,7 @@ const { menu, reactions = [], repositories } = Astro.props;
 		gap: calc(10 * var(--u));
 		height: calc(60 * var(--u));
 		padding: 0 calc(9 * var(--u));
-		color: #fafafa;
+		color: var(--text);
 		font-size: calc(17 * var(--u));
 		font-weight: 600;
 	}
@@ -106,7 +145,7 @@ const { menu, reactions = [], repositories } = Astro.props;
 	.entries {
 		position: relative;
 	}
-	/* All of the entries, for the camera. On a phone, it goes to one of them. */
+	/* All of the entries, for the camera. A phone has no room for them beside the screen. */
 	.entries > i {
 		position: absolute;
 		inset: 0;
@@ -130,11 +169,11 @@ const { menu, reactions = [], repositories } = Astro.props;
 		inset: 0;
 		z-index: -1;
 		border-radius: calc(9 * var(--u));
-		background: #262626;
+		background: var(--hover);
 	}
 	:has(> .chosen:not([hidden])) {
 		z-index: 0;
-		color: #fafafa;
+		color: var(--text);
 	}
 	.account {
 		position: absolute;
@@ -169,8 +208,8 @@ const { menu, reactions = [], repositories } = Astro.props;
 		height: calc(30 * var(--u));
 		margin-right: calc(-5 * var(--u));
 		border-radius: 50%;
-		background: #262626;
-		box-shadow: 0 0 0 calc(2 * var(--u)) #0a0a0a;
+		background: var(--hover);
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--side);
 		font-size: calc(15 * var(--u));
 	}
 	.tools {

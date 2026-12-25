@@ -37,7 +37,7 @@ machines-tell-names = { $these } と { $last }
 
 ## Which machines
 
-machines-choose = 1 台から始めて、後からマシンを足す
+machines-choose = 1 台から始めて、後からマシンを追加する
 machines-choose-says = Gasho サーバーはアプリとマシンをつなぎ、gasho-daemon はエージェントを動かします。
 machines-choose-link = Gasho サーバーを別のマシンに移す
 
@@ -54,7 +54,7 @@ machines-one-says = Mac か Linux なら、すぐに始められます。パソ�
 machines-one-link = インストール手順を見る
 machines-apart-name = 常時稼働のマシンで実行する
 machines-apart-says = パソコンを閉じても作業は続きます。マシンは、スリープしない設定にしておきます。
-machines-apart-link = 常時稼働のマシンに入れる手順を見る
+machines-apart-link = 常時稼働のマシンにインストールする手順を見る
 machines-many = 複数のマシンを使う
 machines-many-says = ビルドや GPU の作業を、向いたマシンで実行します。リポジトリとログインは、マシンごとに用意します。
 machines-many-link = マシンを追加する手順を見る

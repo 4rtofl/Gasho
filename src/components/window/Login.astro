@@ -145,6 +145,10 @@ const steps = [
 	.end {
 		position: relative;
 	}
+	/* Back from another screen, all of it is there at once. */
+	:global(.film[data-moment="back"]) .end :global(*) {
+		animation: none !important;
+	}
 	/* What the camera looks at: the answer and the steps, without the title above. */
 	.upper {
 		position: absolute;

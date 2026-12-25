@@ -49,7 +49,7 @@ customize-color-copy-failed = コピーできません
 customize-color-before = 使用中のテーマがある場合は、先にアプリの「プラグイン」で無効にします。
 
 # { $count }: the plugins of the catalog.
-customize-parts-says = カタログの { $count } 個から選んで入れると、再起動せずに画面に追加されます。
+customize-parts-says = カタログの { $count } 個から選んでインストールすると、再起動せずに画面に追加されます。
 customize-parts-before = 先に、Gasho サーバーのマシンで <code>gh auth login</code> を実行しておきます。
 # { $these }: customize-parts-all, or the names of those that the app does not show yet.
 # @until 4rtofl/Gasho.Epic#1678
@@ -69,11 +69,11 @@ customize-rules-choices = Claude への指示
 customize-rules-note = Claude が書き換え
 # What the window shows by itself: the board before any request, and after each.
 customize-rules-none = 変更前
-customize-rules-failed = CI が落ちている PR
+customize-rules-failed = CI が失敗した PR
 customize-rules-failed-answer = CI が失敗した PR を「自分の番」に置くようにしました。
 customize-rules-draft = Draft の PR
 customize-rules-draft-answer = Draft の PR を「自分の番」に置くようにしました。
-# Why a card is in its column, on the card and in the code.
+# Why a card is in its column, on the card and in the code. The first is in the words of the plugin's own example.
 customize-rules-failed-why = CI が落ちた
 customize-rules-draft-why = PR が Draft
 customize-rules-pull = PR を作成済み

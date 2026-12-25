@@ -20,3 +20,6 @@ common-copy-of = コピー：{ $what }
 common-copied = コピーしました
 # Where the browser does not let a page copy.
 common-copy-failed = コピーできないので、文字を選びました
+
+# Between the names of a list: "Claude Code・Codex".
+common-between = ・

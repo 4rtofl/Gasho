@@ -15,6 +15,7 @@ import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
+import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { plugins as catalog } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
@@ -23,26 +24,39 @@ import { repositories } from "./sample.ts";
 
 /** Those that the app shows first. */
 const plugins = [
-	{ id: "word-meaning", name: "Word Meaning", does: "回答で選んだ語の意味を表示", short: "語の意味を表示", on: true },
-	{ id: "ayu-dark", name: "ayu Dark", does: "画面全体を ayu の配色に変更", short: "画面の配色" },
+	{
+		id: "word-meaning",
+		name: "Word Meaning",
+		does: text("home-plugins-meaning-does"),
+		short: text("home-plugins-meaning"),
+		on: true,
+	},
+	{ id: "ayu-dark", name: "ayu Dark", does: text("home-plugins-theme-does"), short: text("home-plugins-theme") },
 	{
 		id: "github-implement",
 		name: "GitHub Implement",
-		does: "Issue と PR をタブで表示",
-		short: "Issue と PR",
+		does: text("home-plugins-pulls-does"),
+		short: text("home-plugins-pulls"),
 		on: true,
 	},
-	{ id: "kaimami", name: "KAIMAMI", does: "作業を止めずに状況を確認", short: "作業中の状況", on: true },
-	{ id: "ok", name: "OK", does: "次に送る指示の候補を表示", short: "次の指示の候補", on: true },
+	{
+		id: "kaimami",
+		name: "KAIMAMI",
+		does: text("home-plugins-peek-does"),
+		short: text("home-plugins-peek"),
+		on: true,
+	},
+	{ id: "ok", name: "OK", does: text("home-plugins-next-does"), short: text("home-plugins-next"), on: true },
 	{
 		id: "session-list-rewind",
 		name: "Session List Rewind",
-		does: "サイドバーにセッションを表示",
-		short: "セッション一覧",
+		does: text("home-plugins-sessions-does"),
+		short: text("home-plugins-sessions"),
 	},
 ];
 /** The app does not show these yet (catalog.ts). */
-const where = (id: string) => (catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? "ブラウザーのみ" : "");
+const where = (id: string) =>
+	catalog.some((plugin) => plugin.id === id && !plugin.inApp) ? text("home-browser-only") : "";
 const last = plugins.findLast(({ on }) => on);
 /** The ones that are on at first go on one after another, and then the others. */
 const order = [...plugins.filter(({ on }) => on), ...plugins.filter(({ on }) => !on)];
@@ -57,20 +71,22 @@ const sessions = [
 	{
 		repository: "sample-app",
 		names: [
-			{ name: "ログインエラー", branch: "fix/login-error", open: true },
-			{ name: "レビュー対応", branch: "fix/login-error" },
+			{ name: text("sample-login-error"), branch: "fix/login-error", open: true },
+			{ name: text("sample-review"), branch: "fix/login-error" },
 			{ name: "README", branch: "docs/readme", busy: true },
-			{ name: "依存関係の更新", branch: "chore/update-deps", busy: true },
+			{ name: text("sample-update-deps"), branch: "chore/update-deps", busy: true },
 		],
 	},
-	{ repository: "sample-site", names: [{ name: "トップページ", branch: "feat/top-page", busy: true }] },
+	{ repository: "sample-site", names: [{ name: text("sample-top-page"), branch: "feat/top-page", busy: true }] },
 ];
 const peek = {
-	asked: "質問: あとどれくらい？",
-	at: "11:20",
-	text: "テストを 2 件追加し、PR の本文を書いています。",
+	asked: text("home-plugins-looked-question"),
+	at: text("home-plugins-looked-at", { time: "11:20" }),
+	says: text("home-plugins-looked"),
 };
-const suggestions = ["CI の結果を教えて", "PR をマージして"];
+const suggestions = [text("home-plugins-suggests-ci"), text("home-plugins-suggests-merge")];
+/** The sentence around the word that has its meaning over it. */
+const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
 ---
 
 <div class="plugins">
@@ -78,7 +94,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		{
 			plugins.map(({ id, name, does, short, on }) => (
 				<label>
-					<input type="checkbox" role="switch" name={id} data-scene={order.findIndex((plugin) => plugin.id === id)} checked={on} aria-label={`${short}：${does}（${name}）`} data-does={does} />
+					<input type="checkbox" role="switch" name={id} data-scene={order.findIndex((plugin) => plugin.id === id)} checked={on} aria-label={text("home-plugins-switch", { short, does, name })} data-does={does} />
 					<span class="short">{short}</span>
 					<span class="switch" aria-hidden="true" />
 					<span class="where">{where(id)}</span>
@@ -91,7 +107,7 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 	<p class="now" aria-hidden="true">{last && <><b>{last.does}</b><span>{where(last.id)}</span></>}</p>
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" style={`${asStyle(themes.gasho)}; ${asStyle(themes.ayu, "ayu-")}`}>
-	<div class="app" role="img" aria-label="Gasho のセッション画面の図。インストールしたプラグインの部品を枠で囲んでいる">
+	<div class="app" role="img" aria-label={text("home-plugins-picture")}>
 		<div class="sidebar" aria-hidden="true">
 			<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
 			{[menu.home, menu.terminals, menu.plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
@@ -128,37 +144,37 @@ const suggestions = ["CI の結果を教えて", "PR をマージして"];
 		<div class="main" aria-hidden="true">
 			<div class="tabs">
 				<History size={15} />
-				<span class="tab open"><i />ログインエラー<X size={13} /></span>
-				<span class="tab other"><i />レビュー対応<X size={13} /></span>
+				<span class="tab open"><i />{text("sample-login-error")}<X size={13} /></span>
+				<span class="tab other"><i />{text("sample-review")}<X size={13} /></span>
 				<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
 				<Plus size={15} />
 			</div>
 			<div class="header">
-				<div><b>ログインエラー</b><small>mac-mini · /work/login-error</small></div>
-				<span class="part peek" {...part("kaimami")}><Eye size={14} />覗く</span>
+				<div><b>{text("sample-login-error")}</b><small>mac-mini · /work/login-error</small></div>
+				<span class="part peek" {...part("kaimami")}><Eye size={14} />{text("home-plugins-look")}</span>
 			</div>
 			<div class="page">
-				<small>2 件目 · あなた · 11:09</small>
-				<p>クラッシュを修正して PR を作って</p>
+				<small>{text("app-prompt", { count: 2, time: "11:09" })}</small>
+				<p>{text("window-login-ask")}</p>
 				<div class="answer">
-					<div class="from"><b>Claude</b><small>完了 11:31 · 22 分</small></div>
-					<strong>ログインエラーを修正し、PR&nbsp;#42 を作成しました</strong>
-					<p>パスワードを間違えると、LoginForm が <span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>値がまだ代入されていない状態。</span></span></span> を参照してクラッシュしていました。</p>
-					<ul><li>入力欄の下にエラーを表示</li><li>テストを 2 件追加</li></ul>
+					<div class="from"><b>Claude</b><small>{text("window-done", { time: "11:31", minutes: 22 })}</small></div>
+					<strong set:html={html("home-plugins-answer")} />
+					<p>{beforeWord}<span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
+					<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
 					<div class="part suggestions" {...part("ok")}>
 						<Sparkles size={14} />
-						{suggestions.map((text, i) => <span class="offer"><span class="suggestion"><b>{i + 1}</b>{text}</span>{i === suggestions.length - 1 && <X size={13} />}</span>)}
+						{suggestions.map((suggestion, i) => <span class="offer"><span class="suggestion"><b>{i + 1}</b>{suggestion}</span>{i === suggestions.length - 1 && <X size={13} />}</span>)}
 					</div>
 				</div>
 			</div>
-			<div class="composer">続けて指示する<span><ArrowUp size={16} /></span></div>
+			<div class="composer">{text("app-continue")}<span><ArrowUp size={16} /></span></div>
 		</div>
 
 		<div class="panel part" aria-hidden="true" {...part("kaimami")}>
-			<div class="top"><b>覗く</b><small>mac-mini · ログインエラー</small><X size={14} /></div>
-			<div class="question">質問（任意）</div>
-			<div class="ask"><span><Eye size={13} />覗く</span></div>
-			<div class="reply"><small><span>{peek.asked}</span><span>{peek.at} に覗いた</span></small><p>{peek.text}</p></div>
+			<div class="top"><b>{text("home-plugins-look")}</b><small>mac-mini · {text("sample-login-error")}</small><X size={14} /></div>
+			<div class="question">{text("home-plugins-look-question")}</div>
+			<div class="ask"><span><Eye size={13} />{text("home-plugins-look")}</span></div>
+			<div class="reply"><small><span>{peek.asked}</span><span>{peek.at}</span></small><p>{peek.says}</p></div>
 		</div>
 		<svg class="wires" aria-hidden="true"></svg>
 	</div>

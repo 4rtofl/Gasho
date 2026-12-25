@@ -4,25 +4,30 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The way of a request: through the reader's own machines to the AI service, and past those who make Gasho.
+import { html, text } from "../../texts.ts";
 import Timeline from "./Timeline.astro";
 
-const own = [{ name: "アプリ" }, { name: "Gasho サーバー", about: "自宅の Mac か VPS" }, { name: "エージェント" }];
+const own = [
+	{ name: text("home-server-app") },
+	{ name: text("home-server-hub"), about: text("home-server-hub-where") },
+	{ name: text("home-server-agents") },
+];
 const scenes = [
-	{ name: "指示を送る", length: 3200 },
-	{ name: "回答を受け取る", length: 3200 },
+	{ name: text("home-server-sends"), length: 3200 },
+	{ name: text("home-server-gets"), length: 3200 },
 ];
 ---
 
 <Timeline scenes={scenes}>
-	<div class="ways" role="img" aria-label="指示と回答は、自分で用意するマシンで動くアプリ・Gasho サーバー・エージェントを経由して、Claude などの AI サービスとやり取りされる。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけ">
+	<div class="ways" role="img" aria-label={text("home-server-picture")}>
 		<div class="own" aria-hidden="true">
-			<b>自分で用意するマシン</b>
+			<b>{text("home-server-own")}</b>
 			{own.map(({ name, about }) => <div class="end"><i /><strong>{name}</strong>{about && <small>{about}</small>}</div>)}
 		</div>
-		<div class="end service" aria-hidden="true"><i /><strong>AI サービス</strong></div>
-		<small class="what" aria-hidden="true">指示と回答</small>
+		<div class="end service" aria-hidden="true"><i /><strong>{text("home-server-service")}</strong></div>
+		<small class="what" aria-hidden="true">{text("home-server-what")}</small>
 		<div class="way" aria-hidden="true"><i></i><i></i></div>
-		<div class="end maker" aria-hidden="true"><i /><strong>Gasho の開発元</strong><small><span class="phrase">更新の確認と</span><span class="phrase">ダウンロードのみ</span></small></div>
+		<div class="end maker" aria-hidden="true"><i /><strong>{text("home-server-maker")}</strong><small set:html={html("home-server-maker-gets")} /></div>
 		<div class="aside" aria-hidden="true"></div>
 	</div>
 </Timeline>

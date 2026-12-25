@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The steps of the agent's work while it works on them: the tools it uses show under the step now, one after another.
+import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 
 interface Props {
@@ -15,8 +16,8 @@ const { steps } = Astro.props;
 
 <div class="progress">
 	<div class="count">
-		<b>作業の工程</b>
-		{steps.map(({ now }, i) => <span {...now}>{steps.length} 件中 {i} 件完了</span>)}
+		<b>{text("window-steps")}</b>
+		{steps.map(({ now }, i) => <span {...now}>{text("window-steps-done", { all: steps.length, done: i })}</span>)}
 	</div>
 	{
 		steps.map(({ name, later, now, done, tools }, i) => (
@@ -26,10 +27,10 @@ const { steps } = Astro.props;
 				{later && <span class="mark later" {...later}>{i + 1}</span>}
 				<div>
 					<span class="name">{name}</span>
-					{done && <span class="about" {...done}>ツール {tools.length} 件</span>}
+					{done && <span class="about" {...done}>{text("window-steps-tools", { count: tools.length })}</span>}
 					<div class="tools" {...now}>
 						{tools.map(({ name, on }, i) => (
-							<span class="about tool" style={`--i: ${i}`}><i class="ring" />ツール {i + 1} 件 · {name}<code>{on}</code></span>
+							<span class="about tool" style={`--i: ${i}`}><i class="ring" />{text("window-steps-tool", { count: i + 1, tool: name })}<code>{on}</code></span>
 						))}
 					</div>
 				</div>

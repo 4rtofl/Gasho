@@ -10,13 +10,23 @@ import Lock from "@lucide/astro/icons/lock";
 import Plus from "@lucide/astro/icons/plus";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Search from "@lucide/astro/icons/search";
+import { text } from "../../texts.ts";
 import { monogram, plugins } from "../plugins/catalog.ts";
 import { during } from "./scenes.ts";
 
 const installed = ["ok", "word-meaning"];
 const fold = (name: string) => name.toLowerCase();
 const found = plugins.toSorted((a, b) => (fold(a.name) < fold(b.name) ? -1 : 1));
-const genres = ["すべて", "連携", "作業の管理", "監視", "見た目", "開発ツール", "テーマ", "その他"];
+const genres = [
+	text("app-all"),
+	text("window-plugins-links"),
+	text("window-plugins-work"),
+	text("window-plugins-watch"),
+	text("window-plugins-look"),
+	text("window-plugins-tools"),
+	text("window-plugins-themes"),
+	text("window-plugins-others"),
+];
 /** Of 4rtofl/Gasho.Plugins in December 2026. */
 const versions: Record<string, string> = {
 	"ayu-dark": "1.0.4",
@@ -38,15 +48,15 @@ const versions: Record<string, string> = {
 
 <div class="page">
 	<div class="top">
-		<div class="title">プラグイン</div>
-		<div class="reload"><RefreshCw />再読み込み</div>
-		<div class="search"><Search /><span>名前・できることで探す</span></div>
+		<div class="title">{text("app-plugins")}</div>
+		<div class="reload"><RefreshCw />{text("app-reload")}</div>
+		<div class="search"><Search /><span>{text("window-plugins-search")}</span></div>
 	</div>
 	<div class="filters">
 		<div class="tabs">
-			<span>入れているもの<span class="count" {...during(["empty", "installed"])}>{installed.length}</span><span class="count" {...during(["installed"])}>{installed.length + 1}</span></span>
-			<span class="open">探す<span class="count">{found.length}</span></span>
-			<span>更新<span class="count">0</span></span>
+			<span>{text("window-plugins-installed")}<span class="count" {...during(["empty", "installed"])}>{installed.length}</span><span class="count" {...during(["installed"])}>{installed.length + 1}</span></span>
+			<span class="open">{text("app-search")}<span class="count">{found.length}</span></span>
+			<span>{text("window-plugins-updates")}<span class="count">0</span></span>
 		</div>
 		<div class="genres">{genres.map((genre, i) => <span class:list={{ picked: i === 0 }}>{genre}</span>)}</div>
 	</div>
@@ -58,7 +68,7 @@ const versions: Record<string, string> = {
 					<div class="does">{does}</div>
 					<div class="bottom">
 						{versions[id] && <span>v{versions[id]}</span>}
-						{permissions && <span class="chip"><Lock />操作 {Object.keys(permissions).length}</span>}
+						{permissions && <span class="chip"><Lock />{text("window-plugins-permissions", { count: Object.keys(permissions).length })}</span>}
 						{id === "kanban" ? (
 							<>
 								<span class="add" data-spot="install" {...during(["empty", "installing"])}><Plus /></span>

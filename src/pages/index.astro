@@ -20,25 +20,24 @@ import { browserOnly } from "../components/plugins/catalog.ts";
 import Rail from "../components/Rail.astro";
 import SectionHead from "../components/SectionHead.astro";
 import Page from "../layouts/Page.astro";
+import { html, text } from "../texts.ts";
 
 const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 ---
 
 <Page
-	title="Gasho — 自分で作り変えられる、次世代の ADE"
-	description="Gasho は、Claude Code や Codex などの AI エージェントを並行して動かせるデスクトップアプリです。実行するマシンや自動処理、画面の構成を、自分の開発に合わせて変えられます。macOS・Windows・Linux に対応した、無料のオープンソースソフトウェアです。"
+	title={text("home-title")}
+	description={text("home-about")}
 >
 	<div class="hero wrap">
 		<div class="copy">
-			<h1>自分で作り変えられる、<br />次世代の ADE</h1>
-			<p class="what">Claude Code や Codex などの AI エージェントを、<span class="phrase">1 つのアプリで並行して動かせます。</span></p>
+			<h1 set:html={html("home-heading")} />
+			<p class="what" set:html={html("home-says")} />
 			<div class="action">
-				<a class="button" href="/download/">
-					<span data-for="macos">macOS 版を</span><span data-for="windows">Windows 版を</span><span data-for="linux">Linux 版を</span>ダウンロード
-				</a>
-				<a class="button try" href="/start/">ブラウザーで試す</a>
+				<a class="button" href="/download/" set:html={html("home-download")} />
+				<a class="button try" href="/start/">{text("pages-start")}</a>
 			</div>
-			<p class="free">無料のオープンソースソフトウェアです。<span data-for="default"><span class="phrase">macOS・Windows・Linux に対応しています。</span></span><span data-for="macos"><span class="phrase">Windows 版と Linux 版もあります。</span></span><span data-for="windows"><span class="phrase">エージェントの実行には、Mac か Linux のマシンが必要です。</span></span><span data-for="linux"><span class="phrase">macOS 版と Windows 版もあります。</span></span></p>
+			<p class="free">{text("home-free")}<span data-for="default"><span class="phrase">{text("home-free-default")}</span></span><span data-for="macos"><span class="phrase">{text("home-free-macos")}</span></span><span data-for="windows"><span class="phrase">{text("home-free-windows")}</span></span><span data-for="linux"><span class="phrase">{text("home-free-linux")}</span></span></p>
 		</div>
 		<div class="dial"><Dial /></div>
 	</div>
@@ -49,67 +48,67 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 		<div class="between"><Rail past={topics.length} /></div>
 
 		<Stop topic="triggers">
-			<SectionHead links={[["トリガーの一覧を見る", "/automations/"], ["push の前に確認する", "/automations/#ask"]]}>
-				自動処理のトリガーを選ぶ
-				<Fragment slot="says">レビューの依頼、CI の失敗、時刻をきっかけに、Claude&nbsp;Code が作業を始めます。</Fragment>
+			<SectionHead links={[[text("home-triggers-link"), "/automations/"], [text("home-triggers-ask"), "/automations/#ask"]]}>
+				{text("home-triggers")}
+				<Fragment slot="says" set:html={html("home-triggers-says")} />
 			</SectionHead>
 			<AutomationsDay slot="figure" />
 		</Stop>
 
 		<Stop topic="agents">
-			<SectionHead links={[["エージェントの違いを見る", "/agents/"]]}>
-				エージェントを使い分ける
-				<Fragment slot="says">Claude&nbsp;Code の利用上限に近づいたら、会話の途中で別のアカウントに切り替えられます。</Fragment>
+			<SectionHead links={[[text("home-agents-link"), "/agents/"]]}>
+				{text("home-agents")}
+				<Fragment slot="says" set:html={html("home-agents-says")} />
 			</SectionHead>
 			<AgentsFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="plugins">
-			<SectionHead links={[["プラグインの一覧を見る", "/plugins/"], ["自作の手順を見る", "/plugins/make/"]]}>
-				プラグインを追加する
+			<SectionHead links={[[text("home-plugins-link"), "/plugins/"], [text("home-plugins-make"), "/plugins/make/"]]}>
+				{text("home-plugins")}
 				<Fragment slot="says"><InBrowser /></Fragment>
 			</SectionHead>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop topic="board">
-			<SectionHead links={[["プラグインを見る", "/plugins/kanban/"]]} tags={boardInApp ? ["Beta"] : ["Beta", "ブラウザーのみ"]}>
-				カンバンの列の分け方を変える
-				<Fragment slot="says">指示を送ると、worktree と PR をどの列に置くかのルールを、Claude が書き換えます。</Fragment>
+			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]} tags={boardInApp ? ["Beta"] : ["Beta", text("home-browser-only")]}>
+				{text("home-board")}{" "}
+				<Fragment slot="says">{text("home-board-says")}</Fragment>
 			</SectionHead>
 			<KanbanBoard slot="figure" />
 		</Stop>
 
 		<Stop topic="machines">
-			<SectionHead links={[["マシン構成の選び方を見る", "/machines/"]]}>
-				実行するマシンを選ぶ
-				<Fragment slot="says">別のマシンで動かせば、手元のパソコンを閉じても作業は続きます。</Fragment>
+			<SectionHead links={[[text("home-machines-link"), "/machines/"]]}>
+				{text("home-machines")}
+				<Fragment slot="says">{text("home-machines-says")}</Fragment>
 			</SectionHead>
 			<MachinesFigure slot="figure" />
 		</Stop>
 
 		<Stop topic="server">
-			<SectionHead links={[["データの流れを見る", "/how-it-works/"]]}>
-				サーバーの置き場所を決める
-				<Fragment slot="says">アプリとエージェントの通信は自分のサーバーが中継し、Gasho の開発元には送信されません。</Fragment>
+			<SectionHead links={[[text("home-server-link"), "/how-it-works/"]]}>
+				{text("home-server")}
+				<Fragment slot="says">{text("home-server-says")}</Fragment>
 			</SectionHead>
 			<ServerFigure slot="figure" />
 		</Stop>
 	</div>
 
 	<section class="part wrap">
-		<SectionHead links={[["答え方を見る", "/docs/usage/#確認と質問に答える"]]}>
-			返事が必要なセッションがすぐに分かる
-			<Fragment slot="says">パソコンへの通知もオンにできます。</Fragment>
+		<SectionHead links={[[text("home-waiting-link"), "/docs/usage/#確認と質問に答える"]]}>
+			{text("home-waiting")}
+			<Fragment slot="says">{text("home-waiting-says")}</Fragment>
 		</SectionHead>
 		<div class="figure"><Waiting /></div>
 	</section>
 
 	<section class="part wrap">
-		<SectionHead links={[["インストール手順を見る", "/docs/"]]}>3 つの手順で始める</SectionHead>
+		<SectionHead links={[[text("home-begin-link"), "/docs/"]]}>{text("home-begin")}</SectionHead>
 		<div class="figure"><Begin /></div>
 		<div class="action">
-			<a class="button" href="/download/"><span data-for="macos">macOS 版を</span><span data-for="windows">Windows 版を</span><span data-for="linux">Linux 版を</span>ダウンロード</a><a class="button try" href="/start/">ブラウザーで試す</a>
+			<a class="button" href="/download/" set:html={html("home-download")} /><a class="button try" href="/start/">{text("pages-start")}</a>
 		</div>
 	</section>
 </Page>
@@ -246,7 +245,7 @@ const boardInApp = !browserOnly.some(({ id }) => id === "kanban");
 		.hero {
 			padding-top: 8px;
 		}
-		.what .phrase {
+		.what :global(.phrase) {
 			display: inline;
 		}
 		.copy {

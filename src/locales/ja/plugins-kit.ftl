@@ -31,6 +31,7 @@ plugins-kit-permission-input = 入力
 
 ## The pages and panels of the plugins
 
+plugins-kit-cancel = やめる
 plugins-kit-day-before-yesterday = 一昨日
 plugins-kit-days-ago = { $count } 日前
 
@@ -53,5 +54,10 @@ plugins-kit-resend-request = 送信に失敗したら再送するようにして
 plugins-kit-resend-answer = 失敗時は 2 回まで再送するようにしました
 plugins-kit-resend-tests = テストを 3 件追加し、すべて成功しています。
 
+plugins-kit-login-request = ログイン画面で、パスワードを間違えたときにエラーを表示して
+plugins-kit-login-answer = 入力欄の下にエラーを表示するようにしました
 # The Issue that it is about.
 plugins-kit-login-issue = パスワードを間違えても何も表示されない
+
+# The name of a session.
+plugins-kit-tests = テストの追加

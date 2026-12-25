@@ -4,6 +4,7 @@
 
 ### The made-up work that the pictures show, so that they tell one story.
 
+sample-login-error = ログインエラー
 sample-login-error-pull = ログインエラーを修正
 sample-readme = README の書き直し
 sample-readme-pull = README を書き直す

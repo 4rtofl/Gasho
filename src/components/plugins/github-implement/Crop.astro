@@ -8,18 +8,19 @@ import CircleCheck from "@lucide/astro/icons/circle-check";
 import CircleAlert from "@lucide/astro/icons/circle-exclamation-point";
 import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import { html, text } from "../../../texts.ts";
 ---
 
-<div class="tabs"><span><i></i>ログインエラー</span><span><i class="busy"></i>テストの追加</span><span class="open"><GitPullRequest />#42</span></div>
+<div class="tabs"><span><i></i>{text("sample-login-error")}</span><span><i class="busy"></i>{text("plugins-kit-tests")}</span><span class="open"><GitPullRequest />#42</span></div>
 <div class="pull">
-	<p class="title">ログインエラーを修正</p>
+	<p class="title">{text("sample-login-error-pull")}</p>
 	<p class="state"><span class="kit-badge success"><GitPullRequest />Open</span><code>fix/login-error → main</code></p>
 	<div class="swap">
-		<div class="merge out" style="--at: 1.8s"><i class="mark"><Ban /></i><div><b>マージできません</b><small>修正の依頼が出ています</small></div></div>
-		<div class="merge can in" style="--at: 1.8s"><i class="mark"><CircleCheck /></i><div><b>マージできます</b><small>Squash・ブランチは残す</small></div><span class="kit-button primary"><GitMerge />マージする…</span></div>
+		<div class="merge out" style="--at: 1.8s"><i class="mark"><Ban /></i><div><b>{text("plugins-github-implement-cannot")}</b><small>{text("plugins-github-implement-cannot-why")}</small></div></div>
+		<div class="merge can in" style="--at: 1.8s"><i class="mark"><CircleCheck /></i><div><b>{text("plugins-github-implement-can")}</b><small>{text("plugins-github-implement-can-how")}</small></div><span class="kit-button primary"><GitMerge />{text("plugins-github-implement-merge")}</span></div>
 	</div>
-	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><b>mio</b> がレビュー <span class="kit-badge success">承認</span><small>2 分前</small></p><p>分かりやすくなりました。</p></div>
-	<div class="review earlier"><i><CircleAlert /></i><p><b>mio</b> がレビュー <span class="kit-badge warning">修正を依頼</span><small>18 分前</small></p><p>通信エラーのときも同じ表示になります。分けられますか？</p></div>
+	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><Fragment set:html={html("plugins-github-implement-reviewed-by")} /> <span class="kit-badge success">{text("plugins-github-implement-approval")}</span><small>{text("app-minutes-ago", { count: 2 })}</small></p><p>{text("plugins-github-implement-card-thanks")}</p></div>
+	<div class="review earlier"><i><CircleAlert /></i><p><Fragment set:html={html("plugins-github-implement-reviewed-by")} /> <span class="kit-badge warning">{text("plugins-github-implement-request-changes")}</span><small>{text("app-minutes-ago", { count: 18 })}</small></p><p>{text("plugins-github-implement-card-review")}</p></div>
 </div>
 
 <style>
@@ -131,7 +132,7 @@ import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 		gap: 6px;
 		color: var(--soft);
 	}
-	.review b {
+	.review :global(b) {
 		color: var(--text);
 	}
 	.review i {

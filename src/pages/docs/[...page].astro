@@ -119,6 +119,9 @@ const trail = {
 		top: var(--over, 0px);
 		transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
 		max-height: calc(100vh - var(--over, 0px));
+		/* Room for the outline of what is in it, which it would cut off. */
+		margin-inline: -6px;
+		padding-inline: 6px;
 		overflow: hidden auto;
 		scrollbar-width: none;
 	}
@@ -130,7 +133,7 @@ const trail = {
 		display: none;
 	}
 	.parts {
-		padding: 72px 0 24px;
+		padding-block: 72px 24px;
 		font-size: 13.5px;
 		line-height: 1.6;
 	}
@@ -377,6 +380,9 @@ const trail = {
 			white-space: nowrap;
 		}
 		.scroll {
+			/* As in the lists beside the page. */
+			margin-inline: -6px;
+			padding-inline: 6px;
 			overflow-x: auto;
 		}
 		table {

@@ -134,6 +134,12 @@ a {
 	border-radius: 4px;
 	outline: 1.5px solid var(--ink);
 	outline-offset: 3px;
+	/* The browser scrolls to the element alone: its outline would be past the edge. */
+	scroll-margin: 6px;
+}
+/* Where the label has the outline, it is larger than what the browser scrolls to. */
+label :focus-visible {
+	scroll-margin-block: 40px;
 }
 img,
 svg {

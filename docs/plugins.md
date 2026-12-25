@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Gasho の画面や機能を拡張する仕組みです。公開されているプラグインをインストールできるほか、TypeScript または Rust で自作できます。
 
-現在アプリで動作するのは、配色を変更するテーマ、フォルダーを選ばずに AI とチャットできる Just Chat、回答の中で選択した語の意味を表示する Word Meaning です。ほかのプラグインの画面は、ブラウザーで開いた Gasho（`http://<Gasho サーバー>:7740`）に表示されます。アプリへの対応は、[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) で進めています。
+現在アプリで動作するのは、配色を変更する 2 つのテーマ（ayu Dark と VS Code Dark 2026）、フォルダーを選ばずに AI とチャットできる Just Chat、回答の中で選択した語の意味を表示する Word Meaning です。ほかのプラグインの画面は、ブラウザーで開いた Gasho（`http://<Gasho サーバー>:7740`）に表示されます。アプリへの対応は、[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) で進めています。
 
 公開中のプラグインは、[プラグインのページ](https://gasho.app/plugins/)で確認できます。必要なものと、使い方・設定は「[公開中のプラグイン](published-plugins.md)」にまとめています。
 
@@ -239,7 +239,9 @@ gasho-hub plugin add --link dist
 設定画面とテーマは、`gasho-plugin.json` に記述するだけで追加できます。
 
 - **設定**：`settings` に、項目ごとの `type`（`boolean`・`number`・`string`・`select`）・`scope`・`default`・`label` を記述すると、設定画面に入力欄が表示されます。`scope` を `server` にすると、すべての端末で同じ値を使用します
-- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります。色を選びながら作る場合は、[カスタマイズのページ](https://gasho.app/customize/#color)で作成したファイルをコピーできます
+- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります
+
+作成したテーマが反映されるのは、ブラウザーで開いた Gasho だけです。アプリの配色は、プラグインではなく、[「設定」の「表示」](usage.md#設定を変更する)で選択します。
 
 作成したテーマは、Gasho サーバーのマシンで `gasho-hub plugin add <フォルダー>` を実行するとインストールされます。コマンドでインストールした場合、使用中のテーマは自動では無効になりません。先に、アプリの「プラグイン」で無効にしてください。文字や線の一部にはダークテーマ用の色が残るため、現時点では暗い配色をおすすめします。
 

@@ -86,10 +86,10 @@ home-browser-only = ブラウザーのみ
 home-plugins-switch = { $short }：{ $does }（{ $name }）
 home-plugins-meaning = 語の意味
 home-plugins-meaning-does = 回答で選んだ語の意味を表示
-home-plugins-theme = 画面の配色
-home-plugins-theme-does = 画面全体を ayu の配色に変更
 home-plugins-pulls = Issue と PR
 home-plugins-pulls-does = Issue と PR をタブで表示
+home-plugins-next = 次の指示
+home-plugins-next-does = 次に送る指示の候補をボタンで表示
 
 # The screen of a session that they put their parts in.
 home-plugins-picture = Gasho のセッション画面の図。インストールしたプラグインの部品を枠で囲んでいる
@@ -99,8 +99,6 @@ home-plugins-cause = パスワードを間違えると、LoginForm が { $word }
 home-plugins-word = 値がまだ代入されていない状態。
 home-plugins-fix-shows = 入力欄の下にエラーを表示
 home-plugins-fix-tests = テストを 2 件追加
-home-plugins-suggests-ci = CI の結果を教えて
-home-plugins-suggests-merge = PR をマージして
 
 ## カンバンの列
 
@@ -118,12 +116,8 @@ home-board-failed-ask = CI が失敗した PR は「自分の番」に入れて
 home-board-rewritten = ルールを書き換えました
 home-board-failed-why = CI 失敗
 
-# Why a card is in its column, as it says itself. The figure on /customize/ has most of these, too.
-home-board-no-pull = PR がまだない
-home-board-agent-works = Claude が作業している
+# Why the card that stays is in its column, as it says itself.
 home-board-waits = PR がレビュー待ち
-# The other pull requests on it.
-home-board-form = フォームの文言を修正
 
 ## 実行するマシン
 

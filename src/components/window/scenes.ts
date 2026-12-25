@@ -47,18 +47,24 @@ export const story = film(
 		},
 		{
 			name: text("window-change"),
-			length: 13600,
+			length: 17800,
 			beats: [
 				{ at: 0, moment: "start" },
-				{ at: 900, moment: "plugins", press: "plugins" },
-				{ at: 1000, look: { at: ["menu", "first-plugin"], zoom: 1.8, phone: 1.6, over: 1300 } },
-				{ at: 3000, moment: "installing", press: "install", cue: about("plugins") },
-				// The app has the colors of a theme as soon as it is in.
-				{ at: 3500, moment: "themed" },
-				{ at: 4700, look: { over: 1200 } },
-				{ at: 6900, moment: "back", press: "worktree-login-error" },
-				{ at: 7900, look: { at: "answer", zoom: 1.45, phone: 1.6, over: 1300 } },
-				{ at: 11800, look: {} },
+				{ at: 900, moment: "settings", press: "settings" },
+				{ at: 1000, look: { at: "settings-back", zoom: 1.4, phone: 1.6, over: 1000 } },
+				{ at: 2500, moment: "display", press: "settings-display" },
+				// Still with the sidebar, which has the colors of the theme, too. A phone has no room for both.
+				{ at: 2600, look: { at: ["settings-menu", "theme-gasho", "theme-ayu"], zoom: 1.4, phone: 1.6, over: 900 } },
+				{ at: 4300, moment: "themed", press: "theme-ayu" },
+				{ at: 5400, look: { over: 1200 } },
+				{ at: 7600, moment: "back", press: "settings-back" },
+				{ at: 7800, look: { at: "answer", zoom: 1.45, phone: 1.6, over: 1200 } },
+				{ at: 9900, moment: "selecting", press: "word-start", drag: true },
+				// The part of a plugin.
+				{ at: 10600, moment: "selected", press: "word-end", cue: about("plugins") },
+				{ at: 11700, moment: "wondering", press: "word-ask" },
+				{ at: 12600, moment: "told" },
+				{ at: 16000, look: {} },
 			],
 		},
 		{

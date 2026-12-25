@@ -1,0 +1,36 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// Where a way to customize works, or a plugin: one mark for all of them, and none once everything works in the app.
+import { text } from "../../texts.ts";
+import { browserOnly, typescriptInApp } from "../plugins/catalog.ts";
+
+interface Props {
+	/** `some`: in the app, but not all of it. */
+	where: "app" | "some" | "browser";
+}
+const { where } = Astro.props;
+const names = {
+	app: text("plugins-in-app"),
+	some: text("customize-parts-some"),
+	browser: text("home-browser-only"),
+};
+const differs = browserOnly().length > 0 || !typescriptInApp;
+---
+
+{differs && <span class="works">{names[where]}</span>}
+
+<style>
+	/* As the marks next to the headings (SectionHead.astro). */
+	.works {
+		flex: none;
+		padding: 0 10px;
+		border: 1px solid var(--rule-strong);
+		border-radius: 7px;
+		color: var(--ink);
+		font: 560 12.5px / 22px var(--font);
+		white-space: nowrap;
+	}
+</style>

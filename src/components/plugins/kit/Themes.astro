@@ -6,6 +6,7 @@
 // 「テーマ」 in 「設定」 › 「表示」 of the app (`themes.rs` of Gasho.GPUI): each theme that the app has, under a small picture of
 // it. The one that is picked colors the window at once.
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import Info from "@lucide/astro/icons/info";
 import Palette from "@lucide/astro/icons/palette";
 import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
@@ -17,21 +18,25 @@ interface Props {
 	/** While the app's own colors are in use, and once it is picked. */
 	before: When;
 	picked: When;
+	/** 「一般」 is open first, and then 「表示」. Without them, it is 「表示」 all the time. */
+	general?: When;
+	display?: When;
+	/** The sidebar is next to it on a phone, too: there is no way back in here. */
+	beside?: boolean;
 }
-const { id, before, picked } = Astro.props;
+const { id, before, picked, general, display, beside } = Astro.props;
 const choices = [
-	{ id: "gasho", name: "Gasho", when: before },
+	{ id: "gasho", name: text("plugins-kit-settings-theme-own"), when: before },
 	{ id: "ayu", name: "ayu Dark" },
 	{ id: "vscode", name: "VS Code Dark 2026" },
 ] as const;
 ---
 
 <div class="settings">
-	<p class="back"><ChevronLeft />{text("app-settings")}</p>
-	<p class="title">{text("plugins-kit-settings-display")}<small>{text("plugins-kit-settings-device")}</small></p>
-	<div class="card">
-		<b><Palette />{text("plugins-kit-settings-theme")}</b>
-		<p class="says">{text("plugins-kit-settings-theme-says")}</p>
+	<p class="back" hidden={beside}><ChevronLeft />{text("app-settings")}</p>
+	<p class="title">{general && <span {...general}>{text("plugins-kit-settings-general")}</span>}<span {...display}>{text("plugins-kit-settings-display")}</span></p>
+	<div class="card" {...display}>
+		<b><Palette />{text("plugins-kit-settings-theme")}<Info class="more" /></b>
 		<div class="choices">
 			{
 				choices.map((choice) => (
@@ -67,19 +72,9 @@ const choices = [
 		color: var(--soft);
 	}
 	.title {
-		display: flex;
-		align-items: center;
-		gap: calc(12 * var(--u));
 		margin-bottom: calc(20 * var(--u));
 		font-size: calc(20 * var(--u));
 		font-weight: 600;
-	}
-	small {
-		padding: 0 calc(8 * var(--u));
-		border-radius: calc(8 * var(--u));
-		background: var(--raised);
-		color: var(--soft);
-		font: 400 calc(11 * var(--u)) / calc(20 * var(--u)) var(--app-font);
 	}
 	.card {
 		padding: calc(16 * var(--u));
@@ -92,12 +87,13 @@ const choices = [
 		display: flex;
 		align-items: center;
 		gap: calc(8 * var(--u));
+		margin-bottom: calc(16 * var(--u));
 		font-weight: 500;
 	}
-	.says {
-		margin: calc(2 * var(--u)) 0 calc(16 * var(--u));
-		color: var(--soft);
-		font-size: calc(12 * var(--u));
+	/* The app says there what the themes are for, once it is pressed. */
+	b :global(.more) {
+		margin-left: calc(2 * var(--u));
+		color: var(--dim, var(--soft));
 	}
 	.choices {
 		display: grid;

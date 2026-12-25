@@ -5,20 +5,24 @@
 
 // The app's window in the introduction (scenes.ts), with all of its screens.
 import { reactions, repositories } from "../home/sample.ts";
+import SettingsMenu from "../plugins/kit/SettingsMenu.astro";
+import Themes from "../plugins/kit/Themes.astro";
 import { themes } from "../plugins/kit/themes.ts";
 import Form from "./Form.astro";
 import Home from "./Home.astro";
 import Login from "./Login.astro";
 import { menu } from "./menu.ts";
-import Plugins from "./Plugins.astro";
 import Reaction from "./Reaction.astro";
 import { story } from "./scenes.ts";
 import Window from "./Window.astro";
 
 const { during } = story();
 /** When each screen is there. */
-const login = during(["empty", "plugins"], ["back", "reaction"]);
-const plugins = during(["plugins", "back"]);
+const login = during(["empty", "settings"], ["back", "reaction"]);
+const settings = during(["settings", "back"]);
+/** The first page of the settings, and the one with the themes. */
+const general = during(["settings", "display"]);
+const display = during(["display", "back"]);
 const reaction = during(["reaction", "home"]);
 const home = during(["home", "launched"], ["overview"]);
 const form = during(["launched", "overview"]);
@@ -36,7 +40,7 @@ const worked: Record<string, object> = {
 	menu={[
 		{ ...menu().home, open: home },
 		menu().terminals,
-		{ ...menu().plugins, open: plugins },
+		menu().plugins,
 		menu().settings,
 	]}
 	reactions={reactions().map(({ emoji }) => emoji)}
@@ -45,8 +49,11 @@ const worked: Record<string, object> = {
 		worktrees: worktrees.map((worktree) => ({ ...worktree, ...worked[worktree.name] })),
 	}))}
 >
+	<SettingsMenu slot="over" when={settings} general={general} display={display} plugins="Word Meaning" />
 	<div class="main" {...login}><Login /></div>
-	<div class="main" {...plugins}><Plugins /></div>
+	<div class="main" {...settings}>
+		<Themes id="ayu" before={during(["settings", "themed"])} picked={during(["themed"])} general={general} display={display} beside />
+	</div>
 	<div class="main" {...reaction}><Reaction /></div>
 	<div class="main" {...home}><Home /></div>
 	<div class="main" {...form}><Form /></div>

@@ -5,8 +5,8 @@
 ### プラグイン (/plugins/), and the page of each plugin (/plugins/kanban/). What stands on every one of them comes first.
 ### Of the plugins, the names are in components/plugins/catalog.ts.
 
-plugins-about = Gasho に機能を追加したり、サイドバーの一覧や画面の配色を変えたりするプラグインの一覧です。TypeScript か Rust で自作することもできます。
-plugins-lead = Gasho に画面や機能を追加したり、配色を変えたりできます。
+plugins-about = Gasho に機能を追加したり、サイドバーの一覧を変えたりするプラグインの一覧です。TypeScript か Rust で自作することもできます。
+plugins-lead = Gasho に画面や機能を追加できます。
 
 plugins-group-pulls = Issue と PR を扱う
 plugins-group-beside = 会話しながら使う
@@ -316,7 +316,7 @@ plugins-vscode-dark-2026-film-pick = 「設定」で選ぶと、VS Code と同�
 plugins-vscode-dark-2026-film-same = ボタンも背景も VS Code と同じ色になる
 plugins-vscode-dark-2026-json = プラグインの中身は JSON ファイル 1 つ
 plugins-vscode-dark-2026-json-says = ブラウザーで開いた Gasho では、値を書き換えて自分の配色も作れます。
-plugins-vscode-dark-2026-json-try = 配色の変更を試す
+plugins-vscode-dark-2026-json-make = テーマの作り方を見る
 plugins-vscode-dark-2026-json-sidebar = サイドバー
 plugins-vscode-dark-2026-json-background = 会話の背景
 plugins-vscode-dark-2026-json-card = カード

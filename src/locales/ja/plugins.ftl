@@ -40,18 +40,18 @@ plugins-need-gh-everywhere = <a href="https://cli.github.com/">GitHub CLI</a> �
 plugins-steps = 手順
 # @until 4rtofl/Gasho.Epic#1678
 plugins-step-browser = <a href="/docs/hub-setup/#アプリとマシンを登録する">ブラウザーで Gasho を開く</a>
-plugins-step-add = サイドバーの「プラグイン」の「探す」で「{ $name }」を選び、「入れる」を押す
+plugins-step-add = サイドバーの「{ $appPlugins }」の「{ $appBrowse }」で「{ $name }」を選び、「{ $appPutIn }」を押す
 plugins-permissions = 権限
 plugins-no-permissions = ありません。
 plugins-agents = 対応するエージェント
 
 # Of the themes that the app has, too: there, one picks it in 「設定」. Gasho in the browser needs the plugin.
 plugins-theme-wear = この配色にする
-plugins-theme-app-says = アプリでは、「設定」で選ぶだけです。
+plugins-theme-app-says = アプリでは、「{ $appSettings }」で選ぶだけです。
 plugins-theme-browser-says = ブラウザーでは、プラグインをインストールします。
 plugins-theme-app = アプリ
-plugins-theme-app-open = サイドバーの「設定」を開き、「表示」を選ぶ
-plugins-theme-app-pick = 「テーマ」で「{ $name }」を選ぶ
+plugins-theme-app-open = サイドバーの「{ $appSettings }」を開き、「{ $pluginsKitSettingsDisplay }」を選ぶ
+plugins-theme-app-pick = 「{ $pluginsKitSettingsTheme }」で「{ $name }」を選ぶ
 plugins-theme-app-device = 選んだ端末だけが変わります。
 plugins-theme-browser = ブラウザーで開いた Gasho
 
@@ -97,7 +97,7 @@ plugins-kanban-rules-says = カードを入れる列は、短いコードで決�
 # @until 4rtofl/Gasho.Epic#1678
 plugins-kanban-rules-ask = Claude に書いてもらう（Beta）
 plugins-kanban-rules-where = ルールの場所と選び方を見る
-plugins-kanban-step-repositories = サイドバーの「カンバン」を開き、「表示するリポジトリ」で追加する（選べるのは、Claude Code で一度開いた GitHub のリポジトリ）
+plugins-kanban-step-repositories = サイドバーの「{ $appBoard }」を開き、「{ $appBoardRepositories }」で追加する（選べるのは、Claude Code で一度開いた GitHub のリポジトリ）
 plugins-kanban-step-rules = リポジトリごとのルールを、見本の「example」に変える
 plugins-kanban-may-send = カードのメニューで選んだ指示を送ります。
 plugins-kanban-may-launch = セッションのない worktree に指示を送るときと、列のルールを会話で作るときに使います。
@@ -133,7 +133,7 @@ plugins-github-review-prompts-says = Gasho の設定画面で登録し、worktre
 plugins-github-review-prompts-saved = 登録する指示
 plugins-github-review-prompts-sent = セッションに送られる指示
 plugins-github-review-prompts-default = 初期設定
-plugins-github-review-step-start = サイドバーの「レビュー」を開き、PR の「worktree を作る」から「レビューする」を選ぶ
+plugins-github-review-step-start = サイドバーの「{ $pluginsGithubReviewName }」を開き、PR の「{ $pluginsGithubReviewMake }」から「{ $pluginsGithubReviewTemplate }」を選ぶ
 plugins-github-review-may-sessions = レビュー用のセッションを起動して指示を送り、結果を PR に投稿し終えたら削除します。完了の通知には判定を加えます。
 plugins-github-review-may-worktrees = レビュー用の worktree を git で作り、「終わったら worktree を片付ける」を選んだときは削除します。
 plugins-github-review-may-read = PR の一覧と内容、レビューの結果を読み込みます。
@@ -183,8 +183,8 @@ plugins-kaimami-fork-figure = 元の会話は作業を続け、途中で作成�
 plugins-kaimami-fork-original = 元の会話
 plugins-kaimami-fork-copy = フォーク
 plugins-kaimami-fork-gone = 削除
-plugins-kaimami-step-open = 作業中のセッションを開き、タイトルの下の「覗く」を押す
-plugins-kaimami-step-ask = 右に開いたパネルの「覗く」を押す（質問は入力しなくてもよい）
+plugins-kaimami-step-open = 作業中のセッションを開き、タイトルの下の「{ $pluginsKaimamiPeek }」を押す
+plugins-kaimami-step-ask = 右に開いたパネルの「{ $pluginsKaimamiPeek }」を押す（質問は入力しなくてもよい）
 plugins-kaimami-agents = Claude Code・Codex・Antigravity
 plugins-kaimami-may-ask = 会話を複製し、複製したセッションに途中の状況を聞きます。
 plugins-kaimami-notice = 覗くたびに、会話全体を読み込む分だけ AI の使用量が増えます。
@@ -219,7 +219,7 @@ plugins-word-meaning-film-ask = 語の意味を調べる
 plugins-word-meaning-film-another = ほかの語も調べる
 plugins-word-meaning-fits = 同じ「トークン」でも、回答によって説明が変わる
 plugins-word-meaning-fits-says = 選んだ語と前後の文を、合わせて 600 文字まで Claude Code に送ります。
-plugins-word-meaning-step-select = 回答の中の語を選び、すぐ下に出る「意味を調べる」を押す
+plugins-word-meaning-step-select = 回答の中の語を選び、すぐ下に出る「{ $pluginsWordMeaningAsk }」を押す
 plugins-word-meaning-need-claude = Claude Code のログイン（エージェントを実行するマシン）
 plugins-word-meaning-notice = 調べるたびに、Claude Code を 1 回実行します（モデルは Haiku）。
 plugins-word-meaning-may-run = 意味を調べるために claude を実行します。
@@ -232,7 +232,7 @@ plugins-remote-control-shell-does = セッションのフォルダーのター�
 plugins-remote-control-shell-film = 作業中の会話の横にあるシェルで開発サーバーを起動すると、エージェントがファイルを修正するたびにログが 1 行増える。パネルを閉じても動作は続き、開き直すと、閉じていた間の行も表示されている
 plugins-remote-control-shell-film-serve = 会話の横で開発サーバーを動かす
 plugins-remote-control-shell-film-close = パネルを閉じても動き続ける
-plugins-remote-control-shell-step-open = セッションを開き、タイトルの下の「シェル」を押す
+plugins-remote-control-shell-step-open = セッションを開き、タイトルの下の「{ $appShell }」を押す
 plugins-remote-control-shell-may-open = セッションと同じマシンの同じフォルダーで、ふだんのログインシェルを起動します。
 
 ## Conversession
@@ -257,7 +257,7 @@ plugins-conversession-round-does = 1 回ずつまとめを述べる
 plugins-conversession-minutes = 議事録
 plugins-conversession-minutes-does = 合意点と、残った論点を書き出す
 plugins-conversession-after = 時間終了後
-plugins-conversession-step-start = サイドバーの「Conversession」を開き、議題を入力して「会議を始める」を押す
+plugins-conversession-step-start = サイドバーの「Conversession」を開き、議題を入力して「{ $pluginsConversessionStart }」を押す
 plugins-conversession-need-login = 会議に参加させる Claude Code か Codex のログイン（エージェントを実行するマシン）
 plugins-conversession-notice = AI の発言 1 回につき、Claude Code か Codex を 2 回実行します。
 plugins-conversession-may-run = 発言と議事録の作成のために、選んだ AI のコマンド（claude・codex・agy）を実行します。
@@ -278,7 +278,7 @@ plugins-just-chat-which-regex = この正規表現は何に一致する？
 plugins-just-chat-which-cookie = Cookie とトークンの違いは？
 plugins-just-chat-which-login = ログインエラーを修正して
 plugins-just-chat-which-test = テストが失敗する原因を調べて
-plugins-just-chat-step-start = サイドバーの「Chat」を開き、「Claude でチャットを始める」など、使う AI のボタンを押す
+plugins-just-chat-step-start = サイドバーの「Chat」を開き、「{ $appChat }」など、使う AI のボタンを押す
 plugins-just-chat-need-login = 使う AI のログイン（Claude は Claude Code、GPT は Codex、Gemini は Antigravity）
 plugins-just-chat-may-launch = チャットごとに、専用のセッションを 1 つ起動します。
 plugins-just-chat-may-send = 入力した文を、そのセッションに送ります。

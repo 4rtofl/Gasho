@@ -60,3 +60,15 @@ app-board-github = GitHub 待ち
 app-board-review = レビュー待ち
 app-board-repositories = 表示するリポジトリ
 app-board-refresh = 今すぐ見直す
+
+## Pressed or looked for in a step. A text has each of them as a value, { $appRegister } (src/texts.ts)
+
+app-code = 登録コード
+app-register = 登録する
+app-connect = 接続する
+app-install = インストール
+app-add-repository = リポジトリを追加
+app-trust = 信頼して起動する
+app-browse = 探す
+app-put-in = 入れる
+app-chat = Claude でチャットを始める

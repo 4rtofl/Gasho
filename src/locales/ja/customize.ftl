@@ -12,7 +12,7 @@ customize-ways = 4 つの方法を、簡単な順に紹介します。
 ## The four: their names in the list and over the sections, and what each section says under it.
 
 customize-color = 配色を変える
-customize-color-says = 「設定」でテーマを選ぶと、画面全体の色がすぐに変わります。
+customize-color-says = 「{ $appSettings }」でテーマを選ぶと、画面全体の色がすぐに変わります。
 customize-parts = プラグインを追加する
 # { $count }: the plugins of the catalog.
 customize-parts-says = カタログの { $count } 個から選んでインストールすると、再起動せずに画面に追加されます。
@@ -75,4 +75,4 @@ customize-app-changes = 未コミットの変更
 ## The end
 
 customize-back = いつでも元に戻せます。
-customize-back-says = 配色は「設定」で選び直し、プラグインは「プラグイン」で無効にします。本体は配布版をインストールし直します。
+customize-back-says = 配色は「{ $appSettings }」で選び直し、プラグインは「{ $appPlugins }」で無効にします。本体は配布版をインストールし直します。

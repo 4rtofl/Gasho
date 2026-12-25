@@ -28,7 +28,7 @@ automations-runs-morning-result = 返信が必要な PR は 2 件です
 ## How to make one
 
 automations-make = 自動処理を会話で作る
-automations-make-says = アプリの「Reactions」で「新しい Reaction」を押し、次のような文を送ります。
+automations-make-says = アプリの「Reactions」で「{ $windowReactionNew }」を押し、次のような文を送ります。
 automations-make-link = トリガー・条件・止め方を見る
 automations-make-before = GitHub のイベントを使うには、先にエージェントを実行するマシンで <code>gh auth login</code> を実行しておきます。<br>レビューやコメントの投稿者を指定しないと、第三者の投稿や自分の返信でも起動します。
 

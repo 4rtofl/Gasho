@@ -6,6 +6,7 @@
 import AgentsFigure from "../../components/home/AgentsFigure.astro";
 import AutomationsDay from "../../components/home/AutomationsDay.astro";
 import Dial from "../../components/home/Dial.astro";
+import InBrowser from "../../components/home/InBrowser.astro";
 import Introduction from "../../components/home/Introduction.astro";
 import KanbanBoard from "../../components/home/KanbanBoard.astro";
 import MachinesFigure from "../../components/home/MachinesFigure.astro";
@@ -13,7 +14,7 @@ import PluginMap from "../../components/home/PluginMap.astro";
 import ServerFigure from "../../components/home/ServerFigure.astro";
 import Stop from "../../components/home/Stop.astro";
 import { topics } from "../../components/home/topics.ts";
-import { browserOnly, plugins } from "../../components/plugins/catalog.ts";
+import { browserOnly } from "../../components/plugins/catalog.ts";
 import Rail from "../../components/Rail.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage, language, written } from "../../languages.ts";
@@ -23,11 +24,6 @@ import { html, text } from "../../texts.ts";
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 const boardInApp = !browserOnly().some(({ id }) => id === "kanban");
-const all = plugins().length;
-const pluginsSay =
-	browserOnly().length > 0
-		? text("home-plugins-says", { inApp: all - browserOnly().length, all })
-		: text("home-plugins-all", { all });
 ---
 
 <Page
@@ -71,13 +67,13 @@ const pluginsSay =
 		<Stop topic="plugins">
 			<SectionHead links={[[text("home-plugins-link"), "/plugins/"]]}>
 				{text("home-plugins")}
-				<Fragment slot="says">{pluginsSay}</Fragment>
+				<InBrowser slot="says" />
 			</SectionHead>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop topic="board">
-			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]} tags={boardInApp ? ["Beta"] : ["Beta", text("home-browser-only")]}>
+			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]} tags={["Beta"]} where={boardInApp ? undefined : "browser"}>
 				{text("home-board")}{" "}
 				<Fragment slot="says">{text("home-board-says")}</Fragment>
 			</SectionHead>

@@ -7,7 +7,8 @@
  * all of them do while the figure plays (`stays`, in ms).
  */
 export const screens = [
-	{ id: "write", step: 0, stays: 6500 },
+	// Long enough to read the page and press.
+	{ id: "write", step: 0, stays: 9000 },
 	{ id: "working", step: 0, goesOn: 2600 },
 	{ id: "ask", step: 1, stays: 7000 },
 	{ id: "testing", step: 1, goesOn: 2200 },

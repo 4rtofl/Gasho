@@ -526,6 +526,8 @@ film-play d25e1490 436e6101
 film-stop ca4d973c cae7d57b
 film-play-figure 08924cbf e843473a
 film-stop-figure 96548fda ba036adf
+film-play-itself 313e3787 892aead9
+film-stop-itself 4f20f1bb d14b6777
 film-own 99e0a1ff d62b14df
 home-title ae46b8c7 0d82c853
 home-about 4fc188c6 659377c5
@@ -568,11 +570,9 @@ home-agents-work ba0a0e9c 104ab921
 home-agents-own 9a0aad53 845f9286
 home-plugins 84793c30 aedbf5f2
 home-plugins-link 4d693781 45dffe9f
-home-plugins-says 24f0fe09 7876299e
 home-plugins-some 1df54dcf c2556dd4
 home-plugins-all 4b372ade a43aad88
-home-plugins-away 5a2350dd efdb435a
-home-browser-only 78c78194 e9cc82ab
+home-plugins-away 729c289e 7eb9aeb0
 home-plugins-switch c67f28f3 7426cf89
 home-plugins-meaning 2e7f1f9e f561e021
 home-plugins-meaning-does 2b51257d c8bed49f
@@ -778,7 +778,6 @@ og-automations-review 4d43eb23 10a92a8a
 og-automations-review-does 2ffa314c 2cfe36d2
 og-automations-failed a9ec7fdd 6217bbf1
 og-automations-failed-does d24fb022 d97bf058
-og-start c4f60735 e8f3fedc
 og-start-request 8854ab25 f064f8ab
 og-start-looks f065c03b 60ef27cb
 og-start-changes 7ff04709 739a1934
@@ -798,7 +797,7 @@ pages-automations 41cd1dc6 ad1fb9ec
 pages-screen b10f7364 400456fe
 pages-how a91d7678 aa3a41b8
 pages-how-short 04f89470 9c870aa6
-pages-start 504b7b3f 6e5fe4ca
+pages-start 4eadf257 6e5fe4ca
 pages-download b85d7a94 d6eafe82
 pages-pricing 3a19040b dfe95783
 pages-faq aac36ecc dbc468a1
@@ -1296,6 +1295,7 @@ plugins-group-beside c1edf505 ad2b3f4b
 plugins-group-ask 89148e94 ea9e45ac
 plugins-group-looks 4de3b87a 2ad61e55
 plugins-in-app 5ea1aed5 98047e92
+plugins-not-in-app 6ca41cbf f42a9be9
 plugins-own cbe96a93 b07f60ee
 plugins-own-says 0877d7aa 7305ecfe
 plugins-own-how 4ee3575c 023ce8dd
@@ -1675,9 +1675,8 @@ screen-install-says e5d401d7 11b5cd92
 screen-install-link b144dbd0 34fd3762
 screen-install-differs de558e57 d999fbb4
 screen-download 4f2b526f e86807f9
-start-about 672e7fd5 ed1c108c
-start-heading 869cbe8f 0923576c
-start-says 45e77a7d b190ef5d
+start-about 38e0489a a6eeb8a7
+start-says 96dcd753 ce682c32
 start-send 2dfde1a2 61690f94
 start-send-press 44cde423 30e8900f
 start-send-wait 2042ec07 a731704b
@@ -1697,9 +1696,10 @@ start-home 112c06a3 58f80f69
 start-home-press 58a1c02c c31ed22a
 start-done 6db75d41 51c92f2e
 start-done-more ab3229f8 ff89f2da
-start-again fa428b9a 5eed7e9f
+start-again 5bf51278 5eed7e9f
 start-now 17f5823d 90c47868
 start-press-here 71f16882 62dca007
+start-pick-here b76764df 0b24aed5
 start-no-reaction 69cc42b1 d46b9a30
 start-login-request f7504037 bb5d4444
 start-login-looking d201bee4 c280cd4c

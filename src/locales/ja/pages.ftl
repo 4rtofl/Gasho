@@ -22,7 +22,8 @@ pages-how-short = 仕組み
 
 ## Where to begin
 
-pages-start = ブラウザーで試す
+# A walk through the app with a sample of its screen. It does not name the browser: that is where Gasho itself opens, too.
+pages-start = 操作を体験する
 pages-download = ダウンロード
 pages-pricing = 料金
 

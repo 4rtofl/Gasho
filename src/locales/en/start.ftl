@@ -2,9 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-start-about = Try Gasho in your browser without installing it. Ask for a bug fix, run two tasks in parallel, and answer an agent’s question.
-start-heading = Try the demo in your browser
-start-says = Click each button with a white outline to go from sending a prompt to getting a PR.
+start-about = Try Gasho without installing it. Ask for a bug fix, run two tasks in parallel, and answer an agent’s question.
+start-says = Click the buttons on a sample screen, from sending a prompt to getting a PR.
 
 start-send = Send a prompt
 start-send-press = Click the send button at the bottom right.
@@ -28,6 +27,7 @@ start-done-more = The conversations are still there, so you can send more prompt
 start-again = Start over
 start-now = { $title }. { $press }
 start-press-here = Click here
+start-pick-here = Choose one
 
 start-no-reaction = No Reactions yet
 

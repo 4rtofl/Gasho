@@ -7,8 +7,8 @@
 // plugin that it has come to, close up. It stands beside the list, and on a phone above it.
 import "./kit/crop.css";
 import "./kit/kit.css";
-import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
+import Works from "../Works.astro";
 import { browserOnly, plugins } from "./catalog.ts";
 import { crops } from "./crops.ts";
 import { groups } from "./groups.ts";
@@ -44,7 +44,7 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 					<ul>
 						{rows.map(({ use, name, inApp, href }) => (
 							<li>
-								<a href={href} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}{inApp && browserOnly().length > 0 && <small>{text("plugins-in-app")}</small>}</span></a>
+								<a href={href} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}{inApp && browserOnly().length > 0 && <Works where="app" />}</span></a>
 							</li>
 						))}
 					</ul>
@@ -140,13 +140,8 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 		font-size: 14px;
 		white-space: nowrap;
 	}
-	li small {
+	li :global(.works) {
 		order: -1;
-		padding: 1px 7px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 5px;
-		font-size: 12px;
-		font-weight: 400;
 	}
 	/* The one that the figure shows. */
 	li [data-now] :is(b, span) {
@@ -183,7 +178,7 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 			justify-content: space-between;
 			font-size: 13.5px;
 		}
-		li small {
+		li :global(.works) {
 			order: 0;
 		}
 		/* As heavy, but not wider: it could take one more line, and move the rows below it. */

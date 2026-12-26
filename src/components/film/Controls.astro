@@ -24,21 +24,37 @@ interface Props {
 	role?: "radiogroup" | "group";
 	/** The button says that it is the figure that it stops, where the figure itself is about something that stops. */
 	says?: boolean;
+	/** The button alone, no larger than a note, and it says that the figure goes on by itself: what to press is in the figure. */
+	quiet?: boolean;
 }
-const { scenes = [], now = 0, choices = false, named = true, label, role = "radiogroup", says = false } = Astro.props;
+const {
+	scenes = [],
+	now = 0,
+	choices = false,
+	named = true,
+	label,
+	role = "radiogroup",
+	says = false,
+	quiet = false,
+} = Astro.props;
 const own = Astro.slots.has("default");
 const several = scenes.length > 1;
 const Bar = several && !choices ? "button" : "span";
 /** Where there is room, each scene has its name under its bar. */
 const columns = several && !choices;
+const [play, stop] = quiet
+	? [text("film-play-itself"), text("film-stop-itself")]
+	: says
+		? [text("film-play-figure"), text("film-stop-figure")]
+		: [text("film-play"), text("film-stop")];
 ---
 
-<div class="controls">
+<div class:list={["controls", { quiet }]}>
 	<div class:list={["inner", { columns, few: scenes.length < 3, "with-choices": own }]} style={own ? undefined : `--scenes: ${scenes.length}`}>
 		<button class="toggle" type="button" data-film-toggle>
-			<span class="play"><Play size={15} fill="currentColor" />{says ? text("film-play-figure") : text("film-play")}</span><span class="stop"><Pause size={15} fill="currentColor" />{says ? text("film-stop-figure") : text("film-stop")}</span>
+			<span class="play"><Play size={15} fill="currentColor" />{play}</span><span class="stop"><Pause size={15} fill="currentColor" />{stop}</span>
 		</button>
-		{own ? <div class="choices" role={label ? role : undefined} aria-label={label}><slot /></div> : <>
+		{own ? <div class="choices" role={label ? role : undefined} aria-label={label}><slot /></div> : !quiet && <>
 		<div class="now" aria-hidden="true">
 			{scenes.map(({ name }, i) => <p data-of={i} data-here={i === now ? "" : undefined}>{several && <small><b>{i + 1}</b> / {scenes.length}</small>}{named && <strong>{name}</strong>}</p>)}
 			<p class="own"><strong>{text("film-own")}</strong></p>
@@ -105,6 +121,21 @@ const columns = several && !choices;
 	}
 	.toggle:hover {
 		box-shadow: inset 0 0 0 1.5px var(--line);
+	}
+	.quiet {
+		padding-top: 2px;
+	}
+	.quiet .toggle {
+		justify-self: end;
+		padding: 0;
+		background: none;
+		box-shadow: none;
+		color: var(--ink-soft);
+		font-size: 13.5px;
+		font-weight: 400;
+	}
+	.quiet .toggle:hover {
+		color: var(--ink);
 	}
 	[data-moves="true"] .play,
 	[data-moves="false"] .stop {

@@ -11,6 +11,7 @@ plugins-group-ask = Ask AI
 plugins-group-looks = Change the sidebar and the colors
 
 plugins-in-app = Works in the app
+plugins-not-in-app = Not in the app yet
 
 plugins-own = Make your own plugin
 plugins-own-says = In { $lines } lines of code, you can add buttons below the conversation for the prompts you send often.

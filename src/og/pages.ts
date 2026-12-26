@@ -267,7 +267,7 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	"how-it-works": { title: lines(html("og-how")), picture: how() },
 	agents: { title: lines(html("og-agents")), picture: agents() },
 	automations: { title: lines(html("og-automations")), picture: automations() },
-	start: { title: lines(html("og-start")), picture: start() },
+	start: { title: [text("pages-start")], picture: start() },
 	screen: { title: lines(html("og-screen")), picture: screen() },
 	download: { title: [text("pages-download")], picture: download() },
 	faq: { title: [text("pages-faq")], picture: rows(questions, 31) },

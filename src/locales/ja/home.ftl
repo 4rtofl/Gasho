@@ -69,18 +69,14 @@ home-agents-own = 個人用
 
 home-plugins = プラグインを追加する
 home-plugins-link = プラグインの一覧を見る
-# { $inApp }: how many plugins the app shows, of { $all }.
-# @until 4rtofl/Gasho.Epic#1678
-home-plugins-says = アプリでは今のところ { $inApp } 個、ブラウザーでは { $all } 個すべてを使えます。
-# The same on /plugins/, with where to read what the browser is for.
+# Here and on /plugins/. { $inApp }: how many plugins the app shows, of { $all }. It says "Gasho in a browser", and not only
+# "a browser": the page with the sample of the app opens in one, too.
 # @until 4rtofl/Gasho.Epic#1678
 home-plugins-some = アプリでは今のところ { $inApp } 個、<a href="/faq/#browser">ブラウザーで開いた Gasho</a> では { $all } 個すべてを使えます。
 home-plugins-all = カタログに { $all } 個あります。
 # Of a single plugin.
 # @until 4rtofl/Gasho.Epic#1678
-home-plugins-away = 今のところ、<a href="/faq/#browser">ブラウザーで開いた Gasho</a> でだけ使えます。
-# @until 4rtofl/Gasho.Epic#1678
-home-browser-only = ブラウザーのみ
+home-plugins-away = アプリでは、まだ使えません。<a href="/faq/#browser">ブラウザーで開いた Gasho</a> で使えます。
 
 # The switches of the figure: what a plugin does, and that in short.
 home-plugins-switch = { $short }：{ $does }（{ $name }）

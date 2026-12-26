@@ -6,4 +6,6 @@ film-play = Play
 film-stop = Stop
 film-play-figure = Play the figure
 film-stop-figure = Stop the figure
+film-play-itself = Autoplay
+film-stop-itself = Stop autoplay
 film-own = You’re in control

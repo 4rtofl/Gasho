@@ -43,7 +43,6 @@ app-open-session = Open session
 app-new-session = New session
 app-switch-account = Switch account
 app-switch = Switch
-app-now = Now
 app-just-now = just now
 app-minutes-ago = { $count } min ago
 app-hours-ago = { $count ->

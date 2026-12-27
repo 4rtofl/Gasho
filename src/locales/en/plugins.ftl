@@ -123,7 +123,7 @@ plugins-github-projects = A board of Projects, with cards of issues and PRs in t
 plugins-github-packages = A package in Packages, with the command to install it and a list of its versions
 plugins-github-step-open = Open a session, and click “Actions” under its title
 
-plugins-git-use = Read issues and PRs with their comments
+plugins-git-use = Read GitHub issues and PRs
 plugins-git-lead = With the conversation still open, read GitHub issues and PRs with their comments in the panel on the right.
 plugins-git-does = Reads the open issues and pull requests of a repository
 plugins-git-film = The list of issues opens beside the conversation. After reading #31 and its comments, you ask “Fix #31, and use sora’s idea too”. The PR that comes of it is in the same panel, with its checks and review
@@ -241,7 +241,7 @@ plugins-just-chat-may-launch = Starts one session of its own for each chat.
 plugins-just-chat-may-send = Sends what you write to that session.
 plugins-just-chat-may-end = Deletes that session when you delete the chat.
 
-plugins-session-list-rewind-use = Show your sessions in the sidebar
+plugins-session-list-rewind-use = List sessions instead of worktrees
 plugins-session-list-rewind-lead = The sidebar lists sessions instead of worktrees, and choosing one opens its conversation.
 plugins-session-list-rewind-does = Lists the sessions in the sidebar by repository
 plugins-session-list-rewind-film = Conversations that took choosing a worktree and then a tab are now listed in the sidebar by repository, and open with one click. A session that waits for you is marked “Question”, and the mark goes away once you open it and allow the command

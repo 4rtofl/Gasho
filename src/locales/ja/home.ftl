@@ -80,7 +80,7 @@ home-plugins-meaning-does = 回答で選んだ語の意味を表示
 home-plugins-chat = チャット
 home-plugins-chat-does = フォルダーを選ばずに AI とチャット
 home-plugins-sessions = セッションの一覧
-home-plugins-sessions-does = サイドバーにセッションを並べて表示
+home-plugins-sessions-does = worktree の代わりにセッションを並べて表示
 
 # The screen of a session that they put their parts in.
 home-plugins-picture = Gasho のセッション画面の図。インストールしたプラグインの部品を枠で囲んでいる

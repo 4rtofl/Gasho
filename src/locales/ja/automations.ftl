@@ -86,6 +86,6 @@ automations-session-prompt = セッション { $session } が質問で停止し�
 ## To be asked before a push
 
 automations-ask = push の前に確認を求める
-automations-ask-says = Claude Code の auto モードは、push と PR の作成を確認なしで実行します。この設定で、<code>git push</code> と <code>gh pr create</code> の前に止まります。
+automations-ask-says = Claude Code を auto モードで使うと、push と PR の作成が確認なしで実行されます。この設定で、<code>git push</code> と <code>gh pr create</code> の前に止まります。
 automations-ask-link = 設定の手順を見る
 automations-ask-hooks = アプリで答えるには、先に <code>gasho-daemon hooks install</code> を実行しておきます。

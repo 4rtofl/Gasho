@@ -56,7 +56,7 @@ home-plugins-meaning-does = Shows the meaning of a word you select in a reply
 home-plugins-chat = Chat
 home-plugins-chat-does = Chats with AI without choosing a folder
 home-plugins-sessions = Session list
-home-plugins-sessions-does = Lists your sessions in the sidebar
+home-plugins-sessions-does = Lists sessions instead of worktrees
 home-plugins-picture = A session in Gasho, with frames around the parts that the installed plugins add
 home-plugins-answer = Fixed the login error and opened PR&nbsp;#42
 home-plugins-cause = With a wrong password, LoginForm read { $word } and crashed.
@@ -78,7 +78,7 @@ home-board-failed-why = CI failed
 home-board-waits = Awaiting review
 
 home-machines = Choose the machines agents run on
-home-machines-says = On another machine, work continues after you close your computer.
+home-machines-says = Agents on another machine keep working after you close your computer.
 home-machines-link = See how to choose your machines
 home-machines-open = Open on the MacBook
 home-machines-close = Close the MacBook
@@ -95,7 +95,7 @@ home-machines-answer = Finished the sign-up page and opened PR&nbsp;#46
 home-machines-answer-more = If the email address is already registered, it suggests logging in.
 
 home-server = Choose where the server runs
-home-server-says = The server that connects your app and agents can run on a Mac at home or on a VPS.
+home-server-says = You can run the server that connects your app and agents on a Mac at home or on a VPS.
 home-server-link = See where data goes
 home-server-at-home = On a Mac at home
 home-server-on-vps = On a VPS

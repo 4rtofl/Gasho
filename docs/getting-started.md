@@ -52,7 +52,7 @@ Gasho は、AI エージェントを使って開発するための環境（ADE�
 
 ## 3. Gasho サーバーをインストールする
 
-ターミナルで次のコマンドを実行します。
+ターミナルで次のコマンドを実行します。スクリプトは、Gasho の開発元（4rtofl）が配布しています。
 
 ```sh
 curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
@@ -62,7 +62,7 @@ curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 
 ## 4. gasho-daemon をインストールして登録する
 
-`gasho-daemon` 用に、1 つ目の登録コードを発行します。
+Gasho サーバーのコマンド（`gasho-hub`）で、`gasho-daemon` 用に 1 つ目の登録コードを発行します。
 
 ```sh
 gasho-hub pair
@@ -91,7 +91,7 @@ Claude Code の権限の確認と計画の承認に、アプリから回答で�
 gasho-daemon hooks install
 ```
 
-`installed Gasho hooks into` で始まる行が表示されれば完了です。`~/.claude/settings.json` に設定が追加され、変更前の内容はバックアップされます。
+`installed Gasho hooks into` で始まる行が表示されれば完了です。`~/.claude/settings.json` に設定が追加され、変更前の内容はバックアップされます。ターミナルで起動した `claude` の確認は、今までどおりターミナルに表示されます。
 
 ## 6. アプリを開いて登録する
 

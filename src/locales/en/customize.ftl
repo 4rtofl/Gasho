@@ -40,7 +40,7 @@ customize-window = A sample of the Gasho screen. At first, one half shows the or
 customize-window-before = Original
 customize-window-split = The line between the original screen and the customized one
 customize-window-split-at = { $percent }% original
-customize-window-halves = Half and half
+customize-window-halves = Side by side
 customize-window-changed = Customized
 
 customize-app-ask = It crashes when the password is wrong. Fix that and open a PR

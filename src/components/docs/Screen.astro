@@ -7,13 +7,8 @@
 // part after another is lit, and its item with it: by itself, under the pointer, or as the list goes by.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Check from "@lucide/astro/icons/check";
-import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
-import ChevronUp from "@lucide/astro/icons/chevron-up";
 import FolderOpen from "@lucide/astro/icons/folder-open";
-import Gauge from "@lucide/astro/icons/gauge";
 import GitBranch from "@lucide/astro/icons/git-branch";
-import List from "@lucide/astro/icons/list";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
@@ -22,8 +17,11 @@ import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
 import Dot from "../window/Dot.astro";
-import Listed from "../window/List.astro";
+import List from "../window/List.astro";
+import Pages from "../window/Pages.astro";
+import Prompt from "../window/Prompt.astro";
 import Sidebar from "../window/Sidebar.astro";
+import Submit from "../window/Submit.astro";
 
 const list = await Astro.slots.render("default");
 const scenes = [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(([, item = ""], i) => {
@@ -51,7 +49,7 @@ const limits = [
 		<Sidebar reacts>
 			<div class="worktrees" data-part="1">
 				<b class="number">1</b>
-				<Listed repositories={[{ name: "sample-app", rows: worktrees }]} />
+				<List repositories={[{ name: "sample-app", rows: worktrees }]} />
 			</div>
 		</Sidebar>
 		<div class="main">
@@ -74,9 +72,11 @@ const limits = [
 			</div>
 			<div class="composer" data-part="5">
 				<b class="number">5</b>
-				<div class="pager"><ChevronLeft /><span class="turns" data-part="4"><b class="number">4</b><i class="done"></i><i class="work"></i>2 / 2<ChevronRight /><List />{text("app-list")}</span></div>
-				<div class="field">{text("app-interrupt")}</div>
-				<div class="send"><Plus /><span class="model">claude-opus-5-6<ChevronUp /><Gauge />High<ChevronUp /></span><span class="stop"><i></i></span></div>
+				<Prompt model="claude-opus-5-6" effort="High">
+					<Pages slot="pages" ticks={[{ is: "idle" }, { is: "busy" }]} numbers={[{ number: 2 }]} />
+					<Submit slot="submit" is="stop" />
+				</Prompt>
+				<span class="turns" data-part="4"><b class="number">4</b></span>
 			</div>
 			<div class="limits" data-part="6"><b class="number">6</b>{limits.map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
 		</div>
@@ -129,10 +129,6 @@ const limits = [
 	.links span,
 	.now,
 	.tool,
-	.pager,
-	.turns,
-	.send,
-	.model,
 	.limits,
 	.limits span {
 		display: flex;
@@ -242,69 +238,17 @@ const limits = [
 		right: calc(var(--right, var(--gutter)) * var(--u));
 		bottom: calc(40 * var(--u));
 		left: calc(var(--gutter) * var(--u));
-		border: 1px solid #ffffff38;
-		border-radius: calc(18 * var(--u));
-		background: #141414;
 	}
-	.pager {
-		--icon: 14;
-		justify-content: space-between;
-		height: calc(36 * var(--u));
-		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-		color: var(--app-muted-foreground);
+	/* A little smaller than in the app. */
+	.composer > :global(*) {
+		--u: calc(90cqw / var(--across));
 	}
+	/* Over the ticks and what is beside them. */
 	.turns {
-		gap: calc(11 * var(--u));
-		color: var(--app-neutral-300);
-		font-size: calc(12 * var(--u));
-	}
-	.turns i {
-		width: calc(6 * var(--u));
-		height: calc(13 * var(--u));
-		border-radius: calc(2.5 * var(--u));
-	}
-	.done {
-		background: #56d364;
-	}
-	.window .work {
-		height: calc(20 * var(--u));
-		background: #e3b341;
-		box-shadow:
-			0 0 0 calc(2 * var(--u)) #141414,
-			0 0 0 calc(3 * var(--u)) var(--app-foreground);
-	}
-	.field {
-		padding: calc(10 * var(--u)) calc(17 * var(--u)) 0;
-		color: #8f8f8f;
-	}
-	.send {
-		gap: calc(16 * var(--u));
-		padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(16 * var(--u));
-		color: var(--app-muted-foreground);
-	}
-	.model {
-		--icon: 13;
-		gap: calc(6 * var(--u));
-		font-size: calc(12 * var(--u));
-	}
-	.model > :global(:nth-child(2)) {
-		margin-left: calc(12 * var(--u));
-	}
-	.stop {
-		display: grid;
-		place-items: center;
-		width: calc(33 * var(--u));
-		height: calc(33 * var(--u));
-		margin-left: auto;
-		border-radius: calc(11 * var(--u));
-		background: var(--app-foreground);
-	}
-	.stop i {
-		width: calc(10 * var(--u));
-		height: calc(10 * var(--u));
-		border-radius: calc(2.5 * var(--u));
-		background: var(--app-card);
+		position: absolute;
+		inset: 0 calc(10 * var(--u)) auto auto;
+		width: calc(170 * var(--u));
+		height: calc(44 * var(--u));
 	}
 	.limits {
 		position: absolute;
@@ -329,7 +273,7 @@ const limits = [
 	}
 
 	/* The numbers are on the left of what they name, where nothing is, or on its right. */
-	[data-part]:not(.composer, .limits) {
+	[data-part]:not(.composer, .limits, .turns) {
 		position: relative;
 	}
 	.number {
@@ -446,11 +390,8 @@ const limits = [
 			--right: 12;
 			--number: 15px;
 		}
-		.model {
-			margin-left: calc(-4 * var(--u));
-		}
-		.model > :global(:nth-child(2)) {
-			margin-left: calc(4 * var(--u));
+		.limits {
+			gap: calc(12 * var(--u));
 		}
 		.window > :global(.sidebar > :is(.heading, .reactions)),
 		.second,

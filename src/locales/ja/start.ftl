@@ -6,6 +6,8 @@
 
 start-about = Gasho をインストールせずに、操作を体験できます。不具合の修正を指示し、2 つの作業を並行して進め、エージェントの質問に答えるまでの流れを試せます。
 start-says = 見本の画面のボタンを順に押すと、指示を送ってから PR ができるまでを体験できます。
+# Only where scripts do not run.
+start-no-script = この見本を動かすには JavaScript が必要です。
 
 ## The steps: what to press (-press), what it says instead while the agent works (-wait), and what is good to know (-more)
 

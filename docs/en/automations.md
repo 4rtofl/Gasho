@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Start a session and send it a prompt when something happens on GitHub, at a set time, or when another session stops to ask a question. In the app, these are called “Reactions”.
 
+<!-- description: Start a session and send it a prompt when something happens on GitHub, at a set time, or when another session stops to ask. The app calls these “Reactions”. -->
+
 For example, you can automate work like this.
 
 - When a review requests changes on a PR, address the comments in its worktree

@@ -6,7 +6,7 @@
 ### each line of the dial.
 
 home-title = Gasho — 自分で作り変えられる、次世代の ADE
-home-about = Gasho は、Claude Code や Codex などの AI エージェントを並行して動かせるデスクトップアプリです。実行するマシンや自動処理、画面の構成を、自分の開発に合わせて変えられます。macOS・Windows・Linux に対応した、無料のオープンソースソフトウェアです。
+home-about = Gasho は、Claude Code や Codex などの AI エージェントを並行して動かせる、無料でオープンソースのデスクトップアプリです。実行するマシンや自動処理、画面の構成を、自分の開発に合わせて変えられます。
 home-heading = 自分で作り変えられる、<br>次世代の ADE
 home-says = Claude Code や Codex などの AI エージェントを、<span class="phrase">1 つのアプリで並行して動かせます。</span>
 # A button. Only the visitor's own system shows, or none of them.

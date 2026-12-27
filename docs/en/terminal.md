@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 For people who use Claude Code in the terminal: what is different in Gasho, and how to continue a conversation you’ve already started. Your settings in `~/.claude` and your login work as they are.
 
+<!-- description: For people who use Claude Code in the terminal: what is different in Gasho, and how to continue a conversation there. Your settings and login work as they are. -->
+
 ## What is different from the terminal
 
 | Task | Terminal | Gasho |

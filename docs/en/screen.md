@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 An agent looks at a computer’s screen, clicks, and types, to check how the app you’re building works. To use it, install Gasho Senju, the program for screen control, on the computer that the agent will control.
 
+<!-- description: An agent looks at a computer’s screen, clicks, and types, to check the app you’re building. Install Gasho Senju on the computer that the agent will control. -->
+
 The figures on the [Screen control page](https://gasho.app/en/screen/) show how you allow it, and which keys stop it.
 
 ## Install it

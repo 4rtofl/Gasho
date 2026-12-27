@@ -6,9 +6,9 @@ SPDX-License-Identifier: MPL-2.0
 
 # Differences between agents
 
-What you can do from the app with Claude Code, Codex, Antigravity, and Qwen Code, and when each one asks for permission (as of Gasho 1.137).
+What you can do from the app with Claude Code, Codex, Antigravity, and Qwen Code, and when each one asks for permission (as of Gasho 1.138).
 
-With every agent, you can send prompts and stop the work, answer permission requests and questions, switch the model and Effort, attach files, and send prompts at a set time.
+With every agent, you can send prompts and stop the work, answer questions, switch the model and Effort, attach files, and send prompts at a set time.
 
 ## What you can do
 
@@ -44,5 +44,5 @@ If the work can’t continue, the conversation shows “Interrupted (中断)”.
 ## When agents ask for permission
 
 - **Claude Code and Codex**: They follow their own permission settings. In auto mode, Claude Code pushes to the repository it’s working in without asking, if it’s an ordinary push. To be asked before a push, [add two rules to Claude Code’s settings](https://gasho.app/en/automations/#ask)
-- **Antigravity**: It starts in auto mode, so it doesn’t ask before each edit or command
+- **Antigravity**: It starts in auto mode, and asks only before it writes a file outside the working folder
 - **Qwen Code**: By default it doesn’t ask, and decides by itself whether a command may run. To be asked, change its settings file

@@ -6,9 +6,9 @@ SPDX-License-Identifier: MPL-2.0
 
 # エージェントごとの違い
 
-Claude Code・Codex・Antigravity・Qwen Code で、アプリからできる操作と、確認が表示される条件の違いをまとめています（Gasho 1.137 時点）。
+Claude Code・Codex・Antigravity・Qwen Code で、アプリからできる操作と、確認が表示される条件の違いをまとめています（Gasho 1.138 時点）。
 
-指示の送信と停止、確認や質問への回答、モデルと Effort の切り替え、ファイルの添付、日時を指定した送信は、どのエージェントでも使用できます。
+指示の送信と停止、質問への回答、モデルと Effort の切り替え、ファイルの添付、日時を指定した送信は、どのエージェントでも使用できます。
 
 ## できる操作
 
@@ -44,5 +44,5 @@ Qwen Code は、分担した作業を任せる相手には選べます。Antigra
 ## 確認が表示される条件
 
 - **Claude Code・Codex**：それぞれの権限の設定に従います。Claude Code の auto モードでは、作業中のリポジトリへの通常の push は確認なしで実行されます。push の前に確認が必要な場合は、[Claude Code の設定に 2 行追加](https://gasho.app/automations/#ask)してください
-- **Antigravity**：auto モードで起動するため、編集やコマンドごとの確認は表示されません
+- **Antigravity**：auto モードで起動するため、確認が表示されるのは、作業フォルダーの外にファイルを書くときだけです
 - **Qwen Code**：初期設定では確認は表示されず、コマンドを実行してよいかどうかを Qwen Code が自動で判断します。確認を表示するには、設定ファイルで指定します

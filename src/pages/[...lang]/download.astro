@@ -193,7 +193,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				<div class="machines">
 					<div class="machine all">{systems.map(({ id, here }) => <b data-system={id}>{here}</b>)}<span>{text("download-sleep")}</span></div>
 					<div class="machine mine">{systems.map(({ id, here }) => <b data-system={id}>{here}</b>)}</div>
-					<div class="machine other"><b>{text("download-other")}</b></div>
+					<div class="machine other"><b>{text("download-other")}</b><span set:html={html("download-other-needs")} /></div>
 					{programs.map(([name, does], i) => <div class="program" style={`--at: ${i + 1}`}><b>{name}</b><span>{does}</span></div>)}
 				</div>
 			</div>
@@ -792,6 +792,20 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		}
 		.older {
 			margin: 44px 0 80px;
+		}
+	}
+	/* What the other machine has to be is under its name, in two lines, clear of the line to the program. */
+	@media (max-width: 500px) {
+		.other > span,
+		.other :global(.phrase) {
+			display: block;
+			width: 100%;
+		}
+		.download:has([value="there"]:checked) .program:nth-of-type(5) {
+			margin-top: 104px;
+		}
+		.download:has([value="there"]:checked) .program:nth-of-type(5)::before {
+			height: calc(var(--gap) + 104px);
 		}
 	}
 </style>

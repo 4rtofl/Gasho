@@ -17,6 +17,8 @@ agents-antigravity-session 131df0e7 4a762fed
 agents-antigravity-request d3e39297 acbfb39d
 agents-qwen-session a9f6ac5b d8cd6598
 agents-qwen-request bd0e5351 341e818a
+agents-antigravity-doing aa2cfa77 a2a80fa1
+agents-qwen-doing 9c49f845 6d6ab729
 agents-claude-always f1057612 daac88b4
 agents-codex-always 6349d34c 5035f0a9
 agents-context b6fbd04c a6e600a1
@@ -45,7 +47,7 @@ agents-share-answer-page 6566651b 24cfa7d2
 agents-share-answer-api e435c279 73c11eb9
 agents-share-answer-review 6a8beb1c c023c831
 agents-differences 3d0ff4a5 7e237f8c
-agents-differences-says 957a32f1 c5d5c353
+agents-differences-says 0bff6373 e8dcbab8
 agents-differences-link 24fa8190 b0709b27
 agents-can cc3bf903 c1658000
 agents-cannot e5387449 74e8477e
@@ -441,7 +443,8 @@ download-place-there 2c43733f ca215310
 download-here-macos dc341874 79a4aefc
 download-here-windows 634d97c7 a6b883c4
 download-here-linux da46b06f 7f0fac9a
-download-other b9df58a6 fc19e9d7
+download-other 1f735431 e4873b72
+download-other-needs 656176a7 05c498d8
 download-sleep 10203918 055fc5e7
 download-get 9e9e296d 1308d50f
 download-use 57899e89 e349744f
@@ -551,10 +554,10 @@ faq-privacy-answer 07e4e0fa 834e38c6
 faq-privacy-agents e8c4a0f7 c7a7efc1
 faq-privacy-more 474a9471 18fb7645
 faq-push-question 688614ec e44e0461
-faq-push-answer d6733bc9 58645694
+faq-push-answer b28ddae0 f193a55f
 faq-push-more 5c903a35 a6faab45
 faq-existing-question 020e0f8a 7ed76627
-faq-existing-answer 06aa4f98 40468142
+faq-existing-answer 7a4ad823 a7163753
 faq-existing-more bc1d5716 11b6d32e
 faq-install-question 121df6c2 30f1af96
 faq-install-answer 348ed3cb 45c35bf0
@@ -691,7 +694,7 @@ how-it-works-prompt fb3a4d74 5f2e66e6
 how-it-works-prompt-goes 371e2353 b1d0f0ee
 how-it-works-prompt-kept 72e8b280 f66114cb
 how-it-works-prompt-kept-more 6add1298 0c44d8f4
-how-it-works-prompt-to 2e045c6c 40bd8bb4
+how-it-works-prompt-to 39534a56 2672de0b
 how-it-works-answer f3f51264 31ecb5e0
 how-it-works-answer-goes 0b87e1ea 9548eb40
 how-it-works-answer-kept 72e8b280 f66114cb
@@ -1570,7 +1573,7 @@ pricing-same dff20ffa bfd04072
 pricing-same-says b9836d78 df43b5a6
 pricing-other 1a293a1d 4c326d08
 pricing-agents 93626f89 279b44d2
-pricing-agents-text 4e8f75a5 209e1c11
+pricing-agents-text 8468b7ee cf683317
 pricing-vps cb2a32a1 c061da19
 pricing-vps-text 9688a242 a76dfe6b
 sample-login-error 81b64b14 6897a16f
@@ -1817,10 +1820,10 @@ window-home-machine 9e82a915 3eae6421
 window-form-placeholder b90c1785 6c3f2f6c
 window-form-ask 2e5f4952 217142f9
 window-form-reads 2eb0e948 0aa448d5
-docs/agents.md#エージェントごとの違い a8c8a357 ce43ab80
+docs/agents.md#エージェントごとの違い 37194bc0 774c425c
 docs/agents.md#できる操作 8776f06c 2c9dcced
 docs/agents.md#作業中の動作 42db2309 06a2a7ce
-docs/agents.md#確認が表示される条件 080772b6 e71d7734
+docs/agents.md#確認が表示される条件 1cffae57 4076e6cc
 docs/automations.md#自動処理 781a459a 9b256d9a
 docs/automations.md#自動処理を作成する 4b88001d c59ca7d0
 docs/automations.md#トリガー 43e9586e f846d92f
@@ -1849,7 +1852,7 @@ docs/daemon-setup.md#セットアップを確認する 35098299 4b39c3df
 docs/daemon-setup.md#エージェントにログインする 4301c325 07c73a52
 docs/daemon-setup.md#確認と通知をアプリで受け取る 2ab4961e 859b1f4a
 docs/daemon-setup.md#アカウントを追加する d5a2236d 9577cf0b
-docs/daemon-setup.md#更新する bc40ffa6 743aad2c
+docs/daemon-setup.md#更新する 8517ff85 760cfbdf
 docs/daemon-setup.md#マシンやプログラムが停止したとき 60556953 9224ce42
 docs/daemon-setup.md#設定 69e4e3a2 e26affb3
 docs/daemon-setup.md#ファイルの場所 7757113b 8cf327d5
@@ -1878,7 +1881,7 @@ docs/hub-setup.md#tailscale-で接続する 28388a7e 5a53ad51
 docs/hub-setup.md#https-で接続する 4ac21b51 d28d2c12
 docs/hub-setup.md#url-を変更した場合 f69cb5d6 fcaeeabc
 docs/hub-setup.md#別のマシンに移行する 0cd19b56 41171da6
-docs/hub-setup.md#更新する 780bbe35 cce42e44
+docs/hub-setup.md#更新する e10a7a34 e004db0f
 docs/hub-setup.md#以前のブラウザー版を止める 80ab3999 3262d737
 docs/hub-setup.md#設定 2310ed80 1459ab99
 docs/hub-setup.md#ファイルの場所 6324c546 9c599305
@@ -1886,7 +1889,7 @@ docs/iphone.md#スマートフォンから操作する a4560bd9 d49460a5
 docs/iphone.md#事前準備 b88345bd 6a86bae4
 docs/iphone.md#会話を続ける 4b0dcee9 a315535a
 docs/iphone.md#確認待ちの通知を受け取る 684709fb 90b0bd60
-docs/iphone.md#会話の記録の保存先 60a43018 f03693ef
+docs/iphone.md#会話の記録の保存先 e7d98ed7 2f95c709
 docs/iphone.md#claude-アプリに表示されないもの b294c6ca c4af7e0c
 docs/plugins.md#プラグイン bd44001a 6bfa13be
 docs/plugins.md#インストールとアンインストール 53fad403 e1e9664d
@@ -2008,7 +2011,7 @@ docs/usage.md#必要になったときに調べる 5604b66e f7e3e86a
 docs/usage.md#指示の例 1b84f49d 2b6a5c9a
 docs/usage.md#スラッシュコマンドを使う a34d32f4 4573795d
 docs/usage.md#セッションを起動する 9878c974 37d949cf
-docs/usage.md#worktree-で並行して作業する b653c30c 35dfdc6b
+docs/usage.md#worktree-で並行して作業する fca637a6 89c246fd
 docs/usage.md#1-つの作業を複数のエージェントに分担する 887e64b6 bc17fc36
 docs/usage.md#サイドバーを整理する c5edd7a3 88514558
 docs/usage.md#worktree-を削除する 7f817698 56c734ed
@@ -2018,7 +2021,7 @@ docs/usage.md#ファイルとブランチを確認する 3463eddc 64343ee9
 docs/usage.md#ホームと通知 c019fce5 4c26ec9c
 docs/usage.md#アカウントを使い分ける 480236c3 bb8dc9e6
 docs/usage.md#使用量を確認する d249a9a1 68424cde
-docs/usage.md#エージェントごとの違い cad73f2d 100988cd
+docs/usage.md#エージェントごとの違い bb7657db c76746c4
 docs/usage.md#複数のパソコンで使う 1c9266dd 16c6156c
 docs/usage.md#アプリを更新する e91d3810 936c3985
 docs/usage.md#設定を変更する 76958a43 c928987c

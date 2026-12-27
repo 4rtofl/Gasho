@@ -18,9 +18,10 @@ download-place-there = SSH で接続できる別のマシン
 download-here-macos = この Mac
 download-here-windows = この Windows パソコン
 download-here-linux = この Linux マシン
+download-other = 別のマシン
+# Beside its name.
 # @until 4rtofl/Gasho.Epic#1565
-download-other = 別のマシン（Mac か Linux）
-# Beside the name of the computer.
+download-other-needs = <span class="phrase">Apple シリコンの Mac か</span> <span class="phrase">x86_64 の Linux</span>
 download-sleep = スリープすると、エージェントの作業も止まります。
 # Over the first step, and over the last ones. Those between are under download-command or download-remote.
 download-get = このページでダウンロードする

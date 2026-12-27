@@ -53,11 +53,11 @@ faq-privacy-agents = 会話は、使っている AI サービスに送信され�
 faq-privacy-more = <a href="/how-it-works/#services">送信先の一覧と無効にする方法を見る</a>
 
 faq-push-question = 確認なしに push や削除が実行されることはありますか？
-faq-push-answer = 設定によっては、あります。Claude Code の auto モードでは、通常の push が確認なしで実行されます。Antigravity と、初期設定の Qwen Code は、実行してよいかを自動で判断し、確認を表示しません。
+faq-push-answer = 設定によっては、あります。Claude Code の auto モードでは、作業フォルダーの中の変更と通常の push が、確認なしで実行されます。force push と、前からあったファイルを元に戻せない形で消す操作は、指示しない限り止められます。Antigravity と、初期設定の Qwen Code は、実行してよいかを自動で判断し、確認を表示しません。
 faq-push-more = <a href="/automations/#ask">push の前に確認する設定を見る</a>
 
 faq-existing-question = これまでの Claude Code の設定や会話は引き継げますか？
-faq-existing-answer = 引き継げます。設定・スキル・MCP サーバーはそのまま使われ、同じマシンの会話も続けられます。ターミナルで開いている会話は操作できないため、いったん終了してから Gasho で開きます。
+faq-existing-answer = 引き継げます。設定・スキル・MCP サーバーはそのまま使われ、同じマシンの会話も続けられます。ターミナルで付けたオプションと、<code>export</code> した環境変数は引き継がれません。開いている会話は、ターミナルで終了してから Gasho で開きます。
 faq-existing-more = <a href="/docs/terminal/#ターミナルの会話を引き継ぐ">ターミナルの会話を引き継ぐ手順を見る</a>
 
 faq-install-question = インストールすると何が変わり、やめると何が残りますか？

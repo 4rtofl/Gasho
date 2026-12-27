@@ -47,24 +47,24 @@ Download the app for your computer. You’ll open it in step 6.
 
 For now, the only download is Gasho Canary. There is no stable version yet.
 
-## 2. Get git and Claude Code ready
+## 2. Set up git and Claude Code
 
 - **git**: On a Mac, run `git --version` in the terminal. If it shows a version, git is ready. If not, macOS asks whether to install it. On Ubuntu, install git and curl with `sudo apt install git curl`
 - **Claude Code**: [Install it](https://code.claude.com/docs/en/overview), then run `claude` in the terminal and log in. You need this even if you use the VS Code extension
 
 ## 3. Install the Gasho server
 
-Run this command in the terminal.
+Run this command in the terminal. The script is from 4rtofl, the developers of Gasho.
 
 ```sh
 curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 ```
 
-It’s done when you see `it answers on port 7742`.
+You’re done when you see `it answers on port 7742`.
 
 ## 4. Install gasho-daemon and register it with the server
 
-Get the first registration code, for `gasho-daemon`.
+Use the Gasho server’s command (`gasho-hub`) to get the first registration code, for `gasho-daemon`.
 
 ```sh
 gasho-hub pair
@@ -80,7 +80,7 @@ curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
   --code <registration code>
 ```
 
-It’s done when the list at the end has no `✗`.
+You’re done when the list at the end has no `✗`.
 
 - If there is a `✗`, follow the instructions after the `→` below it
 - You can ignore a `!` for a feature you don’t use. The `!` for `hooks` goes away in the next step
@@ -93,7 +93,7 @@ This lets you answer Claude Code’s permission requests and plan approvals in t
 gasho-daemon hooks install
 ```
 
-It’s done when you see a line that starts with `installed Gasho hooks into`. This adds settings to `~/.claude/settings.json`, and keeps a backup of the file as it was.
+You’re done when you see a line that starts with `installed Gasho hooks into`. This adds settings to `~/.claude/settings.json`, and keeps a backup of the file as it was. When you start `claude` in a terminal, it still asks you there as before.
 
 ## 6. Register the app with the server
 
@@ -115,7 +115,7 @@ When the “Register this device (この端末を登録する)” screen appears
 gasho-hub pair
 ```
 
-Enter it under “Registration code (登録コード)” in the app, and click “Register (登録する)”. It’s done when “Home (ホーム)” opens.
+Enter it under “Registration code (登録コード)” in the app, and click “Register (登録する)”. You’re done when “Home (ホーム)” opens.
 
 Leave “Server (接続先サーバー)” as it is. The `http://localhost:7742` shown there is the same place as the `http://127.0.0.1:7742` in step 4.
 

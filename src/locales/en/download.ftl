@@ -35,25 +35,26 @@ download-later = You’ll open it in step { $step }.
 download-phone = Gasho doesn’t support phones or tablets. Open this page on a computer.
 
 download-command = Set up the rest in the terminal
-download-ready = Get git and Claude Code ready
+download-ready = Set up git and Claude Code
 download-ready-claude = Install <a href="https://code.claude.com/docs/en/overview">Claude Code</a>, then run <code>claude</code> and log in. <a href="/docs/#codex-だけで使う場合">See what to do if you only use Codex</a>
 download-ready-macos = If <code>git --version</code> shows a version, git is ready.
 download-ready-linux = On Ubuntu, install git and curl with <code>sudo apt install git curl</code>.
 download-hub = Install the Gasho server
-download-hub-done = It’s done when you see <code>it answers on port { $hubPort }</code>.
+download-hub-from = This script is from 4rtofl, the developers of Gasho.
+download-hub-done = You’re done when you see <code>it answers on port { $hubPort }</code>.
 download-daemon = Install gasho-daemon and register it with the server
-download-pair-first = Use the server’s command to get a registration code for gasho-daemon.
+download-pair-first = Use the Gasho server’s command (gasho-hub) to get a registration code for gasho-daemon.
 download-pair-text = The code after <code>registration code:</code> works only once, within { $codeMinutes } minutes. If <code>gasho-hub</code> isn’t found, open a new terminal.
 download-pair-paste = Paste the code here to add it to the next command
 download-pair-wrong = A registration code has 8 letters and numbers. Copy it again.
-download-daemon-text = It’s done when the list at the end has no <code>✗</code>. If there is one, follow the instructions after <code>→</code>.
+download-daemon-text = You’re done when the list at the end has no <code>✗</code>. If there is one, follow the instructions after <code>→</code>.
 download-hooks = Get permission requests in the app
-download-hooks-text = It’s done when you see a line starting with <code>installed Gasho hooks into</code>. This adds settings to <code>~/.claude/settings.json</code>.
+download-hooks-text = You’re done when you see a line starting with <code>installed Gasho hooks into</code>. This adds settings to <code>~/.claude/settings.json</code>, but <code>claude</code> in your terminal still asks you as before.
 download-connect = Register the app with the server
 download-open-macos = Unzip <a href="{ $href }">the app</a>, move <code>{ $app }.app</code> to the Applications folder, and open it.
 download-open-linux = Start <a href="{ $href }">the app</a> with these commands. The first line installs libraries it needs to draw its screen.
 download-connect-again = In the terminal, get another code for the app.
-download-connect-code = Enter it under “{ $appCode }” in the app, and click “{ $appRegister }”. It’s done when “{ $appHome }” opens.
+download-connect-code = Enter it under “{ $appCode }” in the app, and click “{ $appRegister }”. You’re done when “{ $appHome }” opens.
 
 download-remote = Set up the rest with the installer
 download-other-ready = Get the other machine ready

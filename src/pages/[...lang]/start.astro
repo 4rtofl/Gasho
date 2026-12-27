@@ -6,7 +6,7 @@
 import PageEnd from "../../components/PageEnd.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import Try from "../../components/start/Try.astro";
-import { everyLanguage } from "../../languages.ts";
+import { everyLanguage, language, written } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
 import { text } from "../../texts.ts";
 
@@ -17,7 +17,7 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 	<div class="wrap sections">
 		<div class="intro">
 			<h1>{text("pages-start")}</h1>
-			<p>{text("start-says")}</p>
+			<p>{text("start-says")}{language().id !== written && ` ${text("edition-japanese")}`}</p>
 			<noscript><p>{text("start-no-script")}</p></noscript>
 		</div>
 		<Try />

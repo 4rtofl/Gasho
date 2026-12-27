@@ -8,6 +8,7 @@ import * as values from "./values.ts";
 
 const themeNames = () => ({
 	gasho: text("customize-color-standard"),
+	light: text("app-theme-light"),
 	ayu: "ayu Dark",
 	vscode: "VS Code Dark 2026",
 });

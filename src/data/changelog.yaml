@@ -2,6 +2,15 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.138:
+  date: 2026-12-27
+  summary: 明るい配色のテーマ「ライト」を追加
+  added:
+    - text: 設定の「表示」で、明るい配色の「ライト」をテーマに選べるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1256]
+
 v1.137:
   date: 2026-12-27
   summary: バージョン番号のみの更新（内容は 1.136 と同じ）

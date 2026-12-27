@@ -29,14 +29,15 @@ const worktrees = (): [string, string, string?][] => [
 	["og-image", idle],
 	["top-page", busy],
 ];
-const list = (x: number, wide: number, paper: Record<"raised" | "text" | "soft" | "chip", string>) =>
+type Paper = Record<"raised" | "text" | "soft" | "chip", string> & { states?: Record<string, string> };
+const list = (x: number, wide: number, paper: Paper) =>
 	write("sample-app", x, 58, { size: 27, weight: 500, fill: paper.soft }) +
 	worktrees()
 		.map(([name, color, mark], i) => {
 			const y = 84 + i * 72;
 			return (
 				(i === 0 ? box(x - 18, y, wide, 62, { fill: paper.raised }) : "") +
-				dot(x + 8, y + 31, 8, color) +
+				dot(x + 8, y + 31, 8, paper.states?.[color] ?? color) +
 				write(name, x + 34, y + 41, { size: 32, weight: i === 0 ? 600 : 500, fill: paper.text }) +
 				(mark ? chip(mark, x + wide - 112, y + 11, { size: 22, h: 40, pad: 13, r: 10, fill: paper.chip }) : "")
 			);
@@ -82,18 +83,20 @@ const window = () =>
 	);
 
 const customize = () => {
-	// The themes of the app, in its order: Gasho, ayu Dark, VS Code Dark 2026.
-	const kinds = [
+	// The themes of the app, in its order: Gasho, Light, ayu Dark, VS Code Dark 2026.
+	const light = { [busy]: "#e17100", [idle]: "#009966" };
+	const kinds: (Paper & { paper: string })[] = [
 		{ paper: app, raised, text: letters, soft: dim, chip: "#7a4d06" },
+		{ paper: "#ffffff", raised: "#e5e5e5", text: "#0a0a0a", soft: "#737373", chip: "#e5e5e5", states: light },
 		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#8a6a1c" },
 		{ paper: "#202122", raised: "#2a2b2c", text: "#c8cbcc", soft: "#8c8c8c", chip: "#297aa0" },
 	];
-	// Two worktrees in each of the colors.
-	const from = [0, 224, 368];
+	// Two worktrees in each of the first two, and one in each of the others.
+	const from = [0, 224, 368, 440];
 	return kinds
 		.map(
 			({ paper, ...kind }, i) =>
-				`<clipPath id="c${i}"><rect y="${from[i]}" width="700" height="${i === 2 ? 400 : 230}"/></clipPath><g clip-path="url(#c${i})">${box(
+				`<clipPath id="c${i}"><rect y="${from[i]}" width="700" height="${i === 3 ? 300 : 230}"/></clipPath><g clip-path="url(#c${i})">${box(
 					0,
 					0,
 					700,

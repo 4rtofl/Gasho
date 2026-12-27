@@ -292,7 +292,8 @@ changes: # added と fixed の text
 | 見本をビルドする Rust のバージョン                          | `.github/workflows/ci.yml`                                   | Gasho.Plugins の `rust-toolchain.toml`                                                 |
 | アプリを更新する手順（1.130）                               | `docs/usage.md`・`docs/troubleshooting.md`                   | Gasho.GPUI の「端末」の画面（`src/ui/app_update.rs`・`src/ui/devices.rs`）             |
 | メッセージと対処法（1.137）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`              | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
-| 最初の映像で配色を変える操作（1.137）                       | `window/scenes.ts`・`plugins/kit/Settings.astro`             | Gasho.GPUI の「設定」の「表示」の画面                                                  |
+| 最初の映像で配色を変える操作（1.138）                       | `window/scenes.ts`・`plugins/kit/Settings.astro`             | Gasho.GPUI の「設定」の「表示」の画面                                                  |
+| テーマの名前・順番・色と、作業中の色のコード（1.138）       | `customize/`・`plugins/kit/themes.ts`・`docs/usage.md`       | Gasho.GPUI の `src/ui/theme/builtin.rs`・`src/ui/theme.rs`                             |
 
 「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。
 

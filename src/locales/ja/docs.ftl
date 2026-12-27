@@ -96,6 +96,30 @@ docs-answers-change-says = 入力欄が開きます。修正してほしい点�
 docs-answers-end = 止める
 docs-answers-end-says = 作業を中断し、次の指示を待ちます。
 
+## 使い方 (/docs/usage/): a reply with a chart, and what the app says around it
+
+docs-chart-request = テストにかかる時間を、変更の前と後で比べて
+docs-chart-answer = テストが 3 分 21 秒から 1 分 5 秒になりました
+docs-chart-most = 一番短くなったのは、ログインのテストです。
+# The chart, for screen readers.
+docs-chart-picture = テストごとの秒数を、変更前と変更後で並べた棒グラフ
+docs-chart-name = テストにかかる時間
+docs-chart-unit = 単位：秒
+# What is tested. There is room for four letters of Japanese under a bar.
+docs-chart-login = ログイン
+docs-chart-sign-up = 登録
+docs-chart-search = 検索
+docs-chart-before = 変更前
+docs-chart-after = 変更後
+# Before the command that the numbers are from.
+docs-chart-source = 出どころ：
+docs-chart-show = 表で見る
+docs-chart-hide = 表を閉じる
+docs-chart-copy = JSON をコピー
+# The table: over the names of the tests, and in its cells.
+docs-chart-item = 項目
+docs-chart-seconds = { $count } 秒
+
 ## トラブルシューティング (/docs/troubleshooting/): the field for a message
 
 docs-messages = エラーメッセージで検索

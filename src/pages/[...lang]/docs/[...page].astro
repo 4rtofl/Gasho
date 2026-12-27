@@ -9,6 +9,7 @@ import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
 import Copy from "../../../components/Copy.astro";
 import Answers from "../../../components/docs/Answers.astro";
+import Chart from "../../../components/docs/Chart.astro";
 import Doctor from "../../../components/docs/Doctor.astro";
 import Html from "../../../components/docs/Html.astro";
 import Messages from "../../../components/docs/Messages.astro";
@@ -43,7 +44,7 @@ const { doc, previous, next } = Astro.props;
 const { headings } = await render(doc.entry);
 /** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
 const [start = "", ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
-const drawn = { answers: Answers, doctor: Doctor, messages: Messages, trouble: Trouble };
+const drawn = { answers: Answers, chart: Chart, doctor: Doctor, messages: Messages, trouble: Trouble };
 /** These are of the list under them: the numbers on the screen are its numbers. */
 const listed: Record<string, typeof Screen> = { move: Move, screen: Screen, ways: Ways };
 const pictures = rest.flatMap((name, i) => {

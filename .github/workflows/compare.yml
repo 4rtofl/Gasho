@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# サイトの値・ボタンの名前・メッセージと Change log を、公開中の Gasho と比べる（src/compare.ts と src/unlisted.ts）。
+# Gasho の公開で変わるので、週に 1 回と手動だけで実行する。PR では、その PR と関係のない違いで失敗するため、実行しない
+name: Compare
+
+on:
+  schedule:
+    - cron: "37 0 * * 1" # 月曜の 9:37（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # 片方に違いがあっても、もう片方も実行する。結果は、実行結果のページ（Summary）にも表示する
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          differs=
+          for name in compare unlisted; do
+            npm run --silent "$name" > "$RUNNER_TEMP/result.txt" 2>&1 || differs=yes
+            cat "$RUNNER_TEMP/result.txt"
+            {
+              echo "## npm run $name"
+              echo '```text'
+              cat "$RUNNER_TEMP/result.txt"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+          test -z "$differs"

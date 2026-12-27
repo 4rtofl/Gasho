@@ -128,7 +128,6 @@ app-open-session 88fcfda1 b205bb47
 app-new-session 3ac0ca90 cffdba22
 app-switch-account 8a1bbc76 fedce010
 app-switch 1fbf6d7a 39921a74
-app-now 91f3baf7 fe18013d
 app-just-now 2a986985 7ddb44d8
 app-minutes-ago 9ca301b9 79c9df79
 app-hours-ago 61172669 fb2fc85b
@@ -1829,7 +1828,7 @@ docs/automations.md#自動処理を作成する 4b88001d c59ca7d0
 docs/automations.md#トリガー 43e9586e f846d92f
 docs/automations.md#セッションを起動するフォルダー eb772873 a7ef3b5e
 docs/automations.md#実行結果を確認する 320d1846 0ade2832
-docs/automations.md#有効無効の切り替えと手動実行 02b309f1 107b1cdc
+docs/automations.md#有効無効の切り替えと手動実行 245e50d5 107b1cdc
 docs/automations.md#push-の前に確認を求める 7b39c845 c2d8c31b
 docs/automations.md#仕様と制限 bfc490ac 732facb8
 docs/automations.md#コマンドで作成する 1788a2d4 68a89153

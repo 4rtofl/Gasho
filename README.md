@@ -20,7 +20,7 @@ npm install
 npm run dev           # http://localhost:4321 で開く。保存すると表示が更新される
 npm run build         # dist/ に出力する
 npm run check         # 書式（Biome）と型を検査する
-npm run compare       # サイトの値を、公開中の Gasho のコードやファイルと比べ、Issue が閉じた文を表示する
+npm run compare       # サイトの値・ボタンの名前・メッセージを、公開中の Gasho のコードやファイルと比べ、Issue が閉じた文を表示する
 npm run steps         # クイックスタートのコマンドと、CI が確かめる表示の一覧を出す。コマンドは実行しない
 npm run translations  # 訳のない文・Docs・Change log と、日本語が変わった訳の数を、言語ごとに表示する
 npm run widths        # dist/ のページを Chrome で開き、枠からはみ出した文を表示する
@@ -128,15 +128,24 @@ GitHub Actions の「Steps」は、クイックスタート（`docs/getting-star
 ## Gasho の新しいバージョンが公開されたら
 
 1. `src/data/changelog.yaml` に変更内容を追加する
-2. `npm run compare` を実行する。各リポジトリの公開中の最新バージョンとプラグインのカタログを読み、サイトと違う値を参照元と一緒に表示する
+2. `npm run compare` を実行する。各リポジトリの公開中の最新バージョンとプラグインのカタログを読み、サイトと違う値を参照元と一緒に、Gasho のコードにないボタンの名前とメッセージを書いてある場所と一緒に表示する
    - 「違う値」は、`src/facts.ts` か `src/components/plugins/catalog.ts` を直す
    - 「読めなかった値」は、参照元の定数の名前や場所が変わっている。`src/facts.ts` の `@from` を直して、もう一度実行する
+   - 「本体にない言葉とメッセージ」は、アプリの表示が変わっている。`src/locales/ja/app.ftl` か `docs/` を、今の表示に合わせて直す。macOS の画面の名前や指示の例のように、Gasho の表示ではない言葉は、`src/wording.ts` の `others` に、理由ごとに分けて追加する
    - 「Issue が閉じたので、見直す文」は、`src/locales/ja/` の文を今の Gasho に合わせて直し、上の行の `@until` を消す。準備中のプラグインの Issue の場合は、「[対応状況が変わったら](#対応状況が変わったら)」を参照
 3. `npm run build` を実行する。Docs に前の値が残っていると、直すファイルと行が表示される
 4. 画面の文言や動作が変わった場合は、「[手動で更新する数値](#手動で更新する数値)」の表と、Docs の「アプリの基本操作」「トラブルシューティング」を見直す
 5. 日本語を直した文と Docs は、英語も直す。直していない訳は `npm run check` が表示する
 
 GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=$(gh auth token) npm run compare` で実行します。
+
+`npm run compare` が Gasho のコードから探すのは、次の言葉です。文の途中の `…` と `<…>` には、どんな文字が入っていても構いません。
+
+- `src/locales/ja/app.ftl` の文
+- `docs/` の日本語のページで「」に入れた、ボタン・画面・設定の名前
+- `docs/troubleshooting.md` で「」に入れたメッセージと、表の左の列か「と表示」の前に `` ` `` で囲んで書いた表示、「理由」の列の文
+
+GitHub Actions の「Compare」は、`npm run compare` と `npm run unlisted` を、毎週月曜に実行します。手動でも実行できます。違いがあると失敗し、違う箇所の一覧を実行結果のページ（Summary）に表示します。Gasho が公開されるたびに関係のない PR が失敗しないように、PR では実行しません。
 
 ### 対応状況が変わったら
 
@@ -293,7 +302,7 @@ changes: # added と fixed の text
 | エージェントごとの対応表（1.138）                           | `docs/agents.md`・`agents/Differences.astro`                 | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | 見本をビルドする Rust のバージョン                          | `.github/workflows/ci.yml`                                   | Gasho.Plugins の `rust-toolchain.toml`                                                 |
 | アプリを更新する手順（1.130）                               | `docs/usage.md`・`docs/troubleshooting.md`                   | Gasho.GPUI の「端末」の画面（`src/ui/app_update.rs`・`src/ui/devices.rs`）             |
-| メッセージと対処法（1.137）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`              | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
+| メッセージの原因と対処法（1.137）                           | `docs/troubleshooting.md`・`docs/Trouble.astro`              | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。メッセージは、`npm run compare` が比べる |
 | 最初の映像で配色を変える操作（1.138）                       | `window/scenes.ts`・`plugins/kit/Settings.astro`             | Gasho.GPUI の「設定」の「表示」の画面                                                  |
 | テーマの名前・順番・色と、作業中の色のコード（1.138）       | `customize/`・`plugins/kit/themes.ts`・`docs/usage.md`       | Gasho.GPUI の `src/ui/theme/builtin.rs`・`src/ui/theme.rs`                             |
 

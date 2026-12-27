@@ -7,7 +7,7 @@
 ### change.
 
 og-index = 自分で<br>作り変えられる、<br>次世代の ADE
-og-index-answer = クラッシュを修正しました
+og-index-answer = クラッシュを修正
 
 og-customize = 配色から<br>アプリ本体まで<br>自分で変えられる
 

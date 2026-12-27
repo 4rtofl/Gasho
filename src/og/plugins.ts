@@ -222,7 +222,7 @@ export const pictures: Record<string, () => string> = {
 					write(branch, 56, 84, { size: 24, weight: 400, fill: dim, mono: true }),
 					mark
 						? chip(mark, Math.min(430, 520 - chipWidth(mark, { size: 25, pad: 16 })), 24, {
-								fill: "#17395c",
+								fill: "#262626",
 								h: 48,
 								size: 25,
 								pad: 16,

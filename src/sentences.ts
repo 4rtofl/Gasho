@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import { headingOf, notYet, type Plugin, plugins } from "./components/plugins/catalog.ts";
+import { install as addPlugin, prepare } from "./components/plugins/make/sample.ts";
 import {
 	accounts,
 	answerHours,
@@ -29,6 +30,7 @@ import {
 	reactionPulls,
 	reactionSessions,
 	recordMegabytes,
+	rust,
 	serverUpdateMinutes,
 	shownLetters,
 	sleepMinutes,
@@ -133,6 +135,9 @@ const said = (): Said[] => [
 	[typed(block(commands().hooks)), ["daemon-setup"]],
 	[typed(block(commands().senju)), ["screen"]],
 	[typed(startOnLinux), ["getting-started"]],
+	[say`](https://rust-lang.org/ja/tools/install/) ${rust} 以上が必要です。`, ["plugins"]],
+	[typed(prepare), ["plugins"]],
+	[typed(addPlugin), ["plugins"]],
 	...(["hub", "pair", "daemon", "hooks"] as const).map(
 		(name): Said => [typed(block(commands()[name])), ["getting-started"], (alone as readonly string[]).includes(name)],
 	),
@@ -220,8 +225,9 @@ export const sentences = (): AstroIntegration => ({
 
 			const table = /^## 画面に追加できる場所$.*?^## /ms.exec(about)?.[0] ?? "";
 			const places = [...table.matchAll(/^\| (`.+?`) \|/gm)].flatMap(([, names = ""]) => names.split("・"));
-			if (places.length !== pluginPlaces)
-				wrong.push(`docs/plugins.md lists ${places.length} places for plugins, and facts.ts has ${pluginPlaces}`);
+			const listed = places.map((name) => name.replaceAll("`", "")).sort();
+			if (listed.join() !== pluginPlaces.join())
+				wrong.push(`${plugin} lists the places ${listed.join(", ")}, and facts.ts has ${pluginPlaces.join(", ")}`);
 
 			if (wrong.length > 0)
 				throw new Error(`docs/ or src/locales/ does not agree with the rest of the site:\n${wrong.join("\n")}`);

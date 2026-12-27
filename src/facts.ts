@@ -152,10 +152,28 @@ export const ubuntu = "22.04";
 export const glibc = "2.35";
 
 /**
- * The places of the screen that a plugin can add to: the members of `PluginDefinition` in Gasho.Web, which compare.ts
- * counts. docs/plugins.md lists them.
+ * The Rust that a plugin needs at least.
+ * @from Gasho.Plugins/Cargo.toml rust-version = "#"
  */
-export const pluginPlaces = 18;
+export const rust = "1.100";
+/**
+ * The places of the app that a plugin can add to, as gasho-plugin.json names them. docs/plugins.md lists them, and
+ * compare.ts reads them in Gasho.GPUI.
+ */
+export const pluginPlaces = [
+	"answerSelection",
+	"conversationEnd",
+	"homeTile",
+	"page",
+	"pagePanel",
+	"replyCardEnd",
+	"sessionCategories",
+	"sessionHeader",
+	"sessionPanel",
+	"settings",
+	"worktreeTabs",
+	"worktreeView",
+] as const;
 
 /** The files of the latest releases. Their size is as GitHub shows it: 1 MB is 1024 KB, so the Finder shows more. */
 export const downloads = {

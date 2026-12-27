@@ -4,10 +4,12 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The HTML of a page of docs/, with the app's icons in its sentences: `<!-- icon: folder-plus -->` stands for one, on
-// GitHub for nothing.
+// GitHub for nothing. `<!-- sample: src/lib.rs -->` stands for a file of samples/requests/.
+import { Code } from "astro:components";
 import Bell from "@lucide/astro/icons/bell";
 import FolderPlus from "@lucide/astro/icons/folder-plus";
 import ListFilter from "@lucide/astro/icons/list-filter";
+import { file, isFile, kinds } from "../plugins/make/sample.ts";
 
 interface Props {
 	html: string;
@@ -19,17 +21,18 @@ const icons = new Map([
 ]);
 /** A session's state: the dots of the lists, and the marks of the prompts over the field. */
 const states = ["idle", "busy", "done", "work", "ask"];
-const pieces = Astro.props.html.split(/<!-- icon: ([\w-]+) -->/).map((piece, i) => {
+const pieces = Astro.props.html.split(/<!-- (?:icon|sample): ([\w./-]+) -->/).map((piece, i) => {
 	if (i % 2 === 0) return { piece };
+	if (isFile(piece)) return { sample: piece };
 	const Icon = icons.get(piece);
 	if (Icon) return { Icon };
 	if (!states.includes(piece))
-		throw new Error(`docs/ の icon: ${piece} が src/components/docs/Html.astro にありません`);
+		throw new Error(`docs/ の ${piece} が、src/components/docs/Html.astro にも samples/ にもありません`);
 	return { state: piece };
 });
 ---
 
-{pieces.map(({ piece, Icon, state }) => Icon ? <Icon class="glyph" /> : state ? <i class:list={["state", state]} /> : <Fragment set:html={piece} />)}
+{pieces.map(({ piece, Icon, sample, state }) => Icon ? <Icon class="glyph" /> : sample ? <Code code={file(sample)} lang={kinds[sample]} theme="css-variables" /> : state ? <i class:list={["state", state]} /> : <Fragment set:html={piece} />)}
 
 <style>
 	.state {

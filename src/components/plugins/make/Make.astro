@@ -55,6 +55,7 @@ const states: Is[] = [
 							<strong class="title">{text("plugins-make-tested")}</strong>
 							<p>{text("plugins-make-tested-says")}</p>
 						</Answer>
+						<div class="below working" {...during(["sent", "tested"])}><Buttons more={during(["grown"])} /></div>
 						<div class="below" {...during(["tested"])}><Buttons more={during(["grown"])} /></div>
 					</div>
 				</Session>
@@ -92,6 +93,10 @@ const states: Is[] = [
 	}
 	.below {
 		margin-top: calc(14 * var(--u));
+	}
+	/* A turn that the agent works on is higher than its answer. */
+	.working {
+		margin-top: calc(6 * var(--u));
 	}
 	:global([data-playing]) .arrives {
 		animation: make-arrives 2.2s ease-out;

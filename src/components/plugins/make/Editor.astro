@@ -3,31 +3,37 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The code of the plugin (sample.ts), and the terminal that builds it and links it to Gasho.
-import { added, COMMAND, LETTER, story, written } from "./film.ts";
+// The code of the plugin (samples/requests/src/lib.rs, from its requests on), and the terminal that builds it and links it
+// to Gasho.
+import { added, COMMAND, INDENT, LETTER, story, written } from "./film.ts";
 import { paint } from "./paint.ts";
-import { build, link, name, source } from "./sample.ts";
+import { build, collect, copy, link, list, name } from "./sample.ts";
 
 const { during } = story();
-const lines = source().split("\n");
-const first = lines.findIndex((line) => line.startsWith("const requests"));
-const rest = lines.slice(first + 1, lines.indexOf("}") + 1);
-const filled = during(["saved"]);
+const { start, end, rest } = list();
+/** What cargo says in the end. */
+const finished = "Finished `release` profile [optimized] target(s)";
 ---
 
-<div class="tab">src/web/index.tsx<i {...during(["writing", "saved"], ["adding", "resaved"])}></i></div>
+<div class="tab">src/lib.rs<i {...during(["writing", "saved"], ["adding", "resaved"])}></i></div>
 <div class="source">
 	<i class="near" data-spot="code"></i>
-	<p class="edited"><s>const</s> requests = [<u data-typed={LETTER} {...during(["writing", "saved"])}>{written()}</u><u {...filled}>{written()}</u><u data-typed={LETTER} {...during(["adding", "resaved"])}>{added()}</u><u {...during(["resaved"])}>{added()}</u>];</p>
+	<p class="edited"><Fragment set:html={paint(start)} /><span {...during(["writing"])}>{INDENT}</span><u data-typed={LETTER} {...during(["writing", "saved"])}>{written()}</u><u {...during(["saved"])}>{written()}</u><span {...during(["adding"])}>{INDENT}</span><u data-typed={LETTER} {...during(["adding", "resaved"])}>{added()}</u><u {...during(["resaved"])}>{added()}</u>{`\n${end}`}</p>
 	{rest.map((line) => <p set:html={paint(line) || " "} />)}
 </div>
 <div class="terminal" data-spot="terminal">
-	<p><b>$</b> <span data-typed={COMMAND} {...during(["building", "built"])}>{build}</span><span {...during(["built"])}>{build}</span></p>
-	<p class="appears done" {...during(["built"])}>gasho-plugin: built requests 0.1.0 in dist</p>
-	<p {...during(["linking"])}><b>$</b> <span data-typed={COMMAND} {...during(["linking", "linked"])}>{link}</span><span {...during(["linked"])}>{link}</span></p>
-	<p class="appears done" {...during(["linked"])}>linked {name()} 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
-	<p {...during(["ready"])}><b>$</b> {build} --watch</p>
-	<p class="appears done" {...during(["rebuilt"])}>gasho-plugin: 14:07:12 built requests</p>
+	<div {...during(["empty", "ready"])}>
+		<p><b>$</b> <span data-typed={COMMAND} {...during(["building", "built"])}>{build}</span><span {...during(["built"])}>{build}</span></p>
+		<p class="appears done" {...during(["built"])}>{finished}</p>
+		{[collect, copy].map((command) => <p {...during(["copied"])}><b>$</b> {command}</p>)}
+		<p {...during(["copied"])}><b>$</b> <span data-typed={COMMAND} {...during(["linking", "linked"])}>{link}</span><span {...during(["linked"])}>{link}</span></p>
+		<p class="appears done" {...during(["linked"])}>linked {name()} 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
+	</div>
+	<div {...during(["ready"])}>
+		<p><b>$</b> <span {...during(["rebuilding"])}>{build}</span></p>
+		<p class="appears done" {...during(["rebuilt"])}>{finished}</p>
+		<p {...during(["rebuilt"])}><b>$</b> {copy}</p>
+	</div>
 </div>
 
 <style>

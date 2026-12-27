@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { howMany, inRust } from "../../components/plugins/catalog.ts";
+import { howMany } from "../../components/plugins/catalog.ts";
 import List from "../../components/plugins/List.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage } from "../../languages.ts";
@@ -23,7 +23,7 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 		<List />
 
 		<section id="make">
-			<SectionHead links={[[text("plugins-own-how"), inRust]]}>
+			<SectionHead links={[[text("plugins-own-how"), "/plugins/make/"]]}>
 				{text("plugins-own")}
 				<Fragment slot="says">{text("plugins-own-says")}</Fragment>
 			</SectionHead>

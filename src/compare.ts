@@ -95,21 +95,13 @@ const saying = (name: string) => {
 
 const code = readFileSync(new URL("facts.ts", import.meta.url), "utf8");
 for (const [name, ours] of Object.entries(facts)) {
-	if ((typeof ours !== "number" && typeof ours !== "string") || /^(?:pluginPlaces|editionName)$/.test(name)) continue;
+	if ((typeof ours !== "number" && typeof ours !== "string") || name === "editionName") continue;
 	const [comment = ""] = RegExp(`/\\*\\*(?:(?!\\*/).)*\\*/\nexport const ${name} =`, "s").exec(code) ?? [];
 	const lines = [...comment.matchAll(/@from (\S+) (.+?)(?: \*\/)?$/gm)];
 	if (lines.length === 0) checks.push(compare(name, ours, "facts.ts に @from がありません", async () => []));
 	for (const [, path = "", line = ""] of lines)
 		checks.push(compare(name, ours, `${path}  ${line}${saying(name)}`, () => values(path, line, ours)));
 }
-
-const sdk = "Gasho.Web/packages/plugin-sdk/src/index.ts";
-checks.push(
-	compare("pluginPlaces", facts.pluginPlaces, `${sdk}  interface PluginDefinition`, async () => {
-		const [members] = /(?<=^export interface PluginDefinition \{$).*?(?=^\}$)/ms.exec(await read(sdk)) ?? [];
-		return members ? [[...members.matchAll(/^ {2}\w+\??:/gm)].length] : [];
-	}),
-);
 
 for (const [program, { folder, ...systems }] of Object.entries(facts.downloads)) {
 	for (const [system, { file, megabytes }] of Object.entries(systems))
@@ -184,8 +176,12 @@ async function inCode(what: keyof typeof drawn) {
 	if (found.length === 0) throw new Error(`${path} に、${what} の行がありません`);
 	return found;
 }
+const placesInApp = async () => (await Promise.all([inCode("places"), inCode("lists")])).flat();
 const inApp = listed.filter(({ inApp }) => inApp);
 checks.push(
+	compare("pluginPlaces", facts.pluginPlaces.join("・"), `${drawn.places[0]}・${drawn.lists[0]}`, async () => [
+		(await placesInApp()).sort().join("・"),
+	]),
 	compare(
 		"アプリで使えるプラグイン（catalog.ts の inApp）",
 		ids(inApp),
@@ -194,7 +190,7 @@ checks.push(
 			.join("・"),
 		async () => {
 			const [places, own] = await Promise.all([
-				Promise.all([inCode("places"), inCode("lists")]).then((found) => found.flat()),
+				placesInApp(),
 				Promise.all([inCode("chat"), inCode("themes")]).then((found) => found.flat()),
 			]);
 			const { plugins } = await catalog(url);

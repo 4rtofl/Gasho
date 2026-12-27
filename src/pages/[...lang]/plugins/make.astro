@@ -6,19 +6,9 @@
 import { Code } from "astro:components";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Copy from "../../../components/Copy.astro";
-import { inRust } from "../../../components/plugins/catalog.ts";
 import Make from "../../../components/plugins/make/Make.astro";
 import Result from "../../../components/plugins/make/Result.astro";
-import {
-	build,
-	changed,
-	link,
-	manifest,
-	prepare,
-	source,
-	token,
-	wish,
-} from "../../../components/plugins/make/sample.ts";
+import { again, changed, file, install, prepare, wish } from "../../../components/plugins/make/sample.ts";
 import SectionHead from "../../../components/SectionHead.astro";
 import { everyLanguage } from "../../../languages.ts";
 import Page from "../../../layouts/Page.astro";
@@ -26,7 +16,7 @@ import { html, text } from "../../../texts.ts";
 
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
-const lines = source().split("\n").length;
+const lines = file("src/lib.rs").split("\n").length;
 /** How many buttons there are on the right, while each of the steps is being read. */
 const made = [0, 0, 0, 2, 3] as const;
 ---
@@ -40,7 +30,6 @@ const made = [0, 0, 0, 2, 3] as const;
 			</div>
 			<div>
 				<p class="lead">{text("plugins-make-lead", { lines })}</p>
-				<p class="first" set:html={html("plugins-make-typescript", { guide: inRust })} />
 				<p set:html={html("plugins-make-needs")} />
 				<p class="ways"><a href="#write">{text("plugins-make-by-hand")}</a><a href="#ask">{text("plugins-make-ask")}</a></p>
 			</div>
@@ -52,37 +41,37 @@ const made = [0, 0, 0, 2, 3] as const;
 			<ol>
 				<li>
 					<h2>{text("plugins-make-sdk")}</h2>
-					<p set:html={html("plugins-make-sdk-token")} />
-					<Code code={token()} lang="sh" theme="css-variables" />
-					<p set:html={html("plugins-make-sdk-saved")} />
 					<p>{text("plugins-make-sdk-folder")}</p>
 					<Code code={prepare} lang="sh" theme="css-variables" />
+					<p set:html={html("plugins-make-sdk-add")} />
+					<p class="file"><code>Cargo.toml</code></p>
+					<Code code={file("Cargo.toml")} lang="toml" theme="css-variables" />
 				</li>
 				<li>
 					<h2>{text("plugins-make-manifest")}</h2>
 					<p set:html={html("plugins-make-manifest-permission")} />
 					<p class="file"><code>gasho-plugin.json</code></p>
-					<Code code={manifest()} lang="json" theme="css-variables" />
+					<Code code={file("gasho-plugin.json")} lang="json" theme="css-variables" />
 				</li>
 				<li>
 					<h2>{text("plugins-make-button")}</h2>
 					<p set:html={html("plugins-make-button-when")} />
-					<p class="file"><code>src/web/index.tsx</code></p>
-					<Code code={source()} lang="tsx" theme="css-variables" />
+					<p class="file"><code>src/lib.rs</code></p>
+					<Code code={file("src/lib.rs")} lang="rust" theme="css-variables" />
 				</li>
 				<li>
 					<h2>{text("plugins-make-install")}</h2>
 					<p set:html={html("plugins-make-install-done")} />
-					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
+					<Code code={install} lang="sh" theme="css-variables" />
 					<div class="here"><Result made={2} /></div>
 				</li>
 				<li>
 					<h2>{text("plugins-make-more")}</h2>
-					<p>{text("plugins-make-more-watch")}</p>
-					<Code code={`${build} --watch`} lang="sh" theme="css-variables" />
-					<p>{text("plugins-make-more-save")}</p>
-					<p class="file"><code>src/web/index.tsx</code></p>
-					<Code code={changed()} lang="tsx" theme="css-variables" />
+					<p set:html={html("plugins-make-more-line")} />
+					<p class="file"><code>src/lib.rs</code></p>
+					<Code code={changed()} lang="rust" theme="css-variables" />
+					<p>{text("plugins-make-more-again")}</p>
+					<Code code={again} lang="sh" theme="css-variables" />
 					<div class="here"><Result made={3} /></div>
 				</li>
 			</ol>
@@ -93,7 +82,7 @@ const made = [0, 0, 0, 2, 3] as const;
 				<p data-at="2">{text("plugins-make-screen-two")}</p>
 			</div>
 		</div>
-		<div class="after"><p set:html={html("plugins-make-after")} /><a href="/docs/plugins/#プラグインを作る">{text("plugins-make-next")}</a></div>
+		<div class="after"><p set:html={html("plugins-make-after")} /><a href="/docs/plugins/#画面に追加できる場所">{text("plugins-make-next")}</a></div>
 
 		<section id="ask">
 			<SectionHead links={[[text("plugins-make-ask-code"), "https://github.com/4rtofl/Gasho.Plugins"]]}>
@@ -136,9 +125,6 @@ const made = [0, 0, 0, 2, 3] as const;
 		margin-top: 8px;
 		font-size: 15.5px;
 		line-height: 1.8;
-	}
-	.first {
-		font-weight: 620;
 	}
 	.ways {
 		display: flex;

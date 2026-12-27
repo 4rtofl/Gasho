@@ -113,7 +113,7 @@ API キーは、ファイルまたは標準入力（`--key-stdin`）から読み
 | `gasho-hub devices` | 登録済みのアプリとマシンの一覧 |
 | `gasho-hub revoke <ID>` | 登録を取り消す |
 | `gasho-hub plugin list` | インストール済みのプラグインの一覧 |
-| `gasho-hub plugin add <フォルダー>` | ビルドしたプラグインをインストールする。`--link` を付けると、[フォルダーを直接参照する](plugins.md#5-ビルドして-gasho-にインストールする) |
+| `gasho-hub plugin add <フォルダー>` | ビルドしたプラグインをインストールする。`--link` を付けると、[フォルダーを直接参照する](plugins.md#4-ビルドして-gasho-にインストールする) |
 | `gasho-hub plugin remove <ID>` | プラグインとその設定を削除する |
 | `gasho-hub service install` | 設定を読み込み直して再起動する |
 | `gasho-hub service use <バージョン>` | インストール済みの別のバージョンに切り替える |

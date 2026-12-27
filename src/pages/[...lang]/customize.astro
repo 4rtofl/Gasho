@@ -9,7 +9,6 @@ import Lines from "../../components/customize/Lines.astro";
 import { shows } from "../../components/customize/names.ts";
 import Written from "../../components/customize/Written.astro";
 import Controls from "../../components/film/Controls.astro";
-import { inRust } from "../../components/plugins/catalog.ts";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
@@ -62,7 +61,7 @@ const [color, parts, own, code] = ways;
 					<Fragment slot="says">{text("customize-own-says")}</Fragment>
 				</SectionHead>
 				<div class="inline"><Written depth={3} /></div>
-				<p><a href={inRust}>{text("customize-own-link")}</a></p>
+				<p><a href="/plugins/make/">{text("customize-own-link")}</a></p>
 			</section>
 
 			<section id={code.id} data-depth="4">

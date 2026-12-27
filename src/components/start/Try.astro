@@ -190,8 +190,11 @@ const sessions = [
 					</div>
 				</div>
 				<div class="composer">
-					<div {...on("working", "ask", "testing", "answer")}><Pages /></div>
-					<div {...on(...next)}><Pages>2 / 2</Pages></div>
+					<Pages
+						ticks={[{ is: "busy", when: on("working", "testing") }, { is: "asks", when: on("ask") }, { is: "idle", when: on("answer", ...next) }, { is: "idle", when: on(...next) }]}
+						numbers={[{ number: 1, when: on("working", "ask", "testing", "answer") }, { number: 2, when: on(...next) }]}
+						{...on("working", "ask", "testing", "answer", ...next)}
+					/>
 					<Asks kind="permission" tool="Bash" on="npm test" {...on("ask")}>
 						<Fragment slot="answers"><button type="button" class="primary" data-next>{text("app-allow")}<span class="here under" aria-hidden="true">{here}</span></button><span class="always">{text("agents-claude-always")}</span><span class="deny">{text("app-deny")}</span></Fragment>
 					</Asks>
@@ -231,7 +234,7 @@ const sessions = [
 					</div>
 				</div>
 				<div class="composer">
-					<Pages />
+					<Pages ticks={[{ is: "asks", when: on("question", "picked") }, { is: "busy", when: on("building") }, { is: "idle", when: on("built", "done") }]} />
 					<Asks kind="question" about={text("start-question-about")} question={text("start-question")} {...on("question", "picked")}>
 						{lengths.map(({ id, name, about }, i) => (
 							<>
@@ -836,16 +839,9 @@ const sessions = [
 		right: calc(56 * var(--u));
 		bottom: calc(18 * var(--u));
 		left: calc(56 * var(--u));
-		border: 1px solid #ffffff33;
-		border-radius: calc(20 * var(--u));
+		border: 1px solid #ffffff17;
+		border-radius: calc(24 * var(--u));
 		background: var(--app-surface);
-		--tick: #e3b341;
-	}
-	:is([data-screen="ask"], [data-screen="question"], [data-screen="picked"]) .composer {
-		--tick: #79b8ff;
-	}
-	:is([data-screen="answer"], [data-screen="started"], [data-screen="parallel"], [data-screen="waits"], [data-screen="built"], [data-screen="done"]) .composer {
-		--tick: #56d364;
 	}
 	[data-pick="8"] .eight-row,
 	[data-pick="12"] .twelve-row {
@@ -914,9 +910,10 @@ const sessions = [
 	}
 	/* It covers all of the row of the pages, and not a half of it. */
 	[data-screen="answer"] .send .here {
-		--off: calc(25 * var(--u));
+		--off: calc(28 * var(--u));
 	}
 	/* What would look out from under the note. */
+	[data-screen="answer"] .composer :global(.pages > span),
 	[data-screen="ask"] .line p {
 		visibility: hidden;
 	}
@@ -1132,6 +1129,10 @@ const sessions = [
 		.composer {
 			right: calc(12 * var(--u));
 			left: calc(12 * var(--u));
+		}
+		/* There is little room over a question. */
+		.composer :global(.pages) {
+			height: calc(38 * var(--u));
 		}
 	}
 	@media (min-width: 600px) and (max-width: 700px) {

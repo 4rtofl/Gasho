@@ -110,7 +110,7 @@ const works = during(["allowed"]);
 			</Session>
 		</div>
 		<div class="screen" {...during(["asked"])}>
-			<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "asks", when: asked }, { is: "busy", when: works }]} placeholder={text("app-interrupt")}>
+			<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "asks", when: asked }, { is: "busy", when: works }]}>
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">{text("app-prompt", { count: 1, time: "15:18" })}</p>
 				<p class="request">{text("plugins-kit-strength-request")}</p>

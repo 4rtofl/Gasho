@@ -299,7 +299,7 @@ changes: # added と fixed の text
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                               | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
 | LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`               | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`   | Gasho.Senju の `core/src/record.rs`                                                    |
-| エージェントごとの対応表（1.137）                           | `docs/agents.md`・`agents/Differences.astro`                 | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| エージェントごとの対応表（1.138）                           | `docs/agents.md`・`agents/Differences.astro`                 | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | 見本をビルドする Rust のバージョン                          | `.github/workflows/ci.yml`                                   | Gasho.Plugins の `rust-toolchain.toml`                                                 |
 | アプリを更新する手順（1.130）                               | `docs/usage.md`・`docs/troubleshooting.md`                   | Gasho.GPUI の「端末」の画面（`src/ui/app_update.rs`・`src/ui/devices.rs`）             |
 | メッセージの原因と対処法（1.137）                           | `docs/troubleshooting.md`・`docs/Trouble.astro`              | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。メッセージは、`npm run compare` が比べる |

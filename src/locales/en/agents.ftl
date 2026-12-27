@@ -14,6 +14,8 @@ agents-antigravity-session = New PR
 agents-antigravity-request = Commit the changes and open a PR
 agents-qwen-session = More tests
 agents-qwen-request = Add tests for the login page
+agents-antigravity-doing = Opening the PR.
+agents-qwen-doing = Running the new tests.
 agents-claude-always = Always allow (Bash(npm test:*))
 agents-codex-always = Always allow (this command, for this session)
 agents-context = Context
@@ -44,7 +46,7 @@ agents-share-answer-api = API (Claude Code): built sign-up and the email check
 agents-share-answer-review = Review (Codex): fixed the 2 problems it found
 
 agents-differences = Compare what each agent can do
-agents-differences-says = With every agent, you can send prompts, answer when it asks, and attach files.
+agents-differences-says = With every agent, you can send prompts, answer its questions, and attach files.
 agents-differences-link = See all the differences
 agents-can = Supported
 agents-cannot = Not supported

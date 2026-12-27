@@ -41,7 +41,7 @@ We haven’t confirmed when these notifications arrive for sessions started by G
 
 While Remote Control is connected, the record of prompts, replies, and tool use is saved on Anthropic’s servers, as well as on the machine that runs the agents. For how long it’s kept and how to delete it, see [Claude Code’s official documentation](https://code.claude.com/docs/en/data-usage#data-retention).
 
-You can turn off Remote Control with `disableRemoteControl` in Claude Code’s settings. Then you can’t use sessions from your phone. We haven’t confirmed whether Gasho can start sessions on a machine where Remote Control is turned off.
+You can turn off Remote Control with `disableRemoteControl` in Claude Code’s settings. Then you can’t use sessions from your phone. Gasho can still start sessions.
 
 ## What the Claude app doesn’t show
 

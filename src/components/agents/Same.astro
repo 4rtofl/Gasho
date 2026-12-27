@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The app's window with a session of each agent in the tabs of one worktree, open one after another: the same screen for
-// all, but for what the agent has not. Which one is open is a radio button, so without scripts it can be chosen, too. The
-// app marks the agent in the tabs, and not in the list on the left.
+// all, but for what the agent has not, and whether it waits for an answer. Which one is open is a radio button, so without
+// scripts it can be chosen, too. The app marks the agent in the tabs, and not in the list on the left.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import FolderOpen from "@lucide/astro/icons/folder-open";
 import Plus from "@lucide/astro/icons/plus";
@@ -19,10 +19,17 @@ import Dot from "../window/Dot.astro";
 import List from "../window/List.astro";
 import Prompt from "../window/Prompt.astro";
 import Sidebar from "../window/Sidebar.astro";
+import Submit from "../window/Submit.astro";
+import Working from "../window/Working.astro";
 import { agents } from "./agents.ts";
 
 /** The worktree that is open. */
 const open = "login-error";
+/** Its row in the list, while the agent that is chosen waits for an answer, and while it works. */
+const rows = [
+	{ states: [{ is: "asks" as const }], when: { class: "asking" } },
+	{ busy: true, when: { class: "running" } },
+];
 /** How long each agent is there, in ms. */
 const LENGTH = 4000;
 ---
@@ -35,7 +42,7 @@ const LENGTH = 4000;
 	</div>
 	<div class="window" aria-hidden="true">
 		<Sidebar>
-			<List repositories={repositories.slice(0, 1).map(({ name, worktrees }) => ({ name, rows: worktrees.map((row) => (row.name === open ? { ...row, open: true, states: [{ is: "asks" }] } : row)) }))} />
+			<List repositories={repositories.slice(0, 1).map(({ name, worktrees }) => ({ name, rows: worktrees.flatMap((row) => (row.name === open ? rows.map((state) => ({ ...row, open: true, ...state })) : row)) }))} />
 		</Sidebar>
 		<div class="tabs">{agents().map(({ id, session }) => <span class="tab" data-agent={id}><Dot busy /><AgentMark agent={id} /><span>{session}</span></span>)}<Plus /></div>
 		{
@@ -46,12 +53,20 @@ const LENGTH = 4000;
 						<b>{agent.session}</b>
 						<span class="place"><AgentMark agent={agent.id} />mac-mini · /work/sample-app-{open}<span><FolderOpen />{text("app-files")}</span></span>
 					</div>
-					<div class="talk"><small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{agent.asked}</div>
+					<div class="talk">
+						<small>{text("app-prompt", { count: 1, time: "11:09" })}</small>{agent.asked}
+						{"runs" in agent && <Working doing={[{ text: agent.runs.doing }]} tools={[{ name: agent.runs.tool, on: agent.runs.done, done: {} }, { name: agent.runs.tool, on: agent.runs.under, under: {} }]} />}
+					</div>
 					<div class="composer">
 						<Prompt model={agent.id === "claude" ? undefined : text("app-default")}>
-							<Asks kind="permission" tool="Bash" on={agent.command}>
-								<Fragment slot="answers"><span class="primary">{text("app-allow")}</span>{"always" in agent && <span class="always">{agent.always}</span>}<span class="deny">{text("app-deny")}</span></Fragment>
-							</Asks>
+							{
+								"asks" in agent && (
+									<Asks kind="permission" tool="Bash" on={agent.asks.command}>
+										<Fragment slot="answers"><span class="primary">{text("app-allow")}</span><span class="always">{agent.asks.always}</span><span class="deny">{text("app-deny")}</span></Fragment>
+									</Asks>
+								)
+							}
+							<Submit slot="submit" is={"runs" in agent ? "stop" : undefined} />
 						</Prompt>
 					</div>
 					<div class="limits">{[{ name: text("agents-context"), percent: 38 }, ...agent.limits].map(({ name, percent }) => <span>{name}<i style={`--percent: ${percent}%`} /><b>{percent}%</b></span>)}</div>
@@ -91,9 +106,14 @@ const LENGTH = 4000;
 		color: var(--app-foreground);
 	}
 
+	.same:has(:is([value="claude"], [value="codex"]):checked) .window :global(.row.running),
+	.same:has(:is([value="antigravity"], [value="qwen"]):checked) .window :global(.row.asking) {
+		display: none;
+	}
+
 	.window {
 		--across: 1080;
-		--down: 512;
+		--down: 540;
 		--side: 214;
 		--gutter: 120;
 		container-type: inline-size;
@@ -185,6 +205,21 @@ const LENGTH = 4000;
 		display: block;
 		margin-bottom: calc(3 * var(--u));
 	}
+	/* Closer together than in the app: all of it stands over the field. */
+	.talk :global(.now.appears) {
+		margin-top: calc(12 * var(--u));
+		padding-block: calc(10 * var(--u));
+	}
+	.talk :global(.activity.appears) {
+		margin: calc(12 * var(--u)) 0 calc(4 * var(--u));
+	}
+	.talk :global(.tool.appears) {
+		height: calc(28 * var(--u));
+	}
+	.talk :global(.tool.appears::before) {
+		top: calc(-3 * var(--u));
+		height: calc(6 * var(--u));
+	}
 	.composer {
 		position: absolute;
 		right: calc(var(--gutter) * var(--u));
@@ -225,7 +260,7 @@ const LENGTH = 4000;
 	@media (max-width: 640px) {
 		.window {
 			--across: 560;
-			--down: 512;
+			--down: 540;
 			--side: 0;
 			--gutter: 20;
 		}
@@ -236,7 +271,7 @@ const LENGTH = 4000;
 	@media (max-width: 480px) {
 		.window {
 			--across: 400;
-			--down: 500;
+			--down: 536;
 		}
 		.limits {
 			gap: calc(16 * var(--u));

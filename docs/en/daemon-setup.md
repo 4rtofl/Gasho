@@ -129,7 +129,7 @@ Besides the account that is logged in on the machine, you can add others on the 
 
 ## Update it
 
-It doesn’t update by itself. When a new version is out, it’s shown on the “Devices (端末)” screen of the app. Click “Update all (すべて更新)”, or update it from “…” to the right of the machine. You can also update it with the [installer](#use-the-installer) or in the terminal.
+It doesn’t update by itself. When a new version is out, it’s shown on the “Devices (端末)” screen of the app. Click “Update all (すべて更新)”, or update it from “…” to the right of the machine. You can also update it with the [installer](#use-the-installer) or in the terminal. “Update all (すべて更新)” doesn’t include the app, which you [update separately](usage.md#update-the-app).
 
 ```sh
 # Update to the latest version

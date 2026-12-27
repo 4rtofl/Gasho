@@ -19,6 +19,9 @@ agents-antigravity-session = PR の作成
 agents-antigravity-request = 変更をまとめて PR を作って
 agents-qwen-session = テストの追加
 agents-qwen-request = ログイン画面のテストを追加して
+# What the two that ask nothing are doing meanwhile.
+agents-antigravity-doing = PR を作成しています。
+agents-qwen-doing = 追加したテストを実行しています。
 # The button that allows a command for good. Each agent has its own words for how long.
 agents-claude-always = 今後も許可（Bash(npm test:*)）
 agents-codex-always = 今後も許可（このセッションの間、同じコマンド）
@@ -60,7 +63,7 @@ agents-share-answer-review = レビュー（Codex）：指摘された 2 件を�
 ## The table
 
 agents-differences = エージェントごとに使える機能を比べる
-agents-differences-says = 指示の送信・確認への回答・ファイルの添付は、どのエージェントでもできます。
+agents-differences-says = 指示の送信・質問への回答・ファイルの添付は、どのエージェントでもできます。
 agents-differences-link = すべての違いを見る
 agents-can = 対応
 agents-cannot = 非対応

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # クイックスタート（docs/getting-started.md）のコマンドを、公開中のインストーラーで上から順に実行し、手順の文のとおりに
-# 表示されるかを見る（src/steps.ts）。インストーラーの表示は Gasho の更新で変わるので、週に 1 回も実行する
+# 表示されるかを、Linux と Mac で見る（src/steps.ts）。インストーラーの表示は Gasho の更新で変わるので、週に 1 回も実行する
 name: Steps
 
 on:
@@ -17,7 +17,12 @@ permissions:
 
 jobs:
   steps:
-    runs-on: ubuntu-24.04
+    strategy:
+      # 片方が失敗しても、もう片方の結果を見る
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,11 +46,27 @@ jobs:
         run: |
           sudo env "PATH=$PATH" npm install --global --prefix /usr/local @anthropic-ai/claude-code
           /usr/local/bin/claude --version
-      # Gasho は、利用者の systemd のサービスとして動く。パソコンではログインすると起動するもので、runner では起動しておく
-      - if: steps.changed.outputs.yes
+      # Linux の Gasho は、利用者の systemd のサービスとして動く。パソコンではログインすると起動するもので、runner では起動しておく
+      - if: steps.changed.outputs.yes && runner.os == 'Linux'
         run: |
           sudo loginctl enable-linger "$(id -un)"
           export XDG_RUNTIME_DIR="/run/user/$(id -u)"
           timeout 60 sh -c 'until systemctl --user show-environment > /dev/null; do sleep 1; done'
       - if: steps.changed.outputs.yes
         run: npm run steps
+      # 手順 1 と 6 の Mac のアプリ。公証を受けていて、開くと動き続けることを見る
+      - if: steps.changed.outputs.yes && runner.os == 'macOS'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/app.zip" "$(grep -oE 'https://github\.com/[^)]+darwin-arm64\.zip' docs/getting-started.md | head -1)"
+          ditto -x -k "$RUNNER_TEMP/app.zip" /Applications
+          app="/Applications/Gasho Canary.app"
+          spctl --assess --type execute --verbose "$app"
+          open "$app"
+          sleep 20
+          pgrep -fl "$app"
+          screencapture -x "$RUNNER_TEMP/app.png" || true
+      - if: steps.changed.outputs.yes && runner.os == 'macOS'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: ${{ runner.temp }}/app.png

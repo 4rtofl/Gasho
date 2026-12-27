@@ -82,21 +82,26 @@ const hidden = (text: string) =>
 		.replace(/\b[A-Z\d]{4}-[A-Z\d]{4}\b/g, "<…>");
 const show = (text: string) => console.log(hidden(text).trimEnd().replace(/^/gm, "  | "));
 
-/** Types a command in a new terminal of Ubuntu: what the runner adds to PATH and to the rest is not there. */
-function type(command: string) {
-	const { HOME, USER } = process.env;
-	const env = {
-		HOME,
-		USER,
-		LOGNAME: USER,
+/** A new terminal: what it starts with, and the shell in it, which is interactive, so that it reads the files that installers write to. */
+const terminals = {
+	// Of a Mac, it is a login shell, and gets most of its PATH from /etc/zprofile.
+	darwin: { SHELL: "/bin/zsh", options: ["-l", "-i"], LANG: "en_US.UTF-8", PATH: "/usr/bin:/bin:/usr/sbin:/sbin" },
+	// Of Ubuntu. Bash says that it has no screen, which is not of the command.
+	linux: {
 		SHELL: "/bin/bash",
-		TERM: "xterm-256color",
+		options: ["-i"],
 		LANG: "C.UTF-8",
 		PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
 		XDG_RUNTIME_DIR: `/run/user/${process.getuid?.()}`,
-	};
-	// Interactive, as that is when it reads .bashrc. Then Bash says that it has no screen, which is not of the command.
-	const { status, stdout, stderr } = spawnSync("bash", ["-i", "-c", `{\n${command}\n} 2>&1`], {
+	},
+};
+const { options, ...terminal } = terminals[process.platform === "darwin" ? "darwin" : "linux"];
+
+/** Types a command in a new terminal: what the runner adds to PATH and to the rest is not there. */
+function type(command: string) {
+	const { HOME, USER } = process.env;
+	const env = { HOME, USER, LOGNAME: USER, TERM: "xterm-256color", ...terminal };
+	const { status, stdout, stderr } = spawnSync(terminal.SHELL, [...options, "-c", `{\n${command}\n} 2>&1`], {
 		env,
 		encoding: "utf8",
 		timeout: 5 * 60_000,

@@ -26,6 +26,7 @@ export function run(root: HTMLElement) {
 		root.dataset.screen = screen.id;
 		root.dataset.moved = "";
 		root.removeAttribute("data-presses");
+		if (at > 0) root.removeAttribute("data-fresh");
 		root.toggleAttribute("data-waits", "goesOn" in screen);
 		for (const part of parts) part.toggleAttribute("hidden", !part.dataset.on?.split(" ").includes(screen.id));
 		items.forEach((item, i) => {
@@ -52,6 +53,8 @@ export function run(root: HTMLElement) {
 
 	/** The reader goes on to a screen, and through those that go on by themselves, whatever becomes of the figure. */
 	function goTo(next: number, focus: boolean) {
+		// On a phone, the window becomes higher with it.
+		const grows = root.hasAttribute("data-fresh") && root.querySelector(".window");
 		show(next);
 		const screen = screens[next];
 		if (!screen) return;
@@ -62,7 +65,7 @@ export function run(root: HTMLElement) {
 		const onward = [...(item?.querySelectorAll<HTMLElement>(".next a") ?? [])];
 		// Who goes on with the keys finds the next one to press, and at the end where to go from here.
 		if (focus) (button ?? onward.find((link) => link.offsetParent))?.focus({ preventScroll: true });
-		if ([button, item].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
+		if ([button, item, grows].some((part) => part && part.getBoundingClientRect().bottom > innerHeight))
 			root.scrollIntoView({ behavior: motion.welcome ? "auto" : "instant" });
 	}
 

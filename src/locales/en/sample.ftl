@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-sample-login-error = Login error
+sample-login-error = Login fix
 sample-login-error-pull = Fix the login error
 sample-login-error-answer = Fixed the login error and opened PR #42
 sample-readme = README rewrite

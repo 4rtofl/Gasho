@@ -119,7 +119,8 @@ plugins-github-implement-may-run = git を実行し、worktree のブランチ�
 ## GitHub Review
 
 plugins-github-review-use = 頼まれた PR のレビューをエージェントに任せる
-plugins-github-review-lead = PR を選ぶとエージェントがレビューし、結果を PR にコメントします。
+# As the button in the figure says it.
+plugins-github-review-lead = 「まとめてレビューさせる」を押して PR を選ぶと、エージェントがレビューし、結果を PR にコメントします。
 plugins-github-review-does = レビューする Pull request の worktree とセッションを作る
 plugins-github-review-film = 複数の PR のレビューをまとめて始めると、worktree とセッションが 1 件ずつ作成される。完了すると判定と理由を確認でき、差し戻しを依頼すると、その PR は一覧から外れ、worktree も削除される
 plugins-github-review-film-start = 複数の PR のレビューをまとめて始める

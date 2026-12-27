@@ -6,6 +6,7 @@
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 // The first work with the app. The visitor goes on by pressing the button that has a note at it (`.here`), or it goes on by
 // itself. What a screen shows is in elements that name the screens they are on (`on`), and the script hides the others.
+// Until it has gone on from the first one (`data-fresh`), it does not say that it will: there is only the button to press.
 // Without scripts, the first screen is there with all the steps, and nothing to press.
 import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
@@ -120,7 +121,7 @@ const sessions = [
 ];
 ---
 
-<div class="try" data-screen={first} data-pick="8">
+<div class="try" data-fresh data-screen={first} data-pick="8">
 	<ol class="steps">
 		{
 			steps.map(({ title, press, wait, more }, i) => (
@@ -146,10 +147,10 @@ const sessions = [
 	<div class="window">
 		<div class="app">
 			<Sidebar menu={items} reacts="none">
-				<button type="button" class="over first" data-next aria-label={`${text("app-home")} 1`} {...on("done")}><span class="here beside" aria-hidden="true">{here}</span></button>
+				<button type="button" class="over first" data-next aria-label={`${text("app-home")} 1 ${here}`} {...on("done")}><span class="here beside" aria-hidden="true">{here}</span></button>
 				<div class="worktrees">
 					<List repositories={[{ name: "sample-app", rows: worktrees }]} />
-					<button type="button" class="over last" data-next aria-label={`feat/sign-up ${text("app-confirm")}`} {...on("waits")}><span class="here beside" aria-hidden="true">{here}</span></button>
+					<button type="button" class="over last" data-next aria-label={`feat/sign-up ${text("app-confirm")} ${here}`} {...on("waits")}><span class="here beside" aria-hidden="true">{here}</span></button>
 				</div>
 			</Sidebar>
 
@@ -203,7 +204,7 @@ const sessions = [
 						<p {...on("answer")}>{both}</p>
 						<p class="soft" {...on("working", "ask", "testing")}>{text("app-interrupt")}</p>
 						<p class="soft" {...on(...next)}>{text("app-continue")}</p>
-						<button type="button" class="send" data-next aria-label={text("app-send")} {...on("write", "answer")}><ArrowUp /><span class="here" aria-hidden="true">{here}</span></button>
+						<button type="button" class="send" data-next aria-label={`${text("app-send")} ${here}`} {...on("write", "answer")}><ArrowUp /><span class="here" aria-hidden="true">{here}</span></button>
 						<span class="send" {...on("working", "ask", "testing", ...next)}><ArrowUp /></span>
 					</div>
 				</div>
@@ -358,6 +359,9 @@ const sessions = [
 	}
 	li:not([aria-current]) .time {
 		display: none;
+	}
+	[data-fresh] :is(.time, .progress) {
+		visibility: hidden;
 	}
 	.next {
 		display: flex;
@@ -521,6 +525,10 @@ const sessions = [
 		.window button::after {
 			animation: here 1.5s ease-in-out infinite alternate;
 			transition: inset 0.15s;
+		}
+		/* Whatever moves for longer than five seconds needs a button that stops it. */
+		&[data-fresh] .window button::after {
+			animation-iteration-count: 3;
 		}
 		.window :global(.spinner) {
 			animation: turn 0.9s linear infinite;
@@ -1033,12 +1041,31 @@ const sessions = [
 	@media (max-width: 700px) {
 		.window {
 			aspect-ratio: 350 / 520;
-			max-height: max(400px, 100svh - 186px);
+			max-height: var(--room);
 		}
 		.app {
-			--across: 350;
-			--down: 505;
+			/* Wide and high enough for the longest answer and question to end above the field. */
+			--across: 372;
+			--down: 520;
 			display: block;
+		}
+		.try {
+			--above: 321px;
+			/* What is left under the text of the step, once that is at the top. */
+			--room: max(400px, 100svh - 186px);
+		}
+		/* All of the first screen is in sight below the heading. The others need more room, and take it when they come. */
+		.try[data-fresh] {
+			.window {
+				max-height: min(var(--room), max(230px, 100svh - var(--above)));
+			}
+			.app {
+				--one: min(100cqw / var(--across), var(--room) / var(--down));
+			}
+			.progress,
+			.steps li:not([aria-current]) {
+				display: none;
+			}
 		}
 		/* What to press first takes its place. */
 		.window .nothing {
@@ -1133,6 +1160,12 @@ const sessions = [
 		/* There is little room over a question. */
 		.composer :global(.pages) {
 			height: calc(38 * var(--u));
+		}
+	}
+	/* The text of the heading has a line more. */
+	@media (max-width: 375px) {
+		.try {
+			--above: 348px;
 		}
 	}
 	@media (min-width: 600px) and (max-width: 700px) {

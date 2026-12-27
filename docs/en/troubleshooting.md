@@ -263,11 +263,11 @@ Run the command shown with it on that machine. From the next time, you can updat
 
 ### 「… に更新できませんでした。…」 (Couldn’t update the app to …)
 
-This appears when you update the app. You can go on using the current version. Click “Try again (もう一度)” next to it. If it keeps failing, [download the app](getting-started.md#1-download-the-app), and replace the installed one. The registration stays.
+This appears when you update the app. You can keep using the current version. Click “Try again (もう一度)” next to it. If it keeps failing, [download the app](getting-started.md#1-download-the-app), and replace the installed one. The registration stays.
 
 ### 「… が起動しなかったので、… に戻しました。」 (… didn’t start, so the app went back to …)
 
-The new version of the app didn’t start. You can go on using the earlier version, and update again when the next version is out. It’s the same if it says 「… に置き換えられなかったので、… のまま開き直しました。」 (the app couldn’t be replaced). Report it in an [issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) with the type and version of your OS.
+The new version of the app didn’t start. You can keep using the earlier version, and update again when the next version is out. It’s the same if it says 「… に置き換えられなかったので、… のまま開き直しました。」 (the app couldn’t be replaced). Report it in an [issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) with the type and version of your OS.
 
 ### 「… が出ています。入れたときと同じ方法で上げてください。」 (… is available. Update it the same way you installed it)
 

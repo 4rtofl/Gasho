@@ -66,4 +66,10 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 			font-size: 16px;
 		}
 	}
+	/* On a phone, the button to press first is in sight, too (Try.astro). */
+	@media (max-width: 700px) {
+		.intro {
+			padding: 10px 0 14px;
+		}
+	}
 </style>

@@ -28,8 +28,8 @@ how-it-works-github-has = コード・PR・プラグイン
 how-it-works-maker-has = 更新の確認とダウンロード
 # On the broken line to who makes Gasho.
 how-it-works-never = 送信なし
-# The machine around the boxes.
-how-it-works-always-on = 常時稼働のマシン（Mac か Linux）
+# The machine around the boxes. It can be the one that the app is on. On a phone, what is in the brackets has a line of its own.
+how-it-works-always-on-too = 常時稼働のマシン（手元の Mac か Linux でもよい）
 # On the boxes that keep something.
 how-it-works-keeps-all = 保存：全文
 how-it-works-keeps-first = 保存：先頭 { $keptLetters } 文字
@@ -103,7 +103,7 @@ how-it-works-others-stop = <a href="/docs/spec/#外部に送信されるデー�
 ## How many machines to use: a card for each, with its machines and what is on them. What is said begins with how many.
 
 how-it-works-machines = マシンの台数を選ぶ
-how-it-works-machines-says = 何台でも、データの流れは同じです。
+how-it-works-always-on = 常時稼働のマシン（Mac か Linux）
 how-it-works-one = 1 台なら、パソコンを閉じると作業も止まる
 how-it-works-one-machine = 手元のパソコン（Mac か Linux）
 how-it-works-one-link = 1 台にインストールする手順を見る

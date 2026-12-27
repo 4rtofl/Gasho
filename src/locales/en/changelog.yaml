@@ -268,7 +268,7 @@ changes:
   インストールが途中で止まると、もう一度インストールしても Gasho が起動しない問題を修正しました。Mac の bash で、それまでの設定ファイルが読み込まれなくなる問題も修正しています。: Fixed a problem where Gasho didn’t start after an installation was cut off, even if you installed it again. Also fixed bash on a Mac no longer reading your existing settings files.
   色の多い出力が残っているターミナルを低速な回線で開くと、最後まで表示されない問題を修正しました。: Fixed a problem where a terminal with a lot of colored output wasn’t shown to the end when opened over a slow connection.
   質問に入力した回答が消える、読み込み中のまま進まない、別の画面に戻されるなどの問題を修正しました。: Fixed answers you typed for a question disappearing, screens stuck on loading, being sent back to another screen, and other problems.
-  Senju が、エージェントに見せていない画面をクリックすることがある問題と、停止しても動作を続けることがある問題を修正しました。: Fixed Senju sometimes clicking on a screen it hadn’t shown the agent, and sometimes going on after it was stopped.
+  Senju が、エージェントに見せていない画面をクリックすることがある問題と、停止しても動作を続けることがある問題を修正しました。: Fixed Senju sometimes clicking on a screen it hadn’t shown the agent, and sometimes continuing to work after it was stopped.
   Senju で、キーボードの配列によって異なる文字が入力される問題と、停止キーが使えなくなる問題を修正しました。: Fixed Senju typing the wrong characters on some keyboard layouts, and the stop key no longer working.
   Linux の Senju で日本語を入力すると、クリップボードの内容が消えることがある問題を修正しました。: Fixed a problem where typing Japanese with Senju on Linux sometimes erased the contents of the clipboard.
   macOS の Senju が、登録を取り消されたときに理由を表示せずに終了する問題を修正しました。: Fixed a problem where Senju on macOS quit without saying why when its registration was removed.
@@ -331,7 +331,7 @@ changes:
   プラグインのマシン側の処理を wasm で作ると、アクセスできるファイルや通信先が制限されるようになりました。まず Word Meaning が対応しました。: A plugin whose machine side is built as wasm is now limited in which files and destinations it can access. The first plugin to support this is Word Meaning.
   長い段落を送信すると、セッションに送信できなくなる問題を修正しました。: Fixed a problem where sending a long paragraph made it impossible to send anything more to the session.
   インストーラーで新しいバージョンを確認し、まとめて更新できるようになりました。: You can now check for new versions in the installer, and update everything at once.
-  設定をオンにすると、daemon を再起動しても、Codex・Antigravity・Qwen Code の作業が続くようになりました。: With a new setting turned on, Codex, Antigravity, and Qwen Code now go on working when the daemon restarts.
+  設定をオンにすると、daemon を再起動しても、Codex・Antigravity・Qwen Code の作業が続くようになりました。: With a new setting turned on, Codex, Antigravity, and Qwen Code now keep working when the daemon restarts.
   マシンごとに何がインストールされているかを示す表を、インストーラーに追加しました。表にマシンを追加し、空欄から Gasho をインストールできます。: Added a table to the installer that shows what is installed on each machine. You can add machines to the table, and install Gasho from its empty cells.
   Ctrl+Enter で送信するかどうかを、設定で選択できるようになりました。: You can now choose in the settings whether Ctrl+Enter sends a message.
   daemon を更新するたびに、macOS がフォルダーへのアクセス許可を求める問題を修正しました。: Fixed a problem where macOS asked for permission to access folders every time the daemon was updated.
@@ -563,7 +563,7 @@ changes:
   ホームと、起動・リポジトリ・メニューのダイアログを、Web 版と同じ表示にしました。: Home and the dialogs for starting sessions, repositories, and menus now look the same as in the web version.
   会話の続きを、その会話を開いている画面にだけ送信するようになりました。: The rest of a conversation is now sent only to the screens that have it open.
   Codex のセッションにも、worktree のルールを渡すようになりました。: The rules for worktrees are now passed on to Codex sessions, too.
-  長時間使っていない会話に送信すると、再開の確認で停止して続けられない問題を修正しました。: Fixed a problem where sending to a conversation that hadn’t been used for a long time stopped at the question of whether to resume, and couldn’t go on.
+  長時間使っていない会話に送信すると、再開の確認で停止して続けられない問題を修正しました。: Fixed a problem where sending to a conversation that hadn’t been used for a long time stopped at the question of whether to resume, and couldn’t continue.
   Codex の権限の確認で、「今後も許可」を選択できるようになりました。: You can now choose “Always allow” in Codex permission requests.
   Codex のセッションに、プランの使用量の上限が表示されるようになりました。: Codex sessions now show the usage limits of your plan.
   トークン数が変わっても、セッションの一覧全体は送信しないようにしました。: A change in the token count no longer sends the whole list of sessions.

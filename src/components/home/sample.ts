@@ -50,5 +50,5 @@ export const reactions = perLanguage(() => [
 export const ago = (minutes: number) => {
 	if (minutes >= 24 * 60) return text("app-yesterday");
 	if (minutes >= 60) return text("app-hours-ago", { count: Math.floor(minutes / 60) });
-	return minutes > 0 ? text("app-minutes-ago", { count: minutes }) : text("app-now");
+	return minutes > 0 ? text("app-minutes-ago", { count: minutes }) : text("app-just-now");
 };

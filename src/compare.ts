@@ -5,16 +5,18 @@
 /**
  * `npm run compare`: reads what facts.ts and catalog.ts say where Gasho has it, in the latest release of each
  * repository, and prints what differs. What cannot be read there any more is printed too, never taken for the same.
- * So are the texts of src/locales/ that were to hold until an Issue closes, and the plugins that an Issue was to bring to
- * the app, once it has.
+ * So are the names of buttons and the messages that the code does not have (wording.ts), the texts of src/locales/ that
+ * were to hold until an Issue closes, and the plugins that an Issue was to bring to the app, once it has.
  * It asks GitHub, so no build and no check runs it. With a GH_TOKEN it may ask more often.
  */
 
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { genres, permissionNames, plugins } from "./components/plugins/catalog.ts";
 import * as facts from "./facts.ts";
 import { inLanguage, written } from "./languages.ts";
 import { read as readTexts } from "./locales.ts";
+import { isIn, stringsOf, wordings } from "./wording.ts";
 
 let offline = false;
 async function get(url: string, method = "GET") {
@@ -43,12 +45,30 @@ const latest = once(async (repository) => {
 	const response = await get(`https://api.github.com/repos/4rtofl/${repository}/releases/latest`);
 	return ((await response.json()) as { tag_name: string }).tag_name;
 });
-/** A file by its repository and its path, "Gasho.Hub/go/go.mod", as it is in the latest release. */
-const read = once(async (path) => {
-	const [repository = "", ...file] = path.split("/");
-	const code = `https://raw.githubusercontent.com/4rtofl/${repository}/${await latest(repository)}`;
-	return (await get(`${code}/${file.join("/")}`)).text();
+/** The files of a repository by their paths, as they are in the latest release. They are only read, never run. */
+const filesOf = once(async (repository) => {
+	const url = `https://codeload.github.com/4rtofl/${repository}/tar.gz/refs/tags/${await latest(repository)}`;
+	const tar = gunzipSync(await (await get(url)).arrayBuffer());
+	const files = new Map<string, Buffer>();
+	// Each file has 512 bytes before it that say what it is, and is filled up to a multiple of that.
+	for (let at = 0; tar[at]; ) {
+		const field = (from: number, length: number) =>
+			tar.toString("utf8", at + from, at + from + length).replace(/\0.*/s, "");
+		const size = Number.parseInt(field(124, 12), 8);
+		const path = [field(345, 155), field(0, 100)].filter(Boolean).join("/");
+		// The first folder is that of the whole repository.
+		if (field(156, 1) === "0") files.set(path.replace(/^[^/]*\//, ""), tar.subarray(at + 512, at + 512 + size));
+		at += 512 + Math.ceil(size / 512) * 512;
+	}
+	return files;
 });
+/** A file by its repository and its path: "Gasho.Hub/go/go.mod". */
+async function read(path: string) {
+	const [repository = "", ...folders] = path.split("/");
+	const file = (await filesOf(repository)).get(folders.join("/"));
+	if (!file) throw new Error(`${await latest(repository)} に、このファイルがありません`);
+	return file.toString();
+}
 
 const why = (error: unknown) => (error instanceof Error ? error.message : error);
 
@@ -207,6 +227,35 @@ checks.push(
 	),
 );
 
+const strings = once(async (repository) => {
+	const found = stringsOf(await filesOf(repository));
+	if (found.size === 0) throw new Error("コードから文字列を読み取れません");
+	return found;
+});
+/** The names and messages that the code has, and those that it does not have. One repository that cannot be read is said once. */
+async function lookFor() {
+	const all = wordings(texts.filter(({ id }) => id.startsWith("app-")));
+	const versions = new Map<string, string>();
+	const unread: Compared[] = [];
+	await Promise.all(
+		[...new Set(all.flatMap(({ from }) => from))].map(async (repository) => {
+			try {
+				await strings(repository);
+				versions.set(repository, await latest(repository));
+			} catch (error) {
+				unread.push({ as: "unread", text: `画面の言葉とメッセージ\n  理由　：${why(error)}\n  参照元：${repository}` });
+			}
+		}),
+	);
+	const readable = all.filter(({ from }) => from.every((repository) => versions.has(repository)));
+	const looked = readable.map(async ({ text, isMessage, at, from }) => ({
+		has: isIn(await Promise.all(from.map(strings)), text, isMessage),
+		text: `${text}\n  サイト：${at.join("・")}\n  本体　：${from.map((repository) => versions.get(repository)).join("・")} にありません`,
+	}));
+	const { yes = [], no = [] } = Object.groupBy(await Promise.all(looked), ({ has }) => (has ? "yes" : "no"));
+	return { has: yes, lacks: no, unread };
+}
+
 const issue = once(async (name) => {
 	const [repository, number] = name.split("#");
 	const response = await get(`https://api.github.com/repos/${repository}/issues/${number}`);
@@ -234,12 +283,16 @@ const print = (heading: string, all: { text: string }[]) => {
 	if (all.length > 0) console.log(`${heading}\n\n${all.map(({ text }) => text).join("\n\n")}\n`);
 };
 const { same = [], differs = [], unread = [] } = Object.groupBy(await Promise.all(checks), ({ as }) => as);
+const { has, lacks, unread: unreadCode } = await lookFor();
+unread.push(...unreadCode);
 const { open = [], closed = [], unknown = [] } = Object.groupBy(await Promise.all(waiting), ({ as }) => as);
 print("違う値", differs);
 print("読めなかった値", unread);
+print("本体にない言葉とメッセージ", lacks);
 print("Issue が閉じたので、見直す文", closed);
 print("Issue の状態を確認できなかった文", unknown);
 console.log(`同じ値 ${same.length}・違う値 ${differs.length}・読めなかった値 ${unread.length}`);
+console.log(`本体にある言葉とメッセージ ${has.length}・ない言葉とメッセージ ${lacks.length}`);
 console.log(`Issue が開いている文 ${open.length}・閉じた文 ${closed.length}・確認できなかった文 ${unknown.length}`);
 if (offline) console.log("つながらなかったものがあります。ネットワークにつないで、もう一度実行してください");
-if (differs.length + unread.length + closed.length + unknown.length > 0) process.exitCode = 1;
+if (differs.length + unread.length + lacks.length + closed.length + unknown.length > 0) process.exitCode = 1;

@@ -46,7 +46,6 @@ app-open-session = セッションを開く
 app-new-session = 新しいセッション
 app-switch-account = アカウントを切り替え
 app-switch = 切り替える
-app-now = いま
 app-just-now = たった今
 app-minutes-ago = { $count } 分前
 app-hours-ago = { $count } 時間前

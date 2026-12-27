@@ -70,7 +70,7 @@ how-it-works-updates-to = Gasho の開発元と GitHub
 ## What leaves the own machines. On a phone, how-it-works-to is before each service, too.
 
 how-it-works-services = 外部に送信されるデータ
-how-it-works-services-says = Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけです。
+how-it-works-services-says = Gasho の開発元に届くのは、更新の確認とダウンロードの通信だけです。
 how-it-works-data = データとタイミング
 how-it-works-to = 送信先
 how-it-works-stop = 止められるか
@@ -85,8 +85,8 @@ how-it-works-work-stop = 動作に必要
 how-it-works-record = 会話の記録
 how-it-works-record-when = Claude Code のセッションを開いている間
 how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Claude Code の設定で無効にする</a>
-how-it-works-title = 会話の見出しを作るための指示と回答
-how-it-works-title-when = どのエージェントでも、回答が終わるたび
+how-it-works-title = Claude Code が会話の見出しを作るための指示と回答
+how-it-works-title-when = Codex などの会話も、回答のたび
 how-it-works-title-stop = <a href="/docs/usage/#会話の表示">回答の 1 行目を見出しに使う</a>
 # What goes to who makes Gasho, all in one: the app, the Gasho server and what installs them ask at
 # different times, and only the Gasho server can be told not to. Each of them is in docs/spec.md.
@@ -103,7 +103,7 @@ how-it-works-others-stop = <a href="/docs/spec/#外部に送信されるデー�
 ## How many machines to use: a card for each, with its machines and what is on them. What is said begins with how many.
 
 how-it-works-machines = マシンの台数を選ぶ
-how-it-works-machines-says = 何台で使っても、データの流れは同じです。
+how-it-works-machines-says = 何台でも、データの流れは同じです。
 how-it-works-one = 1 台なら、パソコンを閉じると作業も止まる
 how-it-works-one-machine = 手元のパソコン（Mac か Linux）
 how-it-works-one-link = 1 台にインストールする手順を見る

@@ -74,7 +74,7 @@ const boardComes = notYet().some(({ id }) => id === "kanban");
 		<Stop topic="board">
 			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]} tags={boardComes ? [] : ["Beta"]} coming={boardComes}>
 				{text("home-board")}{" "}
-				<Fragment slot="says">{boardComes && text("home-board-not-yet")}{text("home-board-says")}</Fragment>
+				<Fragment slot="says">{boardComes ? text("home-board-not-yet") : text("home-board-says")}</Fragment>
 			</SectionHead>
 			<KanbanBoard slot="figure" />
 		</Stop>

@@ -2,16 +2,16 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-home-title = Gasho — The next-gen ADE you make your own
+home-title = Gasho — A next-gen ADE you can make your own
 home-about = Gasho is a desktop app for running AI agents such as Claude Code and Codex in parallel. Choose the machines they run on, the automations, and the layout of the screens to fit how you develop. It’s free, open source software for macOS, Windows, and Linux.
-home-heading = The next-gen ADE<br>you make your own
+home-heading = A next-gen ADE you can make your own
 home-says = Run AI agents such as Claude Code and Codex in parallel, <span class="phrase">in one agentic development environment.</span>
 home-download = <span data-for="default">Download</span><span data-for="macos">Download for macOS</span><span data-for="windows">Download for Windows</span><span data-for="linux">Download for Linux</span>
 home-free = Free, open source software.{ " " }
-home-free-default = For macOS, Windows, and Linux.
-home-free-macos = Also for Windows and Linux.
+home-free-default = The app runs on Mac, Windows, and Linux. Agents need Mac or Linux.
+home-free-macos = The app also runs on Windows, but agents need Mac or Linux.
 home-free-windows = You need a Mac or Linux machine to run the agents.
-home-free-linux = Also for macOS and Windows.
+home-free-linux = The app also runs on Windows, but agents need Mac or Linux.
 
 home-dial = What you can customize
 home-dial-server = Server location
@@ -35,20 +35,20 @@ home-day-ci-result = Fixed the cause of the failed test and pushed
 home-day-review = Review requested
 home-day-review-result = Read the diff and found one thing to check
 
-home-agents = Use the right agent for each task
-home-agents-says = Close to a Claude&nbsp;Code usage limit? Switch to another account, and continue the same conversation.
+home-agents = Choose your agents and accounts
+home-agents-says = Near a Claude&nbsp;Code usage limit? Switch accounts, and continue the same conversation.
 home-agents-link = See how the agents differ
 home-agents-pick = Choose an agent
 home-agents-switch = Switch accounts
 home-agents-pick-picture = The screen that starts a new session, with a choice of agents: { $agents }
-home-agents-switch-picture = Switching accounts in the middle of a conversation. From { $from }, which has used { $before }% of its 5-hour limit, to { $to }, at { $after }%, and the same conversation goes on
+home-agents-switch-picture = Switching accounts, from { $from }, which has used { $before }% of its 5-hour limit, to { $to }, at { $after }%, and continuing the same conversation
 home-agents-limit = 5-hour limit
 home-agents-work = Work
 home-agents-own = Personal
 
 home-plugins = Add plugins
 home-plugins-link = See all plugins
-home-plugins-some = You can use { $inApp } of the { $all } plugins in the catalog. The rest aren’t available yet.
+home-plugins-some = { $inApp } of the { $all } plugins in the catalog are available now.
 home-plugins-all = There are { $all } in the catalog.
 home-plugins-switch = { $short }: { $does } ({ $name })
 home-plugins-meaning = Word meanings
@@ -65,7 +65,7 @@ home-plugins-fix-shows = Now shows an error
 home-plugins-fix-tests = Added 2 tests
 
 home-board = Change the board columns
-home-board-not-yet = The board isn’t available yet.{ " " }
+home-board-not-yet = The board of worktrees and PRs isn’t available yet. Once it is, you can ask Claude to change its columns.
 home-board-says = Send a prompt, and Claude rewrites the rules that put each worktree and PR in a column.
 home-board-link = See the plugin
 home-board-asks = Send a prompt
@@ -78,13 +78,13 @@ home-board-failed-why = CI failed
 home-board-waits = Awaiting review
 
 home-machines = Choose the machines agents run on
-home-machines-says = On another machine, work goes on after you close your own computer.
+home-machines-says = On another machine, work continues after you close your computer.
 home-machines-link = See how to choose your machines
 home-machines-open = Open on the MacBook
 home-machines-close = Close the MacBook
 home-machines-reopen = Open on Windows
-home-machines-picture = { $sessions } sessions on { $machines } reach the list in the app through your own Gasho server. Work goes on while your MacBook is closed, and when you open the app on Windows at work, the finished reply is there to read
-home-machines-meanwhile = Work goes on while it’s closed
+home-machines-picture = { $sessions } sessions on { $machines } reach the list in the app through your own Gasho server. Work continues while your MacBook is closed, and when you open the app on Windows at work, the finished reply is there to read
+home-machines-meanwhile = Work continues while it’s closed
 home-machines-closed-at = closed at { $time }
 home-machines-opened-at = opened at { $time }
 home-machines-ask = Finish the sign-up page and open a PR
@@ -95,7 +95,7 @@ home-machines-answer = Finished the sign-up page and opened PR&nbsp;#46
 home-machines-answer-more = If the email address is already registered, it suggests logging in.
 
 home-server = Choose where the server runs
-home-server-says = You can run the Gasho server on a Mac at home, or on a Linux VPS.
+home-server-says = The server that connects your app and agents can run on a Mac at home or on a VPS.
 home-server-link = See where data goes
 home-server-at-home = On a Mac at home
 home-server-on-vps = On a VPS

@@ -5,9 +5,9 @@
 
 // The sidebar without the plugin and with it, at the same time of the same work, and when which of them fits.
 import FolderGit from "@lucide/astro/icons/folder-git";
-import ListFilter from "@lucide/astro/icons/list-filter";
 import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../../texts.ts";
+import List from "../../window/List.astro";
 import More from "../kit/More.astro";
 
 const worktrees = [
@@ -15,7 +15,7 @@ const worktrees = [
 		name: "sign-up",
 		branch: "feat/sign-up",
 		sessions: [
-			{ name: text("sample-sign-up"), busy: true, asks: true },
+			{ name: text("sample-sign-up"), states: [{ is: "asks" as const }] },
 			{ name: text("plugins-session-list-rewind-birthday"), busy: true },
 			{ name: text("plugins-session-list-rewind-words") },
 		],
@@ -27,32 +27,30 @@ const worktrees = [
 	},
 	{ name: "readme", branch: "docs/readme", sessions: [{ name: text("sample-readme") }] },
 ];
+const sides = [
+	{
+		title: text("plugins-session-list-rewind-which-spread"),
+		rows: worktrees.map(({ name, sessions }) => ({ name, busy: sessions.some(({ busy }) => busy) })),
+	},
+	{
+		heading: text("plugins-session-list-rewind-heading"),
+		tools: [FolderGit, Plus],
+		title: text("plugins-session-list-rewind-which-gathered"),
+		rows: worktrees.flatMap(({ branch, sessions }) => sessions.map((session) => ({ ...session, branch }))),
+	},
+];
 ---
 
 <More title={text("plugins-session-list-rewind-which")} says={text("plugins-session-list-rewind-which-says")}>
 	<div class="sides">
-		<div>
-			<div class="list">
-				<p class="heading"><span>worktree</span><ListFilter size={15} /></p>
-				<p class="repository">sample-app</p>
-				{worktrees.map(({ name, sessions }) => <p class="row"><i class:list={{ busy: sessions.some(({ busy }) => busy) }} />{name}</p>)}
-			</div>
-			<h3>{text("plugins-session-list-rewind-which-spread")}</h3>
-		</div>
-		<div>
-			<div class="list">
-				<p class="heading"><span>{text("plugins-session-list-rewind-heading")}</span><FolderGit size={15} /><Plus size={15} /></p>
-				<p class="repository">sample-app</p>
-				{
-					worktrees.map(({ branch, sessions }) =>
-						sessions.map(({ name, busy, asks }) => (
-							<p class="row"><i class:list={{ busy }} /><span>{name}<small>{branch}</small></span>{asks && <em>{text("app-confirm")}</em>}</p>
-						)),
-					)
-				}
-			</div>
-			<h3>{text("plugins-session-list-rewind-which-gathered")}</h3>
-		</div>
+		{
+			sides.map(({ heading, tools, title, rows }) => (
+				<div>
+					<div class="list"><List title={heading} tools={tools} repositories={[{ name: "sample-app", rows }]} /></div>
+					<h3>{title}</h3>
+				</div>
+			))
+		}
 	</div>
 </More>
 
@@ -61,60 +59,19 @@ const worktrees = [
 		display: grid;
 		grid-template-rows: 1fr auto;
 	}
+	/* As large as in the app. */
 	.list {
-		padding: 12px 12px 16px;
+		--u: 1px;
+		padding: 4px 12px 16px;
 		border: 1px solid var(--app-border);
 		border-radius: 14px;
 		background: var(--app-background);
-		color: var(--app-neutral-300);
+		color: var(--app-neutral-400);
 		font-size: 14px;
-		line-height: 1.4;
+		line-height: 1.5;
 	}
-	.heading,
-	.row {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		padding: 0 12px;
-	}
-	.heading {
-		height: 34px;
-	}
-	.heading,
-	.repository,
-	small {
-		color: var(--app-muted-foreground);
-		font-size: 12.5px;
-	}
-	.heading span,
-	.row span {
-		flex: 1;
-	}
-	.repository {
-		padding: 8px 12px 6px;
-	}
-	.row {
-		min-height: 46px;
-	}
-	small {
-		display: block;
-		font-size: 12px;
-	}
-	i {
-		flex: none;
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		background: var(--idle);
-	}
-	.busy {
-		background: var(--busy);
-	}
-	em {
-		padding: 1px 7px;
-		border-radius: 6px;
-		background: var(--app-neutral-800);
-		font-size: 12px;
-		font-style: normal;
+	.list :global(svg) {
+		width: calc(var(--icon) * var(--u));
+		height: calc(var(--icon) * var(--u));
 	}
 </style>

@@ -20,9 +20,9 @@ export interface Listed extends Row {
 	under?: { rows: Row[]; when: When } | undefined;
 }
 interface Props {
-	title?: string;
+	title?: string | undefined;
 	/** Its buttons. */
-	tools?: (typeof Plus)[];
+	tools?: (typeof Plus)[] | undefined;
 	repositories: { name: string; rows: Listed[] }[];
 }
 const { title = "worktree", tools = [ListFilter, BookOpen], repositories } = Astro.props;

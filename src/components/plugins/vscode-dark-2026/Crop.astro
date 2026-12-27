@@ -5,12 +5,9 @@
 
 // VS Code, and beside it the app: first in its own colors, then in those of VS Code.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-import House from "@lucide/astro/icons/house";
-import KeyRound from "@lucide/astro/icons/key-round";
-import Puzzle from "@lucide/astro/icons/puzzle";
-import Settings from "@lucide/astro/icons/settings";
 import { text } from "../../../texts.ts";
 import { asStyle } from "../../window/colors.ts";
+import { menu } from "../../window/menu.ts";
 import { themes } from "../../window/themes.ts";
 
 const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
@@ -28,7 +25,7 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 		[undefined, themes.vscode].map((colors, i) => (
 			<div class={i ? "half" : "full"}>
 				<div class="screen" style={colors && asStyle(colors)}>
-					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
+					<div class="side">{menu().map(({ icon: Icon }) => <Icon />)}</div>
 					<p class="name">Gasho<i /></p>
 					<div class="answer"><b>{text("plugins-kit-types-merged")}</b><div class="source" set:text={source} /></div>
 					<div class="say"><span data-cut="end: one line, as in the app">{text("app-continue")}</span><i><ArrowUp /></i></div>

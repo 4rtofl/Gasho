@@ -54,15 +54,16 @@ download-ready-claude = <a href="https://code.claude.com/docs/ja/overview">Claud
 download-ready-macos = <code>git --version</code> でバージョンが表示されれば、git は用意できています。
 download-ready-linux = git と curl は、Ubuntu では <code>sudo apt install git curl</code> でインストールします。
 download-hub = Gasho サーバーをインストールする
+download-hub-from = スクリプトは、Gasho の開発元（4rtofl）が配布しています。
 download-hub-done = <code>it answers on port { $hubPort }</code> と表示されれば完了です。
 download-daemon = gasho-daemon をインストールして登録する
-download-pair-first = Gasho サーバーのコマンドで、gasho-daemon の登録コードを発行します。
+download-pair-first = Gasho サーバー（gasho-hub）のコマンドで、gasho-daemon の登録コードを発行します。
 download-pair-text = <code>registration code:</code> の右のコードは、{ $codeMinutes } 分以内に 1 回だけ使えます。<code>gasho-hub</code> が見つからなければ、ターミナルを開き直してください。
 download-pair-paste = コードを貼り付けると、次のコマンドに反映されます
 download-pair-wrong = 登録コードは、英数字 8 文字です。もう一度コピーしてください。
 download-daemon-text = 最後の一覧に <code>✗</code> がなければ完了です。あれば、<code>→</code> の案内のとおりに直してください。
 download-hooks = アプリから許可できるようにする
-download-hooks-text = <code>installed Gasho hooks into</code> で始まる行が出れば完了です。<code>~/.claude/settings.json</code> に設定を追加します。
+download-hooks-text = <code>installed Gasho hooks into</code> で始まる行が出れば完了です。<code>~/.claude/settings.json</code> に設定を追加しますが、ターミナルの <code>claude</code> の確認は今までどおりです。
 download-connect = アプリを開いて登録する
 download-open-macos = <a href="{ $href }">アプリ</a>を展開し、<code>{ $app }.app</code> を「アプリケーション」フォルダーに移して開きます。
 download-open-linux = <a href="{ $href }">アプリ</a>を、次のコマンドで起動します。1 行目は、画面の表示に必要なライブラリのインストールです。

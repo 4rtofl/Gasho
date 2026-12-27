@@ -18,4 +18,4 @@ edition-word = 新機能を先に試せるアプリ。現在はこちらを配�
 
 # On the top page and on /download/, but not in Japanese.
 # @until 4rtofl/Gasho.Epic#1290
-edition-japanese = アプリの画面は、今のところ日本語です。
+edition-japanese = アプリの表示は、今のところ日本語だけです。このサイトの画面は、訳したものです。

@@ -5,9 +5,13 @@
 faq-about = Answers to common questions about Gasho: supported systems, pricing, where your data goes, how to uninstall it, and more.
 faq-not-here = If something isn’t working, see <a href="/docs/troubleshooting/">Troubleshooting</a>. For anything else, ask in the <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A on GitHub</a>.
 
+faq-terminal-question = How is it different from Claude Code in a terminal?
+faq-terminal-answer = One list shows which of your sessions are working and which are waiting for you. Sessions on other machines are in the same list, and work continues after you close the window. You can also get a notification when an agent asks for permission, and answer with a button.
+faq-terminal-more = <a href="/docs/terminal/#ターミナルとの違い">Compare the two</a>
+
 faq-os-question = Which operating systems does it run on?
 faq-os-answer = The app runs on Mac, Windows, and Linux. If you have a Mac or Linux machine, it’s all you need. On Windows, you also need a Mac or Linux machine to run the agents.
-faq-os-not = It doesn’t run on Intel Macs or on Linux on ARM. We haven’t tested it on WSL.
+faq-os-not = It doesn’t run on Intel Macs, on Linux on ARM, or in a browser. We haven’t tested it on WSL.
 faq-os-more = <a href="/docs/">How to set it up on one machine</a>
 
 faq-agents-question = Which agents does it support?
@@ -15,23 +19,19 @@ faq-agents-answer = Claude Code, Codex, Antigravity, and Qwen Code. Automations 
 faq-agents-without-claude = You can also use it with Codex alone, but conversation headings (short titles) aren’t added automatically.
 faq-agents-more = <a href="/agents/">See how the agents differ</a>
 
-faq-browser-question = Can I use it in a browser?
-faq-browser-answer = Not anymore. The browser version has been discontinued, so please use the app.
-faq-browser-more = <a href="/docs/hub-setup/#以前のブラウザー版を止める">See how to stop the old browser version (gasho-web)</a>
-
 faq-phone-question = Can I use it from my phone?
 faq-phone-answer = Yes, you can continue Claude Code sessions in the Claude app on your phone. This needs a paid Claude plan. Gasho’s own iOS app is still a prototype.
 faq-phone-more = <a href="/docs/iphone/">How to continue on your phone</a>
 
 faq-language-question = Is it available in English?
-faq-language-answer = Not yet. The app’s screens are in Japanese for now. You can write your prompts in any language.
+faq-language-answer = Not yet. The app is only in Japanese for now. You can write your prompts in any language.
 
 faq-canary-question = What is Gasho Canary?
 faq-canary-answer = { $editionAnswer } It also has features that are still being tested (Beta). { $editionLater }
 
 faq-free-question = Is it free?
 faq-free-answer = Yes, every feature is free. You don’t need a quote or a contract to use it at work. You pay for your agents’ plans or API usage separately.
-faq-free-tokens = Your agents’ usage goes up a little, because Gasho shows steps, charts, and headings.
+faq-free-tokens = Gasho uses a little more of your agents’ quota, to show steps, charts, and headings.
 faq-free-more = <a href="/pricing/">See pricing</a>
 
 faq-team-question = Can a team share one Gasho server?
@@ -44,7 +44,7 @@ faq-privacy-agents = Conversations go to the AI service you use. Conversations w
 faq-privacy-more = <a href="/how-it-works/#services">See everything that is sent, and how to turn it off</a>
 
 faq-push-question = Can it push or delete something without asking me?
-faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, file changes in the working folder and ordinary pushes run without asking you. It blocks force pushes, and the permanent deletion of files that existed before the session, unless you ask for them. Antigravity asks only before it writes outside the working folder, and Qwen Code with its default settings doesn’t ask.
+faq-push-answer = Yes, depending on your settings. Gasho doesn’t change your Claude Code permissions. In auto mode, file changes in the working folder and ordinary pushes run without asking you. It blocks force pushes, and the permanent deletion of files that existed before the session, unless you ask for them. Antigravity asks only before it writes outside the working folder, and Qwen Code with its default settings doesn’t ask.
 faq-push-more = <a href="/automations/#ask">How to make it ask before pushing</a>
 
 faq-existing-question = Can I keep my Claude Code settings and conversations?

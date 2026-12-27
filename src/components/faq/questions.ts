@@ -5,10 +5,15 @@
 import { html, text } from "../../texts.ts";
 
 /**
- * In the order that one asks them who does not have Gasho yet: what it costs, what it needs, whether it is safe, and then how
+ * In the order that one asks them who does not have Gasho yet: what it is for, what it costs, what it needs, whether it is safe, and then how
  * it is used. The answers are HTML; the first sentence of each is the answer.
  */
 export const questions = () => [
+	{
+		id: "terminal",
+		q: text("faq-terminal-question"),
+		a: [html("faq-terminal-answer"), html("faq-terminal-more")],
+	},
 	{
 		id: "free",
 		q: text("faq-free-question"),
@@ -43,11 +48,6 @@ export const questions = () => [
 		id: "existing",
 		q: text("faq-existing-question"),
 		a: [html("faq-existing-answer"), html("faq-existing-more")],
-	},
-	{
-		id: "browser",
-		q: text("faq-browser-question"),
-		a: [html("faq-browser-answer"), html("faq-browser-more")],
 	},
 	{
 		id: "phone",

@@ -151,7 +151,7 @@ plugins-github-step-open = セッションを開き、タイトルの下の「Ac
 
 ## Git
 
-plugins-git-use = Issue と PR をコメントまで読む
+plugins-git-use = GitHub の Issue と PR を読む
 plugins-git-lead = 会話を開いたまま、右のパネルで GitHub の Issue と PR をコメントまで読めます。
 plugins-git-does = リポジトリの開いている Issue と Pull request を読む
 plugins-git-film = 会話の横に Issue の一覧を開き、#31 の本文とコメントを確認して「sora の案も含めて #31 に対応して」と指示する。作成された PR も、同じパネルでチェックとレビューまで確認できる
@@ -283,7 +283,7 @@ plugins-just-chat-may-end = チャットを削除したときに、そのセッ�
 
 ## Session List Rewind
 
-plugins-session-list-rewind-use = サイドバーにセッションの一覧を表示する
+plugins-session-list-rewind-use = worktree の代わりにセッションを並べる
 plugins-session-list-rewind-lead = サイドバーの一覧が worktree からセッションに変わり、選ぶとその会話が開きます。
 plugins-session-list-rewind-does = サイドバーにセッションを、リポジトリごとに分けて並べる
 plugins-session-list-rewind-film = worktree とタブを順に選択して開いていた会話が、サイドバーにリポジトリごとに表示され、1 回で開けるようになる。確認待ちのセッションには「確認」と表示され、開いて許可すると消える

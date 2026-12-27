@@ -33,12 +33,12 @@ how-it-works-prompt = Prompts
 how-it-works-prompt-goes = App → Gasho server → gasho-daemon → agent → AI service
 how-it-works-prompt-kept = In full on the machine that runs the agent
 how-it-works-prompt-kept-more = The first { $keptLetters } characters of a prompt stay on the Gasho server for { $eventDays } days. A scheduled prompt is kept in full until it’s sent.
-how-it-works-prompt-to = AI services, and Anthropic to write conversation headings
+how-it-works-prompt-to = Your AI service, and Anthropic to write conversation headings
 how-it-works-answer = Replies
 how-it-works-answer-goes = AI service → agent → gasho-daemon → Gasho server → app
 how-it-works-answer-kept = In full on the machine that runs the agent
 how-it-works-answer-kept-more = The first { $keptLetters } characters of a reply stay in the notifications on the Gasho server for { $notificationDays } days.
-how-it-works-answer-to = AI services, and Anthropic to write conversation headings
+how-it-works-answer-to = Your AI service, and Anthropic to write conversation headings
 how-it-works-files = Code
 how-it-works-files-goes = Agent → AI services and GitHub
 how-it-works-files-kept = On the machine that runs the agent
@@ -56,7 +56,7 @@ how-it-works-updates-to = Gasho’s developers and GitHub
 
 how-it-works-services = What leaves your machines
 how-it-works-services-says = Gasho’s developers only get update checks and download requests.
-how-it-works-data = What, and when
+how-it-works-data = What’s sent, and when
 how-it-works-to = Sent to
 how-it-works-stop = Can you turn it off?
 how-it-works-can = Can be turned off
@@ -69,7 +69,7 @@ how-it-works-work-stop = Agents need it to work
 how-it-works-record = Conversation records
 how-it-works-record-when = While a Claude Code session is open
 how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Turn it off in the settings of Claude Code</a>
-how-it-works-title = Prompts and replies, to write conversation headings
+how-it-works-title = Prompts and replies, to write a heading for each reply
 how-it-works-title-when = After each reply (from Codex and other agents, too)
 how-it-works-title-stop = <a href="/docs/usage/#会話の表示">Use the first line of the reply as the heading</a>
 how-it-works-release = Update checks and downloads

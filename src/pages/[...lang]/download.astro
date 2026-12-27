@@ -238,7 +238,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				</li>
 				<li id="here-hub">
 					<h3>{steps.hub}</h3>
-					<div><pre tabindex="0"><code>{typed("hub")}</code></pre><p set:html={html("download-hub-done")} /></div>
+					<div><p>{text("download-hub-from")}</p><pre tabindex="0"><code>{typed("hub")}</code></pre><p set:html={html("download-hub-done")} /></div>
 				</li>
 				<li id="here-daemon">
 					<h3>{steps.daemon}</h3>

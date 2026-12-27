@@ -8,22 +8,21 @@ faq-about = 動作環境や料金、データの送信先、アンインスト�
 # Under the last question.
 faq-not-here = うまく動かないときは、<a href="/docs/troubleshooting/">トラブルシューティング</a>をご覧ください。ほかの質問は、<a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">GitHub の Q&amp;A</a> で受け付けています。
 
+faq-terminal-question = ターミナルの Claude Code と何が違いますか？
+faq-terminal-answer = どのセッションが作業中で、どれが確認待ちかが、1 つの一覧で分かります。別のマシンのセッションも同じ一覧に並び、ウィンドウを閉じても作業は続きます。確認の通知を受け取り、ボタンで答えることもできます。
+faq-terminal-more = <a href="/docs/terminal/#ターミナルとの違い">違いを表で見る</a>
+
 faq-os-question = どの OS で使えますか？
 # @until 4rtofl/Gasho.Epic#1565
 faq-os-answer = アプリは Mac・Windows・Linux で使えます。Mac か Linux なら 1 台で足ります。Windows では、エージェントを実行する Mac か Linux が別に必要です。
 # @until 4rtofl/Gasho.Epic#1565
-faq-os-not = Intel の Mac と ARM の Linux では使えません。WSL での動作は確認していません。
+faq-os-not = Intel の Mac・ARM の Linux・ブラウザーでは使えません。WSL での動作は確認していません。
 faq-os-more = <a href="/docs/">1 台で使う手順を見る</a>
 
 faq-agents-question = どのエージェントに対応していますか？
 faq-agents-answer = Claude Code・Codex・Antigravity・Qwen Code に対応しています。自動処理とスマートフォンからの操作に対応しているのは、Claude Code だけです。
 faq-agents-without-claude = Codex だけでも使えますが、会話の見出しは自動では付きません。
 faq-agents-more = <a href="/agents/">エージェントごとの違いを見る</a>
-
-faq-browser-question = ブラウザーでも使えますか？
-faq-browser-answer = 今は使えません。ブラウザー版の提供は終了したため、アプリを使ってください。
-# For those who had it installed.
-faq-browser-more = <a href="/docs/hub-setup/#以前のブラウザー版を止める">以前のブラウザー版（gasho-web）を止める手順を見る</a>
 
 faq-phone-question = スマートフォンから使えますか？
 # @until 4rtofl/Gasho.Epic#1660
@@ -53,7 +52,7 @@ faq-privacy-agents = 会話は、使っている AI サービスに送信され�
 faq-privacy-more = <a href="/how-it-works/#services">送信先の一覧と無効にする方法を見る</a>
 
 faq-push-question = 確認なしに push や削除が実行されることはありますか？
-faq-push-answer = 設定によっては、あります。Claude Code の auto モードでは、作業フォルダーの中の変更と通常の push が、確認なしで実行されます。force push と、前からあったファイルを元に戻せない形で消す操作は、指示しない限り止められます。Antigravity は作業フォルダーの外に書くときだけ確認を表示し、初期設定の Qwen Code は表示しません。
+faq-push-answer = 設定によっては、あります。Gasho は、Claude Code の権限の設定を変えません。auto モードでは、作業フォルダーの中の変更と通常の push が、確認なしで実行されます。force push と、前からあったファイルを元に戻せない形で消す操作は、指示しない限り止められます。Antigravity は作業フォルダーの外に書くときだけ確認を表示し、初期設定の Qwen Code は表示しません。
 faq-push-more = <a href="/automations/#ask">push の前に確認する設定を見る</a>
 
 faq-existing-question = これまでの Claude Code の設定や会話は引き継げますか？

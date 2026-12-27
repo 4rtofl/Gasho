@@ -6,19 +6,14 @@
 // The app's window with a number on each part, over the list of docs/usage.md that says what they are (the slot). One
 // part after another is lit, and its item with it: by itself, under the pointer, or as the list goes by.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
-import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import ChevronUp from "@lucide/astro/icons/chevron-up";
-import CircleUser from "@lucide/astro/icons/circle-user";
 import FolderOpen from "@lucide/astro/icons/folder-open";
-import FolderPlus from "@lucide/astro/icons/folder-plus";
 import Gauge from "@lucide/astro/icons/gauge";
 import GitBranch from "@lucide/astro/icons/git-branch";
 import List from "@lucide/astro/icons/list";
-import ListFilter from "@lucide/astro/icons/list-filter";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
@@ -26,8 +21,9 @@ import X from "@lucide/astro/icons/x";
 import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
-import { reactions } from "../home/sample.ts";
-import { menu } from "../window/menu.ts";
+import Dot from "../window/Dot.astro";
+import Listed from "../window/List.astro";
+import Sidebar from "../window/Sidebar.astro";
 
 const list = await Astro.slots.render("default");
 const scenes = [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(([, item = ""], i) => {
@@ -35,17 +31,11 @@ const scenes = [...list.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(([, item = ""], 
 	if (!name) throw new Error(`画面の図の ${i + 1} 番目の項目に、名前がありません`);
 	return { name, length: reading(item) };
 });
-const repositories = [
-	{
-		name: "sample-app",
-		worktrees: [
-			{ name: "fix/login-error", state: "busy", open: true },
-			{ name: "docs/readme", state: "bell" },
-			{ name: "feat/sign-up", state: "busy" },
-			{ name: "feat/api-types", state: "idle" },
-		],
-	},
-	{ name: "sample-site", worktrees: [{ name: "feat/top-page", state: "busy" }] },
+const worktrees = [
+	{ name: "fix/login-error", busy: true, open: true },
+	{ name: "docs/readme", states: [{ is: "waiting" as const }] },
+	{ name: "feat/sign-up", busy: true },
+	{ name: "feat/api-types" },
 ];
 const limits = [
 	{ name: text("docs-screen-memory"), percent: 62 },
@@ -58,31 +48,16 @@ const limits = [
 <div class="screen">
 	<div class="view">
 	<div class="window" aria-hidden="true">
-		<div class="sidebar">
-			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-			{Object.values(menu()).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
-			<div class="heading">Reactions<ChevronDown /></div>
-			<div class="reactions">{reactions().map(({ emoji }) => <span>{emoji}</span>)}</div>
-			<div class="heading">worktree<span class="tools"><ListFilter /><FolderPlus /></span></div>
+		<Sidebar reacts>
 			<div class="worktrees" data-part="1">
 				<b class="number">1</b>
-				{
-					repositories.map(({ name, worktrees }) => (
-						<>
-							<div class="repository"><ChevronDown />{name}<Plus /></div>
-							{worktrees.map(({ name, state, open }) => (
-								<div class:list={["row", { open }]}>{state === "bell" ? <Bell /> : <i class={state} />}<span data-cut="end: one line, as in the app">{name}</span>{state === "bell" && <em>{text("app-confirm")}</em>}</div>
-							))}
-						</>
-					))
-				}
+				<Listed repositories={[{ name: "sample-app", rows: worktrees }]} />
 			</div>
-			<div class="account row"><CircleUser />{text("app-account")}</div>
-		</div>
+		</Sidebar>
 		<div class="main">
 			<div class="top">
 				<span class="history"><History /></span>
-				<span class="tabs" data-part="2"><span class="tab open"><i class="busy"></i>{text("sample-login-error")}<X /></span><span class="tab second"><i class="idle"></i>{text("sample-review")}<X /></span><Plus /><b class="number">2</b></span>
+				<span class="tabs" data-part="2"><span class="tab open"><Dot busy />{text("sample-login-error")}<X /></span><span class="tab second"><Dot />{text("sample-review")}<X /></span><Plus /><b class="number">2</b></span>
 			</div>
 			<div class="about">
 				<small><ArrowLeft />{text("app-home")}</small>
@@ -131,11 +106,12 @@ const limits = [
 		forced-color-adjust: none;
 		color: var(--app-foreground);
 	}
-	.sidebar,
+	.window > :global(.sidebar),
 	.main {
 		--u: calc(100cqw / var(--across));
+		--sidebar: var(--side);
 		position: absolute;
-		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
+		inset: 0 auto 0 0;
 	}
 	.window :global(svg) {
 		flex: none;
@@ -145,11 +121,6 @@ const limits = [
 	.window i {
 		flex: none;
 	}
-	.row,
-	.heading,
-	.repository,
-	.reactions,
-	.brand,
 	.top,
 	.tabs,
 	.tab,
@@ -163,127 +134,15 @@ const limits = [
 	.send,
 	.model,
 	.limits,
-	.limits span,
-	.tools {
+	.limits span {
 		display: flex;
 		align-items: center;
 		white-space: nowrap;
 	}
 
-	.sidebar {
-		inset: 0 auto 0 0;
-		width: calc(var(--side) * var(--u));
-		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--app-border);
-		color: var(--app-muted-foreground);
-	}
-	.brand {
-		gap: calc(9 * var(--u));
-		height: calc(50 * var(--u));
-		padding-left: calc(8 * var(--u));
-		color: var(--app-foreground);
-		font-size: calc(15 * var(--u));
-		font-weight: 600;
-	}
-	.brand img {
-		width: calc(20 * var(--u));
-		height: calc(20 * var(--u));
-	}
-	.row {
-		gap: calc(12 * var(--u));
-		height: calc(31 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		border-radius: calc(8 * var(--u));
-	}
-	.row i,
-	.tab i {
-		width: calc(8 * var(--u));
-		height: calc(8 * var(--u));
-		border-radius: 50%;
-	}
-	.row > i {
-		margin: 0 calc(3 * var(--u));
-	}
-	.busy {
-		background: var(--busy);
-	}
-	.idle {
-		background: var(--idle);
-	}
-	.worktrees .row :global(svg) {
-		--icon: 14;
-		color: var(--busy);
-	}
-	.row span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	/* In Japanese the mark after it is short. */
-	.row span:lang(ja) {
-		flex: none;
-	}
-	.row em {
-		flex: none;
-		margin-left: auto;
-		padding: 0 calc(5 * var(--u));
-		border-radius: calc(5 * var(--u));
-		background: #fe9a0026;
-		color: var(--app-amber-400);
-		font-size: calc(10.5 * var(--u));
-		font-style: normal;
-	}
-	.sidebar .open {
-		background: var(--app-neutral-800);
-		color: var(--app-foreground);
-	}
-	.heading {
-		--icon: 13;
-		justify-content: space-between;
-		height: calc(34 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		font-size: calc(11.5 * var(--u));
-	}
-	.reactions {
-		padding: 0 calc(10 * var(--u)) calc(4 * var(--u));
-	}
-	.reactions span {
-		display: grid;
-		place-items: center;
-		width: calc(27 * var(--u));
-		height: calc(27 * var(--u));
-		margin-right: calc(-5 * var(--u));
-		border-radius: 50%;
-		background: var(--app-neutral-800);
-		box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-background);
-		font-size: calc(13 * var(--u));
-	}
-	.tools {
-		--icon: 14;
-		gap: calc(11 * var(--u));
-		color: var(--app-neutral-300);
-	}
-	.repository {
-		--icon: 12;
-		gap: calc(7 * var(--u));
-		height: calc(29 * var(--u));
-		padding: 0 calc(10 * var(--u)) 0 calc(4 * var(--u));
-		font-size: calc(11.5 * var(--u));
-		font-weight: 500;
-	}
-	.repository > :global(:last-child) {
-		margin-left: auto;
-	}
-	.account {
-		position: absolute;
-		inset: auto 0 0;
-		height: calc(42 * var(--u));
-		padding-left: calc(18 * var(--u));
-		border-top: 1px solid var(--app-border);
-		border-radius: 0;
-	}
-
 	.main {
 		inset: 0 0 0 calc(var(--side) * var(--u));
+		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
 	}
 	.top {
 		--icon: 14;
@@ -302,6 +161,7 @@ const limits = [
 	}
 	.tab {
 		--icon: 12;
+		--dot: 8;
 		gap: calc(8 * var(--u));
 		height: 100%;
 		font-size: calc(12 * var(--u));
@@ -498,7 +358,7 @@ const limits = [
 		top: calc(9 * var(--u));
 	}
 	.worktrees > .number {
-		top: calc(45 * var(--u));
+		top: calc(96 * var(--u));
 		left: calc(100% + 8 * var(--u));
 		box-shadow: 0 0 0 2px var(--app-background);
 	}
@@ -581,7 +441,7 @@ const limits = [
 		.window {
 			--across: 540;
 			--down: 480;
-			--side: 176;
+			--side: 196;
 			--gutter: 34;
 			--right: 12;
 			--number: 15px;
@@ -592,9 +452,8 @@ const limits = [
 		.model > :global(:nth-child(2)) {
 			margin-left: calc(4 * var(--u));
 		}
+		.window > :global(.sidebar > :is(.heading, .reactions)),
 		.second,
-		.repository:nth-last-child(2),
-		.repository:nth-last-child(2) ~ .row,
 		.limits span:nth-of-type(n + 3) {
 			display: none;
 		}

@@ -30,6 +30,14 @@
 	height: calc(28 * var(--u));
 	padding: 0 calc(8 * var(--u));
 }
+/* One that a plugin has the app draw (`plugin_tree_view.rs` of Gasho.GPUI). */
+.kit-button.part {
+	height: calc(30 * var(--u));
+	padding: 0 calc(10 * var(--u));
+	background: none;
+	font-size: calc(14 * var(--u));
+	font-weight: 400;
+}
 .kit-button.primary {
 	border-color: transparent;
 	background: var(--app-primary);
@@ -77,6 +85,19 @@
 .kit-badge.merged {
 	background: #8e51ff1a;
 	color: #c4b4ff;
+}
+
+/* A small one, which a plugin has the app draw. */
+.kit-tag {
+	flex: none;
+	padding: calc(2 * var(--u)) calc(6 * var(--u));
+	border-radius: calc(4 * var(--u));
+	background: var(--app-surface-raised);
+	color: var(--app-muted-foreground);
+	font-size: max(calc(11 * var(--u)), var(--least));
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
 }
 
 /* A dot of a color. */

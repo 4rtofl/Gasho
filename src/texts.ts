@@ -62,7 +62,7 @@ const pressed = Object.fromEntries(
 		"plugins-github-review-template",
 		"plugins-kaimami-peek",
 		"plugins-word-meaning-ask",
-		"plugins-conversession-start",
+		"app-meeting-start",
 	].map((id) => [id.replace(/-(\w)/g, (_, letter) => letter.toUpperCase()), id]),
 );
 export const known = new Set([...Object.keys(values), ...Object.keys(editions), ...Object.keys(pressed)]);

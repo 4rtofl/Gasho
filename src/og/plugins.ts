@@ -324,18 +324,18 @@ export const pictures: Record<string, () => string> = {
 	conversession: () =>
 		(
 			[
-				["GPT", "#00bcff", "#0a2230", text("plugins-conversession-card-token"), 0],
-				["Opus", "#ffb900", "#2a1f08", text("plugins-conversession-card-cookie"), 40],
-				["Sonnet", "#00d492", "#08241a", text("plugins-conversession-card-where"), 0],
-			] as [string, string, string, string, number][]
+				["● GPT", "#38bdf8", text("plugins-conversession-card-token"), 0],
+				["◆ Opus", "#fbbf24", text("plugins-conversession-card-cookie"), 40],
+				["▲ Sonnet", "#34d399", text("plugins-conversession-card-where"), 0],
+			] as [string, string, string, number][]
 		)
-			.map(([name, color, fill, value, x], i) =>
+			.map(([name, fill, value, x], i) =>
 				at(
 					x,
 					i * 180,
-					box(0, 0, 500, 162, { r: 22, fill, stroke: color }),
-					write(name, 28, 48, { size: 27, weight: 700, fill: color }),
-					block(value, 28, 94, 450, { size: 29, weight: 500 }, 1.4),
+					chip(name, 0, 0, { fill, color: "#000", h: 44 }),
+					box(0, 54, 500, 110, { r: 22, fill: raised, stroke: edge }),
+					block(value, 28, 98, 450, { size: 29, weight: 500 }, 1.4),
 				),
 			)
 			.join(""),

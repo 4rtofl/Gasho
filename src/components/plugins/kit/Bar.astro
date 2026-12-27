@@ -1,0 +1,74 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What heads the page of a plugin that is as wide as the screen (`Look::Bar` in `plugin_view/head.rs` of Gasho.GPUI):
+// its title, and at the right what is in the slot.
+interface Props {
+	title: string;
+	under?: string;
+}
+const { title, under } = Astro.props;
+---
+
+<div class="bar">
+	<slot name="icon" />
+	<div class="row">
+		<div class="words"><div><b data-cut="end: one line, as in the app">{title}</b>{under && <small>{under}</small>}</div></div>
+		<div class="ends"><slot /></div>
+	</div>
+</div>
+
+<style>
+	.bar {
+		--icon: 16;
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		min-height: calc(53 * var(--u));
+		padding: calc(8 * var(--u)) calc(16 * var(--u));
+		border-bottom: 1px solid var(--app-border);
+	}
+	/* Of a long title, 256 px count for whether the buttons are beside it or under it. */
+	.row {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(4 * var(--u)) calc(8 * var(--u));
+		min-width: 0;
+	}
+	.words {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	.words > div {
+		min-width: 100%;
+		max-width: calc(256 * var(--u));
+	}
+	b {
+		display: block;
+		overflow: hidden;
+		font-size: calc(14 * var(--u));
+		font-weight: 600;
+		line-height: calc(20 * var(--u));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	small {
+		display: block;
+		color: var(--app-muted-foreground);
+		font-size: calc(12 * var(--u));
+		line-height: calc(16 * var(--u));
+		white-space: nowrap;
+	}
+	.ends {
+		--icon: 14;
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: calc(6 * var(--u));
+	}
+</style>

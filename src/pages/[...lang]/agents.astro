@@ -8,6 +8,8 @@ import Differences from "../../components/agents/Differences.astro";
 import Later from "../../components/agents/Later.astro";
 import Same from "../../components/agents/Same.astro";
 import Share from "../../components/agents/Share.astro";
+import PageEnd from "../../components/PageEnd.astro";
+import PageHead from "../../components/PageHead.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
@@ -17,11 +19,8 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 ---
 
 <Page title={`${text("pages-agents")} — Gasho`} description={text("agents-about")}>
-	<div class="wrap">
-		<div class="intro">
-			<h1 set:html={html("agents-heading")} />
-			<p>{text("agents-official")}</p>
-		</div>
+	<div class="wrap sections">
+		<PageHead heading={html("agents-heading")}><p>{text("agents-official")}</p></PageHead>
 		<Same />
 
 		<section id="share">
@@ -56,44 +55,6 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 			<Differences />
 		</section>
 
-		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a></div>
+		<PageEnd />
 	</div>
 </Page>
-
-<style>
-	.intro {
-		padding: 48px 0 40px;
-	}
-	.intro p {
-		margin-top: 20px;
-		font-size: 18px;
-		line-height: 1.7;
-	}
-	section {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 36px;
-		margin-top: 140px;
-	}
-	.action {
-		margin-top: 110px;
-		padding-bottom: 130px;
-	}
-	@media (max-width: 860px) {
-		.intro {
-			padding: 32px 0 28px;
-		}
-		.intro p {
-			margin-top: 14px;
-			font-size: 16px;
-		}
-		section {
-			gap: 24px;
-			margin-top: 88px;
-		}
-		.action {
-			margin-top: 72px;
-			padding-bottom: 96px;
-		}
-	}
-</style>

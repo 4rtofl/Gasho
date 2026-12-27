@@ -25,8 +25,8 @@ const said = Array.from({ length: 9 }, (_, count) =>
 	<div id="found" role="listbox" aria-label={text("docs-search-list")}>
 		{all.map(({ title, about, href }) => <a role="option" tabindex="-1" href={href}><b>{title}</b><span data-cut="end: one line of what it says">{about}</span></a>)}
 	</div>
-	<p class="none" hidden set:html={html("docs-search-none")} />
-	<p class="says" aria-live="polite"></p>
+	<p class="none text-links" hidden set:html={html("docs-search-none")} />
+	<p class="says visually-hidden" aria-live="polite"></p>
 	<template><a role="option" tabindex="-1"><small></small><b></b><span data-cut="end: one line of what it says"></span></a></template>
 </dialog>
 
@@ -250,12 +250,6 @@ const said = Array.from({ length: 9 }, (_, count) =>
 	}
 	.none :global(a) {
 		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.says {
-		position: absolute;
-		clip-path: inset(50%);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		dialog[open] {

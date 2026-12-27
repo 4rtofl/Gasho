@@ -1,0 +1,37 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The top of a page: its heading, and in the default slot the one sentence under it, in a `<p>`.
+interface Props {
+	/** HTML, from `html()`. */
+	heading: string;
+}
+const { heading } = Astro.props;
+---
+
+<div class="page-head">
+	<h1 set:html={heading} />
+	<slot />
+</div>
+
+<style>
+	.page-head {
+		padding: 48px 0 40px;
+	}
+	.page-head > :global(p) {
+		margin-top: 20px;
+		font-size: 18px;
+		line-height: 1.7;
+	}
+	@media (max-width: 860px) {
+		.page-head {
+			padding: 32px 0 28px;
+		}
+		.page-head > :global(p) {
+			margin-top: 14px;
+			font-size: 16px;
+		}
+	}
+</style>

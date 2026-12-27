@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { Code } from "astro:components";
-import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Copy from "../../../components/Copy.astro";
 import Make from "../../../components/plugins/make/Make.astro";
 import Result from "../../../components/plugins/make/Result.astro";
 import { again, changed, file, install, prepare, wish } from "../../../components/plugins/make/sample.ts";
+import PluginHead from "../../../components/plugins/PluginHead.astro";
 import SectionHead from "../../../components/SectionHead.astro";
 import { everyLanguage } from "../../../languages.ts";
 import Page from "../../../layouts/Page.astro";
@@ -22,23 +22,16 @@ const made = [0, 0, 0, 2, 3] as const;
 ---
 
 <Page title={`${text("plugins-make-title")} — Gasho`} description={text("plugins-make-about", { lines })}>
-	<article class="wrap" data-phrases>
-		<div class="intro">
-			<div>
-				<p class="back"><a href="/plugins/"><ArrowLeft size={15} /><span>{text("plugins-back")}</span></a></p>
-				<h1>{text("plugins-make-title")}</h1>
-			</div>
-			<div>
-				<p class="lead">{text("plugins-make-lead", { lines })}</p>
-				<p set:html={html("plugins-make-needs")} />
-				<p class="ways"><a href="#write">{text("plugins-make-by-hand")}</a><a href="#ask">{text("plugins-make-ask")}</a></p>
-			</div>
-		</div>
+	<article class="wrap sections" data-phrases>
+		<PluginHead name={text("plugins-make-title")} lead={text("plugins-make-lead", { lines })}>
+			<p class="needs text-links" set:html={html("plugins-make-needs")} />
+			<p class="needs ways text-links"><a href="#write">{text("plugins-make-by-hand")}</a><a href="#ask">{text("plugins-make-ask")}</a></p>
+		</PluginHead>
 
 		<div class="whole"><Make /></div>
 
 		<div class="making" id="write" data-made="3">
-			<ol>
+			<ol class="text-links">
 				<li>
 					<h2>{text("plugins-make-sdk")}</h2>
 					<p>{text("plugins-make-sdk-folder")}</p>
@@ -82,7 +75,7 @@ const made = [0, 0, 0, 2, 3] as const;
 				<p data-at="2">{text("plugins-make-screen-two")}</p>
 			</div>
 		</div>
-		<div class="after"><p set:html={html("plugins-make-after")} /><a href="/docs/plugins/#画面に追加できる場所">{text("plugins-make-next")}</a></div>
+		<div class="after text-links"><p set:html={html("plugins-make-after")} /><a href="/docs/plugins/#画面に追加できる場所">{text("plugins-make-next")}</a></div>
 
 		<section id="ask">
 			<SectionHead links={[[text("plugins-make-ask-code"), "https://github.com/4rtofl/Gasho.Plugins"]]}>
@@ -96,32 +89,7 @@ const made = [0, 0, 0, 2, 3] as const;
 </Page>
 
 <style>
-	.intro {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: 16px 40px;
-		align-items: end;
-		padding: 20px 0 48px;
-	}
-	.back {
-		font-size: 14px;
-	}
-	.back a {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-	}
-	.back a:hover {
-		text-decoration: underline 1px;
-		text-underline-offset: 5px;
-	}
-	.lead {
-		font-size: 20px;
-		font-weight: 560;
-		line-height: 1.7;
-		text-wrap: balance;
-	}
-	.lead ~ p {
+	.needs {
 		margin-top: 8px;
 		font-size: 15.5px;
 		line-height: 1.8;
@@ -129,24 +97,6 @@ const made = [0, 0, 0, 2, 3] as const;
 	.ways {
 		display: flex;
 		gap: 26px;
-		margin-top: 14px;
-		font-size: 15.5px;
-	}
-	.ways a,
-	.after a,
-	.intro :global(p a),
-	li :global(p a) {
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.intro .back a {
-		text-decoration: none;
-	}
-	.ways a:hover,
-	.after a:hover,
-	.intro :global(p a:hover),
-	li :global(p a:hover) {
-		text-decoration-color: currentColor;
 	}
 
 	.whole {
@@ -226,12 +176,10 @@ const made = [0, 0, 0, 2, 3] as const;
 	}
 
 	section {
-		margin: 120px 0 140px;
 		scroll-margin-top: 90px;
 	}
 	.wish {
 		max-width: 880px;
-		margin-top: 28px;
 	}
 	.wish pre {
 		font-size: 15px;
@@ -242,15 +190,8 @@ const made = [0, 0, 0, 2, 3] as const;
 	}
 
 	@media (max-width: 860px) {
-		.intro,
 		.making {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		.intro {
-			padding: 20px 0 40px;
-		}
-		.lead {
-			font-size: 17px;
 		}
 		.whole {
 			margin-bottom: 64px;
@@ -270,9 +211,6 @@ const made = [0, 0, 0, 2, 3] as const;
 		}
 		li p {
 			font-size: 15.5px;
-		}
-		section {
-			margin: 80px 0 96px;
 		}
 	}
 	@media (max-width: 600px) {

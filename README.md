@@ -104,7 +104,9 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
 
 ### コンポーネントを使うとき
 
+- 1 つのテーマを紹介するページは、`<div class="wrap sections">` の中に、`src/components/PageHead.astro`（見出しと 1 文）・`<section>`・`src/components/PageEnd.astro`（最後のボタン）の順に置く。余白と文字の大きさは、`src/styles/global.css` の `.sections` とこの 2 つで決まり、ページには書かない
 - セクションの見出し・説明の 1 文・リンクには `src/components/SectionHead.astro` を使う。説明は、見出しと図を見ても分からないことだけを書く
+- 文の中のリンクには、リンクを囲む要素に `class="text-links"` を付けて、下線を引く。読み上げソフトだけに伝える文には `class="visually-hidden"` を付ける
 - コマンドを載せるページには `src/components/Copy.astro` を置く。すべての `pre` にコピーボタンが付く
 - ほかのコンポーネントの要素を `:global()` で選ぶときは、`.card :global(b)` のように、自分のクラスから書く。どのコンポーネントにも当てる CSS は、`<style is:global>` か `src/styles/global.css` に書く
 - 画面に固定する要素（`position: sticky`）は、`top` に `var(--over, 0px)` を加える。上にスクロールしたときに表示されるヘッダー（`src/components/header.ts`）と重ならなくなる
@@ -148,7 +150,7 @@ download-hub-done = <code>it answers on port { $hubPort }</code> と表示され
 - **値**：`{ $hubPort }` のように書くと、`src/facts.ts` の値が入ります。`edition.ftl` の文は `{ $editionLater }` のように書きます。アプリで押すボタンや画面の名前は `{ $appRegister }` のように書き（`src/texts.ts` の `pressed`）、日本語のほかのページでは「Register (登録する)」のように、画面に出ている日本語も付きます。ほかの値は、`text("識別子", { count: 3 })` のように渡し、`{ $count }` と書きます
 - **変わる予定の文**：すぐ上の行に `# @until 4rtofl/Gasho.Epic#1565` のように Issue の番号を書きます。その Issue が閉じると、`npm run compare` が識別子・今の文・Issue のタイトルを表示します
 
-`html()` で読んだ文の中のタグには、コンポーネントの `<style>` が当たりません。`.else :global(a)` のように書きます。
+`html()` で読んだ文の中のタグには、コンポーネントの `<style>` が当たりません。リンクの下線は、文を囲む要素に `class="text-links"` を付けると引かれます。ほかの見た目は、`.question :global(strong)` のように書きます。
 
 ### 訳を足す・直す
 

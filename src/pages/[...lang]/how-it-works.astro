@@ -7,6 +7,8 @@ import Figure from "../../components/how/Figure.astro";
 import Machines from "../../components/how/Machines.astro";
 import Sent from "../../components/how/Sent.astro";
 import Stops from "../../components/how/Stops.astro";
+import PageEnd from "../../components/PageEnd.astro";
+import PageHead from "../../components/PageHead.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
@@ -55,11 +57,8 @@ const services = [
 ---
 
 <Page title={`${text("pages-how")} — Gasho`} description={text("how-it-works-about")}>
-	<div class="wrap">
-		<div class="intro">
-			<h1 set:html={html("how-it-works-heading")} />
-			<p>{text("how-it-works-says")}</p>
-		</div>
+	<div class="wrap sections">
+		<PageHead heading={html("how-it-works-heading")}><p>{text("how-it-works-says")}</p></PageHead>
 		<Figure />
 
 		<section id="services">
@@ -67,7 +66,7 @@ const services = [
 				{text("how-it-works-services")}
 				<Fragment slot="says">{text("how-it-works-services-says")}</Fragment>
 			</SectionHead>
-			<div class="under"><Sent rows={services} /></div>
+			<Sent rows={services} />
 		</section>
 
 		<section id="choose">
@@ -75,56 +74,16 @@ const services = [
 				{text("how-it-works-machines")}
 				<Fragment slot="says">{text("how-it-works-machines-says")}</Fragment>
 			</SectionHead>
-			<div class="under"><Machines /></div>
+			<Machines />
 		</section>
 
 		<section id="stops">
 			<SectionHead links={[[text("how-it-works-stops-more"), "/docs/daemon-setup/#マシンやプログラムが停止したとき"]]}>
 				{text("how-it-works-stops")}
 			</SectionHead>
-			<div class="under"><Stops /></div>
+			<Stops />
 		</section>
 
-		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a></div>
+		<PageEnd />
 	</div>
 </Page>
-
-<style>
-	.intro {
-		padding: 48px 0 40px;
-	}
-	.intro p {
-		margin-top: 16px;
-		font-size: 18px;
-		line-height: 1.7;
-	}
-	section {
-		margin-top: 124px;
-	}
-	.under {
-		margin-top: 36px;
-	}
-	.action {
-		margin-top: 110px;
-		padding-bottom: 130px;
-	}
-	@media (max-width: 860px) {
-		.intro {
-			padding: 32px 0;
-		}
-		.intro p {
-			margin-top: 12px;
-			font-size: 16px;
-		}
-		section {
-			margin-top: 88px;
-		}
-		.under {
-			margin-top: 24px;
-		}
-		.action {
-			margin-top: 72px;
-			padding-bottom: 96px;
-		}
-	}
-</style>

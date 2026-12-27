@@ -16,8 +16,13 @@ export const GET: APIRoute = async ({ site }) => {
 	/** Where a page is not in the language of the others. */
 	const other = (path: string) => (nearest(path) === language().id ? "" : inOther(nearest(path)));
 	const groups = (await docs()).map((group) => [
-		`## ${group.name}${other("/docs/")}`,
-		group.docs.map(({ entry, title, about }) => `- [${title}](${at(`/docs/${entry.id}.md`)}): ${about}`).join("\n"),
+		`## ${group.name}`,
+		group.docs
+			.map(({ file, title, about }) => {
+				const path = `/docs/${file}.md`;
+				return `- [${title}](${at(path)})${other(path)}: ${about}`;
+			})
+			.join("\n"),
 	]);
 	return new Response(
 		[

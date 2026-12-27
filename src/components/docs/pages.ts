@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { type CollectionEntry, getEntry } from "astro:content";
+import { docFile, has, language, written } from "../../languages.ts";
 import { text } from "../../texts.ts";
 
 /** The files of docs/, in the order of the list. The first is at /docs/. */
@@ -17,7 +18,11 @@ const groups = () => [
 ];
 
 export interface Doc {
+	/** Its name in docs/, which is the same in every language. */
+	file: string;
 	entry: CollectionEntry<"docs">;
+	/** The language that it is in: Japanese, where the one of the page does not have it. */
+	id: string;
 	title: string;
 	/** The first paragraph, without its marks. */
 	about: string;
@@ -27,12 +32,15 @@ export interface Doc {
 }
 
 async function read(file: string): Promise<Doc> {
-	const entry = await getEntry("docs", file);
-	const [, title, about] = /^# (.+)\n\n(.+)$/m.exec(entry?.body ?? "") ?? [];
-	if (!entry || !title || !about) throw new Error(`docs/${file}.md has no heading with a paragraph under it`);
 	const path = file === groups()[0]?.files[0] ? undefined : file;
+	const id = has(language().id, `/docs/${file}/`) ? language().id : written;
+	const entry = await getEntry("docs", docFile(id, file));
+	const [, title, about] = /^# (.+)\n\n(.+)$/m.exec(entry?.body ?? "") ?? [];
+	if (!entry || !title || !about) throw new Error(`${docFile(id, file)} has no heading with a paragraph under it`);
 	return {
+		file,
 		entry,
+		id,
 		title,
 		about: about.replace(/\[(.+?)\]\(.+?\)/g, "$1").replaceAll("`", ""),
 		path,

@@ -66,7 +66,7 @@ how-it-works-anthropic = Anthropic
 how-it-works-work = Prompts, replies, and the files agents read
 how-it-works-work-when = While an agent works
 how-it-works-work-stop = Agents need it to work
-how-it-works-record = Conversation records, which Anthropic also keeps
+how-it-works-record = Conversation records
 how-it-works-record-when = While a Claude Code session is open
 how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Turn it off in the settings of Claude Code</a>
 how-it-works-title = Prompts and replies, to write a heading for each conversation

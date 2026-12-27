@@ -4,11 +4,12 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { text } from "../../texts.ts";
-import type { Release } from "./releases.ts";
+import Said from "../Said.astro";
+import type { Change } from "./releases.ts";
 
 interface Props {
 	title: string;
-	changes: NonNullable<Release["added"]>;
+	changes: Change[];
 }
 const { title, changes } = Astro.props;
 const between = text("common-between");
@@ -26,9 +27,9 @@ const link = (ref: number | string) => {
 <h3>{title}</h3>
 <ul>
 	{
-		changes.map(({ text: says, in: places = [], by, refs = [] }) => (
+		changes.map(({ says, in: places, by, refs = [] }) => (
 			<li data-change>
-				<p>{says}</p>
+				<p><Said {...says} marked /></p>
 				<p class="meta">
 					{places.length > 0 && <span>{places.join(between)}</span>}
 					<span>{by.join(between)}</span>

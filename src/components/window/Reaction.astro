@@ -25,6 +25,8 @@ const request = requests().teach;
 /** While what it started works. */
 const works = during(["reviewed", "replied"]);
 const [open, ...others] = reactions();
+/** Its name in a command. "Review fixes" would be two words. */
+const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 ---
 
 <div class="reaction">
@@ -65,7 +67,7 @@ const [open, ...others] = reactions();
 			<div {...during(["taught", "registered"])}>
 				<Working
 					doing={[{ text: text("window-reaction-sets") }]}
-					tools={[{ name: "Bash", on: `gasho-daemon automation edit ${open.name} --on review --state changes_requested`, under: {} }]}
+					tools={[{ name: "Bash", on: `gasho-daemon automation edit ${named} --on review --state changes_requested`, under: {} }]}
 				/>
 			</div>
 			<div {...during(["registered"])}>

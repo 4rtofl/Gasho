@@ -10,8 +10,15 @@ interface Entry {
 	under: string;
 }
 
-/** As it is compared: without spaces, which are often lost between Japanese and Latin letters. */
-const flat = (text: string) => hiragana(text.normalize("NFKC").toLowerCase()).replace(/\s+/g, "");
+/**
+ * As it is compared: without spaces, which are often lost between Japanese and Latin letters, and without "’", typed as "'".
+ * "Isn’t" is "is not".
+ */
+const flat = (text: string) =>
+	hiragana(text.normalize("NFKC").toLowerCase())
+		.replace(/\bcan['’]t\b/g, "cannot")
+		.replace(/n['’]t\b/g, "not")
+		.replace(/[\s'’]+/g, "");
 
 /** Every two letters in a row. A message has numbers and names of its own, so that its words are not all in the page. */
 const pairs = (text: string) => {

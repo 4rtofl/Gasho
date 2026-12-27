@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { inLanguage, nearest, perLanguage } from "../../languages.ts";
+import { inLanguage, perLanguage, written } from "../../languages.ts";
 import { text } from "../../texts.ts";
 
 export interface Plugin {
@@ -300,9 +300,9 @@ const catalog = perLanguage(() => [
 export type PluginId = ReturnType<typeof catalog>[number]["id"];
 export const plugins: () => readonly (Listed & { id: PluginId })[] = catalog;
 
-/** Its heading in the docs/published-plugins.md that the pages lead to. The themes share one. */
+/** Its heading in docs/published-plugins.md, which has one for all the themes. In a link, middleware.ts makes it that of the translation. */
 export const headingOf = ({ id, genre }: Pick<Plugin, "id" | "genre">) =>
-	inLanguage(nearest("/docs/published-plugins/"), () => {
+	inLanguage(written, () => {
 		const name = plugins().find((plugin) => plugin.id === id)?.name ?? id;
 		return genre === "themes" ? genres().themes : name.toLowerCase().replaceAll(" ", "-");
 	});

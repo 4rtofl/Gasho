@@ -81,8 +81,9 @@ const knownNow = perLanguage(() => ({
 	...Object.fromEntries(Object.entries(pressed).map(([name, id]) => [name, onScreen(id)])),
 }));
 
+/** What Gasho shows, which is in Japanese alone, with that after it: "✗ Registration (✗ 登録)". */
 // @until 4rtofl/Gasho.Epic#1290
-function onScreen(id: string) {
+export function onScreen(id: string) {
 	const [here, there] = [format(id, values), inLanguage(written, () => format(id, values))];
 	return here === there ? here : `${here} (${there})`;
 }

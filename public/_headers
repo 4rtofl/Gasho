@@ -13,7 +13,11 @@ https://:worker.:account.workers.dev/*
 # Without it, browsers guess the encoding of these, and show the Japanese as other letters.
 /llms.txt
 	Content-Type: text/plain; charset=utf-8
+/:language/llms.txt
+	Content-Type: text/plain; charset=utf-8
 /licenses.txt
 	Content-Type: text/plain; charset=utf-8
 /docs/*.md
+	Content-Type: text/markdown; charset=utf-8
+/:language/docs/*.md
 	Content-Type: text/markdown; charset=utf-8

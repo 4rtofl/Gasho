@@ -2,7 +2,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { render } from "astro:content";
+import { partsOf } from "../../docs.ts";
+import { addressOf, docFile, inLanguage, language } from "../../languages.ts";
+import { joined } from "../../sections.ts";
+import { inOther } from "../../texts.ts";
 import { questions as faq, plain as html } from "../faq/questions.ts";
 import { pages as site } from "../site.ts";
 import { docs } from "./pages.ts";
@@ -15,6 +18,8 @@ export interface Part {
 	/** Its own heading. The first part of a page has none. */
 	heading?: string;
 	text: string;
+	/** The language that it is in, where that is not the one of the search. */
+	lang?: string;
 }
 
 /** The words of Markdown, without its marks. */
@@ -32,38 +37,26 @@ const plain = (markdown: string) =>
 		.replace(/^／|(?<=。)／/g, "")
 		.trim();
 
-/** The text under each heading, and before the first. A line that starts with # in a block of code is not a heading. */
-function split(markdown: string) {
-	const texts: string[] = [];
-	let code = false;
-	for (const line of markdown.split("\n")) {
-		if (line.startsWith("```")) code = !code;
-		if (!code && /^#{1,6} /.test(line)) texts.push("");
-		else if (texts.length > 0) texts.push(`${texts.pop()}${line}\n`);
-	}
-	return texts;
-}
-
 export async function parts(): Promise<Part[]> {
+	const { id: now } = language();
 	const pages = (await docs())
 		.flatMap((group) => group.docs)
-		.map(async ({ entry, title, href }) => {
-			const { headings } = await render(entry);
-			const texts = split(entry.body ?? "");
-			if (texts.length !== headings.length)
-				throw new Error(`${entry.id}: ${texts.length} texts for ${headings.length} headings`);
-			return headings.map(({ depth, slug, text }, i) => ({
-				href: depth === 1 ? href : `${href}#${slug}`,
-				page: title,
-				...(depth > 1 && { heading: text }),
-				text: plain(texts[i] ?? ""),
+		.flatMap(({ file, id, title, href }) => {
+			// One that is not translated yet can be found by its code, and by what is not a word: "gasho-plugin.json".
+			const other = id !== now;
+			return partsOf(docFile(id, file)).map(({ depth, slug, heading, source }) => ({
+				href: addressOf(id, depth === 1 ? href : `${href}#${slug}`),
+				page: other ? `${title}${inOther(id)}` : title,
+				...(depth > 1 && { heading: heading.replaceAll("`", "") }),
+				text: inLanguage(id, () => joined(plain(source.replace(/^.*/, "")))),
+				...(other && { lang: id }),
 			}));
 		});
 	const questions = faq().map(({ id, q, a }) => ({
-		href: `/faq/#${id}`,
+		href: addressOf(now, `/faq/#${id}`),
 		page: site().faq.label,
 		heading: q,
 		text: html(a.join(" ")),
 	}));
-	return [...(await Promise.all(pages)).flat(), ...questions];
+	return [...pages, ...questions];
 }

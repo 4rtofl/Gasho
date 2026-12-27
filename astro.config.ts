@@ -8,7 +8,7 @@ import { defineConfig } from "astro/config";
 import { cloudflare } from "./src/cloudflare";
 import { finds } from "./src/finds";
 import { fonts } from "./src/fonts";
-import { rootOf, shown, written } from "./src/languages";
+import { apart, rootOf, shown, written } from "./src/languages";
 import { links } from "./src/links";
 import { locales as texts } from "./src/locales";
 import { parts } from "./src/parts";
@@ -48,9 +48,13 @@ export default defineConfig({
 						{
 							filter: ["a"],
 							visit(node, ctx) {
+								// As the code writes them, without the language: middleware.ts puts in that of the page. But not in the
+								// address of a file, "/en/llms.txt".
 								const href = String(node.properties.href)
-									.replace("https://gasho.app/", "/")
-									.replace(/^([a-z-]+)\.md/, "/docs/$1/")
+									.replace(/^https:\/\/gasho\.app(\/[^#]*)/, (_, path) =>
+										path.endsWith("/") ? apart(path).path : path,
+									)
+									.replace(/^(?:\.\.\/)?([a-z-]+)\.md/, "/docs/$1/")
 									.replace("/docs/getting-started/", "/docs/");
 								ctx.setProperty(node, "href", href);
 							},
@@ -70,7 +74,7 @@ export default defineConfig({
 								const [head, body] = elements();
 								const names = elements(elements(head)[0]).map((name) => ctx.textContent(name));
 								const answers = elements(body).flatMap((row) => elements(row).slice(1));
-								const marks = answers.every((cell) => /^[○×]$/.test(ctx.textContent(cell)));
+								const marks = answers.every((cell) => /^[○✓×]$/.test(ctx.textContent(cell)));
 								for (const cell of answers)
 									if (ctx.textContent(cell) === "×") ctx.setProperty(cell, "className", ["no"]);
 								if (names.length > 2) {

@@ -7,26 +7,32 @@ import { render } from "astro:content";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Plus from "@lucide/astro/icons/plus";
-import Copy from "../../components/Copy.astro";
-import Answers from "../../components/docs/Answers.astro";
-import Doctor from "../../components/docs/Doctor.astro";
-import Html from "../../components/docs/Html.astro";
-import Messages from "../../components/docs/Messages.astro";
-import Move from "../../components/docs/Move.astro";
-import PageList from "../../components/docs/PageList.astro";
-import { type Doc, docs } from "../../components/docs/pages.ts";
-import Screen from "../../components/docs/Screen.astro";
-import Search from "../../components/docs/Search.astro";
-import SearchButton from "../../components/docs/SearchButton.astro";
-import Trouble from "../../components/docs/Trouble.astro";
-import Ways from "../../components/docs/Ways.astro";
-import { inWritten } from "../../languages.ts";
-import Page from "../../layouts/Page.astro";
-import { html, text } from "../../texts.ts";
+import Copy from "../../../components/Copy.astro";
+import Answers from "../../../components/docs/Answers.astro";
+import Doctor from "../../../components/docs/Doctor.astro";
+import Html from "../../../components/docs/Html.astro";
+import Messages from "../../../components/docs/Messages.astro";
+import Move from "../../../components/docs/Move.astro";
+import PageList from "../../../components/docs/PageList.astro";
+import { type Doc, docs } from "../../../components/docs/pages.ts";
+import Screen from "../../../components/docs/Screen.astro";
+import Search from "../../../components/docs/Search.astro";
+import SearchButton from "../../../components/docs/SearchButton.astro";
+import Trouble from "../../../components/docs/Trouble.astro";
+import Ways from "../../../components/docs/Ways.astro";
+import Said from "../../../components/Said.astro";
+import { addressOf, everyLanguage, language } from "../../../languages.ts";
+import Page from "../../../layouts/Page.astro";
+import { html, text } from "../../../texts.ts";
 
-export const getStaticPaths = inWritten(async () => {
+export const getStaticPaths = everyLanguage(async () => {
 	const all = (await docs()).flatMap((group) => group.docs);
-	return all.map((doc, i) => ({ params: { page: doc.path }, props: { doc, previous: all[i - 1], next: all[i + 1] } }));
+	const pages = all.map((doc, i) => ({
+		params: { page: doc.path },
+		props: { doc, previous: all[i - 1], next: all[i + 1] },
+	}));
+	// Of one that is not translated yet, there is the Japanese page alone, which the lists and the links lead to.
+	return pages.filter(({ props }) => props.doc.id === language().id);
 });
 interface Props {
 	doc: Doc;
@@ -51,12 +57,12 @@ const pictures = rest.flatMap((name, i) => {
 });
 const parts = headings.filter(({ depth }) => depth === 2);
 /** The last part of a long page is there to look things up in, and what is in it has a list of its own. */
-const later = doc.entry.id === "usage" ? parts.pop() : undefined;
+const later = doc.file === "usage" ? parts.pop() : undefined;
 const looked = later ? headings.slice(headings.indexOf(later) + 1) : [];
 const trail = {
 	"@type": "BreadcrumbList",
 	itemListElement: [
-		{ "@type": "ListItem", position: 1, name: "Docs", item: new URL("/docs/", Astro.site) },
+		{ "@type": "ListItem", position: 1, name: "Docs", item: new URL(addressOf(doc.id, "/docs/"), Astro.site) },
 		{ "@type": "ListItem", position: 2, name: doc.title },
 	],
 };
@@ -84,9 +90,9 @@ const trail = {
 				}
 			</article>
 			<footer>
-				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />{text("docs-previous")}</span>{previous.title}</a>}
-				{next && <a class="turn next" href={next.href}><span>{text("docs-next")}<ArrowRight size={14} /></span>{next.title}</a>}
-				<p set:html={html("docs-footer", { href: `/docs/${doc.entry.id}.md` })} />
+				{previous && <a class="turn" href={previous.href}><span><ArrowLeft size={14} />{text("docs-previous")}</span><Said text={previous.title} id={previous.id} /></a>}
+				{next && <a class="turn next" href={next.href}><span>{text("docs-next")}<ArrowRight size={14} /></span><Said text={next.title} id={next.id} /></a>}
+				<p set:html={html("docs-footer", { href: addressOf(doc.id, `/docs/${doc.file}.md`) })} />
 			</footer>
 		</div>
 
@@ -106,8 +112,8 @@ const trail = {
 </Page>
 
 <script>
-	import { follow } from "../../components/docs/parts.ts";
-	import { fade } from "../../components/docs/tables.ts";
+	import { follow } from "../../../components/docs/parts.ts";
+	import { fade } from "../../../components/docs/tables.ts";
 	const parts = document.querySelector<HTMLElement>(".parts");
 	if (parts) follow(parts);
 	for (const box of document.querySelectorAll<HTMLElement>(".prose .scroll")) fade(box);
@@ -488,6 +494,9 @@ const trail = {
 				display: inline-block;
 			}
 			td[data-label]::before {
+				content: attr(data-label) ": ";
+			}
+			td[data-label]:lang(ja)::before {
 				content: attr(data-label) "：";
 			}
 			td:empty {

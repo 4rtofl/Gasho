@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-# Which Japanese each text here was translated from: its identifier, and the hashes of the Japanese and of the translation.
+# Which Japanese each text here, and each part of docs/, was translated from: its identifier, and the hashes of the Japanese
+# and of the translation.
 # "npm run translations" writes it.
 
 agents-about 57d3579b e92a3f50
@@ -228,6 +229,8 @@ changelog-word-server e8b52972 aef7de28
 changelog-word-server-is 8ff6564d 43858387
 changelog-word-daemon-is 438982be 21cfb902
 changelog-word-senju-is 9f02d7c4 e05e5d27
+changelog-word-plugin 33b83606 9514b7ff
+changelog-word-installer 631a125b bb6b1219
 changelog-word-terminals 4b6f69a2 4ba5121d
 changelog-word-terminals-is b57fc181 2c47862b
 changelog-word-reactions-is dfbe939f 91bcba38

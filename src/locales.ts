@@ -7,7 +7,8 @@ import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { type BaseNode, parse, type TextElement, type VariableReference, Visitor } from "@fluent/syntax/esm/index.js";
 import type { AstroIntegration } from "astro";
-import { type Language, languages, written } from "./languages.ts";
+import { astray, type Part, partsOf, translated } from "./docs.ts";
+import { docFile, type Language, languages, written } from "./languages.ts";
 import { files, known } from "./texts.ts";
 
 /** A text of src/locales/, as it is written there. */
@@ -101,20 +102,72 @@ export function read(language: string) {
 	return { texts, wrong };
 }
 
-/** What each translation was made from: the texts of its language, each with the hash of the Japanese one and its own. */
+/** What each translation was made from: the texts of its language, and the parts of docs/, each with the hash of the Japanese one and its own. */
 const recordOf = (language: string) => `src/locales/${language}/translated-from.txt`;
 const header = `# SPDX-FileCopyrightText: 2026 4rtofl
 #
 # SPDX-License-Identifier: MPL-2.0
 
-# Which Japanese each text here was translated from: its identifier, and the hashes of the Japanese and of the translation.
+# Which Japanese each text here, and each part of docs/, was translated from: its identifier, and the hashes of the Japanese
+# and of the translation.
 # "npm run translations" writes it.
 `;
-const hash = ({ source }: Text) =>
+const hash = ({ source }: { source: string }) =>
 	createHash("sha256")
 		.update(source.replace(/\s*\n\s*/g, "\n"))
 		.digest("hex")
 		.slice(0, 8);
+
+interface Recorded {
+	id: string;
+	from: string;
+	to: string;
+}
+
+/**
+ * The pages of docs/ that a language has, part by part: what `progress` says of the texts. The parts of a page are the
+ * same in all languages, in the same order. Where they are not, `apart` says which one is only in one of them.
+ */
+function pages(language: string, before: Recorded[], fit: string[]) {
+	const apart: string[] = [];
+	const old: { id: string; from: Part; to: Part }[] = [];
+	const lines: string[] = [];
+	for (const name of translated(language)) {
+		const [file, own] = [docFile(written, name), docFile(language, name)];
+		if (!existsSync(file)) {
+			apart.push(`${own} の日本語（${file}）がありません。消すか、名前を合わせます`);
+			continue;
+		}
+		const [from, to] = [partsOf(file), partsOf(own)];
+		const known = before.filter(({ id }) => id.startsWith(`${file}#`));
+		const idOf = ({ slug }: Part) => `${file}#${slug}`;
+		if (from.map(({ depth }) => depth).join() !== to.map(({ depth }) => depth).join()) {
+			const added = from.filter((part) => !known.some(({ id }) => id === idOf(part)));
+			const gone = to.filter((part) =>
+				known.some((one) => one.to === hash(part) && !from.some((other) => idOf(other) === one.id)),
+			);
+			apart.push(
+				...(known.length > 0 ? added : []).map(({ at, heading }) => `${at}「${heading}」の訳が、${own} にありません`),
+				...gone.map(({ at, heading }) => `${at}「${heading}」の日本語が、${file} にもうありません。消すか、直します`),
+			);
+			if (known.length === 0 || added.length + gone.length === 0)
+				apart.push(`${own} の見出しの数か深さが、${file} と違います。同じ節を、同じ順に並べます`);
+			lines.push(...known.map(({ id, from, to }) => `${id} ${from} ${to}`));
+			continue;
+		}
+		for (const [i, part] of from.entries()) {
+			const there = to[i];
+			if (!there) continue;
+			// By the translation, and not by its place: the Japanese part can have another heading or another place by now.
+			const last = known.filter((one) => one.to === hash(there));
+			const [first] = last;
+			const left = first && !last.some((one) => one.from === hash(part)) && !fit.includes(idOf(part));
+			if (left) old.push({ id: idOf(part), from: part, to: there });
+			lines.push(`${idOf(part)} ${left ? first.from : hash(part)} ${hash(there)}`);
+		}
+	}
+	return { apart, old, lines };
+}
 
 /**
  * How far a language is: the Japanese texts that it does not have, and those that changed under a translation that did
@@ -125,9 +178,12 @@ export function progress(language: string, fit: string[] = []) {
 	const own = read(language).texts;
 	const file = recordOf(language);
 	const record = existsSync(file) ? readFileSync(file, "utf8") : "";
-	const before = new Map(
-		record.matchAll(/^([\w-]+) (\w+) (\w+)$/gm).map(([, id = "", from, to]) => [id, { from, to }]),
-	);
+	const all = [...record.matchAll(/^([^\s#]\S*) (\w+) (\w+)$/gm)].map(([, id = "", from = "", to = ""]) => ({
+		id,
+		from,
+		to,
+	}));
+	const before = new Map(all.map((one) => [one.id, one]));
 	const missing: Text[] = [];
 	const old: { from: Text; to: Text }[] = [];
 	const lines: string[] = [];
@@ -142,13 +198,18 @@ export function progress(language: string, fit: string[] = []) {
 		if (left) old.push({ from, to });
 		lines.push(`${from.id} ${left ? last.from : hash(from)} ${hash(to)}`);
 	}
-	const now = `${header}\n${lines.join("\n")}\n`;
-	return { all: texts.size, missing, old, recorded: now === record, write: () => writeFileSync(file, now) };
+	const docs = pages(language, all, fit);
+	const now = `${header}\n${[...lines, ...docs.lines].join("\n")}\n`;
+	return { all: texts.size, missing, old, docs, recorded: now === record, write: () => writeFileSync(file, now) };
 }
 
-/** What a published language may not have: a text without a translation, or with that of an earlier Japanese text. */
+/** What to do about a part of docs/ that changed under its translation. */
+export const again = ({ id, from, to }: ReturnType<typeof pages>["old"][number]) =>
+	`${from.at}「${from.heading}」が、訳したあとに変わっています。${to.at}「${to.heading}」を直します。今の訳で合っていれば、npm run translations -- --still-fits '${id}'`;
+
+/** What a published language may not have: a text without a translation, or with that of an earlier Japanese text. A page of docs/ may have none. */
 function behind({ id: language, japanese }: Language) {
-	const { missing, old, recorded } = progress(language);
+	const { missing, old, docs, recorded } = progress(language);
 	const at = `${language}（${japanese}）`;
 	const fits = "訳を直します。今の訳で合っていれば、npm run translations -- --still-fits";
 	return [
@@ -157,6 +218,8 @@ function behind({ id: language, japanese }: Language) {
 			({ from: { id, source }, to }) =>
 				`${at}  ${id} の日本語が、訳したあとに変わっています。${fits} ${id}\n    ${source}\n    ${to.source}（${to.at}）`,
 		),
+		...docs.apart.map((what) => `${at}  ${what}`),
+		...docs.old.map((part) => `${at}  ${again(part)}`),
 		...(recorded ? [] : [`${at}  ${recordOf(language)} が古いままです。npm run translations で書き直します`]),
 	];
 }
@@ -222,7 +285,7 @@ export function problems() {
 		}
 		if (language.published) wrong.push(...behind(language));
 	}
-	return wrong;
+	return [...wrong, ...astray()];
 }
 
 /** For text() and html(): each identifier, with the values that its text has to be given. */
@@ -250,7 +313,7 @@ export const locales = (): AstroIntegration => ({
 			// Not in the error: Astro takes a "window" in it, as in home-free-windows, for the browser's, and explains that.
 			logger.error(all);
 			throw new Error(
-				"src/locales/ の文を直して、もう一度実行してください（書き方は README の「サイトの文を編集する」）",
+				"src/locales/ と docs/ の文を直して、もう一度実行してください（書き方は README の「サイトの文を編集する」と「Docs を編集する」）",
 			);
 		},
 		"astro:config:done": ({ injectTypes }) => {

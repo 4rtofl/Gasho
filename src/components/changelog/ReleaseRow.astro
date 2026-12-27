@@ -7,6 +7,7 @@
 import Plus from "@lucide/astro/icons/plus";
 import { type Author, authors } from "../../authors.ts";
 import { text } from "../../texts.ts";
+import Said from "../Said.astro";
 import Changes from "./Changes.astro";
 import type { Release } from "./releases.ts";
 
@@ -17,7 +18,7 @@ interface Props {
 	by: Author[];
 }
 const { id, version, release, by } = Astro.props;
-const { summary, major, added = [], fixed = [], internal } = release;
+const { summary, major, added, fixed, internal } = release;
 const changes = added.length + fixed.length;
 const between = text("common-between");
 const aside = { count: internal?.refs.length ?? 0, names: internal?.by.join(between) ?? "" };
@@ -27,14 +28,14 @@ const aside = { count: internal?.refs.length ?? 0, names: internal?.by.join(betw
 	by.length === 0 ? (
 		<div class="row" id={id}>
 			<span class="version">{version}</span>
-			<span class="nothing">{summary}</span>
+			<span class="nothing"><Said {...summary} marked /></span>
 		</div>
 	) : (
 		<details id={id} class:list={{ major }}>
 			<summary class="row">
 				{by.map((author) => <span class="dot" style={`--line-number: ${authors.indexOf(author)}`} aria-hidden="true" />)}
 				<span class="version">{version}</span>
-				<span class="summary">{summary}</span>
+				<span class="summary"><Said {...summary} marked /></span>
 				{changes > 1 && <span class="more">{text("changelog-more", { count: changes - 1 })}</span>}
 				<span class="by">{by.join(between)}</span>
 				<Plus size={16} />

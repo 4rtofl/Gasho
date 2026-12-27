@@ -9,7 +9,7 @@ import Asks from "../../window/Asks.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
-import { WINDOW } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Settings from "../kit/Settings.astro";
@@ -36,7 +36,7 @@ const fields = [
 	scenes={scenes}
 	still={still}
 	size={WINDOW}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-ayu-dark-film")}
 >
 	{
@@ -176,5 +176,11 @@ const fields = [
 		background: var(--raised);
 		color: var(--soft);
 		font-size: calc(12.5 * var(--u));
+	}
+	/* Its tab has the same name, and the table is long. */
+	@container (max-width: 560px) {
+		.fill :global(.header) {
+			display: none;
+		}
 	}
 </style>

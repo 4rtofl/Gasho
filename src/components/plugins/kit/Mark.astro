@@ -66,5 +66,9 @@ const { says, name, middle = 50, room = 4, beside } = Astro.props;
 		:global(.film[data-ready]) .beside {
 			bottom: calc(var(--room) * var(--u));
 		}
+		/* There, the buttons on the right take more of the width than the title on the left. */
+		.mark:not(.above, .below) b {
+			left: calc(var(--middle) - 6%);
+		}
 	}
 </style>

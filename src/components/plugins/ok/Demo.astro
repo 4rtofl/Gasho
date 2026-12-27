@@ -8,6 +8,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
+import { PHONE } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
@@ -31,7 +32,7 @@ const [first, second, third] = pages.map(({ when }) => when);
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-ok-film")}
 >
 	<Window worktree="update-deps" states={{ "update-deps": states }}>
@@ -180,11 +181,14 @@ const [first, second, third] = pages.map(({ when }) => when);
 			left: calc(-40 * var(--u));
 			width: calc(330 * var(--u));
 		}
-		/* Here, the numbers take two lines. */
+		/* Here, the numbers take a line each: beside the first one. */
 		.key {
-			top: 68.4%;
-			left: 10.5%;
+			top: 53%;
+			left: 80%;
 			width: 46px;
+		}
+		.queue small {
+			font-size: var(--least);
 		}
 	}
 </style>

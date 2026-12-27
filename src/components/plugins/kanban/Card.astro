@@ -79,7 +79,7 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	}
 	small {
 		color: #737373;
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least, 0px));
 		white-space: nowrap;
 	}
 	.title {
@@ -91,7 +91,7 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	.branch {
 		color: #737373;
 		font-family: var(--mono);
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least, 0px));
 	}
 	.wraps {
 		--height: 142;
@@ -99,7 +99,7 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	.why {
 		overflow: hidden;
 		color: #a1a1a1;
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least, 0px));
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -118,7 +118,7 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 		border-radius: calc(10 * var(--u));
 		background: #ffffff0f;
 		color: #a1a1a1;
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least, 0px));
 		line-height: calc(20 * var(--u));
 		white-space: nowrap;
 	}
@@ -146,12 +146,22 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	@container (max-width: 560px) {
 		.card:not(.brief) {
 			--height: 142;
+			padding-inline: calc(8 * var(--u));
+		}
+		.chips span {
+			padding-inline: calc(6 * var(--u));
+		}
+		.chips :global(svg) {
+			display: none;
 		}
 		.from-left {
-			--way: calc(-262 * var(--u)) calc(150 * var(--u));
+			--way: calc(-199 * var(--u)) calc(150 * var(--u));
+		}
+		.from-agent {
+			--way: calc(-199 * var(--u)) 0;
 		}
 		.from-right {
-			--way: calc(262 * var(--u)) 0;
+			--way: calc(199 * var(--u)) 0;
 		}
 	}
 	:global([data-playing]) .arrives {

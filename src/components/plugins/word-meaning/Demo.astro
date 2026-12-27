@@ -6,7 +6,7 @@
 import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Answer from "../kit/Answer.astro";
-import { WINDOW } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
@@ -23,7 +23,7 @@ const conflict = html("plugins-word-meaning-conflict", { word: "|" }).split("|")
 	scenes={scenes}
 	still={still}
 	size={WINDOW}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-word-meaning-film")}
 >
 	<Window worktree="contact-form">

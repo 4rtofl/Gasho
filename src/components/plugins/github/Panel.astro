@@ -97,7 +97,7 @@ Error: Process completed with exit code 1.`;
 				<div>
 					{text("plugins-github-run-utc")}
 					<small>
-						<span class="run">CI #83</span><code>feat/sign-up</code><span>Pull request</span>
+						<span class="run">CI #83</span><code>feat/sign-up</code><span class="by">Pull request</span>
 						<span class="wait" {...running}>{text("app-running")}</span><span {...passed}>{text("plugins-github-passed")}</span><span {...passed}>{text("plugins-github-seconds", { count: 33 })}</span>
 					</small>
 				</div>
@@ -109,7 +109,7 @@ Error: Process completed with exit code 1.`;
 						<div>
 							{title}
 							<small>
-								<span class="run">CI #{number}</span><code>{branch}</code><span>{by}</span>
+								<span class="run">CI #{number}</span><code>{branch}</code><span class="by">{by}</span>
 								<span class:list={{ bad: failed }}>{failed ? text("plugins-github-failed") : text("plugins-github-passed")}</span><span>{text("plugins-github-seconds", { count: took })}</span><span {...during(["runs", "list"])}>{ago}</span><span {...during(["list"])}>{later}</span>
 							</small>
 						</div>
@@ -310,12 +310,26 @@ Error: Process completed with exit code 1.`;
 		border-radius: calc(10 * var(--u));
 		background: #060606;
 		color: #e5e5e5;
-		font: calc(11.5 * var(--u)) / 1.6 var(--mono);
+		font: max(calc(11.5 * var(--u)), var(--least)) / 1.6 var(--mono);
 	}
 	@container (max-width: 560px) {
 		.near {
 			left: calc(-16 * var(--u));
 			width: auto;
+		}
+		.by,
+		.filters .this,
+		.job:not(:has(.steps)) {
+			display: none;
+		}
+		.filters {
+			white-space: nowrap;
+		}
+		pre {
+			white-space: pre-wrap;
+		}
+		code {
+			font-size: var(--least);
 		}
 	}
 </style>

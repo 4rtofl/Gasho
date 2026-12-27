@@ -12,6 +12,7 @@ import Asks from "../../window/Asks.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Dot from "../kit/Dot.astro";
+import { PHONE } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
 import { story } from "./film.ts";
@@ -47,7 +48,7 @@ const works = during(["allowed"]);
 	scenes={scenes}
 	still={still}
 	size={[1400, 720]}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-session-list-rewind-film")}
 >
 	<Window narrow>
@@ -158,6 +159,21 @@ const works = during(["allowed"]);
 	@container (max-width: 560px) {
 		.request:has(~ .up:not([hidden])) {
 			display: none;
+		}
+		/* Beside the list, there is less room than on the other screens. */
+		.screen {
+			--session-side: 14;
+		}
+		.screen :global(.title) {
+			font-size: calc(16 * var(--u));
+		}
+		.screen :global(.now.appears) {
+			gap: calc(10 * var(--u));
+			padding-inline: calc(12 * var(--u));
+		}
+		.kit-tabs {
+			gap: calc(14 * var(--u));
+			padding-inline: calc(14 * var(--u));
 		}
 	}
 	.up {

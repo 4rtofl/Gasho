@@ -311,10 +311,16 @@ const { why } = Astro.props;
 	}
 	@media (max-width: 560px) {
 		.screen {
-			--across: 540;
+			--across: 510;
+		}
+		.window :is(.title, .label) {
+			font-size: calc(18 * var(--u));
+		}
+		.window .wrong {
+			font-size: calc(17 * var(--u));
 		}
 		.pointer {
-			--x: 662;
+			--x: 648;
 			--y: 390;
 		}
 	}

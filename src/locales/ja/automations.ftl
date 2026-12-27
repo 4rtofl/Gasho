@@ -39,28 +39,30 @@ automations-make-choices = 条件
 automations-make-command = 会話の代わりに、コマンドで作る
 
 # For every trigger: its conditions, what to send to have a Reaction for each (-text), and in the command the name of the
-# Reaction (-title) and what it sends (-prompt).
+# Reaction (-title) and what it sends (-prompt). A -text and its -prompt ask for the same.
 automations-review = PR へのレビュー
 automations-review-changes = 変更の要求（Request changes）
 automations-review-changes-text = { $repository } の PR に { $author } が Request changes のレビューを付けたら、<br>その PR の worktree で、指摘を読んで、必要なものを修正して返信して
 automations-review-approved = 承認
-automations-review-approved-text = { $repository } の PR を { $author } が承認したら、<br>その PR の worktree で、指摘を読んで、必要なものを修正して返信して
+automations-review-approved-text = { $repository } の PR を { $author } が承認したら、<br>その PR の worktree で、コメントを読んで、提案があれば修正して
+automations-review-approved-prompt = PR #{ $number } を承認したレビューのコメントを読んで、提案があれば修正して
 automations-review-any = どの判定でも
 automations-review-any-text = { $repository } の PR に { $author } がレビューを付けたら、<br>その PR の worktree で、指摘を読んで、必要なものを修正して返信して
 automations-review-prompt = PR #{ $number } に付いたレビューを読んで、必要なものを修正して返信して
 automations-asked = レビューの依頼
 automations-asked-me = 自分への依頼
 automations-asked-me-text = { $repository } で自分がレビューを依頼されたら、<br>~/my-app で、差分を読んで、確認する点をまとめて
-automations-asked-anyone = 全員への依頼
+automations-asked-anyone = 誰かへの依頼
 automations-asked-anyone-text = { $repository } で誰かがレビューを依頼されたら、<br>~/my-app で、差分を読んで、確認する点をまとめて
 automations-asked-prompt = PR #{ $number } の差分を読んで、確認する点をまとめて
 automations-checks = PR の CI の終了
 automations-checks-failure = 失敗
-automations-checks-failure-text = { $repository } の PR の CI が失敗したら、<br>その PR の worktree で、結果を確認して、問題があれば修正して
+automations-checks-failure-text = { $repository } の PR の CI が失敗したら、<br>その PR の worktree で、原因を調べて修正して
 automations-checks-success = 成功
-automations-checks-success-text = { $repository } の PR の CI が成功したら、<br>その PR の worktree で、結果を確認して、問題があれば修正して
+automations-checks-success-text = { $repository } の PR の CI が成功したら、<br>その PR の worktree で、変更をまとめて、レビューを頼む文を書いて
+automations-checks-success-prompt = PR #{ $number } の変更をまとめて、レビューを頼む文を書いて
 automations-checks-title = CI の結果
-automations-checks-prompt = PR #{ $number } の CI の結果を確認して、問題があれば修正して
+automations-checks-prompt = PR #{ $number } の CI が失敗した原因を調べて修正して
 automations-comment = コメントの投稿
 automations-comment-issue-text = { $repository } の Issue に { $author } がコメントしたら、<br>~/my-app で、コメントを読んで、返信の案を書いて
 automations-comment-pull-text = { $repository } の PR に { $author } がコメントしたら、<br>~/my-app で、コメントを読んで、返信の案を書いて

@@ -70,7 +70,7 @@ const Demo = demos.get(id);
 const More = mores.get(id);
 const {
 	wide: [down, right = 50],
-	phone,
+	phone: [below, along = 50],
 } = buttons[id];
 ---
 
@@ -90,7 +90,7 @@ const {
 			</div>
 		</div>
 
-		{Demo && <div class="demo" style={`--wide: ${down}%; --right: ${right}%; --phone: ${phone}%`}><Demo /></div>}
+		{Demo && <div class="demo" style={`--wide: ${down}%; --right: ${right}%; --phone: ${below}%; --along: ${along}%`}><Demo /></div>}
 
 		{More && <More />}
 
@@ -328,7 +328,7 @@ const {
 			--above: min(var(--phone), 100% - 70px);
 		}
 		.demo :global(button.start > span) {
-			left: 50%;
+			left: var(--along);
 		}
 	}
 </style>

@@ -6,6 +6,7 @@
 import MessagesSquare from "@lucide/astro/icons/messages-square";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
+import { PHONE } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Window from "../kit/Window.astro";
 import { story, WIDTH } from "./film.ts";
@@ -18,7 +19,7 @@ const { scenes, still } = story();
 	scenes={scenes}
 	still={still}
 	size={[WIDTH, 720]}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-conversession-film")}
 >
 	<Window item={{ icon: MessagesSquare, label: "Conversession" }}>

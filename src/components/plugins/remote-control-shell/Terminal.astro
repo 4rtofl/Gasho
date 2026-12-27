@@ -153,4 +153,11 @@ const lines: { when: When; html: string }[] = [
 			opacity: 0;
 		}
 	}
+	/* As a terminal goes to the next line: at its edge, also in a word. */
+	@container (max-width: 560px) {
+		.terminal {
+			white-space: pre-wrap;
+			word-break: break-all;
+		}
+	}
 </style>

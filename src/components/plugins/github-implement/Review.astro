@@ -160,7 +160,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	.diff {
 		border-bottom: 1px solid var(--edge);
 		background: var(--paper);
-		font: calc(11 * var(--u)) / calc(20 * var(--u)) var(--mono);
+		font: max(calc(11 * var(--u)), var(--least)) / calc(20 * var(--u)) var(--mono);
 		white-space: pre;
 	}
 	.diff i {
@@ -194,6 +194,26 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	@container (max-width: 560px) {
 		.comment {
 			display: none;
+		}
+		.thread :global(code) {
+			font-size: var(--least);
+		}
+		/* The end of a long line goes below its start, right of the numbers. */
+		.diff {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+		.diff p {
+			padding-left: calc(62 * var(--u));
+			text-indent: calc(-62 * var(--u));
+		}
+		.diff i {
+			width: calc(24 * var(--u));
+			padding-right: calc(4 * var(--u));
+			text-indent: 0;
+		}
+		.diff i:nth-child(3) {
+			width: calc(14 * var(--u));
 		}
 	}
 </style>

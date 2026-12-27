@@ -31,7 +31,7 @@ const states: Is[] = [
 	scenes={scenes}
 	still={still}
 	size={[1400, 600]}
-	phone={[668, 920]}
+	phone={[410, 640, 670]}
 	label={text("plugins-make-film")}
 >
 	<div class="editor" style={asStyle(themes.gasho)}><Editor /></div>
@@ -115,12 +115,12 @@ const states: Is[] = [
 		.editor {
 			inset: 0 0 auto;
 			width: 100%;
-			height: calc(436 * var(--u));
+			height: calc(328 * var(--u));
 			border-right: 0;
 			border-bottom: 1px solid var(--edge);
 		}
 		.app {
-			inset: calc(436 * var(--u)) 0 0;
+			inset: calc(328 * var(--u)) 0 0;
 		}
 		.near {
 			top: calc(80 * var(--u));
@@ -128,8 +128,17 @@ const states: Is[] = [
 		.shifted {
 			left: 0;
 		}
-		.app :global(.composer) {
+		/* The code, the terminal and what comes of them are all there at once: of the app, only the conversation. */
+		.app :global(:is(.header, .composer)) {
 			display: none;
+		}
+		.app :global(.answer) {
+			margin-top: calc(12 * var(--u));
+			padding: calc(14 * var(--u)) calc(18 * var(--u));
+		}
+		/* The buttons stay in the picture below it. */
+		.app :global(:is(.now.appears, .activity)) {
+			margin-block: calc(10 * var(--u)) calc(4 * var(--u));
 		}
 	}
 </style>

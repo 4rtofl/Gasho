@@ -334,7 +334,7 @@ const merged = during(["merged"]);
 		border: 1px solid #262626;
 		border-radius: calc(4 * var(--u));
 		color: var(--soft);
-		font: 400 calc(10 * var(--u)) / calc(16 * var(--u)) var(--mono);
+		font: 400 max(calc(10 * var(--u)), var(--least)) / calc(16 * var(--u)) var(--mono);
 	}
 
 	.side {
@@ -443,7 +443,7 @@ const merged = during(["merged"]);
 		border-radius: calc(3 * var(--u));
 		background: var(--text);
 		color: #171717;
-		font: 700 calc(10 * var(--u)) / 1 var(--app-font);
+		font: 700 max(calc(10 * var(--u)), var(--least)) / 1 var(--app-font);
 	}
 	.end {
 		display: flex;
@@ -455,10 +455,26 @@ const merged = during(["merged"]);
 	@container (max-width: 560px) {
 		.pull {
 			grid-template-columns: minmax(0, 1fr);
+			padding-inline: calc(16 * var(--u));
+		}
+		.merge:has(> .kit-button + .kit-button) > .mark {
+			display: none;
+		}
+		.main:has(> .read:not([hidden])) {
+			translate: 0 calc(-304 * var(--u));
 		}
 		.side,
-		.actions {
+		.actions,
+		.row > :first-child,
+		.lines,
+		.tabs em,
+		.tabs :global(svg) {
 			display: none;
+		}
+		code,
+		.cleanup :global(code),
+		.also :global(code) {
+			font-size: var(--least);
 		}
 	}
 </style>

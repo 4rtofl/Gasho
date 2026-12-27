@@ -437,7 +437,7 @@ const findings = [
 		border-radius: calc(10 * var(--u));
 		background: #262626;
 		color: #d4d4d4;
-		font: 500 calc(11 * var(--u)) var(--app-font);
+		font: 500 max(calc(11 * var(--u)), var(--least)) var(--app-font);
 		white-space: nowrap;
 	}
 	.verdict i {
@@ -510,7 +510,7 @@ const findings = [
 	.menu small {
 		display: block;
 		padding: calc(4 * var(--u)) calc(10 * var(--u));
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least));
 	}
 	.menu p {
 		display: block;
@@ -653,6 +653,9 @@ const findings = [
 		.toast {
 			display: flex;
 		}
+		.toast u {
+			white-space: nowrap;
+		}
 		.top .kit-button,
 		.top p,
 		.text .soft:not(code),
@@ -663,8 +666,15 @@ const findings = [
 			left: 0;
 			width: 100%;
 		}
-		.worktree {
+		.worktree,
+		.section {
 			flex-wrap: wrap;
+		}
+		.section > b {
+			width: 100%;
+		}
+		code {
+			font-size: var(--least);
 		}
 		.panel {
 			position: absolute;

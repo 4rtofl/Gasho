@@ -159,6 +159,8 @@ const menu: { icon: Icon; label: string }[] = [
 		--soft: var(--w-soft);
 		--primary: var(--w-primary);
 		--on-primary: var(--w-on-primary);
+		/* The room beside a conversation (Session.astro) and in its answers. */
+		--session-side: 24;
 		position: absolute;
 		inset: 0;
 		display: flex;
@@ -308,11 +310,18 @@ const menu: { icon: Icon; label: string }[] = [
 		height: 50%;
 	}
 	@container (max-width: 560px) {
+		.app {
+			--session-side: 16;
+		}
 		.sidebar:not(.narrow) {
 			display: none;
 		}
 		.narrow {
-			width: calc(204 * var(--u));
+			width: calc(172 * var(--u));
+		}
+		/* What the plugin changes is the list: most of the menu makes room for it. */
+		.narrow :is(.account, .menu + .menu:has(+ .menu)) {
+			display: none;
 		}
 	}
 </style>

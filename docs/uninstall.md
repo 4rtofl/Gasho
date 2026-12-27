@@ -22,7 +22,17 @@ Gasho のプログラムを停止し、ファイルを削除する手順です�
 
 `gasho-daemon` をインストールしたマシンごとに実行します。
 
-まず、Claude Code の設定から Gasho の hooks を削除します。`~/.claude/settings.json` を開き、`hooks` のうち、`command` に `gasho-daemon` を含む項目を削除してください。`gasho-daemon hooks install` が作成したバックアップは、同じフォルダーの `settings.json.gasho-backup-…` にあります。
+まず、Claude Code の設定 `~/.claude/settings.json` を開き、`hooks` の各イベントから、`command` に `gasho-daemon` を含む次のような項目を削除します。
+
+```json
+{ "hooks": [{
+  "type": "command",
+  "command": "/…/gasho-daemon hooks relay http://…/hooks",
+  "timeout": 5
+}] }
+```
+
+変更前のバックアップは、同じフォルダーの `settings.json.gasho-backup-…` にあります。
 
 Antigravity を使用していた場合は、`gasho-daemon` が自動で追加した hook も削除します。
 

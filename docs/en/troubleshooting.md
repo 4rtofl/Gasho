@@ -24,7 +24,7 @@ On the machine that runs the agents, run this command.
 gasho-daemon doctor
 ```
 
-It checks the registration, the connection to the Gasho server, Claude Code, hooks, and so on, and lists the results. Look at the items with `✗` or `!`. What to do about each is after the `→` below it.
+It lists the results for the registration, the connection, hooks, and so on. Look at the items with `✗` or `!`. What to do about each is after the `→` below it.
 
 - `✗`: You need to fix it. But if you only use Codex, you can leave the `✗` for Claude Code as it is
 - `!`: You can’t use the feature named after the `→`. If you don’t need it, there’s nothing to do. For `! daemon`, run `gasho-daemon service install` in the terminal where you usually run `claude`, to start `gasho-daemon`
@@ -56,11 +56,11 @@ For the log of the Gasho server, go to its machine and use `gasho-hub` instead o
 
 ### 「接続できませんでした: …」 (Couldn’t connect)
 
-The error message of `ssh` is after the “:”. You can’t enter a password in the installer, so make sure that this computer can connect with `ssh` without one.
+The error message of `ssh` is after the “:”.
 
 | Message after the “:” | What to do |
 | --- | --- |
-| Contains `Permission denied` | Set up a key to connect with ([how to do it](daemon-setup.md#set-up-an-ssh-key)). If the key has a passphrase, add it to ssh-agent |
+| Contains `Permission denied` | If you chose the machine from the list, the installer may be connecting with the user name of your computer. Add `<user>@<address>` with “+”. If it still appears, [set up a key to connect with](daemon-setup.md#set-up-an-ssh-key) |
 | `Host key verification failed.` | The machine’s key has changed since you last connected. Only if you know why, such as a reinstalled OS, delete the old key with `ssh-keygen -R <address>`, and connect again with `ssh` |
 | Contains `timed out` or `refused` | Check that the machine is on, and that the address and port are right |
 
@@ -72,7 +72,7 @@ With “+”, you can only add machines that this computer has connected to befo
 
 The app is installed, but it couldn’t be registered. When you install the Gasho server on a VPS or another machine outside your LAN, it doesn’t accept connections from this computer by default. Do steps 1 to 3 of [Connect with Tailscale](hub-setup.md#connect-with-tailscale), and open the app. Enter `http://<Tailscale address>:7742` with “Change (変更)” next to “Server (接続先サーバー)”, and register with a code from `gasho-hub pair`.
 
-If it says 「入れられませんでした: gasho-hub につながりません: …」 (couldn’t connect to gasho-hub), also check the firewall of the Gasho server’s machine. To connect from the same LAN, allow port 7742.
+If it says 「入れられませんでした: gasho-hub につながりません: …」 (couldn’t connect to gasho-hub) and you’re on the same LAN, allow port 7742 in the firewall of the Gasho server’s machine.
 
 ### 「Gasho サーバーに登録できませんでした: …」 (Couldn’t register with the Gasho server)
 
@@ -95,7 +95,7 @@ Add `/api/health` to the end of the “Server URL” (for example, `http://192.1
 
 ### It connects at home, but not when you’re away
 
-The “Server URL (サーバー URL)” is an address in your home LAN (such as `192.168.…`). With Tailscale, you can also connect while away. Set up the Gasho server as in [Connect with Tailscale](hub-setup.md#connect-with-tailscale), change “Server URL” in the app to `http://<Tailscale address>:7742`, and click “Reconnect (再接続)”. The field appears when you reopen the app while it can’t connect. You don’t need to register it again.
+The “Server URL (サーバー URL)” is an address in your home LAN (such as `192.168.…`). Follow [Connect with Tailscale](hub-setup.md#connect-with-tailscale) to connect while away, too. You don’t need to register it again.
 
 ### 「この端末は登録されていません。」 (This device isn’t registered)
 
@@ -106,7 +106,7 @@ The registration was canceled, or the app is connected to a different Gasho serv
 
 ### 「コードが正しくないか、使用済みか、期限が切れています。」 (The code is wrong, already used, or expired)
 
-A registration code is valid for 10 minutes and works only once. You can’t use the code you used for a machine to register the app. Get a new one with `gasho-hub pair`.
+A registration code is valid for 10 minutes and works only once. Get a new one with `gasho-hub pair`.
 
 If it says 「試行が多すぎます。」 (too many attempts), wait a few minutes before you enter it again.
 
@@ -134,7 +134,7 @@ Stop that program, then run `gasho-hub service install`.
 
 ### 「working server がオフラインです。」 (The working server is offline)
 
-A working server is a machine that runs agents. Its `gasho-daemon` isn’t connected to the Gasho server. You also see this while the machine is asleep. If the machine is on, run `gasho-daemon doctor` on it.
+The `gasho-daemon` on a machine that runs agents (a working server) isn’t connected to the Gasho server. You also see this while the machine is asleep. If the machine is on, run `gasho-daemon doctor` on it.
 
 | What it shows | What to do |
 | --- | --- |
@@ -152,19 +152,13 @@ gasho-daemon register \
   --server http://<Gasho server>:7742 --code <registration code>
 ```
 
-You also get this message if you registered with a version of the installer up to 1.128.0.
-
 ### “could not register gasho-senju with …”
 
 If the port in the URL of the message is 7740, the cause is the same as above. Install Gasho Senju again with the latest installer, or with port 7742 in the [command that installs it](screen.md#install-it).
 
 ### It goes offline when you log out (Linux)
 
-Run this command once, and `gasho-daemon` keeps running after you close the SSH connection.
-
-```sh
-loginctl enable-linger
-```
+Run `loginctl enable-linger` once, and it keeps running after you close the SSH connection.
 
 ### “command not found: gasho-daemon”
 
@@ -206,29 +200,15 @@ The session is working normally. To use those MCP servers, go to the folder in t
 
 ### Environment variables don’t reach the session
 
-Environment variables that you `export` in your shell aren’t passed to sessions started by Gasho. Only certain ones are, such as `PATH`, `HOME`, `SHELL`, and `LANG`.
+Environment variables that you `export` in your shell, and options you used in the terminal, such as `--add-dir`, aren’t passed to sessions started by Gasho. Only certain variables are, such as `PATH`, `HOME`, `SHELL`, and `LANG`. [Write them](terminal.md#before-you-move-it) in `~/.claude/settings.json`.
 
-Write the environment variables that Claude Code needs under `env` in `~/.claude/settings.json`, or in the repository’s `.claude/settings.json`.
-
-```json
-{
-  "env": {
-    "NODE_ENV": "development"
-  }
-}
-```
-
-Options you used in the terminal, such as `--add-dir`, aren’t passed either. Write the folders of `--add-dir` in the same file, as `additionalDirectories` under `permissions`.
-
-The repository’s `.claude/settings.json` gets committed, so write keys and tokens in `~/.claude/settings.json` or `.claude/settings.local.json`.
+You can also write them in the repository’s `.claude/settings.json`, but that file gets committed, so write keys and tokens in `.claude/settings.local.json`.
 
 ## A session isn’t in the list
 
 ### Conversations are gone from the list after you restart the machine
 
-When you restart a machine that runs agents, the Claude Code sessions that were running disappear from the list. The records of the conversations are still there. Open the worktree, and choose the conversation under “Reopen a past conversation (過去の会話を開き直す)” to the left of the tabs to continue it. Prompts that were waiting to be sent are lost, so send them again.
-
-Sessions with Codex, Antigravity, and Qwen Code, and suspended sessions, stay in the list after a restart.
+[Claude Code sessions that were running](daemon-setup.md#when-a-machine-or-a-program-stops) disappear from the list. The records of the conversations are still there. Open the worktree, and choose the conversation under “Reopen a past conversation (過去の会話を開き直す)” to the left of the tabs to continue it. Send prompts that were waiting to be sent again.
 
 ### A repository or worktree isn’t in the sidebar
 
@@ -238,15 +218,7 @@ Open “Filter and group (絞り込みと分け方)” to the right of “worktr
 
 ### Permission requests and plan approvals don’t appear in the app
 
-Run this command on the machine that runs the agents. Do the same if `doctor` shows `!` or `✗` for hooks.
-
-```sh
-gasho-daemon hooks install
-```
-
-It adds Gasho’s hooks to Claude Code’s settings, `~/.claude/settings.json`. Your other hooks don’t change. The file as it was is kept as `settings.json.gasho-backup-<date and time>` in the same folder.
-
-If they still don’t appear in a running session, start a new session and check there.
+Run [`gasho-daemon hooks install`](daemon-setup.md#get-permission-requests-and-notifications-in-the-app) on the machine that runs the agents. Do the same if `doctor` shows `!` or `✗` for hooks. If they still don’t appear in a running session, start a new session and check there.
 
 ### 「この質問は Gasho に届かなかったため、Gasho からは答えられません。ターミナルで答えてください。」 (This question didn’t reach Gasho, so answer it in the terminal)
 
@@ -305,9 +277,7 @@ This appears, for example, when the app can’t write to its own folder. [Downlo
 
 This happens on a Mac that has used `gasho-daemon` since before version 1.111.1, if you haven’t logged out since. After every update, macOS takes it for a different program.
 
-Run `gasho-daemon service install` once in the terminal where you usually run `claude`. From then on, macOS sees it as the same program after an update. You’re asked once more for each folder after this, so allow it.
-
-This restarts `gasho-daemon`. Work continues, but you can’t answer plans waiting for approval in the app anymore. Answer them before you run it.
+Answer any plans waiting for approval, and run `gasho-daemon service install` once in the terminal where you usually run `claude`. From then on, macOS sees it as the same program after an update. You’re asked once more for each folder after this, so allow it.
 
 ### Work stops in agents other than Claude Code when you update gasho-daemon
 

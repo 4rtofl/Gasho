@@ -12,26 +12,40 @@ The program you install on machines that run agents. It starts sessions with Cla
 
 It runs on macOS (Apple silicon) and Linux (x86_64). In the app, a machine with `gasho-daemon` is called a “working server”.
 
-## Install it
+## Add a machine
 
-First, get a registration code on the [Gasho server](hub-setup.md) (`gasho-hub pair`). Then run this command on the machine that will run the agents.
+Install your first machine with the [quick start](getting-started.md) or the [installer](https://gasho.app/en/download/#installer). From the second machine on, follow these steps in order.
 
-```sh
-curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
-  sh -s -- --server http://<Gasho server>:7742 \
-  --code <registration code>
-```
+1. On the machine you’re adding, install git, curl, and the agents you use, and [log in to the agents](#log-in-to-the-agents)
+2. On the Gasho server’s machine, run `gasho-hub pair` to get a registration code (valid for 10 minutes)
+3. On the machine you’re adding, run this command
 
-Once it’s registered, it starts in the background. After you restart the machine, it starts by itself when you log in.
+   ```sh
+   curl -fsSL https://gasho.4rtofl.org/daemon/install.sh |
+     sh -s -- --server http://<Gasho server>:7742 \
+     --code <registration code>
+   ```
+
+   For `<Gasho server>`, enter the address of the Gasho server’s machine
+
+   - **On the same LAN**: Run `ifconfig` on the Gasho server’s machine (`ip -4 addr` on Linux), and use the address after `inet` that looks like `192.168.…` or `10.…`
+   - **Outside the LAN, such as a VPS**: First do steps 1 to 3 of [Connect with Tailscale](hub-setup.md#connect-with-tailscale), and use the Tailscale address you see there
+4. On the machine you’re adding, open a new terminal and run `gasho-daemon hooks install` to [get permission requests and notifications in the app](#get-permission-requests-and-notifications-in-the-app)
+5. In the app, click “Add repository (リポジトリを追加)” <!-- icon: folder-plus -->and choose a repository on the machine you added. If there’s none yet, get one with “Clone from GitHub… (GitHub から clone…)”, which needs the [GitHub CLI](#check-the-setup) on that machine
+
+Once it’s registered, `gasho-daemon` starts in the background. After you restart the machine, it starts by itself when you log in.
 
 - The app shows the machine’s host name. To show another name, add `--name <name>`
 - On Linux, run `loginctl enable-linger` once, and it keeps running while you’re logged out
-- Without a registration code, only the `gasho-daemon` command is installed. To register and start it later, run `gasho-daemon register --server <URL> --code <code>`
-- For when you can use `http://`, see [URLs for connecting](hub-setup.md#urls-for-connecting). To connect to a public IP address over `http://`, you have to add `--allow-http`, or it can’t be registered
+- To connect to a public IP address over `http://`, you have to add `--allow-http`. The traffic [isn’t encrypted](hub-setup.md#urls-for-connecting)
 
 ## Use the installer
 
-The [installer](https://gasho.app/en/download/#installer) connects from your computer over `ssh`, and installs `gasho-daemon`, the Gasho server, and the app together. Open it again later to add what is missing, or to update everything at once.
+The [installer](https://gasho.app/en/download/#installer) connects from your computer over `ssh`, and installs `gasho-daemon`, the Gasho server, and the app together.
+
+Open it again later to update everything at once, or to add machines and anything that is missing. Add `<user>@<address>` under “Add a machine (マシンを足す)”, and click “Install (インストール)” under “Daemon”. That does steps 2 and 3 of [Add a machine](#add-a-machine).
+
+If you installed your first machine with commands, add the second one with commands, too. The first time you open the installer, you can’t skip installing the Gasho server.
 
 ### Set up an SSH key
 
@@ -52,25 +66,30 @@ type $env:USERPROFILE\.ssh\id_ed25519.pub |
 ```
 
 - If the key has a passphrase, add it to ssh-agent
-- After that, connect once with `ssh <user>@<address>`. The installer only lists machines you’ve connected to before
+- After that, connect once with `ssh <user>@<address>`. The installer can only add machines you’ve connected to before
+
+If your VPS provider gave you a key file, write this in `~/.ssh/config` on your computer (`%USERPROFILE%\.ssh\config` on Windows) instead of running the commands above.
+
+```text
+Host vps
+  HostName <address>
+  User <user>
+  IdentityFile ~/.ssh/<key file>
+```
+
+On Mac and Linux, also run `chmod 600 ~/.ssh/<key file>`. Once you’ve connected with `ssh vps`, you can add `vps` with “+” in the installer. After you set up Tailscale, change `HostName` to the Tailscale address, and connect once more.
 
 ## Check the setup
 
-When the installation finishes, and when you run `gasho-daemon doctor`, a list shows whether everything it needs is there.
-
-| Mark | Meaning |
-| --- | --- |
-| `✓` | OK |
-| `!` | You can’t use the feature named there. If you don’t need it, there’s nothing to do (for `! daemon`, you need to start it) |
-| `✗` | You need to fix it |
+When the installation finishes, and when you run `gasho-daemon doctor`, a list shows whether these are there. For what `✗` and `!` mean, and where the log is, see [Troubleshooting](troubleshooting.md#what-to-check-first).
 
 | What it needs | What for |
 | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/overview) | Running agents, and writing conversation headings. Start `claude` and log in. You can start Codex sessions without Claude Code, but they have no headings, and this item stays `✗` |
+| Claude Code | Running agents, and writing conversation headings |
 | `git` | The branch graph, and the list of worktrees |
 | [GitHub CLI](https://cli.github.com/) (`gh`) | Opening PRs, cloning from GitHub, [automations](automations.md), the list of [plugins](plugins.md), and showing information about issues and PRs. Log in with `gh auth login` |
 | Node.js 24 or later | The part of plugins made with TypeScript that runs on this machine |
-| hooks | Notifications, and answering permission requests and plan approvals (see [Get permission requests and notifications in the app](#get-permission-requests-and-notifications-in-the-app)) |
+| hooks | [Notifications, and answering permission requests and plan approvals](#get-permission-requests-and-notifications-in-the-app) |
 
 ## Log in to the agents
 
@@ -83,7 +102,7 @@ On the machine that runs the agents, install and log in to the ones you use.
 | [Antigravity](https://antigravity.google/) | Log in with `agy acp --login` |
 | [Qwen Code](https://github.com/QwenLM/qwen-code) | Write the models you use and where to connect in `~/.qwen/settings.json` ([example, in Japanese](https://github.com/4rtofl/Gasho.Daemon/blob/main/docs/qwen-code.md)) |
 
-Claude Code writes the conversation headings. If you only use other agents, install Claude Code as well to get headings. For what each agent supports, see [Differences between agents](agents.md).
+If you only use other agents, install Claude Code as well to get conversation headings. For what each agent supports, see [Differences between agents](agents.md).
 
 ## Get permission requests and notifications in the app
 
@@ -96,14 +115,13 @@ gasho-daemon hooks install
 - It adds settings to `~/.claude/settings.json`, and keeps a backup of the file as it was
 - To see what will be added, run `gasho-daemon hooks print` first
 - Running sessions pick it up within a few seconds
-- You can answer questions in the app without running this command
-- Notifications and permission requests from Codex, Antigravity, and Qwen Code reach the app without hooks
+- You don’t need this to answer questions, or for notifications and permission requests from Codex, Antigravity, and Qwen Code
 - You don’t get notifications for `claude` conversations you started in the terminal, and their permission requests appear in the terminal as before. But the first 300 characters of each prompt and reply are kept for 7 days in the Gasho server’s record of actions
 - Claude Code works as usual while `gasho-daemon` is stopped
 
 ## Add accounts
 
-Claude Code, Codex, and Antigravity run with the account that is logged in on the machine. To use another account, add it on the “Account (アカウント)” screen of the app. For how to switch, see [Use several accounts](usage.md#use-several-accounts).
+Besides the account that is logged in on the machine, you can add others on the “Account (アカウント)” screen of the app, and [switch between them](usage.md#use-several-accounts).
 
 - Logging in uses each agent’s official command. That command keeps the credentials on the machine, and `gasho-daemon` never reads or sends them
 - All that is sent to the Gasho server about an account is its email address, its plan, and whether it’s logged in
@@ -120,22 +138,22 @@ gasho-daemon update
 gasho-daemon update <version>
 ```
 
-- The work of every agent continues during the update, because agents run in a separate program from `gasho-daemon`. But when you update from 1.133 or earlier, [the work of agents other than Claude Code may stop](troubleshooting.md#work-stops-in-agents-other-than-claude-code-when-you-update-gasho-daemon)
+- The work of every agent continues during the update. But when you update from 1.133 or earlier, [the work of agents other than Claude Code may stop](troubleshooting.md#work-stops-in-agents-other-than-claude-code-when-you-update-gasho-daemon)
 - If a plan is waiting for approval, answer it first. After the restart, you can’t answer it in the app
 - If prompts are waiting to be sent, the update starts once they’re sent. If some are still left after 5 minutes, the update is canceled
 - If the new version doesn’t start, it goes back to the earlier version by itself
 
 ## When a machine or a program stops
 
-What happens to the work and the app depends on what stopped.
-
 | What stops | Work | App |
 | --- | --- | --- |
-| You close your computer | Continues | Other computers show the same list and conversations. When you open yours again, you see the replies and requests from while it was closed |
+| You close your computer (when the agents run on another machine) | Continues | Other computers show the same list and conversations. When you open yours again, you see the replies and requests from while it was closed |
 | The Gasho server | Continues | Shows “Reconnecting… (再接続中…)”, and you can’t send prompts. When the server is back, the app reconnects by itself, and you can answer requests |
 | `gasho-daemon` (during an update) | [Continues](#update-it) | Shows “Offline (オフライン)” until it reconnects |
 | A machine that runs agents (sleep) | Work on that machine stops, and continues when it wakes up. Work on other machines continues | Shows “Offline”, and you can’t send prompts to that machine. It reconnects by itself when the machine wakes up |
 | A machine that runs agents (restart) | Work in progress is interrupted. Files being edited and the records of conversations stay | Shows “Offline”. It reconnects by itself when the machine is back |
+
+To keep a Mac from sleeping, open System Settings > Battery > Options (on a desktop Mac, Energy), and turn on the item that starts with “Prevent automatic sleeping” ([Apple’s guide](https://support.apple.com/en-us/guide/mac-help/mchle41a6ccd/mac)).
 
 After you restart a machine that runs agents:
 
@@ -145,9 +163,7 @@ After you restart a machine that runs agents:
 
 ## Settings
 
-In `~/.config/gasho/daemon.env`, write one `NAME=value` per line. After a change, run `gasho-daemon service install` in the terminal where you usually run `claude`. `gasho-daemon` restarts with the new settings.
-
-Work continues, but you can’t answer plans waiting for approval in the app anymore. Answer the plans before you run it.
+In `~/.config/gasho/daemon.env`, write one `NAME=value` per line. After a change, answer any plans waiting for approval, and run `gasho-daemon service install` in the terminal where you usually run `claude`. `gasho-daemon` restarts with the new settings.
 
 | Name | What it sets |
 | --- | --- |
@@ -158,12 +174,6 @@ Work continues, but you can’t answer plans waiting for approval in the app any
 | `GASHO_PLUGINS` | `none`: plugins don’t run on this machine |
 | `GASHO_HOOK_PORT` | The port that receives hooks. The default is 7741, and only the same machine can connect to it. If you change it, run `gasho-daemon hooks install` again |
 | `GASHO_HOOK_SECRET` | A value that proves where hooks come from. On a machine that other users log in to, set a long string that is hard to guess |
-
-## If it doesn’t work
-
-Run `gasho-daemon doctor` and look at the items with `✗`. How to fix each is shown below it. For the log, run `journalctl --user -u gasho-daemon -n 100` on Linux, or open `~/Library/Logs/gasho-daemon.log` on macOS.
-
-For what to do about each error message, see [Troubleshooting](troubleshooting.md).
 
 ## Where files are
 

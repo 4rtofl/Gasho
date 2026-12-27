@@ -42,6 +42,7 @@ const pressed = Object.fromEntries(
 		"app-install",
 		"app-done",
 		"app-add-repository",
+		"app-clone",
 		"app-trust",
 		"app-terminals",
 		"app-settings",

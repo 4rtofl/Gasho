@@ -63,6 +63,8 @@ const say = (parts: TemplateStringsArray, ...values: (string | number)[]): Sente
 };
 /** A command that has a block of its own. */
 const typed = (command: string): Sentence => ({ text: `\`\`\`sh\n${command}\n\`\`\`` });
+/** The blocks in the steps of a list, at the start of the line as the others are. The lines stay the same. */
+const outOfLists = (body: string) => body.replace(/^ {3}/gm, "");
 
 /** The plugins of a sentence, in the order of catalog.ts. */
 const listed = (which: (plugin: Plugin) => boolean | undefined) =>
@@ -166,7 +168,7 @@ export const sentences = (): AstroIntegration => ({
 	name: "sentences",
 	hooks: {
 		"astro:build:start": inWritten(() => {
-			const read = (path: string) => [path, readFileSync(path, "utf8")] as const;
+			const read = (path: string) => [path, outOfLists(readFileSync(path, "utf8"))] as const;
 			const pages = new Map([
 				...languages.flatMap(({ id }) => translated(id).map((name) => read(docFile(id, name)))),
 				...files(written).map(({ path, source }) => [path, source] as const),

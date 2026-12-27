@@ -73,18 +73,19 @@ download-connect-code = アプリの「{ $appCode }」に入力し、「{ $appRe
 # @until 4rtofl/Gasho.Epic#1190
 download-remote = <span class="phrase">インストーラーで</span><span class="phrase">インストールする</span>
 download-other-ready = 別のマシンを準備する
-download-other-ready-sleep = スリープすると作業が止まるので、スリープしない設定にします。
+download-other-ready-sleep = スリープすると作業が止まるので、<a href="/docs/daemon-setup/#マシンやプログラムが停止したとき">スリープしない設定</a>にします。
 download-other-ready-claude = git・curl・<a href="https://code.claude.com/docs/ja/overview">Claude Code</a> をインストールし、<code>claude</code> を起動してログインしておきます。<a href="/docs/#codex-だけで使う場合">Codex だけで使う場合</a>
+download-other-ready-more = コマンドでインストールした Gasho を使っている場合は、<a href="/docs/daemon-setup/#マシンを追加する">2 台目もコマンドで追加します</a>。
 download-other-ready-vps = VPS など、LAN の外にあるマシンでは、<a href="/docs/hub-setup/#vps-にインストールする">先に Tailscale を設定します</a>。
 download-ssh = このパソコンから SSH で接続する
 # In a command: whom to connect as, and where.
 download-ssh-who = <ユーザー名>@<アドレス>
-download-ssh-text = パスワードやパスフレーズを聞かれずに接続できれば、準備は完了です。聞かれた場合は、<a href="/docs/daemon-setup/#ssh-の鍵で接続できるようにする">SSH の鍵を設定します</a>。
+download-ssh-text = パスワードやパスフレーズを聞かれずに接続できれば、準備は完了です。できない場合は、<a href="/docs/daemon-setup/#ssh-の鍵で接続できるようにする">SSH の鍵を設定します</a>。
 download-run = インストーラーを開いて進める
 download-run-macos = <a href="{ $href }">インストーラー</a>を展開して <code>Gasho Installer</code> を開き、次の 4 つの画面を順に進めます。
 download-run-windows = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer.exe</code> を開き、次の 4 つの画面を順に進めます。SmartScreen の警告が出たら、「詳細情報」の「実行」を押します。
 download-run-linux = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer</code> を開き、次の 4 つの画面を順に進めます。
-download-run-daemon = 手順 { $step } で接続したマシンの「{ $appConnect }」「{ $appInstall }」を順に押します。一覧にない場合は、「＋」から <code class="one-word">ユーザー名@アドレス</code> で追加します。
+download-run-daemon = 「＋」から、手順 { $step } と同じ <code class="one-word">ユーザー名@アドレス</code> を追加し、その行の「{ $appConnect }」「{ $appInstall }」を順に押します。
 download-run-server = 同じマシンにインストールします。マシンが複数ある場合は、常時稼働の 1 台を選びます。
 download-run-app = このパソコンにアプリをインストールします。Gasho サーバーへの登録も、自動で行われます。
 download-run-screen = エージェントに<a href="/screen/">画面を操作</a>させない場合は、そのまま「{ $appDone }」を押します。
@@ -99,7 +100,7 @@ download-put-connected = 「{ $appHome }」にマシンの名前と「{ $windowO
 
 download-first = 最初のセッションを起動する
 # { $icon } is the button as it is in the app, where it has no name on it.
-download-first-repository = サイドバーの「worktree」の右にある「{ $appAddRepository }」{ $icon }を押し、一覧から選びます。一覧にない場合は、フォルダーのパスを入力します。
+download-first-repository = サイドバーの「worktree」の右にある「{ $appAddRepository }」{ $icon }を押し、一覧から選びます。一覧に出るのは、エージェントを実行するマシンのリポジトリです。なければ、フォルダーのパスを入力するか、「{ $appClone }」で取得します（<a href="/docs/daemon-setup/#セットアップを確認する">GitHub CLI</a> が必要）。
 download-first-session = リポジトリ名の下に出たブランチを選び、タブの右の「＋」を押します。確認が出たら、フォルダーの内容を見て「{ $appTrust }」を押します。
 download-first-send = 入力欄に指示を書いて送信します。
 download-next-trouble = うまくいかないとき

@@ -268,8 +268,9 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 				<li id="there-other">
 					<h3>{steps.other}</h3>
 					<div>
+						<p set:html={html("download-other-ready-more")} />
 						<p set:html={html("download-other-ready-claude")} />
-						<p>{text("download-other-ready-sleep")}</p>
+						<p set:html={html("download-other-ready-sleep")} />
 						<p set:html={html("download-other-ready-vps")} />
 					</div>
 				</li>

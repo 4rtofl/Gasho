@@ -122,7 +122,7 @@ Change the numbers and names to your own, and send these as they are.
 
 Send the next two in the conversation that opens when you [create an automation](automations.md#create-an-automation).
 
-- **Fix CI that fails overnight**: First, make a worktree for the PR’s branch, and set the machine that runs the agent to never sleep
+- **Fix CI that fails overnight**: First, make a worktree for the PR’s branch, and set the machine that runs the agent to [never sleep](daemon-setup.md#when-a-machine-or-a-program-stops)
 
   ```text
   When CI fails on a PR in sample-app, find the cause
@@ -266,7 +266,7 @@ Apps connected to the same Gasho server show the same sessions and conversations
 | Separate on each computer | Prompts you’ve started writing (lost when you close the app), and the order of worktrees and tabs |
 | Separate on each machine that runs agents | Repositories and worktrees, the agents’ logins and accounts, and Claude Code’s settings and skills |
 
-You can’t move an ongoing conversation to another machine. To work on another machine, clone the repository there from GitHub, and start a new conversation. You can clone it from the app.
+You can’t move an ongoing conversation to another machine. On another machine, add the repository and start a new conversation.
 
 ### Update the app
 

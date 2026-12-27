@@ -22,7 +22,17 @@ If you added accounts on the “Account (アカウント)” screen of the app, 
 
 Do this on every machine where you installed `gasho-daemon`.
 
-First, remove Gasho’s hooks from Claude Code’s settings. Open `~/.claude/settings.json`, and delete the items under `hooks` whose `command` contains `gasho-daemon`. The backup made by `gasho-daemon hooks install` is `settings.json.gasho-backup-…` in the same folder.
+First, open Claude Code’s settings, `~/.claude/settings.json`, and under each event in `hooks`, delete the item like this one, whose `command` contains `gasho-daemon`.
+
+```json
+{ "hooks": [{
+  "type": "command",
+  "command": "/…/gasho-daemon hooks relay http://…/hooks",
+  "timeout": 5
+}] }
+```
+
+The file as it was is kept as `settings.json.gasho-backup-…` in the same folder.
 
 If you used Antigravity, also remove the hook that `gasho-daemon` added automatically.
 

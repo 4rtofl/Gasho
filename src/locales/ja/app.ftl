@@ -68,6 +68,7 @@ app-register = 登録する
 app-connect = 接続する
 app-install = インストール
 app-add-repository = リポジトリを追加
+app-clone = GitHub から clone…
 app-trust = 信頼して起動する
 app-browse = 探す
 app-put-in = 入れる

@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 The program you install on machines that run agents. It starts sessions with Claude Code, Codex, and other agents. You can install it on several machines and still work with all the sessions in one app.
 
+<!-- description: The program that starts sessions with Claude Code, Codex, and other agents. Install it on each machine that runs agents, and use all the sessions in one app. -->
+
 It runs on macOS (Apple silicon) and Linux (x86_64). In the app, a machine with `gasho-daemon` is called a “working server”.
 
 ## Install it

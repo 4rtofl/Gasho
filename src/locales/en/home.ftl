@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 home-title = Gasho — A next-gen ADE you can make your own
-home-about = Gasho is a desktop app for running AI agents such as Claude Code and Codex in parallel. Choose the machines they run on, the automations, and the layout of the screens to fit how you develop. It’s free, open source software for macOS, Windows, and Linux.
+home-about = Gasho is a free, open source desktop app for running AI agents like Claude Code and Codex in parallel. Fit its machines, automations, and screens to your work.
 home-heading = A next-gen ADE you can make your own
 home-says = Run AI agents such as Claude Code and Codex in parallel, <span class="phrase">in one agentic development environment.</span>
 home-download = <span data-for="default">Download</span><span data-for="macos">Download for macOS</span><span data-for="windows">Download for Windows</span><span data-for="linux">Download for Linux</span>

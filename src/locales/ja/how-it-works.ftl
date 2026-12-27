@@ -5,7 +5,7 @@
 ### 仕組みとデータの流れ (/how-it-works/): what goes where, what of it leaves the own machines, how many machines to use, and
 ### what goes on when one of them stops.
 
-how-it-works-about = 指示・回答・読み込んだコードは、自分のマシンと AI サービスの間でやり取りされます。データの経路と保存場所を図で説明します。外部に送信されるデータと、マシンの台数の選び方、マシンが止まったときの動作も確認できます。
+how-it-works-about = 指示・回答・コードは、自分のマシンと AI サービスの間でやり取りされ、Gasho の開発元には送信されません。データの経路と保存場所、マシンの台数の選び方を、図で紹介します。
 how-it-works-heading = <span class="phrase">仕組みと</span><span class="phrase">データの流れ</span>
 how-it-works-says = 指示・回答・コードは、Gasho の開発元には送信されません。
 

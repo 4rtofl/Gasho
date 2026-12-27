@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-agents-about = Use Claude Code, Codex, Antigravity, and Qwen Code in one window. Figures show what each agent can do in Gasho, and how to use separate accounts for work and personal use.
+agents-about = Use Claude Code, Codex, Antigravity, and Qwen Code in one window. See what each agent can do in Gasho, and how to keep work and personal accounts apart.
 agents-heading = Use several agents<br>in one window
 agents-official = Gasho runs the official CLIs that you install and log in to, with the models and the plan you already have.
 

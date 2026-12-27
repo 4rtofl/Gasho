@@ -14,6 +14,8 @@ interface Props {
 	depth: 1 | 2 | 3 | 4;
 }
 const { depth } = Astro.props;
+/** In the code, once for the dark themes and once for the light one. */
+const shown = working.replace("#", "0x");
 const [name, note] =
 	[
 		[text("customize-color-place"), text("customize-no-code")],
@@ -72,14 +74,14 @@ const [name, note] =
 	}
 	{
 		depth === 4 && (
-			<div class="code">
+			<div class="code wraps">
 				<div class="faint">/// amber-500: working, waiting for an answer.</div>
-				<div class="removed">pub const AMBER: u32 = 0xfe9a00;</div>
+				<div class="removed">pub const AMBER: Shade = Shade::washing(0xfe9a00, 0xe17100);</div>
 				<div class="added">
-					<label>{"pub const AMBER: u32 = "}<span class="value"><input type="color" name="working" value={working} data-working aria-label={text("customize-code-color")} /><span data-shows-working>{working.replace("#", "0x")}</span></span>;</label>
+					<label>{"pub const AMBER: Shade = Shade::washing("}<span class="value"><span class="first"><input type="color" name="working" value={working} data-working aria-label={text("customize-code-color")} /><span data-shows-working>{shown}</span>,</span>{" "}<span data-shows-working>{shown}</span></span>);</label>
 				</div>
 				<div class="faint">/// emerald-500: idle, online.</div>
-				<div>pub const EMERALD: u32 = 0x00bc7d;</div>
+				<div>pub const EMERALD: Shade = Shade::washing(0x00bc7d, 0x009966);</div>
 				<div class="gap">$ cargo run --features canary</div>
 			</div>
 		)
@@ -207,19 +209,20 @@ const [name, note] =
 	/* As the app shows them: a small picture of it in each theme, over a round mark and the name. */
 	.themes {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 12px;
 		padding: 16px;
 	}
 	.themes button {
 		display: grid;
+		align-content: start;
 		gap: 14px;
 		padding: 12px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 14px;
 		background: none;
 		color: var(--ink);
-		font: 560 14.5px / 1.5 var(--font);
+		font: 560 13.5px / 20px var(--font);
 		text-align: start;
 		cursor: pointer;
 	}
@@ -233,13 +236,13 @@ const [name, note] =
 	}
 	.theme {
 		display: flex;
-		align-items: center;
-		gap: 9px;
+		gap: 7px;
 	}
 	.round {
 		flex: none;
-		width: 17px;
-		height: 17px;
+		width: 16px;
+		height: 16px;
+		margin-top: 2px;
 		border: 1.5px solid var(--ink-soft);
 		border-radius: 50%;
 	}
@@ -254,6 +257,10 @@ const [name, note] =
 		border-radius: 9px;
 		background: var(--paper);
 		forced-color-adjust: none;
+	}
+	/* The light one is nearly as light as this page. */
+	:global([data-theme="light"]) .picture {
+		border-color: var(--rule-strong);
 	}
 	.side,
 	.page,
@@ -373,6 +380,14 @@ const [name, note] =
 		.written .code {
 			padding-inline: 14px;
 		}
+		/* The color to choose is far along its line. */
+		.written .wraps {
+			white-space: pre-wrap;
+			text-wrap-style: auto;
+		}
+		.first {
+			white-space: nowrap;
+		}
 		.themes {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 8px;
@@ -382,6 +397,15 @@ const [name, note] =
 			display: flex;
 			align-items: center;
 			padding: 10px;
+			font-size: 14.5px;
+			line-height: 22px;
+		}
+		.theme {
+			align-items: center;
+			gap: 9px;
+		}
+		.round {
+			margin: 0;
 		}
 		.picture {
 			flex: none;

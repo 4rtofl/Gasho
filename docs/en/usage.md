@@ -287,7 +287,7 @@ To update the Gasho server and `gasho-daemon`, use [“Update all (すべて更�
 | Sidebar (サイドバー) | Whether to show the names of items, or only their icons | The headings for worktrees, and the order of items |
 | Plugins (プラグイン) | Depends on the plugin | Depends on the plugin |
 
-You can choose from three themes: Gasho (the default), ayu Dark, and VS Code Dark 2026.
+You can choose from four themes: Gasho (the default), Light (ライト), ayu Dark, and VS Code Dark 2026. Terminals keep their dark background even in Light.
 
 ### Keyboard shortcuts
 

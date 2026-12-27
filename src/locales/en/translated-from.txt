@@ -149,6 +149,7 @@ app-browse dd06a8e2 3227aa96
 app-put-in 8f80377d 569ca49f
 app-chat 2350b7cc 5fbabcc6
 app-orchestration 82c05242 ed4fdd17
+app-theme-light b1b81744 dbcd5e7b
 automations-about de0bdebd 94455620
 automations-heading d50d943e fefb1490
 automations-starts 0c59e074 107a27ed
@@ -1905,7 +1906,7 @@ docs/plugins.md#3-ボタンのコードを書く 7e5063e9 1b3ab736
 docs/plugins.md#4-ビルドして-gasho-にインストールする 9458b699 f41f2e03
 docs/plugins.md#画面に追加できる場所 9ff622f1 d503eff9
 docs/plugins.md#マシン側で使える-api c7e9c47c 7f55f965
-docs/plugins.md#設定画面とテーマ 11e769ab 257bbff9
+docs/plugins.md#設定画面とテーマ e4b64f7e 81857114
 docs/plugins.md#作成したプラグインを使う配布する a1b4b8a2 f4ae413c
 docs/published-plugins.md#公開中のプラグイン 9a4ba186 1f463da2
 docs/published-plugins.md#必要なもの d5bd7194 63383892
@@ -2028,5 +2029,5 @@ docs/usage.md#使用量を確認する d249a9a1 68424cde
 docs/usage.md#エージェントごとの違い cad73f2d 100988cd
 docs/usage.md#複数のパソコンで使う 3a8b50e6 a34f1617
 docs/usage.md#アプリを更新する e91d3810 936c3985
-docs/usage.md#設定を変更する b3ae3621 28c1f4ea
+docs/usage.md#設定を変更する 76958a43 c928987c
 docs/usage.md#キーボードショートカット 40dc948a 4e3847ae

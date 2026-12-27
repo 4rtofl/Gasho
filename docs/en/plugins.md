@@ -135,7 +135,7 @@ For the list of functions, see “SDK” in the [development guide](https://gith
 
 To add a settings screen, you only need to write it in `gasho-plugin.json`. In `settings`, write the `type` (`boolean`, `number`, `string`, or `select`), `scope`, `default`, and `label` of each item, and its field appears on the settings screen. If `scope` is `server`, all devices use the same value.
 
-Themes you make yourself don’t change the colors of the app. For the app, choose one of the three themes [under “Display (表示)” in “Settings (設定)”](usage.md#change-the-settings).
+Themes you make yourself don’t change the colors of the app. For the app, choose one of the themes [under “Display (表示)” in “Settings (設定)”](usage.md#change-the-settings).
 
 ## Use or share your plugin
 

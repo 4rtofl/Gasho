@@ -2,7 +2,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-/** The colors of the app's window (Window.astro): its own, and those of the two themes (`theme` in their gasho-plugin.json). */
+/**
+ * The colors of the app's window (Window.astro): its own, those of its light theme (`theme/builtin/light.rs` of Gasho.GPUI),
+ * and those of the two plugins (`theme` in their gasho-plugin.json).
+ */
 export const themes = {
 	gasho: {
 		paper: "#0a0a0a",
@@ -15,6 +18,18 @@ export const themes = {
 		soft: "#a1a1a1",
 		primary: "#e5e5e5",
 		"on-primary": "#171717",
+	},
+	light: {
+		paper: "#ffffff",
+		side: "#fafafa",
+		surface: "#fafafa",
+		raised: "#ffffff",
+		hover: "#e5e5e5",
+		edge: "#e5e5e5",
+		text: "#0a0a0a",
+		soft: "#737373",
+		primary: "#171717",
+		"on-primary": "#fafafa",
 	},
 	ayu: {
 		paper: "#10141c",

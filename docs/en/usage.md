@@ -85,7 +85,7 @@ To go back to an earlier prompt and its reply, click a mark above the message bo
 
 Change the numbers and names to your own, and send these as they are.
 
-- **Work on two issues at once**: While one waits for your answer, work on the other goes on. To open PRs, you need to be logged in to the [GitHub CLI](daemon-setup.md#check-the-setup)
+- **Work on two issues at once**: While one waits for your answer, work on the other continues. To open PRs, you need to be logged in to the [GitHub CLI](daemon-setup.md#check-the-setup)
 
   ```text
   Work on issues #40 and #35 in separate sessions,
@@ -122,7 +122,7 @@ Change the numbers and names to your own, and send these as they are.
 
 Send the next two in the conversation that opens when you [create an automation](automations.md#create-an-automation).
 
-- **Fix CI that fails overnight**: First, make a worktree for the PR’s branch, and set the machine that runs the agent to never sleep
+- **Fix CI that fails overnight**: First, make a worktree for the PR’s branch, and set the machine that runs the agent to [never sleep](daemon-setup.md#when-a-machine-or-a-program-stops)
 
   ```text
   When CI fails on a PR in sample-app, find the cause
@@ -214,6 +214,12 @@ Right-click a worktree and choose “Delete… (削除…)” to end its session
 - Point at a number such as `#42` in a reply to see the title, state, and number of changed lines of the issue or PR. You need to have run `gh auth login` on the machine that runs the agent
 - Commands running in the background are listed under “Running in the background (バックグラウンドで実行中)”, where you can stop them
 
+To compare numbers or show how they change over time, the agent puts a chart or a table in its reply. You can also ask for one: “Make it a chart”.
+
+<!-- picture: chart -->
+
+If you ask for a table, you can sort it by clicking the name of a column. If it has more than 10 rows, you can search it, too.
+
 ### Look at files and branches
 
 - “Files (ファイル)” shows what is in the session’s folder. You can edit and save text files. If the agent changes a file while you’re editing it, you’re asked before it’s overwritten
@@ -260,7 +266,7 @@ Apps connected to the same Gasho server show the same sessions and conversations
 | Separate on each computer | Prompts you’ve started writing (lost when you close the app), and the order of worktrees and tabs |
 | Separate on each machine that runs agents | Repositories and worktrees, the agents’ logins and accounts, and Claude Code’s settings and skills |
 
-You can’t move an ongoing conversation to another machine. To work on another machine, clone the repository there from GitHub, and start a new conversation. You can clone it from the app.
+You can’t move an ongoing conversation to another machine. On another machine, add the repository and start a new conversation.
 
 ### Update the app
 
@@ -287,7 +293,7 @@ To update the Gasho server and `gasho-daemon`, use [“Update all (すべて更�
 | Sidebar (サイドバー) | Whether to show the names of items, or only their icons | The headings for worktrees, and the order of items |
 | Plugins (プラグイン) | Depends on the plugin | Depends on the plugin |
 
-You can choose from three themes: Gasho (the default), ayu Dark, and VS Code Dark 2026.
+You can choose from four themes: Gasho (the default), Light (ライト), ayu Dark, and VS Code Dark 2026. Terminals keep their dark background even in Light.
 
 ### Keyboard shortcuts
 

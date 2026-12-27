@@ -45,7 +45,8 @@ import {
 } from "./facts.ts";
 import { alone, block, commands, startOnLinux } from "./install.ts";
 import { docFile, inLanguage, inWritten, languages, written } from "./languages.ts";
-import { files, text } from "./texts.ts";
+import { quickStart } from "./quickstart.ts";
+import { files, html, text } from "./texts.ts";
 
 /** A sentence as it has to be, and what finds it with other values in it. */
 interface Sentence {
@@ -62,6 +63,8 @@ const say = (parts: TemplateStringsArray, ...values: (string | number)[]): Sente
 };
 /** A command that has a block of its own. */
 const typed = (command: string): Sentence => ({ text: `\`\`\`sh\n${command}\n\`\`\`` });
+/** The blocks in the steps of a list, at the start of the line as the others are. The lines stay the same. */
+const outOfLists = (body: string) => body.replace(/^ {3}/gm, "");
 
 /** The plugins of a sentence, in the order of catalog.ts. */
 const listed = (which: (plugin: Plugin) => boolean | undefined) =>
@@ -70,16 +73,27 @@ const listed = (which: (plugin: Plugin) => boolean | undefined) =>
 		.map(({ name }) => name)
 		.join("・");
 
-/** The steps of /download/ on a single machine, which the quick start has with the same numbers and names. */
+/**
+ * The steps of /download/ on a single machine, which the quick start has with the same numbers and names. After the name,
+ * the texts of the step that say what to type and what is printed then: the quick start has to say the same, and
+ * steps.ts looks there whether it is so.
+ */
 const steps = () => [
-	text("download-app"),
-	text("download-ready"),
-	text("download-hub"),
-	text("download-daemon"),
-	text("download-hooks"),
-	text("download-connect"),
-	text("download-first"),
+	[text("download-app")],
+	[text("download-ready"), html("download-ready-claude"), html("download-ready-macos"), html("download-ready-linux")],
+	[text("download-hub"), html("download-hub-done")],
+	[text("download-daemon"), html("download-pair-text"), html("download-daemon-text")],
+	[text("download-hooks"), html("download-hooks-text")],
+	[text("download-connect")],
+	[text("download-first")],
 ];
+/** All that stands as code in a step of the quick start. What is to be filled in has another name in each language. */
+const codes = (source = "") =>
+	new Set(
+		[...source.matchAll(/^```sh\n(.*?)\n```$|`([^`\n]+)`/gms)].map(([, block, inline]) =>
+			`${block ?? inline}`.replace(/<[^<>\n]+>/g, "<>"),
+		),
+	);
 
 /** What docs/ says, with the pages that say it. One that no longer holds has to go from them. */
 type Said = [sentence: Sentence, pages: string[], holds?: boolean];
@@ -154,7 +168,7 @@ export const sentences = (): AstroIntegration => ({
 	name: "sentences",
 	hooks: {
 		"astro:build:start": inWritten(() => {
-			const read = (path: string) => [path, readFileSync(path, "utf8")] as const;
+			const read = (path: string) => [path, outOfLists(readFileSync(path, "utf8"))] as const;
 			const pages = new Map([
 				...languages.flatMap(({ id }) => translated(id).map((name) => read(docFile(id, name)))),
 				...files(written).map(({ path, source }) => [path, source] as const),
@@ -184,11 +198,25 @@ export const sentences = (): AstroIntegration => ({
 			}
 
 			// The other sentences are looked at in Japanese alone: where one changes, so does its translation (locales.ts).
+			const inJapanese = quickStart(written);
 			for (const { id } of languages) {
 				const page = docFile(id, "getting-started");
-				const missing = inLanguage(id, steps).map((name, i) => `## ${i + 1}. ${name}`);
-				for (const step of missing.filter((step) => pages.has(page) && !pages.get(page)?.includes(`\n${step}`)))
-					wrong.push(`${page} does not have the step of /download/: ${step}`);
+				if (!pages.has(page)) continue;
+				const own = quickStart(id);
+				for (const [i, [name, ...texts]] of inLanguage(id, steps).entries()) {
+					const step = own.find(({ heading }) => heading.startsWith(`${i + 1}. ${name}`));
+					if (!step) {
+						wrong.push(`${page} does not have the step of /download/: ## ${i + 1}. ${name}`);
+						continue;
+					}
+					const has = codes(step.source);
+					for (const [, code = ""] of texts.join("").matchAll(/<code>(.+?)<\/code>/g))
+						if (!has.has(code)) wrong.push(`${step.at}  does not say what /download/ does: ${code}`);
+					// What is typed and what is printed is the same in every language.
+					const wanted = codes(inJapanese[i]?.source);
+					for (const code of wanted.symmetricDifference(has))
+						wrong.push(`${step.at}  ${wanted.has(code) ? "does not have" : "has"}, unlike the Japanese one: ${code}`);
+				}
 			}
 
 			const ports = [hubPort, webPort, hooksPort].map(String);

@@ -8,12 +8,14 @@ SPDX-License-Identifier: MPL-2.0
 
 For people who use Claude Code in the terminal: what is different in Gasho, and how to continue a conversation you’ve already started. Your settings in `~/.claude` and your login work as they are.
 
+<!-- description: For people who use Claude Code in the terminal: what is different in Gasho, and how to continue a conversation there. Your settings and login work as they are. -->
+
 ## What is different from the terminal
 
 | Task | Terminal | Gasho |
 | --- | --- | --- |
 | Run several sessions | Switch tabs and look at them one by one | One list shows which are working and which are waiting for you |
-| Close the window | The work ends too (unless you use tmux) | The work goes on |
+| Close the window | The work ends too (unless you use tmux) | The work continues. When the agents run on another machine, it continues even if you close your computer |
 | Run on another machine | Connect over SSH | Sessions on every machine are in the same list |
 | Answer a permission request | Open that terminal and choose | Click a button. You can get notifications, too |
 | Where conversations are recorded | `~/.claude/projects/` | The same place. While a session is open, it’s also saved on [Anthropic’s servers](https://gasho.app/en/how-it-works/#services) |
@@ -36,11 +38,7 @@ To move a conversation that is open in the terminal, end it there first, then op
   ```
 
 - **Allow the repository’s MCP servers**: Run `claude` in the repository’s folder, and allow them when it asks. Servers you haven’t allowed don’t work in Gasho either
-- **Get permission requests in the app**: Run this command on the machine that runs the agents. It adds hooks to `~/.claude/settings.json`, and keeps the ones you have
-
-  ```sh
-  gasho-daemon hooks install
-  ```
+- **Get permission requests in the app**: Run [`gasho-daemon hooks install`](daemon-setup.md#get-permission-requests-and-notifications-in-the-app) on the machine that runs the agents. It keeps the hooks you have
 
 ### Move it to Gasho
 
@@ -79,4 +77,4 @@ Changes to things such as the model or Effort only apply to the session you make
 | Show your own status line | Context and usage are shown at the bottom of the screen |
 | Run subagents that use worktrees | Claude starts them as separate sessions, which appear in the sidebar |
 
-To open a session in the terminal, run `gasho-daemon attach <terminal name>` on the machine that runs the agent ([how to find the terminal name](cli.md#work-with-sessions)). When you close it with Ctrl+], the work goes on.
+To open a session in the terminal, run `gasho-daemon attach <terminal name>` on the machine that runs the agent ([how to find the terminal name](cli.md#work-with-sessions)). When you close it with Ctrl+], the work continues.

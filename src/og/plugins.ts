@@ -3,27 +3,52 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { html, text } from "../texts";
-import { at, block, box, chip, chipWidth, colors, dot, icon, line, width, text as write } from "./draw";
+import { at, block, box, chip, chipWidth, colors, dot, icon, line, lines, width, text as write } from "./draw";
 import { panel } from "./pages";
 
 const { raised, edge, text: letters, dim, busy, idle, good, bad } = colors;
 const small = { size: 25, weight: 400, fill: dim };
 const body = { size: 30, weight: 500 };
 
-const theme = (paper: string, side: string, border: string, ink: string, soft: string, accent: string, on: string) =>
+interface Theme {
+	paper: string;
+	side: string;
+	border: string;
+	ink: string;
+	soft: string;
+	/** The button, and what is on it. */
+	accent: string;
+	on: string;
+}
+const ayu: Theme = {
+	paper: "#10141c",
+	side: "#0d1017",
+	border: "#1b1f29",
+	ink: "#c5c3bb",
+	soft: "#5b6579",
+	accent: "#e6b450",
+	on: "#10141c",
+};
+const vscode: Theme = {
+	paper: "#121314",
+	side: "#191a1b",
+	border: "#2a2b2c",
+	ink: "#bbbebf",
+	soft: "#8c8c8c",
+	accent: "#297aa0",
+	on: "#ffffff",
+};
+/** A session in the colors of a theme, with the part that has its button. */
+const theme = ({ paper, side, border, ink }: Theme, name: string, says: string, ...parts: string[]) =>
 	box(0, 0, 700, 700, { r: 26, fill: paper }) +
 	`<path d="M26 0H190V700H0V26A26 26 0 0 1 26 0Z" fill="${side}"/>` +
 	line("M190 0V700", border) +
 	["login-error", "readme", "sign-up"]
-		.map(
-			(name, i) =>
-				dot(32, 64 + i * 62, 7, i === 2 ? idle : busy) + write(name, 52, 73 + i * 62, { size: 25, fill: ink }),
-		)
+		.map((name, i) => dot(32, 64 + i * 62, 7, busy) + write(name, 52, 73 + i * 62, { size: 25, fill: ink }))
 		.join("") +
-	write(text("sample-login-error"), 226, 72, { size: 32, weight: 650, fill: ink }) +
-	block(text("og-plugins-theme-says"), 226, 146, 320, { size: 29, weight: 400, fill: ink }) +
-	write("npm test", 226, 322, { size: 27, mono: true, weight: 400, fill: soft }) +
-	chip(text("app-allow"), 226, 366, { fill: accent, color: on, h: 66, size: 31, pad: 34 }) +
+	write(name, 226, 72, { size: 32, weight: 650, fill: ink }) +
+	block(says, 226, 146, 320, { size: 29, weight: 400, fill: ink }) +
+	parts.join("") +
 	box(0, 0, 700, 700, { r: 26, stroke: edge });
 
 const word = () => text("plugins-word-meaning-same-word");
@@ -103,9 +128,9 @@ export const pictures: Record<string, () => string> = {
 	kanban: () =>
 		(
 			[
-				[text("app-board-mine"), busy, [text("sample-login-error"), text("sample-sign-up")]],
-				[text("app-board-agent"), idle, ["README", text("og-plugins-kanban-deps"), text("og-plugins-kanban-types")]],
-				[text("app-board-github"), "#00a6f4", [text("sample-top-page")]],
+				[text("app-board-mine"), busy, ["readme", "update-deps"]],
+				[text("app-board-agent"), idle, ["top-page"]],
+				[text("app-board-github"), "#00a6f4", ["og-image", "login-error"]],
 			] as [string, string, string[]][]
 		)
 			.map(([name, color, cards], i) =>
@@ -120,8 +145,8 @@ export const pictures: Record<string, () => string> = {
 							14,
 							76 + j * 142,
 							box(0, 0, 218, 126, { r: 14, fill: "#0a0a0a", stroke: edge }),
-							write(card, 16, 50, { size: 23, weight: 600 }),
-							icon("git-pull-request", 32, 90, 26, good),
+							write(card, 16, 50, { size: 26, weight: 600 }),
+							card === "top-page" ? icon("git-branch", 32, 90, 26, dim) : icon("git-pull-request", 32, 90, 26, good),
 							line("M58 90h92", "#ffffff2e", 8),
 						),
 					),
@@ -164,7 +189,7 @@ export const pictures: Record<string, () => string> = {
 			write(text("plugins-kaimami-leaves-nothing"), 34, 222, { ...small, size: 24 }),
 			...(
 				[
-					[text("plugins-kaimami-now"), text("og-plugins-kaimami-now")],
+					[text("plugins-kaimami-now"), text("plugins-kaimami-card-now")],
 					[text("plugins-kaimami-finished"), text("plugins-kaimami-card-finished")],
 					[text("plugins-kaimami-next"), text("plugins-kaimami-next-says")],
 				] as const
@@ -173,7 +198,7 @@ export const pictures: Record<string, () => string> = {
 					34,
 					276 + i * 92,
 					write(name, 0, 24, { size: 25, weight: 650, fill: busy }),
-					write(value, 0, 64, { ...body, size: 31 }),
+					write(value, 0, 64, { ...body, size: 29 }),
 				),
 			),
 		),
@@ -210,7 +235,7 @@ export const pictures: Record<string, () => string> = {
 	"remote-control-shell": () =>
 		panel(
 			write(text("app-shell"), 34, 62, { size: 34, weight: 700 }),
-			write("build-server", 154, 61, small),
+			write("build-server · /work/sign-up", 154, 61, small),
 			line("M0 92H700", edge),
 			...(
 				[
@@ -229,7 +254,7 @@ export const pictures: Record<string, () => string> = {
 					[
 						["[vite]", "#22d3ee"],
 						["hmr update", "#4ade80"],
-						["/src/form.ts", letters],
+						["/src/sign-up.tsx", letters],
 					],
 				] as [string, string][][]
 			).map((parts, i) => {
@@ -274,15 +299,15 @@ export const pictures: Record<string, () => string> = {
 			write(text("plugins-word-meaning-ask"), 108, 300, { ...small, size: 27 }),
 			block(text("og-plugins-word-meaning-means"), 64, 360, 430, { size: 33, weight: 600 }),
 		),
-	"just-chat": () =>
-		panel(
-			box(120, 40, 600, 78, { r: 24, fill: "#262626" }),
-			write(text("og-plugins-just-chat-question"), 154, 90, { size: 31, weight: 500 }),
-			icon("sparkle", 56, 184, 34, "#d97757"),
-			block(text("og-plugins-just-chat-answer"), 92, 196, 420, {
-				size: 31,
-				weight: 500,
-			}),
+	"just-chat": () => {
+		const question = { size: 31, weight: 500 };
+		const asked = lines(text("plugins-just-chat-question"), 380, question);
+		const answer = asked.length * 46 + 130;
+		return panel(
+			box(120, 36, 600, asked.length * 46 + 34, { r: 24, fill: "#262626" }),
+			...asked.map((words, i) => write(words, 150, 84 + i * 46, question)),
+			icon("sparkle", 56, answer - 12, 34, "#d97757"),
+			block(html("plugins-just-chat-answer-month").replace(/<\/?b>/g, ""), 92, answer, 430, { size: 31, weight: 500 }),
 			box(34, 372, 700, 120, { r: 26, fill: raised, stroke: edge }),
 			...["Claude", "GPT", "Gemini"].reduce<{ all: string[]; x: number }>(
 				({ all, x }, name, i) => ({
@@ -294,13 +319,14 @@ export const pictures: Record<string, () => string> = {
 				}),
 				{ all: [], x: 62 },
 			).all,
-		),
+		);
+	},
 	conversession: () =>
 		(
 			[
-				["GPT", "#00bcff", "#0a2230", text("og-plugins-conversession-token"), 0],
-				["Opus", "#ffb900", "#2a1f08", text("og-plugins-conversession-cookie"), 40],
-				["Sonnet", "#00d492", "#08241a", text("og-plugins-conversession-where"), 0],
+				["GPT", "#00bcff", "#0a2230", text("plugins-conversession-card-token"), 0],
+				["Opus", "#ffb900", "#2a1f08", text("plugins-conversession-card-cookie"), 40],
+				["Sonnet", "#00d492", "#08241a", text("plugins-conversession-card-where"), 0],
 			] as [string, string, string, string, number][]
 		)
 			.map(([name, color, fill, value, x], i) =>
@@ -313,6 +339,22 @@ export const pictures: Record<string, () => string> = {
 				),
 			)
 			.join(""),
-	"ayu-dark": () => theme("#10141c", "#0d1017", "#1b1f29", "#c5c3bb", "#5b6579", "#e6b450", "#10141c"),
-	"vscode-dark-2026": () => theme("#121314", "#191a1b", "#2a2b2c", "#bbbebf", "#8c8c8c", "#297aa0", "#ffffff"),
+	"ayu-dark": () =>
+		theme(
+			ayu,
+			text("sample-contact-form"),
+			text("plugins-ayu-dark-mail-doing"),
+			write("npm test", 226, 322, { size: 27, mono: true, weight: 400, fill: ayu.soft }),
+			chip(text("app-allow"), 226, 366, { fill: ayu.accent, color: ayu.on, h: 66, size: 31, pad: 34 }),
+		),
+	"vscode-dark-2026": () =>
+		theme(
+			vscode,
+			text("sample-api-types"),
+			text("plugins-kit-types-answer"),
+			box(226, 300, 420, 146, { r: 24, fill: vscode.side, stroke: vscode.border }),
+			write(text("app-continue"), 252, 350, { size: 26, weight: 400, fill: vscode.soft }),
+			dot(500, 402, 27, vscode.accent),
+			icon("arrow-up", 500, 402, 32, vscode.on),
+		),
 };

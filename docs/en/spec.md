@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Gasho has three parts: the app, the Gasho server, and `gasho-daemon`. Sessions run on the machine that runs the agents, and you see how they’re doing and send prompts in the app.
 
+<!-- description: Gasho has three parts: the app, the Gasho server, and gasho-daemon. Sessions run on the machines that run agents, and you follow and prompt them in the app. -->
+
 [How it works and where data goes](https://gasho.app/en/how-it-works/) shows, in a figure, the route that prompts, replies, code, and logins take, and where they’re saved. Prompts and replies go through the Gasho server that you installed yourself, and are never sent to Gasho’s developers.
 
 ## What each program does
@@ -84,7 +86,7 @@ Plugins you install, and commands that agents run, may connect to other places.
 
 Besides what agents need to work, the following is sent. Each request includes your IP address, as it does when you open a website.
 
-- **Headings for conversations**: Each time a reply is done, the first 300 characters of the prompt and up to 6,000 characters of the reply are sent to Claude’s Haiku model. This includes conversations with Codex, Antigravity, and Qwen Code. For a session that uses an API connection, they’re sent to that server. Nothing is sent from machines that can’t use Claude Code. If the first line of the reply is in the [form that is used as the heading](usage.md#how-conversations-are-shown), nothing is sent either
+- **Conversation headings**: Each time a reply is done, the first 300 characters of the prompt and up to 6,000 characters of the reply are sent to Claude’s Haiku model. This includes conversations with Codex, Antigravity, and Qwen Code. For a session that uses an API connection, they’re sent to that server. Nothing is sent from machines that can’t use Claude Code. If the first line of the reply is in the [form that is used as the heading](usage.md#how-conversations-are-shown), nothing is sent either
 - **Records of conversations**: While a Claude Code session is open, [Remote Control](iphone.md#where-conversations-are-saved) also saves them on Anthropic’s servers
 - **Screenshots**: When you allow [screen control](screen.md) (Beta), the whole screen of the computer that the agent controls is captured and sent to the AI service. If you set it to [“Don’t allow (使わせない)”](screen.md#allow-control), nothing is sent
 - **Images**: To show images in replies, and the pictures on the cards of issues and PRs, the app sends a request to where the image is. You can’t turn this off
@@ -102,7 +104,7 @@ These are added to Claude Code when Gasho starts it. Gasho passes them when it s
 
 - **Remote Control**: The official feature of Claude Code for [working from the Claude app on your phone](iphone.md)
 - **Skills**: Four of them: make a worktree and start a session, create an automation, delete a worktree, and check your work in Chrome
-- **MCP tools**: One that shows the steps of the work under “Steps (作業工程)”, some that draw figures in replies, and the ones for [screen control](screen.md)
+- **MCP tools**: One that shows the steps of the work under “Steps (作業工程)”, some that show [charts and tables](usage.md#how-conversations-are-shown) in replies, and the ones for [screen control](screen.md)
 - **A status line**: Sends the context and usage to the app. Your own status line still appears in the terminal
 - **Extra instructions**: How to work in worktrees, and how to use the tools above
 - **Hooks**: One shows questions in the app. Another runs when Claude is about to start a subagent (another Claude inside Claude Code) in a separate worktree. It makes Claude start a Gasho session instead, so that this work appears in the app’s list, too

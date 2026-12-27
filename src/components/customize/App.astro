@@ -18,6 +18,7 @@ import List from "../window/List.astro";
 import { menu } from "../window/menu.ts";
 import Sidebar from "../window/Sidebar.astro";
 import { labels, themes } from "./names.ts";
+import { picked } from "./values.ts";
 
 /** A part of a plugin, hidden until the plugin is in. */
 const part = (id: string) => ({ "data-part": id, hidden: true });
@@ -25,7 +26,7 @@ const part = (id: string) => ({ "data-part": id, hidden: true });
 /** The sentence around the word that a plugin explains. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
 /** The theme that the picture of all the ways has. */
-const picked = themes()[1];
+const theme = themes()[picked];
 const chat = {
 	icon: MessageCircle,
 	label: "Chat",
@@ -55,7 +56,7 @@ const changed = [
 		<div class="tabs">
 			<span class="tab open"><Dot busy />{text("sample-login-error")}</span><span class="tab wide"><Dot />{text("sample-review")}</span>
 			<span class="tab wide"><Plus /></span>
-			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--app-${color})`} />)}{picked?.name}</b></span>
+			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--app-${color})`} />)}{theme?.name}</b></span>
 		</div>
 		<div class="header">
 			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
@@ -111,6 +112,11 @@ const changed = [
 	@property --app-neutral-800 {
 		inherits: true;
 		initial-value: #262626;
+		syntax: "<color>";
+	}
+	@property --app-border {
+		inherits: true;
+		initial-value: #ffffff1a;
 		syntax: "<color>";
 	}
 	@property --app-primary {
@@ -478,6 +484,7 @@ const changed = [
 			--app-surface 0.5s,
 			--app-neutral-950 0.5s,
 			--app-neutral-800 0.5s,
+			--app-border 0.5s,
 			--app-primary 0.5s,
 			--busy 0.5s;
 	}

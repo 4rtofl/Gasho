@@ -2,8 +2,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { agents as sessions } from "../components/agents/agents";
+import { line as asCode, list as code, file, requests } from "../components/plugins/make/sample";
 import { html, text } from "../texts";
-import { at, box, chip, chipWidth, colors, dot, icon, line, text as write } from "./draw";
+import { at, block, box, chip, chipWidth, colors, dot, icon, line, lines as wrapped, text as write } from "./draw";
 
 /** What a page's picture shows, in 560 by 534 at the right bottom of the image. What is wider or higher is cut there. */
 export interface Card {
@@ -29,14 +31,15 @@ const worktrees = (): [string, string, string?][] => [
 	["og-image", idle],
 	["top-page", busy],
 ];
-const list = (x: number, wide: number, paper: Record<"raised" | "text" | "soft" | "chip", string>) =>
+type Paper = Record<"raised" | "text" | "soft" | "chip", string> & { states?: Record<string, string> };
+const list = (x: number, wide: number, paper: Paper) =>
 	write("sample-app", x, 58, { size: 27, weight: 500, fill: paper.soft }) +
 	worktrees()
 		.map(([name, color, mark], i) => {
 			const y = 84 + i * 72;
 			return (
 				(i === 0 ? box(x - 18, y, wide, 62, { fill: paper.raised }) : "") +
-				dot(x + 8, y + 31, 8, color) +
+				dot(x + 8, y + 31, 8, paper.states?.[color] ?? color) +
 				write(name, x + 34, y + 41, { size: 32, weight: i === 0 ? 600 : 500, fill: paper.text }) +
 				(mark ? chip(mark, x + wide - 112, y + 11, { size: 22, h: 40, pad: 13, r: 10, fill: paper.chip }) : "")
 			);
@@ -82,18 +85,20 @@ const window = () =>
 	);
 
 const customize = () => {
-	// The themes of the app, in its order: Gasho, ayu Dark, VS Code Dark 2026.
-	const kinds = [
-		{ paper: app, raised, text: letters, soft: dim, chip: "#7a4d06" },
-		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#8a6a1c" },
-		{ paper: "#202122", raised: "#2a2b2c", text: "#c8cbcc", soft: "#8c8c8c", chip: "#297aa0" },
+	// The themes of the app, in its order: Gasho, Light, ayu Dark, VS Code Dark 2026.
+	const light = { [busy]: "#e17100", [idle]: "#009966" };
+	const kinds: (Paper & { paper: string })[] = [
+		{ paper: app, raised, text: letters, soft: dim, chip: "#262626" },
+		{ paper: "#ffffff", raised: "#e5e5e5", text: "#0a0a0a", soft: "#737373", chip: "#e5e5e5", states: light },
+		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#1b1f29" },
+		{ paper: "#202122", raised: "#2a2b2c", text: "#c8cbcc", soft: "#8c8c8c", chip: "#2a2b2c" },
 	];
-	// Two worktrees in each of the colors.
-	const from = [0, 224, 368];
+	// Two worktrees in each of the first two, and one in each of the others.
+	const from = [0, 224, 368, 440];
 	return kinds
 		.map(
 			({ paper, ...kind }, i) =>
-				`<clipPath id="c${i}"><rect y="${from[i]}" width="700" height="${i === 2 ? 400 : 230}"/></clipPath><g clip-path="url(#c${i})">${box(
+				`<clipPath id="c${i}"><rect y="${from[i]}" width="700" height="${i === 3 ? 300 : 230}"/></clipPath><g clip-path="url(#c${i})">${box(
 					0,
 					0,
 					700,
@@ -107,59 +112,63 @@ const customize = () => {
 
 const how = () => {
 	const stops: [string, string][] = [
-		[text("common-app"), text("common-at-hand")],
-		[text("common-server"), text("og-how-always-on")],
-		["gasho-daemon", text("og-how-runs")],
-		[text("og-how-agents"), ""],
+		[text("common-app"), text("how-it-works-app-does")],
+		[text("common-server"), text("how-it-works-server-does")],
+		["gasho-daemon", text("how-it-works-daemon-does")],
+		[text("how-it-works-agents"), text("how-it-works-agents-names")],
 	];
 	return stops
-		.map(([name, where], i) => {
+		.map(([name, does], i) => {
 			const y = i * 146;
 			return (
 				(i > 0 ? line(`M250 ${y - 44}V${y - 6}M241 ${y - 17}L250 ${y - 6}L259 ${y - 17}`, ink, 3) : "") +
 				box(0, y, 500, 100, { r: 16, fill: raised, stroke: i === 0 ? ink : edge }) +
-				write(name, 250, y + (where ? 47 : 62), { size: 33, weight: 650, from: "middle", fill: ink }) +
-				write(where, 250, y + 81, { size: 23, weight: 400, from: "middle", fill: soft })
+				write(name, 250, y + 47, { size: 33, weight: 650, from: "middle", fill: ink }) +
+				write(does, 250, y + 81, { size: 23, weight: 400, from: "middle", fill: soft })
 			);
 		})
 		.join("");
 };
 
-const automations = () => {
-	const all: [string, string, string, string][] = [
-		["9:00", "bell", text("og-automations-morning"), text("og-automations-morning-does")],
-		["10:12", "message-square-text", text("og-automations-review"), text("og-automations-review-does")],
-		["11:48", "circle-x", text("og-automations-failed"), text("og-automations-failed-does")],
-	];
+const automations = () =>
+	(
+		[
+			["circle-x", text("automations-runs-failed"), text("automations-runs-failed-asked")],
+			["git-pull-request-arrow", text("automations-runs-review"), text("automations-runs-review-asked")],
+			["clock", text("automations-runs-morning"), text("automations-runs-morning-asked")],
+		] as const
+	)
+		.map(([mark, event, asked], i) =>
+			row(
+				i * 176,
+				box(0, 0, 700, 146, { r: 18, fill: raised, stroke: edge }),
+				icon(mark, 46, 48, 34, ink),
+				write(event, 80, 59, { size: 33, weight: 650, fill: ink }),
+				icon("arrow-right", 46, 103, 28, soft),
+				write(asked, 80, 113, { size: 29, weight: 500, fill: soft }),
+			),
+		)
+		.join("");
+
+const start = () => {
+	const request = text("start-login-request");
+	const how = { size: 32, weight: 600 };
+	const under = wrapped(request, 520, how).length * 45 + 14;
 	return (
-		line("M112 -40V700", rule, 3) +
-		all
-			.map(([time, mark, what, did], i) =>
+		block(request, 4, 30, 520, how, 1.4) +
+		["Read", "Edit"]
+			.map((tool, i) =>
 				row(
-					i * 176,
-					write(time, 84, 48, { size: 28, weight: 500, fill: soft, from: "end" }),
-					dot(112, 38, 11, busy),
-					box(150, 0, 560, 146, { r: 18, fill: raised, stroke: edge }),
-					icon(mark, 190, 46, 32, ink),
-					write(what, 220, 57, { size: 32, weight: 650, fill: ink }),
-					write(did, 176, 112, { size: 27, weight: 400, fill: soft }),
+					under + i * 50,
+					icon("check", 20, 16, 32, good),
+					write(tool, 50, 26, { size: 28, weight: 600 }),
+					write("src/LoginForm.tsx", 134, 26, { size: 25, mono: true, weight: 400, fill: dim }),
 				),
 			)
-			.join("")
+			.join("") +
+		asks(0, 262, write("npm test", 0, 0, { size: 33, mono: true, weight: 500 }))
 	);
 };
-
-const start = () =>
-	write(text("og-start-request"), 4, 40, { size: 34, weight: 600 }) +
-	row(
-		84,
-		...[text("og-start-looks"), text("og-start-changes"), text("og-start-tests")].map(
-			(name, i) =>
-				(i < 2 ? icon("check", 20, i * 58 + 16, 34, good) : dot(20, i * 58 + 16, 9, busy)) +
-				write(name, 56, i * 58 + 27, { size: 31, weight: 500, fill: i < 2 ? dim : letters }),
-		),
-	) +
-	asks(0, 256, write(text("og-start-asks"), 0, 0, { size: 36, weight: 600 }));
 
 const screen = () =>
 	at(
@@ -194,16 +203,11 @@ const download = () =>
 
 const agents = () =>
 	panel(
-		...[
-			["Claude Code", text("sample-login-error"), busy],
-			["Codex", text("og-agents-readme"), busy],
-			["Antigravity", text("sample-sign-up"), idle],
-			["Qwen Code", text("sample-update-deps"), busy],
-		].map(([name = "", session = "", color = ""], i) =>
+		...sessions().map(({ name, session }, i) =>
 			row(
 				i * 134,
 				i > 0 ? line("M0 0H700", edge) : "",
-				dot(46, 68, 9, color),
+				dot(46, 68, 9, busy),
 				write(name, 80, 60, { size: 36, weight: 650 }),
 				write(session, 80, 104, { size: 26, weight: 400, fill: dim }),
 			),
@@ -235,28 +239,34 @@ export const rows = (all: string[], size = 36) =>
 		)
 		.join("");
 
-const make = () =>
-	at(
-		0,
-		0,
-		box(0, 0, 700, 300, { r: 22, fill: app, stroke: edge }),
-		write("src/web/index.tsx", 34, 54, { size: 24, mono: true, weight: 400, fill: dim }),
-		...["definePlugin({", "  conversationEnd: [", "    { component: Requests },", "  ],", "})"].map((code, i) =>
-			write(code.trimStart(), 34 + (code.length - code.trimStart().length) * 15, 108 + i * 42, {
-				size: 28,
-				mono: true,
-				weight: 500,
-			}),
-		),
-	) +
-	line("M250 316V356M238 344L250 356L262 344", ink, 3) +
-	at(
-		0,
-		372,
-		box(0, 0, 700, 300, { r: 22, fill: app, stroke: edge }),
-		chip(text("og-make-test"), 34, 40, { fill: "none", stroke: ink, h: 66 }),
-		chip(text("og-make-explain"), 34 + chipWidth(text("og-make-test")) + 16, 40, { fill: "none", stroke: ink, h: 66 }),
+const make = () => {
+	const { start, end } = code();
+	const [first = "", second = ""] = requests();
+	const how = { fill: "none", stroke: ink, h: 66 };
+	return (
+		at(
+			0,
+			0,
+			box(0, 0, 700, 280, { r: 22, fill: app, stroke: edge }),
+			write("src/lib.rs", 34, 54, { size: 24, mono: true, weight: 400, fill: dim }),
+			...[start, asCode(first), asCode(second), end].map((said, i) =>
+				write(said.trimStart(), 34 + (said.length - said.trimStart().length) * 17, 112 + i * 46, {
+					size: 28,
+					mono: true,
+					weight: 500,
+				}),
+			),
+		) +
+		line("M250 296V336M238 324L250 336L262 324", ink, 3) +
+		at(
+			0,
+			352,
+			box(0, 0, 700, 300, { r: 22, fill: app, stroke: edge }),
+			chip(first, 34, 40, how),
+			chip(second, 34 + chipWidth(first) + 16, 40, how),
+		)
 	);
+};
 
 /** A title with a `<br>` between its lines. */
 const lines = (title: string) => title.split("<br>");
@@ -274,5 +284,9 @@ export const pages = (questions: string[], versions: string[], plugins: string[]
 	pricing: { title: [text("pages-pricing")], picture: pricing() },
 	changelog: { title: ["Change log"], picture: rows(versions, 52) },
 	plugins: { title: [text("pages-plugins")], picture: rows(plugins) },
-	"plugins/make": { tag: text("pages-plugins"), title: lines(html("og-make")), picture: make() },
+	"plugins/make": {
+		title: [text("plugins-make-title")],
+		about: text("og-make-about", { lines: file("src/lib.rs").split("\n").length }),
+		picture: make(),
+	},
 });

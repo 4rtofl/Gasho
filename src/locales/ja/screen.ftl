@@ -5,9 +5,9 @@
 ### 画面操作 (/screen/): the agent operates a computer to check an app. How to allow it, to stop it, and what it leaves.
 
 screen-about = エージェントがパソコンの画面を見て操作し、開発中のアプリの動作を確認します。操作を許可する流れと停止キー、記録に残るものを、図で紹介します。
-screen-heading = アプリの動作確認を<br>エージェントに任せる
+screen-heading = 開発中のアプリの動作確認を<br>エージェントに任せる
 # Gasho Senju is the program that takes the pictures and types.
-screen-senju = エージェントが操作するパソコンに、画面操作用のプログラム「Gasho Senju」をインストールして使います。
+screen-senju = エージェントが操作するパソコンに「Gasho{"\u00A0"}Senju」をインストールします。エージェントを実行するマシンと 1 台で兼ねられます。
 screen-beta = Beta
 
 ## The first figure: an agent checks an app on test-pc, and what it may do there is asked about
@@ -68,7 +68,7 @@ screen-stop-choose = エージェントが操作するパソコンの OS
 # Over the computer's screen, once the keys have been pressed.
 screen-stopped = 止まっています
 # What else stops it: on macOS and Windows, and on Linux.
-screen-touch-stops = マウスに触れただけでも止まります。停止キーを押すと再開します。
+screen-touch-stops = マウスに触れただけでも止まります。
 screen-touch-linux = 使えるキーと止まり方は、デスクトップ環境によって異なります。
 
 ## What is left of it

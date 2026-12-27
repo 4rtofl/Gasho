@@ -7,6 +7,26 @@
  * (Gasho.GPUI/src/ui/theme/builtin/). What lets the ground through is here as it is on the background.
  */
 export const themes = {
+	light: {
+		background: "#ffffff",
+		foreground: "#0a0a0a",
+		card: "#ffffff",
+		surface: "#fafafa",
+		"surface-raised": "#ffffff",
+		"surface-hover": "#f2f2f2",
+		primary: "#171717",
+		"primary-foreground": "#fafafa",
+		"muted-foreground": "#737373",
+		destructive: "#e7000b",
+		border: "#e5e5e5",
+		"neutral-300": "#404040",
+		"neutral-400": "#525252",
+		"neutral-500": "#737373",
+		"neutral-600": "#a1a1a1",
+		"neutral-700": "#d4d4d4",
+		"neutral-800": "#e5e5e5",
+		"neutral-950": "#fafafa",
+	},
 	ayu: {
 		background: "#10141c",
 		foreground: "#bfbdb6",

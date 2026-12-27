@@ -1,0 +1,296 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A reply with a chart in it, as the app draws one (`ui/reply_visuals.rs` of Gasho.GPUI, and the BarChart of egpui, which
+// the sizes and the colors are of). As there, the button under it shows the same numbers in a table.
+import Copy from "@lucide/astro/icons/copy";
+import Table from "@lucide/astro/icons/table-2";
+import { text } from "../../texts.ts";
+import Answer from "../window/Answer.astro";
+import Turn from "../window/Turn.astro";
+
+/** In seconds. Together 3 min 21 sec and 1 min 5 sec, as the reply says. */
+const tests = [
+	{ name: text("docs-chart-login"), before: 76, after: 21 },
+	{ name: text("docs-chart-sign-up"), before: 58, after: 18 },
+	{ name: text("docs-chart-search"), before: 43, after: 15 },
+	{ name: "API", before: 24, after: 11 },
+];
+const lines = [0, 20, 40, 60, 80];
+const top = 80;
+const seconds = (count: number) => text("docs-chart-seconds", { count });
+---
+
+<div class="chart">
+	<Turn heading={text("app-prompt", { count: 1, time: "15:20" })}>{text("docs-chart-request")}</Turn>
+	<Answer marked state={text("window-done", { time: "15:26", minutes: 6 })} conclusion={text("docs-chart-answer")}>
+		<p>{text("docs-chart-most")}</p>
+		<div class="tile">
+			<b>{text("docs-chart-name")}</b>
+			<small>{text("docs-chart-unit")}</small>
+			<div class="plot" role="img" aria-label={text("docs-chart-picture")}>
+				{lines.map((line) => <div class="line" style={`--share: ${line / top}`}><span>{line}</span></div>)}
+				<div class="tests">
+					{tests.map(({ name, before, after }) => <div class="test"><i class="before" style={`--share: ${before / top}`} /><i class="after" style={`--share: ${after / top}`} /><span>{name}</span></div>)}
+				</div>
+			</div>
+			<div class="legend"><span><i class="before" />{text("docs-chart-before")}</span><span><i class="after" />{text("docs-chart-after")}</span></div>
+		</div>
+		<div class="under">
+			<span>{text("docs-chart-source")}<code>npm test</code></span>
+			<span class="does">
+				<button type="button" aria-expanded="false"><Table /><span class="show">{text("docs-chart-show")}</span><span class="hide">{text("docs-chart-hide")}</span></button>
+				<span class="copy" aria-hidden="true"><Copy />{text("docs-chart-copy")}</span>
+			</span>
+		</div>
+		<div class="table" role="table" aria-label={text("docs-chart-name")} hidden>
+			<div role="row"><span role="columnheader">{text("docs-chart-item")}</span><span role="columnheader">{text("docs-chart-before")}</span><span role="columnheader">{text("docs-chart-after")}</span></div>
+			{tests.map(({ name, before, after }) => <div role="row"><span role="cell">{name}</span><span role="cell">{seconds(before)}</span><span role="cell">{seconds(after)}</span></div>)}
+		</div>
+	</Answer>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>(".chart")) {
+		const button = root.querySelector("button");
+		const table = root.querySelector<HTMLElement>(".table");
+		if (!button || !table) continue;
+		button.addEventListener("click", () => {
+			table.hidden = !table.hidden;
+			button.ariaExpanded = String(!table.hidden);
+		});
+	}
+</script>
+
+<style>
+	.chart {
+		--u: 0.94px;
+		--first: #338ced;
+		--second: #e76624;
+		margin-top: 20px;
+		padding: 22px 28px 26px;
+		border-radius: 12px;
+		background: var(--app-background);
+		box-shadow: 0 0 0 1px var(--rule-strong);
+		color: var(--app-foreground);
+		font: 400 calc(14 * var(--u)) / 1.6 var(--app-font);
+		forced-color-adjust: none;
+	}
+	.chart :global(svg) {
+		flex: none;
+		width: calc(var(--icon) * var(--u));
+		height: calc(var(--icon) * var(--u));
+	}
+	.before {
+		background: var(--first);
+	}
+	.after {
+		background: var(--second);
+	}
+
+	.tile {
+		margin-top: calc(16 * var(--u));
+		padding: calc(20 * var(--u));
+		border-radius: calc(18 * var(--u));
+		background: var(--app-background);
+		box-shadow: 0 0 0 1px #ffffff12;
+	}
+	.tile > b,
+	small {
+		display: block;
+	}
+	.tile > b {
+		font-size: calc(13.5 * var(--u));
+		font-weight: 500;
+		line-height: 1.375;
+	}
+	small {
+		margin-top: calc(2 * var(--u));
+		color: var(--app-muted-foreground);
+		font-size: calc(12 * var(--u));
+		line-height: 1.34;
+	}
+	/* Its bars are in what is left above the names, 26, and under the edge, 8. */
+	.plot {
+		--high: calc(186 * var(--u));
+		position: relative;
+		height: calc(220 * var(--u));
+		margin-top: calc(16 * var(--u));
+		color: var(--app-neutral-500);
+		font-size: calc(11 * var(--u));
+		line-height: 1.5;
+	}
+	.line {
+		position: absolute;
+		inset: auto calc(6 * var(--u)) calc(26 * var(--u) + var(--share) * var(--high)) 0;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		translate: 0 50%;
+	}
+	.line span {
+		width: calc(15 * var(--u));
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+	.line::after {
+		flex: 1;
+		height: 1px;
+		background: #ffffff12;
+		content: "";
+	}
+	.line:first-child::after {
+		background: #ffffff26;
+	}
+	.tests {
+		position: absolute;
+		inset: 0 calc(6 * var(--u)) 0 calc(23 * var(--u));
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.test {
+		position: relative;
+		display: flex;
+		align-items: end;
+		justify-content: center;
+		gap: calc(3 * var(--u));
+		padding-bottom: calc(26 * var(--u));
+	}
+	.test i {
+		width: min(34 * var(--u), 37% - 1.5 * var(--u));
+		height: calc(var(--share) * var(--high));
+		border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0;
+	}
+	.test span {
+		position: absolute;
+		inset: auto 0 calc(5.75 * var(--u));
+		text-align: center;
+		white-space: nowrap;
+	}
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: calc(2 * var(--u)) calc(4 * var(--u));
+		margin-top: calc(12 * var(--u));
+		color: var(--app-neutral-300);
+		font-size: calc(12 * var(--u));
+	}
+	.legend span {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		height: calc(32 * var(--u));
+		padding: 0 calc(12 * var(--u));
+	}
+	.legend i {
+		width: calc(8 * var(--u));
+		height: calc(8 * var(--u));
+		border-radius: 50%;
+	}
+
+	.under {
+		--icon: 14;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(4 * var(--u)) calc(12 * var(--u));
+		margin-top: calc(6 * var(--u));
+		padding: 0 calc(4 * var(--u));
+		color: var(--app-muted-foreground);
+		font-size: calc(11.5 * var(--u));
+		white-space: nowrap;
+	}
+	.under code {
+		padding: 0;
+		border: 0;
+		background: none;
+		font-family: var(--mono);
+		font-size: calc(11 * var(--u));
+	}
+	.does,
+	.copy,
+	button {
+		display: flex;
+		align-items: center;
+	}
+	.does {
+		margin-left: auto;
+	}
+	.copy,
+	button {
+		gap: calc(4 * var(--u));
+		height: calc(28 * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border: 0;
+		border-radius: calc(8 * var(--u));
+		background: none;
+		color: inherit;
+		font: inherit;
+	}
+	button {
+		cursor: pointer;
+	}
+	button:hover {
+		background: var(--app-surface-hover);
+		color: var(--app-foreground);
+	}
+	button:focus-visible {
+		outline: 2px solid currentColor;
+	}
+	[aria-expanded="false"] .hide,
+	[aria-expanded="true"] .show {
+		display: none;
+	}
+
+	.table {
+		display: table;
+		width: 100%;
+		margin-top: calc(8 * var(--u));
+		overflow: clip;
+		border: 1px solid var(--app-border);
+		border-radius: calc(10 * var(--u));
+		border-spacing: 0;
+		font-size: calc(12.5 * var(--u));
+		line-height: 1.625;
+	}
+	.table[hidden] {
+		display: none;
+	}
+	[role="row"] {
+		display: table-row;
+	}
+	[role="row"] > span {
+		display: table-cell;
+		padding: calc(6 * var(--u)) calc(12 * var(--u));
+		border-bottom: 1px solid #ffffff0f;
+	}
+	[role="row"]:last-child > span {
+		border-bottom: 0;
+	}
+	[role="row"] > span + span {
+		text-align: right;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	[role="row"] > [role="columnheader"] {
+		border-color: var(--app-border);
+		background: var(--app-surface);
+		color: var(--app-muted-foreground);
+		font-weight: 500;
+	}
+	@media (max-width: 560px) {
+		.chart {
+			padding: 16px 10px 12px;
+		}
+		.tile {
+			padding: calc(16 * var(--u));
+		}
+	}
+	@media (scripting: none) {
+		button {
+			display: none;
+		}
+	}
+</style>

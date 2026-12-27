@@ -91,7 +91,7 @@ Claude Code の権限の確認と計画の承認に、アプリから回答で�
 gasho-daemon hooks install
 ```
 
-`installed Gasho hooks into` と表示されれば完了です。`~/.claude/settings.json` に設定が追加され、変更前の内容はバックアップされます。
+`installed Gasho hooks into` で始まる行が表示されれば完了です。`~/.claude/settings.json` に設定が追加され、変更前の内容はバックアップされます。
 
 ## 6. アプリを開いて登録する
 

@@ -5,7 +5,7 @@
 import { loop } from "../film/loop.ts";
 import { motion } from "../film/motion.ts";
 import type { Colors } from "../window/themes.ts";
-import { ambers, plugins, splits, stills, themes, working } from "./values.ts";
+import { ambers, picked, plugins, splits, stills, themes, working } from "./values.ts";
 
 /** What can be changed in the window. */
 interface State {
@@ -26,7 +26,8 @@ function changed(app: HTMLElement) {
 	for (const part of copy.querySelectorAll<HTMLElement>("*"))
 		for (const name of Object.keys(part.dataset))
 			if (name !== "way" && name !== "cut" && !name.startsWith("astroCid")) delete part.dataset[name];
-	for (const [name, color] of Object.entries(themes[1].colors)) copy.style.setProperty(`--app-${name}`, color);
+	for (const [name, color] of Object.entries(themes[picked]?.colors ?? {}))
+		copy.style.setProperty(`--app-${name}`, color);
 	copy.style.setProperty("--busy", working);
 	after.append(copy);
 	return after;
@@ -51,7 +52,7 @@ export function customize(walk: HTMLElement) {
 
 	let depth = 0;
 	let chosen: State = {
-		theme: stills[1] ?? 0,
+		theme: picked,
 		taken: [],
 		own: label,
 		amber: working,
@@ -66,11 +67,12 @@ export function customize(walk: HTMLElement) {
 	function draw() {
 		if (!app || !stage) return;
 		const { theme, taken, own, amber } = { ...chosen, ...shown };
-		const colors = themes[depth > 0 ? theme : 0]?.colors;
+		const { colors, states } = themes[depth > 0 ? theme : 0] ?? themes[0];
 		for (const name of Object.keys(themes[1].colors) as (keyof Colors)[])
 			app.style.setProperty(`--app-${name}`, colors?.[name] ?? "");
 		for (const each of [app, after]) each.style.setProperty("--look", String(look ?? looks[depth]));
-		app.style.setProperty("--busy", depth === 4 ? amber : "#fe9a00");
+		app.style.setProperty("--busy", depth === 4 ? amber : (states?.busy ?? ""));
+		app.style.setProperty("--idle", states?.idle ?? "");
 		for (const button of all("[data-theme-of]"))
 			button.ariaPressed = String(themes[theme]?.id === button.dataset.themeOf);
 

@@ -2,9 +2,9 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-screen-about = An agent views and controls a computer’s screen to check the app you’re building. Figures show how you allow it, how you stop it, and what is left in the records.
-screen-heading = Let an agent<br>check your app
-screen-senju = Install Gasho Senju, the program for screen control, on the computer that the agent controls.
+screen-about = An agent views and controls a computer’s screen to check the app you’re building. Figures show how to allow and stop it, and what is left in the records.
+screen-heading = Let an agent test<br>the app you’re building
+screen-senju = Install Gasho Senju on the computer the agent controls. It can be the same machine that runs the agent.
 screen-beta = Beta
 
 screen-policy = How much to allow on test-pc
@@ -19,8 +19,8 @@ screen-policy-operate-says = Controls the screen without asking
 screen-asks-view = It asks for permission before it views the screen.
 screen-asks-operate = It asks for permission before it controls the screen.
 screen-asks-again = You chose “Just this once”, so it asks for permission again.
-screen-goes-free = It goes on without asking.
-screen-goes-granted = You allowed it, so it goes on.
+screen-goes-free = It continues without asking.
+screen-goes-granted = You allowed it, so it continues.
 screen-through = { $asked ->
     [0] It finished without asking.
     [one] It asked for permission { $asked } time, and finished.
@@ -54,7 +54,7 @@ screen-stop-link = See how each OS differs
 
 screen-stop-choose = OS of the computer the agent controls
 screen-stopped = Stopped
-screen-touch-stops = Just touching the mouse stops it, too. Press the four keys to resume.
+screen-touch-stops = Just touching the mouse stops it, too.
 screen-touch-linux = Which keys you can use and what else stops it depend on the desktop environment.
 
 screen-shots = See where screenshots and text are kept

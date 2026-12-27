@@ -38,11 +38,13 @@ Gasho・Gasho Canary・Gasho Senju・gasho-hub・gasho-daemon・Just Chat・Reac
 | セッション                       | session                          | Gasho から見て操作できる、エージェント 1 つ分                              |
 | セッションを起動する             | start a session                  |                                                                            |
 | 会話                             | conversation                     |                                                                            |
-| 会話の見出し                     | heading                          | 会話や回答に付く短い題                                                     |
+| 会話の見出し                     | conversation heading             | 会話や回答に付く短い題。繰り返すときは heading だけでよい                  |
 | 指示                             | prompt                           | 使う人がエージェントに送る文                                               |
 | 回答                             | reply                            | エージェントの答え                                                         |
 | 「2 件目」（会話の中の順番）     | turn 2                           | 1 つの指示と、その回答までのひとまとまり                                   |
 | 作業の工程                       | steps                            |                                                                            |
+| 作業が続く                       | work continues                   | 画面を閉じても止まらないこと。エージェントが主語なら keeps working         |
+| 回答の中のグラフ・表             | chart, table                     | アプリの「表で見る」は Show table                                          |
 | エージェント                     | agent                            |                                                                            |
 | ツール・スキル                   | tool, skill                      |                                                                            |
 | 確認待ち                         | waiting for you                  | 使う人が答えるのを、エージェントが待っている                               |
@@ -68,7 +70,7 @@ Gasho・Gasho Canary・Gasho Senju・gasho-hub・gasho-daemon・Just Chat・Reac
 
 | 日本語                             | 英語                                        | 何を指すか                                                                |
 | ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
-| 自分で作り変えられる、次世代の ADE | The next-gen ADE you make your own          | トップページの見出し                                                      |
+| 自分で作り変えられる、次世代の ADE | A next-gen ADE you can make your own        | トップページの見出し                                                      |
 | ADE                                | ADE                                         | 見出しのすぐ下の文に、略さない形（agentic development environment）を書く |
 | ブラウザーで試す                   | Try the demo                                | 決まった流れをサイトの中で動かすページ                                    |
 | 以前のブラウザー版                 | the old browser version                     | 提供を終了した、ブラウザーで開く Gasho。上の Try the demo と区別する      |

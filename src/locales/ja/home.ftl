@@ -6,18 +6,18 @@
 ### each line of the dial.
 
 home-title = Gasho — 自分で作り変えられる、次世代の ADE
-home-about = Gasho は、Claude Code や Codex などの AI エージェントを並行して動かせるデスクトップアプリです。実行するマシンや自動処理、画面の構成を、自分の開発に合わせて変えられます。macOS・Windows・Linux に対応した、無料のオープンソースソフトウェアです。
+home-about = Gasho は、Claude Code や Codex などの AI エージェントを並行して動かせる、無料でオープンソースのデスクトップアプリです。実行するマシンや自動処理、画面の構成を、自分の開発に合わせて変えられます。
 home-heading = 自分で作り変えられる、<br>次世代の ADE
 home-says = Claude Code や Codex などの AI エージェントを、<span class="phrase">1 つのアプリで並行して動かせます。</span>
 # A button. Only the visitor's own system shows, or none of them.
 home-download = <span data-for="macos">macOS 版を</span><span data-for="windows">Windows 版を</span><span data-for="linux">Linux 版を</span>ダウンロード
 home-free = 無料のオープンソースソフトウェアです。
 # What follows it, by the visitor's system.
-home-free-default = macOS・Windows・Linux に対応しています。
-home-free-macos = Windows 版と Linux 版もあります。
+home-free-default = アプリは Mac・Windows・Linux で使え、エージェントは Mac か Linux で動きます。
+home-free-macos = アプリは Windows 版もあり、エージェントは Mac か Linux で動きます。
 # @until 4rtofl/Gasho.Epic#1565
 home-free-windows = エージェントの実行には、Mac か Linux のマシンが必要です。
-home-free-linux = macOS 版と Windows 版もあります。
+home-free-linux = アプリは Windows 版もあり、エージェントは Mac か Linux で動きます。
 
 ## The dial. The heading of the section that a line leads to has the same words as its name here, or the build stops.
 
@@ -53,14 +53,14 @@ home-day-review-result = 差分を読み、気になる点を 1&nbsp;つ見つ�
 ## エージェント
 
 home-agents = エージェントを使い分ける
-home-agents-says = Claude&nbsp;Code の使用量が上限に近づいたら、会話の途中で別のアカウントに切り替えられます。
+home-agents-says = Claude&nbsp;Code の使用量が上限に近づいたら、別のアカウントで同じ会話を続けられます。
 home-agents-link = エージェントの違いを見る
 
 home-agents-pick = エージェントを選ぶ
 home-agents-switch = アカウントを変える
 # The two pictures, for those who do not see them. { $agents }: their names.
 home-agents-pick-picture = 新しいセッションの起動画面。エージェントを { $agents } から選択する
-home-agents-switch-picture = 会話の途中でアカウントを切り替える画面。5 時間の上限を { $before }% 使った{ $from }から、{ $after }% の{ $to }に切り替えて、同じ会話を続けている
+home-agents-switch-picture = アカウントを切り替える画面。5 時間の上限を { $before }% 使った{ $from }から、{ $after }% の{ $to }に切り替えて、同じ会話を続けている
 home-agents-limit = 5時間の上限
 home-agents-work = 仕事用
 home-agents-own = 個人用
@@ -70,7 +70,7 @@ home-agents-own = 個人用
 home-plugins = プラグインを追加する
 home-plugins-link = プラグインの一覧を見る
 # Here and on /plugins/. { $inApp }: how many plugins the app shows, of { $all }.
-home-plugins-some = カタログの { $all } 個のうち、{ $inApp } 個を使えます。残りは準備中です。
+home-plugins-some = 今使えるのはカタログの { $all } 個のうち { $inApp } 個です。
 home-plugins-all = カタログに { $all } 個あります。
 
 # The switches of the figure: what a plugin does, and that in short. On /customize/, too.
@@ -94,9 +94,9 @@ home-plugins-fix-tests = テストを 2 件追加
 ## カンバンの列
 
 home-board = カンバンの列の分け方を変える
-# Before it, until the app has the board.
+# In place of home-board-says, until the app has the board.
 # @until 4rtofl/Gasho.Epic#1686
-home-board-not-yet = カンバンは準備中で、まだ使えません。
+home-board-not-yet = worktree と PR のカンバンは、まだ使えません。使えるようになると、列の分け方を Claude に指示できます。
 home-board-says = 指示を送ると、worktree と PR をどの列に置くかのルールを、Claude が書き換えます。
 home-board-link = プラグインを見る
 
@@ -137,7 +137,7 @@ home-machines-answer-more = 登録済みのメールアドレスを入力した�
 ## サーバーの置き場所
 
 home-server = サーバーの置き場所を決める
-home-server-says = Gasho サーバーは、自宅の Mac でも Linux の VPS でも動きます。
+home-server-says = アプリとエージェントをつなぐサーバーは、自宅の Mac か VPS に置けます。
 home-server-link = データの流れを見る
 
 # The figure. First the names of its scenes.

@@ -21,6 +21,7 @@ npm run dev           # http://localhost:4321 で開く。保存すると表示�
 npm run build         # dist/ に出力する
 npm run check         # 書式（Biome）と型を検査する
 npm run compare       # サイトの値を、公開中の Gasho のコードやファイルと比べ、Issue が閉じた文を表示する
+npm run steps         # クイックスタートのコマンドと、CI が確かめる表示の一覧を出す。コマンドは実行しない
 npm run translations  # 訳のない文・Docs・Change log と、日本語が変わった訳の数を、言語ごとに表示する
 npm run widths        # dist/ のページを Chrome で開き、枠からはみ出した文を表示する
 ```
@@ -87,6 +88,16 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
 - 図は、どの場面も終わりの状態で調べる。幅は 320・390・861・1280 px の 4 つで、幅を指定した場合は、その幅になる
 - わざと切って見せている部品には、切っている要素（`overflow` を付けた要素）に、切る側と理由を `data-cut="end below: the board goes on"` のように書く。側は `start`・`end`・`above`・`below` と、4 つすべての `all`。理由は英語で書く
 
+### インストールの手順を確かめるとき
+
+GitHub Actions の「Steps」は、クイックスタート（`docs/getting-started.md`）のコマンドを公開中のインストーラーで上から順に実行し、手順の文のとおりに表示されるかを見ます。実行するのは、手順か検査を変えた PR、毎週月曜、手動の 3 つです。結果をアプリの画面で見る手順 6 は、実行しません。
+
+失敗したら、ログの最後のコマンドと、その下の表示を見ます。
+
+- **`✗` の付いた文がある**：Gasho の表示が変わっている。`docs/getting-started.md` を直し、`npm run build` が表示する英語の Docs とダウンロードのページの文も直す
+- **コマンドが途中で止まっている**：インストーラーの不具合か、ダウンロードの失敗。もう一度実行しても止まる場合は、[Gasho.Epic](https://github.com/4rtofl/Gasho.Epic) に Issue を立てる
+- **「読み取れません」と表示される**：手順の文の書き方が変わっている。`src/steps.ts` の `sayings` に、その書き方を足す
+
 ### ビルド時の処理
 
 `astro.config.ts` から次の処理を呼び出し、生成した HTML を加工しています。文章を編集するときに、改行位置やフォントを意識する必要はありません。
@@ -96,7 +107,7 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
 - `src/sentences.ts`：日本語の Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/phrases.ts`：日本語のページで、見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
 - `src/cloudflare.ts`：`public/_redirects` の転送と、見つからないページ（404）を、ほかの言語にも用意する
-- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる
+- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる。検索結果に表示する説明文（`<meta name="description">`）が、日本語で 120 字、ほかの言語で 160 文字を超えた場合も、ページと文字数を表示して失敗させる
 - `src/parts.ts`：エラーが表示されないまま図や見た目が壊れる、次の書き方を検出し、直すファイルを表示して、ビルドを失敗させる
   - ほかのコンポーネントの要素に当たる CSS と、どの要素にも当たらない CSS（`src/selectors.ts` が、生成した HTML と照らし合わせる）
   - 動く図の場面（`press` と `look`）が指す `data-spot` が、図の中にない
@@ -174,7 +185,7 @@ download-hub-done = <code>it answers on port { $hubPort }</code> と表示され
 
 `docs/` の Markdown を編集します。GitHub 上でも、リンクと表をそのまま利用できます。
 
-- 1 行目の `#` の見出しがページのタイトル、その次の段落が一覧に表示する説明になります
+- 1 行目の `#` の見出しがページのタイトル、その次の段落が、一覧と検索結果に表示する説明になります。段落が 120 字（英語は 160 文字）を超える場合は、検索結果に表示する説明を、段落の下に `<!-- description: 短い説明文 -->` と書きます
 - ほかのページへのリンクは `[アプリの基本操作](usage.md#見出し)` のように書きます。リンク切れがあると、ビルドが失敗します
 - ページを追加したら、`src/components/docs/pages.ts` にも追加します
 - 「アプリの基本操作」では、最初に読む節を `##`、必要になったときに調べる節を最後の `##` の中の `###` に書きます。ページの目次も、この 2 つに分かれます
@@ -283,7 +294,8 @@ changes: # added と fixed の text
 | 見本をビルドする Rust のバージョン                          | `.github/workflows/ci.yml`                                   | Gasho.Plugins の `rust-toolchain.toml`                                                 |
 | アプリを更新する手順（1.130）                               | `docs/usage.md`・`docs/troubleshooting.md`                   | Gasho.GPUI の「端末」の画面（`src/ui/app_update.rs`・`src/ui/devices.rs`）             |
 | メッセージと対処法（1.137）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`              | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
-| 最初の映像で配色を変える操作（1.137）                       | `window/scenes.ts`・`plugins/kit/Settings.astro`             | Gasho.GPUI の「設定」の「表示」の画面                                                  |
+| 最初の映像で配色を変える操作（1.138）                       | `window/scenes.ts`・`plugins/kit/Settings.astro`             | Gasho.GPUI の「設定」の「表示」の画面                                                  |
+| テーマの名前・順番・色と、作業中の色のコード（1.138）       | `customize/`・`plugins/kit/themes.ts`・`docs/usage.md`       | Gasho.GPUI の `src/ui/theme/builtin.rs`・`src/ui/theme.rs`                             |
 
 「記載箇所」の `agents/`・`screen/` などは、`src/components/` の中のフォルダーです。
 

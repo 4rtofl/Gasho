@@ -26,6 +26,8 @@ export interface Doc {
 	title: string;
 	/** The first paragraph, without its marks. */
 	about: string;
+	/** What a search result has of the page: `about`, or, where that is too long for it, the comment under it. */
+	description: string;
 	/** Its address after /docs/, and none for the first. */
 	path: string | undefined;
 	href: string;
@@ -37,12 +39,14 @@ async function read(file: string): Promise<Doc> {
 	const entry = await getEntry("docs", docFile(id, file));
 	const [, title, about] = /^# (.+)\n\n(.+)$/m.exec(entry?.body ?? "") ?? [];
 	if (!entry || !title || !about) throw new Error(`${docFile(id, file)} has no heading with a paragraph under it`);
+	const plain = about.replace(/\[(.+?)\]\(.+?\)/g, "$1").replaceAll("`", "");
 	return {
 		file,
 		entry,
 		id,
 		title,
-		about: about.replace(/\[(.+?)\]\(.+?\)/g, "$1").replaceAll("`", ""),
+		about: plain,
+		description: /^<!-- description: (.+) -->$/m.exec(entry.body ?? "")?.[1] ?? plain,
 		path,
 		href: path ? `/docs/${path}/` : "/docs/",
 	};

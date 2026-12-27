@@ -68,6 +68,7 @@ const groups: { title?: string; rows: Row[] }[] = [
 ];
 const choices = [
 	{ id: "gasho", colors: own, name: text("plugins-kit-settings-theme-own"), when: before },
+	{ id: "light", colors: themes.light, name: text("app-theme-light") },
 	{ id: "ayu", colors: themes.ayu, name: "ayu Dark" },
 	{ id: "vscode", colors: themes.vscode, name: "VS Code Dark 2026" },
 ] as const;

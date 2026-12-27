@@ -4,6 +4,7 @@
 
 start-about = Try Gasho without installing it. Ask for a bug fix, run two tasks in parallel, and answer an agent’s question.
 start-says = Click the buttons on a sample screen, from sending a prompt to getting a PR.
+start-no-script = This demo needs JavaScript.
 
 start-send = Send a prompt
 start-send-press = Click the send button at the bottom right.
@@ -18,8 +19,8 @@ start-open = Open the task that is waiting for you
 start-open-press = Click “Question” in the sidebar.
 start-answer = Answer a question
 start-answer-press = Choose one, and click “Answer”.
-start-answer-wait = It has your answer, and goes on working.
-start-answer-more = The other task goes on while this one waits.
+start-answer-wait = It has your answer, and keeps working.
+start-answer-more = The other task continues while this one waits.
 start-home = Go back to Home
 start-home-press = Click “Home” at the top left.
 start-done = You have 3 PRs

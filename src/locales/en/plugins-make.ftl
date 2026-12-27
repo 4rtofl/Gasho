@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 plugins-make-title = Make a plugin
-plugins-make-about = Make a plugin that adds buttons below the conversation for the prompts you send often, step by step from the Rust code to the installation. It takes 3 files and { $lines } lines of code. There is also a prompt to have Claude make it.
+plugins-make-about = Make a Gasho plugin with buttons for the prompts you send often, in { $lines } lines of Rust. See each step up to installing it, and a prompt to have Claude make it.
 plugins-make-lead = In { $lines } lines of Rust, make a plugin that adds buttons below the conversation for the prompts you send often.
 plugins-make-needs = Do this on the machine where <a href="/docs/hub-setup/">you installed the Gasho server</a>. You need <a href="https://rust-lang.org/tools/install/">Rust</a> { $rust } or later.
 plugins-make-by-hand = Make it yourself

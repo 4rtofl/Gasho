@@ -37,8 +37,8 @@ Gasho は、Claude Code や Codex の公式コマンドをそのまま実行し�
 | データ | 保存先 | 保存期間 |
 | --- | --- | --- |
 | コードと worktree | エージェントを実行するマシン | 自分で削除するまで |
-| Claude Code の会話の記録 | 同じマシンの `~/.claude/projects/` | [Claude Code の設定](https://code.claude.com/docs/ja/data-usage)に従う。初期設定は 30 日 |
-| 上記の記録（Remote Control の接続中の分） | [Anthropic のサーバー](iphone.md#会話の記録の保存先) | Anthropic の規定に従う |
+| Claude Code の会話の記録 | 同じマシンの `~/.claude/projects/` | [Claude Code の設定](https://code.claude.com/docs/ja/data-usage)に従う。初期設定は 30 日。[手動で削除](https://code.claude.com/docs/ja/claude-directory#clear-local-data)もできる |
+| 上記の記録（Remote Control の接続中の分） | [Anthropic のサーバー](iphone.md#anthropic-のサーバーに保存される記録) | Anthropic の規定に従う |
 | 指示に添付したファイル | 同じマシンの `~/.local/share/gasho/attachments/` | セッションを終了するまで。休止しても残る |
 | エージェントのログイン情報 | 同じマシン（各エージェントの公式コマンドが保存） | ログアウトするまで |
 | 操作の記録（指示と回答は先頭 300 文字まで） | Gasho サーバーの `~/.local/share/gasho/hub.db` | 7 日 |
@@ -65,6 +65,8 @@ Gasho は、Claude Code や Codex の公式コマンドをそのまま実行し�
 
 外部との通信には HTTPS（443）を使用します。インストーラーは、インストール先のマシンに SSH（通常は 22）でも接続します。
 
+プロキシを経由する場合、Claude Code の[プロキシの設定](https://code.claude.com/docs/ja/network-config#proxy-configuration)は、`~/.claude/settings.json` の `env` に記述します。シェルで `export` した値は、Gasho から起動したセッションに引き継がれません。
+
 | 通信先 | 接続元 | 用途 |
 | --- | --- | --- |
 | `gasho.4rtofl.org` | アプリ・インストーラー・Gasho サーバー・`gasho-daemon` | 新しいバージョンの確認とダウンロード |
@@ -85,7 +87,7 @@ Gasho は、Claude Code や Codex の公式コマンドをそのまま実行し�
 エージェントが動作するための送信のほかに、次のデータが送信されます。リクエストには、Web サイトを開くときと同じように IP アドレスが含まれます。
 
 - **会話の見出しの作成**：回答が終わるたびに、指示の先頭 300 文字と、回答の 6,000 文字までを Claude の Haiku モデルに送信します。Codex・Antigravity・Qwen Code の会話も対象です。API 接続のセッションでは、その接続先に送信します。Claude Code を使用できないマシンでは送信しません。回答の 1 行目を[見出しとして使う形式](usage.md#会話の表示)にすると、この送信は行われません
-- **会話の記録**：Claude Code のセッションを開いている間、[Remote Control](iphone.md#会話の記録の保存先) によって Anthropic のサーバーにも保存されます
+- **会話の記録**：Claude Code のセッションを開いている間、[Remote Control](iphone.md#anthropic-のサーバーに保存される記録) によって Anthropic のサーバーにも保存されます
 - **画面のスクリーンショット**：[画面操作](screen.md)（Beta）を許可すると、エージェントが操作するパソコンの画面全体を撮影し、AI サービスに送信します。[設定](screen.md#操作を許可する)を「使わせない」にすると、送信しません
 - **画像の取得**：回答に含まれる画像と、Issue・PR のカードのアイコンを表示するときに、アプリが画像の配信元に取得のリクエストを送信します。無効にする設定はありません
 - **プラグインの通信**：外部と通信するプラグインは、プラグインごとに異なる相手にデータを送信します。そのプラグインをインストールしなければ、送信しません

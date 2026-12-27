@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 How to stop Gasho’s programs and delete its files. Your repositories, your worktrees, and the records of your conversations with agents aren’t deleted.
 
-Claude Code and Codex keep the records of conversations in their own folders (such as `~/.claude/`). After you uninstall Gasho, you can run `claude --resume` in the folder you worked in to continue where you left off.
+Claude Code and Codex keep the records of conversations in their own folders (such as `~/.claude/`). After you uninstall Gasho, you can run `claude --resume` in the folder you worked in to continue where you left off. By default, Claude Code deletes its records after 30 days.
 
 There is no single command that uninstalls everything yet. Follow the steps in order from step 1. To uninstall only the app, do only step 5.
 

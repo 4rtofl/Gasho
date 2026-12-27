@@ -37,7 +37,7 @@ Claude Code には、確認待ちになったことを Claude アプリに通知
 
 Gasho から起動したセッションで通知が届く条件は、確認できていません。通知が届かない場合は、「Code」タブを開いて確認に回答してください。通知の設定については、[公式ドキュメント](https://code.claude.com/docs/ja/remote-control)の「モバイルプッシュ通知」をご覧ください。
 
-## 会話の記録の保存先
+## Anthropic のサーバーに保存される記録
 
 Remote Control の接続中は、指示・回答・ツールの実行の記録が、エージェントを実行するマシンに加えて Anthropic のサーバーにも保存されます。保存期間と削除方法は、[Claude Code の公式ドキュメント](https://code.claude.com/docs/ja/data-usage#data-retention)をご覧ください。
 

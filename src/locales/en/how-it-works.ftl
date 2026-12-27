@@ -68,7 +68,7 @@ how-it-works-work-when = While an agent works
 how-it-works-work-stop = Agents need it to work
 how-it-works-record = Conversation records
 how-it-works-record-when = While a Claude Code session is open
-how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Turn it off in the settings of Claude Code</a>
+how-it-works-record-stop = <a href="/docs/iphone/#anthropic-のサーバーに保存される記録">Turn it off in the settings of Claude Code</a>
 how-it-works-title = Prompts and replies, to write a heading for each reply
 how-it-works-title-when = After each reply (from Codex and other agents, too)
 how-it-works-title-stop = <a href="/docs/usage/#会話の表示">Use the first line of the reply as the heading</a>

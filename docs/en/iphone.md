@@ -37,7 +37,7 @@ Claude Code has a setting that notifies the Claude app when a session is waiting
 
 We haven’t confirmed when these notifications arrive for sessions started by Gasho. If they don’t, open the “Code” tab and answer there. For the settings, see the section on mobile push notifications in the [official documentation](https://code.claude.com/docs/en/remote-control).
 
-## Where conversations are saved
+## Records saved on Anthropic’s servers
 
 While Remote Control is connected, the record of prompts, replies, and tool use is saved on Anthropic’s servers, as well as on the machine that runs the agents. For how long it’s kept and how to delete it, see [Claude Code’s official documentation](https://code.claude.com/docs/en/data-usage#data-retention).
 

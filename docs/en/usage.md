@@ -197,8 +197,10 @@ Right-click a worktree and choose “Delete… (削除…)” to end its session
 
 - If there are uncommitted changes or commits you haven’t pushed, it stops and shows what you would lose. Nothing is deleted until you click “Discard changes and delete (変更を捨てて削除)”
 - Files excluded by `.gitignore`, such as `.env`, are deleted without a warning. Copy any you need first
-- The records of the conversations stay on the machine that runs the agents
+- The records of the conversations stay on [the machine that runs the agents](spec.md#where-data-is-saved-and-for-how-long)
 - You can’t delete the repository’s main folder from the app
+
+To delete several at once, ask Claude Code: “Clean up the merged worktrees, together with their sessions.”
 
 ### Open or fork past conversations
 
@@ -231,7 +233,7 @@ If you ask for a table, you can sort it by clicking the name of a column. If it 
 
 “Home (ホーム)” shows the sessions waiting for you, notifications, your token usage, and the connected machines. Sessions that stopped for a question or a permission request are at the top of the list.
 
-To get notifications on your computer, turn on “Notify on this device (この端末に通知する)” under “Notifications (通知)” in “Settings (設定)”. A notification only shows the session’s name and its kind (done, waiting for you, waiting for input, or error), and nothing from the conversation.
+To get notifications on your computer, turn on “Notify on this device (この端末に通知する)” under “Notifications (通知)” in “Settings (設定)”. A notification only shows the session’s name and its kind (done, waiting for you, waiting for input, or error), and nothing from the conversation. For notifications from Claude Code, you also need to run [`gasho-daemon hooks install`](daemon-setup.md#get-permission-requests-and-notifications-in-the-app) on the machine that runs the agents.
 
 ### Use several accounts
 
@@ -248,7 +250,7 @@ You can register up to 20 accounts for each agent, including the one you first l
 
 Your usage for 5 hours and for 1 week is shown at the bottom of the screen. The 5-hour limit shows how long until it resets, such as “3h08m 後” (in 3 hours 8 minutes), and the 1-week limit shows the date it resets, such as “12/28 まで” (until December 28). Click it for the time and other details. The white line on a bar shows how much of the week has passed. If the bar is past the line, at this rate you’ll reach the limit before it resets.
 
-When you reach a limit, [schedule a message](#send-a-prompt) for a time after the reset, and your next prompt is sent then.
+When you reach a limit, the work stops partway. [Schedule a message](#send-a-prompt) for a time after the reset, and your next prompt is sent then.
 
 The usage comes from each agent’s official CLI. For Claude Code, it’s shown when you use it with a Claude plan. It isn’t shown for Qwen Code.
 
@@ -270,14 +272,14 @@ You can’t move an ongoing conversation to another machine. On another machine,
 
 ### Update the app
 
+The Gasho server and `gasho-daemon` are updated with [“Update all (すべて更新)”](hub-setup.md#update-it). It doesn’t include the app, which you update as follows.
+
 When a new version is out, “Update (更新)” appears next to “Devices (端末)” in the sidebar. Open “Devices”, the list of your registered computers and machines, and click “Update to … (… に更新)” under “GPUI”. When you click “Update (更新する)” to confirm, the app downloads the new version and restarts. Running sessions don’t stop.
 
 - Nothing is downloaded until you click “Update (更新する)”
 - If you have an unsent prompt or unsaved changes to a file, the app doesn’t restart by itself. Send or save them, then click “Reopen (開き直す)”
 - If the new version doesn’t start, the app goes back to the earlier version by itself and restarts
 - In versions 1.127 to 1.129 of the app, click “Update and reopen (更新して開き直す)” in the banner at the top of the screen
-
-To update the Gasho server and `gasho-daemon`, use [“Update all (すべて更新)”](hub-setup.md#update-it) on the same screen. This doesn’t include the app.
 
 ### Change the settings
 

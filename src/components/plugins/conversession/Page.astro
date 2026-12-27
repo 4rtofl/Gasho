@@ -3,12 +3,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The page of the plugin: the meetings on the left; on the right a new one, or the one that is held.
-import AppWindow from "@lucide/astro/icons/app-window";
+// The page of the plugin: the meetings on the left; on the right a new one, or the one that is held (`src/hub/` of
+// conversession in Gasho.Plugins).
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import Copy from "@lucide/astro/icons/copy";
 import Flag from "@lucide/astro/icons/flag";
 import Hand from "@lucide/astro/icons/hand";
+import Info from "@lucide/astro/icons/info";
 import MessagesSquare from "@lucide/astro/icons/messages-square";
 import Pause from "@lucide/astro/icons/pause";
 import Play from "@lucide/astro/icons/play";
@@ -18,77 +19,79 @@ import Trash from "@lucide/astro/icons/trash";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import { typing, type When } from "../../film/script.ts";
+import Bar from "../kit/Bar.astro";
+import "../kit/kit.css";
 import { story, topic, word } from "./film.ts";
 
 const { during } = story();
 const members = [
-	{ mark: "◆", name: "Opus", tool: "Claude Code", effort: "medium", color: "#ffb900", tint: "254, 154, 0" },
-	{ mark: "●", name: "GPT", tool: "Codex", effort: "medium", color: "#00bcff", tint: "0, 166, 244" },
-	{ mark: "▲", name: "Sonnet", tool: "Claude Code", effort: "medium", color: "#00d492", tint: "0, 188, 125" },
+	{ sign: "◆", name: "Opus", color: "#fbbf24" },
+	{ sign: "●", name: "GPT", color: "#38bdf8" },
+	{ sign: "▲", name: "Sonnet", color: "#34d399" },
 ];
-const tint = (who: number) => `--mark: ${members[who]?.color}; --tint: ${members[who]?.tint}`;
+const early = (time: string) => text("app-meeting-left", { phase: text("app-meeting-early"), time });
 /** What the head of the meeting reads: how far it is, and how often each has spoken. The last round is not counted. */
 const states: { when: When; phase: string; spoken: number[]; counted?: number }[] = [
-	{ when: during(["open", "one"]), phase: text("plugins-conversession-phase-round"), spoken: [0, 0, 0] },
-	{ when: during(["one", "two"]), phase: text("plugins-conversession-phase-round"), spoken: [0, 1, 0] },
-	{ when: during(["two", "three"]), phase: text("plugins-conversession-phase-round"), spoken: [1, 1, 0] },
-	{ when: during(["three", "floor"]), phase: text("plugins-conversession-phase-round"), spoken: [1, 1, 1] },
+	{ when: during(["open", "one"]), phase: text("app-meeting-round"), spoken: [0, 0, 0] },
+	{ when: during(["one", "two"]), phase: text("app-meeting-round"), spoken: [0, 1, 0] },
+	{ when: during(["two", "three"]), phase: text("app-meeting-round"), spoken: [1, 1, 0] },
+	{ when: during(["three", "floor"]), phase: text("app-meeting-round"), spoken: [1, 1, 1] },
 	{
 		when: during(["floor", "raised"]),
-		phase: text("plugins-conversession-phase-first", { time: "14:36" }),
+		phase: early("14:36"),
 		spoken: [2, 1, 1],
 	},
 	{
 		when: during(["raised", "held"]),
-		phase: text("plugins-conversession-phase-first", { time: "14:33" }),
+		phase: early("14:33"),
 		spoken: [2, 1, 1],
 	},
 	{
 		when: during(["held", "spoke"]),
-		phase: text("plugins-conversession-phase-first", { time: "14:29" }),
+		phase: early("14:29"),
 		spoken: [2, 2, 1],
 	},
 	{
 		when: during(["spoke", "six"]),
-		phase: text("plugins-conversession-phase-first", { time: "14:27" }),
+		phase: early("14:27"),
 		spoken: [2, 2, 1],
 	},
 	{
 		when: during(["six", "turn-two"]),
-		phase: text("plugins-conversession-phase-first", { time: "14:15" }),
+		phase: early("14:15"),
 		spoken: [2, 2, 2],
 	},
 	{
 		when: during(["turn-two", "seven"]),
-		phase: text("plugins-conversession-phase-first", { time: "14:11" }),
+		phase: early("14:11"),
 		spoken: [2, 2, 2],
 	},
 	{
 		when: during(["seven", "last"]),
-		phase: text("plugins-conversession-phase-first", { time: "13:58" }),
+		phase: early("13:58"),
 		spoken: [3, 2, 2],
 	},
-	{ when: during(["last", "last-one"]), phase: text("plugins-conversession-round"), spoken: [3, 2, 2], counted: 7 },
-	{ when: during(["last-one", "last-two"]), phase: text("plugins-conversession-round"), spoken: [3, 3, 2], counted: 7 },
+	{ when: during(["last", "last-one"]), phase: text("app-meeting-closing"), spoken: [3, 2, 2], counted: 7 },
+	{ when: during(["last-one", "last-two"]), phase: text("app-meeting-closing"), spoken: [3, 3, 2], counted: 7 },
 	{
 		when: during(["last-two", "last-three"]),
-		phase: text("plugins-conversession-round"),
+		phase: text("app-meeting-closing"),
 		spoken: [3, 3, 3],
 		counted: 7,
 	},
 	{
 		when: during(["last-three", "writing"]),
-		phase: text("plugins-conversession-round"),
+		phase: text("app-meeting-closing"),
 		spoken: [4, 3, 3],
 		counted: 7,
 	},
 	{
 		when: during(["writing", "minutes"]),
-		phase: text("plugins-conversession-phase-writing"),
+		phase: text("app-meeting-minuting"),
 		spoken: [4, 3, 3],
 		counted: 7,
 	},
-	{ when: during(["minutes"]), phase: text("plugins-conversession-phase-over"), spoken: [4, 3, 3], counted: 7 },
+	{ when: during(["minutes"]), phase: text("app-meeting-over"), spoken: [4, 3, 3], counted: 7 },
 ];
 const turns = [
 	{
@@ -137,7 +140,7 @@ const turns = [
 		said: during(["seven"]),
 		says: text("plugins-conversession-says-days"),
 	},
-	{ note: text("plugins-conversession-last-round"), said: during(["last"]) },
+	{ note: text("app-meeting-last-round"), said: during(["last"]) },
 	{
 		who: 1,
 		last: true,
@@ -167,131 +170,152 @@ const minutes = [
 		name: text("plugins-conversession-agreed"),
 		items: [text("plugins-conversession-agreed-cookie"), text("plugins-conversession-agreed-days")],
 	},
-	{ name: text("plugins-conversession-worries"), items: [text("plugins-conversession-worries-csrf")] },
+	{ name: text("plugins-conversession-why"), items: [text("plugins-conversession-why-browser")] },
 	{ name: text("plugins-conversession-unsolved"), items: [text("plugins-conversession-unsolved-token")] },
 	{ name: text("plugins-conversession-next"), items: [text("plugins-conversession-next-cookie")] },
 ];
 const form = during(["blank", "open"]);
 const meeting = during(["open"]);
 const raised = during(["raised", "spoke"]);
+const held = [
+	{
+		day: text("plugins-kit-yesterday"),
+		topics: [{ topic: text("plugins-conversession-held-notices"), of: "sample-app" }],
+	},
+	{
+		day: text("app-meeting-before"),
+		topics: [
+			{ topic: text("plugins-conversession-held-search") },
+			{ topic: text("plugins-conversession-held-pricing"), of: "sample-site" },
+		],
+	},
+];
+const sent = text("app-meeting-repository-sent", { companies: text("plugins-conversession-companies") });
 ---
 
-<div class="bar"><span class="kit-button small"><AppWindow />{text("plugins-kit-own-window")}</span></div>
+<div {...form}>
+	<Bar title={text("app-meeting-new")}>
+		<MessagesSquare slot="icon" />
+		<small class="runs">{text("plugins-kit-runs-on", { machine: "mac-mini" })}</small><u>{text("plugins-kit-runs-on-change")}</u>
+	</Bar>
+</div>
+<div {...meeting}>
+	<Bar title={topic()}>
+		<span class="kit-button part" {...during(["open", "held"], ["spoke", "writing"])}><Pause />{text("app-meeting-pause")}</span>
+		<span class="kit-button part" {...during(["held", "spoke"])}><Play />{text("app-meeting-resume")}</span>
+		<span class="kit-button part" data-spot="wrap" {...during(["open", "last"])}><Flag />{text("app-meeting-wrap")}</span>
+		<span class="kit-button part ghost"><Trash /></span>
+	</Bar>
+</div>
 <div class="page">
 	<div class="meetings">
-		<p class="new"><Plus />{text("plugins-conversession-new")}</p>
-		<small {...meeting}>{text("plugins-kit-today")}</small>
-		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span data-cut="end: one line, as in the app">{topic()}</span></p>
-		<small>{text("plugins-kit-yesterday")}</small>
-		<p><i class="over"></i><span data-cut="end: one line, as in the app">{text("plugins-conversession-held-notices")}</span></p>
-		<small>{text("plugins-conversession-before")}</small>
-		<p><i class="over"></i><span data-cut="end: one line, as in the app">{text("plugins-conversession-held-search")}</span></p>
-		<p><i class="over"></i><span data-cut="end: one line, as in the app">{text("plugins-conversession-held-pricing")}</span></p>
+		<i class="anew" {...form}></i><span class="kit-button part"><Plus />{text("app-meeting-new")}</span>
+		<div {...meeting}>
+			<b>{text("plugins-kit-today")}</b>
+			<p class="open"><i class="on" {...during(["open", "held"], ["spoke", "minutes"])}></i><i class="rests" {...during(["held", "spoke"])}></i><i {...during(["minutes"])}></i><span data-cut="end: one line, as in the app">{topic()}</span></p>
+		</div>
+		{
+			held.map(({ day, topics }) => (
+				<div>
+					<b>{day}</b>
+					{topics.map(({ topic, of }) => <p><i></i><span data-cut="end: one line, as in the app">{topic}{of && <small>{of}</small>}</span></p>)}
+				</div>
+			))
+		}
 	</div>
 
-	<div class="main" {...form}>
-		<i class="near upper" data-spot="form-upper"></i>
-		<i class="near lower" data-spot="form-lower"></i>
-		<div class="head"><MessagesSquare /><b>{text("plugins-conversession-new")}</b><small>{text("plugins-kit-runs-on", { machine: "mac-mini" })}&emsp;<u>{text("plugins-kit-runs-on-change")}</u></small></div>
+	<div class="main" data-cut="below: the form is scrolled" {...form}>
+		<i class="down" {...during(["down", "open"])}></i>
 		<div class="form">
-			<p class="label">{text("plugins-conversession-topic")}<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic().length}; --typing: ${typing(topic(), 60)}ms; --steps: steps(${topic().length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic().length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small></p>
-			<div class="field topic" data-spot="topic">
-				<span class="soft" {...during(["blank", "topic"])}>{text("plugins-conversession-topic-hint")}</span><span data-typed="60" {...during(["topic", "open"])}>{topic()}</span>
+			<div>
+				<small>{text("app-meeting-topic")}</small>
+				<div class="field topic" data-spot="topic">
+					<span class="soft" {...during(["blank", "topic"])}>{text("app-meeting-topic-hint")}</span><span data-typed="60" {...during(["topic", "open"])}>{topic()}</span>
+				</div>
+				<small><span {...during(["blank", "topic"])}>0</span><span class="count" style={`--letters: ${topic().length}; --typing: ${typing(topic(), 60)}ms; --steps: steps(${topic().length - 1})`} {...during(["topic", "open"])}><i>{Array.from({ length: topic().length }, (_, i) => i + 1).join("\n")}</i></span> / 4,000</small>
+			</div>
+			<div>
+				<small>{text("app-meeting-repository")}</small>
+				<p class="field">{text("app-meeting-repository-none")}<ChevronDown /></p>
+				<small>{text("app-meeting-repository-hint", { sent })}</small>
 			</div>
 			<div class="pair">
-				<div><small>{text("plugins-conversession-minutes-limit")}</small><p class="field">15</p></div>
-				<div><small>{text("plugins-conversession-turns-limit")}</small><p class="field">80</p></div>
+				<div><small>{text("app-meeting-minutes-limit")}</small><p class="field">15</p></div>
+				<div><small>{text("app-meeting-turns-limit")}</small><p class="field">80</p></div>
 			</div>
-			<p class="label">{text("plugins-conversession-members")}<span class="kit-button small"><Plus />{text("plugins-conversession-add")}</span></p>
-			<div class="members">
+			<div class="some">
+				<p class="heading"><b>{text("app-meeting-members", { count: members.length, most: 5 })}</b><span class="kit-button part"><Plus />{text("app-meeting-add")}</span></p>
 				{
-					members.map(({ mark, name, tool, effort }, who) => (
-						<div style={tint(who)}><b><i>{mark}</i>{name}</b><p class="field">{name}<small>{tool}</small><ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p><X /></div>
+					members.map(({ sign, name, color }) => (
+						<div class="card picks"><span class="who" style={`--color: ${color}`}>{sign} {name}</span><p class="field">{name}<ChevronDown /></p><p class="field">medium<ChevronDown /></p><span class="kit-button part ghost"><X /></span></div>
 					))
 				}
 			</div>
-			<div class="lead">
-				<small>{text("plugins-conversession-lead-by")}</small>
-				{[[text("plugins-conversession-router"), "Haiku", "low"], [text("plugins-conversession-writer"), "Opus", "high"]].map(([role, name, effort]) => <div><b>{role}</b><p class="field">{name}<ChevronDown /></p><p class="field short">{effort}<ChevronDown /></p></div>)}
+			<div class="some">
+				<p class="heading"><b>{text("app-meeting-lead-by")}</b></p>
+				<div class="card some">
+					{[[text("app-meeting-router"), "Haiku", "low"], [text("app-meeting-writer"), "Opus", "high"]].map(([role, name, effort]) => <div class="picks"><span>{role}</span><p class="field">{name}<ChevronDown /></p><p class="field">{effort}<ChevronDown /></p></div>)}
+				</div>
 			</div>
-			<div class="end"><i {...during(["blank", "topic"])}></i><span class="kit-button primary" data-spot="start">{text("plugins-conversession-start")}</span></div>
+			<div class="ends"><i {...during(["blank", "topic"])}></i><span class="kit-button part primary" data-spot="start">{text("app-meeting-start")}</span></div>
 		</div>
 	</div>
 
-	<div class="main" {...meeting}>
-		<i class="near upper" data-spot="talk-upper"></i>
-		<i class="near lower" data-spot="talk-lower"></i>
-		<div class="head">
-			<div class="about">
-				<b data-cut="end: one line, as in the app">{topic()}</b>
-				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>{text("plugins-conversession-spoken", { count: counted ?? spoken.reduce((sum, n) => sum + n) })}</span><span class="machine">mac-mini</span></small>)}
-			</div>
-			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause /><span class="word">{text("plugins-conversession-pause")}</span></span>
-			<span class="kit-button small" {...during(["held", "spoke"])}><Play /><span class="word">{text("plugins-conversession-resume")}</span></span>
-			<span class="kit-button small" data-spot="wrap" {...during(["open", "sure"])}><Flag />{text("plugins-conversession-wrap")}</span>
-			<span class="sure" {...during(["sure", "last"])}>{text("plugins-conversession-wrap-sure")}<span class="kit-button small primary" data-spot="go">{text("plugins-conversession-wrap-go")}</span><span class="kit-button small">{text("plugins-kit-cancel")}</span></span>
-			<span class="soft trash" {...during(["open", "sure"], ["last"])}><Trash /></span>
-		</div>
+	<div class="main room" {...meeting}>
 		{
-			states.map(({ when, spoken }) => (
-				<div class="names" {...when}>{members.map(({ mark, name }, who) => <span style={tint(who)}><i>{mark}</i><b>{name}</b><small>{spoken[who]}</small></span>)}</div>
+			states.map(({ when, phase, spoken, counted }) => (
+				<div class="state" {...when}>
+					<p><span>{phase}</span><span>{text("app-meeting-spoken", { count: counted ?? spoken.reduce((sum, n) => sum + n), most: 80 })}</span><span>mac-mini</span></p>
+					<p>{members.map(({ sign, name, color }, who) => <span class="who" style={`--color: ${color}`}>{sign} {name} {spoken[who]}</span>)}</p>
+				</div>
 			))
 		}
-		<div class="band" {...during(["raised", "held"])}>{text("plugins-conversession-raised")}</div>
-		<div class="band" {...during(["held", "spoke"])}>{text("plugins-conversession-held")}<span class="kit-button small"><Play />{text("plugins-conversession-resume")}</span></div>
+		<div class="notice" {...during(["raised", "held"])}><Info /><p>{text("app-meeting-stops", { what: text("app-meeting-hand-up") })}</p></div>
+		<div class="notice" {...during(["held", "spoke"])}><Info /><div><p>{text("app-meeting-held")}</p><span class="kit-button part"><Play />{text("app-meeting-resume")}</span></div></div>
 		<div class="log" data-cut="above below: it is read to where the last one speaks">
-			<div class="subject"><small>{text("plugins-conversession-topic")}</small><p>{topic()}</p></div>
+			<div class="card"><b class="small">{text("app-meeting-topic")}</b><p>{topic()}</p></div>
 			{
 				turns.map(({ who, you, note, waits, said, right, last, says, aside }) =>
 					who === undefined ? (
-						<div class:list={[you ? "you" : "note", "comes"]} {...said}>{you && <b>{text("plugins-conversession-you")}</b>}<p>{you ?? note}</p></div>
+						you ? <div class="card you comes" {...said}><b class="small">{text("app-meeting-you")}</b><p>{you}</p></div> : <small class="note comes" {...said}>{note}</small>
 					) : (
 						<>
-							{waits && <div class:list={["turn", { right }]} style={tint(who)} {...waits}><p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}<small>{text("plugins-conversession-writes")}</small></p></div>}
-							<div class:list={["turn", "comes", { right }]} style={tint(who)} {...said}>
-								<p class="who"><i>{members[who]?.mark}</i>{members[who]?.name}{last && <small class="last">{text("plugins-conversession-sums-up")}</small>}</p>
-								<p class="says">{says}</p>
-								{aside && <p class="aside"><b>{text("plugins-conversession-aside")}</b>{aside}</p>}
+							{waits && <div class:list={["turn", { right }]} {...waits}><p><span class="who" style={`--color: ${members[who]?.color}`}>{members[who]?.sign} {members[who]?.name}</span><small>{text("app-meeting-types")}</small></p></div>}
+							<div class:list={["turn", "comes", { right }]} {...said}>
+								<p><span class="who" style={`--color: ${members[who]?.color}`}>{members[who]?.sign} {members[who]?.name}</span>{last && <span class="kit-tag">{text("app-meeting-sums-up")}</span>}</p>
+								<p class="card">{says}</p>
+								{aside && <small>{text("app-meeting-aside", { thought: aside })}</small>}
 							</div>
 						</>
 					),
 				)
 			}
-			<div class="minutes comes" {...during(["writing"])}>
-				<div class="title"><b>{text("plugins-conversession-minutes")}</b><span class="kit-button small" {...during(["minutes"])}><Copy />{text("plugins-conversession-copy")}</span></div>
-				<i class="decided" data-spot="decided"></i>
-				<p class="soft" {...during(["writing", "minutes"])}>{text("plugins-conversession-writing")}</p>
+			<div class="card minutes comes" data-spot="decided" {...during(["writing"])}>
+				<p class="heading"><b>{text("app-meeting-minutes")}</b><span class="kit-button part" {...during(["minutes"])}><Copy />{text("app-meeting-copy")}</span></p>
+				<p class="soft" {...during(["writing", "minutes"])}>{text("app-meeting-writing")}</p>
 				<div class="points" {...during(["minutes"])}>
 					{minutes.map(({ name, items }, i) => <div style={`--i: ${i}`}><b>{name}</b><ul>{items.map((item) => <li>{item}</li>)}</ul></div>)}
 				</div>
 			</div>
 		</div>
 		<div class="speak" {...during(["open", "writing"])}>
-			<span class="hand"><i {...raised}></i><Hand />{text("plugins-conversession-hand")}</span>
-			<span class="field" data-spot="field">
+			<div class="field" data-spot="field">
 				<span class="soft" {...during(["open", "raised"], ["spoke", "writing"])}>{text("plugins-kit-message")}</span><span data-typed="60" {...raised}>{word()}</span>
-			</span>
-			<span class="send" data-spot="say"><i {...raised}></i><Send />{text("app-send")}</span>
+			</div>
+			<div class="ends"><i {...during(["open", "raised"], ["spoke", "writing"])}></i><span class="kit-button part primary" data-spot="say"><Send />{text("app-send")}</span><i class="up" {...raised}></i><span class="kit-button part"><Hand />{text("app-meeting-hand")}</span></div>
 		</div>
 	</div>
+	<i class="end" data-spot="end"></i>
 </div>
 
 <style>
-	.bar {
-		display: flex;
-		flex: none;
-		align-items: center;
-		justify-content: flex-end;
-		height: calc(38 * var(--u));
-		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-	}
 	.page {
-		position: absolute;
-		inset: calc(38 * var(--u)) 0 0;
+		position: relative;
 		display: flex;
+		flex: 1;
+		min-height: 0;
 		font-size: calc(14 * var(--u));
-		line-height: 1.5;
+		line-height: calc(20 * var(--u));
 	}
 	b {
 		font-weight: 600;
@@ -303,131 +327,137 @@ const raised = during(["raised", "spoke"]);
 	.soft {
 		color: var(--app-muted-foreground);
 	}
-	small {
+	small,
+	.small {
 		font-size: calc(12 * var(--u));
+		line-height: calc(16 * var(--u));
 	}
+	.runs {
+		white-space: nowrap;
+	}
+	u {
+		font-size: calc(14 * var(--u));
+		white-space: nowrap;
+	}
+	/* Where the camera goes, for the lower part of the window (kit/look.ts has the upper one). */
+	.end {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 50%;
+		height: 50%;
+		pointer-events: none;
+	}
+
 	.meetings {
 		display: flex;
 		flex: none;
 		flex-direction: column;
-		gap: calc(2 * var(--u));
-		width: calc(260 * var(--u));
-		padding: calc(8 * var(--u));
-		border-right: 1px solid var(--app-border);
-		background: var(--app-surface);
+		align-items: flex-start;
+		gap: calc(8 * var(--u));
+		width: calc(288 * var(--u));
+		padding: calc(16 * var(--u));
+	}
+	.meetings > div {
+		width: 100%;
+	}
+	.meetings b {
+		display: block;
+		margin-bottom: calc(8 * var(--u));
 	}
 	.meetings p {
-		--icon: 16;
 		display: flex;
 		align-items: center;
 		gap: calc(8 * var(--u));
 		padding: calc(6 * var(--u)) calc(8 * var(--u));
-		border-left: calc(2 * var(--u)) solid transparent;
-		border-radius: calc(8 * var(--u));
-		color: var(--app-muted-foreground);
+		border-radius: calc(10 * var(--u));
 	}
-	.meetings span {
+	.meetings p span {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.meetings small {
-		padding: calc(10 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u));
-		font-weight: 500;
+		display: block;
 	}
-	.meetings i {
+	.meetings p i {
 		flex: none;
 		width: calc(8 * var(--u));
 		height: calc(8 * var(--u));
+		margin: calc(4 * var(--u));
 		border-radius: 50%;
+		background: var(--app-muted-foreground);
+	}
+	.meetings p .on {
 		background: var(--app-emerald-400);
 	}
-	.meetings .over {
-		background: #a1a1a166;
-	}
-	.meetings .new {
-		justify-content: center;
-		height: calc(36 * var(--u));
-		border: 1px solid var(--app-border);
-		border-radius: calc(10 * var(--u));
-		background: var(--app-background);
-		color: var(--app-foreground);
+	.meetings p .rests {
+		background: var(--app-amber-400);
 	}
 	.meetings .open {
-		border-color: var(--app-primary);
-		background: var(--app-surface-hover);
-		color: var(--app-foreground);
-		font-weight: 500;
+		background: var(--app-surface-raised);
 	}
+	.anew,
+	.ends i,
+	.down {
+		position: absolute;
+	}
+	.anew:not([hidden]) + .kit-button,
+	.up:not([hidden]) + .kit-button {
+		border-color: #ffffff33;
+		background: var(--app-surface-raised);
+	}
+
 	.main {
 		position: relative;
 		display: flex;
 		flex: 1;
 		flex-direction: column;
+		gap: calc(8 * var(--u));
 		min-width: 0;
+		padding: calc(16 * var(--u));
+		border-left: 1px solid var(--app-border);
 	}
-	/* Where the camera goes: as near as shows all of this side, and nothing of the list beside it. */
-	.near {
-		position: absolute;
-		left: calc(20 * var(--u));
-		width: calc(100% - 40 * var(--u));
-		height: calc(430 * var(--u));
-	}
-	.upper {
-		top: calc(14 * var(--u));
-	}
-	.lower {
-		bottom: calc(14 * var(--u));
-	}
-	.head {
-		--icon: 14;
-		display: flex;
-		flex: none;
-		align-items: center;
-		gap: calc(6 * var(--u));
-		min-height: calc(54 * var(--u));
-		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-	}
-	.head > small {
-		margin-left: auto;
-	}
-	.about {
-		flex: 1;
-		min-width: 0;
-	}
-	.about b {
-		display: block;
+	.main:not(.room) {
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
-	.about small {
-		display: flex;
-		gap: calc(12 * var(--u));
-		font-variant-numeric: tabular-nums;
-	}
-	.sure {
-		display: flex;
-		align-items: center;
-		gap: calc(6 * var(--u));
-		color: var(--app-muted-foreground);
-		font-size: calc(12 * var(--u));
-	}
-	.trash {
-		display: grid;
-		place-items: center;
-		width: calc(28 * var(--u));
-	}
-
 	.form {
+		--room: 607;
+		position: absolute;
+		inset: 0 0 auto;
 		display: flex;
 		flex-direction: column;
-		gap: calc(12 * var(--u));
-		width: calc(640 * var(--u));
-		max-width: 100%;
-		margin: 0 auto;
-		padding: calc(22 * var(--u)) calc(24 * var(--u));
+		gap: calc(8 * var(--u));
+		padding: calc(16 * var(--u));
+	}
+	.down:not([hidden]) + .form {
+		inset: auto 0 0;
+	}
+	:global([data-playing]) .down:not([hidden]) + .form {
+		animation: conversession-down 0.9s cubic-bezier(0.4, 0, 0.1, 1);
+	}
+	@keyframes conversession-down {
+		from {
+			translate: 0 calc(100% - var(--room) * var(--u));
+		}
+	}
+	.form > div,
+	.pair > div,
+	.some {
+		display: flex;
+		flex-direction: column;
+		gap: calc(4 * var(--u));
+	}
+	.form > .some,
+	.some {
+		gap: calc(8 * var(--u));
+	}
+	.form > .pair {
+		flex-direction: row;
+		gap: calc(8 * var(--u));
+	}
+	.pair > div {
+		flex: 1;
 	}
 	/* The numbers are below each other, and go by as the letters get typed. */
 	.count {
@@ -438,7 +468,6 @@ const raised = during(["raised", "spoke"]);
 	}
 	.count i {
 		display: block;
-		font-style: normal;
 		text-align: right;
 		transform: translateY(calc((1 - var(--letters)) * 1lh));
 		white-space: pre;
@@ -451,153 +480,104 @@ const raised = during(["raised", "spoke"]);
 			transform: none;
 		}
 	}
-	.label {
+	.heading {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		font-weight: 500;
 	}
 	.field {
 		--icon: 14;
 		display: flex;
 		align-items: center;
-		gap: calc(8 * var(--u));
-		height: calc(34 * var(--u));
-		padding: 0 calc(12 * var(--u));
+		justify-content: space-between;
+		min-height: calc(34 * var(--u));
+		padding: calc(6 * var(--u)) calc(10 * var(--u));
 		border: 1px solid var(--app-border);
-		border-radius: calc(8 * var(--u));
+		border-radius: calc(10 * var(--u));
 		background: var(--app-background);
 	}
 	.field > :global(svg) {
-		margin-left: auto;
 		color: var(--app-muted-foreground);
 	}
-	.topic {
+	.topic,
+	.speak .field {
 		display: block;
-		height: calc(96 * var(--u));
-		padding: calc(8 * var(--u)) calc(12 * var(--u));
+		min-height: calc(74 * var(--u));
 	}
-	.pair,
-	.members > div {
-		display: flex;
-		gap: calc(12 * var(--u));
-	}
-	.pair > div {
-		flex: 1;
-	}
-	.pair .field {
-		margin-top: calc(4 * var(--u));
-	}
-	.members {
-		display: flex;
-		flex-direction: column;
-		gap: calc(8 * var(--u));
-	}
-	.members > div {
-		--icon: 14;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		padding: calc(7 * var(--u)) calc(10 * var(--u));
+	.card {
+		padding: calc(12 * var(--u));
 		border: 1px solid var(--app-border);
-		border-radius: calc(10 * var(--u));
+		border-radius: calc(14 * var(--u));
 		background: var(--app-surface);
 	}
-	.members b {
-		width: calc(96 * var(--u));
-		font-size: calc(12 * var(--u));
-		font-weight: 500;
-	}
-	.members b i {
-		margin-right: calc(6 * var(--u));
-	}
-	.members .field {
-		flex: 1;
-	}
-	.members .short {
-		flex: none;
-		width: calc(112 * var(--u));
-	}
-	.members i,
-	.names i,
-	.who i {
-		color: var(--mark);
-	}
-	.lead {
-		display: flex;
-		flex-direction: column;
-		gap: calc(8 * var(--u));
-		padding: calc(10 * var(--u));
-		border: 1px solid var(--app-border);
-		border-radius: calc(10 * var(--u));
-		background: #12121299;
-	}
-	.lead div {
-		--icon: 14;
+	.picks {
 		display: flex;
 		align-items: center;
 		gap: calc(8 * var(--u));
 	}
-	.lead b {
-		width: calc(96 * var(--u));
-		font-size: calc(12 * var(--u));
-		font-weight: 500;
-	}
-	.lead .field {
+	.picks .field {
 		flex: 1;
 	}
-	.lead .short {
+	.picks .kit-button {
+		padding: 0 calc(8 * var(--u));
+	}
+	/* As a badge of the app of a color of its own. */
+	.who {
 		flex: none;
-		width: calc(112 * var(--u));
+		padding: calc(2 * var(--u)) calc(6 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: var(--color);
+		color: #000;
+		font-size: max(calc(11 * var(--u)), var(--least));
+		font-weight: 500;
+		line-height: 1;
+		white-space: nowrap;
 	}
-	.end {
+	.ends {
+		--icon: 14;
 		display: flex;
-		justify-content: flex-end;
+		gap: calc(6 * var(--u));
 	}
-	.end i {
-		position: absolute;
+	.form > .ends {
+		flex-direction: row;
 	}
-	.end i:not([hidden]) ~ .kit-button {
+	.ends i:first-child:not([hidden]) + .kit-button {
 		opacity: 0.5;
 	}
 
-	.names {
+	.state,
+	.state p {
 		display: flex;
+		gap: calc(8 * var(--u));
+	}
+	.state {
+		flex-direction: column;
+	}
+	.state p:first-child {
+		gap: calc(16 * var(--u));
+		color: var(--app-muted-foreground);
+		font-size: calc(12 * var(--u));
+		font-variant-numeric: tabular-nums;
+		line-height: calc(16 * var(--u));
+		white-space: nowrap;
+	}
+	.notice {
+		--icon: 16;
+		display: flex;
+		align-items: flex-start;
+		gap: calc(8 * var(--u));
+		padding: calc(8 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--app-border);
+		border-radius: calc(14 * var(--u));
+		background: #1b1b1b80;
+	}
+	.notice > :global(svg) {
 		flex: none;
-		gap: calc(6 * var(--u));
-		padding: calc(6 * var(--u)) calc(12 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-		background: #12121299;
-		font-size: calc(12 * var(--u));
+		margin-top: calc(2 * var(--u));
+		color: var(--app-muted-foreground);
 	}
-	.names > span {
-		display: flex;
-		align-items: center;
-		gap: calc(5 * var(--u));
-		padding: calc(1 * var(--u)) calc(8 * var(--u));
-		border: 1px solid rgb(var(--tint), 0.35);
-		border-radius: calc(12 * var(--u));
-		background: rgb(var(--tint), 0.15);
-	}
-	.names b {
-		font-weight: 500;
-	}
-	.names small {
-		font-size: max(calc(11 * var(--u)), var(--least));
-	}
-	.band {
-		position: absolute;
-		top: calc(86 * var(--u));
-		right: 0;
-		left: 0;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		min-height: calc(36 * var(--u));
-		padding: calc(3 * var(--u)) calc(12 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-		background: var(--app-surface);
-		font-size: calc(12 * var(--u));
+	.notice .kit-button {
+		margin-top: calc(8 * var(--u));
 	}
 	/* The log stays at its end: what is said last pushes the rest up. */
 	.log {
@@ -605,9 +585,9 @@ const raised = during(["raised", "spoke"]);
 		flex: 1;
 		flex-direction: column;
 		justify-content: flex-end;
-		gap: calc(12 * var(--u));
+		gap: calc(8 * var(--u));
+		min-height: 0;
 		overflow: hidden;
-		padding: calc(16 * var(--u)) calc(24 * var(--u));
 	}
 	.log > * {
 		flex: none;
@@ -615,84 +595,33 @@ const raised = during(["raised", "spoke"]);
 	/* Until the log is full, it starts at the top. */
 	.log::after {
 		flex: 1 1 0;
-		margin-top: calc(-12 * var(--u));
+		margin-top: calc(-8 * var(--u));
 		content: "";
 	}
-	.subject {
-		padding: calc(10 * var(--u)) calc(14 * var(--u));
-		border: 1px solid var(--app-border);
-		border-radius: calc(10 * var(--u));
-		background: #12121299;
-	}
-	.subject small {
-		font-weight: 500;
+	.log .small {
+		display: block;
+		margin-bottom: calc(8 * var(--u));
 	}
 	.turn {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: calc(6 * var(--u));
+		gap: calc(8 * var(--u));
 	}
 	.turn.right {
 		align-items: flex-end;
 	}
-	.who {
+	.turn > p:first-child {
 		display: flex;
 		align-items: center;
-		gap: calc(6 * var(--u));
-		font-size: calc(12 * var(--u));
-		font-weight: 500;
-	}
-	.who small {
-		font-weight: 400;
-	}
-	.right .who {
-		flex-direction: row-reverse;
-	}
-	.last {
-		padding: 0 calc(5 * var(--u));
-		border-radius: calc(4 * var(--u));
-		background: var(--app-neutral-800);
-		font-size: max(calc(10 * var(--u)), var(--least));
-	}
-	.says {
-		max-width: 72%;
-		padding: calc(9 * var(--u)) calc(14 * var(--u));
-		border: 1px solid rgb(var(--tint), 0.35);
-		border-radius: calc(14 * var(--u));
-		background: rgb(var(--tint), 0.06);
-		line-height: 1.625;
-	}
-	.aside {
-		max-width: 72%;
-		padding: calc(7 * var(--u)) calc(12 * var(--u));
-		border: 1px dashed var(--app-border);
-		border-radius: calc(14 * var(--u));
-		color: var(--app-muted-foreground);
-		font-size: calc(12 * var(--u));
-	}
-	.aside b {
-		margin-right: calc(8 * var(--u));
-		font-weight: 500;
+		gap: calc(8 * var(--u));
 	}
 	.you {
-		align-self: center;
-		width: 74%;
-		padding: calc(10 * var(--u)) calc(16 * var(--u));
-		border: calc(2 * var(--u)) solid #e5e5e566;
-		border-radius: calc(14 * var(--u));
-		background: #e5e5e514;
-	}
-	.you b {
-		font-size: calc(12 * var(--u));
+		border-color: #00bcff4d;
+		background: #00bcff0d;
 	}
 	.note {
 		align-self: center;
-		padding: calc(3 * var(--u)) calc(12 * var(--u));
-		border-radius: calc(14 * var(--u));
-		background: var(--app-surface-raised);
-		color: var(--app-muted-foreground);
-		font-size: calc(12 * var(--u));
 	}
 	:global([data-playing]) .comes {
 		animation: say-comes 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -703,121 +632,54 @@ const raised = during(["raised", "spoke"]);
 			opacity: 0;
 		}
 	}
-	.minutes {
-		position: relative;
-		margin-top: calc(8 * var(--u));
-		padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
-		border: 1px solid var(--app-border);
-		border-radius: calc(14 * var(--u));
-		background: var(--app-surface);
-	}
-	.title {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
+	.minutes .heading {
 		min-height: calc(30 * var(--u));
-		margin-bottom: calc(10 * var(--u));
-		padding-bottom: calc(8 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-	}
-	/* Where the camera goes: what is written on it. */
-	.decided {
-		position: absolute;
-		inset: 0 auto 0 0;
-		width: calc(560 * var(--u));
+		margin-bottom: calc(8 * var(--u));
 	}
 	.points {
 		display: flex;
 		flex-direction: column;
-		gap: calc(10 * var(--u));
+		gap: calc(20 * var(--u));
+	}
+	.points b {
+		font-size: calc(16 * var(--u));
+		line-height: calc(24 * var(--u));
 	}
 	:global([data-playing]) .points > div {
 		animation: appear 0.4s calc(var(--i) * 0.16s) ease-out backwards;
 	}
 	ul {
-		margin: calc(2 * var(--u)) 0 0;
+		margin: calc(8 * var(--u)) 0 0;
 		padding-left: calc(20 * var(--u));
-		color: var(--app-neutral-300);
 		list-style: disc;
 	}
 	.speak {
-		--icon: 14;
 		display: flex;
-		flex: none;
+		flex-direction: column;
 		gap: calc(8 * var(--u));
-		padding: calc(10 * var(--u)) calc(24 * var(--u));
-		border-top: 1px solid var(--app-border);
-		background: #12121280;
-	}
-	.speak .field {
-		flex: 1;
-		height: calc(36 * var(--u));
-	}
-	.hand,
-	.send {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: calc(6 * var(--u));
-		height: calc(36 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		border: 1px solid var(--app-border);
-		border-radius: calc(8 * var(--u));
-		font-size: calc(12 * var(--u));
-		font-weight: 500;
-	}
-	.hand i,
-	.send i {
-		position: absolute;
-	}
-	.hand:has(i:not([hidden])) {
-		border-color: #fe9a0080;
-		background: #fe9a0026;
-		color: #ffd230;
-	}
-	.send {
-		padding: 0 calc(14 * var(--u));
-		background: var(--app-primary);
-		color: var(--app-primary-foreground);
-		font-size: calc(14 * var(--u));
-		opacity: 0.5;
-	}
-	.send:has(i:not([hidden])) {
-		opacity: 1;
 	}
 	@container (max-width: 560px) {
-		.meetings {
+		.meetings,
+		.runs {
 			display: none;
 		}
-		.about:has(~ .sure:not([hidden])),
-		.machine,
-		.word {
-			display: none;
+		.main {
+			border-left: 0;
 		}
-		.about small {
-			white-space: nowrap;
+		.picks {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-		.pair {
-			align-items: flex-end;
+		.picks > .kit-button {
+			order: -1;
+			justify-self: end;
 		}
-		.members small {
-			display: none;
+		.picks > .who {
+			order: -2;
+			justify-self: start;
 		}
-		.speak {
-			align-items: flex-end;
-			padding-inline: calc(12 * var(--u));
-		}
-		.speak .field {
-			height: auto;
-			min-height: calc(36 * var(--u));
-			padding-block: calc(5 * var(--u));
-		}
-		.sure {
-			flex: 1;
-			margin-right: 0;
-		}
-		.sure > .primary {
-			margin-left: auto;
+		.card .picks > span {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

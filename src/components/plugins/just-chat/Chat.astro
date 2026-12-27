@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The page of the plugin: the chats on the left, and the one that is open, or the buttons that start one.
-import AppWindow from "@lucide/astro/icons/app-window";
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
 import MessageCircle from "@lucide/astro/icons/message-circle";
@@ -31,7 +30,6 @@ const answering = during(["sent", "answered"]);
 const title = text("plugins-just-chat-title");
 ---
 
-<div class="bar"><span class="kit-button small"><AppWindow />{text("plugins-kit-own-window")}</span></div>
 <div class="page">
 	<div class="list">
 		<div class="new"><SquarePen />{text("plugins-just-chat-new")}</div>
@@ -49,7 +47,7 @@ const title = text("plugins-just-chat-title");
 	<div class="start" {...during(["choosing", "started"])}>
 		<div class="mark"><MessageCircle /></div>
 		<b>Just Chat</b>
-		<div class="agents">
+		<div class="agents" data-spot="agents">
 			<i {...starting}></i>
 			{
 				agents.map(({ agent, name }) => (
@@ -101,15 +99,6 @@ const title = text("plugins-just-chat-title");
 </div>
 
 <style>
-	.bar {
-		display: flex;
-		flex: none;
-		align-items: center;
-		justify-content: flex-end;
-		height: calc(38 * var(--u));
-		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-	}
 	.page {
 		display: flex;
 		flex: 1;
@@ -148,7 +137,6 @@ const title = text("plugins-just-chat-title");
 		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
 		background: var(--app-background);
-		font-weight: 500;
 	}
 	.new[data-hover] {
 		background: var(--app-surface-hover);
@@ -185,7 +173,6 @@ const title = text("plugins-just-chat-title");
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding-top: calc(64 * var(--u));
 	}
 	.start > b {
 		margin: calc(12 * var(--u)) 0 calc(24 * var(--u));
@@ -250,7 +237,7 @@ const title = text("plugins-just-chat-title");
 		display: flex;
 		align-items: center;
 		gap: calc(14 * var(--u));
-		padding: calc(8 * var(--u)) calc(16 * var(--u));
+		padding: calc(8 * var(--u)) calc(12 * var(--u));
 		border-bottom: 1px solid var(--app-border);
 		color: var(--app-muted-foreground);
 	}

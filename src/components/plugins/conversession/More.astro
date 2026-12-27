@@ -13,13 +13,13 @@ const clock = (share: number) => {
 	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 const phases = [
-	{ name: text("plugins-conversession-first"), from: 0, to: 0.35, does: text("plugins-conversession-first-does") },
-	{ name: text("plugins-conversession-middle"), from: 0.35, to: 0.8, does: text("plugins-conversession-middle-does") },
-	{ name: text("plugins-conversession-late"), from: 0.8, to: 1, does: text("plugins-conversession-late-does") },
+	{ name: text("app-meeting-early"), from: 0, to: 0.35, does: text("plugins-conversession-first-does") },
+	{ name: text("app-meeting-mid"), from: 0.35, to: 0.8, does: text("plugins-conversession-middle-does") },
+	{ name: text("app-meeting-late"), from: 0.8, to: 1, does: text("plugins-conversession-late-does") },
 ];
 const ends = [
-	{ name: text("plugins-conversession-round"), does: text("plugins-conversession-round-does") },
-	{ name: text("plugins-conversession-minutes"), does: text("plugins-conversession-minutes-does") },
+	{ name: text("app-meeting-closing"), does: text("plugins-conversession-round-does") },
+	{ name: text("app-meeting-minutes"), does: text("plugins-conversession-minutes-does") },
 ];
 ---
 

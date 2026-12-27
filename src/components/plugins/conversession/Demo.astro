@@ -6,11 +6,12 @@
 import MessagesSquare from "@lucide/astro/icons/messages-square";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
-import { PHONE } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Window from "../kit/Window.astro";
-import { story, WIDTH } from "./film.ts";
+import { story } from "./film.ts";
 import Page from "./Page.astro";
+import Sure from "./Sure.astro";
 
 const { scenes, still } = story();
 ---
@@ -18,12 +19,13 @@ const { scenes, still } = story();
 <Film
 	scenes={scenes}
 	still={still}
-	size={[WIDTH, 720]}
+	size={WINDOW}
 	phone={PHONE}
 	label={text("plugins-conversession-film")}
 >
 	<Window item={{ icon: MessagesSquare, label: "Conversession" }}>
 		<Page />
 		<Mark says={text("plugins-mark-screen")} beside />
+		<Sure slot="over" />
 	</Window>
 </Film>

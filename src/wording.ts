@@ -133,10 +133,10 @@ export interface Wording {
 
 const screens = ["Gasho.GPUI", "Gasho.Installer", "Gasho.Senju"];
 const messages = ["Gasho.GPUI", "Gasho.Daemon", "Gasho.Hub", "Gasho.Installer", "Gasho.Senju"];
-/** The pictures of the app have two buttons of the installer in them, and the board of a plugin. */
+/** The pictures of the app have two buttons of the installer in them, and the pages of two plugins. */
 const inPictures = (id: string) => {
 	if (/^app-(?:connect|install)$/.test(id)) return ["Gasho.Installer"];
-	return [/^app-(?:board|brief$|detailed$)/.test(id) ? "Gasho.Plugins" : "Gasho.GPUI"];
+	return [/^app-(?:board|meeting|brief$|detailed$)/.test(id) ? "Gasho.Plugins" : "Gasho.GPUI"];
 };
 
 /** The names and messages in docs/, and the texts of the app, `app-…`, which are given. */

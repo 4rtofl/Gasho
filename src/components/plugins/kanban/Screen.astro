@@ -12,6 +12,7 @@ import Send from "@lucide/astro/icons/send";
 import Settings2 from "@lucide/astro/icons/settings-2";
 import Sparkles from "@lucide/astro/icons/sparkles";
 import { text } from "../../../texts.ts";
+import Bar from "../kit/Bar.astro";
 import "../kit/kit.css";
 import Card from "./Card.astro";
 import { columns, handed, returned } from "./cards.ts";
@@ -44,15 +45,12 @@ const counts = (id: string, count: number) => {
 ---
 
 <div class="kanban">
-	<div class="top">
-		<div><b>{text("app-board")}</b><span>{text("app-board-count", { repositories: 2, cards: 8 })}</span></div>
-		<div class="tools">
-			<span class="kit-badge">{text("app-board-updated", { time: "09:12" })}</span>
-			<span class="kit-button"><Settings2 />{text("app-board-repositories")}</span>
-			<span class="kit-button make"><Sparkles />{text("app-board-make")}</span>
-			<span class="kit-button again"><RefreshCw />{text("app-board-refresh")}</span>
-		</div>
-	</div>
+	<Bar title={text("app-board")} under={text("app-board-count", { repositories: 2, cards: 8 })}>
+		<span class="kit-tag more">{text("app-board-updated", { time: "09:12" })}</span>
+		<span class="kit-button part"><Settings2 />{text("app-board-repositories")}</span>
+		<span class="kit-button part more"><Sparkles />{text("app-board-make")}</span>
+		<span class="kit-button part more"><RefreshCw />{text("app-board-refresh")}</span>
+	</Bar>
 	<div class="scrolls" data-cut="start end: the board goes on, and is scrolled">
 		<i class="along" {...during(["along"])}></i>
 		<div class="columns">
@@ -110,55 +108,14 @@ const counts = (id: string, count: number) => {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: calc(20 * var(--u));
 		min-width: 0;
-		padding: calc(24 * var(--u)) 0 calc(8 * var(--u)) calc(24 * var(--u));
 		font-size: calc(12 * var(--u));
 	}
-	.top {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		padding-right: calc(24 * var(--u));
-	}
-	.top b {
-		display: block;
-		font-size: calc(20 * var(--u));
-		font-weight: 600;
-		line-height: calc(28 * var(--u));
-	}
-	.top div > span:not([class]) {
-		color: var(--app-muted-foreground);
-		font-size: calc(14 * var(--u));
-		line-height: calc(20 * var(--u));
-	}
-	.tools {
-		display: flex;
-		align-items: center;
-		gap: calc(6 * var(--u));
-	}
-	.tools .kit-button {
-		height: calc(30 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		background: none;
-		font-size: calc(14 * var(--u));
-		font-weight: 400;
-	}
-	.tools .kit-badge {
-		height: calc(15 * var(--u));
-		padding: 0 calc(6 * var(--u));
-		border-radius: calc(4 * var(--u));
-		background: var(--app-surface-raised);
-		color: var(--app-muted-foreground);
-		font-size: max(calc(11 * var(--u)), var(--least));
-	}
-	/* To both edges of the window. */
 	.scrolls {
 		display: grid;
 		flex: 1;
 		min-height: 0;
-		margin-left: calc(-24 * var(--u));
-		padding-left: calc(24 * var(--u));
+		margin: calc(24 * var(--u));
 		overflow-x: clip;
 	}
 	.columns {
@@ -228,13 +185,13 @@ const counts = (id: string, count: number) => {
 	/* Where the camera goes: the three columns that a card moves through. Lower, there is room for a card's menu. */
 	.near {
 		position: absolute;
-		top: calc(110 * var(--u));
+		top: calc(95 * var(--u));
 		left: calc(24 * var(--u));
 		width: calc(804 * var(--u));
 		height: calc(376 * var(--u));
 	}
 	.near.lower {
-		top: calc(185 * var(--u));
+		top: calc(170 * var(--u));
 	}
 
 	.along {
@@ -242,15 +199,8 @@ const counts = (id: string, count: number) => {
 	}
 	/* Two columns fit on a phone. The next ones are scrolled to. The still shows the first two. */
 	@container (max-width: 560px) {
-		.kanban {
-			padding-left: calc(16 * var(--u));
-		}
-		.top {
-			padding-right: calc(16 * var(--u));
-		}
 		.scrolls {
-			margin-left: calc(-16 * var(--u));
-			padding-left: calc(16 * var(--u));
+			margin: calc(16 * var(--u));
 		}
 		.column {
 			width: calc(187 * var(--u));
@@ -262,14 +212,11 @@ const counts = (id: string, count: number) => {
 			translate: calc(-199 * var(--u)) 0;
 			animation: board-along 0.9s cubic-bezier(0.4, 0, 0.1, 1);
 		}
-		.top b + span {
-			white-space: nowrap;
-		}
-		.tools > :is(.kit-badge, .make, .again) {
+		.more {
 			display: none;
 		}
 		.menu {
-			top: calc(466 * var(--u));
+			top: calc(443 * var(--u));
 			width: calc(270 * var(--u));
 		}
 	}
@@ -282,7 +229,7 @@ const counts = (id: string, count: number) => {
 	.menu {
 		--icon: 14;
 		position: absolute;
-		top: calc(414 * var(--u));
+		top: calc(399 * var(--u));
 		left: calc(32 * var(--u));
 		z-index: 2;
 		width: calc(284 * var(--u));

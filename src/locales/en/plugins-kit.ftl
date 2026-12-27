@@ -27,7 +27,6 @@ plugins-kit-took-minutes = { $time } · { $count } min
 plugins-kit-took-seconds = { $time } · { $count } sec
 plugins-kit-prompt = Turn { $count } · You · { $time }
 
-plugins-kit-own-window = Open in a new window
 plugins-kit-runs-on = Runs on { $machine }
 plugins-kit-runs-on-change = Change in Settings
 plugins-kit-message = Write a message…

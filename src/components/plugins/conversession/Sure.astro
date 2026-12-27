@@ -1,0 +1,64 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// What the app asks before a meeting is wrapped up (`dialogs/plugin_button.rs` of Gasho.GPUI).
+import { text } from "../../../texts.ts";
+import { story } from "./film.ts";
+
+const { during } = story();
+---
+
+<div class="over" {...during(["sure", "last"])}>
+	<div class="dialog appears">
+		<b>{text("app-meeting-wrap")}</b>
+		<p>{text("app-meeting-wrap-sure")}</p>
+		<div><span class="kit-button">{text("plugins-kit-cancel")}</span><span class="kit-button primary" data-spot="go">{text("app-meeting-wrap-go")}</span></div>
+	</div>
+</div>
+
+<style>
+	.over {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: calc(16 * var(--u));
+		background: #00000080;
+	}
+	.dialog {
+		width: calc(448 * var(--u));
+		max-width: 100%;
+		padding: calc(20 * var(--u));
+		border: 1px solid var(--app-border);
+		border-radius: calc(18 * var(--u));
+		background: var(--app-surface);
+		box-shadow: 0 calc(25 * var(--u)) calc(50 * var(--u)) #0008;
+		font-size: calc(14 * var(--u));
+		line-height: calc(20 * var(--u));
+	}
+	b {
+		display: block;
+		font-size: calc(16 * var(--u));
+		font-weight: 600;
+		line-height: calc(24 * var(--u));
+	}
+	p {
+		margin-top: calc(8 * var(--u));
+	}
+	.dialog div {
+		display: flex;
+		justify-content: flex-end;
+		gap: calc(8 * var(--u));
+		margin-top: calc(20 * var(--u));
+	}
+	.kit-button {
+		height: calc(36 * var(--u));
+		padding: 0 calc(14 * var(--u));
+		border-radius: calc(10 * var(--u));
+		font-size: calc(14 * var(--u));
+	}
+</style>

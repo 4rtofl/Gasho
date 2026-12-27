@@ -4,51 +4,13 @@
 
 ### Conversession, in its pictures (components/plugins/conversession/).
 
-## The page: the meetings on the left, and a new one
+## The meetings that were held
 
-plugins-conversession-new = 新しい会議
-plugins-conversession-before = それより前
 plugins-conversession-held-notices = 通知をまとめて送る間隔
 plugins-conversession-held-search = 検索機能を自作するか
 plugins-conversession-held-pricing = 料金表に年払いを追加するか
-
-plugins-conversession-topic = 議題
-plugins-conversession-topic-hint = 議論したいテーマや迷っている判断を書いてください…
-plugins-conversession-minutes-limit = 制限時間（分）
-plugins-conversession-turns-limit = 発言数の上限（AI の合計）
-plugins-conversession-members = 参加 AI（3 / 5 体）
-plugins-conversession-add = AI を追加
-plugins-conversession-lead-by = 進行役（ルーター・議事録担当）
-plugins-conversession-router = ルーター
-plugins-conversession-writer = 議事録担当
-plugins-conversession-start = 会議を始める
-
-## A meeting
-
-# How far it is.
-plugins-conversession-phase-round = 最初の一巡
-plugins-conversession-phase-first = 序盤・残り { $time }
-plugins-conversession-phase-writing = 議事録を作成中…
-plugins-conversession-phase-over = 終了
-plugins-conversession-spoken = 発言 { $count } / 80
-
-plugins-conversession-pause = 一時停止
-plugins-conversession-resume = 再開
-plugins-conversession-wrap = まとめに入る
-plugins-conversession-wrap-sure = 議論を終えてまとめに進みますか？
-plugins-conversession-wrap-go = まとめに進む
-plugins-conversession-raised = 挙手中（生成中の発言が終わると会議とタイマーが止まります…）
-plugins-conversession-held = 入力による自動挙手で停止しています。発言を送るか、入力欄を空にすると再開します。
-plugins-conversession-hand = 挙手
-plugins-conversession-writes = 入力中…
-plugins-conversession-you = あなた
-# What the AI thinks and does not say.
-plugins-conversession-aside = 独り言
-# On what is said in the last round, and the line before it.
-plugins-conversession-sums-up = まとめ
-plugins-conversession-last-round = まとめに入ります（ラスト1周）。
-plugins-conversession-copy = Markdown をコピー
-plugins-conversession-writing = 議事録を作成しています…
+# Who makes the AIs that take part.
+plugins-conversession-companies = Anthropic・OpenAI
 
 ## What the meeting is about, and what is said there
 
@@ -67,14 +29,14 @@ plugins-conversession-last-csrf = CSRF 対策だけ確認したいです。
 plugins-conversession-last-days = 有効期限は 14 日。これでまとめます。
 
 # The minutes.
-plugins-conversession-agreed = 合意点
+plugins-conversession-agreed = 結論
 plugins-conversession-agreed-cookie = ログイン状態は、HttpOnly を付けた Cookie で保持する
 plugins-conversession-agreed-days = 有効期限は 14 日で、使うたびに延長する
-plugins-conversession-worries = 対立点・懸念点
-plugins-conversession-worries-csrf = CSRF 対策の実装方法
-plugins-conversession-unsolved = 未解決の論点
+plugins-conversession-why = 理由
+plugins-conversession-why-browser = 使うのは当面ブラウザーだけで、Cookie はスクリプトから読み取れない
+plugins-conversession-unsolved = 残っていること
 plugins-conversession-unsolved-token = アプリを作る場合のトークンの受け渡し方法
-plugins-conversession-next = ネクストアクション
+plugins-conversession-next = 次にすること
 plugins-conversession-next-cookie = Cookie を発行する処理を実装し、CSRF のテストを追加する
 
 ## The card

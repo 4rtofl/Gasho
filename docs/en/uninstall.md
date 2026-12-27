@@ -14,7 +14,7 @@ There is no single command that uninstalls everything yet. Follow the steps in o
 
 ## 1. End your sessions
 
-In the app, open the sessions one by one, and delete them all with ⌘⌥W (Ctrl+Alt+W on Windows and Linux). The agents end, and the records of the conversations stay. To see how many sessions are left, look at “Working (作業中)”, “Waiting for you (確認待ち)”, and “Idle (待機中)” on “Home (ホーム)”. If you go on with sessions left, Claude Code keeps running in the background, and the work of other agents may stop partway.
+In the app, open the sessions one by one, and delete them all with ⌘⌥W (Ctrl+Alt+W on Windows and Linux). The agents end, and the records of the conversations stay. To see how many sessions are left, look at “Working (作業中)”, “Waiting for you (確認待ち)”, and “Idle (待機中)” on “Home (ホーム)”. If you continue with sessions left, Claude Code keeps running in the background, and the work of other agents may stop partway.
 
 If you added accounts on the “Account (アカウント)” screen of the app, log out of them now. On a Mac, the logins of Claude Code accounts you added are in the keychain, and stay there even if you delete Gasho’s folders later.
 
@@ -76,7 +76,7 @@ rm ~/.config/systemd/user/gasho-hub.service
 rm ~/.config/systemd/user/gasho-web.service
 ```
 
-On a machine without `gasho-web`, its lines give a “not found” error. You can ignore it and go on.
+On a machine without `gasho-web`, its lines give a “not found” error. You can ignore it and continue.
 
 ## 4. Delete the files
 
@@ -122,7 +122,7 @@ rm -f icons/hicolor/256x256/apps/gasho-gpui.png
 rm -f icons/hicolor/256x256/apps/gasho-gpui-canary.png
 ```
 
-If you go on using Gasho on other computers, also cancel the registration of this computer on the Gasho server. To see the registrations, run `gasho-hub devices`.
+If you keep using Gasho on other computers, also cancel the registration of this computer on the Gasho server. To see the registrations, run `gasho-hub devices`.
 
 ```sh
 gasho-hub revoke <ID>

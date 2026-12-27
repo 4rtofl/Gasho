@@ -104,7 +104,7 @@ const heading = text("app-prompt", { count: 1, time: "14:20" });
 					</div>
 					<div data-spot="answer" {...during(["answered"])}>
 						<Turn heading={heading}>{text("agents-share-request")}</Turn>
-						<Answer marked state={text("window-done", { time: "14:52", minutes: 32 })} conclusion={text("agents-share-answer")}>
+						<Answer marked state={text("app-done-in", { time: "14:52", minutes: 32 })} conclusion={text("agents-share-answer")}>
 							<ul>
 								<li>{text("agents-share-answer-design")}</li>
 								<li>{text("agents-share-answer-page")}</li>
@@ -115,7 +115,7 @@ const heading = text("app-prompt", { count: 1, time: "14:20" });
 					</div>
 					<Composer
 						slot="composer"
-						placeholder={text("window-form-placeholder")}
+						placeholder={text("app-agent-placeholder")}
 						text={text("agents-share-request")}
 						empty={during(["empty", "asking"])}
 						typing={during(["asking", "asked"])}

@@ -60,6 +60,51 @@ app-board-review = レビュー待ち
 app-board-repositories = 表示するリポジトリ
 app-board-refresh = 今すぐ見直す
 
+## A turn, and the steps of the agent's work in it
+
+app-online = 接続中
+app-done-in = 完了 { $time } · { $minutes } 分
+app-working-since = 作業中 · { $time } から
+app-errors = エラー { $count } 件
+# The steps, while it works on them.
+app-steps = 作業の工程
+app-steps-done = { $all } 件中 { $done } 件完了
+app-steps-tools = ツール { $count } 件
+# { $count }: the how manieth it is.
+app-steps-tool = ツール { $count } 件 · { $tool }
+# The same beside its answer, while it waits to go on.
+app-steps-beside = 作業工程
+app-steps-waits = 待っているもの
+app-steps-then = 終わったら
+app-agent-placeholder = Agent への指示を入力…
+
+## The dialog that starts a session
+
+app-launcher = 新しいセッションを起動する
+app-launcher-agent = エージェント
+app-launcher-folder = フォルダー
+app-launcher-launch = 起動する
+
+## The Reactions
+
+app-reaction-new = 新しい Reaction
+app-reaction-log = 記録
+app-reaction-draft = 作りかけ
+app-reaction-on = 有効
+app-reaction-about = この会話で、いつ何をするかを決めます。<span class="phrase">たとえば</span>「PR にレビューが付いたら、その worktree で指摘を直して」と書いてください。
+app-reaction-placeholder = いつ何をするかを書く
+# Instead of app-prompt, over a turn that the Reaction has started.
+app-reaction-ran = { $count } 件目 · { $name } が動いた · { $time }
+
+## The home
+
+app-home-counts = { $machines } 台の working server・{ $sessions } セッション
+# The sessions in a state: the names of two of them, and how many more there are.
+app-home-names = { $first }、{ $second } ほか { $count } 件
+app-home-none = なし
+app-home-sessions = セッション
+app-home-machine = 接続中・セッション { $sessions }
+
 ## Pressed or looked for in a step. A text has each of them as a value, { $appRegister } (src/texts.ts)
 
 app-code = 登録コード

@@ -198,11 +198,11 @@ const nth = (place: number) => `--nth: ${place}`;
 						<small>{text("app-prompt", { count: 4, time: "7:59" })}</small>
 						<p>{text("home-machines-ask")}</p>
 						<div class="card before">
-							<div><b>{text("window-steps")}</b><small>{text("window-steps-done", { all: steps.length, done: 1 })}</small></div>
+							<div><b>{text("app-steps")}</b><small>{text("app-steps-done", { all: steps.length, done: 1 })}</small></div>
 							{steps.map((name, i) => <p class:list={{ done: i < 1, later: i > 1 }}><span>{i < 1 ? <Check stroke-width={3} /> : i + 1}</span><span>{name}</span></p>)}
 						</div>
 						<div class="card after">
-							<div><b>Claude</b><small>{text("window-done", { time: "8:12", minutes: 13 })}</small></div>
+							<div><b>Claude</b><small>{text("app-done-in", { time: "8:12", minutes: 13 })}</small></div>
 							<strong set:html={html("home-machines-answer")} />
 							<p>{text("home-machines-answer-more")}</p>
 						</div>

@@ -95,7 +95,7 @@ download-put = アプリを開く
 download-put-macos = 「アプリケーション」フォルダーの <code>{ $app }</code> を開きます。
 download-put-windows = エクスプローラーのアドレスバーに <code>%LOCALAPPDATA%\Programs\gasho-gpui</code> と入力し、<code>gasho-gpui.exe</code> を開きます。スタートメニューには表示されません。
 download-put-linux = アプリの一覧から <code>Gasho</code> を開きます。
-download-put-connected = 「{ $appHome }」にマシンの名前と「{ $windowOnline }」が表示されれば、接続できています。
+download-put-connected = 「{ $appHome }」にマシンの名前と「{ $appOnline }」が表示されれば、接続できています。
 
 ## Under both ways
 

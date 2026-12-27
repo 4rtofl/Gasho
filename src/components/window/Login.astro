@@ -73,7 +73,7 @@ const steps = [
 <Session name={text("sample-login-error")} others={[text("sample-review")]} machine="mac-mini" repository="sample-app" folder="login-error" states={states}>
 	<div {...during(["empty", "asked"])}>
 		<Turn heading={text("app-prompt", { count: 1, time: "11:02" })}>{text("window-login-check")}</Turn>
-		<Answer state={text("window-done", { time: "11:06", minutes: 4 })} conclusion={text("window-login-found")}>
+		<Answer state={text("app-done-in", { time: "11:06", minutes: 4 })} conclusion={text("window-login-found")}>
 			<p>{text("window-login-tried")}</p>
 			<table>
 				<tbody>
@@ -93,7 +93,7 @@ const steps = [
 		<i class="upper" data-spot="answer"></i>
 		<Turn heading={text("app-prompt", { count: 2, time: "11:09" })}>{requests().fix}</Turn>
 		<div class="answered">
-			<Answer state={text("window-working-since", { time: "11:22" })} conclusion={text("sample-login-error-answer")}>
+			<Answer state={text("app-working-since", { time: "11:22" })} conclusion={text("sample-login-error-answer")}>
 				<p>
 					<Fragment set:html={beforeWord} /><code><Word
 						spot="word"

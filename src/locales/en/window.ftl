@@ -7,28 +7,7 @@ window-change = Change the look
 window-automate = Set up an automation
 window-parallel = Run in parallel
 
-window-online = Connected
-window-done = Done { $time } · { $minutes } min
-window-working-since = Working · since { $time }
-window-errors = { $count ->
-    [one] { $count } error
-   *[other] { $count } errors
-}
-window-steps = Steps
-window-steps-done = { $done } of { $all } done
-window-steps-tools = { $count ->
-    [one] { $count } tool call
-   *[other] { $count } tool calls
-}
-window-steps-tool = Tool call { $count } · { $tool }
-window-steps-beside = Steps
-window-steps-waits = Waiting for
-window-steps-then = After that
 
-window-launcher = Start a new session
-window-launcher-agent = Agent
-window-launcher-folder = Folder
-window-launcher-launch = Start
 
 window-login-check = Check that the login page works
 window-login-found = The page crashes when the password is wrong
@@ -63,17 +42,6 @@ window-plugins-tools = Developer tools
 window-plugins-themes = Themes
 window-plugins-others = Other
 
-window-reaction-new = New Reaction
-window-reaction-log = History
-window-reaction-draft = Draft
-window-reaction-on = Active
-window-reaction-open = What it does, and when, hasn’t been decided yet. Decide in the conversation below.
-window-reaction-when = When a PR in sample-app is reviewed
-window-reaction-if = Conditions: changes requested
-window-reaction-where = Folder: the worktree of the PR’s branch
-window-reaction-says = Prompt: Address the comments and reply
-window-reaction-about = Decide in this conversation what it does and when. For example, write “When CI fails, find the cause and fix it”.
-window-reaction-placeholder = Write what it should do, and when
 
 window-reaction-ask = When a review requests changes, make them and reply
 window-reaction-sets = Setting the trigger and the prompt to send.
@@ -81,7 +49,6 @@ window-reaction-answer = When a review requests changes, I’ll make them and re
 window-reaction-answer-when = When a review requests changes on a PR in sample-app, a session starts in the worktree of its branch.
 window-reaction-answer-where = What was done, and the replies, are shown here.
 
-window-reaction-ran = Turn { $count } · { $name } ran · { $time }
 window-reaction-event = Event: <u>Review #42 { $pull } (changes requested)</u>
 window-reaction-reads = Reading the review comments.
 window-reaction-works = Addressing 2 comments.
@@ -90,16 +57,7 @@ window-reaction-done-words = “The error message differs from the other pages�
 window-reaction-done-twice = “Clicking twice submits it twice”<br>Disabled the button while it submits.
 window-reaction-done-tests = Added 2 tests, and all tests pass. I’ve replied to both comments with what I changed.
 
-window-home-counts = { $machines } working servers • { $sessions } sessions
-window-home-names = { $first }, { $second }, and { $count } more
-window-home-none = None
-window-home-sessions = Sessions
 window-home-form = Form wording
-window-home-machine = { $system } • Connected • { $sessions ->
-    [one] { $sessions } session
-   *[other] { $sessions } sessions
-}
 
-window-form-placeholder = Write a prompt for the agent…
 window-form-ask = Show a confirmation screen before submitting
 window-form-reads = Reading the code of the form.

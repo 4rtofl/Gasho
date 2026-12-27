@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-### The app's window in the introduction of the top page (components/window/), screen by screen. When each of them says
-### something is in scenes.ts there. Other pictures of the same screens have some of this, too.
+### What is in the app's window in the introduction of the top page (components/window/), screen by screen: the work of the
+### one who uses it. What the app itself says is in app.ftl. When something shows is in scenes.ts there.
 
 ## The scenes
 
@@ -11,30 +11,6 @@ window-send = 指示を送る
 window-change = 画面を変更する
 window-automate = 自動処理を設定する
 window-parallel = 並行して動かす
-
-## What several of the screens have
-
-window-online = 接続中
-window-done = 完了 { $time } · { $minutes } 分
-window-working-since = 作業中 · { $time } から
-window-errors = エラー { $count } 件
-# The steps of the agent's work, while it works on them.
-window-steps = 作業の工程
-window-steps-done = { $all } 件中 { $done } 件完了
-window-steps-tools = ツール { $count } 件
-# { $count }: the how manieth it is.
-window-steps-tool = ツール { $count } 件 · { $tool }
-# The same beside its answer, while it waits to go on.
-window-steps-beside = 作業工程
-window-steps-waits = 待っているもの
-window-steps-then = 終わったら
-
-## The dialog that starts a session
-
-window-launcher = 新しいセッションを起動する
-window-launcher-agent = エージェント
-window-launcher-folder = フォルダー
-window-launcher-launch = 起動する
 
 ## The session of the login error: what was there before, and the request that is typed
 
@@ -64,7 +40,7 @@ window-login-reports = CI が終わったら結果を報告します。
 window-login-waits = PR #42 の CI の終了
 window-login-then = CI の結果を報告する
 
-## The kinds of plugins, as the app names them (catalog.ts)
+## The kinds of plugins (catalog.ts)
 
 window-plugins-links = 連携
 window-plugins-work = 作業の管理
@@ -74,20 +50,7 @@ window-plugins-tools = 開発ツール
 window-plugins-themes = テーマ
 window-plugins-others = その他
 
-
 ## A Reaction: what the conversation about it settles, and what comes of it
-
-window-reaction-new = 新しい Reaction
-window-reaction-log = 記録
-window-reaction-draft = 作りかけ
-window-reaction-on = 有効
-window-reaction-open = いつ何をするかは、まだ決まっていません。下の会話で決めます。
-window-reaction-when = sample-app の PR にレビューが付いたとき
-window-reaction-if = 条件：判定が変更の要求
-window-reaction-where = フォルダー：PR のブランチの worktree
-window-reaction-says = 送る文：指摘に対応して返信して
-window-reaction-about = この会話で、いつ何をするかを決めます。<span class="phrase">たとえば</span>「CI が失敗したら、原因を調べて修正して」と書いてください。
-window-reaction-placeholder = いつ何をするかを書く
 
 window-reaction-ask = レビューで修正を依頼されたら対応して返信して
 window-reaction-sets = トリガーと送信する指示を設定しています。
@@ -95,8 +58,6 @@ window-reaction-answer = レビューで修正を依頼されたら、対応し�
 window-reaction-answer-when = sample-app の PR に変更の要求のレビューが付くと、そのブランチの worktree でセッションを起動します。
 window-reaction-answer-where = 対応した内容と返信は、ここに表示します。
 
-# Instead of app-prompt, over a turn that the Reaction has started.
-window-reaction-ran = { $count } 件目 · { $name } が動いた · { $time }
 # { $pull }: the title of the pull request.
 window-reaction-event = 出来事：<u>レビュー #42 { $pull }（変更の要求）</u>
 window-reaction-reads = レビューの指摘を読んでいます。
@@ -108,17 +69,10 @@ window-reaction-done-tests = テストを 2 件追加し、すべて成功しま
 
 ## The home
 
-window-home-counts = { $machines } 台の working server • { $sessions } セッション
-# The sessions in a state: the names of two of them, and how many more there are.
-window-home-names = { $first }、{ $second } ほか { $count } 件
-window-home-none = なし
-window-home-sessions = セッション
 # One more session, beside those of sample.ftl.
 window-home-form = フォームの文言
-window-home-machine = { $system } • 接続中 • セッション { $sessions }
 
 ## The session that the last scene starts
 
-window-form-placeholder = Agent への指示を入力…
 window-form-ask = 送信前に確認画面を表示して
 window-form-reads = フォームのコードを読んでいます。

@@ -77,7 +77,7 @@ download-put = Open the app
 download-put-macos = Open <code>{ $app }</code> in the Applications folder.
 download-put-windows = Enter <code>%LOCALAPPDATA%\Programs\gasho-gpui</code> in the address bar of File Explorer, and open <code>gasho-gpui.exe</code>. It isn’t in the Start menu.
 download-put-linux = Open <code>Gasho</code> from your list of apps.
-download-put-connected = You’re connected when “{ $appHome }” shows the machine’s name and “{ $windowOnline }”.
+download-put-connected = You’re connected when “{ $appHome }” shows the machine’s name and “{ $appOnline }”.
 
 download-first = Start your first session
 download-first-repository = Click “{ $appAddRepository }” { $icon } to the right of “worktree” in the sidebar, and choose one from the list. The list shows the repositories on the machine that runs the agents. If yours isn’t there, enter the path of its folder, or get it with “{ $appClone }” (needs the <a href="/docs/daemon-setup/#セットアップを確認する">GitHub CLI</a>).

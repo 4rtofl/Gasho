@@ -42,7 +42,14 @@ const others: Record<string, string[]> = {
 	],
 	以前のバージョンの表示: ["更新して開き直す", "this is gasho-web"],
 	"Docs の表の項目": ["Claude Code のセッションが停止した"],
-	コードが部品からつなげる文: ["{ $count } 分前", "{ $count } 時間前", '{"ok":true,…}'],
+	コードが部品からつなげる文: [
+		"{ $count } 分前",
+		"{ $count } 時間前",
+		"完了 { $time } · { $minutes } 分",
+		"ツール { $count } 件 · { $tool }",
+		"{ $first }、{ $second } ほか { $count } 件",
+		'{"ok":true,…}',
+	],
 };
 
 /** Stands in a string for what the code fills in. */

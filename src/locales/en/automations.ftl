@@ -19,7 +19,7 @@ automations-runs-morning-asked = Summarize the PRs
 automations-runs-morning-result = 2 PRs need a reply from you
 
 automations-make = Make an automation in a conversation
-automations-make-says = In “Reactions” in the app, click “{ $windowReactionNew }”, name it, and create it. Then send something like this.
+automations-make-says = In “Reactions” in the app, click “{ $appReactionNew }”, name it, and create it. Then send something like this.
 automations-make-link = See triggers, conditions, and how to turn it off
 automations-make-before = To use events on GitHub, first run <code>gh auth login</code> on the machine that runs the agents.<br>If you don’t say whose reviews or comments to react to, other people’s posts and your own replies start it, too.
 

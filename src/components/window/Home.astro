@@ -25,8 +25,8 @@ const started = during(["overview"]);
 const spans = [before, during(["overview", "waiting"]), during(["waiting"])] as const;
 /** How many sessions there are in each state, and in all. */
 const all = [9, 10, 10] as const;
-const names = (first: string, second: string, count: number) => text("window-home-names", { first, second, count });
-const none = text("window-home-none");
+const names = (first: string, second: string, count: number) => text("app-home-names", { first, second, count });
+const none = text("app-home-none");
 const counts = [
 	{
 		icon: Zap,
@@ -191,7 +191,7 @@ const fields: Field[] = [
 		after: "gpu-server",
 	},
 	{
-		label: text("window-launcher-agent"),
+		label: text("app-launcher-agent"),
 		before: "Claude Code",
 		spot: "agent",
 		open: "agents",
@@ -205,7 +205,7 @@ const fields: Field[] = [
 		after: "Codex",
 	},
 	{
-		label: text("window-launcher-folder"),
+		label: text("app-launcher-folder"),
 		before: "/work/contact-form",
 		picked: "machine",
 		after: "/work/contact-form",
@@ -213,8 +213,8 @@ const fields: Field[] = [
 ];
 
 /** Of the texts, what is on either side of the number of sessions, which changes. */
-const [inAll, inAllAfter] = text("window-home-counts", { machines: machines.length, sessions: "{n}" }).split("{n}");
-const on = (system: string) => text("window-home-machine", { system, sessions: "{n}" }).split("{n}");
+const [inAll, inAllAfter] = text("app-home-counts", { machines: machines.length, sessions: "{n}" }).split("{n}");
+const [on, onAfter] = text("app-home-machine", { sessions: "{n}" }).split("{n}");
 ---
 
 <div class="home">
@@ -240,7 +240,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 	</div>
 	<div class="tile">
 		<i class="upper" data-spot="sessions"></i>
-		<b class="label"><Layers />{text("window-home-sessions")}</b>
+		<b class="label"><Layers />{text("app-home-sessions")}</b>
 		{
 			lists.map(({ when, cards }) => (
 				<div class="sessions" {...when}>
@@ -260,8 +260,8 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		<b class="label"><Server />working server</b>
 		<div class="sessions">
 			{
-				machines.map(({ name, system, sessions, after }) => (
-					<div class="machine"><Dot /><span><b>{name}</b><br />{on(system)[0]}<span {...before}>{sessions}</span><span {...started}>{after}</span>{on(system)[1]}</span></div>
+				machines.map(({ name, sessions, after }) => (
+					<div class="machine"><Dot /><span><b>{name}</b><br />{on}<span {...before}>{sessions}</span><span {...started}>{after}</span>{onAfter}</span></div>
 				))
 			}
 		</div>
@@ -269,7 +269,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 </div>
 <div class="shade" {...during(["launcher", "launched"])}>
 	<div class="dialog appears" data-spot="dialog">
-		<div class="heading"><b>{text("window-launcher")}</b><X /></div>
+		<div class="heading"><b>{text("app-launcher")}</b><X /></div>
 		{
 			fields.map(({ label, before, after, spot, open, picked, options }) => (
 				<div class="field">
@@ -288,7 +288,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 				</div>
 			))
 		}
-		<span class="primary" data-spot="launch" {...during(["empty", "launching"])}><Plus />{text("window-launcher-launch")}</span>
+		<span class="primary" data-spot="launch" {...during(["empty", "launching"])}><Plus />{text("app-launcher-launch")}</span>
 		<span class="primary waiting" {...during(["launching"])}>{text("app-starting")}</span>
 	</div>
 </div>

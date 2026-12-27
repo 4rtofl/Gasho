@@ -2,13 +2,6 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-plugins-kit-home-servers = { $servers ->
-    [one] { $servers } working server
-   *[other] { $servers } working servers
-} • { $sessions ->
-    [one] { $sessions } session
-   *[other] { $sessions } sessions
-}
 plugins-kit-home-sessions = Sessions
 plugins-kit-home-others = { $name } and { $count } more
 plugins-kit-home-none = None

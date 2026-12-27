@@ -165,7 +165,8 @@ const scenes = things.map(({ id, name }) => ({
 	}
 	.frame code {
 		padding: 0 6px;
-		font-size: 12.5px;
+		/* Its longest line has 21 letters. */
+		font-size: min(12.5px, (100cqi - 14px) / 12.8);
 		line-height: 1.7;
 		white-space: pre;
 	}

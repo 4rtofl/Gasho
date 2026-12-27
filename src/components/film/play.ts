@@ -8,8 +8,6 @@ import type { Look, Scene } from "./script.ts";
 
 declare global {
 	interface HTMLElementEventMap {
-		/** Stands still at a time of a scene, in ms. */
-		"film-seek": CustomEvent<{ scene: number; time: number }>;
 		/** The `cue` of a beat has come, or, without one, the scene is over. */
 		"film-cue": CustomEvent<string | undefined>;
 	}
@@ -32,7 +30,6 @@ export function play(root: HTMLElement) {
 	let now = { scene: 0, time: 0, moves: false };
 	let began = false;
 	let jumps = false;
-	let seeks = false;
 	let cue: string | undefined;
 
 	function show() {
@@ -66,8 +63,9 @@ export function play(root: HTMLElement) {
 		still: still.scene,
 		first: 0,
 		opening: stage.querySelector("[data-mark]") ? OPENING : 0,
-		begin(_, cut) {
-			if (cut && !seeks) fade();
+		direct: true,
+		begin(_, cut, sought) {
+			if (cut && !sought) fade();
 			jumps = cut;
 			began = true;
 		},
@@ -81,11 +79,6 @@ export function play(root: HTMLElement) {
 		const leaves = frame.contains(document.activeElement);
 		player.press();
 		if (leaves) root.querySelector<HTMLElement>("[data-film-toggle]")?.focus({ preventScroll: true });
-	});
-	root.addEventListener("film-seek", ({ detail }) => {
-		seeks = true;
-		player.seek(detail.scene, detail.time);
-		seeks = false;
 	});
 
 	/** The parts are elsewhere: the window has another size, or its letters have come. */

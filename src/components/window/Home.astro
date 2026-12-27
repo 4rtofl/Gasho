@@ -228,7 +228,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 				<div class="tile">
 					<span class="label"><Icon />{name}</span>
 					<b>{spans.map((when, i) => <span class:list={{ waits: waits && count[i] }} {...when}>{count[i]}</span>)}</b>
-					{spans.map((when, i) => <span class="names" {...when}>{about[i]}</span>)}
+					{spans.map((when, i) => <span class="names" data-cut="end: one line, as in the app" {...when}>{about[i]}</span>)}
 					{color ? (
 						<div class="meter" style={`color: ${color}`}>{spans.map((when, i) => <i style={`width: ${((count[i] ?? 0) / all[i]!) * 100}%`} {...when} />)}</div>
 					) : (
@@ -248,7 +248,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 						<div class:list={["session", { started: isNew, asks, moves }]} style={moves && from}>
 							<span class="state">{asks ? <span class="waiting-badge"><State busy />{text("app-waiting")}</span> : <State busy={busy} />}{ago(since)}</span>
 							<b>{name}</b>
-							<span class="place">{place}</span>
+							<span class="place" data-cut="end: one line, as in the app">{place}</span>
 							<span class="chips"><span>{model}</span>{effort && <span>{effort}</span>}</span>
 						</div>
 					))}

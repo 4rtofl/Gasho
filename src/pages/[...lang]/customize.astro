@@ -76,9 +76,9 @@ const [color, parts, own, code] = ways;
 		</div>
 
 		<div class="stage">
-			<div class="window">
+			<div class="window" data-cut="start end below: on a phone, it looks at one half of the app">
 				<div class="seen" role="img" aria-label={text("customize-window")}><div aria-hidden="true"><App /></div></div>
-				<div class="split">
+				<div class="split" data-cut="start end: the names go out with the line">
 					<div class="line" aria-hidden="true"><span>{text("customize-window-before")}</span><i><MoveHorizontal size={16} /></i><span>{text("customize-window-changed")}</span></div>
 					<input type="range" min="0" max="100" value="45" step="1" aria-label={text("customize-window-split")} data-says={text("customize-window-split-at", { percent: "{percent}" })} />
 				</div>
@@ -239,6 +239,7 @@ const [color, parts, own, code] = ways;
 	.split {
 		position: absolute;
 		inset: 0;
+		overflow: clip;
 	}
 	.stage :global(.after),
 	.split {

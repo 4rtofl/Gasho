@@ -239,7 +239,8 @@ const [open, ...others] = reactions();
 	}
 	.facts {
 		display: flex;
-		gap: calc(16 * var(--u));
+		flex-wrap: wrap;
+		gap: 0 calc(16 * var(--u));
 		padding: calc(6 * var(--u)) calc(16 * var(--u));
 		border-bottom: 1px solid var(--edge);
 		color: var(--soft);

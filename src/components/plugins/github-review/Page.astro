@@ -123,7 +123,7 @@ const findings = [
 					<div class="text">
 						<p>
 							<span class="soft">example/{repository}</span>
-							<b data-spot={`pull-${number}`}>{title}</b>
+							<b data-spot={`pull-${number}`} data-cut="end: one line, as in the app">{title}</b>
 							<Check class="open" />
 							<em class="verdict" {...reviewing}><i class="pulse" />{text("plugins-github-review-reviewing")}</em>
 							{good && <em class="verdict good" {...good}><i />{text("plugins-github-review-good")}</em>}

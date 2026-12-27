@@ -49,7 +49,7 @@ const versions = [
 <More title={text("plugins-github-more")} says={text("plugins-github-more-says")}>
 	<div class="sides">
 		<div>
-			<div class="panel board" role="img" aria-label={text("plugins-github-projects")}>
+			<div class="panel board" role="img" data-cut="end below: the board goes on" aria-label={text("plugins-github-projects")}>
 				{
 					board.map(({ name, color, cards }) => (
 						<div class="column">
@@ -89,7 +89,7 @@ const versions = [
 	}
 	.board {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(138px, 1fr));
 		gap: 10px;
 		padding: 14px;
 	}

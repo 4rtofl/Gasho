@@ -102,7 +102,7 @@ const chosen: Record<string, When> = {
 						<div class:list={["session", { tab }]} style={`--i: ${j + i * 8}; --tab: ${tab?.[0]}; --wide: ${tab?.[1]}`} data-spot={spot}>
 							{open && <i class="open" {...open} />}
 							<Dot states={[{ is: busy ? "busy" : "idle" }]} />
-							<div>{name}<small>{branch}</small></div>
+							<div data-cut="end: one line, as in the app">{name}<small data-cut="end: one line, as in the app">{branch}</small></div>
 							{waiting && <em {...waiting}>{text("app-confirm")}</em>}
 						</div>
 					))}
@@ -179,6 +179,11 @@ const chosen: Record<string, When> = {
 		position: relative;
 		flex: 1;
 		min-width: 0;
+	}
+	.session > div,
+	.session small {
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.session > :global(.state) {
 		position: relative;

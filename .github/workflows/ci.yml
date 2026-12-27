@@ -15,7 +15,7 @@ permissions:
 jobs:
   site:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +29,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      # どの言語の文字も、読む人の画面と同じ幅で測れるように、runner に無い文字のフォントを入れる
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-core fonts-noto-cjk
+      - run: npm run widths
       # Cloudflare へのデプロイは main に入ってから動く。設定の誤りは、その前に見つける
       - run: npx wrangler deploy --dry-run
 

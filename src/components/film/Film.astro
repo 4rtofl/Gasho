@@ -29,11 +29,12 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 ---
 
 <div class="film" data-scenes={JSON.stringify(scenes)} data-still={JSON.stringify(still)}>
-	<div class="frame">
+	<div class="frame" data-cut="all: the camera goes near to a part of the window">
 		<div role="img" aria-label={label}>
 			<div
 				class="stage"
 				aria-hidden="true"
+				data-cut="below: the window goes on"
 				style={`--wide: ${width}; --high: ${height}; --phone-wide: ${phoneWidth}; --phone-high: ${phoneHeight}`}
 			>
 				<slot />

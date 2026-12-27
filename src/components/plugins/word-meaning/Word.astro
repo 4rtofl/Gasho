@@ -16,26 +16,23 @@ interface Props {
 	spot: string;
 	word: string;
 	meaning: string;
-	/** On a phone: how far left of the word the window has to start, to have room. */
-	back: number;
 	selected: When;
 	offer: When;
 	asking: When;
 	told: When;
 }
-const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props;
+const { spot, word, meaning, selected, offer, asking, told } = Astro.props;
 ---
 
-<span class="word" style={`--back: ${back}`}
-	><i class="selection" {...selected}></i><i class="edge" data-spot={`${spot}-start`}></i><i class="edge end" data-spot={`${spot}-end`}></i
-	><span class="text">{word}</span
-	><span class="popup" {...offer}><small>{text("plugins-word-meaning-ask")}<X /></small><span class="act" data-spot={`${spot}-ask`}>{text("plugins-word-meaning-ask")}<BookOpen /></span></span
+<span class="word"
+	><span class="text"><i class="selection" {...selected}></i><i class="edge" data-spot={`${spot}-start`}></i><i class="edge end" data-spot={`${spot}-end`}></i>{word}</span
+	><span class="under"><span class="popup" {...offer}><small>{text("plugins-word-meaning-ask")}<X /></small><span class="act" data-spot={`${spot}-ask`}>{text("plugins-word-meaning-ask")}<BookOpen /></span></span
 	><span class="popup" {...asking}><small>{text("plugins-word-meaning-ask")}<X /></small><small>{text("plugins-word-meaning-asking")}</small><i class="bar"></i></span
 	><span class="popup" {...told}
 		><slot /><small>{text("plugins-word-meaning-ask")}<i class="shut" data-spot={`${spot}-close`}><X /></i></small><small>{word}</small><span class="meaning">{meaning}</span><span class="acts"
 			><span class="act">{text("plugins-word-meaning-again")}<RefreshCw /></span><span class="act">{text("app-copy")}<Copy /></span></span
 		></span
-	></span
+	></span></span
 >
 
 <style>
@@ -45,9 +42,16 @@ const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props
 	}
 	.text {
 		position: relative;
+		display: inline-block;
+		isolation: isolate;
+	}
+	/* Of no height: where the window comes up. */
+	.under {
+		display: block;
 	}
 	.selection {
 		position: absolute;
+		z-index: -1;
 		inset: calc(1 * var(--u)) calc(-1 * var(--u));
 		background: #4a4a4a;
 		transform-origin: left;
@@ -94,12 +98,15 @@ const { spot, word, meaning, back, selected, offer, asking, told } = Astro.props
 		font-size: calc(13.5 * var(--u));
 		line-height: 1.6;
 	}
+	/* In the middle of the answer: from the word on, there is not always room. */
 	@container (max-width: 560px) {
-		.shut {
-		display: grid;
-	}
-	.popup {
-			left: calc(var(--back) * -1 * var(--u));
+		.word {
+			position: static;
+		}
+		.popup {
+			top: auto;
+			left: calc(50% - 170 * var(--u));
+			margin-top: calc(8 * var(--u));
 		}
 	}
 	small {

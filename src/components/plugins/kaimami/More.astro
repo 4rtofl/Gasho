@@ -14,19 +14,21 @@ const going = [
 	{ at: 58, does: "Edit src/form.ts" },
 	{ at: 76, does: "Bash npm test" },
 ];
+/** Where the copy begins. Its line goes down from there. */
+const fork = 40;
 ---
 
 <More title={text("plugins-kaimami-fork")} says={text("plugins-kaimami-fork-says")}>
 	<div class="tracks" role="img" aria-label={text("plugins-kaimami-fork-figure")}>
 		<div class="track">
 			<b>{text("plugins-kaimami-fork-original")}</b>
-			<div class="line">{going.map(({ at, does }) => <span style={`--at: ${at}`}>{does}</span>)}</div>
+			<div class="line">{going.map(({ at, does }, i) => <span style={`--at: ${at}; --room: ${Math.min(at < fork ? fork : 100, going[i + 1]?.at ?? 100) - at}`}>{does}</span>)}</div>
 		</div>
 		<div class="track copy">
 			<b>{text("plugins-kaimami-fork-copy")}</b>
 			<div class="line">
-				<span class="ask" style="--at: 40">{text("plugins-kaimami-fork-question")}</span>
-				<span style="--at: 60">{text("plugins-kaimami-fork-answer")}</span>
+				<span class="ask" style={`--at: ${fork}; --room: 20`}>{text("plugins-kaimami-fork-question")}</span>
+				<span style="--at: 60; --room: 22">{text("plugins-kaimami-fork-answer")}</span>
 				<em>{text("plugins-kaimami-fork-gone")}</em>
 			</div>
 		</div>
@@ -60,10 +62,12 @@ const going = [
 		position: absolute;
 		top: -6px;
 		left: calc(var(--at) * 1%);
+		/* To the next one, or to the line of the copy. */
+		width: calc(var(--room) * 1% - 12px);
 		padding-top: 24px;
 		color: var(--ink-soft);
 		font: 400 13px / 1.6 var(--mono);
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 	.line span::before {
 		position: absolute;
@@ -76,7 +80,7 @@ const going = [
 		content: "";
 	}
 	.copy {
-		height: 52px;
+		height: 74px;
 	}
 	.copy .line {
 		border-top-color: transparent;
@@ -140,11 +144,10 @@ const going = [
 		.line span {
 			top: calc(var(--at) * 1%);
 			left: -6px;
+			width: auto;
 			padding: 0 0 0 24px;
 			font-size: 12px;
 			line-height: 1.5;
-			white-space: normal;
-			overflow-wrap: anywhere;
 		}
 		.line span::before {
 			top: 4px;

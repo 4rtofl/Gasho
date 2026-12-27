@@ -37,8 +37,8 @@ const changed = [
 ];
 ---
 
-<div class="app" style={colors}>
-	<div class="sidebar">
+<div class="app" style={colors} data-cut="below: the window goes on">
+	<div class="sidebar" data-cut="below: the list goes on">
 		<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
 		<div class="menu home"><House />{text("app-home")}</div>
 		<div class="menu"><KeyRound />{text("app-terminals")}</div>
@@ -144,6 +144,7 @@ const changed = [
 		display: grid;
 		grid-template-columns: calc(184 * var(--u)) minmax(0, 1fr);
 		height: 100%;
+		overflow: clip;
 		background: var(--background);
 		forced-color-adjust: none;
 		color: var(--foreground);

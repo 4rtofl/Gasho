@@ -74,7 +74,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 				<div class="kept">
 					<CalendarClock size={15} />
 					<div>{text("agents-later-sends")}<small>{text("agents-later-request")}</small></div>
-					<span>{text("agents-later-change")}</span><span>{text("agents-later-take-back")}</span>
+					<div class="acts"><span>{text("agents-later-change")}</span><span>{text("agents-later-take-back")}</span></div>
 				</div>
 				<div class="sent">
 					<small>{text("app-prompt", { count: 2, time: sent })}</small>
@@ -328,6 +328,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 	/* The message in one place: kept until its time, and then sent. */
 	.goes {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		align-items: center;
 	}
 	.goes > div {
@@ -335,8 +336,9 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 	}
 	.kept {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: start;
-		gap: 9px;
+		gap: 4px 9px;
 		padding: 9px 13px;
 		border-radius: 14px;
 		background: #00bcff1a;
@@ -350,9 +352,15 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 	.kept > :global(svg) {
 		margin-top: 3px;
 	}
-	.kept > div {
-		flex: 1;
+	.kept > div:first-of-type {
+		flex: 1 1 110px;
 		min-width: 0;
+	}
+	/* Under the text where there is no room next to it. */
+	.acts {
+		display: flex;
+		gap: 9px;
+		margin-left: auto;
 	}
 	.kept small,
 	.sent small,

@@ -24,13 +24,13 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 {
 	brief ? (
 		<div class="card brief" {...when}>
-			<pull.icon color={pull.color} /><b>{name}</b>{ago && <small>{ago}</small>}
+			<pull.icon color={pull.color} /><b data-cut="end: one line, as in the app">{name}</b>{ago && <small>{ago}</small>}
 		</div>
 	) : (
 		<div class:list={["card", move, { wraps }]} data-spot={spot} {...when}>
-			<div class="line"><pull.icon color={pull.color} /><b>{name}</b>{ago && <small>{ago}</small>}</div>
-			<p class:list={["title", { branch: title.includes("/") }]}>{title}</p>
-			<p class="why">{why}</p>
+			<div class="line"><pull.icon color={pull.color} /><b data-cut="end: one line, as in the app">{name}</b>{ago && <small>{ago}</small>}</div>
+			<p class:list={["title", { branch: title.includes("/") }]} data-cut="end: one line, as in the app">{title}</p>
+			<p class="why" data-cut="end: one line, as in the app">{why}</p>
 			<div class="chips">
 				<span><FolderGit />{repository}</span>
 				{chips.map((chip) => <span>{chip}</span>)}

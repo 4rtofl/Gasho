@@ -158,7 +158,7 @@ For what `/model` and similar commands do, and which commands you can’t send f
 
 ### Work in parallel with worktrees
 
-With a separate worktree for each task, changes to files don’t conflict, and you can run several sessions at the same time.
+With a separate worktree (another working folder of the same repository) for each task, several sessions can change the same file at the same time without overwriting each other’s changes.
 
 You can let the agent make the worktrees. Claude Code started by Gasho has a skill (`gasho:launch-gasho-session`) that makes a worktree, starts a new session in it, and gives it a prompt. For what to send, see [Example prompts](#example-prompts).
 
@@ -254,7 +254,7 @@ The usage comes from each agent’s official CLI. For Claude Code, it’s shown 
 
 ### Differences between agents
 
-You can send prompts and answer requests with any of Claude Code, Codex, Antigravity, and Qwen Code. For what you can’t do with some of them, and when each one asks for permission, see [Differences between agents](agents.md).
+You can send prompts and answer questions with any of Claude Code, Codex, Antigravity, and Qwen Code. For what you can’t do with some of them, and when each one asks for permission, see [Differences between agents](agents.md).
 
 ### Use Gasho on several computers
 

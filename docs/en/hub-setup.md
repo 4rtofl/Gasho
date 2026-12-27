@@ -152,7 +152,7 @@ Sessions, the repositories you added, and automations are kept on the machines t
 
 ## Update it
 
-Update it on the “Devices (端末)” screen of the app, like [`gasho-daemon`](daemon-setup.md#update-it). “Update all (すべて更新)” updates both.
+Update it on the “Devices (端末)” screen of the app, like [`gasho-daemon`](daemon-setup.md#update-it). “Update all (すべて更新)” updates both, but not the app, which you [update separately](usage.md#update-the-app).
 
 - No sessions stop. The app is only disconnected for the few seconds it takes to restart
 - After the new version starts, you can still go back to an earlier one from “…” to the right of the Gasho server

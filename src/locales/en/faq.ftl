@@ -44,11 +44,11 @@ faq-privacy-agents = Conversations go to the AI service you use. Conversations w
 faq-privacy-more = <a href="/how-it-works/#services">See everything that is sent, and how to turn it off</a>
 
 faq-push-question = Can it push or delete something without asking me?
-faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, ordinary pushes run without asking you. Antigravity, and Qwen Code with its default settings, decide for themselves what may run, and don’t ask you.
+faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, file changes in the working folder and ordinary pushes run without asking you. Unless you asked for them, it blocks force pushes, and permanently deleting uncommitted changes or files that were there before the session. Antigravity, and Qwen Code with its default settings, decide for themselves what may run, and don’t ask you.
 faq-push-more = <a href="/automations/#ask">How to make it ask before pushing</a>
 
 faq-existing-question = Can I keep my Claude Code settings and conversations?
-faq-existing-answer = Yes. Your settings, skills, and MCP servers work as they are, and you can continue conversations from the same machine. Gasho can’t control a conversation that is open in a terminal, so end it there first, then open it in Gasho.
+faq-existing-answer = Yes. Your settings, skills, and MCP servers work as they are, and you can continue conversations from the same machine. Options you add in the terminal and variables you <code>export</code> don’t carry over. If a conversation is open in a terminal, end it there before you open it in Gasho.
 faq-existing-more = <a href="/docs/terminal/#ターミナルの会話を引き継ぐ">How to continue a conversation from the terminal</a>
 
 faq-install-question = What does installing it change, and what is left if I stop using it?

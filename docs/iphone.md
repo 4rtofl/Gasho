@@ -41,7 +41,7 @@ Gasho から起動したセッションで通知が届く条件は、確認で�
 
 Remote Control の接続中は、指示・回答・ツールの実行の記録が、エージェントを実行するマシンに加えて Anthropic のサーバーにも保存されます。保存期間と削除方法は、[Claude Code の公式ドキュメント](https://code.claude.com/docs/ja/data-usage#data-retention)をご覧ください。
 
-Remote Control は、Claude Code の設定 `disableRemoteControl` で無効にできます。無効にすると、スマートフォンからは操作できなくなります。無効にしたマシンで Gasho からセッションを起動できるかどうかは、確認できていません。
+Remote Control は、Claude Code の設定 `disableRemoteControl` で無効にできます。無効にすると、スマートフォンからは操作できなくなります。無効にしても、Gasho のセッションは起動できます。
 
 ## Claude アプリに表示されないもの
 

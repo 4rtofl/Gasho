@@ -6,9 +6,9 @@ SPDX-License-Identifier: MPL-2.0
 
 # Differences between agents
 
-What you can do from the app with Claude Code, Codex, Antigravity, and Qwen Code, and when each one asks for permission (as of Gasho 1.137).
+What you can do from the app with Claude Code, Codex, Antigravity, and Qwen Code, and when each one asks for permission (as of Gasho 1.138).
 
-With every agent, you can send prompts and stop the work, answer permission requests and questions, switch the model and Effort, attach files, and send prompts at a set time.
+With every agent, you can send prompts and stop the work, answer questions, switch the model and Effort, attach files, and send prompts at a set time.
 
 ## What you can do
 

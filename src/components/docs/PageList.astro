@@ -6,19 +6,23 @@
 import { apart } from "../../languages.ts";
 import { text } from "../../texts.ts";
 import Said from "../Said.astro";
+import { pages } from "../site.ts";
 import { docs } from "./pages.ts";
 
 const groups = await docs();
 const { path } = apart(Astro.url.pathname);
+/** Not one of the Docs, but where a question is answered first. */
+const { faq } = pages();
 ---
 
 <nav aria-label={text("docs-pages")}>
 	{
-		groups.map(({ name, docs }) => (
+		groups.map(({ name, docs }, i) => (
 			<>
 				<p>{name}</p>
 				<ul>
 					{docs.map(({ title, href, id }) => <li><a href={href} data-phrases aria-current={path === href ? "page" : undefined}><Said text={title} id={id} /></a></li>)}
+					{i === 0 && <li><a href={faq.href} data-phrases>{faq.label}</a></li>}
 				</ul>
 			</>
 		))

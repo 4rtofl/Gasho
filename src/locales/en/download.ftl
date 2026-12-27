@@ -12,7 +12,8 @@ download-place-there = Another machine, over SSH
 download-here-macos = This Mac
 download-here-windows = This Windows PC
 download-here-linux = This Linux machine
-download-other = Another machine (Mac or Linux)
+download-other = Another machine
+download-other-needs = <span class="phrase">A Mac with Apple silicon,</span> <span class="phrase">or Linux on x86_64</span>
 download-sleep = When it sleeps, the agents stop working too.
 download-get = Download it on this page
 download-use = Start using the app

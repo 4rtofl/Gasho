@@ -7,7 +7,6 @@
 
 ## The home of the app
 
-plugins-kit-home-servers = { $servers } 台の working server • { $sessions } セッション
 plugins-kit-home-sessions = セッション
 # Which sessions work, or rest: the name of one, and how many others there are.
 plugins-kit-home-others = { $name } ほか { $count } 件

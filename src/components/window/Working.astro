@@ -36,7 +36,7 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		</div>
 	)
 }
-<div class="activity appears"><b>Activity</b>{works && <><i {...works}></i><span {...works}>{text("app-running")}</span></>}{asks && <span class="asks" {...asks}><i />{text("app-waiting")}</span>}{errors.map((when, i) => <span class="error" {...when}>{text("window-errors", { count: i + 1 })}</span>)}</div>
+<div class="activity appears"><b>Activity</b>{works && <><i {...works}></i><span {...works}>{text("app-running")}</span></>}{asks && <span class="asks" {...asks}><i />{text("app-waiting")}</span>}{errors.map((when, i) => <span class="error" {...when}>{text("app-errors", { count: i + 1 })}</span>)}</div>
 {
 	tools.map(({ name, on, when, under, asks, done, failed }) => (
 		<div class="tool appears" {...when}>

@@ -71,3 +71,50 @@ app-put-in = Install
 app-chat = Chat with Claude
 app-orchestration = Orchestration
 app-theme-light = Light
+
+app-online = Connected
+app-done-in = Done { $time } · { $minutes } min
+app-working-since = Working · since { $time }
+app-errors = { $count ->
+    [one] { $count } error
+   *[other] { $count } errors
+}
+app-steps = Steps
+app-steps-done = { $done } of { $all } done
+app-steps-tools = { $count ->
+    [one] { $count } tool call
+   *[other] { $count } tool calls
+}
+app-steps-tool = Tool call { $count } · { $tool }
+app-steps-beside = Steps
+app-steps-waits = Waiting for
+app-steps-then = After that
+app-agent-placeholder = Write a prompt for the agent…
+
+app-launcher = Start a new session
+app-launcher-agent = Agent
+app-launcher-folder = Folder
+app-launcher-launch = Start
+
+app-reaction-new = New Reaction
+app-reaction-log = History
+app-reaction-draft = Draft
+app-reaction-on = Active
+app-reaction-about = Decide in this conversation what it does and when. For example, write “When a PR gets a review, address the comments in its worktree”.
+app-reaction-placeholder = Write what it should do, and when
+app-reaction-ran = Turn { $count } · { $name } ran · { $time }
+
+app-home-counts = { $machines ->
+    [one] { $machines } working server
+   *[other] { $machines } working servers
+} · { $sessions ->
+    [one] { $sessions } session
+   *[other] { $sessions } sessions
+}
+app-home-names = { $first }, { $second }, and { $count } more
+app-home-none = None
+app-home-sessions = Sessions
+app-home-machine = Connected · { $sessions ->
+    [one] { $sessions } session
+   *[other] { $sessions } sessions
+}

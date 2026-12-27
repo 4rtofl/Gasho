@@ -52,7 +52,7 @@ export function monogram(name: string) {
 	return capitals.length >= 2 ? capitals.slice(0, 2).join("") : first.slice(0, 1).toUpperCase();
 }
 
-/** The genres, as the app lists them. */
+/** The genres. */
 export const genres = perLanguage(() => ({
 	links: text("window-plugins-links"),
 	work: text("window-plugins-work"),

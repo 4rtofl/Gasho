@@ -31,13 +31,13 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 
 <div class="reaction">
 	<div class="list">
-		<div class="new"><SquarePen /><span>{text("window-reaction-new")}</span></div>
-		<div class="row"><History /><span>{text("window-reaction-log")}</span></div>
+		<div class="new"><SquarePen /><span>{text("app-reaction-new")}</span></div>
+		<div class="row"><History /><span>{text("app-reaction-log")}</span></div>
 		<div {...during(["empty", "registered"])}>
-			<small>{text("window-reaction-draft")}</small>
+			<small>{text("app-reaction-draft")}</small>
 			<div class="row open"><span>{open.emoji}</span><b>{open.name}</b></div>
 		</div>
-		<small>{text("window-reaction-on")}</small>
+		<small>{text("app-reaction-on")}</small>
 		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><Dot busy /></span></div>
 		{others.map(({ emoji, name }) => <div class="row"><span>{emoji}</span><span>{name}</span></div>)}
 	</div>
@@ -53,14 +53,10 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 				<Play /><Pencil /><Trash />
 			</div>
 		</div>
-		<div class="facts" {...during(["empty", "registered"])}>{text("window-reaction-open")}</div>
-		<div class="facts" {...during(["registered"])}>
-			<span>{text("window-reaction-when")}</span><span>{text("window-reaction-if")}</span><span>{text("window-reaction-where")}</span><span>{text("window-reaction-says")}</span>
-		</div>
 		<div class="intro" {...during(["empty", "taught"])}>
 			<span class="emoji">{open.emoji}</span>
 			<b>{open.name}</b>
-			<p set:html={html("window-reaction-about")} />
+			<p set:html={html("app-reaction-about")} />
 		</div>
 		<div class="page" {...during(["taught", "reviewed"])}>
 			<Turn heading={text("app-prompt", { count: 1, time: "11:36" })}>{request}</Turn>
@@ -71,14 +67,14 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 				/>
 			</div>
 			<div {...during(["registered"])}>
-				<Answer state={text("window-done", { time: "11:37", minutes: 1 })} conclusion={text("window-reaction-answer")}>
+				<Answer state={text("app-done-in", { time: "11:37", minutes: 1 })} conclusion={text("window-reaction-answer")}>
 					<p>{text("window-reaction-answer-when")}</p>
 					<p>{text("window-reaction-answer-where")}</p>
 				</Answer>
 			</div>
 		</div>
 		<div class="page" {...during(["reviewed"])}>
-			<Turn heading={text("window-reaction-ran", { count: 2, name: open.name, time: "14:05" })}><span class="event"><Zap /><span set:html={html("window-reaction-event", { pull: text("sample-login-error-pull") })} /></span></Turn>
+			<Turn heading={text("app-reaction-ran", { count: 2, name: open.name, time: "14:05" })}><span class="event"><Zap /><span set:html={html("window-reaction-event", { pull: text("sample-login-error-pull") })} /></span></Turn>
 			<div {...during(["reading", "replied"])}>
 				<Working
 					doing={[
@@ -92,7 +88,7 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 				/>
 			</div>
 			<div {...during(["replied"])}>
-				<Answer state={text("window-done", { time: "14:09", minutes: 4 })} conclusion={text("window-reaction-done")}>
+				<Answer state={text("app-done-in", { time: "14:09", minutes: 4 })} conclusion={text("window-reaction-done")}>
 					<ul>
 						<li set:html={html("window-reaction-done-words")} />
 						<li set:html={html("window-reaction-done-twice")} />
@@ -104,7 +100,7 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		</div>
 		<Composer
 			text={request}
-			placeholder={text("window-reaction-placeholder")}
+			placeholder={text("app-reaction-placeholder")}
 			spot="teach"
 			empty={during(["empty", "teaching"])}
 			typing={during(["teaching", "taught"])}
@@ -205,9 +201,9 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		position: absolute;
 		inset: calc(300 * var(--u)) calc(18 * var(--u)) calc(20 * var(--u));
 	}
-	/* The same, below the rule: what happens because of it. */
+	/* The same, below the heading: what happens because of it. */
 	.event-view {
-		inset: calc(100 * var(--u)) calc(50% - 350 * var(--u)) auto;
+		inset: calc(69 * var(--u)) calc(50% - 350 * var(--u)) auto;
 		height: calc(425 * var(--u));
 	}
 	.header {
@@ -239,23 +235,13 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 	.switch.on {
 		background: radial-gradient(circle at 72% 50%, var(--app-primary-foreground) calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) var(--app-primary);
 	}
-	.facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 calc(16 * var(--u));
-		padding: calc(6 * var(--u)) calc(16 * var(--u));
-		border-bottom: 1px solid var(--app-border);
-		color: var(--app-muted-foreground);
-		font-size: calc(12 * var(--u));
-		white-space: nowrap;
-	}
 	.intro {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: calc(14 * var(--u));
 		max-width: calc(480 * var(--u));
-		margin: calc(330 * var(--u)) auto 0;
+		margin: calc(361 * var(--u)) auto 0;
 		color: var(--app-muted-foreground);
 		line-height: 1.75;
 		text-align: center;
@@ -302,9 +288,6 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		.list {
 			display: none;
 		}
-		.facts span + span {
-			display: none;
-		}
 		.event-view {
 			inset-inline: calc(16 * var(--u));
 		}
@@ -312,7 +295,7 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 			top: calc(360 * var(--u));
 		}
 		.intro {
-			margin-top: calc(230 * var(--u));
+			margin-top: calc(261 * var(--u));
 			padding: 0 calc(16 * var(--u));
 		}
 		.chat > :global(.composer) {

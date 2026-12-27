@@ -98,7 +98,7 @@ const listed = sessions().map((row, i) => ({ ...row, open: i === 0 }));
 					<small>{text("app-prompt", { count: 2, time: "11:09" })}</small>
 					<p>{text("window-login-ask")}</p>
 					<div class="answer">
-						<div class="from"><b>Claude</b><small>{text("window-done", { time: "11:31", minutes: 22 })}</small></div>
+						<div class="from"><b>Claude</b><small>{text("app-done-in", { time: "11:31", minutes: 22 })}</small></div>
 						<strong set:html={html("home-plugins-answer")} />
 						<p>{beforeWord}<span class="word">undefined<span class="meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
 						<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>

@@ -25,8 +25,8 @@ const scenes = [
 	<div class="both">
 	<div class="card" role="img" aria-label={text("home-agents-pick-picture", { agents: agents.join(text("common-between")) })}>
 		<div class="new" aria-hidden="true">
-			<b>{text("window-launcher")}</b>
-			<div class="field">{text("window-launcher-agent")}<span>{agents[0]}<Chevron size={16} /></span></div>
+			<b>{text("app-launcher")}</b>
+			<div class="field">{text("app-launcher-agent")}<span>{agents[0]}<Chevron size={16} /></span></div>
 			<div class="menu">{agents.map((name, i) => <span class:list={{ first: i === 0, picked: name === picked }}>{name}{name === picked && <Pointer class="pointer" size={20} fill="#111" color="#fff" stroke-width={1.6} />}</span>)}</div>
 		</div>
 	</div>

@@ -17,15 +17,15 @@ const [now, ...before] = steps.toReversed();
 ---
 
 <div class="steps appears">
-	<div class="count"><b>{text("window-steps-beside")}</b><span>{steps.length} / {steps.length}</span></div>
+	<div class="count"><b>{text("app-steps-beside")}</b><span>{steps.length} / {steps.length}</span></div>
 	{before.toReversed().map((name) => <div class="step"><span class="mark"><Check stroke-width={3} /></span>{name}</div>)}
 	<div class="step now">
 		<span class="mark"></span>
 		<div>
 			<b>{now}</b>
 			<div class="waits">
-				<span>{text("window-steps-waits")}</span>{waits.on}
-				<span>{text("window-steps-then")}</span>{waits.then}
+				<span>{text("app-steps-waits")}</span>{waits.on}
+				<span>{text("app-steps-then")}</span>{waits.then}
 			</div>
 		</div>
 	</div>

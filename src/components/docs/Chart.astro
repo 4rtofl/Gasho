@@ -25,7 +25,7 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 
 <div class="chart">
 	<Turn heading={text("app-prompt", { count: 1, time: "15:20" })}>{text("docs-chart-request")}</Turn>
-	<Answer marked state={text("window-done", { time: "15:26", minutes: 6 })} conclusion={text("docs-chart-answer")}>
+	<Answer marked state={text("app-done-in", { time: "15:26", minutes: 6 })} conclusion={text("docs-chart-answer")}>
 		<p>{text("docs-chart-most")}</p>
 		<div class="tile">
 			<b>{text("docs-chart-name")}</b>

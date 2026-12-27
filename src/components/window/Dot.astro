@@ -3,43 +3,41 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The state of a session in the sidebar, in the tabs and in its header: each of them from when until when. One that
-// waits for an answer has a bell until it is opened (`waiting`), and then `asks`.
+// The state of a session in the sidebar, in the tabs and in its header: always the same, or each of them from when until
+// when. One that waits for an answer has a bell until it is opened (`waiting`), and then `asks`.
 import Bell from "@lucide/astro/icons/bell";
-import type { When } from "../../film/script.ts";
+import type { When } from "../film/script.ts";
 
 export interface Is {
 	is: "busy" | "idle" | "waiting" | "asks";
-	when?: When;
+	when?: When | undefined;
 }
 interface Props {
-	states: Is[];
+	busy?: boolean | undefined;
+	states?: Is[] | undefined;
 }
-const { states } = Astro.props;
+const { busy, states = [{ is: busy ? "busy" : "idle" }] } = Astro.props;
 ---
 
 <span class="state">{states.map(({ is, when }) => <i class={is} {...when}>{is === "waiting" && <Bell />}</i>)}</span>
 
 <style>
-	.state {
-		--icon: 15;
+	.state,
+	i {
 		display: grid;
 		flex: none;
 		place-items: center;
-		width: calc(10 * var(--u));
-		height: calc(20 * var(--u));
-		color: var(--busy);
+		width: calc(var(--dot, 10) * var(--u));
+		height: calc(var(--dot, 10) * var(--u));
 	}
 	i {
+		--icon: 15;
 		grid-area: 1 / 1;
-		width: calc(10 * var(--u));
-		height: calc(10 * var(--u));
 		border-radius: 50%;
 		background: var(--idle);
+		color: var(--busy);
 	}
 	.waiting {
-		display: grid;
-		place-items: center;
 		background: none;
 	}
 	.busy,

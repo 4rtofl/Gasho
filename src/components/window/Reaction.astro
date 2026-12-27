@@ -15,7 +15,7 @@ import { html, text } from "../../texts.ts";
 import { reactions } from "../home/sample.ts";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
-import State from "./State.astro";
+import Dot from "./Dot.astro";
 import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
@@ -38,7 +38,7 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 			<div class="row open"><span>{open.emoji}</span><b>{open.name}</b></div>
 		</div>
 		<small>{text("window-reaction-on")}</small>
-		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><State busy /></span></div>
+		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><Dot busy /></span></div>
 		{others.map(({ emoji, name }) => <div class="row"><span>{emoji}</span><span>{name}</span></div>)}
 	</div>
 	<div class="chat">

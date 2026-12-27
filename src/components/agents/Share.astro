@@ -12,7 +12,7 @@ import Film from "../film/Film.astro";
 import { repositories } from "../home/sample.ts";
 import Answer from "../window/Answer.astro";
 import Composer from "../window/Composer.astro";
-import { menu } from "../window/menu.ts";
+import type { Is } from "../window/Dot.astro";
 import Progress from "../window/Progress.astro";
 import Session from "../window/Session.astro";
 import Turn from "../window/Turn.astro";
@@ -21,12 +21,19 @@ import Working from "../window/Working.astro";
 import { API, PAGE, story } from "./share.ts";
 
 const { scenes, still, during } = story();
-const idle = during(["empty", "asked"], ["answered"]);
-const busy = during(["asked", "answered"]);
+const states: Is[] = [
+	{ is: "idle", when: during(["empty", "asked"], ["answered"]) },
+	{ is: "busy", when: during(["asked", "answered"]) },
+];
 /** The screen of the first session, and of one that it has given work to. */
 const first = during(["empty", "opened"], ["returned"]);
 const page = during(["opened", "returned"]);
-const building = { busy: during(["building", "built"]), idle: during(["built"]) };
+/** One that has been given a part of the work. */
+const works = (from: "designing" | "building" | "reviewing", until: "designed" | "built" | "reviewed"): Is[] => [
+	{ is: "busy", when: during([from, until]) },
+	{ is: "idle", when: during([until]) },
+];
+const building = works("building", "built");
 const steps = [
 	{
 		name: text("agents-share-step-design"),
@@ -57,21 +64,19 @@ const heading = text("app-prompt", { count: 1, time: "14:20" });
 <div class="share">
 	<Film scenes={scenes} still={still} size={[1240, 730]} phone={[668, 960]} label={text("agents-share-picture")}>
 		<Window
-			menu={Object.values(menu())}
 			repositories={repositories.map(({ name, worktrees }) => ({
 				name,
-				worktrees: worktrees.map((worktree) =>
+				rows: worktrees.map((worktree) =>
 					worktree.name === "sign-up"
 						? {
 								name: worktree.name,
 								open: first,
-								idle,
-								busy,
+								states,
 								under: {
 									when: during(["building"]),
 									rows: [
-										{ name: PAGE, open: page, ...building },
-										{ name: API, ...building },
+										{ name: PAGE, open: page, states: building },
+										{ name: API, states: building },
 									],
 								},
 							}
@@ -84,14 +89,13 @@ const heading = text("app-prompt", { count: 1, time: "14:20" });
 					name={text("sample-sign-up")}
 					agent="claude"
 					others={[
-						{ name: text("agents-share-design"), agent: "antigravity", when: during(["designing"]), busy: during(["designing", "designed"]), idle: during(["designed"]) },
-						{ name: text("agents-share-review"), agent: "codex", when: during(["reviewing"]), busy: during(["reviewing", "reviewed"]), idle: during(["reviewed"]) },
+						{ name: text("agents-share-design"), agent: "antigravity", when: during(["designing"]), states: works("designing", "designed") },
+						{ name: text("agents-share-review"), agent: "codex", when: during(["reviewing"]), states: works("reviewing", "reviewed") },
 					]}
 					machine="mac-mini"
 					repository="sample-app"
 					folder="sign-up"
-					idle={idle}
-					busy={busy}
+					states={states}
 				>
 					<p class="none" {...during(["empty", "asked"])}>{text("app-no-talk")}</p>
 					<div data-spot="steps" {...during(["asked", "answered"])}>
@@ -123,7 +127,7 @@ const heading = text("app-prompt", { count: 1, time: "14:20" });
 				</Session>
 			</div>
 			<div class="main" {...page}>
-				<Session name={text("agents-share-page")} agent="codex" machine="mac-mini" repository="sample-app" folder={`sample-app-worktrees/${PAGE}`} busy>
+				<Session name={text("agents-share-page")} agent="codex" machine="mac-mini" repository="sample-app" folder={`sample-app-worktrees/${PAGE}`} states={[{ is: "busy" }]}>
 					<Turn heading={text("app-prompt", { count: 1, time: "14:28" })}><span set:html={html("agents-share-part")} /></Turn>
 					<Working
 						doing={[{ text: text("agents-share-doing") }]}

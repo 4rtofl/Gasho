@@ -15,7 +15,7 @@ import X from "@lucide/astro/icons/x";
 import Zap from "@lucide/astro/icons/zap";
 import { text } from "../../texts.ts";
 import { ago } from "../home/sample.ts";
-import State from "./State.astro";
+import Dot from "./Dot.astro";
 import { type Moment, story } from "./scenes.ts";
 
 const { during } = story();
@@ -246,7 +246,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 				<div class="sessions" {...when}>
 					{cards.map(({ name, place, model, effort, busy, asks, since, isNew, moves, from }) => (
 						<div class:list={["session", { started: isNew, asks, moves }]} style={moves && from}>
-							<span class="state">{asks ? <span class="waiting-badge"><State busy />{text("app-waiting")}</span> : <State busy={busy} />}{ago(since)}</span>
+							<span class="state">{asks ? <span class="waiting-badge"><Dot busy />{text("app-waiting")}</span> : <Dot busy={busy} />}{ago(since)}</span>
 							<b>{name}</b>
 							<span class="place" data-cut="end: one line, as in the app">{place}</span>
 							<span class="chips"><span>{model}</span>{effort && <span>{effort}</span>}</span>
@@ -261,7 +261,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		<div class="sessions">
 			{
 				machines.map(({ name, system, sessions, after }) => (
-					<div class="machine"><State /><span><b>{name}</b><br />{on(system)[0]}<span {...before}>{sessions}</span><span {...started}>{after}</span>{on(system)[1]}</span></div>
+					<div class="machine"><Dot /><span><b>{name}</b><br />{on(system)[0]}<span {...before}>{sessions}</span><span {...started}>{after}</span>{on(system)[1]}</span></div>
 				))
 			}
 		</div>

@@ -4,93 +4,24 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u.
-import BookOpen from "@lucide/astro/icons/book-open";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
-import CircleUser from "@lucide/astro/icons/circle-user";
-import ListFilter from "@lucide/astro/icons/list-filter";
-import Plus from "@lucide/astro/icons/plus";
-import { text } from "../../texts.ts";
+import type { ComponentProps } from "astro/types";
 import type { When } from "../film/script.ts";
 import { towards } from "./colors.ts";
-import type { MenuItem } from "./menu.ts";
-import State from "./State.astro";
+import List from "./List.astro";
+import Sidebar from "./Sidebar.astro";
 import type { Colors } from "./themes.ts";
 
-interface Row {
-	name: string;
-	busy?: boolean | When;
-	idle?: When;
-	open?: boolean | When;
-	/** When it waits for an answer. */
-	asks?: When;
-}
-interface Props {
+interface Props extends ComponentProps<typeof Sidebar> {
 	/** A theme, and when the window has its colors. */
 	theme?: { colors: Colors; when: When };
-	menu: MenuItem[];
-	/** Emoji. */
-	reactions?: string[];
-	repositories: {
-		name: string;
-		/** `under`: the worktrees of the sessions that it has given work to, and when they are there. */
-		worktrees: (Row & { under?: { rows: Row[]; when: When } })[];
-	}[];
+	repositories: ComponentProps<typeof List>["repositories"];
 }
-const { theme, menu, reactions = [], repositories } = Astro.props;
+const { theme, repositories, ...sidebar } = Astro.props;
 ---
 
 <div class="window" style={theme && towards(theme.colors)}>
 	{theme && <i class="wears" {...theme.when} />}
-	<div class="sidebar" data-spot="sidebar">
-		<div class="brand"><i></i><span>Gasho</span></div>
-		<div class="entries"><i data-spot="menu"></i>{
-			menu.map(({ icon: Icon, label, spot, open }) => (
-				<div class="menu" data-spot={spot}>
-					{open && <i class="chosen" {...(typeof open === "object" && open)} />}
-					<Icon /><span>{label}</span>
-				</div>
-			))
-		}</div>
-		{
-			reactions.length > 0 && (
-				<>
-					<div class="heading"><b>Reactions</b><ChevronDown /></div>
-					<div class="reactions">{reactions.map((emoji, i) => <span data-spot={i === 0 ? "reaction" : undefined}>{emoji}</span>)}</div>
-				</>
-			)
-		}
-		<div class="heading"><span>worktree</span><span class="tools"><ListFilter /><BookOpen /></span></div>
-		{
-			repositories.map(({ name, worktrees }) => (
-				<>
-					<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
-					{worktrees.map(({ name, busy, idle, open, asks, under }) => (
-						<>
-							<div class="worktree" data-spot={`worktree-${name}`}>
-								{open && <i class="chosen" {...(typeof open === "object" && open)} />}
-								{under && <span class="folds" {...under.when}><ChevronDown /></span>}
-								<State busy={busy} idle={idle} />
-								<span>{name}</span>
-								{asks && <span class="asks" {...asks}>{text("app-confirm")}</span>}
-							</div>
-							{under && (
-								<div class="under" data-spot={`under-${name}`} {...under.when}>
-									{under.rows.map(({ name, busy, idle, open }) => (
-										<div class="worktree" data-spot={`worktree-${name}`}>
-											{open && <i class="chosen" {...(typeof open === "object" && open)} />}
-											<State busy={busy} idle={idle} />
-											<span>{name}</span>
-										</div>
-									))}
-								</div>
-							)}
-						</>
-					))}
-				</>
-			))
-		}
-		<div class="account"><CircleUser /><span>{text("app-account")}</span></div>
-	</div>
+	<Sidebar {...sidebar}><List repositories={repositories} /></Sidebar>
 	<slot />
 </div>
 
@@ -128,160 +59,6 @@ const { theme, menu, reactions = [], repositories } = Astro.props;
 		--themed: 0% !important;
 	}
 
-	.sidebar {
-		position: relative;
-		flex: none;
-		width: calc(248 * var(--u));
-		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--app-border);
-		background: var(--app-neutral-950);
-		color: var(--app-neutral-400);
-	}
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: calc(10 * var(--u));
-		height: calc(60 * var(--u));
-		padding: 0 calc(9 * var(--u));
-		color: var(--app-foreground);
-		font-size: calc(17 * var(--u));
-		font-weight: 600;
-	}
-	/* Not an img: that would load again in the copy that fades away (play.ts), and be missing for a moment. */
-	.brand i {
-		width: calc(23 * var(--u));
-		height: calc(23 * var(--u));
-		background: url("/icon.svg") center / contain no-repeat;
-	}
-	.entries {
-		position: relative;
-	}
-	/* All of the entries, for the camera. A phone has no room for them beside the screen. */
-	.entries > i {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-	}
-	.menu,
-	.account {
-		--icon: 18;
-		display: flex;
-		align-items: center;
-		gap: calc(14 * var(--u));
-	}
-	.menu {
-		position: relative;
-		height: calc(36 * var(--u));
-		padding: 0 calc(11 * var(--u));
-	}
-	/* Before it is played, nobody has put the board in. */
-	:global(:is(.film:not([data-moment]), .stage[data-still])) .menu[data-spot="board"] {
-		display: none;
-	}
-	/* Behind the letters of the item, which it makes white. */
-	.chosen {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		border-radius: calc(9 * var(--u));
-		background: var(--app-neutral-800);
-	}
-	:has(> .chosen:not([hidden])) {
-		z-index: 0;
-		color: var(--app-foreground);
-	}
-	.account {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		height: calc(53 * var(--u));
-		padding: 0 calc(19 * var(--u));
-		border-top: 1px solid var(--app-border);
-		background: var(--app-neutral-950);
-	}
-	.heading {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: calc(42 * var(--u));
-		padding: 0 calc(9 * var(--u));
-		color: #8a8a8a;
-		font-size: calc(12.5 * var(--u));
-	}
-	.heading b {
-		font-weight: 400;
-	}
-	.reactions {
-		display: flex;
-		width: max-content;
-		padding: 0 calc(8 * var(--u)) calc(4 * var(--u));
-	}
-	.reactions span {
-		display: grid;
-		place-items: center;
-		width: calc(30 * var(--u));
-		height: calc(30 * var(--u));
-		margin-right: calc(-5 * var(--u));
-		border-radius: 50%;
-		background: var(--app-neutral-800);
-		box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-neutral-950);
-		font-size: calc(15 * var(--u));
-	}
-	.tools {
-		display: flex;
-		gap: calc(12 * var(--u));
-		color: var(--app-neutral-300);
-	}
-	.repository {
-		--icon: 13;
-		display: flex;
-		align-items: center;
-		gap: calc(8 * var(--u));
-		height: calc(35 * var(--u));
-		padding: 0 calc(8 * var(--u)) 0 calc(6 * var(--u));
-		font-size: calc(12.5 * var(--u));
-		font-weight: 500;
-	}
-	.repository > :global(:last-child) {
-		--icon: 15;
-		margin-left: auto;
-	}
-	.worktree {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: calc(17 * var(--u));
-		height: calc(35 * var(--u));
-		padding: 0 calc(15 * var(--u));
-	}
-	.folds {
-		--icon: 11;
-		position: absolute;
-		left: calc(-1 * var(--u));
-		display: flex;
-	}
-	.under {
-		display: grid;
-		gap: calc(2 * var(--u));
-		margin: calc(2 * var(--u)) 0 calc(2 * var(--u)) calc(19 * var(--u));
-		padding-left: calc(4 * var(--u));
-		border-left: 1px solid var(--app-border);
-	}
-	:global([data-playing]) .under {
-		animation: window-under 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-	}
-	/* Two rows: what is below makes room for them. */
-	@keyframes window-under {
-		from {
-			height: 0;
-			opacity: 0;
-			translate: calc(-12 * var(--u)) 0;
-		}
-		to {
-			height: calc(72 * var(--u));
-		}
-	}
 	.window > :global(.main) {
 		position: relative;
 		display: flex;
@@ -289,16 +66,8 @@ const { theme, menu, reactions = [], repositories } = Astro.props;
 		flex-direction: column;
 		min-width: 0;
 	}
-	.asks {
-		margin-left: auto;
-		color: var(--app-neutral-300);
-		font-size: calc(12 * var(--u));
-	}
 	/* The letters of a screen are larger on a phone, next to its frame. */
 	@container (max-width: 560px) {
-		.entries > i {
-			display: none;
-		}
 		.window > :global(.main) {
 			--u: calc(100cqw / var(--phone-wide) * 1.2);
 			font-size: calc(14 * var(--u));

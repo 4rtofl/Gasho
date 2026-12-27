@@ -16,7 +16,7 @@ import Plus from "@lucide/astro/icons/plus";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
-import Dot, { type Is } from "./Dot.astro";
+import Dot, { type Is } from "../../window/Dot.astro";
 
 type Icon = typeof Plus;
 interface Link {
@@ -177,7 +177,7 @@ const {
 	}
 	.now {
 		position: absolute;
-		top: calc(34 * var(--u));
+		top: calc(39 * var(--u));
 		right: calc(var(--session-side) * var(--u));
 	}
 	.talk {
@@ -286,7 +286,7 @@ const {
 			display: none;
 		}
 		.now {
-			top: calc(19 * var(--u));
+			top: calc(24 * var(--u));
 		}
 		.talk {
 			padding-top: calc(16 * var(--u));

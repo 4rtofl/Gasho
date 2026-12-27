@@ -6,9 +6,9 @@
 import MessageCircle from "@lucide/astro/icons/message-circle";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
+import type { Is } from "../../window/Dot.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
-import type { Is } from "../kit/Dot.astro";
 import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
@@ -17,6 +17,7 @@ import Chat from "./Chat.astro";
 import { order, story } from "./film.ts";
 
 const { scenes, still, during } = story();
+const session = during(["working", "choosing"], ["back"]);
 const chat = during(["choosing", "back"]);
 const asks = during(["working", "ordered"]);
 const ordered = during(["ordered"]);
@@ -33,10 +34,10 @@ const states: Is[] = [
 	phone={PHONE}
 	label={text("plugins-just-chat-film")}
 >
-	<Window worktree="sign-up" states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat" }} at={{ Chat: chat }}>
+	<Window worktree="sign-up" open={session} states={{ "sign-up": states }} item={{ icon: MessageCircle, label: "Chat", open: chat }}>
 		<i class="writing" data-spot="writing"></i><i data-spot="reply"></i>
 		<div class="fill" {...chat}><Chat /><Mark says={text("plugins-mark-screen")} /></div>
-		<div class="fill" {...during(["working", "choosing"], ["back"])}>
+		<div class="fill" {...session}>
 			<Session
 				name={text("sample-sign-up")}
 				worktree="sign-up"

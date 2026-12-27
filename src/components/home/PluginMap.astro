@@ -47,7 +47,8 @@ const part = (id: PluginId) => ({
 });
 /** The sentence around the word that has its meaning over it. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
-const { settings } = menu();
+const items = menu();
+const settings = items.pop();
 ---
 
 <div class="plugins">
@@ -72,9 +73,9 @@ const { settings } = menu();
 		<div class="screen" aria-hidden="true">
 			<div class="sidebar">
 				<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
-				{[menu().home, menu().terminals, menu().plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
+				{items.map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
 				<span class="menu part" {...part("just-chat")}><MessageCircle size={15} />Chat</span>
-				<span class="menu"><settings.icon size={15} />{settings.label}</span>
+				{settings && <span class="menu"><settings.icon size={15} />{settings.label}</span>}
 				<div class="part sessions" {...part("session-list-rewind")}>
 					<span class="heading">{text("plugins-session-list-rewind-heading")}</span>
 					<span class="repository"><ChevronDown size={12} />{repositories[0]?.name}</span>

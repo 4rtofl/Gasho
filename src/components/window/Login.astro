@@ -8,12 +8,18 @@ import { html, text } from "../../texts.ts";
 import Word from "../plugins/word-meaning/Word.astro";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
+import type { Is } from "./Dot.astro";
 import Progress from "./Progress.astro";
 import Session from "./Session.astro";
 import Steps from "./Steps.astro";
 import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 
+interface Props {
+	/** What the session does. */
+	states: Is[];
+}
+const { states } = Astro.props;
 const { during } = story();
 /** The sentence around the word that a plugin explains. */
 const [beforeWord, afterWord] = html("window-login-cause", { word: "|" }).split("|");
@@ -64,7 +70,7 @@ const steps = [
 ];
 ---
 
-<Session name={text("sample-login-error")} others={[text("sample-review")]} machine="mac-mini" repository="sample-app" folder="login-error" idle={during(["empty", "asked"])} busy={during(["asked"])}>
+<Session name={text("sample-login-error")} others={[text("sample-review")]} machine="mac-mini" repository="sample-app" folder="login-error" states={states}>
 	<div {...during(["empty", "asked"])}>
 		<Turn heading={text("app-prompt", { count: 1, time: "11:02" })}>{text("window-login-check")}</Turn>
 		<Answer state={text("window-done", { time: "11:06", minutes: 4 })} conclusion={text("window-login-found")}>

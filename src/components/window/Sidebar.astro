@@ -1,0 +1,121 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The sidebar of the app's window, for every picture of it: as large as in the app, with its list in the slot
+// (List.astro). What the app has in it changes here and in menu.ts. --u is a pixel of the app, and --sidebar how wide it
+// is, where a picture has less room for it.
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import CircleUser from "@lucide/astro/icons/circle-user-round";
+import { text } from "../../texts.ts";
+import { reactions } from "../home/sample.ts";
+import { menu as items, type MenuItem } from "./menu.ts";
+import Row from "./Row.astro";
+
+interface Props {
+	menu?: MenuItem[];
+	/** Whether the Reactions are there. */
+	reacts?: boolean;
+}
+const { menu = items(), reacts } = Astro.props;
+---
+
+<div class="sidebar" data-spot="sidebar">
+	<div class="brand"><i></i><span>Gasho</span></div>
+	<div class="menu"><i data-spot="menu"></i>{menu.map(({ icon: Icon, label, spot, open, when }) => <Row name={label} open={open} data-spot={spot} {...when}><Icon /></Row>)}</div>
+	{
+		reacts && (
+			<>
+				<div class="heading"><span>Reactions</span><ChevronDown /></div>
+				<div class="reactions">{reactions().map(({ emoji }, i) => <span data-spot={i === 0 ? "reaction" : undefined}>{emoji}</span>)}</div>
+			</>
+		)
+	}
+	<slot />
+	<div class="account"><Row name={text("app-account")}><CircleUser /></Row></div>
+</div>
+
+<style>
+	.sidebar {
+		position: relative;
+		z-index: 1;
+		flex: none;
+		width: calc(var(--sidebar, 248) * var(--u));
+		padding: 0 calc(8 * var(--u));
+		border-right: 1px solid var(--app-neutral-800);
+		background: var(--app-neutral-950);
+		color: var(--app-neutral-400);
+		font: 400 calc(14 * var(--u)) / 1.5 var(--app-font);
+		white-space: nowrap;
+	}
+	.sidebar :global(svg) {
+		flex: none;
+		width: calc(var(--icon, 16) * var(--u));
+		height: calc(var(--icon, 16) * var(--u));
+	}
+	.brand,
+	.heading {
+		display: flex;
+		align-items: center;
+		padding: 0 calc(10 * var(--u));
+	}
+	.brand {
+		gap: calc(8 * var(--u));
+		height: calc(56 * var(--u));
+		color: var(--app-foreground);
+		font-size: calc(16 * var(--u));
+		font-weight: 600;
+	}
+	/* Not an img: that would load again in the copy that fades away (play.ts), and be missing for a moment. */
+	.brand i {
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+		background: url("/icon.svg") center / contain no-repeat;
+	}
+	.menu {
+		position: relative;
+	}
+	/* All of the items, for the camera. A phone has no room for them beside the screen. */
+	.menu > i {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.heading {
+		--icon: 14;
+		justify-content: space-between;
+		height: calc(40 * var(--u));
+		padding-top: calc(12 * var(--u));
+		color: var(--app-neutral-500);
+		font-size: calc(12 * var(--u));
+	}
+	.reactions {
+		display: flex;
+		padding: calc(4 * var(--u)) calc(8 * var(--u)) 0;
+	}
+	.reactions span {
+		display: grid;
+		place-items: center;
+		width: calc(30 * var(--u));
+		height: calc(30 * var(--u));
+		margin-right: calc(-5 * var(--u));
+		border-radius: 50%;
+		background: var(--app-neutral-800);
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-neutral-950);
+		font-size: calc(15 * var(--u));
+	}
+	.account {
+		position: absolute;
+		inset: auto 0 0;
+		z-index: 1;
+		padding: calc(8 * var(--u));
+		border-top: 1px solid var(--app-neutral-800);
+		background: var(--app-neutral-950);
+	}
+	@container (max-width: 560px) {
+		.menu > i {
+			display: none;
+		}
+	}
+</style>

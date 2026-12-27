@@ -12,14 +12,13 @@ import X from "@lucide/astro/icons/x";
 import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
-import State from "./State.astro";
+import Dot, { type Is } from "./Dot.astro";
 
 type Agent = "claude" | "codex" | "antigravity" | "qwen";
 interface Tab {
 	name: string;
 	agent: Agent;
-	busy?: When;
-	idle?: When;
+	states: Is[];
 	/** Without it, it is always there. */
 	when?: When;
 }
@@ -35,17 +34,15 @@ interface Props {
 	machine: string;
 	repository: string;
 	folder: string;
-	/** As in State.astro. */
-	busy?: boolean | When;
-	idle?: When;
+	states: Is[];
 }
-const { name, untitled, titled, others = [], agent, machine, repository, folder, busy, idle } = Astro.props;
+const { name, untitled, titled, others = [], agent, machine, repository, folder, states } = Astro.props;
 ---
 
 <div class="tabs" data-cut="end: the tabs go on, and are scrolled">
 	<div class="tab"><History /></div>
-	<div class="tab open"><State busy={busy} idle={idle} />{agent && <AgentMark agent={agent} />}{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span><X /></div>
-	{others.map((other) => typeof other === "string" ? <div class="tab"><State /><span>{other}</span><X /></div> : <div class="tab comes" {...other.when}><State busy={other.busy} idle={other.idle} /><AgentMark agent={other.agent} /><span>{other.name}</span><X /></div>)}
+	<div class="tab open"><Dot states={states} />{agent && <AgentMark agent={agent} />}{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span><X /></div>
+	{others.map((other) => typeof other === "string" ? <div class="tab"><Dot /><span>{other}</span><X /></div> : <div class="tab comes" {...other.when}><Dot states={other.states} /><AgentMark agent={other.agent} /><span>{other.name}</span><X /></div>)}
 	<div class="tab"><Plus /></div>
 </div>
 <i class="opening" data-spot="opening"></i>
@@ -54,13 +51,13 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 	<div class="title">{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span></div>
 	<div class={agent && "place"}>{agent ? <><AgentMark agent={agent} /><span>{machine} · /work/{folder}</span></> : <>{machine} · /work/{folder}</>}</div>
 	<div class="links"><span>{repository}</span><span class="link"><FolderOpen /><span>{text("app-files")}</span></span></div>
-	<div class="state"><State busy={busy} idle={idle} /></div>
+	<div class="now"><Dot states={states} /></div>
 </div>
 <div class="session" data-spot="session">
 	<div class="page"><slot /></div>
 </div>
 <slot name="composer" />
-<div class="footer"><State /><span>{text("window-online")}</span><span>{machine}</span></div>
+<div class="footer"><Dot /><span>{text("window-online")}</span><span>{machine}</span></div>
 
 <style>
 	.tabs {
@@ -116,9 +113,8 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 	}
-	.state {
+	.now {
 		position: absolute;
-		display: flex;
 		top: calc(42 * var(--u));
 		right: calc(24 * var(--u));
 	}

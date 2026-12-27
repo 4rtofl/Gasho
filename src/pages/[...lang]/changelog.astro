@@ -6,12 +6,15 @@
 import Plus from "@lucide/astro/icons/plus";
 import Rss from "@lucide/astro/icons/rss";
 import Search from "@lucide/astro/icons/search";
-import { type Author as AuthorName, authors } from "../authors.ts";
-import Author from "../components/Author.astro";
-import ReleaseRow from "../components/changelog/ReleaseRow.astro";
-import { changelog } from "../components/changelog/releases.ts";
-import Page from "../layouts/Page.astro";
-import { text } from "../texts.ts";
+import { type Author as AuthorName, authors } from "../../authors.ts";
+import Author from "../../components/Author.astro";
+import ReleaseRow from "../../components/changelog/ReleaseRow.astro";
+import { changelog } from "../../components/changelog/releases.ts";
+import { addressOf, everyLanguage, language } from "../../languages.ts";
+import Page from "../../layouts/Page.astro";
+import { text } from "../../texts.ts";
+
+export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 const rows = await changelog();
 const day = (date: Date) =>
@@ -41,7 +44,7 @@ const words = [
 		<div class="intro">
 			<div class="title">
 				<h1>{text("pages-changelog")}</h1>
-				<a class="feed" href="/changelog/rss.xml"><Rss size={14} />RSS</a>
+				<a class="feed" href={addressOf(language().id, "/changelog/rss.xml")}><Rss size={14} />RSS</a>
 			</div>
 			<p class="lead">{text("changelog-lead")}</p>
 			<search>
@@ -97,7 +100,7 @@ const words = [
 </Page>
 
 <script>
-	import { find } from "../components/changelog/find.ts";
+	import { find } from "../../components/changelog/find.ts";
 
 	const page = document.querySelector<HTMLElement>(".page");
 	const major = document.querySelector<HTMLButtonElement>("[data-major]");

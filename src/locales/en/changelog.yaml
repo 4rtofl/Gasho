@@ -1,0 +1,710 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# The English of src/data/changelog.yaml. Each line has a Japanese text of that file, letter for letter, and its translation.
+# The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
+
+summaries:
+  バージョン番号のみの更新（内容は 1.136 と同じ）: Version number only (same as 1.136)
+  上限が近づいた作業を、別のモデルに引き継げるように: Hand work near its limit over to another model
+  役割ごとに、任せるモデルを選べるように: Choose which model to give work to, by role
+  作業を複数のエージェントに分担させる機能を追加: Split work between several agents
+  元の画面を残したまま、設定を開けるように: Open the settings without leaving your screen
+  ブラウザーで開く Web 版の提供を終了: The web version, opened in a browser, is discontinued
+  プラグインの画面を、アプリにも表示できるように: Plugin screens now show in the app, too
+  /model や /fast を、アプリの入力欄で使えるように: Use /model and /fast in the app’s message box
+  設定の「表示」でテーマを選べるように: Choose a theme under “Display” in the settings
+  タッチ操作に対応（公開前の iPhone アプリ向け）: Touch support (for the iPhone app, not released yet)
+  アプリ内で更新できるように: Update from inside the app
+  質問待ちや回答の完了を、Reactions のトリガーに追加: "New Reactions triggers: waiting questions and finished replies"
+  Linux 版アプリが Ubuntu 22.04 に対応: The Linux app now runs on Ubuntu 22.04
+  言葉の意味を調べるプラグインがアプリに対応: The plugin that looks up words now works in the app
+  レビュー済みの人に、再レビューを依頼できるように: Ask reviewers to review again
+  Gasho サーバーで動くプラグインに対応: Plugins can run on the Gasho server
+  Mythos など、アカウントで使えるモデルを選べるように: Choose any model your account can use, such as Mythos
+  バージョン番号のみの更新（内容は 1.119 と同じ）: Version number only (same as 1.119)
+  サイドバーからリポジトリを追加できるように: Add repositories from the sidebar
+  週の上限のバーに、7 日のうち何日目かを表示: The weekly limit bar shows which of the 7 days it is
+  配布するアプリを Gasho Canary に変更: The app to download is now Gasho Canary
+  インストーラーを公開: The installer is released
+  CVP を使うアカウントで、モデル名に「CVP」と表示: Model names show “CVP” for accounts that use it
+  プラグインの権限を制限できる実行形式（wasm）に対応: Support for wasm, a format that limits what plugins can access
+  インストーラーでまとめて更新できるように（1.116 で公開）: Update everything at once in the installer (released in 1.116)
+  daemon の更新中も、Codex などの作業が続く設定を追加: A setting to keep Codex and others working in daemon updates
+  インストーラーに全マシンの一覧を追加（1.116 で公開）: The installer lists all your machines (released in 1.116)
+  案内に沿って導入できるインストーラーを追加（1.116 で公開）: An installer that guides you through setup (released in 1.116)
+  Issue と PR の番号にカーソルを合わせると、状態を表示: Point at an issue or PR number to see its status
+  GitHub のプラグインで、コードに付いたコメントを表示: The GitHub plugin shows comments on code
+  アプリのタブと画面をキーボードで切り替えられるように: Switch the app’s tabs and screens from the keyboard
+  作業中のセッションに状況を聞けるプラグインを追加: A plugin to ask a working session how it’s going
+  Senju の画面操作が Hyprland に対応: Senju’s screen control supports Hyprland
+  Antigravity の使用量と上限を表示: See Antigravity’s usage and limits
+  メッセージの送信予約に対応: Schedule messages to send later
+  起動中のセッションのアカウントを切り替えられるように: Switch the account of a running session
+  回答の表の並べ替えに対応: Sort the tables in replies
+  回答待ちのセッションを、タブの吹き出しで通知: A bubble on the tab shows when a session waits for an answer
+  Antigravity の編集を、初期設定では確認なしで実行: Antigravity edits without asking by default
+  エージェントがパソコンの画面を操作できるように: Agents can control a computer’s screen
+  Ultracode と Fast を入力欄で選べるように: Choose Ultracode and Fast in the message box
+  OK プラグインが、過去の指示を参考に次の指示を提案: The OK plugin suggests prompts based on your past ones
+  worktree の削除中も、ほかの操作ができるように: Keep using Gasho while a worktree is deleted
+  回答の中にグラフや図を表示: Charts and figures in replies
+  エージェントのアカウントを 1 つの一覧に表示: All agent accounts in one list
+  自動処理「Reactions」を、会話で作って結果も見られるように: Make Reactions in a conversation, and see their results there
+  サイドバーの項目の並べ替えに対応: Reorder the items in the sidebar
+  Qwen Code に対応: Support for Qwen Code
+  エージェントの待機中も、作業の工程を表示: See the steps of the work while an agent is idle, too
+  レビューを依頼されたときに、セッションを自動で起動: Start a session when your review is requested
+  複数の AI と会議ができるプラグインを追加: A plugin for holding meetings with several AIs
+  アプリでセッションのターミナルを開けるように: Open a session’s terminal in the app
+  更新のたびに Mac で許可を求められる問題を修正: Fixed macOS asking for permission after every update
+  エージェントの作業を工程ごとに表示: See an agent’s work step by step
+  チャットで Claude・GPT・Gemini を選べるように: Choose Claude, GPT, or Gemini for a chat
+  API 接続をアカウントとして登録できるように: Register an API connection as an account
+  Beta 機能の画面を、一覧と詳細に分けて表示: The Beta features screen now has a list and details
+  プラグインの画面を別のウィンドウで開けるように: Open plugin screens in a separate window
+  送信した指示をすぐに画面に表示: Prompts appear on the screen as soon as you send them
+  アプリの待ち時間に、動くアイコンを表示: Animated icons while the app is waiting
+  アプリのアニメーションを Web 版と統一: The app’s animations now match the web version
+  アプリのフォントを Web 版と統一: The app’s font now matches the web version
+  アプリの描画を高速化: Faster drawing in the app
+  バージョン番号のみの更新（内容は 1.73 と同じ）: Version number only (same as 1.73)
+  アプリの入力欄で「:」を入力すると、絵文字の候補を表示: Type “:” in the app’s message box for emoji suggestions
+  アカウントごとの使用量と上限を表示: See usage and limits for each account
+  回答のカードに画像が表示されない問題を修正: Fixed images missing from reply cards
+  Codex でも、複数のアカウントを同時に使えるように: Use several accounts at once with Codex, too
+  セッションごとに Claude のアカウントを選べるように: Choose a Claude account for each session
+  作業中は状況を、完了後は回答を表示: See progress during the work, and the reply when it’s done
+  アプリの設定を検索できるように: Search the app’s settings
+  回答のカードに、見出しと次の指示の候補を追加: Reply cards get headings and suggestions for the next prompt
+  アプリでも、会話を 1 往復ずつページで表示: The app shows conversations one turn per page, too
+  アプリのホームで、セッションの起動画面をタイルの上に表示: The app’s Home shows the new session form above the tiles
+  カンバンのプラグインを Claude と会話して作れるように: Make a Kanban plugin in a conversation with Claude
+  アプリの設定に、ホームに表示する通知の種類を追加: Choose in the app’s settings which notifications Home shows
+  リポジトリの clone を 1 つの入力欄で指定できるように: Clone a repository from a single input field
+  アプリのプラグインの一括更新に対応: Update all plugins at once in the app
+  アプリで worktree の名前をまとめて変更できるように: Rename several worktrees at once in the app
+  Claude の回答を、1 回ごとのカードで表示: Claude’s replies are shown as cards, one per turn
+  設定とプラグインの画面をリニューアル: New settings and plugins screens
+  GitHub のイベントで、セッションを自動で起動できるように: Start sessions automatically on GitHub events
+  使ったスキルの名前を会話に表示: Conversations show the names of the skills used
+  送った画像を、メッセージの中に縮小して表示: Images you send are shown smaller inside the message
+  GitHub プラグインの画面を 2 列に変更: The GitHub plugin’s screen now has two columns
+  会話を 1 往復ずつページで表示: Conversations are shown one turn per page
+  カンバンのカードを「Blocked」の列に移せるように: Move Kanban cards to the “Blocked” column
+  画像の拡大・縮小に対応: Zoom in and out of images
+  会話の添付ファイルをプラグインで開けるように: Plugins can open files attached to a conversation
+  端末の名前を変えるときに、Gasho のダイアログを表示: Gasho’s own dialog for renaming a device
+  アプリを起動すると、前回の worktree が開くように: The app starts with the worktree you last had open
+  試験中の機能（Beta 機能）を 1 つずつ選べるように: Turn on features being tested (Beta features) one by one
+  新機能を先に試せる Beta チャネルを追加: A Beta channel to try new features early
+  アプリのサイドバーを並べ替えられるように: Reorder the app’s sidebar
+  セッションのタブの並べ替えに対応: Reorder session tabs
+  作業中の経過時間とトークン数を会話に表示: See the elapsed time and token count as Claude works
+  アプリからプラグインをインストールできるように: Install plugins from the app
+  Codex の過去の会話を再開できるように: Reopen past Codex conversations
+  Codex に画像とファイルを送れるように: Send images and files to Codex
+  Codex のスキルとコマンドの候補を表示: Suggestions for Codex skills and commands
+  Codex の使用量を表示: See Codex’s usage
+  サイドバーをリポジトリや作業の状態で分けられるように: Group the sidebar by repository or by status
+  アプリの入力欄で ↑ キーを押すと、過去の指示を表示: Press ↑ in the app’s message box to see past prompts
+  エージェントごとの既定のモデルを設定に追加: Set a default model for each agent
+  Codex のモデルと Effort を入力欄で選べるように: Choose the Codex model and Effort in the message box
+  ホームに表示する通知の種類を設定に追加: Choose in the settings which notifications Home shows
+  自分で作った見出しで worktree を分けられるように: Group worktrees under your own headings
+  Antigravity に対応: Support for Antigravity
+  Antigravity が worktree の外に書き込む前に確認: Antigravity asks before writing outside the worktree
+  デスクトップアプリを公開: The desktop app is released
+  Codex の会話の表示を Claude Code と統一: Codex conversations now look the same as Claude Code’s
+  セッションに入力するたびに入る 0.15 秒の待ち時間を解消: No more 0.15-second wait on every input to a session
+  アプリから画像とファイルを送れるように: Send images and files from the app
+  サイドバーからアカウントを切り替えられるように: Switch accounts from the sidebar
+  フォルダーを選ばずに AI とチャットできるように: Chat with AI without choosing a folder
+  アプリに Git グラフとファイルの画面を追加: The app gets a Git graph and a file screen
+  アプリのホームを Web 版と統一: The app’s Home now matches the web version
+  長時間使っていない会話を続けられない問題を修正: Fixed long-unused conversations that couldn’t be continued
+  Codex の確認で「今後も許可」を選べるように: Choose “Always allow” in Codex permission requests
+  Codex のプランの使用量の上限を表示: See the usage limits of your Codex plan
+  アプリの配色やサイドバーを、Web 版と同じデザインに変更: The app’s colors and sidebar now match the web version
+  画面の接続時に送信するデータを削減: Less data is sent when a screen connects
+  権限の確認が表示されないことがある問題を修正: Fixed permission requests that sometimes weren’t shown
+  一部のエラーで画面全体が消える問題を修正: Fixed some errors that blanked the whole screen
+  Codex でも、セッションの名前の変更と休止に対応: Rename and suspend Codex sessions, too
+  DB に保存する記録を削減し、画面のファイルを圧縮: Fewer records in the DB, and compressed files for the screen
+  アプリの会話を Markdown で表示: The app shows conversations as Markdown
+  アプリからセッションを起動・再開できるように: Start and resume sessions from the app
+  アプリの入力欄が日本語入力に対応: The app’s message box supports Japanese input
+  アプリで会話を読み、メッセージを送れるように: Read conversations and send messages in the app
+  アプリにセッションの一覧をリアルタイムで表示: The app shows the list of sessions in real time
+  デスクトップアプリからサーバーに接続できるように: Connect to the server from the desktop app
+  エージェントが送ったファイルをダウンロードできるように: Download the files an agent sends
+  作業中のセッションにも、ファイルを送れるように: Send files to a session that is working, too
+  アプリやサーバーなどのバージョン番号を統一: One version number for the app, the server, and the rest
+  ブラウザーの画面を、サーバーとは別のプログラムに分離: The browser screens are now separate from the server
+  次の 1.2 への更新に備えて、設定を自動で確認: Settings are checked automatically, ready for 1.2
+  サーバーを Go、daemon を Rust で再実装: The server rewritten in Go, and the daemon in Rust
+  休止中のセッションを、待機中と同じ見た目で表示: Suspended sessions now look the same as idle ones
+  ⌘K で開くコマンドパレットを追加: A command palette that opens with ⌘K
+  作業中のセッションにもメッセージを送れるように: Send messages to a session that is working, too
+  セッション画面の下部に使用量を表示: See your usage at the bottom of the session screen
+  daemon とプラグインをまとめて更新できるように: Update the daemon and plugins all at once
+  worktree の削除・移動・名前の変更を、まとめてできるように: Delete, move, or rename several worktrees at once
+  worktree に好きな名前を付けられるように: Give worktrees any name you like
+  セッションにエージェントのアイコンを表示: Sessions show the icon of their agent
+  接続が切れたときに、送った指示を入力欄に戻せるように: Get a prompt back in the message box if the connection drops
+  起動するエージェントを選べるように: Choose which agent to start
+  日ごとのトークン数をホームに表示: Home shows the number of tokens per day
+  Codex に対応: Support for Codex
+  バックグラウンドの処理があるセッションも作業中と表示: Sessions with background processes are shown as working, too
+  Codex の状態を端末画面に表示: The “Devices” screen shows the status of Codex
+  サイドバーからリポジトリを clone できるように: Clone repositories from the sidebar
+  日本語入力と貼り付けの不具合を修正: Fixed problems with Japanese input and pasting
+  狭い画面で、パネルを会話に重ねて表示: Panels open over the conversation on narrow screens
+  マシンのメモリ使用率をホームに表示: Home shows how much memory each machine uses
+  通知を押すと、そのセッションを表示: Click a notification to open its session
+  プラグインからの送信前に、モデルを切り替えられるように: Switch the model before a plugin sends a message
+  プラグインの横にセッションのパネルを開けるように: Open the session panels beside a plugin
+  スマートフォンで通知を受け取れるように: Get notifications on your phone
+  ロゴに隠し機能を追加: A hidden feature in the logo
+  実行中のバージョンを設定画面に表示: The settings screen shows the running version
+  「/」でスキルとコマンドの候補を表示: Type “/” for skill and command suggestions
+  worktree の分け方をプラグインで追加できるように: Plugins can add ways to group worktrees
+  未読の回答をベルで通知: A bell marks unread replies
+  最初の公開。ブラウザーで会話を読み、メッセージを送れる: "First release: read conversations and send messages in a browser"
+  サーバーのポートが変わっても、自動で接続: Reconnects by itself when the server’s port changes
+  手動で編集した設定ファイルを、更新時に上書きしないように: Updates no longer overwrite settings files edited by hand
+  プラグインとのメッセージの型を 1 か所に集約: One place for the types of messages with plugins
+  エージェントを実行するターミナルを Rust で再実装: The terminal that runs agents rewritten in Rust
+  使っていないセッションを自動で休止: Unused sessions are suspended automatically
+  回答が終わったときの通知をプラグインで変えられるように: Plugins can change the notification for a finished reply
+  Claude Code の一時フォルダーを自動で削除: Claude Code’s temporary folders are deleted automatically
+  更新に失敗したら、自動で前のバージョンに戻すように: Goes back to the previous version if an update fails
+  作業中かどうかを、すぐに画面に反映: The screen shows right away whether a session is working
+  名前を変えたときの /rename を、会話に表示しないように: Renaming a session no longer shows /rename in the conversation
+  worktree とセッションを削除するコマンドを追加: Commands to delete worktrees and sessions
+  セッションを起動するコマンドを追加: Commands to start sessions
+  worktree をセッションごと削除できるように: Delete a worktree together with its sessions
+  Claude が送信した画像と動画を会話に表示: Images and videos from Claude show in the conversation
+  リポジトリを検索して登録できるように: Search for the repositories you want to register
+  登録したリポジトリの worktree をすべて表示: See every worktree of the repositories you registered
+  バックグラウンドの処理を確認・停止できるように: See and stop background processes
+  worktree の一覧とセッションのタブを追加: A list of worktrees, and tabs for sessions
+  プラグインから GitHub への問い合わせを削減: Fewer requests from plugins to GitHub
+  プラグインからセッションを起動できるように: Start sessions from plugins
+  プラグインで機能を追加できるように: Add features with plugins
+  Claude の質問に答え、計画を承認できるように: Answer Claude’s questions and approve its plans
+  最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
+
+changes:
+  オーケストレーションで作業を任せるモデルの上限が近い場合や、途中で上限に達した場合に、自動で別のモデルに切り替わるようになりました。切り替えた理由も表示されます。: When a model that Orchestration gives work to is close to its limit, or reaches it partway, Gasho now switches to another model automatically. It also shows why it switched.
+  作業を任せる側のセッション（司令塔）が上限に近づくと確認が表示され、選んだモデルに引き継げるようになりました。: When the session that hands out the work (the orchestrator) gets close to its limit, Gasho now asks you, and you can hand over to the model you choose.
+  プラグインが、会話の上のボタンと worktree のタブにも画面を追加できるようになりました。: Plugins can now also add screens to the buttons above a conversation and to the tabs of a worktree.
+  設定などの選択欄で、一覧の下が切れる問題と、キーで選んでいる項目が見えなくなる問題を修正しました。: Fixed selection fields, such as those in the settings, where the bottom of the list was cut off and the item selected with the keyboard went out of view.
+  設定の「オーケストレーション」で、設計・実装・コードレビューなどの役割ごとに、任せるモデルの順番と Effort を変更できるようになりました。: Under “Orchestration” in the settings, you can now change the order of the models to use and their Effort for each role, such as design, implementation, and code review.
+  プロジェクトとタブの「＋」のメニューから、オーケストレーションを始められるようになりました。: You can now start Orchestration from the “+” menu of a project or of the tabs.
+  質問の回答やモデルのボタンをマウスで押すと、キーで選んだときの枠が表示される問題を修正しました。: Fixed a problem where clicking an answer to a question or a model button with the mouse showed the outline meant for keyboard selection.
+  新しいセッションの「オーケストレーション」をオンにすると、作業をほかのエージェントやモデルに分担させ、結果を 1 つにまとめられるようになりました。: Turn on “Orchestration” for a new session, and it splits the work between other agents and models, then brings the results together.
+  gasho-daemon session launch の --model で、Codex・Antigravity・Qwen Code のモデルも指定できるようになりました。: The --model option of gasho-daemon session launch now also accepts Codex, Antigravity, and Qwen Code models.
+  daemon を更新すると、Antigravity と Qwen Code の作業が中断される問題を修正しました。続けられなかった場合は「中断」と表示されます。: Fixed a problem where updating the daemon interrupted the work of Antigravity and Qwen Code. If the work couldn’t be continued, “Interrupted” is shown.
+  daemon の再起動中に終わった Codex の回答が、開いたままのセッションに表示されない問題を修正しました。: Fixed a problem where Codex replies that finished while the daemon was restarting didn’t appear in sessions that were left open.
+  Codex のサンドボックスが起動しない環境で、コマンドの承認が求められず、作業が進まなくなる問題を修正しました。: Fixed a problem where, on systems where the Codex sandbox doesn’t start, approval for commands wasn’t requested and the work got stuck.
+  設定が、元の画面の上に重なって開くようになりました。: The settings now open on top of the screen you were on.
+  新しいセッションのエージェント・モデル・Effort の既定を、設定の「既定」でまとめて選べるようになりました。モデルごとの API の価格も表示されます。: You can now choose the default agent, model, and Effort for new sessions in one place, under “Defaults” in the settings. The API price of each model is shown, too.
+  5 時間の上限がリセットされるまでの残り時間を、「3h08m 後」の形で表示するようにしました。: The time left until the 5-hour limit resets is now shown in the form “in 3h08m”.
+  daemon を更新すると、Codex の作業が中断される問題を修正しました。: Fixed a problem where updating the daemon interrupted the work of Codex.
+  キーで開いたダイアログの中をマウスで押すと、キーで選んだときの枠が表示される問題を修正しました。: Fixed a problem where clicking inside a dialog opened with the keyboard showed the outline meant for keyboard selection.
+  スクロールバーが、ダイアログの丸い角からはみ出す問題を修正しました。: Fixed a problem where the scroll bar stuck out of the rounded corners of dialogs.
+  Web 版の提供を終了し、新しくインストールされないようにしました。使用中の Web 版は引き続き動作し、アプリへの移り方が画面に表示されます。: The web version is discontinued, and is no longer installed on new setups. If you already use it, it keeps working, and the screen shows how to move to the app.
+  ホームのカードからセッションを開いた直後に、キーで操作できない問題を修正しました。: Fixed a problem where the keyboard didn’t work right after opening a session from a card on Home.
+  ホームの「通知」で、「すべて既読」と「重ねる」の間が広すぎる問題を修正しました。: Fixed the gap between “Mark all read” and “Stack” under “Notifications” on Home, which was too wide.
+  Conversession の会議で、Codex が Web で検索すると退席する問題を修正しました。: Fixed a problem where Codex left a Conversession meeting when it searched the web.
+  プラグインが、セッションのパネルやホームのカードなどにも画面を追加できるようになりました。Session List Rewind も、アプリで使えるようになりました。: Plugins can now also add screens to places such as the session panel and the cards on Home. Session List Rewind is now available in the app, too.
+  回答が長いと、オフラインのお知らせが入力欄に隠れる問題を修正しました。: Fixed a problem where a long reply pushed the offline notice behind the message box.
+  Claude Code のセッションで、入力欄に /model・/effort・/ultracode・/fast と入力して設定を切り替えたり、/usage で使用量を表示したりできるようになりました。: In Claude Code sessions, you can now type /model, /effort, /ultracode, or /fast in the message box to change settings, and /usage to see your usage.
+  権限の確認・質問・計画の承認に回答する前でも、入力欄に文を書けるようになりました。: You can now write in the message box before you answer a permission request, a question, or a plan approval.
+  アプリの更新を、上部のバナーの代わりに「端末」の画面から行えるようになりました。: You now update the app from the “Devices” screen instead of a banner at the top.
+  メッセージを送信できなかった理由などのお知らせを、入力欄の上の吹き出しに 1 件ずつ表示し、閉じられるようにしました。: Notices, such as why a message couldn’t be sent, now appear one at a time in a bubble above the message box, and you can close them.
+  設定やホームの補足の説明を、タイトルの横の「i」を押すと表示されるようにしました。: The extra explanations in the settings and on Home now appear when you click the “i” next to a title.
+  箇条書きの中に書きかけのコードブロックがあると、アプリがクラッシュすることがある問題を修正しました。: Fixed an occasional crash of the app when a list contained an unfinished code block.
+  回答に出てくるほかのリポジトリの Issue・PR の番号が、セッションのリポジトリの番号としてリンクされることがある問題を修正しました。: Fixed a problem where issue and PR numbers of other repositories in a reply were sometimes linked as numbers of the session’s repository.
+  メッセージの送信を予約するときに、最初に選択される日時が使用量のリセット時刻と合わないことがある問題を修正し、送信までの時間も表示するようにしました。: Fixed a problem where the date and time selected first when scheduling a message sometimes didn’t match the time your usage resets. The time left until it’s sent is now shown, too.
+  ウィンドウの幅が狭いと、ホームの「トークンの使用量」に過去 1 年分が表示されず、合計も少なくなる問題を修正しました。: Fixed a problem where, in a narrow window, “Token usage” on Home didn’t show the whole past year, and its total was too low.
+  アプリのテーマを、設定の「表示」で Gasho（標準）・ayu Dark・VS Code Dark 2026 から選べるようになりました。: "You can now choose the app’s theme under “Display” in the settings: Gasho (standard), ayu Dark, or VS Code Dark 2026."
+  エラーで停止したセッションに、ホーム・タブ・サイドバーで「エラー」と表示されるようになりました。: Sessions stopped by an error are now marked “Error” on Home, in the tabs, and in the sidebar.
+  入力欄のモデルの一覧で、既定のモデルに「既定」のバッジが表示されるようになりました。: The model list in the message box now shows a “Default” badge on the default model.
+  Conversession の会議で、AI が議題に合わせて話し、必要な情報を自分から Web で調べるようになりました。: In Conversession meetings, the AIs now speak to the topic and look up the information they need on the web by themselves.
+  KAIMAMI も Node.js なしで動作するようになり、公開中のすべてのプラグインで Node.js が不要になりました。: KAIMAMI now runs without Node.js, too, so none of the released plugins need Node.js anymore.
+  ホームの「通知」のカードの上で、ページをスクロールできない問題を修正しました。: Fixed a problem where the page couldn’t be scrolled with the pointer over the “Notifications” card on Home.
+  プラグインのチャットで、送信中に接続が切れると、入力した文と添付ファイルが消える問題を修正しました。: Fixed a problem where the text and attached files were lost if the connection dropped while a plugin’s chat was sending them.
+  KAIMAMI が起動しないことがある問題と、停止した質問が終わらないことがある問題を修正しました。: Fixed KAIMAMI sometimes not starting, and questions you stopped sometimes not ending.
+  タッチ操作の端末で、時計やキーボードと重ならない範囲に画面が表示され、長押しで右クリックのメニューを開けるようになりました。公開前の iPhone アプリのための変更です。: On touch devices, the screen now stays clear of the clock and the keyboard, and a long press opens the right-click menu. This is for the iPhone app, which isn’t released yet.
+  KAIMAMI を除く公開中のプラグインが、Node.js なしで動作するようになりました。: All released plugins except KAIMAMI now run without Node.js.
+  新しいバージョンの Claude Code で、フォルダーを信頼するかどうかの確認に回答できず、セッションが起動しない問題を修正しました。: Fixed a problem where, with newer versions of Claude Code, the question of whether to trust a folder couldn’t be answered, and the session didn’t start.
+  インストーラーや、daemon の案内に表示されるコマンドで登録すると、失敗する問題を修正しました。: Fixed a problem where registering failed from the installer, or with the command shown in the instructions for the daemon.
+  追加した Claude のアカウントで、Claude Code が自動メモリに書き込むたびに、許可の確認が表示される問題を修正しました。: Fixed a problem where, with an added Claude account, a permission request appeared every time Claude Code wrote to its auto memory.
+  Windows と Linux で、Alt と文字のキーの組み合わせがターミナルに届かない問題を修正しました。: Fixed a problem on Windows and Linux where combinations of Alt and a letter key didn’t reach the terminal.
+  GitHub Implement で、コメントなどを送信できたか分からない場合に、失敗と表示される問題を修正しました。: Fixed a problem where GitHub Implement showed a failure when it couldn’t tell whether something, such as a comment, was sent.
+  Conversession で、一時停止やまとめへの移行が反映されないことがある問題と、AI が誤って退席することがある問題を修正しました。: Fixed problems in Conversession where pausing or moving on to the summary sometimes had no effect, and an AI sometimes left by mistake.
+  会話の画像や横に長いコードを指で動かすと、前後のページに移動する問題を修正しました。: Fixed a problem where dragging an image or a wide code block in a conversation with your finger went to the previous or next page.
+  新しいバージョンが公開されると、アプリの上部にバナーが表示されるようになりました。「更新して開き直す」を押すとダウンロードと更新が行われ、起動に失敗した場合は前のバージョンに戻ります。: A banner now appears at the top of the app when a new version is released. Click “Update and reopen” to download and install it. If the new version fails to start, the app goes back to the previous one.
+  プラグインの更新中に、そのプラグインの呼び出しが失敗する問題と、1 つのプラグインが返した大量のデータや長いエラーが原因で、ほかのプラグインまで停止する問題を修正しました。: Fixed calls to a plugin failing while it was being updated, and other plugins stopping because of a large amount of data or a long error from one plugin.
+  daemon が起動したプロセスに、ログイン用のターミナルや別のコマンドの出力が引き継がれることがある問題を修正しました。: Fixed a problem where processes started by the daemon sometimes inherited a login terminal or the output of another command.
+  セッションが質問で止まったときや、エージェントの回答が終わったときに、Reactions を実行できるようになりました。質問には、コマンドでも回答できます。: You can now run Reactions when a session stops to ask a question, or when an agent finishes a reply. Questions can also be answered with a command.
+  Linux 版アプリが、Ubuntu 22.04 と 24.04 でも動作するようになりました。: The Linux app now also runs on Ubuntu 22.04 and 24.04.
+  保存中のクラッシュやディスクの容量不足により、アプリの登録情報と設定が消える問題を修正しました。: Fixed a problem where the app’s registration and settings were lost after a crash while saving, or when the disk was full.
+  アプリが一覧を読み込めないときに、「一覧を待っています…」と表示されたままになる問題を修正しました。: Fixed a problem where the app kept showing “Waiting for the list…” when it couldn’t load a list.
+  保存中にクラッシュすると、リポジトリの登録が消え、タブの固定が外れる問題を修正しました。ディスクの容量が不足しても、daemon が停止しなくなりました。: Fixed a problem where a crash while saving lost the registered repositories and unpinned the tabs. The daemon also no longer stops when the disk is full.
+  フォルダーの配置や名前によって、worktree を削除できない問題と、Git グラフや過去の会話が表示されない問題を修正しました。: Fixed problems where, depending on the location or name of a folder, a worktree couldn’t be deleted, and the Git graph and past conversations weren’t shown.
+  「止める」をもう一度押しても停止しないことがある問題と、閉じたターミナルがバックグラウンドに残る問題を修正しました。: Fixed work sometimes not stopping even when you clicked “Stop” again, and closed terminals staying in the background.
+  会話のページの見出しが、書き直す前の回答の見出しに置き換わることがある問題を修正しました。: Fixed a problem where the heading of a conversation page was sometimes replaced by the heading of a reply from before it was rewritten.
+  プラグインが途中で終了する、更新した内容が反映されない、続けて操作した結果が表示されないなどの問題を修正しました。: Fixed plugins ending partway, updates to them not taking effect, the results of several actions in a row not being shown, and other problems.
+  ローカルのフォルダーを指定して（--link）プラグインを追加すると、元のファイルが削除されることがある問題を修正しました。: Fixed a problem where adding a plugin from a local folder (--link) sometimes deleted the original files.
+  サーバーを前のバージョンに戻せない問題と、更新に失敗すると画面が動かなくなる問題を修正しました。: Fixed the server not being able to go back to the previous version, and the screen freezing when an update failed.
+  インストールが途中で止まると、もう一度インストールしても Gasho が起動しない問題を修正しました。Mac の bash で、それまでの設定ファイルが読み込まれなくなる問題も修正しています。: Fixed a problem where Gasho didn’t start after an installation was cut off, even if you installed it again. Also fixed bash on a Mac no longer reading your existing settings files.
+  色の多い出力が残っているターミナルを低速な回線で開くと、最後まで表示されない問題を修正しました。: Fixed a problem where a terminal with a lot of colored output wasn’t shown to the end when opened over a slow connection.
+  質問に入力した回答が消える、読み込み中のまま進まない、別の画面に戻されるなどの問題を修正しました。: Fixed answers you typed for a question disappearing, screens stuck on loading, being sent back to another screen, and other problems.
+  Senju が、エージェントに見せていない画面をクリックすることがある問題と、停止しても動作を続けることがある問題を修正しました。: Fixed Senju sometimes clicking on a screen it hadn’t shown the agent, and sometimes going on after it was stopped.
+  Senju で、キーボードの配列によって異なる文字が入力される問題と、停止キーが使えなくなる問題を修正しました。: Fixed Senju typing the wrong characters on some keyboard layouts, and the stop key no longer working.
+  Linux の Senju で日本語を入力すると、クリップボードの内容が消えることがある問題を修正しました。: Fixed a problem where typing Japanese with Senju on Linux sometimes erased the contents of the clipboard.
+  macOS の Senju が、登録を取り消されたときに理由を表示せずに終了する問題を修正しました。: Fixed a problem where Senju on macOS quit without saying why when its registration was removed.
+  プラグインの画面を、アプリ本体と同じ部品で表示できるようになりました。まず、回答の文を選択して意味を調べる Word Meaning が対応しました。: Plugin screens can now be shown with the same components as the app itself. The first plugin to support this is Word Meaning, which looks up the meaning of text you select in a reply.
+  macOS 版アプリを .app 形式で配布するようになりました。起動しても、ターミナルのウィンドウが開かなくなりました。: The macOS app is now distributed as a .app. Starting it no longer opens a terminal window.
+  画面操作の許可のカードに、サーバーに登録されているマシン名と説明が表示されるようになりました。: The screen permission card now shows the name and description of the machine as registered on the server.
+  日本語のファイル名の画像や、書きかけのコードブロックがあると、アプリがクラッシュする問題を修正しました。: Fixed crashes of the app caused by images with Japanese file names and by unfinished code blocks.
+  入力欄に貼り付けたタブ文字や、選択したモデルが消えることがある問題を修正しました。: Fixed tab characters pasted into the message box, and the model you chose, sometimes disappearing.
+  ファイルパネルが CPU を使い続ける問題と、並べ替えの途中で項目が止まることがある問題を修正しました。: Fixed the file panel constantly using the CPU, and items sometimes getting stuck while being reordered.
+  入力欄をクリックすると、背後にある「再生成」が押されることがある問題を修正しました。: Fixed a problem where clicking the message box sometimes pressed the “Regenerate” behind it.
+  サイドバーの worktree を、マウスで移動できないことがある問題を修正しました。: Fixed a problem where worktrees in the sidebar sometimes couldn’t be moved with the mouse.
+  送信の直後に接続が切れると、入力した文が消える問題を修正しました。: Fixed a problem where the text you typed was lost if the connection dropped right after sending.
+  プラグインの詳細で「外す」を選択できない問題と、実際の動作と異なる表示を修正しました。: Fixed “Remove” not being selectable in a plugin’s details, and details that didn’t match how things work.
+  daemon を 1.123 に更新すると、権限の確認が画面に表示されないことがある問題を修正しました。: Fixed a problem where permission requests sometimes didn’t appear on the screen after the daemon was updated to 1.123.
+  会話の記録に想定外の文字があると、daemon がクラッシュする問題を修正しました。: Fixed a problem where unexpected characters in a conversation’s record crashed the daemon.
+  サーバーとの通信が途切れたあと、daemon が再接続しないことがある問題を修正しました。: Fixed a problem where the daemon sometimes didn’t reconnect after losing its connection to the server.
+  送信待ちのメッセージが残っていると、daemon を更新できないことがある問題を修正しました。: Fixed a problem where the daemon sometimes couldn’t be updated while messages were still waiting to be sent.
+  送信を予約したメッセージの一覧が、破損することがある問題を修正しました。: Fixed a problem where the list of scheduled messages sometimes got corrupted.
+  Reactions の指示が、先頭の文字によってはエージェントに届かない問題を修正しました。: Fixed a problem where a Reactions prompt didn’t reach the agent, depending on its first character.
+  登録済みのアカウントにもう一度ログインすると、同じアカウントが一覧に重複して表示される問題を修正しました。: Fixed a problem where logging in again to an account that was already registered listed the same account twice.
+  質問に入力した回答や並べ替えた順序が消える問題と、再接続しても表示が元に戻らない問題を修正しました。: Fixed the answers you typed for a question and the order you set being lost, and the display not recovering after a reconnection.
+  Senju の登録が消える、画面のロック後に動作しなくなる、Linux で別の画面をクリックするなどの問題を修正しました。: Fixed Senju losing its registration, no longer working after the screen was locked, clicking the wrong screen on Linux, and other problems.
+  GitHub Implement の PR の画面で、レビュー済みの人の横にあるボタンから、再レビューを依頼できるようになりました。: On the PR screen of GitHub Implement, a button next to people who have already reviewed now lets you ask them to review again.
+  Qwen Code の権限の確認に、常に画面のカードで回答できるようになりました。: Qwen Code permission requests can now always be answered with the card on the screen.
+  登録コードを環境変数でも渡せるようになりました。登録するものの種類（daemon・Senju など）を指定したコードは、その種類の登録にしか使えません。: You can now also pass a registration code in an environment variable. A code issued for one kind of program, such as the daemon or Senju, only works for registering that kind.
+  サーバーの URL が自動で切り替わるのは、同じホストの中だけになりました。http で登録するときは、警告も表示されます。: The server’s URL now switches automatically only within the same host. A warning also appears when you register over http.
+  ほかのプログラムが 7741 番ポートを使用していても、daemon が起動するようになりました。: The daemon now starts even if another program is using port 7741.
+  Windows の Senju の登録ウィンドウを、インストーラーと同じデザインに変更しました。: The registration window of Senju on Windows now has the same design as the installer.
+  ログインして追加したアカウントを既定にすると、新しいセッションが最初の画面で停止する問題を修正しました。: Fixed a problem where new sessions stopped at the first screen after an account added by logging in was made the default.
+  シェルの応答が遅いときにパネルを開き直すと、実行中のシェルが終了する問題を修正しました。: Fixed a problem where reopening the panel while the shell was slow to respond ended the running shell.
+  Codex のアカウントをログアウトすると、使用中のセッションが動作しなくなることがある問題を修正しました。: Fixed a problem where logging out of a Codex account sometimes broke sessions that were using it.
+  Qwen Code などのセッションのタブを固定できない問題を修正しました。: Fixed a problem where the tabs of Qwen Code and some other sessions couldn’t be pinned.
+  プラグインの起動中に変更した設定が、反映されない問題を修正しました。: Fixed a problem where settings changed while a plugin was starting didn’t take effect.
+  設定の検索結果に、廃止された項目が表示される問題を修正しました。: Fixed a problem where the settings search showed items that no longer exist.
+  複数のマシンの情報を扱うプラグインを、サーバー上で実行できるようになりました。実行には、アクセスできるファイルや通信先を制限する形式（wasm）を使います。まず Session List Rewind が対応しました。: Plugins that handle information from several machines can now run on the server. They run in a format (wasm) that limits which files and destinations they can access. The first plugin to support this is Session List Rewind.
+  アプリの会話・サイドバー・タブ・プラグインの画面などを、Tab キーと Enter キーで操作できるようになりました。: You can now use the app’s conversations, sidebar, tabs, plugin screens, and more with the Tab and Enter keys.
+  サーバーの応答を待つ間に接続が切れると、入力した文や操作の結果が消える問題を修正しました。: Fixed a problem where the text you typed or the result of an action was lost if the connection dropped while waiting for the server’s response.
+  Claude Code で使えるモデルをアカウントごとに取得し、Mythos や以前のバージョンのモデルも選択できるようになりました。: The models you can use in Claude Code are now read for each account, so you can also choose Mythos and earlier versions of models.
+  サイドバー上部の項目を、アイコンだけのタイルにする設定を追加しました。: Added a setting that turns the items at the top of the sidebar into tiles with only icons.
+  アプリの会話にスクロールバーを追加しました。ツールの実行結果や図の中の文字も、選択してコピーできるようになりました。: Added a scroll bar to conversations in the app. You can also select and copy the text in tool results and figures now.
+  アプリのダイアログの選択肢とボタンを、キーボードで操作できるようになりました。: The options and buttons in the app’s dialogs can now be used from the keyboard.
+  Antigravity の使用量と上限の表示を、正式版の Gasho（未公開）にも追加しました。: Antigravity’s usage and limits are now also shown in the stable version of Gasho (not released yet).
+  macOS で Word Meaning プラグインを使うと、daemon が再起動を繰り返す問題を修正しました。: Fixed a problem on macOS where using the Word Meaning plugin made the daemon restart over and over.
+  アプリの起動時にサーバーに接続できないと、自動で再接続されない問題を修正しました。: Fixed a problem where the app didn’t reconnect automatically if it couldn’t reach the server when it started.
+  図・設定・サイドバーなどで、アプリと Web 版の表示や動作が異なる問題を修正しました。: Fixed differences between the app and the web version in how figures, settings, the sidebar, and more look and work.
+  サイドバーの「リポジトリを追加」から、リポジトリの登録と clone を始められるようになりました。: You can now start registering or cloning a repository from “Add repository” in the sidebar.
+  許可のカードが表示されているときに、ファイルの編集画面で「1」を入力すると許可されてしまう問題など、アプリの誤った動作と表示を修正しました。: Fixed wrong behavior and display in the app, such as typing “1” in the file editor allowing a request while a permission card was shown.
+  週の上限に対する使用量のバーに、今の時点を示す縦線と、「7日中3日目」のような日数が表示されるようになりました。: The bar for the weekly limit now has a vertical line at the current time, and shows the day, such as “day 3 of 7”.
+  回答に図を入れる前に、エージェントが図の書き方を必ず確認するようになりました。: Agents now always check how to write a figure before they put one in a reply.
+  Word Meaning プラグインが動作しない問題を修正しました。: Fixed the Word Meaning plugin, which didn’t work.
+  プラグイン API 1.31 を使うプラグインを、サーバーが拒否する問題を修正しました。: Fixed a problem where the server rejected plugins that use plugin API 1.31.
+  Antigravity が auto モードにならなかったときに、通知が表示されないことがある問題を修正しました。: Fixed a problem where the notification sometimes didn’t appear when Antigravity failed to switch to auto mode.
+  アプリを Gasho と Gasho Canary（試験中の機能を含むアプリ。現在配布しているのはこちら）に分けました。機能ごとのオン・オフと、Beta・Stable の切り替えは廃止しています。: The app is now split into Gasho and Gasho Canary (the app with features that are still being tested, and the one you can download now). Turning features on and off one by one and switching between Beta and Stable are gone.
+  ファイル・入力欄・狭いウィンドウなどで、アプリと Web 版の表示や動作が異なる問題を修正しました。: Fixed differences between the app and the web version in how files, the message box, narrow windows, and more look and work.
+  macOS・Linux・Windows 版のインストーラーを、GitHub Releases で公開しました。: Released the installer for macOS, Linux, and Windows on GitHub Releases.
+  アプリと Senju を gasho.4rtofl.org で配布するようになりました。: The app and Senju are now distributed at gasho.4rtofl.org.
+  Windows の Senju を、ダブルクリックで起動して常駐させ、メニューから設定を変更できるようになりました。: On Windows, you can now start Senju with a double-click, keep it running in the background, and change its settings from its menu.
+  タブの固定に失敗したときに、タブの並びが元に戻らない問題を修正しました。: Fixed a problem where the order of the tabs didn’t go back when pinning a tab failed.
+  CVP（サイバーセキュリティの業務で、依頼が拒否されにくくなる Claude の制度）を使っているかどうかをアカウントごとに設定すると、モデル名に「CVP」と表示されるようになりました。: You can now set, for each account, whether it uses CVP (a Claude program that makes refusals less likely in cybersecurity work). If it does, model names show “CVP”.
+  プラグインのマシン側の処理を wasm で作ると、アクセスできるファイルや通信先が制限されるようになりました。まず Word Meaning が対応しました。: A plugin whose machine side is built as wasm is now limited in which files and destinations it can access. The first plugin to support this is Word Meaning.
+  長い段落を送信すると、セッションに送信できなくなる問題を修正しました。: Fixed a problem where sending a long paragraph made it impossible to send anything more to the session.
+  インストーラーで新しいバージョンを確認し、まとめて更新できるようになりました。: You can now check for new versions in the installer, and update everything at once.
+  設定をオンにすると、daemon を再起動しても、Codex・Antigravity・Qwen Code の作業が続くようになりました。: With a new setting turned on, Codex, Antigravity, and Qwen Code now go on working when the daemon restarts.
+  マシンごとに何がインストールされているかを示す表を、インストーラーに追加しました。表にマシンを追加し、空欄から Gasho をインストールできます。: Added a table to the installer that shows what is installed on each machine. You can add machines to the table, and install Gasho from its empty cells.
+  Ctrl+Enter で送信するかどうかを、設定で選択できるようになりました。: You can now choose in the settings whether Ctrl+Enter sends a message.
+  daemon を更新するたびに、macOS がフォルダーへのアクセス許可を求める問題を修正しました。: Fixed a problem where macOS asked for permission to access folders every time the daemon was updated.
+  daemon・サーバー・アプリ・Senju を、インストーラーの案内に沿って順番にインストールできるようになりました。: You can now install the daemon, the server, the app, and Senju one after another, guided by the installer.
+  回答に出てくる Issue・PR の番号にカーソルを合わせると、タイトル・状態・変更行数のカードが表示されるようになりました。: Point at an issue or PR number in a reply to see a card with its title, its status, and the number of changed lines.
+  GitHub Implement の PR の会話に、コードの行に付いたコメントと返信が表示されるようになりました。: PR conversations in GitHub Implement now show the comments on lines of code, and their replies.
+  タブの固定・質問の吹き出し・Reactions・worktree のバックグラウンドでの削除・作業の工程の表示を、アプリにも追加しました。: The app now also has pinned tabs, question bubbles, Reactions, deleting worktrees in the background, and the steps of the work.
+  macOS 版アプリに署名し、Apple の公証を取得しました。: The macOS app is now signed and notarized by Apple.
+  アカウントの選択・ファイルの編集・予約の一覧などで、アプリと Web 版の表示や動作が異なる問題を修正しました。: Fixed differences between the app and the web version in how choosing accounts, editing files, the list of scheduled messages, and more look and work.
+  Claude Code 2.1.353 の質問に、Gasho から回答できないことがある問題を修正しました。: Fixed a problem where questions from Claude Code 2.1.353 sometimes couldn’t be answered from Gasho.
+  Windows 版アプリで、右上のボタンのアイコンの大きさがそろわない問題を修正しました。: Fixed the icons of the top-right buttons in the Windows app, which weren’t the same size.
+  Ctrl+Tab と ⌘1〜⌘9 でタブを切り替え、⌘N で新しいセッションの起動画面、⌘, で設定を開けるようになりました。: You can now switch tabs with Ctrl+Tab and ⌘1 to ⌘9, open the new session screen with ⌘N, and open the settings with ⌘,.
+  アプリの入力欄で、macOS の Emacs 風の Ctrl キー操作を使えるようになりました。: The Emacs-style Ctrl keys of macOS now work in the app’s message box.
+  Claude の Ultra プランのアカウントが、「Max」と表示される問題を修正しました。: Fixed a problem where accounts on Claude’s Ultra plan were shown as “Max”.
+  KAIMAMI プラグインで、作業中のセッションの状況を質問できるようになりました。質問と回答は、セッションの会話に残りません。: With the KAIMAMI plugin, you can now ask a working session how it’s going. The questions and answers aren’t left in the session’s conversation.
+  プラグインのチャットの入力欄から、ファイルを添付して送信できるようになりました。: You can now attach files in the message box of a plugin’s chat.
+  2 回目以降の送信で、Effort が切り替わらない問題を修正しました。: Fixed a problem where Effort didn’t change from the second message on.
+  エージェントが、Linux の Hyprland（Wayland）の画面も見て操作できるようになりました。: Agents can now also view and control screens on Hyprland (Wayland) on Linux.
+  アプリで、Codex と Antigravity の会話がページ形式で表示されない問題を修正しました。: Fixed a problem where Codex and Antigravity conversations weren’t shown as pages in the app.
+  Antigravity（agy）のプランの使用量と上限が、Gasho の画面に表示されるようになりました。: Gasho now shows the usage and limits of your Antigravity (agy) plan.
+  macOS・Linux・Windows 版の Senju を公開しました。: Released Senju for macOS, Linux, and Windows.
+  回答のカードが入力欄より狭く、端がそろわない問題を修正しました。: Fixed a problem where reply cards were narrower than the message box, so their edges didn’t line up.
+  入力欄の「＋」から、日時を指定してメッセージの送信を予約できるようになりました。: From “+” in the message box, you can now schedule a message for a date and time you choose.
+  回答のローソク足チャートに、記載していない会社名が表示される問題を修正しました。: Fixed a problem where candlestick charts in replies showed company names that weren’t in the reply.
+  入力欄の「＋」から、起動中のセッションを別の Claude Code アカウントに切り替えられるようになりました。: From “+” in the message box, you can now switch a running session to another Claude Code account.
+  回答のグラフと表が、アプリでも Web 版と同じ形式で表示されるようになりました。: Charts and tables in replies now look the same in the app as in the web version.
+  エージェントの回答に、並べ替えと検索のできる表を表示できるようになりました。: Agents’ replies can now contain tables that you can sort and search.
+  Windows 版アプリにアイコンを付け、ウィンドウの枠を Gasho のデザインに変更しました。: The Windows app now has an icon, and its window frame has Gasho’s design.
+  macOS 版と Linux 版のアプリに、Gasho のアイコンが表示されるようになりました。: The macOS and Linux apps now show the Gasho icon.
+  Tab キーで送信ボタンを選択できない問題と、ホームのタイルの枠が途切れる問題を修正しました。: Fixed the send button not being reachable with the Tab key, and the borders of the tiles on Home being cut off.
+  やり取りが多いと、会話のページの位置を示す丸が重なる問題を修正しました。: Fixed a problem where the dots that show the position in a conversation’s pages overlapped when there were many turns.
+  Reactions の丸いアイコンで、絵文字が中央に表示されない問題を修正しました。: Fixed emoji not being centered in the round icons of Reactions.
+  セッションが回答待ちになると、タブに「✋質問」の吹き出しが表示されるようになりました。: When a session waits for your answer, a “✋ Question” bubble now appears on its tab.
+  Codex と Antigravity の会話も、指示と回答を 1 ページにまとめた形式で読めるようになりました。: Codex and Antigravity conversations can now also be read with each prompt and its reply on one page.
+  macOS の daemon とサーバーに署名し、Apple の公証を取得しました。: The daemon and the server for macOS are now signed and notarized by Apple.
+  チャット画面の下部の線をなくし、背景を透明にしました。: Removed the line at the bottom of the chat screen, and made the background transparent.
+  エージェントが待機したあとのページで、待機の前から続く工程がすべて「止まりました」と表示される問題を修正しました。: Fixed a problem where, on the page after an agent waited, all the steps continuing from before the wait were shown as stopped.
+  開き直した直後に「このセッションは見つかりません。」と表示される問題を修正しました。: Fixed a problem where “This session can’t be found.” appeared right after reopening.
+  狭い画面で、端末画面の「今すぐ調べる」ボタンの位置がずれる問題を修正しました。: Fixed the “Check now” button on the “Devices” screen, which was out of place on narrow screens.
+  Gasho から起動する Antigravity（agy）が、初期設定で auto モード（編集と安全なコマンドを確認なしで実行）になりました。: Antigravity (agy) sessions started from Gasho now use auto mode by default, which makes edits and runs safe commands without asking.
+  Senju を使って、エージェントが Windows・macOS・Linux の画面を見て操作できるようになりました（Senju の公開は 1.104）。: With Senju, agents can now view and control screens on Windows, macOS, and Linux (Senju itself is released in 1.104).
+  アプリでも、Qwen Code のセッションを起動できるようになりました。: You can now start Qwen Code sessions in the app, too.
+  アプリの会話の文字を選択してコピーできるようになり、キーボードでの操作にも対応しました。: You can now select and copy text in the app’s conversations, and use them from the keyboard.
+  アプリの端末画面をカード形式に変更し、設定などの画面を Tab キーで操作できるようにしました。: The app’s “Devices” screen now uses cards, and the settings and other screens can be used with the Tab key.
+  Reactions が起動したセッションのタブを、「＋」の右側に分けて表示するようになりました。: The tabs of sessions started by Reactions are now kept apart, to the right of “+”.
+  画面に送信するデータを圧縮するようになりました。: The data sent to the screen is now compressed.
+  入力欄・図のカード・ホームのタイルの枠が表示されない問題を修正しました。: Fixed missing borders on the message box, figure cards, and the tiles on Home.
+  パネルの境界を選択しているときに、← → キーで会話のページが切り替わる問題を修正しました。: Fixed a problem where the ← and → keys turned the conversation’s pages while the edge of a panel was selected.
+  以前のページの読み込みに失敗すると、「読み込み中…」と表示されたままになる問題を修正しました。: Fixed a problem where “Loading…” stayed on the screen when an earlier page failed to load.
+  入力欄の Effort の横にあるボタンから、Ultracode と Fast を選択できるようになりました。: Ultracode and Fast can now be chosen from a button next to Effort in the message box.
+  OK プラグインが、送信した指示を記録し、次の候補を提案するときの参考にするようになりました。: The OK plugin now records the prompts you send, and uses them when it suggests the next ones.
+  worktree の削除をバックグラウンドで行い、削除中も Gasho を操作できるようにしました。: Worktrees are now deleted in the background, so you can keep using Gasho in the meantime.
+  Reactions の会話の上部にあったバーをなくし、サイドバーの Reactions を折りたためるようにしました。: Removed the bar at the top of Reactions conversations, and made Reactions in the sidebar collapsible.
+  エージェントが、回答の文中にグラフや数値のカードを表示できるようになりました。: Agents can now show charts and cards with figures in the text of a reply.
+  サーバーと daemon が送信・保存するデータを削減しました。: Reduced the data that the server and the daemon send and save.
+  データを受信していないときや、タブを表示していないときに、アプリと画面が動き続けないようにしました。: The app and the screens no longer keep running when no data is coming in or the tab isn’t visible.
+  長い会話を初めて読み込んでいる間も、ほかのセッションの状態が更新されるようになりました。: The status of other sessions is now updated even while a long conversation is loading for the first time.
+  Claude Code の起動後に必ず入っていた、0.5 秒の待ち時間をなくしました。: Removed the 0.5-second wait that always followed the start of Claude Code.
+  Claude Code・Codex・Antigravity・API 接続のアカウントをマシンごとの一覧で確認し、「＋」から登録できるようになりました。: You can now see your Claude Code, Codex, Antigravity, and API connection accounts in one list for each machine, and add more from “+”.
+  会話のページの位置を示す印を、エージェントが確認を求めたやり取りでも、ほかと同じ縦線にしました。: The marks that show the position in a conversation’s pages are now the same vertical line for every turn, including those where the agent asked you something.
+  1 つのセッションが変わっても、サイドバーとホームの全体は再描画しないようにしました。: A change in one session no longer redraws the whole sidebar and Home.
+  受信の遅い画面が 1 つあると、ほかの画面への配信が遅れる問題を修正しました。: Fixed a problem where one screen on a slow connection delayed the updates to the others.
+  「＋」を押したあとに別のタブを閉じると、起動したセッションが開かない問題を修正しました。: Fixed a problem where a session didn’t open after starting if you closed another tab right after clicking “+”.
+  自動処理の名前を Reactions に変更しました。それぞれ専用の会話で作成し、実行結果も同じ会話で確認できるようになりました。: Automations are now called Reactions. You make each one in its own conversation, and see its results in the same place.
+  daemon が、変化のない情報を繰り返し読み込んだり送信したりしないようになりました。: The daemon no longer keeps reading and sending information that hasn’t changed.
+  開けるファイル数の上限に達し、エージェントの状態を確認できなくなる問題を修正しました。: Fixed a problem where the limit on open files was reached, and the status of agents could no longer be checked.
+  Claude Code の一時フォルダーが、1 日に約 2.5 GB ずつ増える問題を修正しました。: Fixed a problem where Claude Code’s temporary folder grew by about 2.5 GB a day.
+  起動直後のセッションで、入力欄の Effort が選択されない問題を修正しました。: Fixed a problem where Effort wasn’t selected in the message box of a session that had just started.
+  ~/.config が git リポジトリの場合に、Reactions の会話を始められない問題を修正しました。: Fixed a problem where Reactions conversations couldn’t be started if ~/.config was a git repository.
+  サイドバーの項目を設定で並べ替え、プラグインの項目を「その他のツール」にまとめられるようになりました。: You can now reorder the items in the sidebar from the settings, and gather those from plugins under “More tools”.
+  Qwen Code のセッションを Gasho から起動し、Effort を選択できるようになりました。: You can now start Qwen Code sessions from Gasho, and choose their Effort.
+  セッションのタブを、右クリックで固定できるようになりました。: Right-click a session’s tab to pin it.
+  コマンドでセッションを起動するときに、モデルを指定できるようになりました。: You can now choose the model when you start a session with a command.
+  Qwen Code が有効にならない、API キーが渡されない、Effort が表示されない問題を修正しました。: Fixed Qwen Code not being enabled, its API key not being passed on, and its Effort not being shown.
+  エージェントが次の作業を待っている間、回答の右側に作業の工程が表示されるようになりました。: While an agent waits for its next work, the steps of the work are now shown to the right of the reply.
+  更新後の再起動が終わった時点で、画面に更新済みと表示されるようになりました。: The screen now says it’s updated once the restart after the update has finished.
+  画像のプレビューで、← → キーを押しても前後の画像に移動しない問題を修正しました。: Fixed a problem where the ← and → keys didn’t go to the previous or next image in the image preview.
+  レビューを依頼されたときに、Chrome と連携したセッションを起動する自動処理を作成できるようになりました。: You can now make an automation that starts a session connected to Chrome when your review is requested.
+  リポジトリの登録画面で、手入力の欄が隠れる問題を修正しました。: Fixed a problem where the field for typing a path was hidden on the screen for registering a repository.
+  Conversession プラグインで、複数の AI と人間が、制限時間付きの会議で議論できるようになりました。: With the Conversession plugin, several AIs and people can now discuss a topic in a meeting with a time limit.
+  組み込みのプラグインから、セッションのフォルダーのターミナルを開けるようになりました。: A built-in plugin can now open a terminal in the session’s folder.
+  Beta 機能のうち 23 件を、正式な機能にしました。: 23 Beta features are now regular features.
+  アプリの起動・ファイル・設定・プラグイン・端末の画面を、Web 版と同じ表示にしました。: The app’s start, files, settings, plugins, and “Devices” screens now look the same as in the web version.
+  回答に画像を表示する機能が、有効にならない問題を修正しました。: Fixed a problem where showing images in replies wasn’t enabled.
+  前のやり取りを開いたときに、「最新に戻る」の周辺で会話が隠れる問題を修正しました。: Fixed a problem where the conversation was hidden around “Back to latest” when an earlier turn was open.
+  Gasho を更新すると、macOS がフォルダーへのアクセス許可を再度求める問題を修正しました。: Fixed a problem where macOS asked again for permission to access folders after Gasho was updated.
+  エージェントの作業中に、作業の工程が 1 つずつ表示されるようになりました。: While an agent works, the steps of its work now appear one by one.
+  回答の図で、項目名が途切れる問題と、同じ月が重複して表示される問題を修正しました。: Fixed item names being cut off in the figures of replies, and the same month appearing twice.
+  Just Chat で、Claude・GPT・Gemini のボタンからチャットを始め、入力欄でモデルと Effort を変更できるようになりました。: In Just Chat, you can now start a chat with the Claude, GPT, or Gemini button, and change the model and Effort in the message box.
+  API 接続を Claude Code のアカウントとして登録し、セッションごとに選択できるようになりました。: You can now register an API connection as a Claude Code account, and choose it for each session.
+  アプリの部品・サイドバー・会話画面・入力欄・ホームを、Web 版と同じ表示にしました。: The app’s components, sidebar, conversation screen, message box, and Home now look the same as in the web version.
+  Beta 機能の画面で、左の一覧から機能を選択すると、右側に詳細が表示されるようになりました。: On the Beta features screen, choosing a feature from the list on the left now shows its details on the right.
+  セッションのタブを、マウスホイールで横にスクロールできるようになりました。: You can now scroll the session tabs sideways with the mouse wheel.
+  アプリのチャットを、Just Chat の新しい API に対応させました。: The app’s chats now use the new Just Chat API.
+  カンバンなどのプラグインの画面を、サイドバーのない専用ウィンドウで開けるようになりました。: You can now open plugin screens, such as Kanban, in a window of their own without the sidebar.
+  端末の登録コードの入力欄を 1 文字ずつに分け、登録コードをボタンでコピーできるようにしました。: The field for a device’s registration code now has one box for each character, and a button copies the code.
+  作業中の表示で、以前の作業はどれも「ほか N 件の作業」から開くようになりました。: In the display of ongoing work, earlier work now always opens from “and N more”.
+  アプリで、件数の多い一覧とコマンドパレットの描画を高速化しました。: The app now draws long lists and the command palette faster.
+  指示を送信すると、すぐに新しいページとして表示されるようになりました。: Prompts now appear as a new page as soon as you send them.
+  「いまの様子」の本文を折りたためるようになりました。: You can now collapse the text under “Right now”.
+  アプリの描画と入力を高速化し、メモリ使用量を削減しました。: Made drawing and typing in the app faster, and reduced its memory use.
+  アプリのコマンドパレットとタブで、セッションの状態を示す点を Web 版と同じ表示にしました。: The dots that show the status of sessions in the app’s command palette and tabs now look the same as in the web version.
+  worktree でセッションを起動している間と、「すべて更新」の実行中に、回転するアイコンが表示されるようになりました。: A spinning icon now appears while a session starts in a worktree, and while “Update all” is running.
+  ダイアログやサイドバーなどのアニメーションを、Web 版と同じ動きにしました。: Dialogs, the sidebar, and more now move the same way as in the web version.
+  アプリのフォントを、Web 版と同じ Gen Interface JP に変更しました。: The app now uses the same font as the web version, Gen Interface JP.
+  Just Chat で、チャットを始められないことがある問題を修正しました。: Fixed a problem where a chat sometimes couldn’t be started in Just Chat.
+  機能と見た目を変えずに、アプリの描画とデータ処理を高速化しました。: Made the app’s drawing and data processing faster, without changing its features or look.
+  送信時に、モデルと Effort が切り替わらない問題を修正しました。: Fixed a problem where the model and Effort didn’t change when sending.
+  アプリの設定画面で、内容がカードの幅に収まらない問題を修正しました。: Fixed content on the app’s settings screen that didn’t fit the width of its card.
+  入力欄で「:」に続けて文字を入力すると、絵文字を選択して挿入できるようになりました。: Type “:” and then some letters in the message box to choose and insert an emoji.
+  Claude Code と Codex のプランの使用量と上限が、アカウントごとに表示されるようになりました。: The usage and limits of your Claude Code and Codex plans are now shown for each account.
+  Claude Code 2.1.345 で、2 回目以降の指示が届かない問題を修正しました。: Fixed a problem where, with Claude Code 2.1.345, prompts after the first one didn’t arrive.
+  回答のカード内で、画像が表示されない問題を修正しました。: Fixed a problem where images weren’t shown inside reply cards.
+  Codex のセッションも、アカウントごとに分けて並行して実行できるようになりました。: Codex sessions can now also run side by side with different accounts.
+  セッションごとに Claude Code のアカウントを選択し、並行して実行できるようになりました。: You can now choose a Claude Code account for each session, and run them side by side.
+  端末画面を、全体の状態と、端末ごとのカードを表示する形式に変更しました。: The “Devices” screen now shows the overall status and a card for each device.
+  セッションを削除するときの説明文を、Web 版と統一しました。: The text shown when you delete a session is now the same as in the web version.
+  会話の途中で追加したスキルの名前が、開き直すまで会話に表示されない問題を修正しました。: Fixed a problem where the name of a skill added partway through a conversation wasn’t shown until the conversation was reopened.
+  作業中は作業の状況だけを表示し、完了すると回答のカードを表示するようになりました。: While the agent works, only the status of the work is now shown. The reply card appears when the work is done.
+  アカウントの認証情報のファイルを保護し、ログでは伏せ字にしました。: Protected the file with the accounts’ credentials, and masked them in the logs.
+  設定画面を分類の一覧と詳細に分け、設定を検索できるようにしました。: The settings screen is now split into a list of categories and their details, and you can search the settings.
+  送信した画像を、メッセージ内に縮小して表示するようになりました。: Images you send are now shown smaller inside the message.
+  使用したスキルの名前が、会話のページに表示されるようになりました。: The names of the skills used are now shown on the pages of a conversation.
+  Git グラフの作成者とコミット ID の位置を、パネルの幅に合わせて調整するようになりました。: The position of the author and the commit ID in the Git graph now adapts to the width of the panel.
+  Claude からの質問のカードを、タスクのパネルと同じデザインに変更しました。: The card for questions from Claude now has the same design as the tasks panel.
+  回答のカードに、見出し・作業中の様子・次の指示の候補を表示するようになりました。: Reply cards now show a heading, how the work is going, and suggestions for the next prompt.
+  会話のページに、保留中の指示と確認のカードが表示されるようになりました。: The pages of a conversation now show the prompts on hold and the cards that ask you something.
+  Claude の会話を、指示と回答の組ごとにページを切り替えて読めるようになりました。: You can now read Claude conversations page by page, with one prompt and its reply on each.
+  ホームのタイルを、ドラッグとキーボードで並べ替えられるようになりました。: The tiles on Home can now be reordered by dragging and with the keyboard.
+  複数の worktree を削除する前に、削除の対象と除外された理由を確認できるようになりました。: Before you delete several worktrees, you can now see which ones will be deleted, and why others are left out.
+  Antigravity の既定のモデルと Effort を設定できるようになりました。: You can now set the default model and Effort for Antigravity.
+  狭いウィンドウで、ファイルと Git グラフをウィンドウ全体に表示できるようになりました。: In a narrow window, files and the Git graph can now fill the whole window.
+  ダイアログを Tab キーで操作できるようになり、閉じると、開く前に選択していた場所に戻るようになりました。: Dialogs can now be used with the Tab key, and closing one goes back to where you were before it opened.
+  Beta と Stable の切り替えと、Beta 機能のオン・オフを、設定で変更できるようになりました。: You can now switch between Beta and Stable, and turn Beta features on and off, in the settings.
+  ホームで新しいセッションを起動するときのフォームが、タイルの上に表示されるようになりました。: The form for starting a new session on Home now appears above the tiles.
+  サーバーのバージョンが合わないときに、更新の案内を開けるようになりました。: When the server’s version doesn’t match, you can now open the instructions for updating it.
+  カンバン用のプラグインを、Claude と会話しながら作成できるようになりました。: You can now make a plugin for Kanban in a conversation with Claude.
+  Stop フックで会話が続いた場合も、その前の回答の全文がページに表示されるようになりました。: When a Stop hook continues the conversation, the full reply before it is now shown on the page, too.
+  プラグインの画面から、インストール方法の説明と読み込み時刻を削除しました。: Removed the installation instructions and the load time from the plugins screen.
+  プラグインをインストールするボタンを、アイコンだけにしました。: The button that installs a plugin is now only an icon.
+  プラグインのカードで、「操作 N」の文字が縦に折り返される問題を修正しました。: Fixed a problem on plugin cards where the text “N actions” wrapped into a vertical column.
+  ホームに表示する通知の種類を、サーバーの設定として変更できるようになりました。: Which kinds of notifications Home shows is now a setting of the server that you can change.
+  リポジトリ・保存先・名前を 1 つの入力欄で順に選択して、clone できるようになりました。: You can now clone a repository by choosing the repository, the destination, and the name one after another in a single input field.
+  サイドバーから、マシンごとのアカウントを確認・操作できるようになりました。: You can now see and manage the accounts of each machine from the sidebar.
+  Antigravity を使えるマシンが表示され、Antigravity のセッションを、ほかのエージェントのセッションと見分けられるようになりました。: Machines that can use Antigravity are now shown, and Antigravity sessions can be told apart from those of other agents.
+  Claude の作業時間・トークン数・実行中のツールが、会話の末尾に表示されるようになりました。: The time Claude has worked, the number of tokens, and the running tool are now shown at the end of the conversation.
+  ホームの通知を重ねて表示し、展開やドラッグができるようになりました。: Notifications on Home are now stacked, and you can expand and drag them.
+  狭いウィンドウで、サイドバーを一時的に開けるようになりました。: In a narrow window, you can now open the sidebar for a moment.
+  送信した画像を会話から開き、拡大できるようになりました。: You can now open the images you sent from the conversation, and zoom in.
+  ファイルパネルで、SVG のソースとプレビューを切り替えられるようになりました。: The file panel can now switch between the source and the preview of an SVG.
+  端末の名前の変更と登録の取り消しを、画面内のダイアログで行えるようになりました。: You can now rename a device and remove its registration in a dialog on the screen.
+  更新できるプラグインを確認し、まとめて更新できるようになりました。: You can now see which plugins have updates, and update them all at once.
+  回答のカードを使えるバージョンの条件を修正しました。: Fixed the condition for which versions can use reply cards.
+  複数の worktree を選択し、変更前後の名前を確認してから変更できるようになりました。: You can now select several worktrees, and check their names before and after the change before you rename them.
+  フォルダーに属さないチャット（Just Chat）を使えるようになりました。: You can now use chats that don’t belong to a folder (Just Chat).
+  ファイルパネルで画像を拡大し、同じフォルダーの画像に切り替えられるようになりました。: In the file panel, you can now zoom in on an image and switch to others in the same folder.
+  サイドバーの worktree を、自分で作成した見出しに移動できるようになりました。: Worktrees in the sidebar can now be moved under headings you made yourself.
+  会話を上にスクロールすると、以前のメッセージが自動で読み込まれるようになりました。: Scrolling up in a conversation now loads earlier messages automatically.
+  Claude の回答が、1 回のやり取りごとにカードで表示されるようになりました。: Claude’s replies are now shown as cards, one for each turn.
+  質問の選択肢と自由記述を、キーボードで操作できるようになりました。: The options of a question and the field for your own answer can now be used from the keyboard.
+  開いている会話の通知が、自動で既読になるようになりました。: Notifications of the conversation you have open are now marked as read automatically.
+  送信した指示を、会話の上部で確認できるようになりました。: The prompt you sent now stays visible at the top of the conversation.
+  サイドバーの worktree を、リポジトリ別・作業の状態別に並べられるようになりました。: Worktrees in the sidebar can now be grouped by repository or by status.
+  Codex の既定のモデルと Effort を設定できるようになりました。: You can now set the default model and Effort for Codex.
+  開いているセッションを、ショートカットとコマンドパレットから、確認のうえで削除できるようになりました。: The open session can now be deleted with a shortcut or from the command palette, after a confirmation.
+  設定画面を、分類の一覧と内容に分けました。: The settings screen is now split into a list of categories and their contents.
+  プラグインの画面を、絞り込みができるカードの一覧と、カードから開く詳細に変更しました。: The plugins screen is now a list of cards you can filter, and each card opens its details.
+  ホームの通知を、まとめて既読にできるようになりました。: You can now mark all notifications on Home as read at once.
+  新しいセッションを起動するときに、エージェントを選択できるようになりました。: You can now choose the agent when you start a new session.
+  会話の表・リンク・タスクリストを表示するようになりました。: Tables, links, and task lists are now shown in conversations.
+  Gasho から回答できない質問に、ターミナルで回答するための案内を表示するようになりました。: For questions that can’t be answered from Gasho, instructions for answering them in the terminal are now shown.
+  GitHub のイベントをトリガーに、セッションを起動して指示を送る自動処理を、会話で作成できるようになりました。: In a conversation, you can now make an automation that starts a session on a GitHub event and sends it a prompt.
+  ホームの通知カードで、タイトルが短く途切れる問題を修正しました。: Fixed titles being cut short on the notification cards on Home.
+  エージェントがスキルを使用すると、会話にスキルの名前が表示されるようになりました。: When an agent uses a skill, its name is now shown in the conversation.
+  添付した画像を、メッセージ内に縮小して表示するようになりました。: Images you attach are now shown smaller inside the message.
+  GitHub Implement の Issue・PR の画面で、担当者やラベルを右の列に表示するようになりました。: The issue and PR screens of GitHub Implement now show assignees, labels, and more in a column on the right.
+  1 回の指示とその回答を 1 ページにまとめ、ページを切り替えて過去のやり取りを読めるようになりました。: Each prompt and its reply are now on one page, and you can turn the pages to read past turns.
+  カンバンで、カードを手動で「Blocked」の列に移動できるようになりました。: You can now move cards on the Kanban board to the “Blocked” column by hand.
+  ファイルパネルと会話の画像を、拡大・縮小して表示できるようになりました。: Images in the file panel and in conversations can now be zoomed in and out.
+  会話に添付されたファイルを、プラグインの表示画面で開けるようになりました。: Files attached to a conversation can now be opened in a plugin’s viewer.
+  「Beta 機能」の画面から、試験用の機能と説明文を削除しました。: Removed the test features and their descriptions from the Beta features screen.
+  実行中のツールに「結果なし」と表示されることがある問題を修正しました。: Fixed a problem where a running tool was sometimes shown as “No result”.
+  端末の名前の変更と登録の取り消しで、ブラウザー標準のダイアログの代わりに、Gasho のダイアログを表示するようになりました。: Renaming a device and removing its registration now use Gasho’s own dialog instead of the browser’s.
+  起動すると、最後に開いていた worktree とセッションが開くようになりました。: The worktree and the session you last had open now open when the app starts.
+  iPhone の画面幅で、サイドバーのメニューが収まらない問題を修正しました。: Fixed a problem where the sidebar menu didn’t fit the width of an iPhone screen.
+  サイドバーの「Beta 機能」の画面で、使う機能を選択できるようになりました。: You can now choose which features to use on the Beta features screen in the sidebar.
+  新しいバージョンをまず Beta で公開し、動作を確認できたものを手動で Stable に移すようになりました。: New versions are now released in Beta first, and moved to Stable by hand once they’re confirmed to work.
+  サイドバーの worktree を並べ替えられるようになりました。並び順と表示の設定は、次回の起動時にも引き継がれます。: You can now reorder the worktrees in the sidebar. The order and the display settings are kept for the next start.
+  セッションのタブを左右にドラッグして、並べ替えられるようになりました。: Drag a session’s tab left or right to reorder the tabs.
+  GitHub Implement の画面で、ほかの Issue・PR へのリンクを Gasho の中で開けるようになりました。: On the screens of GitHub Implement, links to other issues and PRs can now be opened inside Gasho.
+  端末画面の「すべて更新」で、サーバーと Web 版も更新できるようになりました。: “Update all” on the “Devices” screen can now update the server and the web version, too.
+  Claude の作業中に、経過時間・トークン数・実行中のツールが会話の末尾に表示されるようになりました。: While Claude works, the elapsed time, the number of tokens, and the running tool are now shown at the end of the conversation.
+  回答を読んでいる間も、直前に送信したメッセージが会話の上部に表示されるようになりました。: The last message you sent now stays at the top of the conversation while you read the reply.
+  連続して実行されたツールを、状態のアイコン付きで順番に確認できるようになりました。: Tools that ran one after another can now be checked in order, each with an icon for its status.
+  入力欄で「:」に続けて名前を入力すると、絵文字の候補が表示されるようになりました。: Typing “:” and then a name in the message box now shows emoji suggestions.
+  非公開リポジトリの Issue・PR に添付された画像が、GitHub のプラグインに表示されるようになりました。: Images attached to issues and PRs in private repositories are now shown in the GitHub plugins.
+  Issue・PR の本文のチェックボックスを、プラグインの画面で切り替えられるようになりました。: You can now check and uncheck the checkboxes in the text of issues and PRs on the plugin’s screen.
+  プラグインの画面で、カタログからの追加・更新・削除・設定ができるようになりました。: On the plugins screen, you can now add plugins from the catalog, and update, delete, and configure them.
+  Codex の過去の会話を再び開き、フォークできるようになりました。: Past Codex conversations can now be reopened and forked.
+  Codex のセッションに、画像とファイルを添付して送信できるようになりました。: You can now attach images and files in Codex sessions.
+  Codex の入力欄に、スキルとコマンドの候補が表示されるようになりました。「!」でシェルも使えます。: The message box of Codex now suggests skills and commands. “!” runs a shell command, too.
+  Codex のセッションに、コンテキストとトークンの使用量が表示されるようになりました。: Codex sessions now show how much of the context is used, and how many tokens.
+  サイドバーの worktree を、「リポジトリごと」「作業中・待機中」に分けて並べられるようになりました。: The worktrees in the sidebar can now be grouped by repository, or by working and idle.
+  入力欄の ↑/↓ キーで過去の指示を呼び出せるようになりました。また、Gasho の外で開いた会話を、まとめて終了できるようになりました。: The ↑ and ↓ keys in the message box now bring back past prompts. You can also close all conversations opened outside Gasho at once.
+  OS の通知に対応し、通知の種類を設定で選択できるようになりました。: The app now supports OS notifications, and you can choose their kinds in the settings.
+  既定のエージェントの設定と、Codex のセッションの操作・履歴に対応しました。: The app now supports setting the default agent, and using Codex sessions and their history.
+  一覧の更新や一括更新の動作を、Web 版と統一しました。: Updating the lists and updating everything at once now work the same way as in the web version.
+  既定のモデルと Effort を、Claude Code や Codex ごとに設定できるようになりました。: You can now set the default model and Effort separately for each agent, such as Claude Code and Codex.
+  Codex のセッションの入力欄で、モデルと Effort を選択できるようになりました。: In the message box of a Codex session, you can now choose the model and Effort.
+  ホームに表示する通知の種類を、設定で選択できるようになりました。: You can now choose in the settings which kinds of notifications Home shows.
+  サイドバーに見出しを作成し、worktree をドラッグして分類できるようになりました。: You can now make headings in the sidebar, and drag worktrees to sort them under the headings.
+  Antigravity CLI（agy）のセッションを、Gasho から起動して使えるようになりました。: You can now start and use Antigravity CLI (agy) sessions from Gasho.
+  質問に 1 時間回答しないと、その後に回答しても届かない問題を修正しました。: Fixed a problem where answers given after a question had waited for an hour didn’t arrive.
+  Antigravity のセッションが、/tmp など worktree の外にファイルを書き込むときに、確認を表示するようになりました。: Antigravity sessions now ask you before they write files outside the worktree, such as in /tmp.
+  macOS・Linux・Windows 版のアプリを、GitHub Releases で公開しました。: Released the app for macOS, Linux, and Windows on GitHub Releases.
+  レビューを通過した変更だけをリリースするようになりました。: Only changes that have passed review are now released.
+  アカウントのメニューの文言を修正しました。: Corrected the wording of the account menu.
+  Codex の会話と作業中の状況が、Claude Code と同じ形式で表示されるようになりました。: Codex conversations and the status of its work are now shown in the same form as in Claude Code.
+  セッションに入力するたびに入っていた、0.15 秒の待ち時間をなくしました。: Removed the 0.15-second wait that came with every input to a session.
+  画像とファイルを添付して送信し、受け取ったファイルを保存できるようになりました。: You can now attach and send images and files, and save the files you receive.
+  マシンごとに、Claude と Codex のアカウントの確認・ログイン・切り替えができるようになりました。: For each machine, you can now see your Claude and Codex accounts, log in, and switch between them.
+  Just Chat で、記録が削除されたチャットを再開できるようになりました。: In Just Chat, you can now resume chats whose record was deleted.
+  iPhone の Safari で、日本語を変換できないことがある問題を修正しました。: Fixed a problem where Japanese input sometimes couldn’t be converted in Safari on an iPhone.
+  チャットで「!」から始まる文が、コマンドとして実行される問題を修正しました。: Fixed a problem where chat messages starting with “!” were run as commands.
+  Just Chat プラグインで、フォルダーに属さないチャットを Claude Code・Codex と始められるようになりました。: With the Just Chat plugin, you can now start chats with Claude Code and Codex that don’t belong to a folder.
+  端末・設定・worktree の画面を、Web 版と同じ表示にしました。: The “Devices”, settings, and worktree screens now look the same as in the web version.
+  Claude Code の Monitor（出力の監視）がタイムアウトしても、「バックグラウンドで実行中」に残る問題を修正しました。: Fixed a problem where a Claude Code Monitor (which watches output) stayed under “Running in the background” after it timed out.
+  右側のパネルで、コミットのグラフを確認し、ファイルを閲覧・編集できるようになりました。: In the panel on the right, you can now see the graph of commits, and view and edit files.
+  ホームと、起動・リポジトリ・メニューのダイアログを、Web 版と同じ表示にしました。: Home and the dialogs for starting sessions, repositories, and menus now look the same as in the web version.
+  会話の続きを、その会話を開いている画面にだけ送信するようになりました。: The rest of a conversation is now sent only to the screens that have it open.
+  Codex のセッションにも、worktree のルールを渡すようになりました。: The rules for worktrees are now passed on to Codex sessions, too.
+  長時間使っていない会話に送信すると、再開の確認で停止して続けられない問題を修正しました。: Fixed a problem where sending to a conversation that hadn’t been used for a long time stopped at the question of whether to resume, and couldn’t go on.
+  Codex の権限の確認で、「今後も許可」を選択できるようになりました。: You can now choose “Always allow” in Codex permission requests.
+  Codex のセッションに、プランの使用量の上限が表示されるようになりました。: Codex sessions now show the usage limits of your plan.
+  トークン数が変わっても、セッションの一覧全体は送信しないようにしました。: A change in the token count no longer sends the whole list of sessions.
+  メッセージが届いても、会話の全体は再描画しないようにしました。: A new message no longer redraws the whole conversation.
+  配色・アイコン・サイドバー・コマンドパレットを、Web 版と同じデザインに変更しました。: The colors, icons, sidebar, and command palette now have the same design as the web version.
+  画面が接続したときに、操作の記録を最大 2,000 件送信していたのをやめました。: Up to 2,000 records of past actions are no longer sent when a screen connects.
+  Claude Code のメッセージを、1 秒ごとの読み取りを待たずに画面へ送信するようになりました。: Messages from Claude Code are now sent to the screen without waiting for the once-a-second read.
+  コマンドでセッションを起動するときに、Effort を指定できるようになりました。: You can now choose the Effort when you start a session with a command.
+  通知が届くたびに行っていた、Claude Code のセッションの一覧の再読み込みをやめました。: The list of Claude Code sessions is no longer reloaded with every notification.
+  Claude Code からの通知が daemon に届かず、権限の確認が表示されないことがある問題を修正しました。: Fixed a problem where notifications from Claude Code didn’t reach the daemon, and permission requests sometimes weren’t shown.
+  送信待ちのメッセージが、daemon を再起動すると消える問題を修正しました。: Fixed a problem where messages waiting to be sent were lost when the daemon restarted.
+  DB への書き込みに失敗すると、画面の更新と通知が停止する問題を修正しました。: Fixed a problem where a failed write to the DB stopped screen updates and notifications.
+  /resume などのスラッシュコマンドを送信すると、セッションが停止する問題を修正しました。: Fixed a problem where sending a slash command such as /resume stopped the session.
+  画面の一部でエラーが発生しても、ほかの部分は表示されたままになるようにしました。: An error in one part of the screen no longer takes the other parts down with it.
+  Codex のセッションでも、Claude Code と同じように名前の変更と休止ができるようになりました。: Codex sessions can now be renamed and suspended, too, just like Claude Code sessions.
+  ツールの実行の記録を、DB に保存しないようにしました（以前は 7 日分を保存）。: Records of tool runs are no longer saved in the DB (until now, 7 days of them were).
+  画面のファイルを、圧縮して配信するようになりました。: The files for the screen are now served compressed.
+  起動中のセッションが、一覧から消えることがある問題を修正しました。: Fixed a problem where running sessions sometimes disappeared from the list.
+  会話を Markdown で表示し、ツールの呼び出しの折りたたみと、受け取った画像の表示に対応しました。: Conversations are now shown as Markdown, with collapsible tool calls and the images you receive.
+  daemon を再起動した直後に、会話を読み込めなくなる問題を修正しました。: Fixed a problem where conversations couldn’t be loaded right after the daemon restarted.
+  応答しないターミナルが 1 つあると、すべてのセッションの更新が遅れる問題を修正しました。: Fixed a problem where one unresponsive terminal delayed the updates of every session.
+  作業中のセッションの画面で、送信ボタンのアニメーションにより処理が重くなる問題を修正しました。: Fixed a problem where the animation of the send button slowed down the screen of a working session.
+  セッションの起動・再開・操作と、エージェントの質問への回答、計画の承認ができるようになりました。: You can now start, resume, and control sessions, answer an agent’s questions, and approve plans.
+  日本語の変換、カーソルの移動、複数行の編集に対応し、画面を 2 つの領域に分けました。: Added support for Japanese input conversion, moving the cursor, and editing several lines, and split the screen into two areas.
+  DB に書き込むたびに、サーバーのほかの処理が待たされる問題を修正しました。: Fixed a problem where every write to the DB kept the server’s other work waiting.
+  会話の表示、メッセージの送信、権限の確認への回答ができるようになりました。: You can now read conversations, send messages, and answer permission requests.
+  マシンごとのセッションの一覧が表示され、変化がすぐに反映されるようになりました。: The sessions of each machine are now listed, and changes show up right away.
+  サーバーの URL を入力して接続し、端末を登録できるようになりました（アプリの公開は 1.28）。: You can now connect by entering the server’s URL, and register the device (the app is released in 1.28).
+  エージェントが送ったファイルを、チャット画面からダウンロードできるようになりました。: Files that an agent sends can now be downloaded from the chat screen.
+  ブラウザーで開くターミナル（Remote Control Shell）が、キーを 1 つずつ送信する対話シェルになりました。: The terminal that opens in the browser (Remote Control Shell) is now an interactive shell that sends each key as you type.
+  プラグインの SDK に、ターミナルの部品を追加しました。: Added a terminal component to the plugin SDK.
+  受け取ったパスが通常のファイルでない場合に、読み込みが終わらなくなるおそれがある問題を修正しました。: Fixed a problem where reading could go on forever if the path received wasn’t a regular file.
+  コンテキストの使用率の計算を修正しました。: Corrected how the share of the context in use is calculated.
+  作業中のセッションにも、画像やファイルを添付したメッセージをすぐに送信できるようになりました。: Messages with images or files attached can now be sent right away to a session that is working, too.
+  アプリやサーバーなど、Gasho の各プログラムのバージョン番号を統一しました。: The app, the server, and the other programs of Gasho now share one version number.
+  トークン数を、現在の使用量から計算するように修正しました。: The number of tokens is now calculated correctly, from the current usage.
+  画面は gasho-web が配信し、サーバーは 7742 番ポートで動作するようになりました。: The screens are now served by gasho-web, and the server runs on port 7742.
+  画面で案内する gasho-daemon のインストール方法を、npm から install.sh に変更しました。: The way to install gasho-daemon shown on the screen is now install.sh instead of npm.
+  画面が別のプログラム（gasho-web）に分かれる 1.2 に備えて、設定を確認し、gasho-web を準備するようになりました。: To get ready for 1.2, where the screens move to a separate program (gasho-web), Gasho now checks your settings and prepares gasho-web.
+  Gasho サーバー（gasho-hub）を Go で再実装しました。: Rewrote the Gasho server (gasho-hub) in Go.
+  gasho-daemon を Rust で再実装し、新しいバージョンへの自己更新に対応しました。: Rewrote gasho-daemon in Rust. It can now update itself to new versions.
+  TypeScript で実装した以前の daemon と、動作を統一しました。: The daemon now works the same way as the earlier one, which was written in TypeScript.
+  ブラウザーの画面を配信するプログラム（gasho-web）を公開しました。: Released gasho-web, the program that serves the browser screens.
+  サーバーとは別のポートで開いた画面からも、サーバーに接続できるようになりました。: Screens opened on a different port from the server can now connect to it, too.
+  サーバーのポートが変わっても、daemon が自動で検出して接続するようになりました。: The daemon now finds the server and connects by itself, even when the server’s port changes.
+  ほかのプログラムが使用しているポートを、空いていると判定することがある問題を修正しました。: Fixed a problem where a port used by another program was sometimes taken to be free.
+  休止中のセッションを、待機中と同じ見た目で表示するようになりました。: Suspended sessions now look the same as idle ones.
+  サーバーと daemon がやり取りする整数の値が、小数や数値以外になることがある問題を修正しました。: Fixed a problem where whole numbers exchanged between the server and the daemon sometimes turned into decimals or something other than a number.
+  ⌘K で開くコマンドパレットを追加し、別の worktree への移動とセッションの削除を、キーボードで行えるようになりました。: Added a command palette that opens with ⌘K, so you can go to another worktree and delete sessions from the keyboard.
+  入力欄で、Markdown を整形して表示するようになりました。: The message box now shows Markdown formatted.
+  Claude の Pro プランでは、モデルの選択肢に Fable を表示しないようになりました。: Fable is no longer among the models to choose from on Claude’s Pro plan.
+  使用量の上限を、1 つの項目にまとめました。: Usage limits are now shown together as one item.
+  長い名前のツールがあると、会話が横にはみ出す問題を修正しました。: Fixed a problem where a tool with a long name made the conversation overflow sideways.
+  作業中のセッションにも、次のメッセージを送信できるようになりました。: You can now send the next message to a session that is still working.
+  エージェントが作成した worktree を、元の worktree の下に表示するようになりました。: Worktrees made by an agent are now shown under the worktree they came from.
+  セッション画面の下部に使用量の欄を追加し、Usage プラグインの表示をここにまとめました。: Added a usage area at the bottom of the session screen, and moved what the Usage plugin showed into it.
+  端末とプラグインの画面に、「すべて更新」を追加しました。: Added “Update all” to the “Devices” and plugins screens.
+  スクロールバーを、テーマの色に合わせた細いデザインに変更しました。: The scroll bars are now thinner, and match the colors of the theme.
+  worktree を Shift キーで範囲選択し、まとめて削除・移動・名前の変更ができるようになりました。: Select a range of worktrees with the Shift key to delete, move, or rename them all at once.
+  既定の Effort を、半円のゲージで選択できるようになりました。: The default Effort can now be chosen on a semicircular gauge.
+  タブの右側の × で、セッションを削除できるようになりました。: The × on the right of a tab now deletes the session.
+  質問への回答と計画の承認で、自分で入力した回答を ⌘+Enter で送信できるようになりました。: When you answer a question or a plan approval in your own words, you can now send it with ⌘+Enter.
+  サイドバーの worktree に、好きな名前を付けられるようになりました。: You can now give the worktrees in the sidebar any name you like.
+  設定画面の項目を、グループごとに折りたためるようになりました。: The items on the settings screen can now be collapsed by group.
+  セッションの印を、文字から Claude Code と Codex のアイコンに変更しました。: Sessions are now marked with the Claude Code or Codex icon instead of a letter.
+  接続が切れて送信できたか分からない指示を、入力欄に戻せるようになりました。: If the connection drops and it isn’t clear whether a prompt was sent, you can now put it back in the message box.
+  使っていないセッションを自動で休止し、次に使うときに再開するようになりました。: Unused sessions are now suspended automatically, and resume the next time you use them.
+  起動するエージェントを選択できるようになり、端末画面に Claude Code の状態が表示されるようになりました。: You can now choose which agent to start, and the “Devices” screen shows the status of Claude Code.
+  ホームに、日ごとのトークン数のヒートマップが表示されるようになりました。: Home now has a heatmap of the number of tokens per day.
+  Codex のセッションを起動し、操作できるようになりました。: You can now start and control Codex sessions.
+  セッションの作成時に、使っていないセッションの削除を提案するようになりました。: When you make a session, Gasho now suggests deleting the ones you don’t use.
+  バックグラウンドの処理が実行されているセッションを、作業中と表示するようになりました。: Sessions with a process running in the background are now shown as working.
+  起動時に、フォルダーを信頼するかどうかを確認するようになりました。: When a session starts, you’re now asked whether to trust the folder.
+  プラグインが、回答が終わったときの通知を置き換えられるようになりました。: Plugins can now replace the notification for a finished reply.
+  マシンごとに Codex の状態を確認し、端末画面に表示するようになりました。: The status of Codex is now checked on each machine, and shown on the “Devices” screen.
+  サイドバーの worktree の見出しから、リポジトリを clone できるようになりました。: You can now clone a repository from the worktree heading in the sidebar.
+  日本語の変換を確定する Enter キーで、入力欄の操作が実行される問題を修正しました。: Fixed a problem where the Enter key that confirms Japanese input triggered an action in the message box.
+  Safari でコピーしたファイルが、貼り付けても添付されない問題を修正しました。: Fixed a problem where files copied in Safari weren’t attached when pasted.
+  /clear のあとに、下書きや並び順が失われる問題を修正しました。: Fixed a problem where drafts and the order of items were lost after /clear.
+  プラグインの CSS が、プラグインの外にも適用される問題を修正しました。: Fixed a problem where a plugin’s CSS also applied outside the plugin.
+  会話の表示幅が狭すぎるときは、パネルを会話の上に重ねて表示するようになりました。: When there’s too little width for the conversation, panels now open on top of it.
+  プラグインから、Gasho が起動したセッションを削除できるようになりました。: Plugins can now delete sessions started by Gasho.
+  ホームに、マシンごとのメモリ使用率のメーターが表示されるようになりました。: Home now has a memory usage meter for each machine.
+  Gasho を閉じているときも、通知を押すとそのセッションが開くようになりました。: Clicking a notification now opens its session, even when Gasho is closed.
+  プラグインから送信する前に、モデルと Effort を切り替えられるようになりました。: Plugins can now change the model and Effort before they send a message.
+  プラグインのタブで、Issue・PR の本文の画像と折りたたみを表示するようになりました。: Plugin tabs now show the images and collapsible sections in the text of issues and PRs.
+  プラグインのページの横に、セッションと同じパネルを表示できるようになりました。: The same panels as in a session can now be opened beside a plugin’s page.
+  日本語の変換を取り消す Esc キーで、パネルが閉じる問題を修正しました。: Fixed a problem where the Esc key that cancels Japanese input closed the panel.
+  ホーム画面に追加した Gasho で、通知を受け取れるようになりました。: When you add Gasho to your home screen, it can now send you notifications.
+  ホーム画面に追加したときに、背景が画面の上端まで表示されるようになりました。: When Gasho is added to the home screen, its background now reaches the top edge of the screen.
+  ホームのタイルの列数が、画面の幅に合わせて変わるようになりました。: The number of columns of tiles on Home now adapts to the width of the screen.
+  形式の正しくないリクエストを受信すると、サーバーが停止することがある問題を修正しました。: Fixed a problem where a malformed request sometimes stopped the server.
+  サイドバーのロゴに、Gasho のサイトを開く隠し機能を追加しました。: Added a hidden feature to the logo in the sidebar that opens the Gasho site.
+  設定画面で、実行中の Gasho のバージョンを確認できるようになりました。: The settings screen now shows which version of Gasho is running.
+  サイドバーの worktree を、右クリックメニューからセッションごと削除できるようになりました。: Worktrees in the sidebar can now be deleted together with their sessions from the right-click menu.
+  入力欄で「/」を入力すると、スキルとコマンドの候補が表示されるようになりました。: Typing “/” in the message box now shows suggestions for skills and commands.
+  worktree を、別の分類にドラッグして移動できるようになりました。: You can now drag a worktree into another group.
+  プラグインで、サイドバーの worktree の分類方法を追加できるようになりました。: Plugins can now add ways to group the worktrees in the sidebar.
+  未読の回答がある worktree とセッションに、ベルのアイコンが表示されるようになりました。: Worktrees and sessions with unread replies now have a bell icon.
+  Claude が送信した画像と動画を、会話の中に表示するようになりました。: Images and videos that Claude sends are now shown in the conversation.
+  ブラウザーの画面で会話を読み、メッセージや質問への回答を送信できるようになりました。: You can now read conversations on a screen in the browser, send messages, and answer questions.
+  ホームにタイルを並べ、使用したトークンの量を表示できるようになりました。: You can now arrange tiles on Home, and see how many tokens you’ve used.
+  サイドバーで worktree を選択し、セッションをタブで切り替えられるようになりました。: You can now choose a worktree in the sidebar, and switch between its sessions with tabs.
+  プラグインを、カタログから追加・更新・削除できるようになりました。: Plugins can now be added from the catalog, updated, and deleted.
+  テーマのプラグインで、画面の配色を変更できるようになりました。: Theme plugins can now change the colors of the screen.
+  Gasho サーバーを、端末画面から更新できるようになりました。: You can now update the Gasho server from the “Devices” screen.
+  手動で編集した設定ファイル（daemon を常駐させるためのもの）を、更新時に上書きしなくなりました。: Updates no longer overwrite a settings file you edited by hand (the one that keeps the daemon running).
+  lib/cli.js のないパッケージにも、端末画面から更新できるようになりました。: You can now update from the “Devices” screen to packages without lib/cli.js, too.
+  daemon とプラグインの間でやり取りするメッセージの型定義を、共通のパッケージ（protocol）にまとめました。: The types of the messages between the daemon and plugins are now in one shared package (protocol).
+  セッションのターミナルを、Rust で実装した terminal-host で実行するようになりました。: The terminals of sessions now run in terminal-host, written in Rust.
+  回答の文を選択した位置に、プラグインの部品を表示できるようになりました。: Plugins can now show a component where you select text in a reply.
+  hooks を設定していなくても、Claude の質問に Gasho で回答できるようになりました。: You can now answer Claude’s questions in Gasho even if hooks aren’t set up.
+  エージェントが worktree で作業するときに、別のセッションを起動して指示するようになりました。: When an agent works in a worktree, it now starts another session and gives it the prompt.
+  セッションを、Claude in Chrome と連携して起動できるようになりました。: Sessions can now be started connected to Claude in Chrome.
+  既定のモデルと Effort で、セッションを起動するようになりました。: Sessions now start with the default model and Effort.
+  プラグインが、セッションの回答が終わったときの通知を置き換えられるようになりました。: Plugins can now replace the notification shown when a session’s reply is finished.
+  Claude Code の一時フォルダーを、不要になった時点で削除するようになりました。: Claude Code’s temporary folders are now deleted once they’re no longer needed.
+  更新後の daemon が起動してすぐに終了した場合に、前のバージョンに戻すようになりました。: If the daemon ends right after starting from an update, it now goes back to the previous version.
+  /clear のあとも、同じセッションとして扱うようになりました。: A session now stays the same session after /clear.
+  権限の確認に、別の呼び出しへの回答が送信されることがある問題を修正しました。: Fixed a problem where a permission request sometimes got the answer to a different call.
+  セッションの状態を Claude Code のファイルから読み取り、作業中の状態がすぐに表示されるようになりました。: The status of a session is now read from Claude Code’s files, so you can see right away that it’s working.
+  プラグインの設定の変更が、すぐに反映されるようになりました。: Changes to a plugin’s settings now take effect right away.
+  セッションの名前を変更したときの /rename とその結果を、会話に表示しないようになりました。: The /rename sent when you rename a session, and its result, are no longer shown in the conversation.
+  コマンドで worktree とセッションを削除できるようになりました。整理用のスキルも追加しています。: You can now delete worktrees and sessions with a command. A skill for tidying them up has been added, too.
+  取得に失敗したプラグインを、次に一覧を取得するときに再取得するように修正しました。: Plugins that couldn’t be fetched are now fetched again the next time the list is loaded.
+  gasho-daemon session で、セッションの起動・入力・一覧表示ができるようになりました。: With gasho-daemon session, you can now start sessions, send input to them, and list them.
+  長い会話をさかのぼると、daemon の処理が停止する問題を修正しました。: Fixed a problem where scrolling back through a long conversation stopped the daemon.
+  ブラウザーで開いたほかのページからのリクエストを拒否するように修正しました。: Requests from other pages open in the browser are now rejected.
+  登録するリポジトリを、検索して選択できるようになりました。: You can now search for the repository you want to register, and choose it.
+  登録したリポジトリの worktree がサイドバーにすべて表示され、リポジトリで絞り込めるようになりました。: All worktrees of the repositories you registered now appear in the sidebar, and you can filter them by repository.
+  gasho-daemon を、Gasho の画面から更新できるようになりました。: gasho-daemon can now be updated from the Gasho screen.
+  hooks を使わない権限の確認にも、Gasho から回答できるようになりました。: Permission requests that don’t use hooks can now be answered from Gasho, too.
+  Gasho の外で開いた会話を終了し、Gasho で開き直せるようになりました。: You can now close conversations opened outside Gasho, and reopen them in Gasho.
+  バックグラウンドで実行中の処理を一覧で表示し、Gasho から停止できるようになりました。: Processes running in the background are now listed, and you can stop them from Gasho.
+  サイドバーに worktree を表示し、選択した worktree のセッションをタブで切り替えられるようになりました。: The sidebar now shows your worktrees, and you can switch between the sessions of the one you choose with tabs.
+  過去の会話を開き直せるようになりました。: Past conversations can now be reopened.
+  コンテキストと使用量の上限を、ステータスラインから取得するようになりました。: The limits on context and usage are now read from the status line.
+  プラグインから同じ問い合わせがあった場合に、保存した結果を返すようになりました。: When plugins make the same request again, the saved result is now returned.
+  プラグインから、Gasho のセッションを開いたり起動したりできるようになりました。: Plugins can now open and start Gasho sessions.
+  プラグインで機能を追加できるようになり、GitHub の Issue と PR の機能をプラグインに移しました。: Plugins can now add features, and the features for GitHub issues and PRs have moved into a plugin.
+  パスに「$」が含まれていると、セッションを起動できない問題を修正しました。: Fixed a problem where a session couldn’t be started if the path contained “$”.
+  Gasho から、Claude の質問に回答し、計画を承認できるようになりました。: You can now answer Claude’s questions and approve its plans from Gasho.
+  zellij を使わずに、daemon がセッションを実行するようになりました。: The daemon now runs sessions itself, without zellij.
+  長い回答が途中で途切れる問題を修正しました。: Fixed a problem where long replies were cut off partway.
+  Gasho から起動したセッションに、ブラウザーの画面から入力できるようになりました。: You can now send input from a screen in the browser to sessions started from Gasho.
+  登録コードで端末を登録し、同じネットワークのブラウザーから使えるようになりました。: You can now register a device with a registration code, and use Gasho from a browser on the same network.
+  入力欄でモデルと Effort を選択し、ファイルを添付できるようになりました。: You can now choose the model and Effort in the message box, and attach files.
+  daemon を再起動しても、セッションが停止しないようになりました。: Restarting the daemon no longer stops the sessions.

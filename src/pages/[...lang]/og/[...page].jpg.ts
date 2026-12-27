@@ -7,22 +7,23 @@ import { changelog } from "../../../components/changelog/releases";
 import { docs } from "../../../components/docs/pages";
 import { questions } from "../../../components/faq/questions";
 import { plugins } from "../../../components/plugins/catalog";
-import { everyLanguage, has, language } from "../../../languages";
+import { everyLanguage, has, language, written } from "../../../languages";
 import { image } from "../../../og/image";
 import { type Card, pages, rows } from "../../../og/pages";
 import { pictures } from "../../../og/plugins";
 import { phrases } from "../../../phrases";
 import { text } from "../../../texts";
 
-/** A title on lines of up to eight letters, broken between phrases. */
+/** A title on lines of up to eight letters, broken between phrases, or between words where these have spaces. */
 const lines = (title: string) => {
 	const all = [""];
+	const spaced = language().id !== written;
 	const long = (text: string) => [...text].reduce((sum, letter) => sum + (letter < "\u0100" ? 0.55 : 1), 0);
 	for (const part of phrases(title)
 		.replaceAll("&nbsp;", " ")
-		.split(/<wbr>|(?<=[a-z]) (?=[A-Z0-9])/)) {
+		.split(spaced ? " " : /<wbr>|(?<=[a-z]) (?=[A-Z0-9])/)) {
 		const last = all.length - 1;
-		const joined = [all[last], part].filter(Boolean).join(/[a-z]$/.test(all[last] ?? "") ? " " : "");
+		const joined = [all[last], part].filter(Boolean).join(spaced || /[a-z]$/.test(all[last] ?? "") ? " " : "");
 		if (all[last] && long(joined) > 8) all.push(part);
 		else all[last] = joined;
 	}

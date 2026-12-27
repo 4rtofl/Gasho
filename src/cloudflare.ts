@@ -4,7 +4,8 @@
 
 import { readFileSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
-import { addressOf, fileOf, nearest, rootOf, shown, written } from "./languages.ts";
+import { leads } from "./docs.ts";
+import { addressOf, fileOf, rootOf, shown, written } from "./languages.ts";
 
 /** Gives the other languages what Cloudflare serves: their page for an address without one, and public/_redirects. */
 export const cloudflare = (): AstroIntegration => ({
@@ -15,7 +16,11 @@ export const cloudflare = (): AstroIntegration => ({
 			const redirects = new URL("_redirects", dir);
 			const lines = readFileSync(redirects, "utf8").matchAll(/^(\/\S*)( +)(\/\S*)(.*)$/gm);
 			const all = [...lines].flatMap(([, from = "", space, to = "", status]) =>
-				others.map(({ id }) => addressOf(id, from) + space + addressOf(nearest(to, id), to) + status),
+				others.map(({ id }) => {
+					const [path = "", heading] = to.split("#");
+					const there = leads(path, heading, id);
+					return `${addressOf(id, from)}${space}${there.path}${there.slug && `#${there.slug}`}${status}`;
+				}),
 			);
 			if (all.length > 0) writeFileSync(redirects, `${all.join("\n")}\n`, { flag: "a" });
 			for (const { id } of others) {

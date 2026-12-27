@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { text } from "../../texts.ts";
+import { onScreen, text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
 import { reading } from "../film/script.ts";
@@ -46,8 +46,8 @@ const troubles: {
 		first: text("docs-trouble-doctor"),
 		run: "gasho-daemon doctor",
 		look: [
-			{ bad: text("docs-trouble-machine-unknown"), so: text("docs-trouble-machine-unknown-so") },
-			{ bad: text("docs-trouble-machine-server"), so: text("docs-trouble-machine-server-so") },
+			{ bad: onScreen("docs-trouble-machine-unknown"), so: text("docs-trouble-machine-unknown-so") },
+			{ bad: onScreen("docs-trouble-machine-server"), so: text("docs-trouble-machine-server-so") },
 			{ bad: "! daemon", so: text("docs-trouble-machine-daemon") },
 		],
 		href: "#マシンがオフラインのまま",
@@ -60,7 +60,7 @@ const troubles: {
 		run: "gasho-daemon doctor",
 		look: [
 			{ bad: "✗ Claude Code", so: text("docs-trouble-session-claude") },
-			{ bad: text("docs-trouble-session-terminals"), so: text("docs-trouble-session-terminals-so") },
+			{ bad: onScreen("docs-trouble-session-terminals"), so: text("docs-trouble-session-terminals-so") },
 			{ bad: text("docs-trouble-session-none"), so: text("docs-trouble-session-none-so") },
 		],
 		href: "#セッションが起動しない",
@@ -83,11 +83,11 @@ const troubles: {
 		name: text("docs-trouble-update"),
 		stops: [1, 2],
 		first: text("docs-trouble-update-first"),
-		run: text("docs-trouble-update-run"),
+		run: onScreen("docs-trouble-update-run"),
 		look: [
-			{ bad: text("docs-trouble-update-left"), so: text("docs-trouble-update-left-so") },
-			{ bad: text("docs-trouble-update-unread"), so: text("docs-trouble-update-unread-so") },
-			{ bad: text("docs-trouble-update-back"), so: text("docs-trouble-update-back-so") },
+			{ bad: onScreen("docs-trouble-update-left"), so: text("docs-trouble-update-left-so") },
+			{ bad: onScreen("docs-trouble-update-unread"), so: text("docs-trouble-update-unread-so") },
+			{ bad: onScreen("docs-trouble-update-back"), so: text("docs-trouble-update-back-so") },
 		],
 		href: "#更新できない",
 	},

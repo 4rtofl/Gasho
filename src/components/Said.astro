@@ -1,0 +1,21 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A text of docs/ or of the change log. Where the language of the page does not have it yet, it is there in Japanese:
+// marked for the browser, which reads and draws it as such, and for the reader (`marked`), unless it is in a link, where
+// middleware.ts says it.
+import { language } from "../languages.ts";
+import { inOther } from "../texts.ts";
+
+interface Props {
+	text: string;
+	/** The language that it is in. */
+	id: string;
+	marked?: boolean;
+}
+const { text, id, marked } = Astro.props;
+---
+
+{id === language().id ? text : <><span lang={id}>{text}</span>{marked && <small>{inOther(id)}</small>}</>}

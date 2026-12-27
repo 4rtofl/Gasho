@@ -71,7 +71,7 @@ const limits = [
 						<>
 							<div class="repository"><ChevronDown />{name}<Plus /></div>
 							{worktrees.map(({ name, state, open }) => (
-								<div class:list={["row", { open }]}>{state === "bell" ? <Bell /> : <i class={state} />}{name}{state === "bell" && <em>{text("app-confirm")}</em>}</div>
+								<div class:list={["row", { open }]}>{state === "bell" ? <Bell /> : <i class={state} />}<span data-cut="end: one line, as in the app">{name}</span>{state === "bell" && <em>{text("app-confirm")}</em>}</div>
 							))}
 						</>
 					))
@@ -216,7 +216,16 @@ const limits = [
 		--icon: 14;
 		color: #fe9a00;
 	}
+	.row span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	/* In Japanese the mark after it is short. */
+	.row span:lang(ja) {
+		flex: none;
+	}
 	.row em {
+		flex: none;
 		margin-left: auto;
 		padding: 0 calc(5 * var(--u));
 		border-radius: calc(5 * var(--u));

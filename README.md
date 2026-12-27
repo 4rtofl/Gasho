@@ -21,7 +21,7 @@ npm run dev           # http://localhost:4321 で開く。保存すると表示�
 npm run build         # dist/ に出力する
 npm run check         # 書式（Biome）と型を検査する
 npm run compare       # サイトの値を、公開中の Gasho のコードやファイルと比べ、Issue が閉じた文を表示する
-npm run translations  # 訳のない文と、日本語が変わった文の数を、言語ごとに表示する
+npm run translations  # 訳のない文・Docs・Change log と、日本語が変わった訳の数を、言語ごとに表示する
 npm run widths        # dist/ のページを Chrome で開き、枠からはみ出した文を表示する
 ```
 
@@ -41,10 +41,10 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
 | その他のページ                            | `src/pages/[...lang]/<ページ名>.astro` と、図の `src/components/<ページ名>/`（`how-it-works` の図は `how/`）。文は `src/locales/ja/<ページ名>.ftl`                                                                 |
 | 図に表示する架空の worktree・PR・マシン   | `src/components/home/sample.ts`。すべての図で共通                                                                                                                                                                  |
 | よくある質問                              | `src/locales/ja/faq.ftl`。書き方は「[サイトの文を編集する](#サイトの文を編集する)」を参照。質問の順番は `src/components/faq/questions.ts`                                                                          |
-| Docs                                      | `docs/`。書き方は「[Docs を編集する](#docs-を編集する)」を参照                                                                                                                                                     |
-| エージェント向けの一覧                    | `src/pages/[...lang]/llms.txt.ts`。Docs の一覧は `docs/` から生成し、Markdown も `/docs/<ファイル名>.md` で配信する                                                                                                |
+| Docs                                      | `docs/`（日本語）と `docs/en/`（英語）。書き方は「[Docs を編集する](#docs-を編集する)」を参照                                                                                                                      |
+| エージェント向けの一覧                    | `src/pages/[...lang]/llms.txt.ts`。Docs の一覧は `docs/` から生成し、Markdown も `/docs/<ファイル名>.md` と `/en/docs/<ファイル名>.md` で配信する                                                                  |
 | 検索で見つからない語                      | `src/components/docs/search.ts` の `also` に言い換えを追加する                                                                                                                                                     |
-| Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
+| Change log                                | `src/data/changelog.yaml`、英語の文は `src/locales/en/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                   |
 | プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-<ID>.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
 | プラグインを作る手順のコード              | `samples/requests/`。`/plugins/make/` と `docs/plugins.md` は、このファイルを読んで表示する。変更すると、CI がビルドして確かめる。日本語の文は `plugins-make.ftl` と同じにする（違うとビルドが失敗する）           |
@@ -90,7 +90,8 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
 `astro.config.ts` から次の処理を呼び出し、生成した HTML を加工しています。文章を編集するときに、改行位置やフォントを意識する必要はありません。
 
 - `src/locales.ts`：`src/locales/` の識別子が、ない・使われていない・重なっている場合に、直すファイルと行を表示し、ビルドを失敗させる。公開している言語では、訳のない文と、日本語が変わったあとに直していない訳も調べる
-- `src/sentences.ts`：Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
+- `src/docs.ts`：Docs の見出しへのリンクを、その言語の Docs の見出しに変える。訳した Docs の見出しの数と順番は、`src/locales.ts` が日本語と比べる
+- `src/sentences.ts`：日本語の Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/phrases.ts`：日本語のページで、見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
 - `src/cloudflare.ts`：`public/_redirects` の転送と、見つからないページ（404）を、ほかの言語にも用意する
 - `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる
@@ -98,8 +99,8 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
   - ほかのコンポーネントの要素に当たる CSS と、どの要素にも当たらない CSS（`src/selectors.ts` が、生成した HTML と照らし合わせる）
   - 動く図の場面（`press` と `look`）が指す `data-spot` が、図の中にない
   - 同じページに、中身の違う `@keyframes` や、同じ `id`・選択肢の `name` が 2 つある
-- `src/sections.ts`：日本語の各ページのセクションを Docs の検索対象に追加する
-- `src/finds.ts`：Docs とトラブルシューティングの検索で、よく使われる語の結果が 2 件目までに出ない場合に、語と結果を表示し、ビルドを失敗させる
+- `src/sections.ts`：各ページのセクションを、その言語の Docs の検索対象に追加する
+- `src/finds.ts`：Docs とトラブルシューティングの検索で、よく使われる日本語と英語の語の結果が 2 件目までに出ない場合に、語と結果を表示し、ビルドを失敗させる
 - `src/fonts.ts`：使用する文字だけを含むフォントを生成し、ページごとに埋め込む。日本語のフォントは、日本語のページにだけ入れる。太さは 400 から 700 まで使える。`npm run dev` では、npm のフォントをそのまま使う
 
 ### コンポーネントを使うとき
@@ -120,6 +121,7 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
    - 「Issue が閉じたので、見直す文」は、`src/locales/ja/` の文を今の Gasho に合わせて直し、上の行の `@until` を消す。準備中のプラグインの Issue の場合は、「[対応状況が変わったら](#対応状況が変わったら)」を参照
 3. `npm run build` を実行する。Docs に前の値が残っていると、直すファイルと行が表示される
 4. 画面の文言や動作が変わった場合は、「[手動で更新する数値](#手動で更新する数値)」の表と、Docs の「アプリの基本操作」「トラブルシューティング」を見直す
+5. 日本語を直した文と Docs は、英語も直す。直していない訳は `npm run check` が表示する
 
 GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=$(gh auth token) npm run compare` で実行します。
 
@@ -154,7 +156,7 @@ download-hub-done = <code>it answers on port { $hubPort }</code> と表示され
 
 ### 訳を足す・直す
 
-日本語のページは `/customize/`、英語のページは `/en/customize/` のように、`src/pages/[...lang]/` の 1 つのファイルから、公開している言語の数だけページを生成します。Docs・Change log・`/gasho/` は日本語だけです。ほかの言語のページからリンクすると、リンクに「(Japanese)」のように言語の名前が付きます。
+日本語のページは `/customize/`、英語のページは `/en/customize/` のように、`src/pages/[...lang]/` の 1 つのファイルから、公開している言語の数だけページを生成します。`/gasho/` は日本語だけです。ほかの言語のページから日本語だけのページへリンクすると、リンクに「(Japanese)」のように言語の名前が付きます。Docs と Change log の訳は、`.ftl` とは別のファイルに書きます（「[Docs の訳](#docs-の訳)」と「[Change log の訳](#change-log-の訳)」を参照）。
 
 1. [用語集](src/locales/glossary.md)と、その言語の `src/locales/<言語>/glossary.md` があれば、両方を読みます
 2. `src/locales/<言語>/` に、`src/locales/ja/` と同じファイル名・同じ識別子で訳を書きます。フォルダーの名前は `src/locales/languages.json` の `id` です。`npm run translations en` で、英語の訳のない文がすべて表示されます
@@ -179,6 +181,16 @@ download-hub-done = <code>it answers on port { $hubPort }</code> と表示され
 - `<!-- sample: src/lib.rs -->` と書いた箇所に、`samples/requests/` のファイルの中身が表示されます。GitHub では表示されないため、ファイルへのリンクも書きます
 - クイックスタートの手順の番号と名前は、ダウンロードのページと同じにします。違う場合は、ビルドが失敗します（`src/sentences.ts`）
 - コードは 1 行 70 文字以内にします。コマンドの説明は、行の右側ではなく上の行に `#` で書きます。スマートフォンの幅では、右側の説明が次の行に折り返されるためです
+
+### Docs の訳
+
+英語の Docs は `docs/en/` に、日本語と同じファイル名で書きます。言語を足すときも、`docs/<言語>/` を作ります。
+
+- **訳を足す**：見出しの数・深さ・順番を、日本語と同じにします。ページや `.ftl` にある `/docs/usage/#更新する` のようなリンクが、同じ順番の見出しに自動でつながるためです。書いたら `npm run translations` を実行し、`translated-from.txt` も一緒にコミットします
+- **訳のないページ**：ほかの言語のページからは、「(Japanese)」の印を付けて日本語のページにリンクします。公開は止まらないので、訳は後から追加できます
+- **日本語の Docs を変えたとき**：訳のあるページは、訳も同じ PR で直します。直すまで、`npm run check` と `npm run build` が、ファイルと節の名前を表示して止まります。訳がそのまま合う場合は、`npm run translations -- --still-fits 'docs/usage.md#更新する'` を実行します
+- **リンク**：訳した Docs の中では、`[Using the app](usage.md#update)` のように、その言語の見出しを書きます。訳のないページへのリンクは `../usage.md#更新する` と書きます。サイトのページへのリンクは `https://gasho.app/en/plugins/` のように、言語を入れて書きます
+- **アプリの画面の名前**：アプリの画面は日本語なので、`“Register (登録する)”` のように、英語の後に画面の文字を添えます。エラーのメッセージの見出しは、`「…」 (英語の意味)` と書きます
 
 ## Change log にバージョンを追加する
 
@@ -216,6 +228,19 @@ v1.122:
 - Gasho Canary だけに含まれる変更は、`in` を `Gasho Canary` にします
 - `npm run unlisted` は、そのバージョン以降の `refs` に親の Issue か PR の番号がある変更を、記載済みとして扱います。利用者に見える変化がない変更は、`internal` の `refs` に番号を書くと、次から表示されません
 - 使用できる値と文字数は `src/content.config.ts` で定義しています。合わない場合は、ビルドが失敗します
+
+### Change log の訳
+
+バージョン・日付・作成者・Issue の番号は `src/data/changelog.yaml` だけに書き、英語の文は `src/locales/en/changelog.yaml` に書きます。日本語の文をそのまま左に、訳を右に書きます。
+
+```yaml
+summaries: # 一覧に表示する文。64 文字まで
+  アプリ内で更新できるように: Update from inside the app
+changes: # added と fixed の text
+  応答を待つ間に接続が切れると、入力した文が消える問題を修正しました。: Fixed your text being lost when the connection dropped while waiting for a response.
+```
+
+訳のない文は、英語のページに「(Japanese)」の印を付けて日本語で表示します。公開は止まりません。`npm run translations en` で、訳のない文と、日本語が変わって使われなくなった訳を表示します。
 
 ## デプロイ
 

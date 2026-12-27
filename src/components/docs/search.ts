@@ -34,13 +34,13 @@ const also: Record<string, string[]> = {
 	設定ファイル: [".env"],
 	スマホ: ["スマートフォン"],
 	携帯: ["スマートフォン"],
-	iphone: ["スマートフォン"],
-	android: ["スマートフォン"],
+	iphone: ["スマートフォン", "phone"],
+	android: ["スマートフォン", "phone"],
 	リモート: ["外部から"],
 	外から: ["外部から"],
 	自動化: ["自動処理"],
-	reactions: ["自動処理"],
-	reaction: ["自動処理"],
+	reactions: ["自動処理", "automation"],
+	reaction: ["自動処理", "automation"],
 	きっかけ: ["トリガー"],
 	拡張: ["プラグイン"],
 	価格: ["料金", "無料"],
@@ -122,6 +122,59 @@ const also: Record<string, string[]> = {
 	server: ["サーバー"],
 	hub: ["gasho-hub"],
 	daemon: ["gasho-daemon"],
+	// In the English pages. What has a space in it is looked for as one word.
+	"get started": ["quickstart"],
+	"getting started": ["quickstart"],
+	"how to use": ["using the app"],
+	setup: ["install", "quickstart"],
+	delete: ["remove", "uninstall"],
+	erase: ["remove", "uninstall"],
+	upgrade: ["update"],
+	phone: ["claude app"],
+	mobile: ["phone"],
+	smartphone: ["phone"],
+	registration: ["register"],
+	login: ["log in"],
+	"log in": ["login"],
+	"sign in": ["log in"],
+	logout: ["log out"],
+	"log out": ["logout"],
+	theme: ["colors"],
+	themes: ["colors"],
+	"dark mode": ["colors"],
+	font: ["text size"],
+	approve: ["allow", "permission"],
+	approval: ["permission", "approve"],
+	permission: ["allow"],
+	interrupt: ["stop"],
+	cancel: ["stop"],
+	pause: ["stop"],
+	queue: ["while it’s working"],
+	team: ["share", "several people"],
+	backup: ["another machine", "where files are"],
+	migrate: ["another machine", "move"],
+	downgrade: ["earlier version"],
+	rollback: ["earlier version"],
+	cost: ["usage", "pricing"],
+	price: ["pricing", "free"],
+	quota: ["limit"],
+	privacy: ["developers"],
+	security: ["encrypt", "route"],
+	token: ["usage"],
+	remote: ["tailscale", "outside your"],
+	schedule: ["automation"],
+	trigger: ["automation"],
+	extension: ["plugin"],
+	crash: ["doesn’t start", "doesn’t open"],
+	slow: ["memory"],
+	log: ["journalctl"],
+	firewall: ["connects to"],
+	history: ["past conversations", "record"],
+	release: ["change log"],
+	demo: ["try"],
+	examples: ["example prompts"],
+	branch: ["fork"],
+	english: ["language"],
 };
 
 /** The same text with its katakana as hiragana, which people type for one another. */
@@ -138,9 +191,21 @@ const alone = byKana({
 	インストール: "(?<!アン)インストール",
 	install: "(?<!un)install",
 	hub: "(?<!git)hub",
+	session: "(?<!conver)session",
+	port: "(?<![a-z])port",
+	mac: "(?<![a-z])mac(?!h)",
+	log: "(?<![a-z]|change )log(?!s? ?in|s? ?out|ged)",
 });
+/** An English word with an end that changes, "updates", finds it with the others too: "updating". But "theme" not "them". */
+function inflected(word: string) {
+	const [, stem, end = ""] = /^([a-z]{4,}?)(ies|ing|ed|es|e|s|y)$/i.exec(word) ?? [];
+	return (
+		stem && `${stem.replace(/([dgmnpt])\1$/i, "$1$1?")}(?:ies|ing|ed|es|e|s|y)${/^(?:ing|ed|s)$/i.test(end) ? "?" : ""}`
+	);
+}
 const literal = (text: string) =>
 	alone.get(hiragana(text)) ??
+	inflected(text) ??
 	text
 		.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 		.replace(joints, "\\s?")
@@ -187,16 +252,18 @@ export function mark(text: string, words: string[]) {
 
 function around(text: string, words: string[]) {
 	const first = Math.min(...words.map((word) => text.search(finder(word))).filter((at) => at >= 0));
-	if (!Number.isFinite(first)) return text.slice(0, 90);
+	// Latin letters are half as wide.
+	const long = /[ぁ-んァ-ヶ]/.test(text) ? 90 : 160;
+	if (!Number.isFinite(first)) return text.slice(0, long);
 	// From the start of the sentence, when that is near.
-	const sentence = text.lastIndexOf("。", first) + 1;
+	const sentence = /^.*(?:。|[.?!] )/s.exec(text.slice(0, first))?.[0].length ?? 0;
 	const from = first - sentence < 40 ? sentence : first - 24;
-	return `${from > 0 && from !== sentence ? "…" : ""}${text.slice(from, from + 90).trim()}${from + 90 < text.length ? "…" : ""}`;
+	return `${from > 0 && from !== sentence ? "…" : ""}${text.slice(from, from + long).trim()}${from + long < text.length ? "…" : ""}`;
 }
 
-const features = /^\/(?:docs\/)?(?:automations|(?:published-)?plugins|screen|iphone)\//;
+const features = /^(?:\/[a-z-]+)?\/(?:docs\/)?(?:automations|(?:published-)?plugins|screen|iphone)\//;
 /** Whether a part is about one feature or one message, and comes after those about all of Gasho. */
-const narrow = ({ href, heading }: Part) => features.test(href) || heading?.startsWith("「");
+const narrow = ({ href, heading }: Part) => features.test(href) || /^[「“]/.test(heading ?? "");
 
 /** Every part that has the words, or at least so many of them, the best first: of all, one whose heading is what is typed. */
 function rank(parts: Part[], words: string[], typed: string, least = words.length) {
@@ -223,7 +290,7 @@ function rank(parts: Part[], words: string[], typed: string, least = words.lengt
 			// The beginning of a page is about all of it, and all the more when nothing but its title is typed.
 			if (!part.heading) score += part.page.toLowerCase() === typed ? 2 : 1;
 			// A question answers more than its heading asks.
-			if (!asked && part.href.startsWith("/faq/#")) score += 3;
+			if (!asked && part.href.includes("/faq/#")) score += 3;
 			return { part, words, score: has < least ? 0 : score };
 		})
 		.filter(({ score }) => score > 0)
@@ -235,8 +302,9 @@ export function search(parts: Part[], typed: string, most = 8): Found[] {
 		.normalize("NFKC")
 		.trim()
 		.toLowerCase()
+		.replaceAll("'", "’")
 		.replace(/(?<=\d)\s+(?=[ぁ-んァ-ヶ一-龠])/g, "");
-	const words = all.split(/\s+/).filter(Boolean);
+	const words = others.has(hiragana(all)) ? [all] : all.split(/\s+/).filter(Boolean);
 	if (words.length === 0) return [];
 	const ranked = rank(parts, words, all);
 	const cuts = words.flatMap(cut);

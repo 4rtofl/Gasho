@@ -1,0 +1,72 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The top of a page about one plugin, or about making one: the way back over the name, and beside it what it does, with
+// what else is to say there in the default slot.
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import { text } from "../../texts.ts";
+
+interface Props {
+	name: string;
+	lead: string;
+}
+const { name, lead } = Astro.props;
+---
+
+<div class="plugin-head">
+	<div>
+		<p class="back"><a href="/plugins/"><ArrowLeft size={15} /><span>{text("plugins-back")}</span></a></p>
+		<h1 class={name.length > 16 ? "long" : undefined}>{name}</h1>
+	</div>
+	<div>
+		<p class="lead">{lead}</p>
+		<slot />
+	</div>
+</div>
+
+<style>
+	.plugin-head {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 16px 40px;
+		align-items: end;
+		/* With two lines of .lead: the film begins at one place on every page. */
+		min-height: 182px;
+		padding: 20px 0 32px;
+	}
+	/* On one line, too, beside the words. */
+	.long {
+		font-size: clamp(31px, 3.9vw, 50px);
+		line-height: 1.464;
+	}
+	.back {
+		font-size: 14px;
+	}
+	.back a {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.back a:hover {
+		text-decoration: underline 1px;
+		text-underline-offset: 5px;
+	}
+	.lead {
+		font-size: 20px;
+		font-weight: 560;
+		line-height: 1.7;
+		text-wrap: balance;
+	}
+	@media (max-width: 860px) {
+		.plugin-head {
+			grid-template-columns: minmax(0, 1fr);
+			min-height: 0;
+			padding: 20px 0 24px;
+		}
+		.lead {
+			font-size: 17px;
+		}
+	}
+</style>

@@ -21,7 +21,7 @@ const places = [
 		<h1 set:html={html("not-found-heading")} />
 		<p>{text("not-found-why")}</p>
 		<a class="button" href="/">{text("not-found-top")}</a>
-		<ul>
+		<ul class="text-links">
 			{places.map(([name, href, about]) => <li><a href={href}>{name}</a><span>{about}</span></li>)}
 		</ul>
 	</div>
@@ -86,11 +86,6 @@ const places = [
 	li a {
 		width: fit-content;
 		font-weight: 600;
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	li a:hover {
-		text-decoration-color: currentColor;
 	}
 	li span {
 		color: var(--ink-soft);

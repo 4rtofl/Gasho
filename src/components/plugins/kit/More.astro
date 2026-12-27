@@ -15,26 +15,19 @@ interface Props {
 const { title, says, links = [] } = Astro.props;
 ---
 
-<section class="more-of">
+<section>
 	<SectionHead links={links}>{title}<Fragment slot="says">{says}</Fragment></SectionHead>
 	<div class="figure"><slot /></div>
 </section>
 
 <style>
-	.more-of {
-		margin-top: 112px;
-	}
-	.figure {
-		margin-top: 36px;
-	}
-
 	/* Two things side by side, each with a heading below its picture. */
-	.more-of :global(.sides) {
+	.figure :global(.sides) {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 40px 38px;
 	}
-	.more-of :global(.sides h3) {
+	.figure :global(.sides h3) {
 		margin-top: 16px;
 		font-size: 17px;
 		font-weight: 640;
@@ -42,14 +35,8 @@ const { title, says, links = [] } = Astro.props;
 	}
 
 	@media (max-width: 860px) {
-		.more-of :global(.sides) {
+		.figure :global(.sides) {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		.more-of {
-			margin-top: 72px;
-		}
-		.figure {
-			margin-top: 26px;
 		}
 	}
 </style>

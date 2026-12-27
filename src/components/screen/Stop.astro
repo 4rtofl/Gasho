@@ -31,13 +31,13 @@ const systems = [
 	<h3>{text("screen-computer")}</h3>
 	<div class="both">
 		<div class="keys" aria-live="polite">
-			{systems.map(({ id, name, keys }) => <p data-computer={id}><strong>{name}</strong>{keys.map((key, i) => <>{i > 0 && <span>+</span>}<kbd>{key}</kbd></>)}</p>)}
+			{systems.map(({ id, name, keys }) => <p data-computer={id}><strong class="visually-hidden">{name}</strong>{keys.map((key, i) => <>{i > 0 && <span>+</span>}<kbd>{key}</kbd></>)}</p>)}
 		</div>
 		<div class="computer">
 			<Computer why={text("screen-stopped")}><Hand size={18} /></Computer>
 		</div>
 		<div class="touch" aria-live="polite">
-			{systems.map(({ id, name, touch }) => <p data-computer={id}><strong>{name}</strong><Mouse size={20} /><span>{touch}</span></p>)}
+			{systems.map(({ id, name, touch }) => <p data-computer={id}><strong class="visually-hidden">{name}</strong><Mouse size={20} /><span>{touch}</span></p>)}
 		</div>
 	</div>
 </div>
@@ -94,10 +94,6 @@ const systems = [
 	.stop:has([value="windows"]:checked) [data-computer="windows"],
 	.stop:has([value="linux"]:checked) [data-computer="linux"] {
 		visibility: visible;
-	}
-	strong {
-		position: absolute;
-		clip-path: inset(50%);
 	}
 	/* All of them alike: it takes the four together. */
 	kbd {

@@ -3,22 +3,20 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import PageHead from "../../components/PageHead.astro";
 import { howMany } from "../../components/plugins/catalog.ts";
 import List from "../../components/plugins/List.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
-import { text } from "../../texts.ts";
+import { html, text } from "../../texts.ts";
 
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 ---
 
 <Page title={`${text("pages-plugins")} — Gasho`} description={text("plugins-about")}>
-	<article class="wrap" data-phrases>
-		<div class="intro">
-			<h1>{text("pages-plugins")}</h1>
-			<p class="lead">{text("plugins-lead")}{howMany()}</p>
-		</div>
+	<article class="wrap sections" data-phrases>
+		<PageHead heading={html("pages-plugins")}><p>{text("plugins-lead")}{howMany()}</p></PageHead>
 
 		<List />
 
@@ -30,30 +28,3 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 		</section>
 	</article>
 </Page>
-
-<style>
-	.intro {
-		padding: 40px 0 72px;
-	}
-	.lead {
-		margin-top: 14px;
-		font-size: 18px;
-		line-height: 1.8;
-	}
-
-	#make {
-		padding: 132px 0 140px;
-	}
-
-	@media (max-width: 860px) {
-		.intro {
-			padding: 28px 0 40px;
-		}
-		.lead {
-			font-size: 16px;
-		}
-		#make {
-			padding: 80px 0 96px;
-		}
-	}
-</style>

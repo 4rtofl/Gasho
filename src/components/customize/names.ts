@@ -15,9 +15,8 @@ export const themes = (names = themeNames()) => values.themes.map((theme) => ({ 
 
 const pluginTexts = () => ({
 	"word-meaning": { name: "Word Meaning", does: text("home-plugins-meaning-does") },
-	"github-implement": { name: "GitHub Implement", does: text("customize-parts-pulls") },
-	"remote-control-shell": { name: "Remote Control Shell", does: text("customize-parts-shell") },
-	kanban: { name: text("app-board"), does: text("customize-parts-board") },
+	"just-chat": { name: "Just Chat", does: text("home-plugins-chat-does") },
+	"session-list-rewind": { name: "Session List Rewind", does: text("home-plugins-sessions-does") },
 });
 export const plugins = (texts = pluginTexts()) => values.plugins.map((plugin) => ({ ...plugin, ...texts[plugin.id] }));
 

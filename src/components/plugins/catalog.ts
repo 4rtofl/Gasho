@@ -29,11 +29,18 @@ export interface Plugin {
 	begin?: readonly string[];
 	/** What the app asks before it goes in, each with what the plugin does with it. Those with the same share its line. */
 	permissions?: Partial<Record<PermissionId, string>>;
-	/** Its screen shows in the app, too. All that the pages say about the browser comes from this: see `browserOnly`. */
+	/**
+	 * The app shows what it adds. All that the pages say about which plugins one can use comes from this, and `npm run
+	 * compare` finds in the published app whether it holds.
+	 */
 	inApp?: true;
-	/** A theme that the app has without it, to be picked in its settings. Only Gasho in the browser needs the plugin. */
+	/** Until then, the issue of 4rtofl/Gasho.Epic that brings it to the app. */
+	issue?: number;
+	/** A theme that the app has without it, to be picked in its settings. */
 	builtIn?: true;
 }
+/** Each plugin is in the app, or has the issue that brings it there. */
+type Listed = Plugin & ({ inApp: true; issue?: never } | { inApp?: never; issue: number });
 
 /** The letters that the app makes from a name (`monogram` of Gasho.GPUI): "GitHub Review" → "GR", "Git", "GitHub" → "GH", "カンバン" → "カ". */
 export function monogram(name: string) {
@@ -95,6 +102,7 @@ const catalog = perLanguage(() => [
 			"github.write": text("plugins-github-implement-may-write"),
 			process: text("plugins-github-implement-may-run"),
 		},
+		issue: 1687,
 	},
 	{
 		id: "git",
@@ -106,6 +114,7 @@ const catalog = perLanguage(() => [
 		lead: text("plugins-git-lead"),
 		begin: [text("plugins-git-step-open")],
 		gh: true,
+		issue: 1685,
 	},
 	{
 		id: "github",
@@ -117,6 +126,7 @@ const catalog = perLanguage(() => [
 		lead: text("plugins-github-lead"),
 		begin: [text("plugins-github-step-open")],
 		gh: true,
+		issue: 1685,
 	},
 	{
 		id: "kanban",
@@ -134,6 +144,7 @@ const catalog = perLanguage(() => [
 			"session.launch": text("plugins-kanban-may-launch"),
 			process: text("plugins-kanban-may-run"),
 		},
+		issue: 1686,
 	},
 	{
 		id: "github-review",
@@ -156,6 +167,7 @@ const catalog = perLanguage(() => [
 			"files.read": text("plugins-github-review-may-worktrees"),
 			"github.read": text("plugins-github-review-may-read"),
 		},
+		issue: 1687,
 	},
 	{
 		id: "kaimami",
@@ -169,6 +181,7 @@ const catalog = perLanguage(() => [
 		agents: text("plugins-kaimami-agents"),
 		notice: text("plugins-kaimami-notice"),
 		permissions: { "session.ask": text("plugins-kaimami-may-ask") },
+		issue: 1685,
 	},
 	{
 		id: "session-list-rewind",
@@ -178,6 +191,7 @@ const catalog = perLanguage(() => [
 		does: text("plugins-session-list-rewind-does"),
 		use: text("plugins-session-list-rewind-use"),
 		lead: text("plugins-session-list-rewind-lead"),
+		inApp: true,
 	},
 	{
 		id: "remote-control-shell",
@@ -191,6 +205,7 @@ const catalog = perLanguage(() => [
 		permissions: {
 			terminal: text("plugins-remote-control-shell-may-open"),
 		},
+		issue: 1685,
 	},
 	{
 		id: "ok",
@@ -208,6 +223,7 @@ const catalog = perLanguage(() => [
 			"session.read": text("plugins-ok-may-read"),
 			process: text("plugins-ok-may-run"),
 		},
+		issue: 1685,
 	},
 	{
 		id: "word-meaning",
@@ -256,6 +272,7 @@ const catalog = perLanguage(() => [
 		permissions: {
 			process: text("plugins-conversession-may-run"),
 		},
+		issue: 1790,
 	},
 	{
 		id: "ayu-dark",
@@ -281,7 +298,7 @@ const catalog = perLanguage(() => [
 	},
 ]);
 export type PluginId = ReturnType<typeof catalog>[number]["id"];
-export const plugins: () => readonly (Plugin & { id: PluginId })[] = catalog;
+export const plugins: () => readonly (Listed & { id: PluginId })[] = catalog;
 
 /** Its heading in the docs/published-plugins.md that the pages lead to. The themes share one. */
 export const headingOf = ({ id, genre }: Pick<Plugin, "id" | "genre">) =>
@@ -290,7 +307,15 @@ export const headingOf = ({ id, genre }: Pick<Plugin, "id" | "genre">) =>
 		return genre === "themes" ? genres().themes : name.toLowerCase().replaceAll(" ", "-");
 	});
 
-/** The ones that show in the browser only, until 4rtofl/Gasho.Epic#1678. Without any, no page says where a plugin works. */
-export const browserOnly = () => plugins().filter(({ inApp }) => !inApp);
-/** The same for one written in TypeScript, as on /plugins/make/. That issue leaves it out: the app shows the ones in Rust. */
-export const typescriptInApp: boolean = false;
+/** The ones that the app does not show yet. Without any, no page says of a plugin whether one can use it. */
+export const notYet = () => plugins().filter(({ inApp }) => !inApp);
+/** How many of them one can use, in a sentence. */
+export const howMany = () => {
+	const all = plugins().length;
+	const left = notYet().length;
+	if (left === 0) return text("home-plugins-all", { all });
+	return text("home-plugins-some", { inApp: all - left, all });
+};
+/** How to write one whose screen the app shows: 「Rust で書く」 of Gasho.Plugins. /plugins/make/ and docs/plugins.md are about TypeScript still. */
+export const inRust =
+	"https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md#rust-%E3%81%A7%E6%9B%B8%E3%81%8F%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%AE-api-2x";

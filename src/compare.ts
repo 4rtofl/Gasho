@@ -5,7 +5,8 @@
 /**
  * `npm run compare`: reads what facts.ts and catalog.ts say where Gasho has it, in the latest release of each
  * repository, and prints what differs. What cannot be read there any more is printed too, never taken for the same.
- * So are the texts of src/locales/ that were to hold until an Issue closes, and it has.
+ * So are the texts of src/locales/ that were to hold until an Issue closes, and the plugins that an Issue was to bring to
+ * the app, once it has.
  * It asks GitHub, so no build and no check runs it. With a GH_TOKEN it may ask more often.
  */
 
@@ -131,6 +132,8 @@ interface Catalog {
 		genre: string;
 		permissions: string[];
 		wasm?: { permissions?: string[] };
+		/** The tag of its release. */
+		release: string;
 	}[];
 }
 const catalog = once(async (url) => (await (await get(url)).json()) as Catalog);
@@ -168,22 +171,68 @@ for (const { id, name, version, does, genre, permissions = {} } of listed) {
 	);
 }
 
+/** What the app shows by itself, and where in its screen a plugin can add to: what stands there in its code. */
+const drawn = {
+	places: ["Gasho.GPUI/src/plugin_views.rs", /(?<=^pub const PLACES: .*?)\("(\w+)", (?=.*?^\];$)/gms],
+	lists: ["Gasho.GPUI/src/session_list.rs", /^pub const CONTRIBUTES: &str = "(\w+)";$/gm],
+	chat: ["Gasho.GPUI/src/plugin.rs", /\bconst JUST_CHAT: &str = "([a-z\d-]+)";/g],
+	themes: ["Gasho.GPUI/src/ui/theme/builtin.rs", /\bSelf::\w+ => "([a-z\d-]+)",/g],
+} as const;
+async function inCode(what: keyof typeof drawn) {
+	const [path, line] = drawn[what];
+	const found = [...(await read(path)).matchAll(line)].map(([, name = ""]) => name);
+	if (found.length === 0) throw new Error(`${path} に、${what} の行がありません`);
+	return found;
+}
+const inApp = listed.filter(({ inApp }) => inApp);
+checks.push(
+	compare(
+		"アプリで使えるプラグイン（catalog.ts の inApp）",
+		ids(inApp),
+		Object.values(drawn)
+			.map(([path]) => path)
+			.join("・"),
+		async () => {
+			const [places, own] = await Promise.all([
+				Promise.all([inCode("places"), inCode("lists")]).then((found) => found.flat()),
+				Promise.all([inCode("chat"), inCode("themes")]).then((found) => found.flat()),
+			]);
+			const { plugins } = await catalog(url);
+			const shown = await Promise.all(
+				plugins.map(async ({ id, release }) => {
+					if (own.includes(id)) return true;
+					const file = `https://raw.githubusercontent.com/4rtofl/Gasho.Plugins/${release}/${id}/gasho-plugin.json`;
+					const { wasm } = (await (await get(file)).json()) as { wasm?: { contributes?: object } };
+					return Object.keys(wasm?.contributes ?? {}).some((place) => places.includes(place));
+				}),
+			);
+			return [ids(plugins.filter((_, i) => shown[i]))];
+		},
+	),
+);
+
 const issue = once(async (name) => {
 	const [repository, number] = name.split("#");
 	const response = await get(`https://api.github.com/repos/${repository}/issues/${number}`);
 	return (await response.json()) as { state: "open" | "closed"; title: string };
 });
-const waiting = texts.flatMap(({ id, at, source, until }) =>
-	until.map(async (name) => {
-		const text = `${id}（${at}）\n  今の文：${source}\n  Issue ：${name}`;
-		try {
-			const { state, title } = await issue(name);
-			return { as: state, text: `${text} ${title}` };
-		} catch (error) {
-			return { as: "unknown" as const, text: `${text}\n  理由　：${why(error)}` };
-		}
-	}),
-);
+const untils = [
+	...texts.flatMap(({ id, at, source, until }) =>
+		until.map((name) => ({ name, now: `${id}（${at}）\n  今の文：${source}` })),
+	),
+	...listed.flatMap(({ id, issue }) =>
+		issue ? [{ name: `4rtofl/Gasho.Epic#${issue}`, now: `${id} の issue（catalog.ts）\n  今　　：準備中` }] : [],
+	),
+];
+const waiting = untils.map(async ({ name, now }) => {
+	const text = `${now}\n  Issue ：${name}`;
+	try {
+		const { state, title } = await issue(name);
+		return { as: state, text: `${text} ${title}` };
+	} catch (error) {
+		return { as: "unknown" as const, text: `${text}\n  理由　：${why(error)}` };
+	}
+});
 
 const print = (heading: string, all: { text: string }[]) => {
 	if (all.length > 0) console.log(`${heading}\n\n${all.map(({ text }) => text).join("\n\n")}\n`);

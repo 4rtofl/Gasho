@@ -67,12 +67,7 @@ export const themes: { id: "gasho" | "ayu" | "vscode"; colors: Colors }[] = [
 ];
 
 /** The plugins that can be put in and taken out. Each has parts in the window. */
-export const plugins = [
-	{ id: "word-meaning" },
-	{ id: "github-implement" },
-	{ id: "remote-control-shell" },
-	{ id: "kanban" },
-] as const;
+export const plugins = [{ id: "word-meaning" }, { id: "just-chat" }, { id: "session-list-rewind" }] as const;
 
 /** The color of a session at work, until the visitor chooses another. */
 export const working = "#f6339a";

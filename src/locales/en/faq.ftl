@@ -16,11 +16,8 @@ faq-agents-without-claude = You can also use it with Codex alone, but your conve
 faq-agents-more = <a href="/agents/">See how the agents differ</a>
 
 faq-browser-question = Can I use it in a browser?
-faq-browser-answer = Yes. Open <code>http://&lt;Gasho server&gt;:{ $webPort }</code>, and enter a registration code the first time.
-faq-browser-app-first = New features of Gasho itself are added to the app only.{ $browserOnly ->
-        [0] { "" }
-       *[other] { " " }Many of the plugins still work only in the browser version.
-    }
+faq-browser-answer = Not anymore. The browser version has been discontinued, so please use the app.
+faq-browser-more = <a href="/docs/hub-setup/#以前のブラウザー版を止める">See how to stop the old browser version (gasho-web)</a>
 
 faq-phone-question = Can I use it from my phone?
 faq-phone-answer = Yes, you can continue Claude Code sessions in the Claude app on your phone. This needs a paid Claude plan. Gasho’s own iOS app is still a prototype.

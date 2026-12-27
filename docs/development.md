@@ -25,7 +25,7 @@ fork からの PR は受け付けていません。メンバー向けのルー�
 | [Gasho.GPUI](https://github.com/4rtofl/Gasho.GPUI) | アプリ | Rust |
 | [Gasho.Daemon](https://github.com/4rtofl/Gasho.Daemon) | `gasho-daemon` と、アプリやサーバーとの通信メッセージの定義 | Rust |
 | [Gasho.Hub](https://github.com/4rtofl/Gasho.Hub) | Gasho サーバー（`gasho-hub`） | Go |
-| [Gasho.Web](https://github.com/4rtofl/Gasho.Web) | ブラウザーで開く画面（新機能の追加は終了）と、TypeScript のプラグインの SDK | TypeScript・Go |
+| [Gasho.Web](https://github.com/4rtofl/Gasho.Web) | 以前のブラウザー版（提供を終了）と、TypeScript のプラグインの SDK | TypeScript・Go |
 | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) | 公開しているプラグインと、Rust の SDK | TypeScript・Rust |
 | [Gasho.Installer](https://github.com/4rtofl/Gasho.Installer) | インストーラー | Rust |
 | [Gasho.Senju](https://github.com/4rtofl/Gasho.Senju) | エージェントがパソコンの画面を操作するためのプログラム（`gasho-senju`） | Rust |

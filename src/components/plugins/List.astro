@@ -3,30 +3,31 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The plugins by what they are for, each a link to its page, and one figure for all of them: a part of the screen of the
-// plugin that it has come to, close up. It stands beside the list, and on a phone above it.
+// The plugins, first those that one can use, each a link to its page, and one figure for all of them: a part of the screen
+// of the plugin that it has come to, close up. It stands beside the list, and on a phone above it.
 import "./kit/crop.css";
 import "./kit/kit.css";
+import { text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
-import Works from "../Works.astro";
-import { browserOnly, plugins } from "./catalog.ts";
+import { plugins } from "./catalog.ts";
 import { crops } from "./crops.ts";
 import { groups } from "./groups.ts";
 import { asStyle, themes } from "./kit/themes.ts";
 
-const listed = groups().map(({ ids, ...group }) => ({
+const listed = groups().map(({ ids, ready, ...group }) => ({
 	...group,
 	rows: ids.map((id, i) => {
 		const plugin = plugins().find((plugin) => plugin.id === id);
 		const Crop = crops.get(id);
 		if (!plugin || !Crop) throw new Error(`プラグイン ${id} の画像がありません`);
-		return { ...plugin, Crop, href: `/plugins/${id}/`, joins: i > 0 };
+		const shown = ready ? plugin.name : text("plugins-coming-name", { name: plugin.name });
+		return { ...plugin, Crop, href: `/plugins/${id}/`, shown, joins: i > 0 };
 	}),
 }));
 const rows = listed.flatMap(({ rows }) => rows);
 const [first] = rows;
 /** What moves in a figure is over after 4.8 s at the latest. */
-const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
+const scenes = rows.map(({ shown, joins }) => ({ name: shown, joins, length: 5400 }));
 ---
 
 <div class="list">
@@ -42,9 +43,9 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 				<section aria-labelledby={id}>
 					<h2 id={id}>{name}</h2>
 					<ul>
-						{rows.map(({ use, name, inApp, href }) => (
+						{rows.map(({ use, name, href }) => (
 							<li>
-								<a href={href} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}{inApp && browserOnly().length > 0 && <Works where="app" />}</span></a>
+								<a href={href} data-now={href === first?.href ? "" : undefined}><b>{use}</b><span>{name}</span></a>
 							</li>
 						))}
 					</ul>
@@ -134,14 +135,8 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 		font-weight: 500;
 	}
 	li span {
-		display: flex;
-		align-items: baseline;
-		gap: 9px;
 		font-size: 14px;
 		white-space: nowrap;
-	}
-	li :global(.works) {
-		order: -1;
 	}
 	/* The one that the figure shows. */
 	li [data-now] :is(b, span) {
@@ -175,11 +170,8 @@ const scenes = rows.map(({ name, joins }) => ({ name, joins, length: 5400 }));
 			padding: 9px 0 10px;
 		}
 		li span {
-			justify-content: space-between;
+			display: block;
 			font-size: 13.5px;
-		}
-		li :global(.works) {
-			order: 0;
 		}
 		/* As heavy, but not wider: it could take one more line, and move the rows below it. */
 		li [data-now] b {

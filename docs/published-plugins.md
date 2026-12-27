@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 公開中のプラグインに必要なものと、使い方・設定・注意点をまとめています。
 
-追加される画面は、[プラグインのページ](https://gasho.app/plugins/)の動く図で確認できます。インストールの手順は「[インストールとアンインストール](plugins.md#インストールとアンインストール)」を参照してください。
+アプリで使えるのは、Word Meaning・Just Chat・Session List Rewind と、配色を変える 2 つのテーマです。ほかのプラグインは準備中です。追加される画面は、[プラグインのページ](https://gasho.app/plugins/)の動く図で確認できます。インストールの手順は「[インストールとアンインストール](plugins.md#インストールとアンインストール)」を参照してください。
 
 ## 必要なもの
 
@@ -20,19 +20,21 @@ GitHub Implement・Git・GitHub・カンバン・GitHub Review を使うには�
 
 | やりたいこと | プラグイン |
 | --- | --- |
-| worktree がまだない Issue や PR を読む | [Git](#git) |
-| 失敗した CI のログや、Projects・Packages を見る | [GitHub](#github) |
-| 自分の PR の指摘を読み、コメントやマージをする | [GitHub Implement](#github-implement) |
-| ほかの人の PR のレビューをエージェントに任せる | [GitHub Review](#github-review) |
-| 作業中の会話について質問する | [KAIMAMI](#kaimami) |
 | 作業中の会話と関係のない質問をする | [Just Chat](#just-chat) |
-| いくつかの AI の意見を比べて決める | [Conversession](#conversession) |
+| worktree がまだない Issue や PR を読む | [Git](#git)（準備中） |
+| 失敗した CI のログや、Projects・Packages を見る | [GitHub](#github)（準備中） |
+| 自分の PR の指摘を読み、コメントやマージをする | [GitHub Implement](#github-implement)（準備中） |
+| ほかの人の PR のレビューをエージェントに任せる | [GitHub Review](#github-review)（準備中） |
+| 作業中の会話について質問する | [KAIMAMI](#kaimami)（準備中） |
+| いくつかの AI の意見を比べて決める | [Conversession](#conversession)（準備中） |
 
 GitHub を扱う 4 つは、一緒にインストールして使えます。Git と GitHub は読み取りだけを行います。
 
 ## Issue と PR を扱うプラグイン
 
 ### カンバン
+
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1686](https://github.com/4rtofl/Gasho.Epic/issues/1686) で確認できます。
 
 worktree と PR を、列のルールに従って並べます。
 
@@ -45,6 +47,8 @@ worktree と PR を、列のルールに従って並べます。
 - 状態を示す丸の色は、場所によって意味が違います。カードでは緑が作業中、オレンジが確認待ちです。サイドバーではオレンジが作業中か確認待ち、緑が待機中です
 
 ### GitHub Implement
+
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1687](https://github.com/4rtofl/Gasho.Epic/issues/1687) で確認できます。
 
 worktree のブランチの PR を、セッションの隣のタブに表示します。
 
@@ -62,6 +66,8 @@ worktree のブランチの PR を、セッションの隣のタブに表示し�
 
 ### GitHub Review
 
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1687](https://github.com/4rtofl/Gasho.Epic/issues/1687) で確認できます。
+
 PR ごとに worktree とセッションを作成し、エージェントにレビューを任せます。
 
 - レビューの指示は設定で登録でき、worktree を作るときに選べます。指示の中の `{number}`・`{title}`・`{branch}`・`{url}` は、その PR の値に置き換えられます
@@ -71,6 +77,8 @@ PR ごとに worktree とセッションを作成し、エージェントにレ�
 - 指示を送らずに、worktree とセッションだけを作ることもできます
 
 ### GitHub
+
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1685](https://github.com/4rtofl/Gasho.Epic/issues/1685) で確認できます。
 
 GitHub Actions・Projects・Packages を、会話の横のパネルに表示します。
 
@@ -82,6 +90,8 @@ GitHub CLI のログインに権限が足りないときは、追加するため
 
 ### Git
 
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1685](https://github.com/4rtofl/Gasho.Epic/issues/1685) で確認できます。
+
 リポジトリの Issue と PR を、会話の横のパネルに表示します。名前は Git ですが、扱うのは GitHub の Issue と PR です。
 
 - PR では、本文と一緒にチェックとレビューの結果も読めます
@@ -91,6 +101,8 @@ GitHub CLI のログインに権限が足りないときは、追加するため
 
 ### KAIMAMI
 
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1685](https://github.com/4rtofl/Gasho.Epic/issues/1685) で確認できます。
+
 作業中のセッションに、途中の状況を質問します。Claude Code・Codex・Antigravity のセッションで使えます。
 
 - 「覗く」を押すと、それまでの会話を複製した別のセッション（フォーク）が作られ、質問はそちらに送られます。元の作業は止まらず、会話にも残りません。フォークはファイルを変更せず、答え終わると削除されます
@@ -99,6 +111,8 @@ GitHub CLI のログインに権限が足りないときは、追加するため
 - 回答の長さの目安は、設定で変えられます。Claude Code のセッションでは、回答に使うモデルも選べます
 
 ### OK
+
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1685](https://github.com/4rtofl/Gasho.Epic/issues/1685) で確認できます。
 
 Claude Code の回答が終わると、次に送りそうな指示をボタンで表示します。使えるのは、Gasho から起動したセッションだけです。
 
@@ -118,6 +132,8 @@ Claude Code の回答が終わると、次に送りそうな指示をボタン�
 
 ### Remote Control Shell
 
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1685](https://github.com/4rtofl/Gasho.Epic/issues/1685) で確認できます。
+
 セッションのフォルダーで、ふだんのログインシェルを開きます。
 
 - シェルはフォルダーごとに 1 つです。同じフォルダーの別のセッションから開いても、同じシェルが表示されます
@@ -131,6 +147,8 @@ Remote Control Shell で実行したコマンドは、会話に追加されま�
 ## AI に相談するプラグイン
 
 ### Conversession
+
+準備中のプラグインで、まだ使えません。対応状況は [4rtofl/Gasho.Epic#1790](https://github.com/4rtofl/Gasho.Epic/issues/1790) で確認できます。
 
 2〜5 体の AI が議論し、結論を議事録にまとめます。
 
@@ -163,9 +181,8 @@ Remote Control Shell で実行したコマンドは、会話に追加されま�
 
 ### テーマ
 
-ayu Dark と VS Code Dark 2026 は、ブラウザーで開いた Gasho の、画面全体の配色を変えます。アプリでは、プラグインをインストールしなくても、[「設定」の「表示」](usage.md#設定を変更する)で同じ配色を選択できます。
+ayu Dark と VS Code Dark 2026 は、画面全体の配色を変えます。プラグインをインストールしなくても、[「設定」の「表示」](usage.md#設定を変更する)で選択できます。
 
-- 有効にできるテーマは 1 つです。別のテーマをインストールすると、前のテーマは無効になります
-- 同じ Gasho サーバーに接続しているすべてのブラウザーに反映されます
-- アプリの配色も、「設定」でテーマを選択するまでは、有効なテーマのプラグインと同じになります
+- 選択した端末だけに反映されます
+- テーマのプラグインをインストールしてある場合は、「設定」でテーマを選択するまで、そのプラグインの配色になります
 - ayu Dark は、エディター用の ayu Dark（vscode-ayu）と同じ値です。ただし、ボタンの文字とオフのスイッチは、見分けにくいため色を変えています

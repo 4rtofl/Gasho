@@ -6,11 +6,11 @@ SPDX-License-Identifier: MPL-2.0
 
 # プラグイン
 
-Gasho の画面や機能を拡張する仕組みです。公開されているプラグインをインストールできるほか、TypeScript または Rust で自作できます。
+Gasho の画面や機能を拡張する仕組みです。公開されているプラグインをインストールできるほか、Rust で自作することもできます。
 
-現在アプリで動作するのは、配色を変更する 2 つのテーマ（ayu Dark と VS Code Dark 2026）、フォルダーを選ばずに AI とチャットできる Just Chat、回答の中で選択した語の意味を表示する Word Meaning です。ほかのプラグインの画面は、ブラウザーで開いた Gasho（`http://<Gasho サーバー>:7740`）に表示されます。アプリへの対応は、[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678) で進めています。
+現在アプリで動作するのは、回答の中で選択した語の意味を表示する Word Meaning、フォルダーを選ばずに AI とチャットできる Just Chat、サイドバーにセッションの一覧を表示する Session List Rewind、配色を変更する 2 つのテーマ（ayu Dark と VS Code Dark 2026）です。ほかのプラグインは準備中で、まだ使えません。
 
-公開中のプラグインは、[プラグインのページ](https://gasho.app/plugins/)で確認できます。必要なものと、使い方・設定は「[公開中のプラグイン](published-plugins.md)」にまとめています。
+公開中のプラグインと、準備中のプラグインの対応状況は、[プラグインのページ](https://gasho.app/plugins/)で確認できます。必要なものと、使い方・設定は「[公開中のプラグイン](published-plugins.md)」にまとめています。
 
 ## インストールとアンインストール
 
@@ -50,6 +50,8 @@ TypeScript で作成されたプラグインは、Gasho と同じ権限で動作
 プラグインを実行したくないマシンでは、`~/.config/gasho/daemon.env` に `GASHO_PLUGINS=none` と記述し、[`gasho-daemon` を再起動](daemon-setup.md#設定)してください。
 
 ## プラグインを作る
+
+この手順は TypeScript 用で、作った画面はアプリには表示されません。アプリに表示する画面は、[Rust で作ります](#rust-で作るapi-2x)。
 
 プラグインの処理は、Gasho の画面で動作する「画面側」と、エージェントを実行するマシンで動作する「マシン側」に分かれています。初めて作る場合は、押すと指示を送るボタンを画面側の処理だけで作る[入門ページ](https://gasho.app/plugins/make/)がおすすめです。このページでは、マシン側の処理も使うプラグインを作ります。
 
@@ -191,9 +193,7 @@ npx gasho-plugin build
 gasho-hub plugin add --link dist
 ```
 
-ブラウザーで `http://<Gasho サーバー>:7740` を開いてセッションを表示すると、ヘッダーに「変更」ボタンが追加されています。
-
-開発中は `npx gasho-plugin build --watch` を実行しておくと、ファイルを保存するたびにビルドされ、開いている画面とマシン側の処理に反映されます。
+開発中は `npx gasho-plugin build --watch` を実行しておくと、ファイルを保存するたびにビルドされ、マシン側の処理に反映されます。
 
 ## 画面に追加できる場所
 
@@ -230,28 +230,23 @@ gasho-hub plugin add --link dist
 | `ctx.dataDir` | プラグイン専用のフォルダー。更新やアンインストールの後も残る |
 | `ctx.emit(topic, data)` | 画面にイベントを送る。画面側では `useEvent` で受け取る |
 
-- 引数はブラウザーから渡されるため、使用する前に検証してください
+- 引数は画面から渡されるため、使用する前に検証してください
 - `PluginError` のメッセージは、そのまま画面に表示されます。ほかのエラーでは「処理に失敗しました。」と表示され、詳細は `gasho-daemon` のログに記録されます
 - 呼び出しの有無にかかわらず動作させる処理は、`start(ctx)` で開始し、`stop()` で終了します
 
 ## 設定画面とテーマ
 
-設定画面とテーマは、`gasho-plugin.json` に記述するだけで追加できます。
+設定画面は、`gasho-plugin.json` に記述するだけで追加できます。`settings` に、項目ごとの `type`（`boolean`・`number`・`string`・`select`）・`scope`・`default`・`label` を記述すると、設定画面に入力欄が表示されます。`scope` を `server` にすると、すべての端末で同じ値を使用します。
 
-- **設定**：`settings` に、項目ごとの `type`（`boolean`・`number`・`string`・`select`）・`scope`・`default`・`label` を記述すると、設定画面に入力欄が表示されます。`scope` を `server` にすると、すべての端末で同じ値を使用します
-- **テーマ**：`theme` に `background` や `primary` などの色を記述します。`web` と `daemon` は不要です。[ayu Dark の `gasho-plugin.json`](https://github.com/4rtofl/Gasho.Plugins/blob/main/ayu-dark/gasho-plugin.json) が参考になります
-
-作成したテーマが反映されるのは、ブラウザーで開いた Gasho だけです。アプリの配色は、プラグインではなく、[「設定」の「表示」](usage.md#設定を変更する)で選択します。
-
-作成したテーマは、Gasho サーバーのマシンで `gasho-hub plugin add <フォルダー>` を実行するとインストールされます。コマンドでインストールした場合、使用中のテーマは自動では無効になりません。先に、アプリの「プラグイン」で無効にしてください。文字や線の一部にはダークテーマ用の色が残るため、現時点では暗い配色をおすすめします。
+自作したテーマは、アプリの配色には反映されません。アプリの配色は、[「設定」の「表示」](usage.md#設定を変更する)にある 3 つのテーマから選択します。
 
 ## Rust で作る（API 2.x）
 
-プラグインは Rust でも作成でき、WebAssembly として実行されます。この方式は開発中です。エージェントを実行するマシン・Gasho サーバー・アプリで動作する処理を作成できますが、自作のプラグインがアプリに画面を表示できる場所は、現時点では回答の中で選択した文の周辺だけです。
+プラグインは Rust でも作成でき、WebAssembly として実行されます。この方式は開発中です。エージェントを実行するマシン・Gasho サーバー・アプリで動作する処理を作成できますが、アプリに画面を表示できるのは、会話の横のパネルや、サイドバーから開くページなど、決められた場所だけです。
 
 TypeScript のプラグインと異なり、実行できる操作が制限されています。自由に読み書きできるのはプラグイン専用のフォルダーだけで、ネットワークには接続できません。コマンドの実行や、リポジトリのファイル・GitHub・会話の読み取りには、`gasho-plugin.json` の `wasm` の `permissions` に[権限](#プラグインの権限)を記述します。
 
-作成方法は、[Gasho.Plugins の README](https://github.com/4rtofl/Gasho.Plugins#rust-で書くプラグインの-api-2x) をご覧ください。
+作成方法は、[Gasho.Plugins の開発の資料](https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md#rust-で書くプラグインの-api-2x)をご覧ください。
 
 ## 作成したプラグインを使う・配布する
 

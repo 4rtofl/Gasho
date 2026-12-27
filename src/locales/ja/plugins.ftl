@@ -5,25 +5,20 @@
 ### プラグイン (/plugins/), and the page of each plugin (/plugins/kanban/). What stands on every one of them comes first.
 ### Of the plugins, the names are in components/plugins/catalog.ts.
 
-plugins-about = Gasho に機能を追加したり、サイドバーの一覧を変えたりするプラグインの一覧です。TypeScript か Rust で自作することもできます。
+plugins-about = Gasho に機能を追加したり、サイドバーの一覧を変えたりするプラグインの一覧です。Rust で自作することもできます。
 plugins-lead = Gasho に画面や機能を追加できます。
 
-plugins-group-pulls = Issue と PR を扱う
-plugins-group-beside = 会話しながら使う
-plugins-group-ask = AI に相談する
-plugins-group-looks = サイドバーと配色を変える
-
-# The marks at those that also work in the app, until all of them do, and at what does not yet: a plugin, and on other pages
-# a section, too.
-# @until 4rtofl/Gasho.Epic#1678
-plugins-in-app = アプリ対応
-# @until 4rtofl/Gasho.Epic#1678
-plugins-not-in-app = アプリ未対応
+# The two lists: those that one can use, and those that the app does not show yet.
+plugins-group-ready = 使えるプラグイン
+plugins-group-coming = 準備中のプラグイン
+# One of the latter, under the figure that goes through all of them.
+plugins-coming-name = { $name }（準備中）
+# The mark at a section about one of them.
+plugins-coming = 準備中
 
 plugins-own = プラグインを自作する
-# { $lines }: how long its code is.
-plugins-own-says = { $lines } 行のコードで、よく使う指示のボタンを会話の下に追加できます。
-plugins-own-how = 作り方を見る
+plugins-own-says = Rust で書いた画面を、会話の横のパネルなど、決まった場所に追加できます。
+plugins-own-how = Rust での書き方を見る
 
 ## The page of a plugin
 
@@ -31,32 +26,32 @@ plugins-title = { $name } — Gasho のプラグイン
 plugins-back = プラグインの一覧
 # The link to the section below, and its heading.
 plugins-install = インストールする
-plugins-works-in-both = アプリとブラウザーで使えます。
 plugins-details = 使い方と設定を見る
 plugins-source = ソースコードを見る
-# @until 4rtofl/Gasho.Epic#1678
-plugins-app-soon = アプリへの対応状況を見る
+# In place of all that, of one that the app does not show yet: a link to the issue that brings it there, and beside it, first
+# in bold, how it is.
+plugins-progress = 対応状況を見る
+plugins-not-yet = まだ使えません。
+plugins-not-yet-says = アプリへの対応を準備中です。
+# For search engines. { $lead }: what it does, in a sentence.
+plugins-not-yet-about = { $lead }アプリへの対応を準備中で、まだ使えません。
 plugins-needs = 必要なもの
 plugins-need-gasho = <a href="/docs/">Gasho のインストール</a>（マシン 1 台でも使えます）
 plugins-need-gh = <a href="https://cli.github.com/">GitHub CLI</a> のログイン（Gasho サーバーのマシン。プラグインの取得に使います）
 plugins-need-gh-everywhere = <a href="https://cli.github.com/">GitHub CLI</a> のログイン（Gasho サーバーと、エージェントを実行するマシン）
 plugins-steps = 手順
-# @until 4rtofl/Gasho.Epic#1678
-plugins-step-browser = <a href="/docs/hub-setup/#アプリとマシンを登録する">ブラウザーで Gasho を開く</a>
 plugins-step-add = サイドバーの「{ $appPlugins }」の「{ $appBrowse }」で「{ $name }」を選び、「{ $appPutIn }」を押す
 plugins-permissions = 権限
 plugins-no-permissions = ありません。
 plugins-agents = 対応するエージェント
 
-# Of the themes that the app has, too: there, one picks it in 「設定」. Gasho in the browser needs the plugin.
+# Of the themes, which the app has without the plugin: one picks it in 「設定」.
 plugins-theme-wear = この配色にする
-plugins-theme-app-says = アプリでは、「{ $appSettings }」で選ぶだけです。
-plugins-theme-browser-says = ブラウザーでは、プラグインをインストールします。
-plugins-theme-app = アプリ
-plugins-theme-app-open = サイドバーの「{ $appSettings }」を開き、「{ $pluginsKitSettingsDisplay }」を選ぶ
-plugins-theme-app-pick = 「{ $pluginsKitSettingsTheme }」で「{ $name }」を選ぶ
-plugins-theme-app-device = 選んだ端末だけが変わります。
-plugins-theme-browser = ブラウザーで開いた Gasho
+plugins-theme-says = 「{ $appSettings }」で選ぶだけです。
+plugins-theme-open = サイドバーの「{ $appSettings }」を開き、「{ $pluginsKitSettingsDisplay }」を選ぶ
+plugins-theme-pick = 「{ $pluginsKitSettingsTheme }」で「{ $name }」を選ぶ
+plugins-theme-where = 変わる範囲
+plugins-theme-where-says = 選んだ端末だけが変わります。
 
 plugins-neighbors = 前後のプラグイン
 
@@ -97,7 +92,7 @@ plugins-kanban-film-send = カードから指示を送る
 plugins-kanban-notice = ルールを選ぶまで、カードはすべて「自分の番」に入ります。
 plugins-kanban-rules = 列のルールを書き換える
 plugins-kanban-rules-says = カードを入れる列は、短いコードで決まります。書き換えて保存すると、開いているボードに反映されます。
-# @until 4rtofl/Gasho.Epic#1678
+# @until 4rtofl/Gasho.Epic#1686
 plugins-kanban-rules-ask = Claude に書いてもらう（Beta）
 plugins-kanban-rules-where = ルールの場所と選び方を見る
 plugins-kanban-step-repositories = サイドバーの「{ $appBoard }」を開き、「{ $appBoardRepositories }」で追加する（選べるのは、Claude Code で一度開いた GitHub のリポジトリ）
@@ -317,11 +312,3 @@ plugins-vscode-dark-2026-does = 画面を VS Code の Dark 2026 の配色にす�
 plugins-vscode-dark-2026-film = 左に VS Code、右に Gasho を並べる。Gasho の「設定」の「テーマ」で VS Code Dark 2026 を選ぶと、背景の色と、コミットや送信のボタンの青色が VS Code と同じになる
 plugins-vscode-dark-2026-film-pick = 「設定」で選ぶと、VS Code と同じ配色になる
 plugins-vscode-dark-2026-film-same = ボタンも背景も VS Code と同じ色になる
-plugins-vscode-dark-2026-json = プラグインの中身は JSON ファイル 1 つ
-plugins-vscode-dark-2026-json-says = ブラウザーで開いた Gasho では、値を書き換えて自分の配色も作れます。
-plugins-vscode-dark-2026-json-make = テーマの作り方を見る
-plugins-vscode-dark-2026-json-sidebar = サイドバー
-plugins-vscode-dark-2026-json-background = 会話の背景
-plugins-vscode-dark-2026-json-card = カード
-plugins-vscode-dark-2026-json-foreground = 文字
-plugins-vscode-dark-2026-json-primary = ボタン

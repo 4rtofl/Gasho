@@ -267,7 +267,7 @@ Gasho サーバーと `gasho-daemon` は、同じ画面の「[すべて更新](h
 | Claude Code・Codex・Antigravity・Qwen Code | | 「＋」で起動するエージェントと、新しいセッションのモデルと Effort |
 | サイドバー | 項目名の表示（アイコンのみにすることも可能） | worktree の見出しと、項目の並び順 |
 
-テーマは、Gasho（標準）・ayu Dark・VS Code Dark 2026 から選択します。ブラウザーで開いた Gasho の配色は、[テーマのプラグイン](published-plugins.md#テーマ)で変更します。
+テーマは、Gasho（標準）・ayu Dark・VS Code Dark 2026 から選択します。
 
 ### キーボードショートカット
 

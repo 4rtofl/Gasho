@@ -2,47 +2,43 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-plugins-about = Plugins that add features to Gasho, change the list in its sidebar, and more. You can also make your own in TypeScript or Rust.
+plugins-about = Plugins that add features to Gasho, change the list in its sidebar, and more. You can also make your own in Rust.
 plugins-lead = Plugins add screens and features to Gasho.{ " " }
 
-plugins-group-pulls = Work with issues and PRs
-plugins-group-beside = Use during a conversation
-plugins-group-ask = Ask AI
-plugins-group-looks = Change the sidebar and the colors
-
-plugins-in-app = Works in the app
-plugins-not-in-app = Not in the app yet
+plugins-group-ready = Available now
+plugins-group-coming = Not available yet
+plugins-coming-name = { $name } (not yet)
+plugins-coming = Not available yet
 
 plugins-own = Make your own plugin
-plugins-own-says = In { $lines } lines of code, you can add buttons below the conversation for the prompts you send often.
-plugins-own-how = See how to make one
+plugins-own-says = Write a screen in Rust, and add it in one of the set places, such as a panel beside the conversation.
+plugins-own-how = See how to write one in Rust
 
 plugins-title = { $name } — Gasho plugin
 plugins-back = All plugins
 plugins-install = Install
-plugins-works-in-both = Works in the app and in the browser version.
 plugins-details = See usage and settings
 plugins-source = See the source code
-plugins-app-soon = Track app support on GitHub
+plugins-progress = Track progress
+plugins-not-yet = Not available yet.{ " " }
+plugins-not-yet-says = We’re working on app support.
+plugins-not-yet-about = { $lead } It isn’t available yet: we’re working on app support.
 plugins-needs = What you need
 plugins-need-gasho = <a href="/docs/">Gasho</a> installed on at least one machine
 plugins-need-gh = <a href="https://cli.github.com/">GitHub CLI</a> logged in (on the machine that runs the Gasho server, to download the plugin)
 plugins-need-gh-everywhere = <a href="https://cli.github.com/">GitHub CLI</a> logged in (on the machines that run the Gasho server and the agents)
 plugins-steps = Steps
-plugins-step-browser = <a href="/docs/hub-setup/#アプリとマシンを登録する">Open the browser version of Gasho</a>
 plugins-step-add = Open “{ $appPlugins }” in the sidebar, choose the “{ $name }” plugin under “{ $appBrowse }”, and click “{ $appPutIn }”
 plugins-permissions = Permissions
 plugins-no-permissions = None.
 plugins-agents = Supported agents
 
 plugins-theme-wear = Use these colors
-plugins-theme-app-says = In the app, just pick the theme in “{ $appSettings }”.
-plugins-theme-browser-says = In the browser version, install the plugin.
-plugins-theme-app = App
-plugins-theme-app-open = Open “{ $appSettings }” in the sidebar, and choose “{ $pluginsKitSettingsDisplay }”
-plugins-theme-app-pick = Choose “{ $name }” under “{ $pluginsKitSettingsTheme }”
-plugins-theme-app-device = This changes the theme on this device only.
-plugins-theme-browser = Browser version of Gasho
+plugins-theme-says = Just pick the theme in “{ $appSettings }”.
+plugins-theme-open = Open “{ $appSettings }” in the sidebar, and choose “{ $pluginsKitSettingsDisplay }”
+plugins-theme-pick = Choose “{ $name }” under “{ $pluginsKitSettingsTheme }”
+plugins-theme-where = Where it changes
+plugins-theme-where-says = On this device only.
 
 plugins-neighbors = Previous and next plugins
 
@@ -269,11 +265,3 @@ plugins-vscode-dark-2026-does = Gives the screen the colors of Dark 2026 in VS C
 plugins-vscode-dark-2026-film = VS Code is on the left, and Gasho on the right. Choosing VS Code Dark 2026 under “Theme” in Gasho’s “Settings” gives it the same background, and the same blue on the buttons to commit and to send
 plugins-vscode-dark-2026-film-pick = Pick it in “Settings” to match VS Code
 plugins-vscode-dark-2026-film-same = The buttons and the background match VS Code
-plugins-vscode-dark-2026-json = The plugin is a single JSON file
-plugins-vscode-dark-2026-json-says = In the browser version of Gasho, you can also make your own theme by changing the values.
-plugins-vscode-dark-2026-json-make = See how to make a theme
-plugins-vscode-dark-2026-json-sidebar = Sidebar
-plugins-vscode-dark-2026-json-background = Conversation
-plugins-vscode-dark-2026-json-card = Cards
-plugins-vscode-dark-2026-json-foreground = Text
-plugins-vscode-dark-2026-json-primary = Buttons

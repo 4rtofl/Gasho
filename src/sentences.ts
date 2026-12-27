@@ -4,7 +4,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
-import { browserOnly, type Plugin, plugins, typescriptInApp } from "./components/plugins/catalog.ts";
+import { headingOf, notYet, type Plugin, plugins } from "./components/plugins/catalog.ts";
 import {
 	accounts,
 	answerHours,
@@ -39,7 +39,6 @@ import {
 	ubuntu,
 	waitingLetters,
 	webPort,
-	webUpdateMinutes,
 } from "./facts.ts";
 import { alone, block, commands, startOnLinux } from "./install.ts";
 import { inWritten, written } from "./languages.ts";
@@ -109,13 +108,13 @@ const said = (): Said[] => [
 	],
 	[say`**Gasho サーバーの更新の確認**：${serverUpdateMinutes} 分ごと`, ["spec"]],
 	[say`**アプリの更新の確認**：起動時と ${appUpdateHours} 時間ごと`, ["spec"]],
-	[say`続けて開いても、${webUpdateMinutes} 分に 1 回まで`, ["spec"]],
 	[say`**プラグインの一覧**：${catalogHours} 時間ごと`, ["spec"]],
 	[say`操作の記録に、${typedLetters} 文字まで ${eventDays} 日間残る`, ["screen"]],
 	[say`${recordMegabytes} MB を超えると`, ["screen"]],
 	[say`エージェントごとに ${accounts} 個まで`, ["usage"]],
-	[say`| ${hubPort} | Gasho サーバーの \`gasho-hub\` |`, ["spec"]],
-	[say`| ${webPort} | Gasho サーバーの \`gasho-web\` |`, ["spec"]],
+	[say`| ${hubPort} | Gasho サーバーの \`gasho-hub\` | アプリ`, ["spec"]],
+	[say`| ${webPort} | Gasho サーバーの \`gasho-hub\` | 以前の URL（${webPort} 番ポート）`, ["spec"]],
+	[say`ポート。初期値は ${webPort}。`, ["hub-setup"]],
 	[say`| ${hooksPort} | エージェントを実行するマシンの \`gasho-daemon\` |`, ["spec"]],
 	[say`Ubuntu ${ubuntu} 以降`, ["getting-started", "troubleshooting"]],
 	[say`glibc ${glibc} 以降`, ["screen"]],
@@ -137,8 +136,8 @@ const said = (): Said[] => [
 	...(["hub", "pair", "daemon", "hooks"] as const).map(
 		(name): Said => [typed(block(commands()[name])), ["getting-started"], (alone as readonly string[]).includes(name)],
 	),
-	[{ text: "ほかのプラグインの画面は、ブラウザーで開いた Gasho（" }, ["plugins"], browserOnly().length > 0],
-	[{ text: `ブラウザーで \`http://<Gasho サーバー>:${webPort}\` を開いて` }, ["plugins"], !typescriptInApp],
+	[{ text: "ほかのプラグインは準備中で、まだ使えません。" }, ["plugins"], notYet().length > 0],
+	[{ text: "ほかのプラグインは準備中です。" }, ["published-plugins"], notYet().length > 0],
 	[{ text: `\n${listed(({ gh }) => gh)} を使うには` }, ["published-plugins"]],
 ];
 
@@ -187,18 +186,37 @@ export const sentences = (): AstroIntegration => ({
 
 			const plugin = "docs/plugins.md";
 			const about = pages.get(plugin) ?? "";
-			const inApp = /現在アプリで動作するのは.*?。/.exec(about);
-			if (inApp) {
-				// The longer names first: "GitHub Review" has "GitHub" in it, and that has "Git".
-				let rest = inApp[0];
-				const names = plugins().toSorted((a, b) => b.name.length - a.name.length);
-				for (const { name, genre, inApp: shown = false } of names) {
-					const there = rest.includes(name);
-					rest = rest.replaceAll(name, "");
-					if (genre !== "themes" && there !== shown)
-						tell(plugin, inApp.index, `${there ? "has" : "leaves out"} ${name}: see inApp in catalog.ts`);
-				}
-			} else if (browserOnly().length > 0) wrong.push("docs/plugins.md does not say which plugins the app shows");
+			const published = "docs/published-plugins.md";
+			const each = pages.get(published) ?? "";
+			for (const [page, says] of [
+				[plugin, /現在アプリで動作するのは.*?。/],
+				[published, /アプリで使えるのは、.*?。/],
+			] as const) {
+				const inApp = says.exec(pages.get(page) ?? "");
+				if (inApp) {
+					// The longer names first: "GitHub Review" has "GitHub" in it, and that has "Git".
+					let rest = inApp[0];
+					const names = plugins().toSorted((a, b) => b.name.length - a.name.length);
+					for (const { name, genre, inApp: shown = false } of names) {
+						const there = rest.includes(name);
+						rest = rest.replaceAll(name, "");
+						if (genre !== "themes" && there !== shown)
+							tell(page, inApp.index, `${there ? "has" : "leaves out"} ${name}: see inApp in catalog.ts`);
+					}
+				} else if (notYet().length > 0) wrong.push(`${page} does not say which plugins the app shows`);
+			}
+			// Under the heading of one that the app does not show yet, and in the table of them all.
+			for (const { id, genre, name, issue } of plugins()) {
+				if (genre === "themes") continue;
+				const at = each.indexOf(`\n### ${name}\n`);
+				const [first = ""] = each.slice(at).split("\n\n").slice(1);
+				const has =
+					first.startsWith("準備中") && first.includes(`(https://github.com/4rtofl/Gasho.Epic/issues/${issue})`);
+				if (has !== !!issue) tell(published, at + 1, `see the issue of ${name} in catalog.ts`);
+				const row = `](#${headingOf({ id, genre })})`;
+				const listed = each.indexOf(`${row}${issue ? " |" : "（準備中）"}`);
+				if (listed >= 0) tell(published, listed, `see inApp of ${name} in catalog.ts`);
+			}
 
 			const table = /^## 画面に追加できる場所$.*?^## /ms.exec(about)?.[0] ?? "";
 			const places = [...table.matchAll(/^\| (`.+?`) \|/gm)].flatMap(([, names = ""]) => names.split("・"));

@@ -9,9 +9,8 @@ import Lines from "../../components/customize/Lines.astro";
 import { shows } from "../../components/customize/names.ts";
 import Written from "../../components/customize/Written.astro";
 import Controls from "../../components/film/Controls.astro";
-import { browserOnly, plugins, typescriptInApp } from "../../components/plugins/catalog.ts";
+import { inRust } from "../../components/plugins/catalog.ts";
 import SectionHead from "../../components/SectionHead.astro";
-import Works from "../../components/Works.astro";
 import { everyLanguage } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
 import { html, text } from "../../texts.ts";
@@ -20,10 +19,10 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
 /** From the easiest. */
 const ways = [
-	{ id: "color", name: text("customize-color"), where: "app" },
-	{ id: "parts", name: text("customize-parts"), where: browserOnly().length > 0 ? "some" : "app" },
-	{ id: "own-parts", name: text("customize-own"), where: typescriptInApp ? "app" : "browser" },
-	{ id: "code", name: text("customize-code"), where: "app" },
+	{ id: "color", name: text("customize-color") },
+	{ id: "parts", name: text("customize-parts") },
+	{ id: "own-parts", name: text("customize-own") },
+	{ id: "code", name: text("customize-code") },
 ] as const;
 const [color, parts, own, code] = ways;
 ---
@@ -34,7 +33,7 @@ const [color, parts, own, code] = ways;
 			<section class="opening" data-depth="0">
 				<h1 set:html={html("customize-heading")} />
 				<p class="lead">{text("customize-ways")}</p>
-				<ol>{ways.map(({ id, name, where }, i) => <li><a href={`#${id}`}><i>{i + 1}</i><b>{name}</b><Works where={where} /></a></li>)}</ol>
+				<ol>{ways.map(({ id, name }, i) => <li><a href={`#${id}`}><i>{i + 1}</i><b>{name}</b></a></li>)}</ol>
 			</section>
 
 			<section id={color.id} data-depth="1">
@@ -43,7 +42,6 @@ const [color, parts, own, code] = ways;
 					{color.name}
 					<Fragment slot="says">{text("customize-color-says")}</Fragment>
 				</SectionHead>
-				<p><Works where={color.where} /></p>
 				<div class="inline"><Written depth={1} /></div>
 			</section>
 
@@ -51,9 +49,8 @@ const [color, parts, own, code] = ways;
 				<Lines depth={2} />
 				<SectionHead>
 					{parts.name}
-					<Fragment slot="says">{text("customize-parts-says", { count: plugins().length })}</Fragment>
+					<Fragment slot="says">{text("customize-parts-says")}</Fragment>
 				</SectionHead>
-				<p><Works where={parts.where} /></p>
 				<div class="inline"><Written depth={2} /></div>
 				<p><a href="/plugins/">{text("customize-parts-link")}</a></p>
 			</section>
@@ -64,9 +61,8 @@ const [color, parts, own, code] = ways;
 					{own.name}
 					<Fragment slot="says">{text("customize-own-says")}</Fragment>
 				</SectionHead>
-				<p><Works where={own.where} /></p>
 				<div class="inline"><Written depth={3} /></div>
-				<p><a href="/docs/plugins/#プラグインを作る">{text("customize-own-link")}</a></p>
+				<p><a href={inRust}>{text("customize-own-link")}</a></p>
 			</section>
 
 			<section id={code.id} data-depth="4">
@@ -75,7 +71,6 @@ const [color, parts, own, code] = ways;
 					{code.name}
 					<Fragment slot="says">{text("customize-code-says")}</Fragment>
 				</SectionHead>
-				<p><Works where={code.where} /></p>
 				<div class="inline"><Written depth={4} /></div>
 				<p><a href="/docs/development/#リポジトリ">{text("customize-code-link")}</a></p>
 			</section>

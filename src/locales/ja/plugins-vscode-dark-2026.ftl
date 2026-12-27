@@ -16,6 +16,3 @@ plugins-vscode-dark-2026-card-message = 型定義を統合
 ## The conversation in the app
 
 plugins-vscode-dark-2026-draft = README にも使い方を書いておいて
-# The window that shows which color goes where.
-plugins-vscode-dark-2026-json-request = API の型定義を 1 か所にまとめて
-plugins-vscode-dark-2026-json-answer = cart.ts と invoice.ts から参照しています。

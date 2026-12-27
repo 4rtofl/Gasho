@@ -5,22 +5,23 @@
 
 // The top of a section, over its figure: the heading in the default slot, where to read on at the end of its row, and in
 // `says` at most one sentence, of what neither the heading nor the figure says.
-import Works from "./Works.astro";
+import { text } from "../texts.ts";
 
 interface Props {
 	/** What is there, and its address. */
 	links?: readonly (readonly [label: string, href: string])[];
 	/** Marks next to the heading: "Beta". */
 	tags?: readonly string[];
-	/** That the app does not have it yet. */
-	where?: "browser" | undefined;
+	/** That the app does not have it yet (catalog.ts). */
+	coming?: boolean;
 }
-const { links = [], tags = [], where } = Astro.props;
+const { links = [], tags = [], coming = false } = Astro.props;
 const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim() : "";
 ---
 
 <div class="section-head">
-	<h2><slot />{tags.map((tag) => <span class="tag">{tag}</span>)}{where && <Works where={where} />}</h2>
+	{/* With a space, not only a margin: on a phone, a mark that goes to the next line begins where the heading does. */}
+	<h2><slot />{tags.map((tag) => <>{" "}<span class="tag">{tag}</span></>)}{coming && <>{" "}<span class="tag" data-coming>{text("plugins-coming")}</span></>}</h2>
 	{says && <p set:html={says} />}
 	{links.length > 0 && <div class="links">{links.map(([label, href]) => <a href={href}>{label}</a>)}</div>}
 </div>
@@ -42,7 +43,7 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 	}
 	.tag {
 		display: inline-block;
-		margin-left: 14px;
+		margin-left: 6px;
 		padding: 0 10px;
 		border: 1px solid var(--rule-strong);
 		border-radius: 7px;
@@ -52,10 +53,11 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		letter-spacing: 0;
 		vertical-align: middle;
 	}
-	h2 :global(.works) {
-		display: inline-block;
-		margin-left: 6px;
-		vertical-align: middle;
+	/* Filled, unlike "Beta": that one can be used. */
+	.tag[data-coming] {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
 	}
 	p {
 		grid-column: 1 / -1;
@@ -99,8 +101,8 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		p {
 			font-size: 16px;
 		}
-		.tag:first-of-type {
-			margin-left: 10px;
+		.tag {
+			margin-left: 0;
 		}
 		h2 {
 			--mark: 12.5px;

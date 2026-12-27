@@ -7,21 +7,18 @@
 // line from its switch.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import CircleDot from "@lucide/astro/icons/circle-dot";
-import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import MessageCircle from "@lucide/astro/icons/message-circle";
 import Plus from "@lucide/astro/icons/plus";
 import History from "@lucide/astro/icons/rotate-ccw-clock";
-import Sparkles from "@lucide/astro/icons/sparkles";
 import X from "@lucide/astro/icons/x";
 import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
-import { browserOnly, type PluginId } from "../plugins/catalog.ts";
+import type { PluginId } from "../plugins/catalog.ts";
 import { asStyle, themes } from "../plugins/kit/themes.ts";
-import Works from "../Works.astro";
 import { menu } from "../window/menu.ts";
-import { repositories } from "./sample.ts";
+import { repositories, sessions } from "./sample.ts";
 
-/** They go on one after another. As drawn, all of them are on. */
+/** Some that the app shows. They go on one after another. As drawn, all of them are on. */
 const plugins: { id: PluginId; name: string; does: string; short: string; length: number }[] = [
 	{
 		id: "word-meaning",
@@ -31,17 +28,17 @@ const plugins: { id: PluginId; name: string; does: string; short: string; length
 		length: 3200,
 	},
 	{
-		id: "github-implement",
-		name: "GitHub Implement",
-		does: text("home-plugins-pulls-does"),
-		short: text("home-plugins-pulls"),
+		id: "just-chat",
+		name: "Just Chat",
+		does: text("home-plugins-chat-does"),
+		short: text("home-plugins-chat"),
 		length: 3200,
 	},
 	{
-		id: "ok",
-		name: "OK",
-		does: text("home-plugins-next-does"),
-		short: text("home-plugins-next"),
+		id: "session-list-rewind",
+		name: "Session List Rewind",
+		does: text("home-plugins-sessions-does"),
+		short: text("home-plugins-sessions"),
 		length: 4400,
 	},
 ];
@@ -49,12 +46,8 @@ const part = (id: PluginId) => ({
 	"data-plugin": id,
 	"data-short": plugins.find((plugin) => plugin.id === id)?.short,
 });
-/** Those that the app does not show yet have a mark. */
-const away = browserOnly().map(({ id }) => id);
 /** The sentence around the word that has its meaning over it. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
-/** What could be sent next. */
-const offers = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("plugins-ok-card-others")];
 const { settings } = menu();
 ---
 
@@ -65,8 +58,8 @@ const { settings } = menu();
 				plugins.map(({ id, name, does, short, length }) => (
 					<label>
 						<i class="line" data-film-scene data-length={length} aria-hidden="true" />
-						<input type="checkbox" role="switch" name={id} checked aria-label={text("home-plugins-switch", { short, does, name })} aria-describedby={away.includes(id) ? `${id}-where` : undefined} />
-						<span class="short">{short}{away.includes(id) && <Works where="browser" id={`${id}-where`} />}</span>
+						<input type="checkbox" role="switch" name={id} checked aria-label={text("home-plugins-switch", { short, does, name })} />
+						<span class="short">{short}</span>
 						<span class="switch" aria-hidden="true" />
 					</label>
 				))
@@ -76,12 +69,18 @@ const { settings } = menu();
 
 	<svg class="wires" aria-hidden="true"></svg>
 	<div class="frame" style={asStyle(themes.gasho)}>
-	<div class="app" role="img" aria-label={text("home-plugins-picture")}>
+	<div class="app" data-beside role="img" aria-label={text("home-plugins-picture")}>
 		<div class="screen" aria-hidden="true">
 			<div class="sidebar">
 				<span class="brand"><img src="/icon.svg" alt="" width="20" height="20" />Gasho</span>
 				{[menu().home, menu().terminals, menu().plugins].map(({ icon: Icon, label }) => <span class="menu"><Icon size={15} />{label}</span>)}
+				<span class="menu part" {...part("just-chat")}><MessageCircle size={15} />Chat</span>
 				<span class="menu"><settings.icon size={15} />{settings.label}</span>
+				<div class="part sessions" {...part("session-list-rewind")}>
+					<span class="heading">{text("plugins-session-list-rewind-heading")}</span>
+					<span class="repository"><ChevronDown size={12} />{repositories[0]?.name}</span>
+					{sessions().map(({ name, branch, busy }, i) => <span class:list={["row", { chosen: i === 0 }]}><i class:list={{ busy }} /><span>{name}<small>{branch}</small></span></span>)}
+				</div>
 				<div class="list">
 					<span class="heading">worktree</span>
 					{
@@ -102,7 +101,6 @@ const { settings } = menu();
 					<History size={15} />
 					<span class="tab open"><i />{text("sample-login-error")}<X size={13} /></span>
 					<span class="tab other"><i />{text("sample-review")}<X size={13} /></span>
-					<span class="part items" {...part("github-implement")}><span><CircleDot size={14} />#40</span><span><GitPullRequest size={14} />#42</span></span>
 					<Plus size={15} />
 				</div>
 				<div class="header">
@@ -116,7 +114,6 @@ const { settings } = menu();
 						<strong set:html={html("home-plugins-answer")} />
 						<p>{beforeWord}<span class="word">undefined<span class="part meaning" {...part("word-meaning")}><small>undefined</small><span>{text("home-plugins-word")}</span></span></span>{afterWord}</p>
 						<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
-						<div class="part offers" {...part("ok")}><Sparkles size={14} />{offers.map((offer, i) => <span><small>{i + 1}</small>{offer}</span>)}</div>
 					</div>
 				</div>
 				<div class="composer">{text("app-continue")}<span><ArrowUp size={16} /></span></div>
@@ -168,23 +165,16 @@ const { settings } = menu();
 		const side = start.right + 15;
 		const above = screen.top - 13;
 		const middle = end.top + end.height / 2;
-		// A part at the top is entered from above. One further down is entered from the edge of the screen.
-		const way: [number, number][] =
-			end.top - screen.top < 40
-				? [
-						[end.left + end.width / 2, above],
-						[end.left + end.width / 2, end.top],
-					]
-				: [
-						[screen.right - 12, above],
-						[screen.right - 12, middle],
-						[end.right, middle],
-					];
+		// Down along the edge of the screen, or, to a part of the sidebar, along the sidebar.
+		const sidebar = to.closest(".sidebar")?.getBoundingClientRect();
+		const down = sidebar ? sidebar.right + 8 : screen.right - 12;
 		const points: [number, number][] = [
 			[start.right, start.top + start.height / 2],
 			[side, start.top + start.height / 2],
 			[side, above],
-			...way,
+			[down, above],
+			[down, middle],
+			[end.right, middle],
 		];
 		// Once under the app's screen, in the color of the page, and once in it.
 		for (const wires of document.querySelectorAll<SVGSVGElement>(".wires")) {
@@ -202,6 +192,10 @@ const { settings } = menu();
 	}
 	function show({ input, part }: Switch) {
 		if (part) part.hidden = !input.checked;
+	}
+	/** A phone shows either the conversation or the sidebar: the one that the plugin adds to. */
+	function look({ part }: Switch) {
+		app?.toggleAttribute("data-beside", !!part?.closest(".sidebar"));
 	}
 	/** On a narrow screen, there is no room for the line. */
 	const wide = matchMedia("(min-width: 861px)");
@@ -238,6 +232,7 @@ const { settings } = menu();
 					first: 0,
 					begin(scene, cut) {
 						next = switches[scene];
+						if (next) look(next);
 						if (!cut) return;
 						for (const [i, plugin] of switches.entries()) {
 							plugin.input.checked = i < scene;
@@ -254,6 +249,7 @@ const { settings } = menu();
 	for (const plugin of switches) {
 		plugin.input.addEventListener("change", () => {
 			player?.hold();
+			look(plugin);
 			plugin.input.checked ? turnOn(plugin) : show(plugin);
 		});
 		// After a reload, some browsers put the switches back to where they were.
@@ -312,10 +308,6 @@ const { settings } = menu();
 		font-weight: 560;
 		line-height: 1.6;
 		white-space: nowrap;
-	}
-	.short :global(.works) {
-		display: inline-block;
-		margin-left: 8px;
 	}
 	.switch {
 		width: 34px;
@@ -396,8 +388,12 @@ const { settings } = menu();
 		white-space: nowrap;
 		content: attr(data-short);
 	}
-	.items::before {
-		bottom: -12px;
+	/* No words are there. */
+	.menu.part::before {
+		inset: 7px 7px auto auto;
+	}
+	.sessions::before {
+		inset: -9px 10px auto auto;
 	}
 	.app :is(b, strong) {
 		font-weight: 600;
@@ -462,7 +458,7 @@ const { settings } = menu();
 		font-size: 12px;
 		font-weight: 500;
 	}
-	.repository > :global(:last-child) {
+	.list .repository > :global(:last-child) {
 		margin-left: auto;
 	}
 	.row {
@@ -470,6 +466,24 @@ const { settings } = menu();
 		height: 29px;
 		padding: 0 12px;
 		border-radius: 7px;
+	}
+	.sessions {
+		margin-top: 15px;
+		padding-top: 7px;
+	}
+	/* They are there in place of the worktrees, and of the tabs over the conversation. */
+	.sessions:not([hidden]) + .list {
+		display: none;
+	}
+	.app:has(.sessions:not([hidden])) .tabs > :not(:first-child) {
+		visibility: hidden;
+	}
+	.sessions .row {
+		height: 39px;
+		line-height: 1.35;
+	}
+	.row small {
+		display: block;
 	}
 	.chosen {
 		background: var(--hover);
@@ -493,30 +507,16 @@ const { settings } = menu();
 		font-size: 12.5px;
 		white-space: nowrap;
 	}
-	.tab,
-	.items,
-	.items > span {
+	.tab {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-	}
-	.tab {
 		height: 100%;
 	}
 	.open {
 		box-shadow: inset 0 -2px var(--text);
 		color: var(--text);
 		font-weight: 600;
-	}
-	.items {
-		gap: 16px;
-		height: 29px;
-		padding: 0 12px;
-		color: var(--text);
-	}
-	.items > span {
-		gap: 6px;
-		color: #00d492;
 	}
 	.header {
 		display: flex;
@@ -594,32 +594,6 @@ const { settings } = menu();
 		box-shadow: 0 6px 16px #0009;
 		line-height: 1.65;
 	}
-	/* As high as the space that it leaves while it is away, so that the figure keeps its height. */
-	.offers {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		width: max-content;
-		height: 36px;
-		margin-top: 12px;
-		padding: 0 7px 0 10px;
-		color: var(--soft);
-		white-space: nowrap;
-	}
-	.answer:has(> .offers[hidden]) {
-		margin-bottom: 48px;
-	}
-	.offers > span {
-		padding: 1px 11px;
-		border: 1px solid var(--edge);
-		border-radius: 13px;
-		background: var(--paper);
-		color: var(--text);
-		font-size: 12.5px;
-	}
-	.offers small {
-		margin-right: 7px;
-	}
 	.composer {
 		display: flex;
 		align-items: center;
@@ -684,21 +658,11 @@ const { settings } = menu();
 			text-wrap: balance;
 			white-space: normal;
 		}
-		/* Its frame is the one of the button here. */
-		.short :global(.works) {
-			--mark: 10.5px;
-			margin: 0;
-			padding: 0;
-			border: 0;
-			font-weight: 450;
-			line-height: 1.3;
-		}
 		:checked ~ .short {
 			box-shadow: inset 0 0 0 1.5px var(--ink);
 			color: var(--ink);
 		}
 		.switch,
-		.sidebar,
 		.other,
 		.tabs > :global(svg) {
 			display: none;
@@ -706,8 +670,18 @@ const { settings } = menu();
 		.frame {
 			margin-top: 12px;
 		}
+		/* The sidebar is out of view, on the left, but for what a plugin adds to it. */
 		.screen {
-			height: auto;
+			width: calc(100% + var(--sidebar));
+			translate: calc(-1 * var(--sidebar)) 0;
+		}
+		[data-beside] .screen {
+			translate: none;
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			.screen {
+				transition: translate 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+			}
 		}
 		.tabs,
 		.header {
@@ -732,16 +706,6 @@ const { settings } = menu();
 		.answer:has(.meaning:not([hidden])) ul {
 			visibility: hidden;
 		}
-		/* Below the meaning, which is higher than the list. */
-		.offers {
-			margin-top: 28px;
-		}
-		.answer:has(> .offers[hidden]) {
-			margin-bottom: 64px;
-		}
-		.offers > :nth-child(n + 4) {
-			display: none;
-		}
 		.composer {
 			width: calc(100% - 24px);
 			margin-bottom: 14px;
@@ -751,9 +715,6 @@ const { settings } = menu();
 		.tabs {
 			gap: 10px;
 			padding-inline: 10px;
-		}
-		.items > span:first-child {
-			display: none;
 		}
 	}
 </style>

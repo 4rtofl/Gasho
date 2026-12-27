@@ -88,8 +88,8 @@ how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">C
 how-it-works-title = 会話の見出しを作るための指示と回答
 how-it-works-title-when = どのエージェントでも、回答が終わるたび
 how-it-works-title-stop = <a href="/docs/usage/#会話の表示">回答の 1 行目を見出しに使う</a>
-# What goes to who makes Gasho, all in one: the app, the page in the browser, the Gasho server and what installs them ask
-# at different times, and only the Gasho server can be told not to. Each of them is in docs/spec.md.
+# What goes to who makes Gasho, all in one: the app, the Gasho server and what installs them ask at
+# different times, and only the Gasho server can be told not to. Each of them is in docs/spec.md.
 how-it-works-release = 更新の確認とダウンロード
 how-it-works-release-when = Gasho の起動中と、インストール時・更新時
 how-it-works-release-to = Gasho の開発元と GitHub

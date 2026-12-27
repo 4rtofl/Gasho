@@ -6,7 +6,7 @@
 import { Code } from "astro:components";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import Copy from "../../../components/Copy.astro";
-import { typescriptInApp } from "../../../components/plugins/catalog.ts";
+import { inRust } from "../../../components/plugins/catalog.ts";
 import Make from "../../../components/plugins/make/Make.astro";
 import Result from "../../../components/plugins/make/Result.astro";
 import {
@@ -40,6 +40,7 @@ const made = [0, 0, 0, 2, 3] as const;
 			</div>
 			<div>
 				<p class="lead">{text("plugins-make-lead", { lines })}</p>
+				<p class="first" set:html={html("plugins-make-typescript", { guide: inRust })} />
 				<p set:html={html("plugins-make-needs")} />
 				<p class="ways"><a href="#write">{text("plugins-make-by-hand")}</a><a href="#ask">{text("plugins-make-ask")}</a></p>
 			</div>
@@ -73,7 +74,6 @@ const made = [0, 0, 0, 2, 3] as const;
 					<h2>{text("plugins-make-install")}</h2>
 					<p set:html={html("plugins-make-install-done")} />
 					<Code code={`${build}\n${link}`} lang="sh" theme="css-variables" />
-					<p set:html={typescriptInApp ? text("plugins-make-install-see") : html("plugins-make-install-see-in-browser")} />
 					<div class="here"><Result made={2} /></div>
 				</li>
 				<li>
@@ -132,10 +132,13 @@ const made = [0, 0, 0, 2, 3] as const;
 		line-height: 1.7;
 		text-wrap: balance;
 	}
-	.lead + p {
+	.lead ~ p {
 		margin-top: 8px;
 		font-size: 15.5px;
 		line-height: 1.8;
+	}
+	.first {
+		font-weight: 620;
 	}
 	.ways {
 		display: flex;

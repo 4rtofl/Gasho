@@ -44,7 +44,7 @@ faq-privacy-agents = Conversations go to the AI service you use. Conversations w
 faq-privacy-more = <a href="/how-it-works/#services">See everything that is sent, and how to turn it off</a>
 
 faq-push-question = Can it push or delete something without asking me?
-faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, file changes in the working folder and ordinary pushes run without asking you. Unless you asked for them, it blocks force pushes, and permanently deleting uncommitted changes or files that were there before the session. Antigravity, and Qwen Code with its default settings, decide for themselves what may run, and don’t ask you.
+faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, file changes in the working folder and ordinary pushes run without asking you. Unless you asked for them, it blocks force pushes, and permanently deleting files that were there before the session. Antigravity, and Qwen Code with its default settings, decide for themselves what may run, and don’t ask you.
 faq-push-more = <a href="/automations/#ask">How to make it ask before pushing</a>
 
 faq-existing-question = Can I keep my Claude Code settings and conversations?

@@ -44,5 +44,5 @@ If the work can’t continue, the conversation shows “Interrupted (中断)”.
 ## When agents ask for permission
 
 - **Claude Code and Codex**: They follow their own permission settings. In auto mode, Claude Code pushes to the repository it’s working in without asking, if it’s an ordinary push. To be asked before a push, [add two rules to Claude Code’s settings](https://gasho.app/en/automations/#ask)
-- **Antigravity**: It starts in auto mode, so it doesn’t ask before each edit or command
+- **Antigravity**: It starts in auto mode, and asks only before it writes a file outside the working folder
 - **Qwen Code**: By default it doesn’t ask, and decides by itself whether a command may run. To be asked, change its settings file

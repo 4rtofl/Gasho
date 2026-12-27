@@ -700,7 +700,7 @@ how-it-works-anthropic 744205e4 744205e4
 how-it-works-work 9661e907 a8237dbe
 how-it-works-work-when da90c790 fdb7cabc
 how-it-works-work-stop c0292e50 bfc7175f
-how-it-works-record ce405d4c 9537af1c
+how-it-works-record ce405d4c 2f77c202
 how-it-works-record-when 5db4af43 aadd9252
 how-it-works-record-stop 99f5f642 974353dd
 how-it-works-title f73e4156 554552f3

@@ -158,7 +158,7 @@ Two to five AIs discuss a topic, and write up the conclusion as minutes.
 - You can change the time limit. The default is 15 minutes. In the first 35%, everyone answers without seeing the others’ opinions, and then they share issues and ideas. In the next 45%, they dig into the points they disagree on. In the last 20%, they work out what they can agree on and what is left open. When time is up, each one sums up once, and the minutes are written
 - Click “Wrap up (まとめに入る)” to go on to the summaries and the minutes before time is up
 - When you start typing during the meeting, your hand goes up automatically (挙手), and the meeting pauses
-- The meeting goes on to the end even if you close the screen
+- The meeting continues to the end even if you close the screen
 - During the meeting, the AIs can only speak and search the web
 - For every message from an AI, `claude` or `codex` runs twice (once for the message, and once to choose who speaks next). By default, the light Haiku model chooses who speaks next. Before the meeting, you can set the maximum number of messages
 

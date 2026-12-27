@@ -32,7 +32,7 @@ In this example, the `✗` is for the Gasho server: it doesn’t accept connecti
 <!-- picture: doctor -->
 
 ```text
-gasho-daemon 1.128.0 のセットアップの確認
+gasho-daemon 1.138.0 のセットアップの確認
 
 ✓ Node.js           24.22.2
 ✓ 登録              「gpu-server」として http://100.64.0.10:7742 に登録済み
@@ -305,15 +305,15 @@ This happens on a Mac that has used `gasho-daemon` since before version 1.111.1,
 
 Run `gasho-daemon service install` once in the terminal where you usually run `claude`. From then on, macOS sees it as the same program after an update. You’re asked once more for each folder after this, so allow it.
 
-This restarts `gasho-daemon`. Work goes on, but you can’t answer plans waiting for approval in the app anymore. Answer them before you run it.
+This restarts `gasho-daemon`. Work continues, but you can’t answer plans waiting for approval in the app anymore. Answer them before you run it.
 
 ### Work stops in agents other than Claude Code when you update gasho-daemon
 
-This happens when you update from `gasho-daemon` 1.133 or earlier. Update it once the work is done. After you update to 1.134 or later, work goes on in later updates.
+This happens when you update from `gasho-daemon` 1.133 or earlier. Update it once the work is done. After you update to 1.134 or later, work continues during later updates.
 
 When work has stopped, the conversation may show “Interrupted (中断)”. It doesn’t resume by itself, so send the prompt again.
 
-If the work of Antigravity and Qwen Code still stops in 1.134 or later, the setting that keeps it going is off. Run this command on the machine that runs the agents. It applies to sessions you start after that.
+If the work of Antigravity and Qwen Code still stops in 1.134 or later, the setting that lets it continue is off. Run this command on the machine that runs the agents. It applies to sessions you start after that.
 
 ```sh
 gasho-daemon setting on acp-relay

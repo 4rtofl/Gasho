@@ -34,12 +34,12 @@ Other agents can give work to Qwen Code. Antigravity shows its usage for each gr
 
 | Agent | When the agent gets a prompt you send while it’s working | When you update `gasho-daemon` |
 | --- | --- | --- |
-| Claude Code | During the work | The work goes on |
-| Codex | After the work is done | The work goes on |
-| Antigravity | During the work | The work goes on |
-| Qwen Code | Not tested | The work goes on |
+| Claude Code | During the work | The work continues |
+| Codex | After the work is done | The work continues |
+| Antigravity | During the work | The work continues |
+| Qwen Code | Not tested | The work continues |
 
-If the work can’t go on, the conversation shows “Interrupted (中断)”. It doesn’t resume by itself, so send the prompt again. If the machine that runs the agents stops, [the work of every agent stops](daemon-setup.md#when-a-machine-or-a-program-stops).
+If the work can’t continue, the conversation shows “Interrupted (中断)”. It doesn’t resume by itself, so send the prompt again. If the machine that runs the agents stops, [the work of every agent stops](daemon-setup.md#when-a-machine-or-a-program-stops).
 
 ## When agents ask for permission
 

@@ -85,7 +85,7 @@ To go back to an earlier prompt and its reply, click a mark above the message bo
 
 Change the numbers and names to your own, and send these as they are.
 
-- **Work on two issues at once**: While one waits for your answer, work on the other goes on. To open PRs, you need to be logged in to the [GitHub CLI](daemon-setup.md#check-the-setup)
+- **Work on two issues at once**: While one waits for your answer, work on the other continues. To open PRs, you need to be logged in to the [GitHub CLI](daemon-setup.md#check-the-setup)
 
   ```text
   Work on issues #40 and #35 in separate sessions,
@@ -213,6 +213,12 @@ Right-click a worktree and choose “Delete… (削除…)” to end its session
 - If the first line of a reply starts with ✅, ⏳, or ❓, that line becomes the heading, and Haiku isn’t used. To always get replies like this, write something like this in `CLAUDE.md`: “Start the first line of your reply with ✅ (done), ⏳ (in progress), or ❓ (question), and keep it to a short summary”
 - Point at a number such as `#42` in a reply to see the title, state, and number of changed lines of the issue or PR. You need to have run `gh auth login` on the machine that runs the agent
 - Commands running in the background are listed under “Running in the background (バックグラウンドで実行中)”, where you can stop them
+
+To compare numbers or show how they change over time, the agent puts a chart or a table in its reply. You can also ask for one: “Make it a chart”.
+
+<!-- picture: chart -->
+
+If you ask for a table, you can sort it by clicking the name of a column. If it has more than 10 rows, you can search it, too.
 
 ### Look at files and branches
 

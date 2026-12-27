@@ -125,7 +125,7 @@ When you change the host name, address, or port, or switch from `http://` to `ht
 gasho-daemon register --server <new URL> --code <registration code>
 ```
 
-This restarts `gasho-daemon`. The agents go on working, but you can’t answer plans waiting for approval in the app anymore. Answer the plans before you run it.
+This restarts `gasho-daemon`. Work continues, but you can’t answer plans waiting for approval in the app anymore. Answer the plans before you run it.
 
 A machine you register again appears in the list as a new one. Set the names of its worktrees and the headings of the sidebar again. The old registration stays in the list, so cancel it with `gasho-hub revoke <ID>`.
 
@@ -156,7 +156,7 @@ Sessions, the repositories you added, and automations are kept on the machines t
 It doesn’t update by itself. When a new version is out, it’s shown on the “Devices (端末)” screen of the app. Click “Update all (すべて更新)”, or update it from “…” to the right of the Gasho server.
 
 - Updating the Gasho server doesn’t stop any sessions. The app is only disconnected for the few seconds it takes to restart
-- “Update all” also updates `gasho-daemon`. [Work in progress goes on](daemon-setup.md#update-it)
+- “Update all” also updates `gasho-daemon`. [Work in progress continues](daemon-setup.md#update-it)
 - If the new version doesn’t start, it goes back to the earlier version by itself. You can also go back later from the same “…”
 - The database is backed up automatically before the update
 

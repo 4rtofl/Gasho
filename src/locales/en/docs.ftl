@@ -77,6 +77,24 @@ docs-answers-change-says = A message box opens. Send what you want changed, and 
 docs-answers-end = Stop
 docs-answers-end-says = It stops working, and waits for your next prompt.
 
+docs-chart-request = Compare how long the tests take before and after the change
+docs-chart-answer = The tests went from 3 min 21 sec to 1 min 5 sec
+docs-chart-most = The login tests improved the most.
+docs-chart-picture = A bar chart of the seconds that each group of tests takes, before and after the change
+docs-chart-name = How long the tests take
+docs-chart-unit = In seconds
+docs-chart-login = Login
+docs-chart-sign-up = Sign-up
+docs-chart-search = Search
+docs-chart-before = Before
+docs-chart-after = After
+docs-chart-source = Source:{ " " }
+docs-chart-show = Show table
+docs-chart-hide = Hide table
+docs-chart-copy = Copy JSON
+docs-chart-item = Item
+docs-chart-seconds = { $count } sec
+
 docs-messages = Search by error message
 docs-messages-example = Example: This device isn’t registered.
 docs-messages-none = No message matches. Choose what happens in the figure below, or report it with the message in an <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">issue</a>.

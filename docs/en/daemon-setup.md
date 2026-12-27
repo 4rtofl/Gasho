@@ -64,7 +64,7 @@ When the installation finishes, and when you run `gasho-daemon doctor`, a list s
 
 | What it needs | What for |
 | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/overview) | Running agents, and writing the headings of conversations. Start `claude` and log in. You can start Codex sessions without Claude Code, but they have no headings, and this item stays `✗` |
+| [Claude Code](https://code.claude.com/docs/en/overview) | Running agents, and writing conversation headings. Start `claude` and log in. You can start Codex sessions without Claude Code, but they have no headings, and this item stays `✗` |
 | `git` | The branch graph, and the list of worktrees |
 | [GitHub CLI](https://cli.github.com/) (`gh`) | Opening PRs, cloning from GitHub, [automations](automations.md), the list of [plugins](plugins.md), and showing information about issues and PRs. Log in with `gh auth login` |
 | Node.js 24 or later | The part of plugins made with TypeScript that runs on this machine |
@@ -81,7 +81,7 @@ On the machine that runs the agents, install and log in to the ones you use.
 | [Antigravity](https://antigravity.google/) | Log in with `agy acp --login` |
 | [Qwen Code](https://github.com/QwenLM/qwen-code) | Write the models you use and where to connect in `~/.qwen/settings.json` ([example, in Japanese](https://github.com/4rtofl/Gasho.Daemon/blob/main/docs/qwen-code.md)) |
 
-Claude Code writes the headings of conversations. If you only use other agents, install Claude Code as well to get headings. For what each agent supports, see [Differences between agents](agents.md).
+Claude Code writes the conversation headings. If you only use other agents, install Claude Code as well to get headings. For what each agent supports, see [Differences between agents](agents.md).
 
 ## Get permission requests and notifications in the app
 
@@ -118,7 +118,7 @@ gasho-daemon update
 gasho-daemon update <version>
 ```
 
-- The work of every agent goes on during the update, because agents run in a separate program from `gasho-daemon`. But when you update from 1.133 or earlier, [the work of agents other than Claude Code may stop](troubleshooting.md#work-stops-in-agents-other-than-claude-code-when-you-update-gasho-daemon)
+- The work of every agent continues during the update, because agents run in a separate program from `gasho-daemon`. But when you update from 1.133 or earlier, [the work of agents other than Claude Code may stop](troubleshooting.md#work-stops-in-agents-other-than-claude-code-when-you-update-gasho-daemon)
 - If a plan is waiting for approval, answer it first. After the restart, you can’t answer it in the app
 - If prompts are waiting to be sent, the update starts once they’re sent. If some are still left after 5 minutes, the update is canceled
 - If the new version doesn’t start, it goes back to the earlier version by itself
@@ -129,10 +129,10 @@ What happens to the work and the app depends on what stopped.
 
 | What stops | Work | App |
 | --- | --- | --- |
-| You close your computer | Goes on | Other computers show the same list and conversations. When you open yours again, you see the replies and requests from while it was closed |
-| The Gasho server | Goes on | Shows “Reconnecting… (再接続中…)”, and you can’t send prompts. When the server is back, the app reconnects by itself, and you can answer requests |
-| `gasho-daemon` (during an update) | [Goes on](#update-it) | Shows “Offline (オフライン)” until it reconnects |
-| A machine that runs agents (sleep) | Work on that machine stops, and goes on when it wakes up. Work on other machines goes on | Shows “Offline”, and you can’t send prompts to that machine. It reconnects by itself when the machine wakes up |
+| You close your computer | Continues | Other computers show the same list and conversations. When you open yours again, you see the replies and requests from while it was closed |
+| The Gasho server | Continues | Shows “Reconnecting… (再接続中…)”, and you can’t send prompts. When the server is back, the app reconnects by itself, and you can answer requests |
+| `gasho-daemon` (during an update) | [Continues](#update-it) | Shows “Offline (オフライン)” until it reconnects |
+| A machine that runs agents (sleep) | Work on that machine stops, and continues when it wakes up. Work on other machines continues | Shows “Offline”, and you can’t send prompts to that machine. It reconnects by itself when the machine wakes up |
 | A machine that runs agents (restart) | Work in progress is interrupted. Files being edited and the records of conversations stay | Shows “Offline”. It reconnects by itself when the machine is back |
 
 After you restart a machine that runs agents:
@@ -145,7 +145,7 @@ After you restart a machine that runs agents:
 
 In `~/.config/gasho/daemon.env`, write one `NAME=value` per line. After a change, run `gasho-daemon service install` in the terminal where you usually run `claude`. `gasho-daemon` restarts with the new settings.
 
-The agents go on working, but you can’t answer plans waiting for approval in the app anymore. Answer the plans before you run it.
+Work continues, but you can’t answer plans waiting for approval in the app anymore. Answer the plans before you run it.
 
 | Name | What it sets |
 | --- | --- |

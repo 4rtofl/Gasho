@@ -18,6 +18,7 @@ export interface MenuItem {
 	spot?: string;
 	/** Whether it is the open one. */
 	open?: Open | undefined;
+	badge?: string;
 	/** The attributes that say when it is there. */
 	when?: object;
 }

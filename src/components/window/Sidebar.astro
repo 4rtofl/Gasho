@@ -15,20 +15,20 @@ import Row from "./Row.astro";
 
 interface Props {
 	menu?: MenuItem[];
-	/** Whether the Reactions are there. */
-	reacts?: boolean;
+	/** Whether the Reactions are there, or that there are none yet. */
+	reacts?: boolean | "none";
 }
 const { menu = items(), reacts } = Astro.props;
 ---
 
 <div class="sidebar" data-spot="sidebar">
 	<div class="brand"><i></i><span>Gasho</span></div>
-	<div class="menu"><i data-spot="menu"></i>{menu.map(({ icon: Icon, label, spot, open, when }) => <Row name={label} open={open} data-spot={spot} {...when}><Icon /></Row>)}</div>
+	<div class="menu"><i data-spot="menu"></i>{menu.map(({ icon: Icon, label, spot, open, badge, when }) => <Row name={label} open={open} badge={badge} data-spot={spot} {...when}><Icon /></Row>)}</div>
 	{
 		reacts && (
 			<>
 				<div class="heading"><span>Reactions</span><ChevronDown /></div>
-				<div class="reactions">{reactions().map(({ emoji }, i) => <span data-spot={i === 0 ? "reaction" : undefined}>{emoji}</span>)}</div>
+				{reacts === "none" ? <p>{text("start-no-reaction")}</p> : <div class="reactions">{reactions().map(({ emoji }, i) => <span data-spot={i === 0 ? "reaction" : undefined}>{emoji}</span>)}</div>}
 			</>
 		)
 	}
@@ -87,6 +87,11 @@ const { menu = items(), reacts } = Astro.props;
 		justify-content: space-between;
 		height: calc(40 * var(--u));
 		padding-top: calc(12 * var(--u));
+		color: var(--app-neutral-500);
+		font-size: calc(12 * var(--u));
+	}
+	p {
+		padding: 0 calc(10 * var(--u));
 		color: var(--app-neutral-500);
 		font-size: calc(12 * var(--u));
 	}

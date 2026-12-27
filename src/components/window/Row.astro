@@ -19,12 +19,14 @@ export interface Row {
 	busy?: boolean | undefined;
 	states?: Is[] | undefined;
 	open?: Open | undefined;
+	/** What its badge says, besides that a session waits. */
+	badge?: string | undefined;
 }
 interface Props extends Row, HTMLAttributes<"div"> {
 	/** When there are rows under it. */
 	folds?: When | undefined;
 }
-const { name, branch, busy, states, open, folds, class: own, ...attributes } = Astro.props;
+const { name, branch, busy, states, open, badge, folds, class: own, ...attributes } = Astro.props;
 const asks = states?.filter(({ is }) => is === "waiting" || is === "asks") ?? [];
 ---
 
@@ -33,6 +35,7 @@ const asks = states?.filter(({ is }) => is === "waiting" || is === "asks") ?? []
 	{folds && <span class="folds" {...folds}><ChevronDown /></span>}
 	<slot><Dot busy={busy} states={states} /></slot>
 	<span class="name" data-cut="end: one line, as in the app">{name}{branch && <small data-cut="end: one line, as in the app">{branch}</small>}</span>
+	{badge && <em>{badge}</em>}
 	{asks.map(({ when }) => <em {...when}>{text("app-confirm")}</em>)}
 </div>
 

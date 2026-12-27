@@ -9,25 +9,22 @@ import ArrowUp from "@lucide/astro/icons/arrow-up";
 // Without scripts, the first screen is there with all the steps, and nothing to press.
 import Bell from "@lucide/astro/icons/bell";
 import Check from "@lucide/astro/icons/check";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleCheck from "@lucide/astro/icons/circle-check";
-import FolderPlus from "@lucide/astro/icons/folder-plus";
 import Hand from "@lucide/astro/icons/hand";
-import House from "@lucide/astro/icons/house";
-import KeyRound from "@lucide/astro/icons/key-round";
-import ListFilter from "@lucide/astro/icons/list-filter";
 import LoaderCircle from "@lucide/astro/icons/loader-circle";
 import Moon from "@lucide/astro/icons/moon";
 import Pause from "@lucide/astro/icons/pause";
 import Plus from "@lucide/astro/icons/plus";
-import Puzzle from "@lucide/astro/icons/puzzle";
 import Send from "@lucide/astro/icons/send";
-import Settings from "@lucide/astro/icons/settings";
 import Zap from "@lucide/astro/icons/zap";
 import { html, text } from "../../texts.ts";
 import Controls from "../film/Controls.astro";
 import Asks from "../window/Asks.astro";
+import Dot from "../window/Dot.astro";
+import List, { type Listed } from "../window/List.astro";
+import { menu } from "../window/menu.ts";
 import Pages from "../window/Pages.astro";
+import Sidebar from "../window/Sidebar.astro";
 import { type Screen, screens, times } from "./steps.ts";
 
 /**
@@ -56,6 +53,53 @@ const lengthOf = (step: number) => times.reduce((sum, time, at) => sum + (screen
 const login: Screen[] = ["write", "working", "ask", "testing", "answer", "started", "parallel", "waits"];
 const signUp: Screen[] = ["question", "picked", "building", "built", "done"];
 const next: Screen[] = ["started", "parallel", "waits"];
+/** What is under a button to press, which says the same. */
+const under = { "aria-hidden": "true" };
+const items = menu().flatMap((item) =>
+	item.spot === "home"
+		? [
+				{ ...item, when: on(...login, "question", "picked", "building", "built") },
+				{ ...item, badge: "1", when: { ...on("done"), ...under } },
+				{ ...item, badge: "1", open: true, when: on("home") },
+			]
+		: [item],
+);
+const worktrees: Listed[] = [
+	{
+		name: "main",
+		open: true,
+		states: [
+			{ is: "idle", when: on("write") },
+			{ is: "busy", when: on("working", "testing") },
+			{ is: "asks", when: on("ask") },
+		],
+		when: on("write", "working", "ask", "testing"),
+	},
+	{
+		name: "fix/login-error",
+		open: on("answer", ...next),
+		when: on("answer", ...next, ...signUp, "home"),
+	},
+	{
+		name: "docs/readme",
+		states: [
+			{ is: "busy", when: on(...next, "question", "picked", "building", "built") },
+			{ is: "unread", when: on("done", "home") },
+		],
+		when: { ...on(...next, ...signUp, "home"), class: "comes" },
+	},
+	{
+		name: "feat/sign-up",
+		open: on(...signUp),
+		states: [
+			{ is: "busy", when: on("started", "parallel", "building") },
+			{ is: "asks", when: on("question", "picked") },
+			{ is: "idle", when: on("built", "done", "home") },
+		],
+		when: { ...on("started", "parallel", ...signUp, "home"), class: "comes second" },
+	},
+	{ name: "feat/sign-up", states: [{ is: "waiting" }], when: { ...on("waits"), ...under } },
+];
 const here = text("start-press-here");
 const request = text("start-login-request");
 const both = text("start-both-request");
@@ -101,37 +145,18 @@ const sessions = [
 
 	<div class="window">
 		<div class="app">
-			<div class="sidebar">
-				<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-				<div class="menu" {...on(...login, "question", "picked", "building", "built")}><House />{text("app-home")}</div>
-				<button type="button" class="menu" data-next {...on("done")}><House />{text("app-home")}<em>1</em><span class="here beside" aria-hidden="true">{here}</span></button>
-				<div class="menu chosen" {...on("home")}><House />{text("app-home")}<em>1</em></div>
-				<div class="menu"><KeyRound />{text("app-terminals")}</div>
-				<div class="menu"><Puzzle />{text("app-plugins")}</div>
-				<div class="menu"><Settings />{text("app-settings")}</div>
-				<div class="heading"><span>Reactions</span><ChevronDown /></div>
-				<p class="no-reaction soft">{text("start-no-reaction")}</p>
-				<div class="heading"><span>worktree</span><ListFilter /><FolderPlus /></div>
-				<div class="name"><ChevronDown />sample-app<Plus /></div>
-				<div class="worktree chosen" {...on("write")}><i class="state"></i>main</div>
-				<div class="worktree chosen" {...on("working", "testing")}><i class="state busy"></i>main</div>
-				<div class="worktree chosen" {...on("ask")}><i class="state busy"></i>main<em>{text("app-confirm")}</em></div>
-				<div class="worktree chosen" {...on("answer", ...next)}><i class="state"></i>fix/login-error</div>
-				<div class="worktree" {...on(...signUp, "home")}><i class="state"></i>fix/login-error</div>
-				<div class="worktree comes" {...on(...next, "question", "picked", "building", "built")}><i class="state busy"></i>docs/readme</div>
-				<div class="worktree" {...on("done", "home")}><Bell class="bell" />docs/readme</div>
-				<div class="worktree comes second" {...on("started", "parallel")}><i class="state busy"></i>feat/sign-up</div>
-				<button type="button" class="worktree" data-next {...on("waits")}><Bell class="bell" />feat/sign-up<em>{text("app-confirm")}</em><span class="here beside" aria-hidden="true">{here}</span></button>
-				<div class="worktree chosen" {...on("question", "picked")}><i class="state busy"></i>feat/sign-up<em>{text("app-confirm")}</em></div>
-				<div class="worktree chosen" {...on("building")}><i class="state busy"></i>feat/sign-up</div>
-				<div class="worktree chosen" {...on("built", "done")}><i class="state"></i>feat/sign-up</div>
-				<div class="worktree" {...on("home")}><i class="state"></i>feat/sign-up</div>
-			</div>
+			<Sidebar menu={items} reacts="none">
+				<button type="button" class="over first" data-next aria-label={`${text("app-home")} 1`} {...on("done")}><span class="here beside" aria-hidden="true">{here}</span></button>
+				<div class="worktrees">
+					<List repositories={[{ name: "sample-app", rows: worktrees }]} />
+					<button type="button" class="over last" data-next aria-label={`feat/sign-up ${text("app-confirm")}`} {...on("waits")}><span class="here beside" aria-hidden="true">{here}</span></button>
+				</div>
+			</Sidebar>
 
 			<div class="session" {...on(...login)}>
 				<div class="tabs">
-					<span class="tab" {...on("write", "ask", "answer", ...next)}><i class="state" {...on("write", "answer", ...next)}></i><i class="state busy" {...on("ask")}></i><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>{text("sample-login-error")}</span></span>
-					<span class="tab" {...on("working", "testing")}><i class="state busy"></i>{text("sample-login-error")}</span>
+					<span class="tab" {...on("write", "ask", "answer", ...next)}><Dot states={[{ is: "idle", when: on("write", "answer", ...next) }, { is: "busy", when: on("ask") }]} /><span {...on("write")}>sample-app</span><span {...on("ask", "answer", ...next)}>{text("sample-login-error")}</span></span>
+					<span class="tab" {...on("working", "testing")}><Dot busy />{text("sample-login-error")}</span>
 					<Plus />
 				</div>
 				<p class="nothing soft" {...on("write")}>{text("app-no-talk")}</p>
@@ -183,7 +208,7 @@ const sessions = [
 
 			<div class="session" {...on(...signUp)}>
 				<div class="tabs">
-					<span class="tab"><i class="state busy" {...on("question", "picked", "building")}></i><i class="state" {...on("built", "done")}></i>{text("start-sign-up")}</span>
+					<span class="tab"><Dot states={[{ is: "busy", when: on("question", "picked", "building") }, { is: "idle", when: on("built", "done") }]} />{text("start-sign-up")}</span>
 					<Plus />
 				</div>
 				<div class="talk">
@@ -240,7 +265,7 @@ const sessions = [
 					<div class="tile">
 						<b class="list">{text("start-home-sessions")}</b>
 						<div class="cards">
-							{sessions.map(({ name, branch, ago }) => <div class="one"><span><i class="state"></i><small>{ago}</small></span><b>{name}</b><small>sample-app · {branch}</small></div>)}
+							{sessions.map(({ name, branch, ago }) => <div class="one"><span><Dot /><small>{ago}</small></span><b>{name}</b><small>sample-app · {branch}</small></div>)}
 						</div>
 					</div>
 					<div class="tile">
@@ -276,7 +301,7 @@ const sessions = [
 			--above: 300px;
 		}
 	}
-	[hidden] {
+	.try :global([hidden]) {
 		display: none !important;
 	}
 	ol,
@@ -439,7 +464,8 @@ const sessions = [
 	.app {
 		--across: 876;
 		--down: 500;
-		--u: min(100cqw / var(--across), 100cqh / var(--down));
+		--one: min(100cqw / var(--across), 100cqh / var(--down));
+		--u: calc(1 * var(--one));
 		position: absolute;
 		inset: 0;
 		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
@@ -476,8 +502,7 @@ const sessions = [
 	.window .send::after {
 		border-radius: 50%;
 	}
-	.window .menu::after,
-	.window .worktree::after,
+	.window .over::after,
 	.window .option::after {
 		inset: calc(-1 * var(--u));
 		border-radius: calc(9 * var(--u));
@@ -500,7 +525,8 @@ const sessions = [
 		&[data-moved]:not([data-screen="write"]) .here {
 			animation: try-come 0.35s 0.25s ease-out backwards;
 		}
-		&[data-moved] :is(.answer, .now, .request, .activity .tool, .comes, .lists .one) {
+		&[data-moved] :is(.answer, .now, .request, .activity .tool, .lists .one),
+		&[data-screen="started"] .app :global(.comes) {
 			animation: try-come 0.35s ease-out backwards;
 		}
 		&:is([data-screen="working"], [data-screen="building"]) .activity .tool {
@@ -509,7 +535,7 @@ const sessions = [
 		&:is([data-screen="working"], [data-screen="building"]) .activity .second {
 			animation-delay: 1.6s;
 		}
-		.comes.second {
+		.app :global(.comes.second) {
 			animation-delay: 0.5s !important;
 		}
 	}
@@ -548,119 +574,34 @@ const sessions = [
 	}
 	.app {
 		display: grid;
-		grid-template-columns: calc(196 * var(--u)) minmax(0, 1fr);
+		grid-template: 100% / auto minmax(0, 1fr);
+		--dot: 9;
 	}
-	.sidebar {
-		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--app-border);
-		background: #0f0f0f;
-		color: var(--app-neutral-300);
-		white-space: nowrap;
+	/* A little smaller than in the app. */
+	.app > :global(.sidebar) {
+		--u: calc(0.9 * var(--one));
+		--dot: 10;
+		--sidebar: 218;
 	}
-	.brand,
-	.menu,
-	.heading,
-	.name,
-	.worktree {
-		display: flex;
-		align-items: center;
+	.worktrees {
+		position: relative;
 	}
-	.brand {
-		gap: calc(8 * var(--u));
-		height: calc(50 * var(--u));
-		padding: 0 calc(8 * var(--u));
-		color: var(--app-foreground);
-		font-size: calc(15 * var(--u));
-		font-weight: 600;
-	}
-	.brand img {
-		width: calc(20 * var(--u));
-		height: calc(20 * var(--u));
-	}
-	.menu {
-		gap: calc(12 * var(--u));
-		height: calc(32 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		border-radius: calc(8 * var(--u));
-	}
-	.chosen {
-		background: var(--app-neutral-800);
-		color: var(--app-foreground);
-	}
-	.heading {
-		--icon: 14;
-		gap: calc(12 * var(--u));
-		margin: calc(18 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
-		color: var(--app-muted-foreground);
-		font-size: calc(11.5 * var(--u));
-	}
-	.heading span {
-		margin-right: auto;
-	}
-	.no-reaction {
-		margin: 0 calc(10 * var(--u));
-		font-size: calc(11.5 * var(--u));
-	}
-	.name {
-		--icon: 12;
-		gap: calc(6 * var(--u));
-		height: calc(30 * var(--u));
-		padding: 0 calc(10 * var(--u)) 0 calc(6 * var(--u));
-		font-size: calc(12 * var(--u));
-		font-weight: 550;
-	}
-	.name :global(svg:last-child) {
-		margin-left: auto;
-	}
-	.worktree {
-		--icon: 13;
-		gap: calc(12 * var(--u));
-		height: calc(31 * var(--u));
-		padding: 0 calc(12 * var(--u));
-		border-radius: calc(8 * var(--u));
-	}
-	.worktree:has(em) {
-		gap: calc(9 * var(--u));
-		padding-right: calc(6 * var(--u));
-	}
-	.window button.menu,
-	.window button.worktree {
-		width: 100%;
+	/* Over the row that is pressed. */
+	.window .over {
+		position: absolute;
+		z-index: 2;
+		height: calc(36 * var(--u));
 		border: 0;
 		background: none;
-		color: inherit;
-		font: inherit;
 	}
-	.menu em {
-		margin-left: auto;
-		padding: 0 calc(7 * var(--u));
-		border-radius: calc(6 * var(--u));
-		background: #ffffff14;
-		font-size: calc(11 * var(--u));
-		font-style: normal;
+	.first {
+		inset: calc(56 * var(--u)) calc(8 * var(--u)) auto;
 	}
-	.worktree em {
-		margin-left: auto;
-		padding: 0 calc(7 * var(--u));
-		border-radius: calc(6 * var(--u));
-		background: #fe9a0026;
-		color: var(--app-amber-400);
-		font-size: calc(11 * var(--u));
-		font-style: normal;
+	.last {
+		inset: auto 0 0;
 	}
-	.window :global(.bell) {
-		margin: 0 calc(-2 * var(--u));
-		color: var(--app-amber-400);
-	}
-	.state {
-		flex: none;
-		width: calc(9 * var(--u));
-		height: calc(9 * var(--u));
-		border-radius: 50%;
-		background: var(--idle);
-	}
-	.busy {
-		background: var(--busy);
+	.over .here {
+		--u: calc(1 * var(--one));
 	}
 	[data-pick="8"] :global(.twelve),
 	[data-pick="12"] :global(.eight) {
@@ -1113,13 +1054,13 @@ const sessions = [
 		[data-screen="answer"] .send .here {
 			--off: calc(68 * var(--u));
 		}
-		.sidebar {
+		.app > :global(.sidebar) {
+			--sidebar: 238;
 			position: absolute;
 			z-index: 2;
 			inset: 0 auto 0 0;
-			width: calc(214 * var(--u));
 		}
-		.try:not([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .sidebar {
+		.try:not([data-screen="parallel"], [data-screen="waits"], [data-screen="done"]) .app > :global(.sidebar) {
 			display: none;
 		}
 		/* The sidebar is over the session. */

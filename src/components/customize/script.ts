@@ -27,7 +27,7 @@ function changed(app: HTMLElement) {
 		for (const name of Object.keys(part.dataset))
 			if (name !== "way" && name !== "cut" && !name.startsWith("astroCid")) delete part.dataset[name];
 	for (const [name, color] of Object.entries(themes[1].colors)) copy.style.setProperty(`--app-${name}`, color);
-	copy.style.setProperty("--working", working);
+	copy.style.setProperty("--busy", working);
 	after.append(copy);
 	return after;
 }
@@ -70,7 +70,7 @@ export function customize(walk: HTMLElement) {
 		for (const name of Object.keys(themes[1].colors) as (keyof Colors)[])
 			app.style.setProperty(`--app-${name}`, colors?.[name] ?? "");
 		for (const each of [app, after]) each.style.setProperty("--look", String(look ?? looks[depth]));
-		app.style.setProperty("--working", depth === 4 ? amber : "#fe9a00");
+		app.style.setProperty("--busy", depth === 4 ? amber : "#fe9a00");
 		for (const button of all("[data-theme-of]"))
 			button.ariaPressed = String(themes[theme]?.id === button.dataset.themeOf);
 

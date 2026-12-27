@@ -1,0 +1,38 @@
+/*
+ * SPDX-FileCopyrightText: 2026 4rtofl
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+/*
+ * The colors of the app's screens, for every picture of them, by the names that they have in the app and its themes
+ * (Gasho.GPUI/src/ui/theme.rs and theme/palette.rs). They stay dark on a light page. A picture in a theme has others in
+ * their place (components/window/themes.ts).
+ */
+:root {
+	--app-background: #0a0a0a;
+	--app-foreground: #fafafa;
+	--app-card: #171717;
+	--app-surface: #121212;
+	--app-surface-raised: #1b1b1b;
+	--app-surface-hover: #242424;
+	--app-primary: #e5e5e5;
+	--app-primary-foreground: #171717;
+	--app-muted-foreground: #a1a1a1;
+	--app-destructive: #ff6467;
+	--app-border: #ffffff1a;
+	--app-neutral-300: #d4d4d4;
+	--app-neutral-400: #a1a1a1;
+	--app-neutral-500: #737373;
+	--app-neutral-600: #525252;
+	--app-neutral-700: #404040;
+	--app-neutral-800: #262626;
+	--app-neutral-950: #0a0a0a;
+	--app-amber-400: #ffb900;
+	--app-emerald-400: #00d492;
+	--app-blue-400: #51a2ff;
+	--app-violet-400: #a684ff;
+	/* The states of a session: amber-500 and emerald-500. The page's own figures have them, too. */
+	--busy: #fe9a00;
+	--idle: #00bc7d;
+}

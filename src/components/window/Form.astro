@@ -6,11 +6,17 @@
 // The session that the last scene starts: another agent on another machine, on the same screen.
 import { text } from "../../texts.ts";
 import Composer from "./Composer.astro";
+import type { Is } from "./Dot.astro";
 import Session from "./Session.astro";
 import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
 
+interface Props {
+	/** What the session does. */
+	states: Is[];
+}
+const { states } = Astro.props;
 const { during } = story();
 ---
 
@@ -21,8 +27,7 @@ const { during } = story();
 	machine="gpu-server"
 	repository="sample-site"
 	folder="contact-form"
-	idle={during(["empty", "added"])}
-	busy={during(["added"])}
+	states={states}
 >
 	<p class="none" {...during(["empty", "added"])}>{text("app-no-talk")}</p>
 	<div {...during(["added"])}>
@@ -48,7 +53,7 @@ const { during } = story();
 <style>
 	.none {
 		margin-top: calc(200 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(14 * var(--u));
 		text-align: center;
 	}

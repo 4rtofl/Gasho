@@ -1,0 +1,97 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The list in the app's sidebar: the worktrees of each repository, or the sessions that a plugin puts there.
+import BookOpen from "@lucide/astro/icons/book-open";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import ListFilter from "@lucide/astro/icons/list-filter";
+import Plus from "@lucide/astro/icons/plus";
+import type { When } from "../film/script.ts";
+import Line, { type Row } from "./Row.astro";
+
+export interface Listed extends Row {
+	/** Its name for the pointer and the camera, if that is not `worktree-` with its name. */
+	spot?: string | undefined;
+	/** The attributes that say when it is there, and those of a figure of its own. */
+	when?: object | undefined;
+	/** The worktrees of the sessions that it has given work to, and when they are there. */
+	under?: { rows: Row[]; when: When } | undefined;
+}
+interface Props {
+	title?: string | undefined;
+	/** Its buttons. */
+	tools?: (typeof Plus)[] | undefined;
+	repositories: { name: string; rows: Listed[] }[];
+}
+const { title = "worktree", tools = [ListFilter, BookOpen], repositories } = Astro.props;
+---
+
+<div class="title"><span>{title}</span>{tools.map((Tool) => <Tool />)}</div>
+{
+	repositories.map(({ name, rows }) => (
+		<>
+			<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
+			{rows.map(({ spot, when, under, ...row }) => (
+				<>
+					<Line data-spot={spot ?? `worktree-${row.name}`} folds={under?.when} {...when} {...row} />
+					{under && (
+						<div class="under" data-spot={`under-${row.name}`} {...under.when}>
+							{under.rows.map((row) => <Line data-spot={`worktree-${row.name}`} {...row} />)}
+						</div>
+					)}
+				</>
+			))}
+		</>
+	))
+}
+
+<style>
+	.title,
+	.repository {
+		display: flex;
+		align-items: center;
+		font-size: calc(12 * var(--u));
+	}
+	.title {
+		--icon: 16;
+		gap: calc(12 * var(--u));
+		height: calc(42 * var(--u));
+		padding: calc(12 * var(--u)) calc(8 * var(--u)) 0 calc(10 * var(--u));
+		color: var(--app-neutral-500);
+	}
+	.title > :global(svg) {
+		color: var(--app-neutral-400);
+	}
+	.repository {
+		--icon: 14;
+		gap: calc(4 * var(--u));
+		height: calc(28 * var(--u));
+		margin-top: calc(8 * var(--u));
+		padding: 0 calc(8 * var(--u)) 0 calc(6 * var(--u));
+		font-weight: 500;
+	}
+	span {
+		flex: 1;
+	}
+	.under {
+		margin-left: calc(19 * var(--u));
+		padding-left: calc(4 * var(--u));
+		border-left: 1px solid var(--app-neutral-800);
+	}
+	:global([data-playing]) .under {
+		animation: list-under 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	/* Two rows: what is below makes room for them. */
+	@keyframes list-under {
+		from {
+			height: 0;
+			opacity: 0;
+			translate: calc(-12 * var(--u)) 0;
+		}
+		to {
+			height: calc(72 * var(--u));
+		}
+	}
+</style>

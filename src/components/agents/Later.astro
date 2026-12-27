@@ -99,11 +99,11 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		/* The pointer comes from outside, which would make the page of a phone wider. */
 		overflow: clip;
 		border-radius: 12px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
 		box-shadow: 0 0 0 1px var(--rule-strong);
-		color: #fafafa;
+		color: var(--app-foreground);
 		font: 400 14.5px / 1.6 var(--app-font);
 	}
 	.card p {
@@ -111,7 +111,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		text-wrap: wrap;
 	}
 	.card small {
-		color: #a3a3a3;
+		color: var(--app-muted-foreground);
 		font-size: 13px;
 	}
 	.so {
@@ -133,7 +133,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 	}
 	/* From 90%, as the app has it. */
 	.limit strong {
-		color: #ff6467;
+		color: var(--app-destructive);
 		font-size: 42px;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
@@ -145,7 +145,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		height: 8px;
 		margin-block: 4px;
 		border-radius: 4px;
-		background: #ffffff1a;
+		background: var(--app-border);
 	}
 	.limit i::before {
 		display: block;
@@ -163,7 +163,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		padding: 13px 10px 9px 18px;
 		border: 1px solid #ffffff2b;
 		border-radius: 20px;
-		background: #131313;
+		background: var(--app-surface);
 	}
 	.typed {
 		display: inline-block;
@@ -173,7 +173,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		align-items: center;
 		gap: 6px;
 		margin-top: 8px;
-		color: #a3a3a3;
+		color: var(--app-muted-foreground);
 		font-size: 13px;
 	}
 	.plus {
@@ -194,15 +194,15 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		height: 34px;
 		margin-left: auto;
 		border-radius: 50%;
-		background: #fafafa;
-		color: #171717;
+		background: var(--app-foreground);
+		color: var(--app-primary-foreground);
 	}
 
 	.dialog {
 		padding: 18px 20px 20px;
 		border: 1px solid #ffffff29;
 		border-radius: 14px;
-		background: #171717;
+		background: var(--app-card);
 	}
 	.title,
 	.month {
@@ -211,10 +211,10 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		justify-content: space-between;
 	}
 	.title {
-		color: #a3a3a3;
+		color: var(--app-muted-foreground);
 	}
 	.title b {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: 17px;
 		font-weight: 600;
 	}
@@ -240,15 +240,15 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		opacity: 0.3;
 	}
 	.days .on {
-		background: #e5e5e5;
-		color: #171717;
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 	.time {
 		display: flex;
 		align-items: center;
 		gap: 12px;
 		margin-top: 12px;
-		color: #a3a3a3;
+		color: var(--app-muted-foreground);
 	}
 	.field {
 		position: relative;
@@ -259,10 +259,10 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		padding: 6px 12px;
 		border: 1px solid #ffffff42;
 		border-radius: 10px;
-		background: #0a0a0a;
+		background: var(--app-background);
 	}
 	.field .picked {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-weight: 500;
 	}
 	/* Open only while a time is picked. */
@@ -277,9 +277,9 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		visibility: hidden;
 		border: 1px solid #ffffff29;
 		border-radius: 10px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		box-shadow: 0 10px 24px #000a;
-		color: #fafafa;
+		color: var(--app-foreground);
 		transform-origin: top;
 	}
 	.list span {
@@ -287,7 +287,7 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		border-radius: 6px;
 	}
 	.list .lit {
-		background: #262626;
+		background: var(--app-neutral-800);
 	}
 	.field :global(.pointer) {
 		--leaves: 7.1s;
@@ -314,9 +314,9 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 	}
 	.buttons .press {
 		position: relative;
-		border-color: #e5e5e5;
-		background: #e5e5e5;
-		color: #171717;
+		border-color: var(--app-primary);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 	.press :global(.pointer) {
 		--leaves: 9.5s;
@@ -378,12 +378,12 @@ const pointer = { class: "pointer", size: 20, fill: "#111", color: "#fff", "stro
 		margin-top: 16px;
 		padding: 13px 17px 14px;
 		border-radius: 14px;
-		background: #1c1c1c;
+		background: var(--app-surface-raised);
 	}
 	.now :global(svg) {
 		flex: none;
 		margin-top: 3px;
-		color: #fe9a00;
+		color: var(--busy);
 	}
 
 	/* One after another. What is still to come can be read already. */

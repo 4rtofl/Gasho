@@ -80,9 +80,9 @@ const versions = [
 	.panel {
 		height: 280px;
 		overflow: hidden;
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		color: #e2e2e2;
 		font-size: 13px;
 		line-height: 1.6;
@@ -94,7 +94,7 @@ const versions = [
 		padding: 14px;
 	}
 	.column {
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 12px;
 		background: #0d0d0d;
 	}
@@ -103,7 +103,7 @@ const versions = [
 		align-items: center;
 		gap: 7px;
 		padding: 7px 12px;
-		border-bottom: 1px solid #ffffff1a;
+		border-bottom: 1px solid var(--app-border);
 		font-size: 12px;
 		font-weight: 500;
 		white-space: nowrap;
@@ -115,7 +115,7 @@ const versions = [
 	}
 	.column span {
 		margin-left: auto;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 	}
 	.card {
 		display: grid;
@@ -123,9 +123,9 @@ const versions = [
 		gap: 2px 7px;
 		margin: 8px;
 		padding: 8px 10px;
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 10px;
-		background: #121212;
+		background: var(--app-surface);
 		font-size: 12px;
 	}
 	.card :global(svg) {
@@ -138,7 +138,7 @@ const versions = [
 		grid-column: 2;
 	}
 	.panel small {
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 11.5px;
 	}
 	.package {
@@ -157,16 +157,16 @@ const versions = [
 		gap: 10px;
 		margin: 5px 0 14px;
 		padding: 7px 11px;
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 10px;
-		background: #121212;
+		background: var(--app-surface);
 		font: 400 12px / 1.6 var(--mono);
 		word-break: break-all;
 	}
 	.command :global(svg) {
 		flex: none;
 		margin-top: 3px;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 	}
 	.version {
 		display: flex;
@@ -179,7 +179,7 @@ const versions = [
 		border-bottom: 0;
 	}
 	.version span {
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-family: var(--font);
 	}
 	@media (max-width: 860px) {

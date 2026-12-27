@@ -3,19 +3,22 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// A bit of the window, in the colors of a theme: the list, an answer with code, and the button that sends.
+// A bit of the window, in the colors of the app or of a theme: the list, an answer with code, and the button that sends.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import { text } from "../../../texts.ts";
-import { asStyle, type Colors } from "./themes.ts";
+import { asStyle } from "../../window/colors.ts";
+import type { Colors } from "../../window/themes.ts";
 
 interface Props {
-	colors: Colors;
+	/** Without it, the app's own. */
+	colors?: Colors;
 }
+const { colors } = Astro.props;
 const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "og-image"];
 ---
 
-<div class="sample" style={asStyle(Astro.props.colors)}>
+<div class="sample" style={colors && asStyle(colors)}>
 	<div class="side">
 		{rows.map((name, i) => <p class:list={{ open: i === 3 }}><i class:list={{ busy: i < 3 || i === 4 }} />{name}</p>)}
 	</div>
@@ -29,8 +32,8 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 	.sample {
 		position: absolute;
 		inset: 0;
-		background: var(--paper);
-		color: var(--text);
+		background: var(--app-background);
+		color: var(--app-foreground);
 		font-size: 13px;
 		white-space: nowrap;
 	}
@@ -39,9 +42,9 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 		inset: 0 auto 0 0;
 		width: 132px;
 		padding: 18px 8px;
-		border-right: 1px solid var(--edge);
-		background: var(--side);
-		color: var(--soft);
+		border-right: 1px solid var(--app-border);
+		background: var(--app-neutral-950);
+		color: var(--app-muted-foreground);
 	}
 	.side p {
 		display: flex;
@@ -52,17 +55,17 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 		border-radius: 8px;
 	}
 	.side .open {
-		background: var(--hover);
-		color: var(--text);
+		background: var(--app-neutral-800);
+		color: var(--app-foreground);
 	}
 	.side i {
 		width: 8px;
 		height: 8px;
 		border-radius: 50%;
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.side .busy {
-		background: #fe9a00;
+		background: var(--busy);
 	}
 	.main {
 		position: absolute;
@@ -71,9 +74,9 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 	}
 	.answer {
 		padding: 15px 18px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 16px;
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	b {
 		font-size: 14.5px;
@@ -84,9 +87,9 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 	.source {
 		margin-top: 10px;
 		padding: 10px 13px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 10px;
-		background: var(--raised);
+		background: var(--app-surface-raised);
 		font: 12px / 1.65 var(--mono);
 		white-space: pre;
 	}
@@ -96,9 +99,9 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 		justify-content: space-between;
 		margin-top: 14px;
 		padding: 7px 7px 7px 17px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 26px;
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.say span {
 		overflow: hidden;
@@ -112,7 +115,7 @@ const rows = ["login-error", "readme", "sign-up", "api-types", "update-deps", "o
 		width: 38px;
 		height: 38px;
 		border-radius: 50%;
-		background: var(--primary);
-		color: var(--on-primary);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 </style>

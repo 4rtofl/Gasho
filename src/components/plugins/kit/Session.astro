@@ -6,17 +6,15 @@
 // The screen of a session: the tabs of its worktree, the header with what the plugins put there, the conversation (the
 // slot), where to write, and a plugin's panel on the right.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
-import ArrowUp from "@lucide/astro/icons/arrow-up";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
-import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
 import FolderOpen from "@lucide/astro/icons/folder-open";
-import List from "@lucide/astro/icons/list";
 import Plus from "@lucide/astro/icons/plus";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
-import Dot, { type Is } from "./Dot.astro";
+import Dot, { type Is } from "../../window/Dot.astro";
+import Pages from "../../window/Pages.astro";
+import Prompt from "../../window/Prompt.astro";
+import Submit from "../../window/Submit.astro";
 
 type Icon = typeof Plus;
 interface Link {
@@ -48,9 +46,8 @@ interface Props {
 	wide?: boolean;
 	/** When a phone, which has no room for both, shows the conversation instead of the panel. */
 	aside?: When;
-	/** The numbers that the last turn has had, with `{}` for one that stays, and what the field says. */
-	turns?: { number: number; when?: When }[];
-	placeholder?: string;
+	/** The numbers that the last turn has had. */
+	turns?: { number: number; when: When }[];
 	/** What gets typed into the field, and when it is there; `empty` is when it is not. `written`: it is there from the start. */
 	write?: { text: string; when?: When; empty?: When; written?: boolean };
 }
@@ -65,11 +62,14 @@ const {
 	panel,
 	wide,
 	aside,
-	turns = [{ number: 1, when: {} }],
-	placeholder = text("app-continue"),
+	turns = [],
 	early,
 	write,
 } = Astro.props;
+/** Whether the field is without a text at some time. */
+const waits = !write?.written || write.empty;
+/** The ticks of the turns before the last one. */
+const before = turns.flatMap(({ number, when }) => Array(number - 1).fill({ is: "idle", when }));
 ---
 
 <slot name="tabs">
@@ -104,14 +104,21 @@ const {
 		</div>
 		<div class="talk" data-spot="talk"><slot /></div>
 		<div class="composer" data-spot="composer">
-			<slot name="queue" />
-			<div class="pager"><ChevronLeft />{turns.map(({ number, when }) => <span {...when}>{number} / {number}</span>)}<ChevronRight /><span class="list"><List />{text("app-list")}</span></div>
-			<slot name="asks" />
-			<div class="field" data-spot={write && "field"}>
-				{(!write?.written || write.empty) && <span {...write?.empty}>{placeholder}</span>}
-				{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
-			</div>
-			<div class="send"><Plus /><span>{text("app-default")}<ChevronDown /></span><i data-spot={write && "send"}>{write && <b {...write.when} />}<ArrowUp /></i></div>
+			<Prompt model={text("app-default")}>
+				<Fragment slot="pages">
+					<slot name="queue" />
+					<Pages ticks={[...before, ...states]} numbers={turns.length > 0 ? turns : undefined} />
+				</Fragment>
+				<slot name="asks" />
+				<div slot="says" data-spot={write && "field"}>
+					{waits && <span {...write?.empty}>{states.map(({ is, when }) => <span {...when}>{text(is === "idle" ? "app-continue" : "app-interrupt")}</span>)}</span>}
+					{write && <span class="typed" data-typed={write.written ? undefined : "60"} {...write.when}>{write.text}</span>}
+				</div>
+				<div slot="submit" data-spot={write && "send"}>
+					{waits && <div {...write?.empty}>{states.map(({ is, when }) => <Submit is={is === "busy" ? "stop" : undefined} {...when} />)}</div>}
+					{write && <Submit is="ready" {...write.when} />}
+				</div>
+			</Prompt>
 		</div>
 	</div>
 	{aside && <i class="aside" {...aside}></i>}
@@ -135,14 +142,14 @@ const {
 	.header {
 		position: relative;
 		padding: calc(12 * var(--u)) calc(var(--session-side) * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.header b {
 		display: block;
 		margin-top: calc(4 * var(--u));
-		color: var(--text);
+		color: var(--app-foreground);
 		font-size: calc(18 * var(--u));
 		font-weight: 600;
 		letter-spacing: -0.01em;
@@ -165,7 +172,7 @@ const {
 	}
 	.link[data-hover],
 	.link:has(> .open:not([hidden])) {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.open:is(i) {
 		position: absolute;
@@ -177,7 +184,7 @@ const {
 	}
 	.now {
 		position: absolute;
-		top: calc(34 * var(--u));
+		top: calc(39 * var(--u));
 		right: calc(var(--session-side) * var(--u));
 	}
 	.talk {
@@ -193,75 +200,17 @@ const {
 		width: calc(100% - 2 * var(--session-side) * var(--u));
 		max-width: calc(720 * var(--u));
 		margin: 0 auto calc(var(--session-side) * var(--u));
-		border: 1px solid #ffffff24;
-		border-radius: calc(24 * var(--u));
-		background: var(--surface);
-		color: var(--soft);
-	}
-	.pager,
-	.list,
-	.send,
-	.send span {
-		display: flex;
-		align-items: center;
-	}
-	.pager {
-		gap: calc(14 * var(--u));
-		height: calc(42 * var(--u));
-		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid #ffffff0f;
-		font-size: calc(13 * var(--u));
-	}
-	.pager > :global(svg:first-child) {
-		margin-right: auto;
-	}
-	.list {
-		gap: calc(6 * var(--u));
-	}
-	.field {
-		padding: calc(12 * var(--u)) calc(20 * var(--u)) 0;
-		font-size: calc(14 * var(--u));
-	}
-	.send {
-		--icon: 17;
-		gap: calc(18 * var(--u));
-		padding: calc(6 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(18 * var(--u));
-		font-size: calc(13 * var(--u));
-	}
-	.send span {
-		--icon: 14;
-		gap: calc(6 * var(--u));
 	}
 	.typed {
-		color: var(--text);
-	}
-	.send i {
-		position: relative;
-		display: grid;
-		place-items: center;
-		width: calc(38 * var(--u));
-		height: calc(38 * var(--u));
-		margin-left: auto;
-		border-radius: 50%;
-		background: var(--raised);
-	}
-	.send b {
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		background: var(--primary);
-	}
-	.send b:not([hidden]) + :global(svg) {
-		position: relative;
-		color: var(--on-primary);
+		color: var(--app-foreground);
 	}
 	.panel {
 		position: relative;
 		flex: none;
 		width: calc(var(--panel, 512) * var(--u));
 		overflow: hidden;
-		border-left: 1px solid var(--edge);
-		background: var(--paper);
+		border-left: 1px solid var(--app-border);
+		background: var(--app-background);
 	}
 	/* On a phone, the panel is there instead of the conversation. */
 	@container (max-width: 560px) {
@@ -282,11 +231,11 @@ const {
 		.machine,
 		.links > span:not(.link),
 		.links:not(:has(.link)),
-		.pager {
+		.composer :global(.pages) {
 			display: none;
 		}
 		.now {
-			top: calc(19 * var(--u));
+			top: calc(24 * var(--u));
 		}
 		.talk {
 			padding-top: calc(16 * var(--u));

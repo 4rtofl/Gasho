@@ -90,11 +90,11 @@ const { spot, word, meaning, selected, offer, asking, told } = Astro.props;
 		gap: calc(8 * var(--u));
 		width: calc(340 * var(--u));
 		padding: calc(12 * var(--u)) calc(14 * var(--u));
-		border: 1px solid #ffffff1f;
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
-		background: var(--raised);
+		background: var(--app-surface-raised);
 		box-shadow: 0 calc(16 * var(--u)) calc(36 * var(--u)) #000a;
-		color: var(--text);
+		color: var(--app-foreground);
 		font-size: calc(13.5 * var(--u));
 		line-height: 1.6;
 	}
@@ -113,7 +113,7 @@ const { spot, word, meaning, selected, offer, asking, told } = Astro.props;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.act {
@@ -139,14 +139,14 @@ const { spot, word, meaning, selected, offer, asking, told } = Astro.props;
 		height: calc(3 * var(--u));
 		overflow: hidden;
 		border-radius: calc(2 * var(--u));
-		background: #ffffff1a;
+		background: var(--app-border);
 	}
 	.bar::before {
 		display: block;
 		width: 35%;
 		height: 100%;
 		border-radius: inherit;
-		background: var(--text);
+		background: var(--app-foreground);
 		content: "";
 	}
 	:global([data-playing]) .bar::before {

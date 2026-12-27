@@ -46,7 +46,7 @@ const [now, ...before] = steps.toReversed();
 		margin-bottom: calc(12 * var(--u));
 	}
 	.count span {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.step {
@@ -78,14 +78,14 @@ const [now, ...before] = steps.toReversed();
 		background: #ffffff26;
 	}
 	.now .mark {
-		border: calc(2 * var(--u)) solid #51a2ff;
-		background: radial-gradient(#51a2ff calc(4 * var(--u)), #0000 calc(4.6 * var(--u)));
+		border: calc(2 * var(--u)) solid var(--app-blue-400);
+		background: radial-gradient(var(--app-blue-400) calc(4 * var(--u)), #0000 calc(4.6 * var(--u)));
 	}
 	:global([data-playing]) .now .mark::after {
 		width: calc(20 * var(--u));
 		height: calc(20 * var(--u));
 		border-radius: 50%;
-		box-shadow: 0 0 0 calc(2 * var(--u)) #51a2ff;
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-blue-400);
 		animation: ping 1.6s ease-out infinite;
 		content: "";
 	}

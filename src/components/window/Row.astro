@@ -1,0 +1,106 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// A row of the app's sidebar: an item of its menu with an icon in the slot, or a worktree or a session with its state.
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import type { HTMLAttributes } from "astro/types";
+import { text } from "../../texts.ts";
+import type { When } from "../film/script.ts";
+import Dot, { type Is } from "./Dot.astro";
+import type { Open } from "./menu.ts";
+
+export interface Row {
+	name: string;
+	/** What stands under the name of a session: its branch. */
+	branch?: string | undefined;
+	/** What its session does: always the same, or as `states` says. */
+	busy?: boolean | undefined;
+	states?: Is[] | undefined;
+	open?: Open | undefined;
+	/** What its badge says, besides that a session waits. */
+	badge?: string | undefined;
+}
+interface Props extends Row, HTMLAttributes<"div"> {
+	/** When there are rows under it. */
+	folds?: When | undefined;
+}
+const { name, branch, busy, states, open, badge, folds, class: own, ...attributes } = Astro.props;
+const asks = states?.filter(({ is }) => is === "waiting" || is === "asks") ?? [];
+---
+
+<div class:list={["row", own]} {...attributes}>
+	{open && <i class="open" {...(typeof open === "object" && open)} />}
+	{folds && <span class="folds" {...folds}><ChevronDown /></span>}
+	<slot><Dot busy={busy} states={states} /></slot>
+	<span class="name" data-cut="end: one line, as in the app">{name}{branch && <small data-cut="end: one line, as in the app">{branch}</small>}</span>
+	{badge && <em>{badge}</em>}
+	{asks.map(({ when }) => <em {...when}>{text("app-confirm")}</em>)}
+</div>
+
+<style>
+	.row {
+		--icon: 18;
+		position: relative;
+		display: flex;
+		flex: none;
+		align-items: center;
+		height: calc(36 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		border-radius: calc(10 * var(--u));
+	}
+	.row:has(small) {
+		height: calc(44 * var(--u));
+	}
+	/* The icon and the dot are in the middle of a place that is 20 wide. */
+	.row > :global(svg) {
+		margin: 0 calc(1 * var(--u));
+	}
+	.row > :global(.state) {
+		margin: 0 calc(5 * var(--u));
+	}
+	/* Behind the letters, which it makes white. */
+	.open {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--app-neutral-800);
+	}
+	.row:has(> .open:not([hidden])) {
+		z-index: 0;
+		color: var(--app-foreground);
+	}
+	.folds {
+		--icon: 11;
+		position: absolute;
+		left: calc(-1 * var(--u));
+		display: flex;
+	}
+	.name {
+		flex: 1;
+		min-width: 0;
+		margin-left: calc(12 * var(--u));
+	}
+	.name,
+	small {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	small {
+		display: block;
+		color: var(--app-neutral-500);
+		font-size: max(calc(11 * var(--u)), var(--least, 0px));
+	}
+	.name:has(small) {
+		line-height: 1.35;
+	}
+	em {
+		padding: 0 calc(6 * var(--u));
+		border-radius: calc(8 * var(--u));
+		background: var(--app-neutral-800);
+		color: var(--app-neutral-300);
+		font: 400 max(calc(11 * var(--u)), var(--least, 0px)) / calc(20 * var(--u)) var(--app-font);
+	}
+</style>

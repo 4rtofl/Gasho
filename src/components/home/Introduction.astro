@@ -81,7 +81,7 @@ const { scenes, still, during } = story();
 			--above: 84%;
 		}
 		.introduction :global(.start) {
-			background: linear-gradient(#0a0a0a00 62%, #0a0a0a 84%);
+			background: linear-gradient(#0a0a0a00 62%, var(--app-background) 84%);
 		}
 	}
 	@media (max-width: 560px) {
@@ -89,7 +89,7 @@ const { scenes, still, during } = story();
 			--above: 86%;
 		}
 		.introduction :global(.start) {
-			background: linear-gradient(#0a0a0a00 77%, #0a0a0a 87%);
+			background: linear-gradient(#0a0a0a00 77%, var(--app-background) 87%);
 		}
 	}
 	.below {
@@ -104,12 +104,12 @@ const { scenes, still, during } = story();
 		align-items: center;
 		justify-content: center;
 		gap: 0.5em;
-		background: #0a0a0a;
-		color: #a1a1a1;
+		background: var(--app-background);
+		color: var(--app-muted-foreground);
 		font-size: clamp(16px, 2cqw, 28px);
 	}
 	.later b {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: 3.4em;
 		font-weight: 660;
 		line-height: 1;

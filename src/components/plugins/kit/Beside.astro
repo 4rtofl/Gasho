@@ -44,7 +44,7 @@ const { talk, at, request, doing, tool, done } = Astro.props;
 		margin: 18px 0 16px;
 		padding: 12px 15px;
 		border-radius: 14px;
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.now small {
 		display: block;
@@ -54,7 +54,7 @@ const { talk, at, request, doing, tool, done } = Astro.props;
 		display: flex;
 		align-items: center;
 		gap: 9px;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font: 12.5px var(--mono);
 		white-space: nowrap;
 	}
@@ -63,13 +63,13 @@ const { talk, at, request, doing, tool, done } = Astro.props;
 		width: 15px;
 	}
 	.tool :global(svg) {
-		color: #00bc7d;
+		color: var(--idle);
 	}
 	.ring {
 		flex: none;
 		width: 13px;
 		height: 13px;
-		border: 2px solid #51a2ff;
+		border: 2px solid var(--app-blue-400);
 		border-right-color: #0000;
 		border-radius: 50%;
 	}
@@ -79,8 +79,8 @@ const { talk, at, request, doing, tool, done } = Astro.props;
 	.panel {
 		position: absolute;
 		inset: 0 0 0 var(--talk);
-		border-left: 1px solid var(--edge);
-		background: var(--paper);
+		border-left: 1px solid var(--app-border);
+		background: var(--app-background);
 	}
 	@container (max-width: 540px) {
 		.talk {

@@ -284,7 +284,7 @@ const raised = during(["raised", "spoke"]);
 		justify-content: flex-end;
 		height: calc(38 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.page {
 		position: absolute;
@@ -301,7 +301,7 @@ const raised = during(["raised", "spoke"]);
 	}
 	small,
 	.soft {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	small {
 		font-size: calc(12 * var(--u));
@@ -313,8 +313,8 @@ const raised = during(["raised", "spoke"]);
 		gap: calc(2 * var(--u));
 		width: calc(260 * var(--u));
 		padding: calc(8 * var(--u));
-		border-right: 1px solid var(--edge);
-		background: #121212;
+		border-right: 1px solid var(--app-border);
+		background: var(--app-surface);
 	}
 	.meetings p {
 		--icon: 16;
@@ -324,7 +324,7 @@ const raised = during(["raised", "spoke"]);
 		padding: calc(6 * var(--u)) calc(8 * var(--u));
 		border-left: calc(2 * var(--u)) solid transparent;
 		border-radius: calc(8 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.meetings span {
 		overflow: hidden;
@@ -340,7 +340,7 @@ const raised = during(["raised", "spoke"]);
 		width: calc(8 * var(--u));
 		height: calc(8 * var(--u));
 		border-radius: 50%;
-		background: #00d492;
+		background: var(--app-emerald-400);
 	}
 	.meetings .over {
 		background: #a1a1a166;
@@ -348,15 +348,15 @@ const raised = during(["raised", "spoke"]);
 	.meetings .new {
 		justify-content: center;
 		height: calc(36 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
-		background: var(--paper);
-		color: var(--text);
+		background: var(--app-background);
+		color: var(--app-foreground);
 	}
 	.meetings .open {
-		border-color: #e5e5e5;
-		background: #242424;
-		color: var(--text);
+		border-color: var(--app-primary);
+		background: var(--app-surface-hover);
+		color: var(--app-foreground);
 		font-weight: 500;
 	}
 	.main {
@@ -387,7 +387,7 @@ const raised = during(["raised", "spoke"]);
 		gap: calc(6 * var(--u));
 		min-height: calc(54 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.head > small {
 		margin-left: auto;
@@ -411,7 +411,7 @@ const raised = during(["raised", "spoke"]);
 		display: flex;
 		align-items: center;
 		gap: calc(6 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.trash {
@@ -464,13 +464,13 @@ const raised = during(["raised", "spoke"]);
 		gap: calc(8 * var(--u));
 		height: calc(34 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(8 * var(--u));
-		background: var(--paper);
+		background: var(--app-background);
 	}
 	.field > :global(svg) {
 		margin-left: auto;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.topic {
 		display: block;
@@ -498,9 +498,9 @@ const raised = during(["raised", "spoke"]);
 		align-items: center;
 		gap: calc(8 * var(--u));
 		padding: calc(7 * var(--u)) calc(10 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
-		background: #121212;
+		background: var(--app-surface);
 	}
 	.members b {
 		width: calc(96 * var(--u));
@@ -527,7 +527,7 @@ const raised = during(["raised", "spoke"]);
 		flex-direction: column;
 		gap: calc(8 * var(--u));
 		padding: calc(10 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
 		background: #12121299;
 	}
@@ -565,7 +565,7 @@ const raised = during(["raised", "spoke"]);
 		flex: none;
 		gap: calc(6 * var(--u));
 		padding: calc(6 * var(--u)) calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		background: #12121299;
 		font-size: calc(12 * var(--u));
 	}
@@ -595,8 +595,8 @@ const raised = during(["raised", "spoke"]);
 		justify-content: space-between;
 		min-height: calc(36 * var(--u));
 		padding: calc(3 * var(--u)) calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		background: #121212;
+		border-bottom: 1px solid var(--app-border);
+		background: var(--app-surface);
 		font-size: calc(12 * var(--u));
 	}
 	/* The log stays at its end: what is said last pushes the rest up. */
@@ -620,7 +620,7 @@ const raised = during(["raised", "spoke"]);
 	}
 	.subject {
 		padding: calc(10 * var(--u)) calc(14 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
 		background: #12121299;
 	}
@@ -652,7 +652,7 @@ const raised = during(["raised", "spoke"]);
 	.last {
 		padding: 0 calc(5 * var(--u));
 		border-radius: calc(4 * var(--u));
-		background: #262626;
+		background: var(--app-neutral-800);
 		font-size: max(calc(10 * var(--u)), var(--least));
 	}
 	.says {
@@ -666,9 +666,9 @@ const raised = during(["raised", "spoke"]);
 	.aside {
 		max-width: 72%;
 		padding: calc(7 * var(--u)) calc(12 * var(--u));
-		border: 1px dashed var(--edge);
+		border: 1px dashed var(--app-border);
 		border-radius: calc(14 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.aside b {
@@ -690,8 +690,8 @@ const raised = during(["raised", "spoke"]);
 		align-self: center;
 		padding: calc(3 * var(--u)) calc(12 * var(--u));
 		border-radius: calc(14 * var(--u));
-		background: #1c1c1c;
-		color: var(--soft);
+		background: var(--app-surface-raised);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	:global([data-playing]) .comes {
@@ -707,9 +707,9 @@ const raised = during(["raised", "spoke"]);
 		position: relative;
 		margin-top: calc(8 * var(--u));
 		padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
-		background: #121212;
+		background: var(--app-surface);
 	}
 	.title {
 		display: flex;
@@ -718,7 +718,7 @@ const raised = during(["raised", "spoke"]);
 		min-height: calc(30 * var(--u));
 		margin-bottom: calc(10 * var(--u));
 		padding-bottom: calc(8 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 	}
 	/* Where the camera goes: what is written on it. */
 	.decided {
@@ -737,7 +737,7 @@ const raised = during(["raised", "spoke"]);
 	ul {
 		margin: calc(2 * var(--u)) 0 0;
 		padding-left: calc(20 * var(--u));
-		color: #d4d4d4;
+		color: var(--app-neutral-300);
 		list-style: disc;
 	}
 	.speak {
@@ -746,7 +746,7 @@ const raised = during(["raised", "spoke"]);
 		flex: none;
 		gap: calc(8 * var(--u));
 		padding: calc(10 * var(--u)) calc(24 * var(--u));
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 		background: #12121280;
 	}
 	.speak .field {
@@ -761,7 +761,7 @@ const raised = during(["raised", "spoke"]);
 		gap: calc(6 * var(--u));
 		height: calc(36 * var(--u));
 		padding: 0 calc(10 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(8 * var(--u));
 		font-size: calc(12 * var(--u));
 		font-weight: 500;
@@ -777,8 +777,8 @@ const raised = during(["raised", "spoke"]);
 	}
 	.send {
 		padding: 0 calc(14 * var(--u));
-		background: var(--primary);
-		color: var(--on-primary);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 		font-size: calc(14 * var(--u));
 		opacity: 0.5;
 	}

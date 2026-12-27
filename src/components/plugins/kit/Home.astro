@@ -10,7 +10,7 @@ import Plus from "@lucide/astro/icons/plus";
 import Send from "@lucide/astro/icons/send";
 import Zap from "@lucide/astro/icons/zap";
 import { text } from "../../../texts.ts";
-import Dot from "./Dot.astro";
+import Dot from "../../window/Dot.astro";
 
 const counts = [
 	{
@@ -100,7 +100,7 @@ const sessions = [
 		flex-direction: column;
 		gap: calc(16 * var(--u));
 		padding: calc(28 * var(--u)) calc(32 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(13 * var(--u));
 	}
 	.top {
@@ -109,7 +109,7 @@ const sessions = [
 		justify-content: space-between;
 	}
 	b {
-		color: var(--text);
+		color: var(--app-foreground);
 		font-weight: 500;
 	}
 	.top b {

@@ -12,14 +12,13 @@ import X from "@lucide/astro/icons/x";
 import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
-import State from "./State.astro";
+import Dot, { type Is } from "./Dot.astro";
 
 type Agent = "claude" | "codex" | "antigravity" | "qwen";
 interface Tab {
 	name: string;
 	agent: Agent;
-	busy?: When;
-	idle?: When;
+	states: Is[];
 	/** Without it, it is always there. */
 	when?: When;
 }
@@ -35,17 +34,15 @@ interface Props {
 	machine: string;
 	repository: string;
 	folder: string;
-	/** As in State.astro. */
-	busy?: boolean | When;
-	idle?: When;
+	states: Is[];
 }
-const { name, untitled, titled, others = [], agent, machine, repository, folder, busy, idle } = Astro.props;
+const { name, untitled, titled, others = [], agent, machine, repository, folder, states } = Astro.props;
 ---
 
 <div class="tabs" data-cut="end: the tabs go on, and are scrolled">
 	<div class="tab"><History /></div>
-	<div class="tab open"><State busy={busy} idle={idle} />{agent && <AgentMark agent={agent} />}{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span><X /></div>
-	{others.map((other) => typeof other === "string" ? <div class="tab"><State /><span>{other}</span><X /></div> : <div class="tab comes" {...other.when}><State busy={other.busy} idle={other.idle} /><AgentMark agent={other.agent} /><span>{other.name}</span><X /></div>)}
+	<div class="tab open"><Dot states={states} />{agent && <AgentMark agent={agent} />}{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span><X /></div>
+	{others.map((other) => typeof other === "string" ? <div class="tab"><Dot /><span>{other}</span><X /></div> : <div class="tab comes" {...other.when}><Dot states={other.states} /><AgentMark agent={other.agent} /><span>{other.name}</span><X /></div>)}
 	<div class="tab"><Plus /></div>
 </div>
 <i class="opening" data-spot="opening"></i>
@@ -54,13 +51,13 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 	<div class="title">{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span></div>
 	<div class={agent && "place"}>{agent ? <><AgentMark agent={agent} /><span>{machine} · /work/{folder}</span></> : <>{machine} · /work/{folder}</>}</div>
 	<div class="links"><span>{repository}</span><span class="link"><FolderOpen /><span>{text("app-files")}</span></span></div>
-	<div class="state"><State busy={busy} idle={idle} /></div>
+	<div class="now"><Dot states={states} /></div>
 </div>
 <div class="session" data-spot="session">
 	<div class="page"><slot /></div>
 </div>
 <slot name="composer" />
-<div class="footer"><State /><span>{text("window-online")}</span><span>{machine}</span></div>
+<div class="footer"><Dot /><span>{text("window-online")}</span><span>{machine}</span></div>
 
 <style>
 	.tabs {
@@ -70,8 +67,8 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 		height: calc(38 * var(--u));
 		padding: 0 calc(26 * var(--u));
 		overflow-x: clip;
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 	}
 	.tab {
@@ -82,14 +79,14 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 	}
 	.tab:first-child {
 		--icon: 16;
-		color: var(--faint);
+		color: var(--app-neutral-500);
 	}
 	.tab:last-child {
 		--icon: 17;
 	}
 	.tab.open {
-		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--text);
-		color: var(--text);
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--app-foreground);
+		color: var(--app-foreground);
 		font-weight: 600;
 	}
 	:global([data-playing]) .comes {
@@ -112,13 +109,12 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 	.header {
 		position: relative;
 		padding: calc(12 * var(--u)) calc(24 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 	}
-	.state {
+	.now {
 		position: absolute;
-		display: flex;
 		top: calc(42 * var(--u));
 		right: calc(24 * var(--u));
 	}
@@ -131,7 +127,7 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 	}
 	.title {
 		margin-top: calc(5 * var(--u));
-		color: var(--text);
+		color: var(--app-foreground);
 		font-size: calc(17 * var(--u));
 		font-weight: 700;
 		line-height: 1.4;
@@ -172,7 +168,7 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 		display: flex;
 		align-items: center;
 		gap: calc(8 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(11 * var(--u));
 	}
 	@container (max-width: 560px) {

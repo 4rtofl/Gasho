@@ -158,7 +158,7 @@ const pulls = [
 	}
 	.soft,
 	small {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.content > .soft {
@@ -167,7 +167,7 @@ const pulls = [
 	.rows,
 	.card,
 	.summary {
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
 	}
 	.row {
@@ -178,14 +178,14 @@ const pulls = [
 	}
 	.row > :global(svg) {
 		margin-top: calc(3 * var(--u));
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.row + .row {
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	.row[data-hover] {
 		border-radius: calc(14 * var(--u));
-		background: var(--raised);
+		background: var(--app-surface-raised);
 	}
 	small,
 	.state {
@@ -214,7 +214,7 @@ const pulls = [
 		align-items: center;
 		gap: calc(4 * var(--u));
 		padding: 0 calc(7 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
 	}
 	.label i {
@@ -223,10 +223,10 @@ const pulls = [
 		border-radius: 50%;
 	}
 	.good {
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.bad {
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.item {
 		display: flex;
@@ -258,10 +258,10 @@ const pulls = [
 		align-items: center;
 		gap: calc(8 * var(--u));
 		padding: calc(5 * var(--u)) calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0;
 		background: #0f0f0f;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.card b {
@@ -300,7 +300,7 @@ const pulls = [
 		gap: calc(6 * var(--u));
 	}
 	.summary li > :global(svg) {
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.summary b {
 		font-weight: 400;

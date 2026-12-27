@@ -44,7 +44,7 @@ const finished = "Finished `release` profile [optimized] target(s)";
 		width: fit-content;
 		height: calc(40 * var(--u));
 		padding: 0 calc(18 * var(--u));
-		border-bottom: calc(2 * var(--u)) solid var(--text);
+		border-bottom: calc(2 * var(--u)) solid var(--app-foreground);
 		font: calc(12.5 * var(--u)) var(--mono);
 	}
 	/* Not saved yet. */
@@ -52,14 +52,14 @@ const finished = "Finished `release` profile [optimized] target(s)";
 		width: calc(8 * var(--u));
 		height: calc(8 * var(--u));
 		border-radius: 50%;
-		background: var(--text);
+		background: var(--app-foreground);
 	}
 	.source {
 		position: relative;
 		flex: 1;
 		overflow: hidden;
 		padding: calc(18 * var(--u)) calc(20 * var(--u));
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 		font: calc(14.5 * var(--u)) / 1.6 var(--mono);
 		white-space: pre;
 	}
@@ -72,7 +72,7 @@ const finished = "Finished `release` profile [optimized] target(s)";
 		height: calc(340 * var(--u));
 	}
 	.source :global(s) {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		text-decoration: none;
 	}
 	.source :global(u) {
@@ -90,15 +90,15 @@ const finished = "Finished `release` profile [optimized] target(s)";
 		flex: none;
 		height: calc(190 * var(--u));
 		padding: calc(14 * var(--u)) calc(20 * var(--u));
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 		background: #0d0d0d;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font: calc(13 * var(--u)) / 1.75 var(--mono);
 		/* As a terminal goes to the next line: at its edge, also in a word. */
 		word-break: break-all;
 	}
 	.terminal b {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.terminal .done {
 		color: #4ade80;

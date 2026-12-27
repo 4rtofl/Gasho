@@ -43,7 +43,7 @@ const request = text("plugins-git-card-request");
 		display: flex;
 		gap: 16px;
 		padding: 13px 0 12px 18px;
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		font-size: 13px;
 		white-space: nowrap;
 	}
@@ -57,16 +57,16 @@ const request = text("plugins-git-card-request");
 		position: absolute;
 		inset: -4px -8px;
 		border-radius: 8px;
-		background: #ffffff1a;
+		background: var(--app-border);
 	}
 	.answer {
 		display: grid;
 		gap: 5px;
 		margin: 18px 16px 0;
 		padding: 13px 15px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
-		background: var(--surface);
+		background: var(--app-surface);
 		font-size: 13.5px;
 	}
 	.say {
@@ -77,20 +77,20 @@ const request = text("plugins-git-card-request");
 		padding: 11px 15px;
 		border: 1px solid #ffffff2e;
 		border-radius: 20px;
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.panel {
 		position: absolute;
 		inset: 0 0 0 240px;
-		border-left: 1px solid var(--edge);
-		background: var(--paper);
+		border-left: 1px solid var(--app-border);
+		background: var(--app-background);
 	}
 	.head {
 		display: flex;
 		align-items: baseline;
 		gap: 9px;
 		padding: 11px 18px 10px;
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		font-size: 15px;
 	}
 	.issue {
@@ -109,9 +109,9 @@ const request = text("plugins-git-card-request");
 	.comment {
 		margin-top: 9px;
 		padding: 8px 13px 10px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 12px;
-		background: var(--surface);
+		background: var(--app-surface);
 		font-size: 12.5px;
 	}
 	.comment p:first-child {

@@ -15,7 +15,7 @@ import { html, text } from "../../texts.ts";
 import { reactions } from "../home/sample.ts";
 import Answer from "./Answer.astro";
 import Composer from "./Composer.astro";
-import State from "./State.astro";
+import Dot from "./Dot.astro";
 import { requests, story } from "./scenes.ts";
 import Turn from "./Turn.astro";
 import Working from "./Working.astro";
@@ -38,7 +38,7 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 			<div class="row open"><span>{open.emoji}</span><b>{open.name}</b></div>
 		</div>
 		<small>{text("window-reaction-on")}</small>
-		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><State busy /></span></div>
+		<div class="row open appears" {...during(["registered"])}><span>{open.emoji}</span><b>{open.name}</b><span class="dot" {...works}><Dot busy /></span></div>
 		{others.map(({ emoji, name }) => <div class="row"><span>{emoji}</span><span>{name}</span></div>)}
 	</div>
 	<div class="chat">
@@ -131,9 +131,9 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		flex: none;
 		width: calc(258 * var(--u));
 		padding: calc(8 * var(--u));
-		border-right: 1px solid var(--edge);
-		background: var(--surface);
-		color: var(--soft);
+		border-right: 1px solid var(--app-border);
+		background: var(--app-surface);
+		color: var(--app-muted-foreground);
 	}
 	.new {
 		display: flex;
@@ -142,10 +142,10 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		gap: calc(9 * var(--u));
 		height: calc(37 * var(--u));
 		margin-bottom: calc(8 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(11 * var(--u));
-		background: var(--paper);
-		color: var(--text);
+		background: var(--app-background);
+		color: var(--app-foreground);
 	}
 	.row {
 		display: flex;
@@ -181,8 +181,8 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		}
 	}
 	.row.open {
-		background: var(--hover);
-		color: var(--text);
+		background: var(--app-neutral-800);
+		color: var(--app-foreground);
 	}
 	small {
 		display: block;
@@ -216,36 +216,36 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		justify-content: space-between;
 		height: calc(54 * var(--u));
 		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		line-height: 1.4;
 	}
 	.header div > span {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.actions {
 		display: flex;
 		align-items: center;
 		gap: calc(15 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.switch {
 		width: calc(36 * var(--u));
 		height: calc(20 * var(--u));
 		border-radius: calc(10 * var(--u));
-		background: radial-gradient(circle at 28% 50%, #a1a1a1 calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) var(--hover);
+		background: radial-gradient(circle at 28% 50%, var(--app-muted-foreground) calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) var(--app-neutral-800);
 	}
 	.switch.on {
-		background: radial-gradient(circle at 72% 50%, var(--on-primary) calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) var(--primary);
+		background: radial-gradient(circle at 72% 50%, var(--app-primary-foreground) calc(8 * var(--u)), #0000 calc(8.6 * var(--u))) var(--app-primary);
 	}
 	.facts {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 calc(16 * var(--u));
 		padding: calc(6 * var(--u)) calc(16 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 		white-space: nowrap;
 	}
@@ -256,12 +256,12 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		gap: calc(14 * var(--u));
 		max-width: calc(480 * var(--u));
 		margin: calc(330 * var(--u)) auto 0;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		line-height: 1.75;
 		text-align: center;
 	}
 	.intro b {
-		color: var(--text);
+		color: var(--app-foreground);
 		font-size: calc(15 * var(--u));
 	}
 	.emoji {
@@ -269,9 +269,9 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		place-items: center;
 		width: calc(62 * var(--u));
 		height: calc(62 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 50%;
-		background: var(--raised);
+		background: var(--app-surface-raised);
 		font-size: calc(28 * var(--u));
 	}
 	.page {
@@ -291,7 +291,7 @@ const named = open.name.includes(" ") ? `"${open.name}"` : open.name;
 		padding: calc(5 * var(--u)) calc(12 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(12 * var(--u));
-		color: #d4d4d4;
+		color: var(--app-neutral-300);
 		font-size: calc(12.5 * var(--u));
 	}
 	.chat > :global(.composer) {

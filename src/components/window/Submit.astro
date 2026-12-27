@@ -1,0 +1,45 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The button of the field: it sends what is written, or stops the agent. --u is a pixel of the app.
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"span"> {
+	/** Without it, nothing is written. */
+	is?: "ready" | "stop" | undefined;
+}
+const { is, ...attributes } = Astro.props;
+---
+
+<span class:list={["submit", is]} {...attributes}>{is === "stop" ? <i /> : <ArrowUp />}</span>
+
+<style>
+	.submit {
+		--icon: 18;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(40 * var(--u));
+		height: calc(40 * var(--u));
+		border-radius: 50%;
+		background: var(--app-neutral-800);
+		color: var(--app-muted-foreground);
+	}
+	.ready,
+	.stop {
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
+	}
+	.stop {
+		border-radius: calc(14 * var(--u));
+	}
+	i {
+		width: calc(12 * var(--u));
+		height: calc(12 * var(--u));
+		border-radius: calc(3 * var(--u));
+		background: currentColor;
+	}
+</style>

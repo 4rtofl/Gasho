@@ -1,0 +1,61 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The state of a session in the sidebar, in the tabs and in its header: always the same, or each of them from when until
+// when. One that waits for an answer has a bell until it is opened (`waiting`), and then `asks`. One with other news has the
+// bell alone (`unread`).
+import Bell from "@lucide/astro/icons/bell";
+import type { When } from "../film/script.ts";
+
+export interface Is {
+	is: "busy" | "idle" | "waiting" | "asks" | "unread";
+	when?: When | undefined;
+}
+interface Props {
+	busy?: boolean | undefined;
+	states?: Is[] | undefined;
+}
+const { busy, states = [{ is: busy ? "busy" : "idle" }] } = Astro.props;
+---
+
+<span class="state">{states.map(({ is, when }) => <i class={is} {...when}>{(is === "waiting" || is === "unread") && <Bell />}</i>)}</span>
+
+<style>
+	.state,
+	i {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: calc(var(--dot, 10) * var(--u));
+		height: calc(var(--dot, 10) * var(--u));
+	}
+	i {
+		--icon: 15;
+		grid-area: 1 / 1;
+		border-radius: 50%;
+		background: var(--idle);
+		color: var(--busy);
+	}
+	.waiting,
+	.unread {
+		background: none;
+	}
+	.busy,
+	.asks {
+		background: var(--busy);
+	}
+	:global([data-playing]) .busy {
+		animation: dot-ping 1.9s ease-out infinite;
+	}
+	@keyframes dot-ping {
+		from {
+			box-shadow: 0 0 0 0 #fe9a0099;
+		}
+		75%,
+		to {
+			box-shadow: 0 0 0 calc(7 * var(--u)) #fe9a0000;
+		}
+	}
+</style>

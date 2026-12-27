@@ -3,16 +3,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Where a request is written. Above it are the turns of the conversation so far.
-import ArrowUp from "@lucide/astro/icons/arrow-up";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
-import ChevronLeft from "@lucide/astro/icons/chevron-left";
-import ChevronRight from "@lucide/astro/icons/chevron-right";
-import Gauge from "@lucide/astro/icons/gauge";
-import List from "@lucide/astro/icons/list";
-import Plus from "@lucide/astro/icons/plus";
+// The bottom of a session that something is written in (Prompt.astro), over the end of the conversation.
 import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
+import Pages, { type Tick } from "./Pages.astro";
+import Prompt from "./Prompt.astro";
+import Submit from "./Submit.astro";
 
 interface Props {
 	/** What the field says while it is empty. */
@@ -43,40 +39,31 @@ const {
 	paged,
 	turns = [],
 } = Astro.props;
+const ticks = turns.flatMap(({ under, done, post }): Tick[] => [
+	...(under ? [{ is: "busy" as const, when: under }] : []),
+	...(done ? [{ is: "idle" as const, when: done }] : []),
+	...(post ? [{ is: "post" as const, when: post }] : []),
+]);
+const numbers = turns.map(({ last }, i) => ({ number: i + 1, when: last }));
 ---
 
 <div class="composer" data-spot="composer">
 	{working && <i class="glow" {...working}></i>}
-	{
-		turns.length > 0 && (
-			<div class="pager" {...paged}>
-				<ChevronLeft />
-				{turns.map(({ under, done, post }) => (
-					<>
-						{under && <i class="tick" {...under} />}
-						{done && <i class="tick done" {...done} />}
-						{post && <i class="tick post" {...post} />}
-					</>
-				))}
-				{turns.map(({ last }, i) => <span {...last}>{i + 1} / {i + 1}</span>)}
-				<ChevronRight />
-				<span class="list"><List /><span>{text("app-list")}</span></span>
-			</div>
-		)
-	}
-	<div class="field">
-		{empty && <span class="placeholder" data-spot={spot} data-field {...empty}>{placeholder}</span>}
-		{typing && <span class="typed" data-typed {...typing}>{request}</span>}
-		{working && <span class="placeholder" {...working}>{text("app-interrupt")}</span>}
-		{done && <span class="placeholder" {...done}>{text("app-continue")}</span>}
-	</div>
-	<div class="send">
-		<Plus /><span class="model"><span>{model}</span><ChevronDown /></span><span class="model"><Gauge /><span>Effort</span><ChevronDown /></span>
-		{empty && <span class="submit" {...empty}><ArrowUp /></span>}
-		{typing && <span class="submit ready" data-spot="send" {...typing}><ArrowUp /></span>}
-		{working && <span class="submit stop" {...working}><i></i></span>}
-		{done && <span class="submit" {...done}><ArrowUp /></span>}
-	</div>
+	<Prompt model={model} effort="Effort">
+		<Fragment slot="pages">{turns.length > 0 && <Pages ticks={ticks} numbers={numbers} {...paged} />}</Fragment>
+		<Fragment slot="says">
+			{empty && <span data-spot={spot} data-field {...empty}>{placeholder}</span>}
+			{typing && <span class="typed" data-typed {...typing}>{request}</span>}
+			{working && <span {...working}>{text("app-interrupt")}</span>}
+			{done && <span {...done}>{text("app-continue")}</span>}
+		</Fragment>
+		<Fragment slot="submit">
+			{empty && <Submit {...empty} />}
+			{typing && <Submit is="ready" data-spot="send" {...typing} />}
+			{working && <Submit is="stop" {...working} />}
+			{done && <Submit {...done} />}
+		</Fragment>
+	</Prompt>
 </div>
 
 <style>
@@ -85,16 +72,14 @@ const {
 		right: calc(var(--gutter, 192) * var(--u));
 		bottom: calc(42 * var(--u));
 		left: calc(var(--gutter, 192) * var(--u));
-		border: 1px solid #ffffff2b;
-		border-radius: calc(22 * var(--u));
 		isolation: isolate;
 	}
 	/* Around it while the agent works. */
 	.glow {
 		position: absolute;
 		inset: calc(-4 * var(--u));
-		z-index: -2;
-		border-radius: calc(26 * var(--u));
+		z-index: -1;
+		border-radius: calc(28 * var(--u));
 		background: conic-gradient(#6d7cff, #34d1bf, #ffb44c, #ff6b8b, #6d7cff);
 		filter: blur(calc(16 * var(--u)));
 		opacity: 0.2;
@@ -107,102 +92,8 @@ const {
 			opacity: 0.36;
 		}
 	}
-	.composer::before {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		border-radius: inherit;
-		background: var(--surface);
-		content: "";
-	}
-	.pager {
-		--icon: 17;
-		display: flex;
-		align-items: center;
-		gap: calc(16 * var(--u));
-		height: calc(45 * var(--u));
-		padding: 0 calc(17 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: #d4d4d4;
-		font-size: calc(13 * var(--u));
-	}
-	.pager > :global(svg) {
-		color: var(--faint);
-	}
-	.pager > :global(svg:first-child) {
-		margin-right: auto;
-	}
-	.tick {
-		width: calc(7 * var(--u));
-		height: calc(23 * var(--u));
-		border-radius: calc(3 * var(--u));
-		background: #e3b341;
-		box-shadow:
-			0 0 0 calc(2 * var(--u)) var(--surface),
-			0 0 0 calc(3 * var(--u)) var(--text);
-	}
-	.done {
-		background: #56d364;
-	}
-	.post {
-		background: #79c0ff;
-	}
-	/* Only the turn on the page has its tick at full height. */
-	.tick:has(~ .tick:not([hidden])) {
-		height: calc(15 * var(--u));
-		box-shadow: none;
-	}
-	.list,
-	.model {
-		display: flex;
-		align-items: center;
-		gap: calc(6 * var(--u));
-	}
-	.list {
-		--icon: 16;
-	}
-	.field {
-		min-height: calc(34 * var(--u));
-		padding: calc(13 * var(--u)) calc(20 * var(--u)) 0;
-	}
-	.placeholder {
-		color: #8f8f8f;
-	}
-	.send {
-		--icon: 18;
-		display: flex;
-		align-items: center;
-		gap: calc(22 * var(--u));
-		padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u)) calc(17 * var(--u));
-		color: var(--soft);
-		font-size: calc(13 * var(--u));
-	}
-	.model {
-		--icon: 14;
-	}
-	.submit {
-		display: grid;
-		place-items: center;
-		width: calc(39 * var(--u));
-		height: calc(39 * var(--u));
-		margin-left: auto;
-		border-radius: 50%;
-		background: var(--hover);
-		color: #8a8a8a;
-	}
-	.ready,
-	.stop {
-		background: #fafafa;
-		color: #171717;
-	}
-	.stop {
-		border-radius: calc(13 * var(--u));
-	}
-	.stop i {
-		width: calc(12 * var(--u));
-		height: calc(12 * var(--u));
-		border-radius: calc(3 * var(--u));
-		background: #171717;
+	.typed {
+		color: var(--app-foreground);
 	}
 	@container (max-width: 560px) {
 		.composer {

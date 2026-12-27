@@ -88,10 +88,10 @@ const customize = () => {
 	// The themes of the app, in its order: Gasho, Light, ayu Dark, VS Code Dark 2026.
 	const light = { [busy]: "#e17100", [idle]: "#009966" };
 	const kinds: (Paper & { paper: string })[] = [
-		{ paper: app, raised, text: letters, soft: dim, chip: "#7a4d06" },
+		{ paper: app, raised, text: letters, soft: dim, chip: "#262626" },
 		{ paper: "#ffffff", raised: "#e5e5e5", text: "#0a0a0a", soft: "#737373", chip: "#e5e5e5", states: light },
-		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#8a6a1c" },
-		{ paper: "#202122", raised: "#2a2b2c", text: "#c8cbcc", soft: "#8c8c8c", chip: "#297aa0" },
+		{ paper: "#10141c", raised: "#1f2633", text: "#c5c3bb", soft: "#7a8499", chip: "#1b1f29" },
+		{ paper: "#202122", raised: "#2a2b2c", text: "#c8cbcc", soft: "#8c8c8c", chip: "#2a2b2c" },
 	];
 	// Two worktrees in each of the first two, and one in each of the others.
 	const from = [0, 224, 368, 440];

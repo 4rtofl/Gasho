@@ -3,12 +3,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { themes } from "../../window/themes.ts";
 import Sample from "../kit/Sample.astro";
-import { themes } from "../kit/themes.ts";
 ---
 
 <Sample colors={themes.ayu} />
-<div class="before"><Sample colors={themes.gasho} /></div>
+<div class="before"><Sample /></div>
 
 <style>
 	.before {

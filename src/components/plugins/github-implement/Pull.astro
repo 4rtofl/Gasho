@@ -174,7 +174,7 @@ const merged = during(["merged"]);
 	.where {
 		--icon: 14;
 		gap: calc(12 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.where > :first-child {
 		margin-right: auto;
@@ -186,12 +186,12 @@ const merged = during(["merged"]);
 		font-size: calc(18 * var(--u));
 	}
 	.title > :global(svg) {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.state {
 		gap: calc(10 * var(--u));
 		margin-top: calc(-4 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.actions {
 		gap: calc(6 * var(--u));
@@ -202,15 +202,15 @@ const merged = during(["merged"]);
 	}
 	.row > :first-child,
 	s {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		text-decoration: none;
 	}
 	.lines b {
-		color: #00d492;
+		color: var(--app-emerald-400);
 		font-weight: 400;
 	}
 	.lines i {
-		color: #ff6467;
+		color: var(--app-destructive);
 		font-style: normal;
 	}
 
@@ -220,7 +220,7 @@ const merged = during(["merged"]);
 		gap: calc(10 * var(--u));
 		height: calc(58 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(12 * var(--u));
 	}
 	.merge > div {
@@ -232,7 +232,7 @@ const merged = during(["merged"]);
 		line-height: 1.4;
 	}
 	.merge small {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.mark {
@@ -242,15 +242,15 @@ const merged = during(["merged"]);
 		width: calc(32 * var(--u));
 		height: calc(32 * var(--u));
 		border-radius: 50%;
-		background: var(--raised);
-		color: var(--soft);
+		background: var(--app-surface-raised);
+		color: var(--app-muted-foreground);
 	}
 	.can {
 		border-color: #00bc7d4d;
 	}
 	.can .mark {
 		background: #00bc7d1a;
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.split {
 		display: flex;
@@ -273,7 +273,7 @@ const merged = during(["merged"]);
 		gap: calc(8 * var(--u));
 		align-items: flex-start;
 		padding: calc(10 * var(--u)) calc(12 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(12 * var(--u));
 	}
 	.cleanup b {
@@ -283,7 +283,7 @@ const merged = during(["merged"]);
 		align-items: center;
 	}
 	.cleanup p {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 
 	.tabs {
@@ -292,7 +292,7 @@ const merged = during(["merged"]);
 		align-self: flex-start;
 		gap: calc(4 * var(--u));
 		padding: calc(4 * var(--u));
-		border: 1px solid #262626;
+		border: 1px solid var(--app-neutral-800);
 		border-radius: calc(10 * var(--u));
 	}
 	.tabs span {
@@ -303,7 +303,7 @@ const merged = during(["merged"]);
 		padding: 0 calc(10 * var(--u));
 		border: 1px solid transparent;
 		border-radius: calc(7 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-weight: 500;
 	}
 	.tabs i {
@@ -325,15 +325,15 @@ const merged = during(["merged"]);
 		transition: translate 0.9s cubic-bezier(0.4, 0, 0.1, 1);
 	}
 	.tabs span:has(> .open:not([hidden])) {
-		border-color: #262626;
-		background: #171717;
-		color: var(--text);
+		border-color: var(--app-neutral-800);
+		background: var(--app-card);
+		color: var(--app-foreground);
 	}
 	em {
 		padding: 0 calc(6 * var(--u));
-		border: 1px solid #262626;
+		border: 1px solid var(--app-neutral-800);
 		border-radius: calc(4 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font: 400 max(calc(10 * var(--u)), var(--least)) / calc(16 * var(--u)) var(--mono);
 	}
 
@@ -352,10 +352,10 @@ const merged = during(["merged"]);
 		padding-top: 0;
 	}
 	.side > div + div {
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	.side b {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-weight: 500;
 	}
 	.side small {
@@ -363,7 +363,7 @@ const merged = during(["merged"]);
 		opacity: 0.8;
 	}
 	.bug {
-		background: #ff6467;
+		background: var(--app-destructive);
 	}
 	.issue,
 	.none {
@@ -371,13 +371,13 @@ const merged = during(["merged"]);
 		gap: calc(6 * var(--u));
 	}
 	.issue :global(svg) {
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.closed :global(svg) {
 		color: #c4b4ff;
 	}
 	.none {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 
 	.shade {
@@ -393,9 +393,9 @@ const merged = during(["merged"]);
 		width: calc(512 * var(--u));
 		max-width: calc(100% - 24 * var(--u));
 		padding: calc(16 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(12 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 		box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) #000c;
 		font-size: calc(12 * var(--u));
 	}
@@ -410,7 +410,7 @@ const merged = during(["merged"]);
 	}
 	dt,
 	.listed {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	dd {
 		--icon: 12;
@@ -441,8 +441,8 @@ const merged = during(["merged"]);
 		width: calc(14 * var(--u));
 		height: calc(14 * var(--u));
 		border-radius: calc(3 * var(--u));
-		background: var(--text);
-		color: #171717;
+		background: var(--app-foreground);
+		color: var(--app-primary-foreground);
 		font: 700 max(calc(10 * var(--u)), var(--least)) / 1 var(--app-font);
 	}
 	.end {

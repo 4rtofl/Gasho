@@ -9,9 +9,9 @@ import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Asks from "../../window/Asks.astro";
+import Dot from "../../window/Dot.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
-import Dot from "../kit/Dot.astro";
 import { PHONE } from "../kit/look.ts";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
@@ -110,7 +110,7 @@ const works = during(["allowed"]);
 			</Session>
 		</div>
 		<div class="screen" {...during(["asked"])}>
-			<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "asks", when: asked }, { is: "busy", when: works }]} placeholder={text("app-interrupt")}>
+			<Session name={text("sample-sign-up")} worktree="sign-up" repository="sample-app" machine="build-server" states={[{ is: "asks", when: asked }, { is: "busy", when: works }]}>
 				<Fragment slot="tabs"></Fragment>
 				<p class="turn">{text("app-prompt", { count: 1, time: "15:18" })}</p>
 				<p class="request">{text("plugins-kit-strength-request")}</p>
@@ -188,11 +188,11 @@ const works = during(["allowed"]);
 		justify-content: center;
 		gap: 0.5em;
 		background: #0a0a0af7;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: clamp(14px, 1.7cqw, 24px);
 	}
 	.installed b {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: 2.2em;
 		font-weight: 660;
 		line-height: 1.1;
@@ -212,12 +212,12 @@ const works = during(["allowed"]);
 		}
 	}
 	.turn {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(13 * var(--u));
 	}
 	.request {
 		margin-top: calc(4 * var(--u));
-		color: color-mix(in srgb, var(--text) 75%, transparent);
+		color: color-mix(in srgb, var(--app-foreground) 75%, transparent);
 		font-size: calc(15 * var(--u));
 	}
 </style>

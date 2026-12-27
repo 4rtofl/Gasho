@@ -159,7 +159,7 @@ Error: Process completed with exit code 1.`;
 	}
 	.soft,
 	small {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.content > .soft {
@@ -179,20 +179,20 @@ Error: Process completed with exit code 1.`;
 		gap: calc(6 * var(--u));
 		height: calc(28 * var(--u));
 		padding: 0 calc(8 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(8 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.filters .this {
 		background: none;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	code {
 		font-family: var(--mono);
 	}
 	.rows,
 	.job {
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
 	}
 	.row {
@@ -204,11 +204,11 @@ Error: Process completed with exit code 1.`;
 		padding: 0 0 calc(14 * var(--u));
 	}
 	.row:not([hidden]) ~ .row {
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	.row[data-hover] {
 		border-radius: calc(14 * var(--u));
-		background: var(--raised);
+		background: var(--app-surface-raised);
 	}
 	.mark {
 		--icon: 16;
@@ -231,13 +231,13 @@ Error: Process completed with exit code 1.`;
 		color: #cacaca;
 	}
 	.good {
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.bad {
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.wait {
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	:global([data-playing]) .pops {
 		animation: run-pop 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
@@ -258,7 +258,7 @@ Error: Process completed with exit code 1.`;
 		gap: calc(4 * var(--u));
 	}
 	.back span[data-hover] {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.job {
 		position: relative;
@@ -294,7 +294,7 @@ Error: Process completed with exit code 1.`;
 	}
 	.steps {
 		padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 		font-size: calc(12 * var(--u));
 	}
 	.steps .mark {
@@ -309,7 +309,7 @@ Error: Process completed with exit code 1.`;
 		padding: calc(8 * var(--u)) calc(10 * var(--u));
 		border-radius: calc(10 * var(--u));
 		background: #060606;
-		color: #e5e5e5;
+		color: var(--app-primary);
 		font: max(calc(11.5 * var(--u)), var(--least)) / 1.6 var(--mono);
 	}
 	@container (max-width: 560px) {

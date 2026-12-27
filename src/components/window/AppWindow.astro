@@ -4,15 +4,17 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // The app's window in the introduction (scenes.ts), with all of its screens.
-import { reactions, repositories } from "../home/sample.ts";
+import { repositories } from "../home/sample.ts";
 import Settings from "../plugins/kit/Settings.astro";
-import { themes } from "../plugins/kit/themes.ts";
+import type { Is } from "./Dot.astro";
 import Form from "./Form.astro";
 import Home from "./Home.astro";
 import Login from "./Login.astro";
 import { menu } from "./menu.ts";
 import Reaction from "./Reaction.astro";
+import type { Row } from "./Row.astro";
 import { story } from "./scenes.ts";
+import { themes } from "./themes.ts";
 import Window from "./Window.astro";
 
 const { during } = story();
@@ -22,32 +24,36 @@ const reaction = during(["reaction", "home"]);
 const home = during(["home", "launched"], ["overview"]);
 const form = during(["launched", "overview"]);
 
+/** A session is idle until it gets its prompt. */
+const prompted = (at: "asked" | "added"): Is[] => [
+	{ is: "idle", when: during(["empty", at]) },
+	{ is: "busy", when: during([at]) },
+];
+const asks: Is[] = [
+	{ is: "busy", when: during(["empty", "waiting"]) },
+	{ is: "asks", when: during(["waiting"]) },
+];
 /** The worktrees that the introduction works in. */
-const worked: Record<string, object> = {
-	"login-error": { open: login, idle: during(["empty", "asked"]), busy: during(["asked"]) },
-	"sign-up": { asks: during(["waiting"]) },
-	"contact-form": { open: form, idle: during(["empty", "added"]), busy: during(["added"]) },
+const worked: Record<string, Partial<Row>> = {
+	"login-error": { open: login, states: prompted("asked") },
+	"sign-up": { states: asks },
+	"contact-form": { open: form, states: prompted("added") },
 };
 ---
 
 <Window
 	theme={{ colors: themes.ayu, when: during(["themed"]) }}
-	menu={[
-		{ ...menu().home, open: home },
-		menu().terminals,
-		menu().plugins,
-		menu().settings,
-	]}
-	reactions={reactions().map(({ emoji }) => emoji)}
+	menu={menu().map((item) => ({ ...item, open: item.spot === "home" && home }))}
+	reacts
 	repositories={repositories.map(({ name, worktrees }) => ({
 		name,
-		worktrees: worktrees.map((worktree) => ({ ...worktree, ...worked[worktree.name] })),
+		rows: worktrees.map((worktree) => ({ ...worktree, ...worked[worktree.name] })),
 	}))}
 >
-	<div class="main" {...login}><Login /></div>
+	<div class="main" {...login}><Login states={prompted("asked")} /></div>
 	<div class="main" {...reaction}><Reaction /></div>
 	<div class="main" {...home}><Home /></div>
-	<div class="main" {...form}><Form /></div>
+	<div class="main" {...form}><Form states={prompted("added")} /></div>
 	<Settings
 		id="ayu"
 		when={during(["settings", "back"])}

@@ -6,30 +6,37 @@
 // The app's window, which the page changes: `script.ts` sets how deep, and what the visitor has chosen. `data-way` is the
 // number of the way that brings a part about, for the picture of all of them at the top of the page.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
 import FileDiff from "@lucide/astro/icons/file-diff";
+import FolderGit from "@lucide/astro/icons/folder-git";
 import FolderOpen from "@lucide/astro/icons/folder-open";
-import House from "@lucide/astro/icons/house";
-import KeyRound from "@lucide/astro/icons/key-round";
 import MessageCircle from "@lucide/astro/icons/message-circle";
 import Plus from "@lucide/astro/icons/plus";
-import Puzzle from "@lucide/astro/icons/puzzle";
-import Settings from "@lucide/astro/icons/settings";
 import { text } from "../../texts.ts";
-import { reactions, repositories, sessions } from "../home/sample.ts";
+import { repositories, sessions } from "../home/sample.ts";
+import Dot from "../window/Dot.astro";
+import List from "../window/List.astro";
+import { menu } from "../window/menu.ts";
+import Sidebar from "../window/Sidebar.astro";
 import { labels, themes } from "./names.ts";
-import { colorNames, picked } from "./values.ts";
+import { picked } from "./values.ts";
 
 /** A part of a plugin, hidden until the plugin is in. */
 const part = (id: string) => ({ "data-part": id, hidden: true });
-
-/** The app's own, until the script changes them. */
-const colors = colorNames.map((name) => `--${name}: ${themes()[0]?.colors[name]}`).join("; ");
 
 /** The sentence around the word that a plugin explains. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
 /** The theme that the picture of all the ways has. */
 const theme = themes()[picked];
+const chat = {
+	icon: MessageCircle,
+	label: "Chat",
+	when: { ...part("just-chat"), class: "chat", "data-way": "2" },
+};
+const listed = sessions().map((row, i) => ({ ...row, busy: row.busy || i === 0, open: i === 0 }));
+const worktrees = repositories.map(({ name, worktrees }) => ({
+	name,
+	rows: worktrees.map((row) => ({ ...row, open: row.name === "login-error" })),
+}));
 const changed = [
 	["M", "src/LoginForm.tsx"],
 	["M", "src/session.ts"],
@@ -37,48 +44,26 @@ const changed = [
 ];
 ---
 
-<div class="app" style={colors} data-cut="below: the window goes on">
-	<div class="sidebar" data-cut="below: the list goes on">
-		<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-		<div class="menu home"><House />{text("app-home")}</div>
-		<div class="menu"><KeyRound />{text("app-terminals")}</div>
-		<div class="menu"><Puzzle />{text("app-plugins")}</div>
-		<div class="menu chat" {...part("just-chat")} data-way="2"><MessageCircle />Chat</div>
-		<div class="menu"><Settings />{text("app-settings")}</div>
-		<div class="heading">Reactions<ChevronDown /></div>
-		<div class="reactions">{reactions().map(({ emoji }) => <span>{emoji}</span>)}</div>
+<div class="app" data-cut="below: the window goes on">
+	<Sidebar menu={menu(chat)} reacts>
 		<div class="sessions" {...part("session-list-rewind")} data-way="2">
-			<div class="heading">{text("plugins-session-list-rewind-heading")}</div>
-			<div class="repository"><ChevronDown />{repositories[0]?.name}</div>
-			{sessions().map(({ name, branch, busy }, i) => <div class:list={["worktree", { chosen: i === 0 }]}><i class:list={["state", { busy: busy || i === 0 }]} /><span>{name}<small>{branch}</small></span></div>)}
+			<List title={text("plugins-session-list-rewind-heading")} tools={[FolderGit, Plus]} repositories={[{ name: "sample-app", rows: listed }]} />
 		</div>
-		<div class="worktrees">
-			<div class="heading">worktree</div>
-			{
-				repositories.map(({ name, worktrees }) => (
-					<>
-						<div class="repository"><ChevronDown />{name}</div>
-						{worktrees.map(({ name, busy }) => (
-							<div class:list={["worktree", { chosen: name === "login-error" }]}><i class:list={["state", { busy }]} />{name}</div>
-						))}
-					</>
-				))
-			}
-		</div>
-	</div>
+		<div class="worktrees"><List repositories={worktrees} /></div>
+	</Sidebar>
 
 	<div class="screen session">
 		<div class="tabs">
-			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab wide"><i class="state"></i>{text("sample-review")}</span>
+			<span class="tab open"><Dot busy />{text("sample-login-error")}</span><span class="tab wide"><Dot />{text("sample-review")}</span>
 			<span class="tab wide"><Plus /></span>
-			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--${color})`} />)}{theme?.name}</b></span>
+			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--app-${color})`} />)}{theme?.name}</b></span>
 		</div>
 		<div class="header">
 			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
 			<div class="buttons">
 				<span class="tool"><FolderOpen />{text("app-files")}</span>
 				<span class="tool added" {...part("changes")} data-way="3"><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels())}>{labels()[0]}</span></span>
-				<span class="works" data-way="4"><i class="state busy" /></span>
+				<span class="works" data-way="4"><Dot busy /></span>
 			</div>
 		</div>
 		<div class="body">
@@ -91,7 +76,7 @@ const changed = [
 					<p class="wide">{beforeWord}<span class="word">undefined</span>{afterWord}<span class="meaning added" {...part("word-meaning")} data-way="2"><span class="soft">undefined</span>{text("home-plugins-word")}</span></p>
 					<ul><li>{text("home-plugins-fix-shows")}</li><li>{text("home-plugins-fix-tests")}</li></ul>
 				</div>
-				<div class="composer"><span class="soft">{text("app-continue")}</span><i><ArrowUp /></i></div>
+				<div class="composer"><span class="soft">{text("app-interrupt")}</span><i><ArrowUp /></i></div>
 			</div>
 			<div class="panel added wide" {...part("changes")} data-way="3">
 				<div class="bar"><b>{text("customize-app-changes")}</b></div>
@@ -104,58 +89,67 @@ const changed = [
 
 <style is:global>
 	/* With a type, they can go from one color to another. */
-	@property --background {
+	@property --app-background {
 		inherits: true;
 		initial-value: #0a0a0a;
 		syntax: "<color>";
 	}
-	@property --foreground {
+	@property --app-foreground {
 		inherits: true;
 		initial-value: #fafafa;
 		syntax: "<color>";
 	}
-	@property --surface {
+	@property --app-surface {
 		inherits: true;
 		initial-value: #121212;
 		syntax: "<color>";
 	}
-	@property --neutral-800 {
+	@property --app-neutral-950 {
+		inherits: true;
+		initial-value: #0a0a0a;
+		syntax: "<color>";
+	}
+	@property --app-neutral-800 {
 		inherits: true;
 		initial-value: #262626;
 		syntax: "<color>";
 	}
-	@property --border {
+	@property --app-border {
 		inherits: true;
-		initial-value: #232323;
+		initial-value: #ffffff1a;
 		syntax: "<color>";
 	}
-	@property --primary {
+	@property --app-primary {
 		inherits: true;
 		initial-value: #e5e5e5;
 		syntax: "<color>";
 	}
-	@property --working {
+	@property --busy {
 		inherits: true;
 		initial-value: #fe9a00;
 		syntax: "<color>";
 	}
 </style>
 <style>
-	/* The window's width is 880 of --u. Its colors have the names that a theme gives them. */
+	/* The window's width is 880 of --u. */
 	.app {
 		--across: 880;
 		--u: calc(100cqw / var(--across));
-		--dim: color-mix(in srgb, var(--muted-foreground) 80%, var(--background));
 		display: grid;
-		grid-template-columns: calc(184 * var(--u)) minmax(0, 1fr);
+		grid-template: 100% / auto minmax(0, 1fr);
 		height: 100%;
 		overflow: clip;
-		background: var(--background);
+		background: var(--app-background);
 		forced-color-adjust: none;
-		color: var(--foreground);
+		color: var(--app-foreground);
 		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
 	}
-	[hidden] {
+	/* A little smaller than in the app. */
+	.app > :global(.sidebar) {
+		--u: calc(90cqw / var(--across));
+		--sidebar: 204;
+	}
+	.app :global([hidden]) {
 		display: none !important;
 	}
 	b {
@@ -167,92 +161,12 @@ const changed = [
 		height: calc(var(--icon, 15) * var(--u));
 	}
 	.soft {
-		color: var(--muted-foreground);
+		color: var(--app-muted-foreground);
 	}
-	.state {
-		flex: none;
-		width: calc(9 * var(--u));
-		height: calc(9 * var(--u));
-		border-radius: 50%;
-		background: var(--idle);
-	}
-	.busy {
-		background: var(--working);
-	}
-
-	.sidebar {
-		overflow: hidden;
-		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--border);
-		background: var(--surface);
-		color: color-mix(in srgb, var(--foreground) 72%, var(--surface));
-		white-space: nowrap;
-	}
-	.brand,
-	.menu,
-	.repository,
-	.worktree,
 	.tab,
 	.tool {
 		display: flex;
 		align-items: center;
-	}
-	.brand {
-		gap: calc(8 * var(--u));
-		height: calc(50 * var(--u));
-		padding: 0 calc(8 * var(--u));
-		color: var(--foreground);
-		font-size: calc(15.5 * var(--u));
-		font-weight: 600;
-	}
-	.brand img {
-		width: calc(20 * var(--u));
-		height: calc(20 * var(--u));
-	}
-	.menu {
-		--icon: 16;
-		gap: calc(12 * var(--u));
-		height: calc(32 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		border-radius: calc(8 * var(--u));
-	}
-	.heading {
-		--icon: 12;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin: calc(12 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u));
-		color: var(--muted-foreground);
-		font-size: calc(11.5 * var(--u));
-	}
-	.reactions {
-		display: flex;
-		padding: calc(3 * var(--u)) calc(10 * var(--u)) 0;
-	}
-	.reactions span {
-		display: grid;
-		place-items: center;
-		width: calc(25 * var(--u));
-		height: calc(25 * var(--u));
-		margin-right: calc(-4 * var(--u));
-		border-radius: 50%;
-		background: var(--neutral-800);
-		box-shadow: 0 0 0 calc(2 * var(--u)) var(--surface);
-		font-size: calc(12.5 * var(--u));
-	}
-	.repository {
-		--icon: 12;
-		gap: calc(6 * var(--u));
-		height: calc(29 * var(--u));
-		padding: 0 calc(6 * var(--u));
-		font-size: calc(12 * var(--u));
-		font-weight: 550;
-	}
-	.worktree {
-		gap: calc(12 * var(--u));
-		height: calc(30 * var(--u));
-		padding: 0 calc(14 * var(--u));
-		border-radius: calc(8 * var(--u));
 	}
 	/* In place of the worktrees, and of the tabs over the conversation. */
 	.sessions:not([hidden]) + .worktrees {
@@ -261,33 +175,15 @@ const changed = [
 	.app:has(.sessions:not([hidden])) .tab {
 		visibility: hidden;
 	}
-	.sessions {
-		margin-top: calc(9 * var(--u));
-		padding-bottom: calc(4 * var(--u));
-	}
-	.sessions .heading {
-		margin-top: 0;
-		padding-top: calc(5 * var(--u));
-	}
-	.sessions .worktree {
-		height: calc(37 * var(--u));
-		line-height: 1.35;
-	}
-	.sessions small {
-		display: block;
-		color: var(--muted-foreground);
-		font-size: calc(11 * var(--u));
-	}
-	.chosen {
-		background: var(--neutral-800);
-		color: var(--foreground);
-	}
-
 	.screen {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
 		min-height: 0;
+	}
+	.tabs,
+	.works {
+		--dot: 9;
 	}
 	.tabs {
 		--icon: 13;
@@ -296,8 +192,8 @@ const changed = [
 		gap: calc(20 * var(--u));
 		height: calc(36 * var(--u));
 		padding: 0 calc(20 * var(--u));
-		border-bottom: 1px solid var(--border);
-		color: var(--muted-foreground);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 		white-space: nowrap;
 	}
@@ -305,8 +201,8 @@ const changed = [
 		gap: calc(7 * var(--u));
 	}
 	.open {
-		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--foreground);
-		color: var(--foreground);
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--app-foreground);
+		color: var(--app-foreground);
 		font-weight: 600;
 	}
 	.header {
@@ -316,7 +212,7 @@ const changed = [
 		justify-content: space-between;
 		height: calc(60 * var(--u));
 		padding: 0 calc(20 * var(--u));
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.header b {
 		display: block;
@@ -361,7 +257,7 @@ const changed = [
 		padding: calc(18 * var(--u)) calc(22 * var(--u)) 0;
 	}
 	.turn {
-		color: var(--muted-foreground);
+		color: var(--app-muted-foreground);
 		font-size: calc(11.5 * var(--u));
 	}
 	.request {
@@ -371,9 +267,9 @@ const changed = [
 	.answer {
 		margin-top: calc(14 * var(--u));
 		padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
-		border: 1px solid var(--border);
+		border: 1px solid var(--app-border);
 		border-radius: calc(16 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.from {
 		display: flex;
@@ -399,7 +295,7 @@ const changed = [
 		content: "•";
 	}
 	.word:has(+ .meaning:not([hidden])) {
-		background: color-mix(in srgb, var(--foreground) 26%, transparent);
+		background: color-mix(in srgb, var(--app-foreground) 26%, transparent);
 	}
 	/* Beside the list. */
 	.meaning {
@@ -409,9 +305,9 @@ const changed = [
 		z-index: 1;
 		display: grid;
 		padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u));
-		border: 1px solid var(--border);
+		border: 1px solid var(--app-border);
 		border-radius: calc(8 * var(--u));
-		background: var(--surface-raised);
+		background: var(--app-surface-raised);
 		font-size: calc(12 * var(--u));
 	}
 	.composer {
@@ -424,9 +320,9 @@ const changed = [
 		justify-content: space-between;
 		height: calc(46 * var(--u));
 		padding: 0 calc(8 * var(--u)) 0 calc(16 * var(--u));
-		border: 1px solid color-mix(in srgb, var(--foreground) 14%, var(--border));
+		border: 1px solid color-mix(in srgb, var(--app-foreground) 14%, var(--app-border));
 		border-radius: calc(23 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.composer span {
 		overflow: hidden;
@@ -440,15 +336,15 @@ const changed = [
 		width: calc(30 * var(--u));
 		height: calc(30 * var(--u));
 		border-radius: 50%;
-		background: var(--primary);
-		color: var(--primary-foreground);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 
 	.panel {
 		position: relative;
 		flex: none;
 		width: calc(226 * var(--u));
-		border-left: 1px solid var(--border);
+		border-left: 1px solid var(--app-border);
 	}
 	.bar {
 		display: flex;
@@ -456,13 +352,13 @@ const changed = [
 		justify-content: space-between;
 		height: calc(42 * var(--u));
 		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.changed {
 		display: flex;
 		gap: calc(10 * var(--u));
 		padding: calc(9 * var(--u)) calc(16 * var(--u));
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--app-border);
 		font: 400 calc(11.5 * var(--u)) / 1.5 var(--mono);
 	}
 	.changed .soft {
@@ -470,15 +366,15 @@ const changed = [
 	}
 
 	/* What this depth adds has a line around it. */
-	.app[data-marks] :is(.added, .chat, .sessions) {
+	.app[data-marks] :global(:is(.added, .chat, .sessions)) {
 		border-radius: calc(8 * var(--u));
-		outline: calc(1.5 * var(--u)) solid var(--foreground);
+		outline: calc(1.5 * var(--u)) solid var(--app-foreground);
 	}
 	.app[data-marks] .panel.added {
 		border-radius: 0 0 14px;
 		outline-offset: calc(-1.5 * var(--u));
 	}
-	.app[data-marks] .old {
+	.app[data-marks] :global(.old) {
 		outline: 0;
 	}
 
@@ -490,7 +386,7 @@ const changed = [
 		display: flex;
 		align-items: center;
 		margin-left: auto;
-		color: var(--foreground);
+		color: var(--app-foreground);
 	}
 	.theme b {
 		display: flex;
@@ -504,16 +400,16 @@ const changed = [
 	.theme i {
 		width: calc(11 * var(--u));
 		height: calc(11 * var(--u));
-		border: 1px solid var(--muted-foreground);
+		border: 1px solid var(--app-muted-foreground);
 		border-radius: 50%;
 	}
 	.theme i:last-of-type {
 		margin-right: calc(3 * var(--u));
 	}
-	:global(.after) [data-way] {
+	:global(.after) .app :global([data-way]) {
 		position: relative;
 	}
-	:global(.after) :is(.theme b, [data-way]:not(.theme)) {
+	:global(.after) .app :is(.theme b, :global([data-way]:not(.theme))) {
 		outline: calc(1.5 * var(--u)) solid #fafafa;
 	}
 	:global(.after) .panel[data-way] {
@@ -522,7 +418,7 @@ const changed = [
 	:global(.after) .meaning[data-way] {
 		position: absolute;
 	}
-	:global(.after) [data-way]::before {
+	:global(.after) .app :global([data-way])::before {
 		position: absolute;
 		top: 0;
 		left: 0;
@@ -551,7 +447,9 @@ const changed = [
 			translate: calc(var(--look, 0) * -1 * var(--u)) 0;
 		}
 		.composer,
-		.answer ul {
+		.answer ul,
+		/* The list is what changes. */
+		.app :global(.sidebar > :is(.heading, .reactions, .account)) {
 			display: none;
 		}
 		/* The two to compare at first are narrow windows instead: nothing is cut off. There is one change of each way, on the
@@ -562,7 +460,7 @@ const changed = [
 			width: 100%;
 			translate: none;
 		}
-		:global(:is(.after, .stage:not([data-depth]), .stage[data-depth="0"])) :is(.sidebar, .wide) {
+		:global(:is(.after, .stage:not([data-depth]), .stage[data-depth="0"])) .app :global(:is(.sidebar, .wide)) {
 			display: none;
 		}
 		:global(.after) .theme {
@@ -581,15 +479,16 @@ const changed = [
 	:global([data-moves-on]) .app {
 		transition:
 			translate 0.6s cubic-bezier(0.3, 0, 0.1, 1),
-			--background 0.5s,
-			--foreground 0.5s,
-			--surface 0.5s,
-			--neutral-800 0.5s,
-			--border 0.5s,
-			--primary 0.5s,
-			--working 0.5s;
+			--app-background 0.5s,
+			--app-foreground 0.5s,
+			--app-surface 0.5s,
+			--app-neutral-950 0.5s,
+			--app-neutral-800 0.5s,
+			--app-border 0.5s,
+			--app-primary 0.5s,
+			--busy 0.5s;
 	}
-	:global([data-moves-on]) :is(.added, .chat, .sessions) {
+	:global([data-moves-on]) .app :global(:is(.added, .chat, .sessions)) {
 		animation: app-come 0.35s ease-out;
 	}
 	@keyframes app-come {

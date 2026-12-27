@@ -54,8 +54,8 @@ const { icon: Icon, name } = {
 	.asks {
 		--icon: 16;
 		padding: calc(13 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u));
-		border-bottom: 1px solid var(--edge, #ffffff1f);
-		color: var(--text, #fafafa);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-foreground);
 		font-size: calc(14 * var(--u));
 		line-height: 1.5;
 		text-align: left;
@@ -71,7 +71,7 @@ const { icon: Icon, name } = {
 	}
 	.head > :global(svg) {
 		margin-top: calc(1 * var(--u));
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.head > div {
 		min-width: 0;
@@ -87,10 +87,10 @@ const { icon: Icon, name } = {
 		color: #c4b4ff;
 	}
 	[data-kind="plan"] .head > :global(svg) {
-		color: #a684ff;
+		color: var(--app-violet-400);
 	}
 	[data-kind="question"] .kind {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-weight: 500;
 	}
 	[data-kind="question"] .head > :global(svg) {
@@ -102,7 +102,7 @@ const { icon: Icon, name } = {
 		min-width: calc(18 * var(--u));
 		height: calc(18 * var(--u));
 		border-radius: calc(9 * var(--u));
-		background: color-mix(in srgb, var(--text, #fafafa) 8%, transparent);
+		background: color-mix(in srgb, var(--app-foreground) 8%, transparent);
 		font-size: calc(10.5 * var(--u));
 		font-style: normal;
 	}
@@ -118,7 +118,7 @@ const { icon: Icon, name } = {
 	}
 	.tool span {
 		overflow: hidden;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -129,7 +129,7 @@ const { icon: Icon, name } = {
 		align-items: center;
 		gap: calc(4 * var(--u));
 		margin-top: calc(4 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 
@@ -169,7 +169,7 @@ const { icon: Icon, name } = {
 	}
 	.asks :global(.option small) {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.asks :global(.option > i) {
@@ -181,7 +181,7 @@ const { icon: Icon, name } = {
 		border: 1px solid #ffffff0f;
 		border-radius: 50%;
 		background: #ffffff0d;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 		font-style: normal;
 		font-weight: 500;
@@ -200,9 +200,9 @@ const { icon: Icon, name } = {
 	.own {
 		flex: 1;
 		padding: calc(5 * var(--u)) calc(12 * var(--u));
-		border: 1px solid var(--edge, #ffffff1f);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(13 * var(--u));
 	}
 
@@ -217,7 +217,7 @@ const { icon: Icon, name } = {
 		padding: calc(6 * var(--u)) calc(12 * var(--u));
 		border: 0;
 		border-radius: calc(10 * var(--u));
-		background: color-mix(in srgb, var(--text, #fafafa) 8%, transparent);
+		background: color-mix(in srgb, var(--app-foreground) 8%, transparent);
 		color: inherit;
 		font: 500 calc(12 * var(--u)) / 1.5 var(--app-font);
 		white-space: nowrap;
@@ -228,15 +228,15 @@ const { icon: Icon, name } = {
 		text-overflow: ellipsis;
 	}
 	.answers > :global(.primary) {
-		background: var(--primary, #e5e5e5);
-		color: var(--on-primary, #171717);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 	.answers > :global(:is(.deny, .quiet)) {
 		background: none;
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.answers > :global(.quiet) {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.answers > :global(:is(.off, :disabled)) {
 		opacity: 0.4;
@@ -245,13 +245,13 @@ const { icon: Icon, name } = {
 		cursor: pointer;
 	}
 	.answers > :global(button:not(:disabled):hover) {
-		background: color-mix(in srgb, var(--text, #fafafa) 15%, transparent);
+		background: color-mix(in srgb, var(--app-foreground) 15%, transparent);
 	}
 	.answers > :global(.primary:not(:disabled):hover) {
 		background: #fff;
 	}
 	.answers > :global(button:focus-visible) {
-		outline: 2px solid #fafafa;
+		outline: 2px solid var(--app-foreground);
 		outline-offset: 2px;
 	}
 	/* How many are answered comes first, on a line of its own under the options. */
@@ -264,7 +264,7 @@ const { icon: Icon, name } = {
 		margin-right: auto;
 		padding: 0;
 		background: none;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-weight: 400;
 	}
 

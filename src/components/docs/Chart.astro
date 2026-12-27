@@ -8,7 +8,6 @@
 import Copy from "@lucide/astro/icons/copy";
 import Table from "@lucide/astro/icons/table-2";
 import { text } from "../../texts.ts";
-import { asStyle, themes } from "../plugins/kit/themes.ts";
 import Answer from "../window/Answer.astro";
 import Turn from "../window/Turn.astro";
 
@@ -24,7 +23,7 @@ const top = 80;
 const seconds = (count: number) => text("docs-chart-seconds", { count });
 ---
 
-<div class="chart" style={asStyle(themes.gasho)}>
+<div class="chart">
 	<Turn heading={text("app-prompt", { count: 1, time: "15:20" })}>{text("docs-chart-request")}</Turn>
 	<Answer marked state={text("window-done", { time: "15:26", minutes: 6 })} conclusion={text("docs-chart-answer")}>
 		<p>{text("docs-chart-most")}</p>
@@ -70,13 +69,12 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		--u: 0.94px;
 		--first: #338ced;
 		--second: #e76624;
-		--dim: #737373;
 		margin-top: 20px;
 		padding: 22px 28px 26px;
 		border-radius: 12px;
-		background: var(--paper);
+		background: var(--app-background);
 		box-shadow: 0 0 0 1px var(--rule-strong);
-		color: var(--text);
+		color: var(--app-foreground);
 		font: 400 calc(14 * var(--u)) / 1.6 var(--app-font);
 		forced-color-adjust: none;
 	}
@@ -96,7 +94,7 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		margin-top: calc(16 * var(--u));
 		padding: calc(20 * var(--u));
 		border-radius: calc(18 * var(--u));
-		background: var(--paper);
+		background: var(--app-background);
 		box-shadow: 0 0 0 1px #ffffff12;
 	}
 	.tile > b,
@@ -110,7 +108,7 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 	}
 	small {
 		margin-top: calc(2 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 		line-height: 1.34;
 	}
@@ -120,7 +118,7 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		position: relative;
 		height: calc(220 * var(--u));
 		margin-top: calc(16 * var(--u));
-		color: var(--dim);
+		color: var(--app-neutral-500);
 		font-size: calc(11 * var(--u));
 		line-height: 1.5;
 	}
@@ -176,7 +174,7 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		flex-wrap: wrap;
 		gap: calc(2 * var(--u)) calc(4 * var(--u));
 		margin-top: calc(12 * var(--u));
-		color: #d4d4d4;
+		color: var(--app-neutral-300);
 		font-size: calc(12 * var(--u));
 	}
 	.legend span {
@@ -200,7 +198,7 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		gap: calc(4 * var(--u)) calc(12 * var(--u));
 		margin-top: calc(6 * var(--u));
 		padding: 0 calc(4 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(11.5 * var(--u));
 		white-space: nowrap;
 	}
@@ -235,8 +233,8 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		cursor: pointer;
 	}
 	button:hover {
-		background: #242424;
-		color: var(--text);
+		background: var(--app-surface-hover);
+		color: var(--app-foreground);
 	}
 	button:focus-visible {
 		outline: 2px solid currentColor;
@@ -251,7 +249,7 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		width: 100%;
 		margin-top: calc(8 * var(--u));
 		overflow: clip;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
 		border-spacing: 0;
 		font-size: calc(12.5 * var(--u));
@@ -277,9 +275,9 @@ const seconds = (count: number) => text("docs-chart-seconds", { count });
 		font-variant-numeric: tabular-nums;
 	}
 	[role="row"] > [role="columnheader"] {
-		border-color: var(--edge);
-		background: var(--surface);
-		color: var(--soft);
+		border-color: var(--app-border);
+		background: var(--app-surface);
+		color: var(--app-muted-foreground);
 		font-weight: 500;
 	}
 	@media (max-width: 560px) {

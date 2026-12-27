@@ -54,7 +54,7 @@ const { steps } = Astro.props;
 		font-weight: 500;
 	}
 	.count span {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.step {
@@ -70,11 +70,11 @@ const { steps } = Astro.props;
 		bottom: calc(5 * var(--u));
 		left: calc(13.5 * var(--u));
 		width: 1px;
-		background: var(--edge);
+		background: var(--app-border);
 		content: "";
 	}
 	.step:not(:last-child):has(.done:not([hidden]))::before {
-		background: #fafafa;
+		background: var(--app-foreground);
 	}
 	.mark {
 		position: relative;
@@ -83,15 +83,15 @@ const { steps } = Astro.props;
 		place-items: center;
 		width: calc(28 * var(--u));
 		height: calc(28 * var(--u));
-		border: 1px solid #fafafa;
+		border: 1px solid var(--app-foreground);
 		border-radius: 50%;
 		font-size: calc(12 * var(--u));
 		font-weight: 500;
 	}
 	.done {
 		--icon: 14;
-		background: #fafafa;
-		color: #0a0a0a;
+		background: var(--app-foreground);
+		color: var(--app-background);
 	}
 	path {
 		stroke-dasharray: 1;
@@ -112,7 +112,7 @@ const { steps } = Astro.props;
 		content: "";
 	}
 	.later {
-		border-color: var(--edge);
+		border-color: var(--app-border);
 	}
 	.name {
 		display: block;
@@ -120,14 +120,14 @@ const { steps } = Astro.props;
 		font-weight: 500;
 	}
 	.step:has(.later:not([hidden])) {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.about {
 		display: flex;
 		align-items: center;
 		gap: calc(6 * var(--u));
 		height: calc(22 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 		white-space: nowrap;
 	}
@@ -166,8 +166,8 @@ const { steps } = Astro.props;
 	.ring {
 		width: calc(12 * var(--u));
 		height: calc(12 * var(--u));
-		border: calc(1.7 * var(--u)) solid #ffffff1f;
-		border-top-color: #00d492;
+		border: calc(1.7 * var(--u)) solid var(--app-border);
+		border-top-color: var(--app-emerald-400);
 		border-radius: 50%;
 	}
 	:global([data-playing]) .ring {

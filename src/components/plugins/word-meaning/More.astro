@@ -50,10 +50,10 @@ const answers = [
 	.answer {
 		overflow: hidden;
 		padding: 28px 30px 30px;
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
-		background: #121212;
-		color: #d4d4d4;
+		background: var(--app-surface);
+		color: var(--app-neutral-300);
 		font: 15px / 1.95 var(--app-font);
 	}
 	.answer > p {
@@ -62,7 +62,7 @@ const answers = [
 	mark {
 		padding: 3px 0;
 		background: #4a4a4a;
-		color: #fafafa;
+		color: var(--app-foreground);
 	}
 	.popup {
 		display: grid;
@@ -70,11 +70,11 @@ const answers = [
 		width: min(340px, 100%);
 		margin: 10px 0 0 clamp(0px, var(--at), 100% - 340px);
 		padding: 13px 16px 11px;
-		border: 1px solid #ffffff1f;
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
 		background: #1a1a1a;
 		box-shadow: 0 14px 30px #0008;
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: 14px;
 		line-height: 1.7;
 	}
@@ -82,7 +82,7 @@ const answers = [
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 12px;
 	}
 	.acts {

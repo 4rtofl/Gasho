@@ -89,16 +89,15 @@ const options = [
 		outline-offset: 3px;
 	}
 	.window {
-		--soft: #a3a3a3;
 		--u: 1.06px;
 		container-type: inline-size;
 		display: grid;
 		overflow: clip;
 		border-radius: 12px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		forced-color-adjust: none;
 		box-shadow: 0 0 0 1px var(--rule-strong);
-		color: #fafafa;
+		color: var(--app-foreground);
 		font: 400 13.5px / 1.6 var(--app-font);
 	}
 	.stage {
@@ -117,13 +116,13 @@ const options = [
 	}
 	small {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: 12.5px;
 	}
 	.window .chosen {
 		box-shadow:
-			0 0 0 2px #131313,
-			0 0 0 3.5px #fafafa;
+			0 0 0 2px var(--app-surface),
+			0 0 0 3.5px var(--app-foreground);
 	}
 	.steps {
 		margin-top: 9px;

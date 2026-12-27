@@ -37,7 +37,7 @@ const log = [
 	.links {
 		gap: 20px;
 		padding: 11px 22px 0;
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		font-size: 13px;
 	}
 	.links span {
@@ -47,7 +47,7 @@ const log = [
 		padding-bottom: 9px;
 	}
 	.links span:first-child {
-		box-shadow: 0 2px var(--text);
+		box-shadow: 0 2px var(--app-foreground);
 	}
 	.run {
 		padding: 14px 22px;
@@ -65,15 +65,15 @@ const log = [
 		margin-left: auto;
 	}
 	code {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font: 12px var(--mono);
 	}
 	i.bad,
 	small.bad {
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.good {
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.name {
 		--icon: 18;
@@ -82,12 +82,12 @@ const log = [
 	.job {
 		margin-top: 11px;
 		overflow: hidden;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
 	}
 	.head {
 		padding: 9px 14px;
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.step {
 		padding: 0 14px;
@@ -108,9 +108,9 @@ const log = [
 	}
 	.log span {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.log .cause {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 </style>

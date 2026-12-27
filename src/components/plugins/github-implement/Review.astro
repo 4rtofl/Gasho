@@ -60,7 +60,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	.card,
 	.thread {
 		overflow: hidden;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(12 * var(--u));
 	}
 	.head {
@@ -70,9 +70,9 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		gap: calc(8 * var(--u));
 		min-height: calc(34 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		background: #17171799;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		white-space: nowrap;
 	}
 	.head > :global(svg:last-child) {
@@ -87,7 +87,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	}
 	b,
 	.head :global(b) {
-		color: var(--text);
+		color: var(--app-foreground);
 		font-weight: 500;
 	}
 	.text {
@@ -96,7 +96,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		line-height: 1.6;
 	}
 	.soft {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.soft span {
 		--icon: 12;
@@ -104,7 +104,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		align-items: center;
 		gap: calc(4 * var(--u));
 		margin-left: calc(4 * var(--u));
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.comment {
 		display: flex;
@@ -116,9 +116,9 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		align-self: stretch;
 		height: calc(92 * var(--u));
 		padding: calc(9 * var(--u)) calc(12 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(8 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.comment span {
 		opacity: 0.5;
@@ -141,12 +141,12 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		border: 1px solid #fe9a0080;
 		border-radius: 50%;
 		background: #fe9a001a;
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.good {
 		border-color: #00bc7d80;
 		background: #00bc7d1a;
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.thread {
 		margin-top: calc(10 * var(--u));
@@ -154,12 +154,12 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		font-size: calc(12 * var(--u));
 	}
 	.thread :global(code) {
-		color: var(--text);
+		color: var(--app-foreground);
 		font-family: var(--mono);
 	}
 	.diff {
-		border-bottom: 1px solid var(--edge);
-		background: var(--paper);
+		border-bottom: 1px solid var(--app-border);
+		background: var(--app-background);
 		font: max(calc(11 * var(--u)), var(--least)) / calc(20 * var(--u)) var(--mono);
 		white-space: pre;
 	}
@@ -167,7 +167,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 		display: inline-block;
 		width: calc(32 * var(--u));
 		padding-right: calc(8 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-style: normal;
 		text-align: right;
 	}
@@ -188,7 +188,7 @@ const lines: { old?: number; now?: number; text: string }[] = [
 	}
 	.said p {
 		margin-bottom: calc(4 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	@container (max-width: 560px) {

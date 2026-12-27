@@ -161,7 +161,6 @@ const scenes = policies.map((policy) => {
 		flex-direction: column;
 	}
 	.app {
-		--soft: #a3a3a3;
 		--u: 0.94px;
 		container-type: inline-size;
 		display: flex;
@@ -170,15 +169,15 @@ const scenes = policies.map((policy) => {
 		gap: 8px;
 		padding: 13px 16px 13px;
 		border-radius: 12px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		forced-color-adjust: none;
 		box-shadow: 0 0 0 1px var(--rule-strong);
-		color: #fafafa;
+		color: var(--app-foreground);
 		font: 400 13.5px / 1.65 var(--app-font);
 	}
 	.app small {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: 12px;
 	}
 	.turn,
@@ -197,7 +196,7 @@ const scenes = policies.map((policy) => {
 	}
 	/* It answers by itself. */
 	.composer [data-pressed] {
-		outline: 2px solid #fafafa;
+		outline: 2px solid var(--app-foreground);
 		outline-offset: 2px;
 	}
 	.check:not([data-stage="asks"]) [data-card] {

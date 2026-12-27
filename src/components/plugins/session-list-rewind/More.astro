@@ -63,10 +63,10 @@ const worktrees = [
 	}
 	.list {
 		padding: 12px 12px 16px;
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
-		background: #0a0a0a;
-		color: #d4d4d4;
+		background: var(--app-background);
+		color: var(--app-neutral-300);
 		font-size: 14px;
 		line-height: 1.4;
 	}
@@ -83,7 +83,7 @@ const worktrees = [
 	.heading,
 	.repository,
 	small {
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 12.5px;
 	}
 	.heading span,
@@ -105,15 +105,15 @@ const worktrees = [
 		width: 9px;
 		height: 9px;
 		border-radius: 50%;
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.busy {
-		background: #fe9a00;
+		background: var(--busy);
 	}
 	em {
 		padding: 1px 7px;
 		border-radius: 6px;
-		background: #262626;
+		background: var(--app-neutral-800);
 		font-size: 12px;
 		font-style: normal;
 	}

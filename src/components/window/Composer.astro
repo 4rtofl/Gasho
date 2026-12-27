@@ -112,7 +112,7 @@ const {
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
-		background: var(--surface);
+		background: var(--app-surface);
 		content: "";
 	}
 	.pager {
@@ -122,12 +122,12 @@ const {
 		gap: calc(16 * var(--u));
 		height: calc(45 * var(--u));
 		padding: 0 calc(17 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: #d4d4d4;
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-neutral-300);
 		font-size: calc(13 * var(--u));
 	}
 	.pager > :global(svg) {
-		color: var(--faint);
+		color: var(--app-neutral-500);
 	}
 	.pager > :global(svg:first-child) {
 		margin-right: auto;
@@ -138,8 +138,8 @@ const {
 		border-radius: calc(3 * var(--u));
 		background: #e3b341;
 		box-shadow:
-			0 0 0 calc(2 * var(--u)) var(--surface),
-			0 0 0 calc(3 * var(--u)) var(--text);
+			0 0 0 calc(2 * var(--u)) var(--app-surface),
+			0 0 0 calc(3 * var(--u)) var(--app-foreground);
 	}
 	.done {
 		background: #56d364;
@@ -174,7 +174,7 @@ const {
 		align-items: center;
 		gap: calc(22 * var(--u));
 		padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u)) calc(17 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(13 * var(--u));
 	}
 	.model {
@@ -187,13 +187,13 @@ const {
 		height: calc(39 * var(--u));
 		margin-left: auto;
 		border-radius: 50%;
-		background: var(--hover);
+		background: var(--app-neutral-800);
 		color: #8a8a8a;
 	}
 	.ready,
 	.stop {
-		background: #fafafa;
-		color: #171717;
+		background: var(--app-foreground);
+		color: var(--app-primary-foreground);
 	}
 	.stop {
 		border-radius: calc(13 * var(--u));
@@ -202,7 +202,7 @@ const {
 		width: calc(12 * var(--u));
 		height: calc(12 * var(--u));
 		border-radius: calc(3 * var(--u));
-		background: #171717;
+		background: var(--app-card);
 	}
 	@container (max-width: 560px) {
 		.composer {

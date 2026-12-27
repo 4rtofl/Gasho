@@ -5,12 +5,12 @@
 
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
+import { themes } from "../../window/themes.ts";
 import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Settings from "../kit/Settings.astro";
 import Types from "../kit/Types.astro";
-import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import Editor from "./Editor.astro";
 import { request, story } from "./film.ts";
@@ -31,7 +31,7 @@ const write = { text: request(), written: true };
 	<div class="right">
 		<i class="near" data-spot="button"></i>
 		{
-			[undefined, { colors: themes.vscode }].map((theme) => (
+			[undefined, themes.vscode].map((theme) => (
 				<div class:list={[{ half: theme }]}>
 					{theme && <i class="flows" {...during(["worn", "back"])} />}
 					{theme && <i class="worn" {...worn} />}

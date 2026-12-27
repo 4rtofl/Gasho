@@ -28,14 +28,14 @@ const { states } = Astro.props;
 		place-items: center;
 		width: calc(10 * var(--u));
 		height: calc(20 * var(--u));
-		color: #fe9a00;
+		color: var(--busy);
 	}
 	i {
 		grid-area: 1 / 1;
 		width: calc(10 * var(--u));
 		height: calc(10 * var(--u));
 		border-radius: 50%;
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.waiting {
 		display: grid;
@@ -44,7 +44,7 @@ const { states } = Astro.props;
 	}
 	.busy,
 	.asks {
-		background: #fe9a00;
+		background: var(--busy);
 	}
 	:global([data-playing]) .busy {
 		animation: dot-ping 1.9s ease-out infinite;

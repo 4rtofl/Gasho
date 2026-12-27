@@ -190,28 +190,28 @@ const chosen: Record<string, When> = {
 	}
 	.worktree:has(> .open:not([hidden])),
 	.session:has(> .open:not([hidden])) {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.open {
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
-		background: var(--hover);
+		background: var(--app-neutral-800);
 	}
 	:is(.session, .worktree)[data-hover] {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	small {
 		display: block;
-		color: #737373;
+		color: var(--app-neutral-500);
 		font-size: max(calc(11 * var(--u)), var(--least));
 	}
 	em {
 		position: relative;
 		padding: 0 calc(6 * var(--u));
 		border-radius: calc(8 * var(--u));
-		background: var(--hover);
-		color: #d4d4d4;
+		background: var(--app-neutral-800);
+		color: var(--app-neutral-300);
 		font: 400 max(calc(11 * var(--u)), var(--least)) / calc(20 * var(--u)) var(--app-font);
 	}
 	:global([data-playing]) em {
@@ -245,7 +245,7 @@ const chosen: Record<string, When> = {
 		inset: 0 auto 0 0;
 		width: calc(var(--wide) * var(--u));
 		border-radius: inherit;
-		background: var(--hover);
+		background: var(--app-neutral-800);
 		content: "";
 		opacity: 0;
 	}

@@ -3,8 +3,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u. All of its
-// screens take their colors from here, by the names that the pictures of the plugins have, too (themes.ts).
+// The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u.
 import BookOpen from "@lucide/astro/icons/book-open";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleUser from "@lucide/astro/icons/circle-user";
@@ -12,9 +11,10 @@ import ListFilter from "@lucide/astro/icons/list-filter";
 import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
-import { type Colors, themes } from "../plugins/kit/themes.ts";
+import { towards } from "./colors.ts";
 import type { MenuItem } from "./menu.ts";
 import State from "./State.astro";
+import type { Colors } from "./themes.ts";
 
 interface Row {
 	name: string;
@@ -37,16 +37,9 @@ interface Props {
 	}[];
 }
 const { theme, menu, reactions = [], repositories } = Astro.props;
-/** A card is a dialog, and what Claude is doing now. An item is one of the sidebar, and what is dim is under its name. The
-    theme has these as in ayu Dark: a card in the color of what is raised, and the others not in its own soft color. */
-const own = { ...themes.gasho, card: "#171717", item: "#a1a1a1", dim: "#737373" };
-const theirs = theme ? { ...theme.colors, card: theme.colors.raised, item: "#96a2b0", dim: "#697582" } : own;
-const colors = Object.entries(own)
-	.map(([name, color]) => `--${name}: color-mix(in srgb, ${color}, ${theirs[name as keyof typeof own]} var(--themed))`)
-	.join("; ");
 ---
 
-<div class="window" style={colors}>
+<div class="window" style={theme && towards(theme.colors)}>
 	{theme && <i class="wears" {...theme.when} />}
 	<div class="sidebar" data-spot="sidebar">
 		<div class="brand"><i></i><span>Gasho</span></div>
@@ -113,8 +106,8 @@ const colors = Object.entries(own)
 		position: relative;
 		display: flex;
 		height: 100%;
-		background: var(--paper);
-		color: var(--text);
+		background: var(--app-background);
+		color: var(--app-foreground);
 	}
 	.window:has(> .wears:not([hidden])) {
 		--themed: 100%;
@@ -140,9 +133,9 @@ const colors = Object.entries(own)
 		flex: none;
 		width: calc(248 * var(--u));
 		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--edge);
-		background: var(--side);
-		color: var(--item);
+		border-right: 1px solid var(--app-border);
+		background: var(--app-neutral-950);
+		color: var(--app-neutral-400);
 	}
 	.brand {
 		display: flex;
@@ -150,7 +143,7 @@ const colors = Object.entries(own)
 		gap: calc(10 * var(--u));
 		height: calc(60 * var(--u));
 		padding: 0 calc(9 * var(--u));
-		color: var(--text);
+		color: var(--app-foreground);
 		font-size: calc(17 * var(--u));
 		font-weight: 600;
 	}
@@ -191,11 +184,11 @@ const colors = Object.entries(own)
 		inset: 0;
 		z-index: -1;
 		border-radius: calc(9 * var(--u));
-		background: var(--hover);
+		background: var(--app-neutral-800);
 	}
 	:has(> .chosen:not([hidden])) {
 		z-index: 0;
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.account {
 		position: absolute;
@@ -204,8 +197,8 @@ const colors = Object.entries(own)
 		left: 0;
 		height: calc(53 * var(--u));
 		padding: 0 calc(19 * var(--u));
-		border-top: 1px solid var(--edge);
-		background: var(--side);
+		border-top: 1px solid var(--app-border);
+		background: var(--app-neutral-950);
 	}
 	.heading {
 		display: flex;
@@ -231,14 +224,14 @@ const colors = Object.entries(own)
 		height: calc(30 * var(--u));
 		margin-right: calc(-5 * var(--u));
 		border-radius: 50%;
-		background: var(--hover);
-		box-shadow: 0 0 0 calc(2 * var(--u)) var(--side);
+		background: var(--app-neutral-800);
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-neutral-950);
 		font-size: calc(15 * var(--u));
 	}
 	.tools {
 		display: flex;
 		gap: calc(12 * var(--u));
-		color: #c4c4c4;
+		color: var(--app-neutral-300);
 	}
 	.repository {
 		--icon: 13;
@@ -273,7 +266,7 @@ const colors = Object.entries(own)
 		gap: calc(2 * var(--u));
 		margin: calc(2 * var(--u)) 0 calc(2 * var(--u)) calc(19 * var(--u));
 		padding-left: calc(4 * var(--u));
-		border-left: 1px solid var(--edge);
+		border-left: 1px solid var(--app-border);
 	}
 	:global([data-playing]) .under {
 		animation: window-under 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -298,7 +291,7 @@ const colors = Object.entries(own)
 	}
 	.asks {
 		margin-left: auto;
-		color: #c4c4c4;
+		color: var(--app-neutral-300);
 		font-size: calc(12 * var(--u));
 	}
 	/* The letters of a screen are larger on a phone, next to its frame. */

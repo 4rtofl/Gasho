@@ -67,10 +67,10 @@ const scenes = [
 		padding: 34px 22px;
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-family: var(--app-font);
 		font-size: 14px;
 		line-height: 1.6;
@@ -82,7 +82,7 @@ const scenes = [
 		font-weight: 600;
 	}
 	small {
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 12.5px;
 	}
 	.so {
@@ -97,7 +97,7 @@ const scenes = [
 		padding: 14px 12px 12px 16px;
 		border: 1px solid #ffffff4d;
 		border-radius: 18px;
-		background: #171717;
+		background: var(--app-card);
 	}
 	.ask p {
 		font-size: 16.5px;
@@ -112,8 +112,8 @@ const scenes = [
 		width: 34px;
 		height: 34px;
 		border-radius: 50%;
-		background: #fafafa;
-		color: #171717;
+		background: var(--app-foreground);
+		color: var(--app-primary-foreground);
 	}
 	.send :global(.pointer) {
 		--leaves: 2.4s;
@@ -128,7 +128,7 @@ const scenes = [
 		padding: 13px 14px 14px;
 		border: 1px solid #ffffff29;
 		border-radius: 14px;
-		background: #171717;
+		background: var(--app-card);
 	}
 	.rule > small {
 		display: flex;
@@ -138,7 +138,7 @@ const scenes = [
 		display: none;
 		align-items: center;
 		gap: 6px;
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.written b {
 		font-size: 15.5px;
@@ -204,7 +204,7 @@ const scenes = [
 	.count {
 		display: grid;
 		margin-left: auto;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 12.5px;
 	}
 	.count > * {
@@ -224,7 +224,7 @@ const scenes = [
 		gap: 3px;
 		padding: 0 11px;
 		border: 1px solid #ffffff14;
-		background: #171717;
+		background: var(--app-card);
 		white-space: nowrap;
 	}
 	.card b,
@@ -235,14 +235,14 @@ const scenes = [
 	}
 	.card b > :global(svg) {
 		flex: none;
-		color: #34d399;
+		color: var(--app-emerald-400);
 	}
 	.card small {
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 	.card .failed {
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.stays {
 		grid-column: 2;

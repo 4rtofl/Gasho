@@ -55,7 +55,7 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 		margin-top: calc(10 * var(--u));
 		padding: calc(12 * var(--u)) calc(4 * var(--u)) 0;
 		border-top: 1px solid #ffffff14;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.predicting,
@@ -84,15 +84,15 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 		gap: calc(6 * var(--u));
 		height: calc(30 * var(--u));
 		padding: 0 calc(12 * var(--u)) 0 calc(4 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(20 * var(--u));
-		background: var(--paper);
-		color: var(--text);
+		background: var(--app-background);
+		color: var(--app-foreground);
 		font-size: calc(14 * var(--u));
 		white-space: nowrap;
 	}
 	.offer[data-hover] {
-		background: var(--hover);
+		background: var(--app-neutral-800);
 	}
 	:global([data-playing]) .offer {
 		animation: offer 0.35s calc(var(--i) * 70ms) backwards cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -124,7 +124,7 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 		place-items: center;
 		width: calc(20 * var(--u));
 		height: calc(20 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: max(calc(11 * var(--u)), var(--least));
 		font-weight: 500;
 	}
@@ -141,7 +141,7 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 		stroke-width: 2;
 	}
 	.held {
-		stroke: #fafafa;
+		stroke: var(--app-foreground);
 		stroke-linecap: round;
 		stroke-dasharray: 56.55;
 	}

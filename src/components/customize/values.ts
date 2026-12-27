@@ -2,69 +2,14 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-/** The colors of the app's window, by their names in a theme. */
-export const colorNames = [
-	"background",
-	"foreground",
-	"surface",
-	"muted-foreground",
-	"surface-raised",
-	"primary",
-	"surface-hover",
-	"primary-foreground",
-	"neutral-800",
-	"border",
-] as const;
-export type Colors = Record<(typeof colorNames)[number], string>;
+import { themes as looks } from "../window/themes.ts";
 
-/** The themes that the app has, in its order: 「テーマ」 in 「設定」 › 「表示」. */
-export const themes: { id: "gasho" | "ayu" | "vscode"; colors: Colors }[] = [
-	{
-		id: "gasho",
-		colors: {
-			background: "#0a0a0a",
-			foreground: "#fafafa",
-			surface: "#121212",
-			"muted-foreground": "#a1a1a1",
-			"surface-raised": "#1b1b1b",
-			primary: "#e5e5e5",
-			"surface-hover": "#242424",
-			"primary-foreground": "#171717",
-			"neutral-800": "#262626",
-			border: "#232323",
-		},
-	},
-	{
-		id: "ayu",
-		colors: {
-			background: "#10141c",
-			foreground: "#bfbdb6",
-			surface: "#0d1017",
-			"muted-foreground": "#5c657b",
-			"surface-raised": "#141821",
-			primary: "#e6b450",
-			"surface-hover": "#1e242f",
-			"primary-foreground": "#10141c",
-			"neutral-800": "#1b1f29",
-			border: "#1b1f29",
-		},
-	},
-	{
-		id: "vscode",
-		colors: {
-			background: "#121314",
-			foreground: "#bbbebf",
-			surface: "#191a1b",
-			"muted-foreground": "#8c8c8c",
-			"surface-raised": "#202122",
-			primary: "#297aa0",
-			"surface-hover": "#252626",
-			"primary-foreground": "#ffffff",
-			"neutral-800": "#2a2b2c",
-			border: "#2a2b2c",
-		},
-	},
-];
+/** The themes that the app has, in its order: 「テーマ」 in 「設定」 › 「表示」. The first is the app's own colors (app.css). */
+export const themes = [
+	{ id: "gasho", colors: undefined },
+	{ id: "ayu", colors: looks.ayu },
+	{ id: "vscode", colors: looks.vscode },
+] as const;
 
 /** The plugins that can be put in and taken out. Each has parts in the window. */
 export const plugins = [{ id: "word-meaning" }, { id: "just-chat" }, { id: "session-list-rewind" }] as const;

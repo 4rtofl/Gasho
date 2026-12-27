@@ -170,10 +170,10 @@ const [before, each] = [1600, 5200];
 		padding: 16px 20px 18px;
 		border: 1px solid #ffffff42;
 		border-radius: 20px;
-		background: #121212;
+		background: var(--app-surface);
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-family: var(--app-font);
 	}
 	.from {
@@ -188,7 +188,7 @@ const [before, each] = [1600, 5200];
 	.done,
 	.works {
 		margin-left: auto;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 12px;
 		font-weight: 400;
 	}
@@ -196,7 +196,7 @@ const [before, each] = [1600, 5200];
 		display: none;
 		align-items: center;
 		gap: 6px;
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.works :global(svg) {
 		width: 13px;

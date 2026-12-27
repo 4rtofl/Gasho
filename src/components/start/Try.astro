@@ -423,10 +423,6 @@ const sessions = [
 
 	/* The app. Its width is 876 of --u, and it needs 500 of it from top to bottom. */
 	.window {
-		--soft: #a3a3a3;
-		--edge: #ffffff1f;
-		--raised: #171717;
-		--surface: #131313;
 		container-type: size;
 		position: relative;
 		width: 100%;
@@ -436,9 +432,9 @@ const sessions = [
 		overflow: clip;
 		border: 1px solid var(--rule-strong);
 		border-radius: 14px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		forced-color-adjust: none;
-		color: #fafafa;
+		color: var(--app-foreground);
 	}
 	.app {
 		--across: 876;
@@ -461,7 +457,7 @@ const sessions = [
 		text-wrap: wrap;
 	}
 	.soft {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	/* The one to press. */
 	.window button {
@@ -471,7 +467,7 @@ const sessions = [
 	.window button::after {
 		position: absolute;
 		inset: calc(-5 * var(--u));
-		border: 2px solid #fafafa;
+		border: 2px solid var(--app-foreground);
 		border-radius: inherit;
 		border-radius: calc(12 * var(--u));
 		content: "";
@@ -490,7 +486,7 @@ const sessions = [
 		inset: calc(-3 * var(--u));
 	}
 	.window button:focus-visible {
-		outline: 2px solid #51a2ff;
+		outline: 2px solid var(--app-blue-400);
 		outline-offset: calc(7 * var(--u));
 	}
 	.try[data-on] {
@@ -547,7 +543,7 @@ const sessions = [
 
 	.window small {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(11.5 * var(--u));
 	}
 	.app {
@@ -556,9 +552,9 @@ const sessions = [
 	}
 	.sidebar {
 		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--edge);
+		border-right: 1px solid var(--app-border);
 		background: #0f0f0f;
-		color: #d4d4d4;
+		color: var(--app-neutral-300);
 		white-space: nowrap;
 	}
 	.brand,
@@ -573,7 +569,7 @@ const sessions = [
 		gap: calc(8 * var(--u));
 		height: calc(50 * var(--u));
 		padding: 0 calc(8 * var(--u));
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: calc(15 * var(--u));
 		font-weight: 600;
 	}
@@ -588,14 +584,14 @@ const sessions = [
 		border-radius: calc(8 * var(--u));
 	}
 	.chosen {
-		background: #262626;
-		color: #fafafa;
+		background: var(--app-neutral-800);
+		color: var(--app-foreground);
 	}
 	.heading {
 		--icon: 14;
 		gap: calc(12 * var(--u));
 		margin: calc(18 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(11.5 * var(--u));
 	}
 	.heading span {
@@ -648,23 +644,23 @@ const sessions = [
 		padding: 0 calc(7 * var(--u));
 		border-radius: calc(6 * var(--u));
 		background: #fe9a0026;
-		color: #ffb900;
+		color: var(--app-amber-400);
 		font-size: calc(11 * var(--u));
 		font-style: normal;
 	}
 	.window :global(.bell) {
 		margin: 0 calc(-2 * var(--u));
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.state {
 		flex: none;
 		width: calc(9 * var(--u));
 		height: calc(9 * var(--u));
 		border-radius: 50%;
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.busy {
-		background: #fe9a00;
+		background: var(--busy);
 	}
 	[data-pick="8"] :global(.twelve),
 	[data-pick="12"] :global(.eight) {
@@ -672,7 +668,7 @@ const sessions = [
 	}
 
 	.window :global(.ok) {
-		color: #34d399;
+		color: var(--app-emerald-400);
 	}
 	.session {
 		position: relative;
@@ -690,16 +686,16 @@ const sessions = [
 		gap: calc(20 * var(--u));
 		height: calc(40 * var(--u));
 		padding: 0 calc(22 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 	}
 	.tab {
 		display: flex;
 		align-items: center;
 		gap: calc(8 * var(--u));
 		height: 100%;
-		box-shadow: inset 0 calc(-2 * var(--u)) 0 #fafafa;
-		color: #fafafa;
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--app-foreground);
+		color: var(--app-foreground);
 		font-size: calc(12.5 * var(--u));
 		font-weight: 600;
 		white-space: nowrap;
@@ -719,14 +715,14 @@ const sessions = [
 		margin-top: calc(16 * var(--u));
 		padding: calc(13 * var(--u)) calc(16 * var(--u));
 		border-radius: calc(14 * var(--u));
-		background: var(--raised);
+		background: var(--app-surface-raised);
 	}
 	.window .now small {
 		margin: 0 0 calc(2 * var(--u));
 	}
 	.window :global(.spinner) {
 		margin-top: calc(2 * var(--u));
-		color: #51a2ff;
+		color: var(--app-blue-400);
 	}
 	.activity {
 		margin-top: calc(18 * var(--u));
@@ -736,7 +732,7 @@ const sessions = [
 		width: calc(7 * var(--u));
 		height: calc(7 * var(--u));
 		border-radius: 50%;
-		background: #ffb900;
+		background: var(--app-amber-400);
 	}
 	.now .waits {
 		margin: calc(6 * var(--u)) calc(4 * var(--u)) 0;
@@ -746,10 +742,10 @@ const sessions = [
 		align-items: center;
 		gap: calc(6 * var(--u));
 		margin-left: calc(10 * var(--u));
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.window :global(.pause) {
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	/* What it asks takes the room of what it has done so far. */
 	[data-screen="ask"] .tool:not(.last) {
@@ -764,7 +760,7 @@ const sessions = [
 		font: 400 calc(12.5 * var(--u)) / 1 var(--mono);
 	}
 	.tool span {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.window .tool :global(.spinner) {
 		margin: 0;
@@ -772,9 +768,9 @@ const sessions = [
 	.answer {
 		margin-top: calc(16 * var(--u));
 		padding: calc(16 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(18 * var(--u));
-		background: var(--raised);
+		background: var(--app-surface-raised);
 	}
 	.from {
 		display: flex;
@@ -825,7 +821,7 @@ const sessions = [
 	.tile {
 		min-width: 0;
 		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(12 * var(--u));
 		background: #0f0f0f;
 	}
@@ -854,7 +850,7 @@ const sessions = [
 		background: #ffffff12;
 	}
 	.all {
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.cards {
 		display: grid;
@@ -883,7 +879,7 @@ const sessions = [
 	.told {
 		display: flex;
 		gap: calc(9 * var(--u));
-		background: #171717;
+		background: var(--app-card);
 	}
 	.told :global(svg) {
 		margin-top: calc(3 * var(--u));
@@ -901,7 +897,7 @@ const sessions = [
 		left: calc(56 * var(--u));
 		border: 1px solid #ffffff33;
 		border-radius: calc(20 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 		--tick: #e3b341;
 	}
 	:is([data-screen="ask"], [data-screen="question"], [data-screen="picked"]) .composer {
@@ -939,8 +935,8 @@ const sessions = [
 		bottom: calc(100% + var(--off));
 		padding: calc(5 * var(--u)) calc(14 * var(--u));
 		border-radius: calc(16 * var(--u));
-		background: #fafafa;
-		color: #0a0a0a;
+		background: var(--app-foreground);
+		color: var(--app-background);
 		font: 600 calc(13 * var(--u)) / 1.6 var(--app-font);
 		white-space: nowrap;
 		pointer-events: none;
@@ -950,7 +946,7 @@ const sessions = [
 		top: 100%;
 		right: calc(21 * var(--u));
 		height: calc(var(--off) - 5 * var(--u));
-		border-left: 1.5px solid #fafafa;
+		border-left: 1.5px solid var(--app-foreground);
 		content: "";
 	}
 	.under {
@@ -968,7 +964,7 @@ const sessions = [
 		width: calc(var(--off) - 1 * var(--u));
 		height: 0;
 		border: 0;
-		border-top: 1.5px solid #fafafa;
+		border-top: 1.5px solid var(--app-foreground);
 	}
 	/* Over what is asked, on the right of it. */
 	.either {
@@ -1001,12 +997,12 @@ const sessions = [
 		height: calc(32 * var(--u));
 		border: 0;
 		border-radius: 50%;
-		background: #e5e5e5;
-		color: #171717;
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 	.window span.send {
-		background: #404040;
-		color: #a3a3a3;
+		background: var(--app-neutral-700);
+		color: var(--app-muted-foreground);
 	}
 
 	/* Beside the steps, the window would be too small to read. The text of the step is above it. */

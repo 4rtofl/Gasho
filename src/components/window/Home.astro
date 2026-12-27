@@ -309,7 +309,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		justify-content: space-between;
 	}
 	.top span {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(13 * var(--u));
 		white-space: nowrap;
 	}
@@ -332,8 +332,8 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		height: calc(35 * var(--u));
 		padding: 0 calc(15 * var(--u));
 		border-radius: calc(10 * var(--u));
-		background: var(--primary);
-		color: var(--on-primary);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 		font-size: calc(14 * var(--u));
 		font-weight: 600;
 	}
@@ -350,13 +350,13 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		display: flex;
 		flex-direction: column;
 		padding: calc(16 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(20 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 	}
 	.tile b {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	/* What the camera looks at. */
 	.tile .upper {
@@ -410,7 +410,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		vector-effect: non-scaling-stroke;
 	}
 	.tile .waits {
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.sessions {
 		display: grid;
@@ -427,10 +427,10 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		gap: calc(2.5 * var(--u));
 		height: calc(124 * var(--u));
 		padding: calc(12 * var(--u)) calc(15 * var(--u)) calc(12.5 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
 		/* Not to be seen through, on its way over the others. */
-		background: color-mix(in srgb, var(--paper), #fff 3.7%);
+		background: color-mix(in srgb, var(--app-background), #fff 3.7%);
 		white-space: nowrap;
 	}
 	.session b {
@@ -457,7 +457,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: calc(1 * var(--u)) calc(9 * var(--u));
 		border-radius: calc(12 * var(--u));
 		background: #fe9a001a;
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	:global([data-playing]) .started {
 		animation: started 1.8s cubic-bezier(0.2, 0, 0, 1);
@@ -510,7 +510,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: calc(24 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(20 * var(--u));
-		background: var(--card);
+		background: var(--app-card);
 		box-shadow: 0 calc(20 * var(--u)) calc(60 * var(--u)) #000a;
 	}
 	.heading {
@@ -523,7 +523,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		position: relative;
 	}
 	.field > span {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 	}
 	.select {
@@ -535,7 +535,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: 0 calc(14 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(11 * var(--u));
-		background: var(--paper);
+		background: var(--app-background);
 	}
 	.options {
 		position: absolute;
@@ -546,7 +546,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		padding: calc(5 * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(13 * var(--u));
-		background: var(--card);
+		background: var(--app-card);
 		box-shadow: 0 calc(12 * var(--u)) calc(30 * var(--u)) #000c;
 	}
 	.option {
@@ -567,11 +567,11 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 	@keyframes light {
 		from,
 		to {
-			background: var(--hover);
+			background: var(--app-neutral-800);
 		}
 	}
 	.option span + span {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 	}
 	@container (max-width: 560px) {
@@ -621,7 +621,7 @@ const on = (system: string) => text("window-home-machine", { system, sessions: "
 		60% {
 			opacity: 1;
 			scale: 1;
-			box-shadow: 0 0 0 calc(2 * var(--u)) var(--text);
+			box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-foreground);
 		}
 	}
 </style>

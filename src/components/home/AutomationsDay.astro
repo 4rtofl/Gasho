@@ -135,14 +135,14 @@ const scenes = runs.map(({ event }, i) => ({ name: event, length: i < runs.lengt
 		padding: 16px 20px 22px;
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font: 13px / 1.6 var(--app-font);
 	}
 	.card b {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: 16px;
 		font-weight: 500;
 		line-height: 1.6;
@@ -169,7 +169,7 @@ const scenes = runs.map(({ event }, i) => ({ name: event, length: i < runs.lengt
 		display: none;
 		align-items: center;
 		gap: 6px;
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 
 	:global([data-moves]) .event {

@@ -29,7 +29,7 @@ const [before, after] = text("plugins-word-meaning-card", { word: "|" }).split("
 <style>
 	.text {
 		padding: 28px 30px;
-		color: #d4d4d4;
+		color: var(--app-neutral-300);
 		font-size: 16px;
 		line-height: 1.95;
 	}
@@ -61,11 +61,11 @@ const [before, after] = text("plugins-word-meaning-card", { word: "|" }).split("
 		max-width: 420px;
 		margin-top: 12px;
 		padding: 13px 18px 13px;
-		border: 1px solid #ffffff1f;
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
 		background: #1a1a1a;
 		box-shadow: 0 16px 40px #000c;
-		color: var(--text);
+		color: var(--app-foreground);
 		font-size: 14.5px;
 		line-height: 1.65;
 	}

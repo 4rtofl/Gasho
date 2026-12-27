@@ -61,7 +61,7 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 		isolation: isolate;
 		overflow: hidden;
 		border-radius: 14px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
 		box-shadow: 0 0 0 1px var(--rule-strong);
@@ -70,15 +70,11 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 	.stage {
 		--u: calc(100cqw / var(--wide));
 		--least: 0px;
-		--edge: #ffffff1a;
-		--soft: #a1a1a1;
-		--faint: #6b6b6b;
-		--raised: #121212;
 		position: relative;
 		aspect-ratio: var(--wide) / var(--high);
 		overflow: hidden;
-		background: #0a0a0a;
-		color: #fafafa;
+		background: var(--app-background);
+		color: var(--app-foreground);
 		font-family: var(--app-font);
 		font-size: calc(14 * var(--u));
 		line-height: 1.5;
@@ -123,7 +119,7 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 		width: calc(1.5 * var(--u));
 		height: 1.2em;
 		margin-left: calc(1 * var(--u));
-		background: #fafafa;
+		background: var(--app-foreground);
 		vertical-align: text-bottom;
 		content: "";
 	}
@@ -221,7 +217,7 @@ const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0"
 		height: 60px;
 		padding: 0 30px 0 26px;
 		border-radius: 30px;
-		background: #fafafa;
+		background: var(--app-foreground);
 		/* Only what is around it goes back, so that the picture can be read. */
 		box-shadow: 0 0 80px 46px #0a0a0ae0;
 		color: #0e0f11;

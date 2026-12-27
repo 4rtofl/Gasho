@@ -6,6 +6,7 @@
 import { html, text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Asks from "../../window/Asks.astro";
+import { themes } from "../../window/themes.ts";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
@@ -13,7 +14,6 @@ import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Settings from "../kit/Settings.astro";
-import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import { request, story } from "./film.ts";
 
@@ -40,7 +40,7 @@ const fields = [
 	label={text("plugins-ayu-dark-film")}
 >
 	{
-		[undefined, { colors: themes.ayu }].map((theme) => (
+		[undefined, themes.ayu].map((theme) => (
 			<div class:list={["window", { over: theme }]} data-cut="start: beside it, the same without the theme shows">
 				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "all"])} /></>}
 				<div class="full">
@@ -127,7 +127,7 @@ const fields = [
 	}
 	/* What the app mixes from its text color. */
 	.over :global(.now.appears) {
-		background: color-mix(in srgb, var(--paper), var(--text) 4%);
+		background: color-mix(in srgb, var(--app-background), var(--app-foreground) 4%);
 	}
 	/* What is asked takes the room of what was done so far, but on a phone. */
 	@container (min-width: 560px) {
@@ -168,13 +168,13 @@ const fields = [
 	th,
 	td {
 		padding: calc(7 * var(--u)) calc(12 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		font-weight: 400;
 		text-align: left;
 	}
 	th {
-		background: var(--raised);
-		color: var(--soft);
+		background: var(--app-surface-raised);
+		color: var(--app-muted-foreground);
 		font-size: calc(12.5 * var(--u));
 	}
 	/* Its tab has the same name, and the table is long. */

@@ -18,13 +18,9 @@ import Settings from "@lucide/astro/icons/settings";
 import { text } from "../../texts.ts";
 import { reactions, repositories, sessions } from "../home/sample.ts";
 import { labels, themes } from "./names.ts";
-import { colorNames } from "./values.ts";
 
 /** A part of a plugin, hidden until the plugin is in. */
 const part = (id: string) => ({ "data-part": id, hidden: true });
-
-/** The app's own, until the script changes them. */
-const colors = colorNames.map((name) => `--${name}: ${themes()[0]?.colors[name]}`).join("; ");
 
 /** The sentence around the word that a plugin explains. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
@@ -37,7 +33,7 @@ const changed = [
 ];
 ---
 
-<div class="app" style={colors} data-cut="below: the window goes on">
+<div class="app" data-cut="below: the window goes on">
 	<div class="sidebar" data-cut="below: the list goes on">
 		<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
 		<div class="menu home"><House />{text("app-home")}</div>
@@ -71,7 +67,7 @@ const changed = [
 		<div class="tabs">
 			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab wide"><i class="state"></i>{text("sample-review")}</span>
 			<span class="tab wide"><Plus /></span>
-			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--${color})`} />)}{picked?.name}</b></span>
+			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--app-${color})`} />)}{picked?.name}</b></span>
 		</div>
 		<div class="header">
 			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
@@ -104,27 +100,27 @@ const changed = [
 
 <style is:global>
 	/* With a type, they can go from one color to another. */
-	@property --background {
+	@property --app-background {
 		inherits: true;
 		initial-value: #0a0a0a;
 		syntax: "<color>";
 	}
-	@property --foreground {
+	@property --app-foreground {
 		inherits: true;
 		initial-value: #fafafa;
 		syntax: "<color>";
 	}
-	@property --surface {
+	@property --app-surface {
 		inherits: true;
 		initial-value: #121212;
 		syntax: "<color>";
 	}
-	@property --neutral-800 {
+	@property --app-neutral-800 {
 		inherits: true;
 		initial-value: #262626;
 		syntax: "<color>";
 	}
-	@property --primary {
+	@property --app-primary {
 		inherits: true;
 		initial-value: #e5e5e5;
 		syntax: "<color>";
@@ -136,18 +132,18 @@ const changed = [
 	}
 </style>
 <style>
-	/* The window's width is 880 of --u. Its colors have the names that a theme gives them. */
+	/* The window's width is 880 of --u. */
 	.app {
 		--across: 880;
 		--u: calc(100cqw / var(--across));
-		--dim: color-mix(in srgb, var(--muted-foreground) 80%, var(--background));
+		--dim: color-mix(in srgb, var(--app-muted-foreground) 80%, var(--app-background));
 		display: grid;
 		grid-template-columns: calc(184 * var(--u)) minmax(0, 1fr);
 		height: 100%;
 		overflow: clip;
-		background: var(--background);
+		background: var(--app-background);
 		forced-color-adjust: none;
-		color: var(--foreground);
+		color: var(--app-foreground);
 		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
 	}
 	[hidden] {
@@ -162,7 +158,7 @@ const changed = [
 		height: calc(var(--icon, 15) * var(--u));
 	}
 	.soft {
-		color: var(--muted-foreground);
+		color: var(--app-muted-foreground);
 	}
 	.state {
 		flex: none;
@@ -178,9 +174,9 @@ const changed = [
 	.sidebar {
 		overflow: hidden;
 		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--border);
-		background: var(--surface);
-		color: color-mix(in srgb, var(--foreground) 72%, var(--surface));
+		border-right: 1px solid var(--app-border);
+		background: var(--app-surface);
+		color: color-mix(in srgb, var(--app-foreground) 72%, var(--app-surface));
 		white-space: nowrap;
 	}
 	.brand,
@@ -196,7 +192,7 @@ const changed = [
 		gap: calc(8 * var(--u));
 		height: calc(50 * var(--u));
 		padding: 0 calc(8 * var(--u));
-		color: var(--foreground);
+		color: var(--app-foreground);
 		font-size: calc(15.5 * var(--u));
 		font-weight: 600;
 	}
@@ -217,7 +213,7 @@ const changed = [
 		align-items: center;
 		justify-content: space-between;
 		margin: calc(12 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u));
-		color: var(--muted-foreground);
+		color: var(--app-muted-foreground);
 		font-size: calc(11.5 * var(--u));
 	}
 	.reactions {
@@ -231,8 +227,8 @@ const changed = [
 		height: calc(25 * var(--u));
 		margin-right: calc(-4 * var(--u));
 		border-radius: 50%;
-		background: var(--neutral-800);
-		box-shadow: 0 0 0 calc(2 * var(--u)) var(--surface);
+		background: var(--app-neutral-800);
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-surface);
 		font-size: calc(12.5 * var(--u));
 	}
 	.repository {
@@ -270,12 +266,12 @@ const changed = [
 	}
 	.sessions small {
 		display: block;
-		color: var(--muted-foreground);
+		color: var(--app-muted-foreground);
 		font-size: calc(11 * var(--u));
 	}
 	.chosen {
-		background: var(--neutral-800);
-		color: var(--foreground);
+		background: var(--app-neutral-800);
+		color: var(--app-foreground);
 	}
 
 	.screen {
@@ -291,8 +287,8 @@ const changed = [
 		gap: calc(20 * var(--u));
 		height: calc(36 * var(--u));
 		padding: 0 calc(20 * var(--u));
-		border-bottom: 1px solid var(--border);
-		color: var(--muted-foreground);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 		white-space: nowrap;
 	}
@@ -300,8 +296,8 @@ const changed = [
 		gap: calc(7 * var(--u));
 	}
 	.open {
-		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--foreground);
-		color: var(--foreground);
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--app-foreground);
+		color: var(--app-foreground);
 		font-weight: 600;
 	}
 	.header {
@@ -311,7 +307,7 @@ const changed = [
 		justify-content: space-between;
 		height: calc(60 * var(--u));
 		padding: 0 calc(20 * var(--u));
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.header b {
 		display: block;
@@ -356,7 +352,7 @@ const changed = [
 		padding: calc(18 * var(--u)) calc(22 * var(--u)) 0;
 	}
 	.turn {
-		color: var(--muted-foreground);
+		color: var(--app-muted-foreground);
 		font-size: calc(11.5 * var(--u));
 	}
 	.request {
@@ -366,9 +362,9 @@ const changed = [
 	.answer {
 		margin-top: calc(14 * var(--u));
 		padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
-		border: 1px solid var(--border);
+		border: 1px solid var(--app-border);
 		border-radius: calc(16 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.from {
 		display: flex;
@@ -394,7 +390,7 @@ const changed = [
 		content: "•";
 	}
 	.word:has(+ .meaning:not([hidden])) {
-		background: color-mix(in srgb, var(--foreground) 26%, transparent);
+		background: color-mix(in srgb, var(--app-foreground) 26%, transparent);
 	}
 	/* Beside the list. */
 	.meaning {
@@ -404,9 +400,9 @@ const changed = [
 		z-index: 1;
 		display: grid;
 		padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(7 * var(--u));
-		border: 1px solid var(--border);
+		border: 1px solid var(--app-border);
 		border-radius: calc(8 * var(--u));
-		background: var(--surface-raised);
+		background: var(--app-surface-raised);
 		font-size: calc(12 * var(--u));
 	}
 	.composer {
@@ -419,9 +415,9 @@ const changed = [
 		justify-content: space-between;
 		height: calc(46 * var(--u));
 		padding: 0 calc(8 * var(--u)) 0 calc(16 * var(--u));
-		border: 1px solid color-mix(in srgb, var(--foreground) 14%, var(--border));
+		border: 1px solid color-mix(in srgb, var(--app-foreground) 14%, var(--app-border));
 		border-radius: calc(23 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.composer span {
 		overflow: hidden;
@@ -435,15 +431,15 @@ const changed = [
 		width: calc(30 * var(--u));
 		height: calc(30 * var(--u));
 		border-radius: 50%;
-		background: var(--primary);
-		color: var(--primary-foreground);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 
 	.panel {
 		position: relative;
 		flex: none;
 		width: calc(226 * var(--u));
-		border-left: 1px solid var(--border);
+		border-left: 1px solid var(--app-border);
 	}
 	.bar {
 		display: flex;
@@ -451,13 +447,13 @@ const changed = [
 		justify-content: space-between;
 		height: calc(42 * var(--u));
 		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.changed {
 		display: flex;
 		gap: calc(10 * var(--u));
 		padding: calc(9 * var(--u)) calc(16 * var(--u));
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--app-border);
 		font: 400 calc(11.5 * var(--u)) / 1.5 var(--mono);
 	}
 	.changed .soft {
@@ -467,7 +463,7 @@ const changed = [
 	/* What this depth adds has a line around it. */
 	.app[data-marks] :is(.added, .chat, .sessions) {
 		border-radius: calc(8 * var(--u));
-		outline: calc(1.5 * var(--u)) solid var(--foreground);
+		outline: calc(1.5 * var(--u)) solid var(--app-foreground);
 	}
 	.app[data-marks] .panel.added {
 		border-radius: 0 0 14px;
@@ -485,7 +481,7 @@ const changed = [
 		display: flex;
 		align-items: center;
 		margin-left: auto;
-		color: var(--foreground);
+		color: var(--app-foreground);
 	}
 	.theme b {
 		display: flex;
@@ -499,7 +495,7 @@ const changed = [
 	.theme i {
 		width: calc(11 * var(--u));
 		height: calc(11 * var(--u));
-		border: 1px solid var(--muted-foreground);
+		border: 1px solid var(--app-muted-foreground);
 		border-radius: 50%;
 	}
 	.theme i:last-of-type {
@@ -576,11 +572,11 @@ const changed = [
 	:global([data-moves-on]) .app {
 		transition:
 			translate 0.6s cubic-bezier(0.3, 0, 0.1, 1),
-			--background 0.5s,
-			--foreground 0.5s,
-			--surface 0.5s,
-			--neutral-800 0.5s,
-			--primary 0.5s,
+			--app-background 0.5s,
+			--app-foreground 0.5s,
+			--app-surface 0.5s,
+			--app-neutral-800 0.5s,
+			--app-primary 0.5s,
 			--working 0.5s;
 	}
 	:global([data-moves-on]) :is(.added, .chat, .sessions) {

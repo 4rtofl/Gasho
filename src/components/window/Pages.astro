@@ -21,8 +21,8 @@ import { text } from "../../texts.ts";
 		gap: calc(13 * var(--u));
 		height: calc(38 * var(--u));
 		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid var(--edge, #ffffff1f);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 		font-size: calc(13 * var(--u));
 		white-space: nowrap;
 	}
@@ -41,7 +41,7 @@ import { text } from "../../texts.ts";
 		border-radius: calc(2.5 * var(--u));
 		background: var(--tick, #79b8ff);
 		box-shadow:
-			0 0 0 calc(2 * var(--u)) var(--surface, #131313),
-			0 0 0 calc(3 * var(--u)) #fafafa;
+			0 0 0 calc(2 * var(--u)) var(--app-surface),
+			0 0 0 calc(3 * var(--u)) var(--app-foreground);
 	}
 </style>

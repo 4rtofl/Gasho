@@ -188,11 +188,11 @@ const works = during(["allowed"]);
 		justify-content: center;
 		gap: 0.5em;
 		background: #0a0a0af7;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: clamp(14px, 1.7cqw, 24px);
 	}
 	.installed b {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: 2.2em;
 		font-weight: 660;
 		line-height: 1.1;
@@ -212,12 +212,12 @@ const works = during(["allowed"]);
 		}
 	}
 	.turn {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(13 * var(--u));
 	}
 	.request {
 		margin-top: calc(4 * var(--u));
-		color: color-mix(in srgb, var(--text) 75%, transparent);
+		color: color-mix(in srgb, var(--app-foreground) 75%, transparent);
 		font-size: calc(15 * var(--u));
 	}
 </style>

@@ -102,17 +102,17 @@ const states: Is[] = [
 		display: grid;
 	}
 	.green {
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.violet {
-		color: #a684ff;
+		color: var(--app-violet-400);
 	}
 	/* How much is new in a tab that is not open. */
 	em {
 		padding: 0 calc(4 * var(--u));
 		border-radius: calc(4 * var(--u));
-		background: var(--raised);
-		color: var(--text);
+		background: var(--app-surface-raised);
+		color: var(--app-foreground);
 		font: 400 max(calc(10 * var(--u)), var(--least)) / calc(15 * var(--u)) var(--app-font);
 	}
 	:global([data-playing]) em {

@@ -122,16 +122,14 @@ const limits = [
 		--across: 820;
 		--down: 566;
 		--side: 214;
-		--soft: #a3a3a3;
-		--edge: #ffffff1f;
 		container-type: inline-size;
 		--gutter: 52;
 		aspect-ratio: var(--across) / var(--down);
 		overflow: clip;
 		border-radius: 12px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		forced-color-adjust: none;
-		color: #fafafa;
+		color: var(--app-foreground);
 	}
 	.sidebar,
 	.main {
@@ -176,14 +174,14 @@ const limits = [
 		inset: 0 auto 0 0;
 		width: calc(var(--side) * var(--u));
 		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--edge);
-		color: var(--soft);
+		border-right: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 	}
 	.brand {
 		gap: calc(9 * var(--u));
 		height: calc(50 * var(--u));
 		padding-left: calc(8 * var(--u));
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: calc(15 * var(--u));
 		font-weight: 600;
 	}
@@ -207,14 +205,14 @@ const limits = [
 		margin: 0 calc(3 * var(--u));
 	}
 	.busy {
-		background: #fe9a00;
+		background: var(--busy);
 	}
 	.idle {
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.worktrees .row :global(svg) {
 		--icon: 14;
-		color: #fe9a00;
+		color: var(--busy);
 	}
 	.row span {
 		overflow: hidden;
@@ -230,13 +228,13 @@ const limits = [
 		padding: 0 calc(5 * var(--u));
 		border-radius: calc(5 * var(--u));
 		background: #fe9a0026;
-		color: #ffb900;
+		color: var(--app-amber-400);
 		font-size: calc(10.5 * var(--u));
 		font-style: normal;
 	}
 	.sidebar .open {
-		background: #262626;
-		color: #fafafa;
+		background: var(--app-neutral-800);
+		color: var(--app-foreground);
 	}
 	.heading {
 		--icon: 13;
@@ -255,14 +253,14 @@ const limits = [
 		height: calc(27 * var(--u));
 		margin-right: calc(-5 * var(--u));
 		border-radius: 50%;
-		background: #262626;
-		box-shadow: 0 0 0 calc(2 * var(--u)) #0a0a0a;
+		background: var(--app-neutral-800);
+		box-shadow: 0 0 0 calc(2 * var(--u)) var(--app-background);
 		font-size: calc(13 * var(--u));
 	}
 	.tools {
 		--icon: 14;
 		gap: calc(11 * var(--u));
-		color: #d4d4d4;
+		color: var(--app-neutral-300);
 	}
 	.repository {
 		--icon: 12;
@@ -280,7 +278,7 @@ const limits = [
 		inset: auto 0 0;
 		height: calc(42 * var(--u));
 		padding-left: calc(18 * var(--u));
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 		border-radius: 0;
 	}
 
@@ -291,8 +289,8 @@ const limits = [
 		--icon: 14;
 		height: calc(37 * var(--u));
 		padding-left: calc(var(--gutter) * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 	}
 	.history {
 		display: grid;
@@ -309,16 +307,16 @@ const limits = [
 		font-size: calc(12 * var(--u));
 	}
 	.top .open {
-		box-shadow: inset 0 calc(-2 * var(--u)) 0 #fafafa;
-		color: #fafafa;
+		box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--app-foreground);
+		color: var(--app-foreground);
 		font-weight: 600;
 	}
 	.about {
 		padding: calc(9 * var(--u)) calc(var(--gutter) * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.main small {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(11.5 * var(--u));
 	}
 	.about small {
@@ -334,7 +332,7 @@ const limits = [
 		gap: calc(16 * var(--u));
 		width: max-content;
 		margin-top: calc(2 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.links span {
@@ -352,11 +350,11 @@ const limits = [
 		margin: calc(12 * var(--u)) 0 calc(8 * var(--u));
 		padding: calc(9 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u));
 		border-radius: calc(12 * var(--u));
-		background: #171717;
+		background: var(--app-card);
 	}
 	.now > :global(svg) {
 		margin-top: calc(3 * var(--u));
-		color: #51a2ff;
+		color: var(--app-blue-400);
 	}
 	.now b {
 		display: block;
@@ -370,14 +368,14 @@ const limits = [
 		font-size: calc(12 * var(--u));
 	}
 	.tool span {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.tool :global(svg) {
 		margin-right: calc(4 * var(--u));
-		color: #34d399;
+		color: var(--app-emerald-400);
 	}
 	.tool:last-child :global(svg) {
-		color: #51a2ff;
+		color: var(--app-blue-400);
 	}
 	.composer {
 		position: absolute;
@@ -393,12 +391,12 @@ const limits = [
 		justify-content: space-between;
 		height: calc(36 * var(--u));
 		padding: 0 calc(16 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 	}
 	.turns {
 		gap: calc(11 * var(--u));
-		color: #d4d4d4;
+		color: var(--app-neutral-300);
 		font-size: calc(12 * var(--u));
 	}
 	.turns i {
@@ -414,7 +412,7 @@ const limits = [
 		background: #e3b341;
 		box-shadow:
 			0 0 0 calc(2 * var(--u)) #141414,
-			0 0 0 calc(3 * var(--u)) #fafafa;
+			0 0 0 calc(3 * var(--u)) var(--app-foreground);
 	}
 	.field {
 		padding: calc(10 * var(--u)) calc(17 * var(--u)) 0;
@@ -423,7 +421,7 @@ const limits = [
 	.send {
 		gap: calc(16 * var(--u));
 		padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(16 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.model {
 		--icon: 13;
@@ -440,20 +438,20 @@ const limits = [
 		height: calc(33 * var(--u));
 		margin-left: auto;
 		border-radius: calc(11 * var(--u));
-		background: #fafafa;
+		background: var(--app-foreground);
 	}
 	.stop i {
 		width: calc(10 * var(--u));
 		height: calc(10 * var(--u));
 		border-radius: calc(2.5 * var(--u));
-		background: #171717;
+		background: var(--app-card);
 	}
 	.limits {
 		position: absolute;
 		bottom: calc(8 * var(--u));
 		left: calc(var(--gutter) * var(--u));
 		gap: calc(20 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(11 * var(--u));
 	}
 	.limits span {
@@ -463,10 +461,10 @@ const limits = [
 		width: calc(30 * var(--u));
 		height: calc(4 * var(--u));
 		border-radius: 9px;
-		background: linear-gradient(90deg, #d4d4d4 var(--percent), #404040 0);
+		background: linear-gradient(90deg, var(--app-neutral-300) var(--percent), var(--app-neutral-700) 0);
 	}
 	.limits span b {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-weight: 600;
 	}
 
@@ -479,8 +477,8 @@ const limits = [
 		top: 50%;
 		left: calc(var(--gutter) / -2 * var(--u));
 		z-index: 2;
-		background: #fafafa;
-		color: #0a0a0a;
+		background: var(--app-foreground);
+		color: var(--app-background);
 		translate: -50% -50%;
 	}
 	.number,
@@ -502,7 +500,7 @@ const limits = [
 	.worktrees > .number {
 		top: calc(45 * var(--u));
 		left: calc(100% + 8 * var(--u));
-		box-shadow: 0 0 0 2px #0a0a0a;
+		box-shadow: 0 0 0 2px var(--app-background);
 	}
 	.tabs > .number {
 		left: calc(100% + 20 * var(--u));
@@ -519,7 +517,7 @@ const limits = [
 		z-index: 1;
 		border-radius: 9px;
 		box-shadow:
-			inset 0 0 0 1.5px #fafafa,
+			inset 0 0 0 1.5px var(--app-foreground),
 			0 0 0 100vmax #0a0a0a80;
 		opacity: 0;
 		pointer-events: none;

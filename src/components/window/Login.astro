@@ -134,17 +134,17 @@ const steps = [
 	:is(th, td) {
 		height: calc(37 * var(--u));
 		padding: 0;
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	th {
 		height: calc(30 * var(--u));
 		border: 0;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 		font-weight: 500;
 	}
 	td b {
-		color: #ff6467;
+		color: var(--app-destructive);
 		font-weight: 600;
 	}
 	/* So wide that nothing of the sidebar is in the picture. */

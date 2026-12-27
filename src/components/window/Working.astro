@@ -57,13 +57,13 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		margin-top: calc(22 * var(--u));
 		padding: calc(15 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
 		border-radius: calc(16 * var(--u));
-		background: var(--card, #171717);
+		background: var(--app-card);
 	}
 	.now > .spinner {
 		--icon: 17;
 		height: max-content;
 		margin-top: calc(2 * var(--u));
-		color: #51a2ff;
+		color: var(--app-blue-400);
 	}
 	:global([data-playing]) .spinner {
 		animation: turn 0.9s linear infinite;
@@ -76,7 +76,7 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 	small {
 		display: block;
 		margin-bottom: calc(3 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.activity {
@@ -101,13 +101,13 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 	}
 	.now > i,
 	.activity .asks i {
-		background: #ffb900;
+		background: var(--app-amber-400);
 	}
 	.activity .asks {
 		display: flex;
 		align-items: center;
 		gap: calc(6 * var(--u));
-		color: #ffb900;
+		color: var(--app-amber-400);
 		font-weight: 600;
 	}
 	.tool {
@@ -127,12 +127,12 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		left: calc(9.5 * var(--u));
 		width: 1px;
 		height: calc(10 * var(--u));
-		background: var(--edge);
+		background: var(--app-border);
 		content: "";
 	}
 	.on {
 		overflow: hidden;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		text-overflow: ellipsis;
 	}
 	.mark {
@@ -144,7 +144,7 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 		height: calc(20 * var(--u));
 		border-radius: 50%;
 		background: #00bc7d2b;
-		color: #34d399;
+		color: var(--app-emerald-400);
 	}
 	.mark.failed {
 		--icon: 14;
@@ -152,15 +152,15 @@ const errors = tools.flatMap(({ failed }) => failed ?? []);
 	}
 	.mark.asks {
 		background: #ffb90026;
-		color: #ffb900;
+		color: var(--app-amber-400);
 	}
 	.mark.failed,
 	.error {
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.mark.spinner {
 		--icon: 15;
 		background: none;
-		color: #51a2ff;
+		color: var(--app-blue-400);
 	}
 </style>

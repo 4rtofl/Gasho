@@ -22,7 +22,8 @@ import Workflow from "@lucide/astro/icons/workflow";
 import X from "@lucide/astro/icons/x";
 import { text } from "../../../texts.ts";
 import type { When } from "../../film/script.ts";
-import { asStyle, themes } from "./themes.ts";
+import { asStyle, own } from "../../window/colors.ts";
+import { themes } from "../../window/themes.ts";
 
 interface Props {
 	/** The theme that the film picks. */
@@ -66,9 +67,9 @@ const groups: { title?: string; rows: Row[] }[] = [
 	{ rows: [{ icon: Info, name: text("plugins-kit-settings-version") }] },
 ];
 const choices = [
-	{ id: "gasho", name: text("plugins-kit-settings-theme-own"), when: before },
-	{ id: "ayu", name: "ayu Dark" },
-	{ id: "vscode", name: "VS Code Dark 2026" },
+	{ id: "gasho", colors: own, name: text("plugins-kit-settings-theme-own"), when: before },
+	{ id: "ayu", colors: themes.ayu, name: "ayu Dark" },
+	{ id: "vscode", colors: themes.vscode, name: "VS Code Dark 2026" },
 ] as const;
 ---
 
@@ -110,7 +111,7 @@ const choices = [
 							<div class="choice" data-spot={`theme-${choice.id}`}>
 								{choice.id === id && <i class="used" {...picked} />}
 								{"when" in choice && <i class="used" {...choice.when} />}
-								<div class="picture" style={asStyle(themes[choice.id])}>
+								<div class="picture" style={asStyle(choice.colors)}>
 									<div class="side"><i style="width: 70%" /><i class="soft" /><i class="soft" style="width: 80%" /></div>
 									<div class="sheet"><i style="width: 50%" /><div><i style="width: 80%" /><i class="soft" style="width: 60%" /></div><s /></div>
 								</div>
@@ -160,11 +161,11 @@ const choices = [
 		height: 100%;
 		max-height: calc(736 * var(--u));
 		overflow: hidden;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(18 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 		box-shadow: 0 calc(25 * var(--u)) calc(50 * var(--u)) calc(-12 * var(--u)) #00000080;
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	/* What of it is worth a look, for the camera. */
 	.upper {
@@ -178,7 +179,7 @@ const choices = [
 		flex: none;
 		width: calc(232 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border-right: 1px solid var(--edge);
+		border-right: 1px solid var(--app-border);
 	}
 	.turn {
 		position: absolute;
@@ -207,9 +208,9 @@ const choices = [
 		height: calc(36 * var(--u));
 		margin-bottom: calc(8 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(18 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.group {
 		display: grid;
@@ -218,7 +219,7 @@ const choices = [
 	}
 	small {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.group small {
@@ -231,7 +232,7 @@ const choices = [
 		white-space: nowrap;
 	}
 	.entry :global(svg) {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.entry :global(.goes) {
 		display: none;
@@ -243,14 +244,14 @@ const choices = [
 		inset: 0;
 		z-index: -1;
 		border-radius: calc(10 * var(--u));
-		background: var(--raised);
+		background: var(--app-surface-raised);
 	}
 	.entry:has(> .open:not([hidden])) {
 		z-index: 0;
 		font-weight: 500;
 	}
 	.entry:has(> .open:not([hidden])) :global(svg) {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.page {
 		flex: 1;
@@ -261,7 +262,7 @@ const choices = [
 	}
 	.back {
 		display: none;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.close {
 		--icon: 16;
@@ -271,17 +272,17 @@ const choices = [
 		height: calc(32 * var(--u));
 		margin-left: auto;
 		border-radius: calc(10 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.close[data-hover] {
-		background: var(--hover);
+		background: var(--app-neutral-800);
 	}
 	.section {
 		margin: 0 calc(8 * var(--u));
 		padding: calc(16 * var(--u));
 	}
 	.section + .section {
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	.name {
 		gap: calc(8 * var(--u));
@@ -290,14 +291,14 @@ const choices = [
 	/* The app says there what the setting is for, once it is pressed. */
 	.name :global(.more) {
 		margin-left: calc(2 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.switch {
 		width: calc(36 * var(--u));
 		height: calc(20 * var(--u));
 		margin-left: auto;
 		border-radius: calc(10 * var(--u));
-		background: radial-gradient(circle at calc(10 * var(--u)) 50%, #fff calc(8 * var(--u)), #404040 calc(8.5 * var(--u)));
+		background: radial-gradient(circle at calc(10 * var(--u)) 50%, #fff calc(8 * var(--u)), var(--app-neutral-700) calc(8.5 * var(--u)));
 	}
 	.is {
 		margin-left: auto;
@@ -318,18 +319,18 @@ const choices = [
 		display: grid;
 		gap: calc(12 * var(--u));
 		padding: calc(12 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
 	}
 	.used {
 		position: absolute;
 	}
 	.choice[data-hover] {
-		border-color: color-mix(in srgb, var(--text) 30%, transparent);
+		border-color: color-mix(in srgb, var(--app-foreground) 30%, transparent);
 	}
 	.choice:has(> .used:not([hidden])) {
-		border-color: color-mix(in srgb, var(--text) 70%, transparent);
-		background: color-mix(in srgb, var(--text) 5%, transparent);
+		border-color: color-mix(in srgb, var(--app-foreground) 70%, transparent);
+		background: color-mix(in srgb, var(--app-foreground) 5%, transparent);
 	}
 	.choice > p {
 		display: flex;
@@ -341,27 +342,27 @@ const choices = [
 	.round {
 		width: calc(16 * var(--u));
 		height: calc(16 * var(--u));
-		border: calc(1.5 * var(--u)) solid #525252;
+		border: calc(1.5 * var(--u)) solid var(--app-neutral-600);
 		border-radius: 50%;
 	}
 	.used:not([hidden]) ~ p .round {
-		border: calc(5 * var(--u)) solid var(--text);
+		border: calc(5 * var(--u)) solid var(--app-foreground);
 	}
 	.picture {
 		display: flex;
 		height: calc(88 * var(--u));
 		overflow: hidden;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(9 * var(--u));
-		background: var(--paper);
+		background: var(--app-background);
 	}
 	.picture i {
 		height: calc(4 * var(--u));
 		border-radius: calc(2 * var(--u));
-		background: var(--text);
+		background: var(--app-foreground);
 	}
 	.picture .soft {
-		background: var(--soft);
+		background: var(--app-muted-foreground);
 	}
 	.side,
 	.sheet,
@@ -373,24 +374,24 @@ const choices = [
 	}
 	.side {
 		width: 30%;
-		border-right: 1px solid var(--edge);
-		background: var(--side);
+		border-right: 1px solid var(--app-border);
+		background: var(--app-neutral-950);
 	}
 	.sheet {
 		flex: 1;
 	}
 	.sheet div {
 		flex: 1;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(5 * var(--u));
-		background: var(--raised);
+		background: var(--app-surface-raised);
 	}
 	s {
 		align-self: end;
 		width: calc(28 * var(--u));
 		height: calc(10 * var(--u));
 		border-radius: calc(3 * var(--u));
-		background: var(--primary);
+		background: var(--app-primary);
 	}
 	.letters {
 		display: flex;
@@ -402,7 +403,7 @@ const choices = [
 		place-items: center;
 		width: calc(36 * var(--u));
 		height: calc(36 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
 		font-size: calc(12 * var(--u));
 		font-weight: 500;
@@ -415,7 +416,7 @@ const choices = [
 		flex: 1;
 		height: calc(4 * var(--u));
 		border-radius: calc(2 * var(--u));
-		background: linear-gradient(to right, var(--text) 25%, var(--hover) 25%);
+		background: linear-gradient(to right, var(--app-foreground) 25%, var(--app-neutral-800) 25%);
 	}
 	.letters i::after {
 		position: absolute;
@@ -424,15 +425,15 @@ const choices = [
 		width: calc(16 * var(--u));
 		height: calc(16 * var(--u));
 		border-radius: 50%;
-		background: var(--text);
+		background: var(--app-foreground);
 		content: "";
 		translate: -50% -50%;
 	}
 	.sample {
 		padding: calc(16 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(18 * var(--u));
-		background: var(--paper);
+		background: var(--app-background);
 		line-height: 1.65;
 	}
 	.sample .asked {
@@ -440,7 +441,7 @@ const choices = [
 		margin: calc(6 * var(--u)) 0 calc(14 * var(--u)) auto;
 		padding: calc(10 * var(--u)) calc(14 * var(--u));
 		border-radius: calc(18 * var(--u)) calc(18 * var(--u)) calc(5 * var(--u));
-		background: var(--hover);
+		background: var(--app-neutral-800);
 	}
 	/* A window as narrow as this has no room for the two beside each other. */
 	@container (max-width: 560px) {

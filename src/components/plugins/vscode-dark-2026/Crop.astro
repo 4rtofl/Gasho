@@ -10,7 +10,8 @@ import KeyRound from "@lucide/astro/icons/key-round";
 import Puzzle from "@lucide/astro/icons/puzzle";
 import Settings from "@lucide/astro/icons/settings";
 import { text } from "../../../texts.ts";
-import { asStyle, themes } from "../kit/themes.ts";
+import { asStyle } from "../../window/colors.ts";
+import { themes } from "../../window/themes.ts";
 
 const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 ---
@@ -24,9 +25,9 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 </div>
 <div class="app">
 	{
-		[themes.gasho, themes.vscode].map((colors, i) => (
+		[undefined, themes.vscode].map((colors, i) => (
 			<div class={i ? "half" : "full"}>
-				<div class="screen" style={asStyle(colors)}>
+				<div class="screen" style={colors && asStyle(colors)}>
 					<div class="side"><House /><KeyRound /><Puzzle /><Settings /></div>
 					<p class="name">Gasho<i /></p>
 					<div class="answer"><b>{text("plugins-kit-types-merged")}</b><div class="source" set:text={source} /></div>
@@ -44,7 +45,7 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 		width: 136px;
 		padding: 13px 0;
 		background: #191a1b;
-		color: #bfbfbf;
+		color: #d4d4d4;
 		font-size: 12px;
 		white-space: nowrap;
 	}
@@ -90,8 +91,8 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 	}
 	.screen {
 		padding-left: 46px;
-		background: var(--paper);
-		color: var(--text);
+		background: var(--app-background);
+		color: var(--app-foreground);
 		font-size: 13px;
 		white-space: nowrap;
 	}
@@ -104,37 +105,37 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 		gap: 21px;
 		width: 46px;
 		padding-top: 16px;
-		border-right: 1px solid var(--edge);
-		background: var(--side);
-		color: var(--soft);
+		border-right: 1px solid var(--app-border);
+		background: var(--app-neutral-950);
+		color: var(--app-muted-foreground);
 	}
 	.name {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		padding: 13px 18px;
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 		font-weight: 600;
 	}
 	.name i {
 		width: 9px;
 		height: 9px;
 		border-radius: 50%;
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.answer {
 		margin: 18px 14px 0;
 		padding: 13px 16px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 16px;
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.source {
 		margin-top: 9px;
 		padding: 9px 12px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 10px;
-		background: var(--raised);
+		background: var(--app-surface-raised);
 		font: 12px / 1.6 var(--mono);
 		white-space: pre;
 	}
@@ -144,10 +145,10 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 		justify-content: space-between;
 		margin: 14px 14px 0;
 		padding: 6px 6px 6px 16px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 24px;
-		background: var(--surface);
-		color: var(--soft);
+		background: var(--app-surface);
+		color: var(--app-muted-foreground);
 	}
 	.say span {
 		overflow: hidden;
@@ -161,8 +162,8 @@ const source = "type Order = {\n  id: string;\n  items: Item[];\n};";
 		width: 36px;
 		height: 36px;
 		border-radius: 50%;
-		background: var(--primary);
-		color: var(--on-primary);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 	@container (max-width: 420px) {
 		.side {

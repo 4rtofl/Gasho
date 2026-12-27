@@ -35,8 +35,8 @@ const { written, model = "Opus" } = Astro.props;
 	.prompt {
 		border: 1px solid #ffffff2b;
 		border-radius: calc(22 * var(--u));
-		background: var(--surface, #131313);
-		color: var(--soft);
+		background: var(--app-surface);
+		color: var(--app-muted-foreground);
 		font-size: calc(14 * var(--u));
 		line-height: 1.5;
 	}
@@ -49,7 +49,7 @@ const { written, model = "Opus" } = Astro.props;
 		padding: calc(11 * var(--u)) calc(20 * var(--u)) 0;
 	}
 	.written {
-		color: var(--text, #fafafa);
+		color: var(--app-foreground);
 	}
 	/* The cursor. */
 	.written::after {
@@ -83,10 +83,10 @@ const { written, model = "Opus" } = Astro.props;
 		height: calc(36 * var(--u));
 		margin-left: auto;
 		border-radius: 50%;
-		background: #262626;
+		background: var(--app-neutral-800);
 	}
 	.ready {
-		background: #fafafa;
-		color: #171717;
+		background: var(--app-foreground);
+		color: var(--app-primary-foreground);
 	}
 </style>

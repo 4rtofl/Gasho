@@ -12,7 +12,6 @@ import Controls from "../film/Controls.astro";
 import { plugins } from "./catalog.ts";
 import { crops } from "./crops.ts";
 import { groups } from "./groups.ts";
-import { asStyle, themes } from "./kit/themes.ts";
 
 const listed = groups().map(({ ids, ready, ...group }) => ({
 	...group,
@@ -32,7 +31,7 @@ const scenes = rows.map(({ shown, joins }) => ({ name: shown, joins, length: 540
 
 <div class="list">
 	<div class="stage">
-		<div class="screen" style={asStyle(themes.gasho)}>
+		<div class="screen">
 			{rows.map(({ href, Crop }) => <a href={href} tabindex="-1" aria-hidden="true" data-now={href === first?.href ? "" : undefined}><div class="crop" data-cut="end below: a part of the screen, close up"><Crop /></div></a>)}
 		</div>
 		<div class="buttons"><Controls choices scenes={scenes} /></div>
@@ -80,7 +79,7 @@ const scenes = rows.map(({ shown, joins }) => ({ name: shown, joins, length: 540
 		height: var(--tall);
 		overflow: hidden;
 		border-radius: 14px;
-		background: var(--paper);
+		background: var(--app-background);
 		box-shadow: 0 0 0 1px var(--rule-strong);
 	}
 	.screen > a {

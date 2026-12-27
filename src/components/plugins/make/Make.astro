@@ -11,7 +11,6 @@ import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
 import Session from "../kit/Session.astro";
-import { asStyle, themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import Buttons from "./Buttons.astro";
 import Editor from "./Editor.astro";
@@ -34,7 +33,7 @@ const states: Is[] = [
 	phone={[410, 640, 670]}
 	label={text("plugins-make-film")}
 >
-	<div class="editor" style={asStyle(themes.gasho)}><Editor /></div>
+	<div class="editor"><Editor /></div>
 	<div class="app" data-cut="start: the sidebar is out of the picture">
 		<i class="near" data-spot="result"></i>
 		<div class="shifted">
@@ -71,9 +70,9 @@ const states: Is[] = [
 		display: flex;
 		flex-direction: column;
 		width: calc(660 * var(--u));
-		border-right: 1px solid var(--edge);
+		border-right: 1px solid var(--app-border);
 		background: #0d0d0d;
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.app {
 		position: absolute;
@@ -117,7 +116,7 @@ const states: Is[] = [
 			width: 100%;
 			height: calc(328 * var(--u));
 			border-right: 0;
-			border-bottom: 1px solid var(--edge);
+			border-bottom: 1px solid var(--app-border);
 		}
 		.app {
 			inset: calc(328 * var(--u)) 0 0;

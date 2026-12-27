@@ -6,7 +6,7 @@
 // What changes the app this deep: a choice as in its settings, switches, or a file, whose marked values the visitor can
 // change. It is there twice: under the window, and on a phone in the text.
 import { text } from "../../texts.ts";
-import { asStyle, themes as looks } from "../plugins/kit/themes.ts";
+import { asStyle } from "../window/colors.ts";
 import { labels, plugins, themes } from "./names.ts";
 import { working } from "./values.ts";
 
@@ -28,9 +28,9 @@ const [name, note] =
 	{
 		depth === 1 && (
 			<div class="themes" role="group" aria-label={text("customize-color-choices")}>
-				{themes().map(({ id, name }, i) => (
+				{themes().map(({ id, name, colors }, i) => (
 					<button type="button" data-theme-of={id} aria-pressed={i === 0 ? "true" : "false"}>
-						<span class="picture" style={asStyle(looks[id])} aria-hidden="true">
+						<span class="picture" style={colors && asStyle(colors)} aria-hidden="true">
 							<span class="side"><i /><i class="dim" /><i class="dim" /></span>
 							<span class="page"><i /><span class="card"><i /><i class="dim" /></span><i class="press" /></span>
 						</span>
@@ -250,9 +250,9 @@ const [name, note] =
 		display: flex;
 		height: 104px;
 		overflow: hidden;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 9px;
-		background: var(--paper);
+		background: var(--app-background);
 		forced-color-adjust: none;
 	}
 	.side,
@@ -265,27 +265,27 @@ const [name, note] =
 	}
 	.side {
 		width: 30%;
-		border-right: 1px solid var(--edge);
-		background: var(--side);
+		border-right: 1px solid var(--app-border);
+		background: var(--app-neutral-950);
 	}
 	.page {
 		flex: 1;
 	}
 	.card {
 		flex: 1;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 5px;
-		background: var(--raised);
+		background: var(--app-surface-raised);
 	}
 	.picture i {
 		width: 80%;
 		height: 4px;
 		border-radius: 2px;
-		background: var(--text);
+		background: var(--app-foreground);
 	}
 	.picture .dim {
 		width: 60%;
-		background: var(--soft);
+		background: var(--app-muted-foreground);
 	}
 	.side .dim {
 		width: 90%;
@@ -295,7 +295,7 @@ const [name, note] =
 		width: 28px;
 		height: 10px;
 		border-radius: 3px;
-		background: var(--primary);
+		background: var(--app-primary);
 	}
 
 	.switches label {

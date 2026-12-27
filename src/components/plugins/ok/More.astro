@@ -42,10 +42,10 @@ const sent = [text("plugins-ok-sent-commit"), text("plugins-ok-sent-tests"), tex
 	}
 	.card {
 		padding: 16px 18px 18px;
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 14px;
-		background: #121212;
-		color: #d4d4d4;
+		background: var(--app-surface);
+		color: var(--app-neutral-300);
 		font-size: 14px;
 	}
 	.card ul {
@@ -59,10 +59,10 @@ const sent = [text("plugins-ok-sent-commit"), text("plugins-ok-sent-tests"), tex
 		align-items: center;
 		gap: 8px;
 		padding: 4px 13px 4px 5px;
-		border: 1px solid #ffffff1a;
+		border: 1px solid var(--app-border);
 		border-radius: 16px;
-		background: #1b1b1b;
-		color: #fafafa;
+		background: var(--app-surface-raised);
+		color: var(--app-foreground);
 		font-size: 13px;
 		line-height: 1.6;
 	}
@@ -74,7 +74,7 @@ const sent = [text("plugins-ok-sent-commit"), text("plugins-ok-sent-tests"), tex
 		height: 20px;
 		border: 1px solid #ffffff33;
 		border-radius: 50%;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font: 500 11px / 1 var(--mono);
 	}
 	ol {

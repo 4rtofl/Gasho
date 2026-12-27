@@ -13,9 +13,6 @@
 	--rule: #ecebe61f;
 	--rule-strong: #ecebe647;
 	--inset: #16171a;
-	/* The states of a session, in the app's colors. */
-	--busy: #fe9a00;
-	--idle: #00bc7d;
 	--font: "Geist Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
 	--app-font: "Inter Variable", "Noto Sans JP Variable", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
 	--mono: "Geist Mono Variable", "Noto Sans JP Variable", ui-monospace, "Hiragino Sans", monospace;

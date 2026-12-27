@@ -229,7 +229,7 @@ const findings = [
 		justify-content: flex-end;
 		height: calc(38 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.across {
 		display: flex;
@@ -240,8 +240,8 @@ const findings = [
 		flex: none;
 		width: calc(470 * var(--u));
 		overflow: hidden;
-		border-left: 1px solid var(--edge);
-		background: var(--paper);
+		border-left: 1px solid var(--app-border);
+		background: var(--app-background);
 	}
 	.content {
 		display: grid;
@@ -254,9 +254,9 @@ const findings = [
 		justify-items: start;
 		gap: calc(8 * var(--u));
 		padding: calc(11 * var(--u)) calc(13 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.card > p:not(.finding) {
 		display: flex;
@@ -265,7 +265,7 @@ const findings = [
 	}
 	.comment > small b {
 		margin-right: calc(8 * var(--u));
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.finding {
 		display: grid;
@@ -275,7 +275,7 @@ const findings = [
 	}
 	.finding code {
 		align-self: center;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.finding span {
@@ -319,7 +319,7 @@ const findings = [
 	}
 	small,
 	.soft {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	small,
 	.dialog .soft {
@@ -349,18 +349,18 @@ const findings = [
 		font-size: calc(20 * var(--u));
 	}
 	.top p {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.search {
 		--icon: 16;
 		gap: calc(8 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.search span {
 		gap: calc(8 * var(--u));
 		height: calc(36 * var(--u));
 		padding: 0 calc(10 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
 		font: calc(13 * var(--u)) var(--mono);
 	}
@@ -379,9 +379,9 @@ const findings = [
 		margin-left: auto;
 	}
 	.rows {
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.row {
 		--icon: 16;
@@ -391,7 +391,7 @@ const findings = [
 		padding: calc(11 * var(--u)) calc(16 * var(--u));
 	}
 	.row + .row {
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	/* The one whose panel is open. */
 	.shown {
@@ -405,7 +405,7 @@ const findings = [
 	}
 	.page :global(.open),
 	.dialog .open {
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.text {
 		flex: 1 1 calc(380 * var(--u));
@@ -425,7 +425,7 @@ const findings = [
 		margin-top: calc(2 * var(--u));
 	}
 	.worktree code:not(.soft) {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.verdict {
 		flex: none;
@@ -435,8 +435,8 @@ const findings = [
 		height: calc(20 * var(--u));
 		padding: 0 calc(8 * var(--u));
 		border-radius: calc(10 * var(--u));
-		background: #262626;
-		color: #d4d4d4;
+		background: var(--app-neutral-800);
+		color: var(--app-neutral-300);
 		font: 500 max(calc(11 * var(--u)), var(--least)) var(--app-font);
 		white-space: nowrap;
 	}
@@ -444,7 +444,7 @@ const findings = [
 		width: calc(6 * var(--u));
 		height: calc(6 * var(--u));
 		border-radius: 50%;
-		background: #a1a1a1;
+		background: var(--app-muted-foreground);
 	}
 	:global([data-playing]) .pulse {
 		animation: review-pulse 1.4s infinite;
@@ -466,14 +466,14 @@ const findings = [
 	}
 	.good {
 		background: #00bc7d1a;
-		color: #00d492;
+		color: var(--app-emerald-400);
 	}
 	.good i {
-		background: #00bc7d;
+		background: var(--idle);
 	}
 	.bad {
 		background: #fb2c361a;
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.bad i {
 		background: #fb2c36;
@@ -491,8 +491,8 @@ const findings = [
 		height: calc(32 * var(--u));
 		padding: 0 calc(12 * var(--u));
 		border-radius: calc(8 * var(--u));
-		background: #262626;
-		color: #d4d4d4;
+		background: var(--app-neutral-800);
+		color: var(--app-neutral-300);
 		font-size: calc(12 * var(--u));
 	}
 	.menu {
@@ -502,9 +502,9 @@ const findings = [
 		z-index: 2;
 		width: calc(240 * var(--u));
 		padding: calc(6 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 		box-shadow: 0 calc(16 * var(--u)) calc(36 * var(--u)) #000a;
 	}
 	.menu small {
@@ -518,7 +518,7 @@ const findings = [
 		border-radius: calc(10 * var(--u));
 	}
 	.menu .chosen[data-hover] {
-		background: #262626;
+		background: var(--app-neutral-800);
 	}
 	/* It comes at the end of the window: only a phone shows all of that. */
 	.toast {
@@ -532,9 +532,9 @@ const findings = [
 		align-items: center;
 		gap: calc(12 * var(--u));
 		padding: calc(10 * var(--u)) calc(16 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(14 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 		box-shadow: 0 calc(16 * var(--u)) calc(36 * var(--u)) #000a;
 		font-size: calc(14 * var(--u));
 		width: max-content;
@@ -542,7 +542,7 @@ const findings = [
 		margin: 0 auto;
 	}
 	.toast u {
-		color: #51a2ff;
+		color: var(--app-blue-400);
 		font-size: calc(12 * var(--u));
 		font-weight: 500;
 		text-decoration: none;
@@ -563,9 +563,9 @@ const findings = [
 		width: calc(544 * var(--u));
 		max-width: calc(100% - 24 * var(--u));
 		padding: calc(20 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(18 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 		box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) #000c;
 		font-size: calc(14 * var(--u));
 	}
@@ -588,7 +588,7 @@ const findings = [
 		padding: calc(10 * var(--u)) calc(12 * var(--u));
 	}
 	.picked + .picked {
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	.picked > span:last-child {
 		font-weight: 500;
@@ -614,8 +614,8 @@ const findings = [
 		width: calc(16 * var(--u));
 		height: calc(16 * var(--u));
 		border-radius: calc(4 * var(--u));
-		background: var(--primary);
-		color: var(--on-primary);
+		background: var(--app-primary);
+		color: var(--app-primary-foreground);
 	}
 	.mark .box {
 		--icon: 11;
@@ -634,9 +634,9 @@ const findings = [
 		gap: calc(4 * var(--u));
 		margin: 0;
 		padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(32 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
-		background: var(--paper);
+		background: var(--app-background);
 		font-size: calc(12 * var(--u));
 	}
 	.after {

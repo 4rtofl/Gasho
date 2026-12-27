@@ -108,7 +108,7 @@ const title = text("plugins-just-chat-title");
 		justify-content: flex-end;
 		height: calc(38 * var(--u));
 		padding: 0 calc(12 * var(--u));
-		border-bottom: 1px solid var(--edge);
+		border-bottom: 1px solid var(--app-border);
 	}
 	.page {
 		display: flex;
@@ -117,7 +117,7 @@ const title = text("plugins-just-chat-title");
 		font-size: calc(14 * var(--u));
 	}
 	small {
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.first {
@@ -127,15 +127,15 @@ const title = text("plugins-just-chat-title");
 	}
 	.empty {
 		padding: calc(12 * var(--u)) calc(8 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.list {
 		flex: none;
 		width: calc(288 * var(--u));
 		padding: calc(8 * var(--u));
-		border-right: 1px solid var(--edge);
-		background: var(--surface);
+		border-right: 1px solid var(--app-border);
+		background: var(--app-surface);
 	}
 	.new {
 		--icon: 16;
@@ -145,13 +145,13 @@ const title = text("plugins-just-chat-title");
 		gap: calc(8 * var(--u));
 		height: calc(36 * var(--u));
 		margin-bottom: calc(8 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
-		background: var(--paper);
+		background: var(--app-background);
 		font-weight: 500;
 	}
 	.new[data-hover] {
-		background: #242424;
+		background: var(--app-surface-hover);
 	}
 	.list small {
 		display: block;
@@ -167,12 +167,12 @@ const title = text("plugins-just-chat-title");
 		margin-bottom: calc(2 * var(--u));
 		padding: 0 calc(8 * var(--u));
 		border-radius: calc(8 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		white-space: nowrap;
 	}
 	.row:has(> .open:not([hidden])) {
-		background: #242424;
-		color: var(--text);
+		background: var(--app-surface-hover);
+		color: var(--app-foreground);
 		font-weight: 500;
 	}
 	.open {
@@ -198,9 +198,9 @@ const title = text("plugins-just-chat-title");
 		place-items: center;
 		width: calc(48 * var(--u));
 		height: calc(48 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(18 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.agents {
 		display: flex;
@@ -216,13 +216,13 @@ const title = text("plugins-just-chat-title");
 		gap: calc(8 * var(--u));
 		height: calc(40 * var(--u));
 		padding: 0 calc(16 * var(--u));
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: calc(10 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 		white-space: nowrap;
 	}
 	.agent[data-hover] {
-		background: var(--hover);
+		background: var(--app-neutral-800);
 	}
 	i:not([hidden]) ~ .agent {
 		opacity: 0.5;
@@ -251,15 +251,15 @@ const title = text("plugins-just-chat-title");
 		align-items: center;
 		gap: calc(14 * var(--u));
 		padding: calc(8 * var(--u)) calc(16 * var(--u));
-		border-bottom: 1px solid var(--edge);
-		color: var(--soft);
+		border-bottom: 1px solid var(--app-border);
+		color: var(--app-muted-foreground);
 	}
 	.heading div {
 		flex: 1;
 	}
 	.heading b {
 		display: block;
-		color: var(--text);
+		color: var(--app-foreground);
 		font-weight: 600;
 	}
 	.heading b[hidden] {
@@ -287,7 +287,7 @@ const title = text("plugins-just-chat-title");
 		inset: 0;
 		display: grid;
 		place-items: center;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.mine {
 		align-self: flex-end;
@@ -298,7 +298,7 @@ const title = text("plugins-just-chat-title");
 	}
 	time {
 		display: block;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: max(calc(10 * var(--u)), var(--least));
 		text-align: right;
 	}
@@ -320,7 +320,7 @@ const title = text("plugins-just-chat-title");
 		border: 1px solid #ffffff0f;
 		border-radius: calc(10 * var(--u));
 		background: #12121299;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: calc(12 * var(--u));
 	}
 	.input {
@@ -331,7 +331,7 @@ const title = text("plugins-just-chat-title");
 		padding: calc(8 * var(--u));
 		border: 1px solid #ffffff17;
 		border-radius: calc(24 * var(--u));
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.input[data-hover] {
 		border-color: #ffffff40;
@@ -343,7 +343,7 @@ const title = text("plugins-just-chat-title");
 		line-height: 1.6;
 	}
 	.typed {
-		color: var(--text);
+		color: var(--app-foreground);
 	}
 	.row2 {
 		--icon: 17;
@@ -351,7 +351,7 @@ const title = text("plugins-just-chat-title");
 		align-items: center;
 		justify-content: space-between;
 		padding-left: calc(10 * var(--u));
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 	}
 	.send {
 		--icon: 18;
@@ -362,14 +362,14 @@ const title = text("plugins-just-chat-title");
 		height: calc(40 * var(--u));
 		border-radius: 50%;
 		background: #ffffff14;
-		color: #737373;
+		color: var(--app-neutral-500);
 	}
 	.send > :global(svg) {
 		position: relative;
 	}
 	.send:has(.ready:not([hidden])) {
 		background: #fff;
-		color: #171717;
+		color: var(--app-primary-foreground);
 	}
 	.ready {
 		position: absolute;
@@ -386,7 +386,7 @@ const title = text("plugins-just-chat-title");
 		width: calc(12 * var(--u));
 		height: calc(12 * var(--u));
 		border-radius: calc(3 * var(--u));
-		background: #171717;
+		background: var(--app-card);
 		content: "";
 	}
 	/* The light around the field while the answer is on its way. */

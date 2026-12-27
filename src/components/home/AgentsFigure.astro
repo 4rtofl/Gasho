@@ -63,16 +63,16 @@ const scenes = [
 		padding: 20px 22px 24px;
 		border: 1px solid #ffffff42;
 		border-radius: 16px;
-		background: #0a0a0a;
+		background: var(--app-background);
 		/* A picture of the app keeps its colors (contrast themes). */
 		forced-color-adjust: none;
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-family: var(--app-font);
 		font-size: 15.5px;
 		line-height: 1.6;
 	}
 	b {
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-weight: 600;
 	}
 	.new {
@@ -83,7 +83,7 @@ const scenes = [
 	}
 	.field {
 		margin-top: 18px;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 13.5px;
 	}
 	.field > span {
@@ -95,7 +95,7 @@ const scenes = [
 		padding: 0 14px;
 		border: 1px solid #fafafa80;
 		border-radius: 10px;
-		color: #fafafa;
+		color: var(--app-foreground);
 		font-size: 16px;
 		white-space: nowrap;
 	}
@@ -105,7 +105,7 @@ const scenes = [
 		padding: 5px;
 		border: 1px solid #ffffff29;
 		border-radius: 11px;
-		background: #171717;
+		background: var(--app-card);
 		transform-origin: top;
 	}
 	.menu > span {
@@ -114,7 +114,7 @@ const scenes = [
 		border-radius: 8px;
 	}
 	.menu .picked {
-		background: #ffffff1a;
+		background: var(--app-border);
 	}
 	.menu :global(svg) {
 		--leaves: 3.4s;
@@ -147,7 +147,7 @@ const scenes = [
 		line-height: 1.2;
 	}
 	.limit small {
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 13px;
 	}
 	.limit i {
@@ -156,7 +156,7 @@ const scenes = [
 		height: 8px;
 		margin-block: 4px;
 		border-radius: 4px;
-		background: #ffffff1a;
+		background: var(--app-border);
 	}
 	.limit i::before {
 		display: block;
@@ -169,7 +169,7 @@ const scenes = [
 	}
 	/* From 90%, as the app has it. */
 	.full strong {
-		color: #ff6467;
+		color: var(--app-destructive);
 	}
 	.full i::before {
 		background: #fb2c36;
@@ -178,7 +178,7 @@ const scenes = [
 		padding: 18px 20px 20px;
 		border: 1px solid #ffffff29;
 		border-radius: 14px;
-		background: #171717;
+		background: var(--app-card);
 		font-size: 15px;
 	}
 	.dialog b {
@@ -197,13 +197,13 @@ const scenes = [
 	.option i {
 		width: 14px;
 		height: 14px;
-		border: 4px solid #fafafa;
+		border: 4px solid var(--app-foreground);
 		border-radius: 50%;
-		background: #171717;
+		background: var(--app-card);
 	}
 	.option span {
 		margin-left: auto;
-		color: #a1a1a1;
+		color: var(--app-muted-foreground);
 		font-size: 12px;
 	}
 	.buttons {
@@ -221,9 +221,9 @@ const scenes = [
 	}
 	.buttons .press {
 		position: relative;
-		border-color: #fafafa;
-		background: #fafafa;
-		color: #171717;
+		border-color: var(--app-foreground);
+		background: var(--app-foreground);
+		color: var(--app-primary-foreground);
 	}
 	.press :global(svg) {
 		--leaves: 7.5s;

@@ -34,9 +34,9 @@ const texts = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("
 		right: 28px;
 		left: 28px;
 		padding: 24px 26px 30px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 20px;
-		background: var(--surface);
+		background: var(--app-surface);
 	}
 	.answer > b {
 		font-size: 17px;
@@ -49,7 +49,7 @@ const texts = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("
 		align-items: start;
 		margin-top: 18px;
 		padding-top: 16px;
-		border-top: 1px solid var(--edge);
+		border-top: 1px solid var(--app-border);
 	}
 	.next p {
 		display: flex;
@@ -68,9 +68,9 @@ const texts = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("
 		gap: 8px;
 		height: 36px;
 		padding: 0 16px 0 7px;
-		border: 1px solid var(--edge);
+		border: 1px solid var(--app-border);
 		border-radius: 18px;
-		background: var(--paper);
+		background: var(--app-background);
 		font-size: 15px;
 	}
 	i {
@@ -79,7 +79,7 @@ const texts = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("
 		place-items: center;
 		width: 22px;
 		height: 22px;
-		color: var(--soft);
+		color: var(--app-muted-foreground);
 		font-size: 12px;
 	}
 	i > .ring {
@@ -95,7 +95,7 @@ const texts = [text("plugins-ok-card-ci"), text("plugins-ok-card-merge"), text("
 		stroke-width: 1.8;
 	}
 	.held {
-		stroke: #fafafa;
+		stroke: var(--app-foreground);
 		stroke-dasharray: 1;
 		stroke-dashoffset: 0;
 	}

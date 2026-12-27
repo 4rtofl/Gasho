@@ -13,8 +13,8 @@
 	position: relative;
 	container-type: inline-size;
 	overflow: hidden;
-	background: var(--paper);
-	color: var(--text);
+	background: var(--app-background);
+	color: var(--app-foreground);
 	font: 14px / 1.55 var(--app-font);
 }
 .crop svg {
@@ -30,7 +30,7 @@
 }
 .crop small,
 .crop .soft {
-	color: var(--soft);
+	color: var(--app-muted-foreground);
 }
 .crop small {
 	font-size: 12px;

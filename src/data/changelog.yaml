@@ -2,6 +2,154 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.137:
+  date: 2026-12-27
+  summary: バージョン番号のみの更新（内容は 1.136 と同じ）
+
+v1.136:
+  date: 2026-12-27
+  summary: 上限が近づいた作業を、別のモデルに引き継げるように
+  added:
+    - text: オーケストレーションで作業を任せるモデルの上限が近い場合や、途中で上限に達した場合に、自動で別のモデルに切り替わるようになりました。切り替えた理由も表示されます。
+      in: [Gasho Canary, daemon]
+      by: [yu1sh]
+      refs: [1737]
+    - text: 作業を任せる側のセッション（司令塔）が上限に近づくと確認が表示され、選んだモデルに引き継げるようになりました。
+      in: [Gasho Canary, daemon]
+      by: [yu1sh]
+      refs: [1737]
+    - text: プラグインが、会話の上のボタンと worktree のタブにも画面を追加できるようになりました。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1685]
+  fixed:
+    - text: 設定などの選択欄で、一覧の下が切れる問題と、キーで選んでいる項目が見えなくなる問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1863, 1869]
+  internal:
+    by: [yu1sh]
+    refs: [1729]
+
+v1.135:
+  date: 2026-12-26
+  summary: 役割ごとに、任せるモデルを選べるように
+  added:
+    - text: 設定の「オーケストレーション」で、設計・実装・コードレビューなどの役割ごとに、任せるモデルの順番と Effort を変更できるようになりました。
+      in: [Gasho Canary, daemon]
+      by: [yu1sh]
+      refs: [1736]
+    - text: プロジェクトとタブの「＋」のメニューから、オーケストレーションを始められるようになりました。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [1736]
+  fixed:
+    - text: 質問の回答やモデルのボタンをマウスで押すと、キーで選んだときの枠が表示される問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1847]
+  internal:
+    by: [yu1sh]
+    refs: [1851]
+
+v1.134:
+  date: 2026-12-26
+  summary: 作業を複数のエージェントに分担させる機能を追加
+  added:
+    - text: 新しいセッションの「オーケストレーション」をオンにすると、作業をほかのエージェントやモデルに分担させ、結果を 1 つにまとめられるようになりました。
+      in: [Gasho Canary, daemon]
+      by: [yu1sh]
+      refs: [1735]
+    - text: gasho-daemon session launch の --model で、Codex・Antigravity・Qwen Code のモデルも指定できるようになりました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1735]
+  fixed:
+    - text: daemon を更新すると、Antigravity と Qwen Code の作業が中断される問題を修正しました。続けられなかった場合は「中断」と表示されます。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1198]
+    - text: daemon の再起動中に終わった Codex の回答が、開いたままのセッションに表示されない問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1198]
+    - text: Codex のサンドボックスが起動しない環境で、コマンドの承認が求められず、作業が進まなくなる問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1838]
+  internal:
+    by: [yu1sh]
+    refs: [1813]
+
+v1.133:
+  date: 2026-12-26
+  summary: 元の画面を残したまま、設定を開けるように
+  added:
+    - text: 設定が、元の画面の上に重なって開くようになりました。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [1143]
+    - text: 新しいセッションのエージェント・モデル・Effort の既定を、設定の「既定」でまとめて選べるようになりました。モデルごとの API の価格も表示されます。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [1143]
+    - text: 5 時間の上限がリセットされるまでの残り時間を、「3h08m 後」の形で表示するようにしました。
+      in: [アプリ, Web 版]
+      by: [yu1sh]
+      refs: [1836]
+  fixed:
+    - text: daemon を更新すると、Codex の作業が中断される問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1833]
+    - text: キーで開いたダイアログの中をマウスで押すと、キーで選んだときの枠が表示される問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1814]
+    - text: スクロールバーが、ダイアログの丸い角からはみ出す問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1815]
+
+v1.132:
+  date: 2026-12-26
+  summary: ブラウザーで開く Web 版の提供を終了
+  added:
+    - text: Web 版の提供を終了し、新しくインストールされないようにしました。使用中の Web 版は引き続き動作し、アプリへの移り方が画面に表示されます。
+      in: [Web 版, サーバー, インストーラー]
+      by: [4rna-y]
+      refs: [1020]
+  fixed:
+    - text: ホームのカードからセッションを開いた直後に、キーで操作できない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1820]
+    - text: ホームの「通知」で、「すべて既読」と「重ねる」の間が広すぎる問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1818]
+    - text: Conversession の会議で、Codex が Web で検索すると退席する問題を修正しました。
+      in: [プラグイン]
+      by: [yu1sh]
+      refs: [1829]
+  internal:
+    by: [4rna-y]
+    refs: [1677]
+
+v1.131:
+  date: 2026-12-26
+  summary: プラグインの画面を、アプリにも表示できるように
+  added:
+    - text: プラグインが、セッションのパネルやホームのカードなどにも画面を追加できるようになりました。Session List Rewind も、アプリで使えるようになりました。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1678]
+  fixed:
+    - text: 回答が長いと、オフラインのお知らせが入力欄に隠れる問題を修正しました。
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1807]
+
 v1.130:
   date: 2026-12-26
   summary: /model や /fast を、アプリの入力欄で使えるように

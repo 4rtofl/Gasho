@@ -125,7 +125,7 @@ When you change the host name, address, or port, or switch from `http://` to `ht
 gasho-daemon register --server <new URL> --code <registration code>
 ```
 
-This restarts `gasho-daemon`. Claude Code goes on working, but other agents may stop in the middle of their work, and you can’t answer plans waiting for approval in the app anymore. Wait for the other agents to finish and answer the plans before you run it.
+This restarts `gasho-daemon`. The agents go on working, but you can’t answer plans waiting for approval in the app anymore. Answer the plans before you run it.
 
 A machine you register again appears in the list as a new one. Set the names of its worktrees and the headings of the sidebar again. The old registration stays in the list, so cancel it with `gasho-hub revoke <ID>`.
 
@@ -136,7 +136,7 @@ Do this when, for example, you started on a laptop and want to move the Gasho se
 1. [Install the Gasho server](#install-it) on the new machine
 2. [Stop the Gasho server](uninstall.md#3-stop-the-gasho-server) on the old machine. Only do step 3 there. Don’t do step 4, “Delete the files”, because it also deletes that machine’s `gasho-daemon` registration, the logins of accounts you added, the repositories you added, and your automations
 3. Run `gasho-hub pair` on the new machine to get a registration code. Quit the app and open it again. When it shows “Can’t connect to the Gasho server (Gasho サーバーにつながりません)”, click “Register again (登録し直す)”. Enter `http://<new machine>:7742` with “Change (変更)” next to “Server (接続先サーバー)”, and register with the code
-4. For each machine that runs agents, get a new code and register it again. This restarts `gasho-daemon`, so first let agents other than Claude Code finish their work, and answer plans waiting for approval (Claude Code goes on working)
+4. For each machine that runs agents, get a new code and register it again. This restarts `gasho-daemon`, so first answer plans waiting for approval
 
    ```sh
    gasho-daemon register --server http://<new machine>:7742 \

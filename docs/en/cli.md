@@ -49,7 +49,7 @@ Give the name or the ID of the session. With `--at`, the prompt is sent at that 
 | Command | What it does |
 | --- | --- |
 | `gasho-daemon session list` | Lists the running sessions, one per line, with the name, state, folder, ID, and agent |
-| `gasho-daemon session answer <name>` | Prints Claude Code’s question and its options as JSON. With `--answer <answer>`, answers it. If there are several questions, give one `--answer` for each, in the order shown. You can’t use it for permission requests or plan approvals |
+| `gasho-daemon session answer <name>` | Prints Claude Code’s question and its options as JSON. With `--answer <answer>`, answers it. If there are several questions, give one `--answer` for each, in the order shown. With `--id <question ID>` as well, it doesn’t answer if the question has changed. You can’t use it for permission requests or plan approvals |
 | `gasho-daemon attach <terminal name>` | Opens the screen of a running Claude Code. Terminal names start with `gasho-`. Run `gasho-daemon attach` without arguments to list them. When you leave with Ctrl+], the session keeps running |
 | `gasho-daemon session fork <name>` | Makes a new session that has the conversation so far |
 | `gasho-daemon session remove <name>` | Ends the session and removes it from Gasho’s list. The record of the conversation stays |

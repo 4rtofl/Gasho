@@ -145,7 +145,7 @@ After you restart a machine that runs agents:
 
 In `~/.config/gasho/daemon.env`, write one `NAME=value` per line. After a change, run `gasho-daemon service install` in the terminal where you usually run `claude`. `gasho-daemon` restarts with the new settings.
 
-Claude Code goes on working, but other agents may stop in the middle of their work, and you can’t answer plans waiting for approval in the app anymore. Wait for the other agents to finish and answer the plans before you run it.
+The agents go on working, but you can’t answer plans waiting for approval in the app anymore. Answer the plans before you run it.
 
 | Name | What it sets |
 | --- | --- |

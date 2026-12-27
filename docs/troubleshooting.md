@@ -297,7 +297,7 @@ gasho-daemon setting on acp-relay
 ## アプリが開かない
 
 - **Mac**：Apple シリコンの Mac に対応しています。Apple の公証を受けているため、初回の起動時に表示される確認で「開く」を押すと起動します
-- **Linux**：Ubuntu 22.04 以降が必要です。`sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` で、画面の表示に必要なライブラリをインストールしてください。それでも起動しない場合は、ターミナルで `~/gasho/gasho-gpui` のように実行し、表示されたメッセージを Issue で報告してください
+- **Linux**：Ubuntu 22.04 以降か、Debian 12 以降が必要です。`sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` で、画面の表示に必要なライブラリをインストールしてください。それでも起動しない場合は、ターミナルで `~/gasho/gasho-gpui` のように実行し、表示されたメッセージを Issue で報告してください
 - **Windows**：まだ署名がないため、SmartScreen の確認が表示されることがあります。「詳細情報」の「実行」を押すと起動します。インストーラーでインストールしたアプリは、`%LOCALAPPDATA%\Programs\gasho-gpui\` の `gasho-gpui.exe` です。スタートメニューには表示されません
 
 ## 解決しない場合

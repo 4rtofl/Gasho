@@ -85,8 +85,8 @@ how-it-works-work-stop = 動作に必要
 how-it-works-record = 会話の記録
 how-it-works-record-when = Claude Code のセッションを開いている間
 how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Claude Code の設定で無効にする</a>
-how-it-works-title = Claude Code が会話の見出しを作るための指示と回答
-how-it-works-title-when = Codex などの会話も、回答のたび
+how-it-works-title = 指示と回答（会話の見出しを作るため）
+how-it-works-title-when = 回答のたび（Codex などの会話も）
 how-it-works-title-stop = <a href="/docs/usage/#会話の表示">回答の 1 行目を見出しに使う</a>
 # What goes to who makes Gasho, all in one: the app, the Gasho server and what installs them ask at
 # different times, and only the Gasho server can be told not to. Each of them is in docs/spec.md.

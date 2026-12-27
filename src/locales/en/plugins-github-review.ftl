@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 plugins-github-review-name = Reviews
-plugins-github-review-about = Pull requests you’re asked to review, your own, and those of your repositories. When you make a worktree, a session starts in it (this page stays open).
+plugins-github-review-about = Pull requests you’re asked to review, your own, and those in the repositories you chose. When you make a worktree, a session starts in it (this page stays open).
 plugins-github-review-repositories = Repositories
 plugins-github-review-refresh = Refresh
 plugins-github-review-mine = Pull requests to review, and your own
@@ -52,7 +52,7 @@ plugins-github-review-finding-twice = Clicking several times in a row sends the 
 plugins-github-review-finding-none = None
 
 plugins-github-review-return-sure = Ask the agent to request changes?
-plugins-github-review-return-says = Sends a prompt to the session in the worktree of #49 “Resend invites”. If the session is working, it’s entered once that is done.
+plugins-github-review-return-says = Sends a prompt to the session in the worktree of #49 “Resend invites”. If the session is working, the prompt is entered once the work is done.
 plugins-github-review-return-comment = Leaves a “Request changes” review, based on the comment with the result
 plugins-github-review-return-only = Doesn’t fix anything itself, and doesn’t push
 plugins-github-review-return-clear = Clean up the worktree when done

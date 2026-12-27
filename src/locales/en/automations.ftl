@@ -4,7 +4,7 @@
 
 automations-about = Start Claude Code sessions automatically on reviews, CI results, comments, or a schedule. See examples, how to make one, and how to make it ask before pushing.
 automations-heading = Let reviews and CI<br>start Claude&nbsp;Code
-automations-starts = Gasho sends a prompt you wrote when something happens on GitHub, or at a time you set. The app calls this “Reactions”.
+automations-starts = When something happens on GitHub, or at a time you set, Gasho sends a prompt you wrote in advance. The app calls this “Reactions”.
 
 automations-runs-asked = Prompt you wrote
 automations-runs-failed = CI failed
@@ -19,8 +19,8 @@ automations-runs-morning-asked = Summarize the PRs
 automations-runs-morning-result = 2 PRs need a reply from you
 
 automations-make = Make an automation in a conversation
-automations-make-says = Click “{ $windowReactionNew }” in “Reactions” in the app, and send something like this.
-automations-make-link = See triggers and conditions
+automations-make-says = In “Reactions” in the app, click “{ $windowReactionNew }”, name it, and create it. Then send something like this.
+automations-make-link = See triggers, conditions, and how to turn it off
 automations-make-before = To use events on GitHub, first run <code>gh auth login</code> on the machine that runs the agents.<br>If you don’t say whose reviews or comments to react to, other people’s posts and your own replies start it, too.
 
 automations-make-kinds = Trigger

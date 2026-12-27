@@ -28,7 +28,7 @@ GitHub Implement・Git・GitHub・カンバン・GitHub Review を使うには�
 | 作業中の会話について質問する | [KAIMAMI](#kaimami)（準備中） |
 | いくつかの AI の意見を比べて決める | [Conversession](#conversession)（準備中） |
 
-GitHub を扱う 4 つは、一緒にインストールして使えます。Git と GitHub は読み取りだけを行います。
+GitHub を扱う 4 つは、一緒にインストールして使えます。Git と GitHub は、読み取り専用です。
 
 ## Issue と PR を扱うプラグイン
 

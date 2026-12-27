@@ -17,13 +17,13 @@ For example, you can automate work like this.
 - When you’re asked for a review, read the diff and sum up the main points
 - At 9:00 on weekday mornings, sum up the open issues and PRs
 
-On the [Automations page](https://gasho.app/en/automations/), choose the conditions to get a prompt and a command that create the automation.
+Choose the conditions on the [Automations page](https://gasho.app/en/automations/), and it shows a prompt and a command that create the automation.
 
 GitHub events are read with the GitHub CLI on the machine that runs the agents. Log in there first with `gh auth login`.
 
 ## Create an automation
 
-1. Open “Reactions” in the sidebar, click “New Reaction (新しい Reaction)”, set an emoji and a name, and click “Create (作成する)”. If you have two or more machines that run agents, also choose which one runs it under “working server”
+1. Open “Reactions” in the sidebar, click “New Reaction (新しい Reaction)”, set an emoji and a name, and click “Create (作成する)”. If you have two or more machines that run agents, also choose the machine for it under “working server”
 2. In the conversation that opens, write what to do and when
 
    ```text
@@ -37,7 +37,7 @@ You can change the trigger or the prompt in the same conversation.
 
 You can also ask for one in another session, such as “When CI fails, start a session that fixes it”. In that case, you see what it will do and are asked to confirm before it’s added.
 
-Whether a session asks before it pushes depends on Claude Code’s permission settings. In auto mode, it doesn’t ask. To be asked, [add two rules to Claude Code’s settings](#be-asked-before-a-push).
+Whether a session asks before it pushes depends on Claude Code’s permission settings. In auto mode, it doesn’t ask. To be asked, [change Claude Code’s settings](#be-asked-before-a-push).
 
 ## Triggers
 
@@ -47,7 +47,7 @@ Whether a session asks before it pushes depends on Claude Code’s permission se
 | A review was requested on a PR | Who was asked (such as you), and the author of the PR |
 | CI finished on a PR | Success or failure. You can’t filter by the author of the PR |
 | An issue or a PR got a comment | Issue or PR, who commented, and text in the comment |
-| A set time came | The time and the days of the week, by the clock of the machine that runs the agents |
+| A scheduled time was reached | The time and the days of the week, by the clock of the machine that runs the agents |
 | A Claude Code session stopped | The folder, how it stopped (waiting for an answer, or finished a reply), and text in the question or the last reply |
 
 Review requests only count when they’re made to a person. Requests to a team don’t start a session.
@@ -106,7 +106,7 @@ In auto mode, Claude Code pushes to the repository it’s working in, and opens 
 
 - GitHub events are checked every minute. It can take about a minute from an event until the session starts
 - One automation starts only once for the same event. If you run CI again on the same commit and the result is the same, it doesn’t start again
-- If you don’t set who a comment or review is from, one from anybody starts a session, and the agent reads what it says. In a public repository, set who it has to be from
+- If you don’t specify the author, a comment or review from anyone starts a session, and the agent reads what it says. In a public repository, always specify the author
 - GitHub treats your own replies to a review as reviews, so those can start a session, too. If you let the agent reply, set the author or the result as a condition
 - All automations together can start up to 20 sessions a day. Any more are skipped, and appear in “History”
 - GitHub events that happened while the machine that runs the agents was off are handled when it’s back on. If several set times passed while it was off, the automation runs only once, for the last one

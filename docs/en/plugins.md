@@ -140,5 +140,5 @@ Themes you make yourself don’t change the colors of the app. For the app, choo
 ## Use or share your plugin
 
 - **Use it in your own Gasho**: `gasho-hub plugin add dist` copies the files you built and installs them. List your plugins with `gasho-hub plugin list`, and uninstall one with `gasho-hub plugin remove <ID>`
-- **Add it to the public list**: Tell us in an [issue of Gasho.Epic](https://github.com/4rtofl/Gasho.Epic/issues/new/choose), with the template “Suggest a change (変更の提案)”. The plugins in the list are in [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins), and the rules for issues and PRs are in its [`AGENTS.md`](https://github.com/4rtofl/Gasho.Plugins/blob/main/AGENTS.md) (in Japanese)
+- **Add it to the public list**: Tell us in an [issue of Gasho.Epic](https://github.com/4rtofl/Gasho.Epic/issues/new/choose), with the template “Suggest a change (変更の提案)”. The plugins in the list are in [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins), which doesn’t accept PRs from forks
 - **Use a list of your team’s own**: Set `GASHO_PLUGIN_REPO=<owner>/<repository>` in `hub.env` on the Gasho server. The repository needs releases in the same form as Gasho.Plugins (`catalog.json`)

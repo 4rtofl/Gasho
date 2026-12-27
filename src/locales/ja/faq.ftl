@@ -17,7 +17,7 @@ faq-os-more = <a href="/docs/">1 台で使う手順を見る</a>
 
 faq-agents-question = どのエージェントに対応していますか？
 faq-agents-answer = Claude Code・Codex・Antigravity・Qwen Code に対応しています。自動処理とスマートフォンからの操作に対応しているのは、Claude Code だけです。
-faq-agents-without-claude = Codex だけでも使えますが、会話の見出しは付きません。
+faq-agents-without-claude = Codex だけでも使えますが、会話の見出しは自動では付きません。
 faq-agents-more = <a href="/agents/">エージェントごとの違いを見る</a>
 
 faq-browser-question = ブラウザーでも使えますか？
@@ -44,16 +44,16 @@ faq-free-tokens = 工程や図を表示する指示文と、Claude の Haiku モ
 faq-free-more = <a href="/pricing/">料金を見る</a>・<a href="/docs/usage/#会話の表示">Haiku を使わずに見出しを付ける方法を見る</a>
 
 faq-team-question = チームで 1 つの Gasho サーバーを共有できますか？
-faq-team-answer = 共有できますが、ユーザーごとの権限は設定できません。登録した人は、すべてのセッションの会話を読み、シェルのコマンドも実行できます。push は、そのマシンの GitHub のアカウントで行われます。
+faq-team-answer = 共有できますが、ユーザーごとの権限は設定できません。登録した人は、すべてのセッションの会話を読み、シェルのコマンドも実行できます。push は、エージェントを実行するマシンの GitHub のアカウントで行われます。
 faq-team-more = <a href="/docs/hub-setup/#アプリとマシンを登録する">登録した端末でできることを見る</a>
 
 faq-privacy-question = コードや会話は、Gasho の開発元に送信されますか？
-faq-privacy-answer = 送信されません。開発元に送信されるのは、更新の確認とダウンロードのリクエストだけです。ログイン情報も、エージェントを実行するマシンに保存されます。
+faq-privacy-answer = 送信されません。開発元に送信されるのは、更新の確認とダウンロードのリクエストだけです。ログイン情報は、エージェントを実行するマシンに保存されます。
 faq-privacy-agents = 会話は、使っている AI サービスに送信されます。見出しを作るために、Codex などの会話も Anthropic に送信されます。
 faq-privacy-more = <a href="/how-it-works/#services">送信先の一覧と無効にする方法を見る</a>
 
 faq-push-question = 確認なしに push や削除が実行されることはありますか？
-faq-push-answer = 設定によっては、あります。Claude Code の auto モードでは、作業フォルダーの中の変更と通常の push が、確認なしで実行されます。force push と、前からあったファイルを元に戻せない形で消す操作は、指示しない限り止められます。Antigravity と、初期設定の Qwen Code は、実行してよいかを自動で判断し、確認を表示しません。
+faq-push-answer = 設定によっては、あります。Claude Code の auto モードでは、作業フォルダーの中の変更と通常の push が、確認なしで実行されます。force push と、前からあったファイルを元に戻せない形で消す操作は、指示しない限り止められます。Antigravity は作業フォルダーの外に書くときだけ確認を表示し、初期設定の Qwen Code は表示しません。
 faq-push-more = <a href="/automations/#ask">push の前に確認する設定を見る</a>
 
 faq-existing-question = これまでの Claude Code の設定や会話は引き継げますか？

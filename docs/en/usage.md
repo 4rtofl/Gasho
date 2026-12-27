@@ -35,7 +35,7 @@ The marks to the left of worktrees and tabs, and the marks for prompts, show the
 | Mark | State |
 | --- | --- |
 | <!-- icon: idle --><!-- icon: done -->Green | The work is finished |
-| <!-- icon: busy --><!-- icon: work -->Orange or yellow | The agent is working |
+| <!-- icon: busy --><!-- icon: work -->Orange or yellow | The agent is working, or waiting for you |
 | <!-- icon: ask -->Blue, or “Question (確認)” | The agent is waiting for your answer |
 | <!-- icon: bell -->Bell | There is a notification you haven’t read |
 
@@ -144,7 +144,7 @@ Send the next two in the conversation that opens when you [create an automation]
 | `!` and a command | Runs a shell command (for example, `!git status`) |
 | `@` and a path | Refers to a file. File names aren’t suggested |
 
-For what `/model` and similar commands do, and which commands you can’t send from the app, see [Do in the app what you do in the terminal](terminal.md#do-in-the-app-what-you-do-in-the-terminal).
+For what `/model` and similar commands do, see [Do in the app what you do in the terminal](terminal.md#do-in-the-app-what-you-do-in-the-terminal). For commands you can’t send, see [What the app can’t do](terminal.md#what-the-app-cant-do).
 
 ### Start a session
 
@@ -172,7 +172,7 @@ A worktree is an ordinary folder, so you can open it in your editor or in tmux.
 
 ### Split one task across several agents
 
-Send one prompt to a session, and its agent divides the work, gives the parts to other agents, and puts the results together in one reply (Beta). There are two ways to start.
+Send one prompt to a session started with “Orchestration (オーケストレーション)”, and several agents split the work and put the results together in one reply (Beta). There are two ways to start one.
 
 - **The screen you open with ⌘N (Ctrl+N on Windows and Linux)**: Turn on “Orchestration (オーケストレーション)” and start the session
 - **“+” for a repository or next to the tabs**: Right-click or press and hold it, and choose “Start with orchestration… (オーケストレーションで起動…)”
@@ -181,7 +181,7 @@ The agent that gets your prompt first can be Claude Code, Codex, or Antigravity.
 
 - **Where the work appears**: Work that changes files is done in a new worktree, listed under the original one. Research and reviews appear as tabs in the same worktree. You can open any of them to see how it’s going. If one shows “Question (確認)”, open it and answer
 - **Models for each role**: Under “Orchestration (オーケストレーション)” in the settings, you can change the order of models for each role, such as design, implementation, and code review. The first one in the list that can be used does the work
-- **When a limit is near**: Work given by role switches to the next model automatically. The agent that got your prompt first doesn’t switch automatically. Choose the model to continue with under “Hand over the orchestrator (司令塔の引き継ぎ)” above the message box
+- **When a limit is near**: The work switches automatically to the next model for its role. The agent that got your prompt first doesn’t switch automatically. Choose the model to continue with under “Hand over the orchestrator (司令塔の引き継ぎ)” above the message box
 - **Cost**: What each agent uses counts toward that agent’s usage. Several agents run at the same time, so it can use more than working with one
 
 ### Organize the sidebar
@@ -237,7 +237,7 @@ To get notifications on your computer, turn on “Notify on this device (この�
 
 On the “Account (アカウント)” screen, you can add Claude Code, Codex, and Antigravity accounts for each machine, and choose the default one for new sessions. You can also add a server with an Anthropic-compatible API as an “API connection (API 接続)”.
 
-To move a running Claude Code session to another account, choose “Switch account (アカウントを切り替え)” from “+” in the message box. You can continue the same conversation when you get close to a usage limit. To see when the limit resets, click the usage in the bottom line of the screen. It shows a time, such as “Resets at 17:00 (17:00 にリセット)”.
+To move a running Claude Code session to another account, choose “Switch account (アカウントを切り替え)” from “+” in the message box. You can continue the same conversation when you get close to a usage limit.
 
 - You can’t switch while the agent is working, or while prompts are waiting to be sent or background work is left. Switch once they’re done
 - A session that uses an API connection can’t be moved to another account
@@ -246,7 +246,7 @@ You can register up to 20 accounts for each agent, including the one you first l
 
 ### Check your usage
 
-Your usage for 5 hours and for 1 week is shown below the conversation. The 5-hour limit shows how long until it resets, such as “3h08m 後” (in 3 hours 8 minutes), and the 1-week limit shows the date it resets, such as “12/28 まで” (until December 28). Click it for details. The white line on a bar shows how much of the week has passed. If the bar is past the line, you’ll reach the limit before the reset at this rate.
+Your usage for 5 hours and for 1 week is shown at the bottom of the screen. The 5-hour limit shows how long until it resets, such as “3h08m 後” (in 3 hours 8 minutes), and the 1-week limit shows the date it resets, such as “12/28 まで” (until December 28). Click it for the time and other details. The white line on a bar shows how much of the week has passed. If the bar is past the line, at this rate you’ll reach the limit before it resets.
 
 When you reach a limit, [schedule a message](#send-a-prompt) for a time after the reset, and your next prompt is sent then.
 
@@ -290,7 +290,7 @@ To update the Gasho server and `gasho-daemon`, use [“Update all (すべて更�
 | Notifications (通知) | Notifications on this computer, on or off | Which kinds of notifications “Home” shows |
 | Defaults (既定) | | The agent that “+” starts, and the model and Effort of new sessions for each agent. The list of models shows API prices, too |
 | Orchestration (オーケストレーション) | | For [splitting a task](#split-one-task-across-several-agents): the models and Effort for each role, and the usage at which to switch to another model |
-| Sidebar (サイドバー) | Whether to show the names of items, or only their icons | The headings for worktrees, and the order of items |
+| Sidebar (サイドバー) | Whether to show the names of items, or only their icons | The headings for worktrees, and the order of items such as “Home” |
 | Plugins (プラグイン) | Depends on the plugin | Depends on the plugin |
 
 You can choose from four themes: Gasho (the default), Light (ライト), ayu Dark, and VS Code Dark 2026. Terminals keep their dark background even in Light.

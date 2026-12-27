@@ -12,7 +12,7 @@ faq-os-more = <a href="/docs/">How to set it up on one machine</a>
 
 faq-agents-question = Which agents does it support?
 faq-agents-answer = Claude Code, Codex, Antigravity, and Qwen Code. Automations and phone access work with Claude Code only.
-faq-agents-without-claude = You can also use it with Codex alone, but your conversations won’t get headings (short titles).
+faq-agents-without-claude = You can also use it with Codex alone, but conversation headings (short titles) aren’t added automatically.
 faq-agents-more = <a href="/agents/">See how the agents differ</a>
 
 faq-browser-question = Can I use it in a browser?
@@ -35,16 +35,16 @@ faq-free-tokens = It adds a little to your agents’ usage: instructions that te
 faq-free-more = <a href="/pricing/">See pricing</a> · <a href="/docs/usage/#会話の表示">How to get headings without Haiku</a>
 
 faq-team-question = Can a team share one Gasho server?
-faq-team-answer = Yes, but you can’t set permissions for each person. Everyone who is registered can read the conversations of every session, and run shell commands. Pushes are made with the GitHub account on that machine.
+faq-team-answer = Yes, but you can’t set permissions for each person. Everyone who is registered can read the conversations of every session, and run shell commands. Pushes are made with the GitHub account on the machine that runs the agents.
 faq-team-more = <a href="/docs/hub-setup/#アプリとマシンを登録する">What a registered device can do</a>
 
 faq-privacy-question = Are my code and conversations sent to Gasho’s developers?
-faq-privacy-answer = No. The only requests they receive are update checks and downloads. Your login details also stay on the machine that runs the agents.
+faq-privacy-answer = No. The only requests they receive are update checks and downloads. Your login details stay on the machine that runs the agents.
 faq-privacy-agents = Conversations go to the AI service you use. Conversations with Codex and other agents also go to Anthropic, where Claude writes their headings.
 faq-privacy-more = <a href="/how-it-works/#services">See everything that is sent, and how to turn it off</a>
 
 faq-push-question = Can it push or delete something without asking me?
-faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, file changes in the working folder and ordinary pushes run without asking you. Unless you asked for them, it blocks force pushes, and permanently deleting files that were there before the session. Antigravity, and Qwen Code with its default settings, decide for themselves what may run, and don’t ask you.
+faq-push-answer = Yes, depending on your settings. In Claude Code’s auto mode, file changes in the working folder and ordinary pushes run without asking you. It blocks force pushes, and the permanent deletion of files that existed before the session, unless you ask for them. Antigravity asks only before it writes outside the working folder, and Qwen Code with its default settings doesn’t ask.
 faq-push-more = <a href="/automations/#ask">How to make it ask before pushing</a>
 
 faq-existing-question = Can I keep my Claude Code settings and conversations?

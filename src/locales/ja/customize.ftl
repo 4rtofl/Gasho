@@ -14,19 +14,14 @@ customize-ways = 4 つの方法を、簡単な順に紹介します。
 customize-color = 配色を変える
 customize-color-says = 「{ $appSettings }」でテーマを選ぶと、画面全体の色がすぐに変わります。
 customize-parts = プラグインを追加する
-# { $count }: the plugins of the catalog.
-customize-parts-says = カタログの { $count } 個から選んでインストールすると、再起動せずに画面に追加されます。
+customize-parts-says = カタログから選んでインストールすると、再起動せずに画面に追加されます。
 customize-parts-link = プラグインの一覧を見る
 customize-own = プラグインを作る
-customize-own-says = React と TypeScript で書くと、保存するたびに表示が更新されます。
-customize-own-link = プラグインの作り方を見る
+customize-own-says = Rust で書いた画面を、会話の横のパネルなど、決まった場所に追加できます。
+customize-own-link = Rust での書き方を見る
 customize-code = 本体のコードを書き換える
 customize-code-says = 作業中を示すオレンジ色など、プラグインでは変えられない部分も変えられます。
 customize-code-link = リポジトリの一覧を見る
-
-# A mark, next to those for "works in the app" and "not in the app yet": some of the plugins work in the app.
-# @until 4rtofl/Gasho.Epic#1678
-customize-parts-some = 一部アプリ対応
 
 ## What changes the window, under it: at the top of each box, where that is in the app, and on the right, what it takes.
 
@@ -40,9 +35,6 @@ customize-color-choices = テーマ
 customize-color-standard = Gasho（標準）
 
 customize-parts-file = カタログ
-customize-parts-pulls = Issue と PR をセッションの隣のタブに表示
-customize-parts-shell = 会話の横にターミナルを表示
-customize-parts-board = worktree と PR を、次に誰が動くかで列に分けて表示
 
 # What is written on the button. The visitor can change it: up to 8 letters. The other two show in turn by themselves.
 customize-own-label = 変更

@@ -69,23 +69,18 @@ home-agents-own = 個人用
 
 home-plugins = プラグインを追加する
 home-plugins-link = プラグインの一覧を見る
-# Here and on /plugins/. { $inApp }: how many plugins the app shows, of { $all }. It says "Gasho in a browser", and not only
-# "a browser": the page with the sample of the app opens in one, too.
-# @until 4rtofl/Gasho.Epic#1678
-home-plugins-some = アプリでは今のところ { $inApp } 個、<a href="/faq/#browser">ブラウザーで開いた Gasho</a> では { $all } 個すべてを使えます。
+# Here and on /plugins/. { $inApp }: how many plugins the app shows, of { $all }.
+home-plugins-some = カタログの { $all } 個のうち、{ $inApp } 個を使えます。残りは準備中です。
 home-plugins-all = カタログに { $all } 個あります。
-# Of a single plugin.
-# @until 4rtofl/Gasho.Epic#1678
-home-plugins-away = アプリでは、まだ使えません。<a href="/faq/#browser">ブラウザーで開いた Gasho</a> で使えます。
 
-# The switches of the figure: what a plugin does, and that in short.
+# The switches of the figure: what a plugin does, and that in short. On /customize/, too.
 home-plugins-switch = { $short }：{ $does }（{ $name }）
 home-plugins-meaning = 語の意味
 home-plugins-meaning-does = 回答で選んだ語の意味を表示
-home-plugins-pulls = Issue と PR
-home-plugins-pulls-does = Issue と PR をタブで表示
-home-plugins-next = 次の指示
-home-plugins-next-does = 次に送る指示の候補をボタンで表示
+home-plugins-chat = チャット
+home-plugins-chat-does = フォルダーを選ばずに AI とチャット
+home-plugins-sessions = セッションの一覧
+home-plugins-sessions-does = サイドバーにセッションを並べて表示
 
 # The screen of a session that they put their parts in.
 home-plugins-picture = Gasho のセッション画面の図。インストールしたプラグインの部品を枠で囲んでいる
@@ -99,6 +94,9 @@ home-plugins-fix-tests = テストを 2 件追加
 ## カンバンの列
 
 home-board = カンバンの列の分け方を変える
+# Before it, until the app has the board.
+# @until 4rtofl/Gasho.Epic#1686
+home-board-not-yet = カンバンは準備中で、まだ使えません。
 home-board-says = 指示を送ると、worktree と PR をどの列に置くかのルールを、Claude が書き換えます。
 home-board-link = プラグインを見る
 

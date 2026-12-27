@@ -48,16 +48,15 @@ home-agents-own = Personal
 
 home-plugins = Add plugins
 home-plugins-link = See all plugins
-home-plugins-some = For now, { $inApp } of them work in the app, and all { $all } in the <a href="/faq/#browser">browser version of Gasho</a>.
+home-plugins-some = You can use { $inApp } of the { $all } plugins in the catalog. The rest aren’t available yet.
 home-plugins-all = There are { $all } in the catalog.
-home-plugins-away = It doesn’t work in the app yet. Use it in the <a href="/faq/#browser">browser version of Gasho</a>.
 home-plugins-switch = { $short }: { $does } ({ $name })
 home-plugins-meaning = Word meanings
 home-plugins-meaning-does = Shows the meaning of a word you select in a reply
-home-plugins-pulls = Issues and PRs
-home-plugins-pulls-does = Shows issues and PRs in a tab
-home-plugins-next = Next prompts
-home-plugins-next-does = Suggests your next prompts as buttons
+home-plugins-chat = Chat
+home-plugins-chat-does = Chats with AI without choosing a folder
+home-plugins-sessions = Session list
+home-plugins-sessions-does = Lists your sessions in the sidebar
 home-plugins-picture = A session in Gasho, with frames around the parts that the installed plugins add
 home-plugins-answer = Fixed the login error and opened PR&nbsp;#42
 home-plugins-cause = With a wrong password, LoginForm read { $word } and crashed.
@@ -66,6 +65,7 @@ home-plugins-fix-shows = Now shows an error
 home-plugins-fix-tests = Added 2 tests
 
 home-board = Change the board columns
+home-board-not-yet = The board isn’t available yet.{ " " }
 home-board-says = Send a prompt, and Claude rewrites the rules that put each worktree and PR in a column.
 home-board-link = See the plugin
 home-board-asks = Send a prompt

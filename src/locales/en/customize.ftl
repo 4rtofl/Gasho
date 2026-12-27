@@ -9,16 +9,14 @@ customize-ways = Here are four ways, starting with the easiest.
 customize-color = Change the colors
 customize-color-says = Pick a theme in “{ $appSettings }”, and the whole screen changes right away.
 customize-parts = Add plugins
-customize-parts-says = Install any of the { $count } in the catalog. They’re added to the screen without a restart.
+customize-parts-says = Choose one from the catalog and install it. It’s added to the screen without a restart.
 customize-parts-link = See all plugins
 customize-own = Make a plugin
-customize-own-says = Write it in React and TypeScript, and the screen updates every time you save.
-customize-own-link = See how to make a plugin
+customize-own-says = Write a screen in Rust, and add it in one of the set places, such as a panel beside the conversation.
+customize-own-link = See how to write one in Rust
 customize-code = Edit the app’s own code
 customize-code-says = You can also change what plugins can’t, such as the orange color that shows an agent is working.
 customize-code-link = See the repositories
-
-customize-parts-some = Some work in the app
 
 customize-no-code = No code
 
@@ -27,9 +25,6 @@ customize-color-choices = Theme
 customize-color-standard = Gasho (default)
 
 customize-parts-file = Catalog
-customize-parts-pulls = Shows issues and PRs in a tab next to the session
-customize-parts-shell = Shows a terminal beside the conversation
-customize-parts-board = Sorts worktrees and PRs into columns by who acts next
 
 customize-own-label = Changes
 customize-own-label-diff = Diff

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { html, text } from "../../texts.ts";
-import { browserOnly } from "../plugins/catalog.ts";
 
 /**
  * In the order that one asks them who does not have Gasho yet: what it costs, what it needs, whether it is safe, and then how
@@ -48,7 +47,7 @@ export const questions = () => [
 	{
 		id: "browser",
 		q: text("faq-browser-question"),
-		a: [html("faq-browser-answer"), html("faq-browser-app-first", { browserOnly: browserOnly().length })],
+		a: [html("faq-browser-answer"), html("faq-browser-more")],
 	},
 	{
 		id: "phone",

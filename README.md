@@ -101,7 +101,7 @@ npm run translations  # 訳のない文と、日本語が変わった文の数�
 2. `npm run compare` を実行する。各リポジトリの公開中の最新バージョンとプラグインのカタログを読み、サイトと違う値を参照元と一緒に表示する
    - 「違う値」は、`src/facts.ts` か `src/components/plugins/catalog.ts` を直す
    - 「読めなかった値」は、参照元の定数の名前や場所が変わっている。`src/facts.ts` の `@from` を直して、もう一度実行する
-   - 「Issue が閉じたので、見直す文」は、`src/locales/ja/` の文を今の Gasho に合わせて直し、上の行の `@until` を消す
+   - 「Issue が閉じたので、見直す文」は、`src/locales/ja/` の文を今の Gasho に合わせて直し、上の行の `@until` を消す。準備中のプラグインの Issue の場合は、「[対応状況が変わったら](#対応状況が変わったら)」を参照
 3. `npm run build` を実行する。Docs に前の値が残っていると、直すファイルと行が表示される
 4. 画面の文言や動作が変わった場合は、「[手動で更新する数値](#手動で更新する数値)」の表と、Docs の「アプリの基本操作」「トラブルシューティング」を見直す
 
@@ -111,11 +111,11 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 
 次の 3 つは、1 か所を変更すると、ページの文が切り替わるか、直す箇所を `npm run check` と `npm run build` が表示します。
 
-| 変わること                                                                                                                         | 変更する箇所                                                                                        | 残りの箇所                                                                |
-| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| プラグインの画面がアプリに表示される（[4rtofl/Gasho.Epic#1678](https://github.com/4rtofl/Gasho.Epic/issues/1678)）                 | `src/components/plugins/catalog.ts` の `inApp`。TypeScript で自作したプラグインは `typescriptInApp` | ページの文は自動で切り替わる。`docs/plugins.md` はビルドが表示する        |
-| インストーラーを開いたパソコンにもインストールできる（[4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190)） | `src/install.ts` の `alone` から、不要になったコマンドを外す                                        | `download.astro` は型の検査、`docs/getting-started.md` はビルドが表示する |
-| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1022](https://github.com/4rtofl/Gasho.Epic/issues/1022)）                          | `src/facts.ts` の `editionName` と `downloads`、`edition.ftl` の文                                  | ページの文は自動で切り替わる。`docs/` はビルドが表示する                  |
+| 変わること                                                                                                                         | 変更する箇所                                                                | 残りの箇所                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 準備中のプラグインがアプリで使えるようになる                                                                                       | `src/components/plugins/catalog.ts` の `issue` を消し、`inApp: true` を書く | ページの文は自動で切り替わる。`docs/plugins.md` と `docs/published-plugins.md` はビルドが表示する |
+| インストーラーを開いたパソコンにもインストールできる（[4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190)） | `src/install.ts` の `alone` から、不要になったコマンドを外す                | `download.astro` は型の検査、`docs/getting-started.md` はビルドが表示する                         |
+| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1022](https://github.com/4rtofl/Gasho.Epic/issues/1022)）                          | `src/facts.ts` の `editionName` と `downloads`、`edition.ftl` の文          | ページの文は自動で切り替わる。`docs/` はビルドが表示する                                          |
 
 ## サイトの文を編集する
 
@@ -124,14 +124,14 @@ GitHub への問い合わせの回数が上限に達した場合は、`GH_TOKEN=
 ```ftl
 # @until 4rtofl/Gasho.Epic#1565
 faq-os-answer = アプリは Mac・Windows・Linux で使えます。…
-faq-browser-answer = 使えます。…<code>http://&lt;Gasho サーバー&gt;:{ $webPort }</code> で開けます。…
+download-hub-done = <code>it answers on port { $hubPort }</code> と表示されれば完了です。
 ```
 
 - **直す**：`=` の右側を書き換えます。文の途中では改行しません
 - **足す**：`識別子 = 文` の行を追加し、コードから `text("識別子")` で読みます。リンクなどのタグがある文は `html("識別子")` で読み、`set:html` に渡します
 - **読む場所**：`text()` と `html()` は、表示しているページの言語の文を返します。`.ts` ファイルでは、一番外側ではなく関数の中で呼びます。一番外側で呼ぶと、ビルドが失敗します
 - **識別子**：ファイルの名前で始め、文の中身が分かる名前にします。コードには省略せずに書きます。`faq-${id}` のように組み立てると、使われていない文として扱われます
-- **値**：`{ $webPort }` のように書くと、`src/facts.ts` の値が入ります。`edition.ftl` の文は `{ $editionLater }` のように書きます。アプリで押すボタンや画面の名前は `{ $appRegister }` のように書き（`src/texts.ts` の `pressed`）、日本語のほかのページでは「Register (登録する)」のように、画面に出ている日本語も付きます。ほかの値は、`text("識別子", { count: 3 })` のように渡し、`{ $count }` と書きます
+- **値**：`{ $hubPort }` のように書くと、`src/facts.ts` の値が入ります。`edition.ftl` の文は `{ $editionLater }` のように書きます。アプリで押すボタンや画面の名前は `{ $appRegister }` のように書き（`src/texts.ts` の `pressed`）、日本語のほかのページでは「Register (登録する)」のように、画面に出ている日本語も付きます。ほかの値は、`text("識別子", { count: 3 })` のように渡し、`{ $count }` と書きます
 - **変わる予定の文**：すぐ上の行に `# @until 4rtofl/Gasho.Epic#1565` のように Issue の番号を書きます。その Issue が閉じると、`npm run compare` が識別子・今の文・Issue のタイトルを表示します
 
 `html()` で読んだ文の中のタグには、コンポーネントの `<style>` が当たりません。`.else :global(a)` のように書きます。

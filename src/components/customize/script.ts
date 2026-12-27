@@ -21,8 +21,7 @@ function changed(app: HTMLElement) {
 	const after = document.createElement("div");
 	after.className = "after";
 	const copy = app.cloneNode(true) as HTMLElement;
-	for (const part of copy.querySelectorAll<HTMLElement>("[data-part]"))
-		part.hidden = part.dataset.part === "changes" && part.classList.contains("panel");
+	for (const part of copy.querySelectorAll<HTMLElement>("[data-part]")) part.hidden = false;
 	for (const part of copy.querySelectorAll<HTMLElement>("*"))
 		for (const name of Object.keys(part.dataset))
 			if (name !== "way" && !name.startsWith("astroCid")) delete part.dataset[name];
@@ -59,8 +58,8 @@ export function customize(walk: HTMLElement) {
 	/** What the window shows by itself, instead of what the visitor has chosen. */
 	let shown: Partial<State> = {};
 	/** Where a phone's window looks, in --u from the left (App.astro): at each depth but the first, and at the part of a plugin. */
-	const looks = [0, 0, 440, 440, 0];
-	const places: Record<string, number> = { kanban: 0, "word-meaning": 184, "github-implement": 184 };
+	const looks = [0, 0, 0, 440, 0];
+	const places: Record<string, number> = { "word-meaning": 184 };
 	let look: number | undefined;
 
 	function draw() {
@@ -77,9 +76,7 @@ export function customize(walk: HTMLElement) {
 		for (const part of all("[data-part]")) {
 			const id = part.dataset.part ?? "";
 			const mine = id === "changes";
-			part.hidden = mine
-				? depth < 3
-				: depth < 2 || taken.includes(id) || (depth > 2 && part.classList.contains("panel"));
+			part.hidden = mine ? depth < 3 : depth < 2 || taken.includes(id);
 			part.classList.toggle("old", !mine && depth > 2);
 		}
 		for (const input of all<HTMLInputElement>("[data-switch]"))
@@ -107,7 +104,7 @@ export function customize(walk: HTMLElement) {
 		},
 		(scene) => ({ theme: scene }),
 		(scene) => {
-			look = places[plugins[scene]?.id ?? ""];
+			look = places[plugins[scene]?.id ?? ""] ?? 0;
 			return { taken: plugins.slice(scene + 1).map(({ id }) => id) };
 		},
 		(scene) => ({ own: labels[scene] ?? label }),
@@ -152,7 +149,7 @@ export function customize(walk: HTMLElement) {
 		take();
 		if (id) {
 			chosen.taken = checked ? chosen.taken.filter((taken) => taken !== id) : [...chosen.taken, id];
-			look = places[id];
+			look = places[id] ?? 0;
 		} else if ("label" in target.dataset) chosen.own = value;
 		else chosen.amber = value;
 		draw();

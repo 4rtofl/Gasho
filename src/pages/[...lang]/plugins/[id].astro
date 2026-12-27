@@ -3,14 +3,15 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// All of them are the same: what it does, its film, one more thing about it, and how it gets in. What there is to know
-// once one uses it is in docs/published-plugins.md.
+// All of them are the same: what it does, its film, one more thing about it, and how it gets in. One that the app does not
+// show yet has the issue that brings it there instead. What there is to know once one uses it is in
+// docs/published-plugins.md.
 import ArrowDown from "@lucide/astro/icons/arrow-down";
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
 import Info from "@lucide/astro/icons/info";
-import InBrowser from "../../../components/home/InBrowser.astro";
-import { browserOnly, headingOf, type Plugin, permissionNames, plugins } from "../../../components/plugins/catalog.ts";
+import { headingOf, type Plugin, permissionNames, plugins } from "../../../components/plugins/catalog.ts";
 import { buttons, demos } from "../../../components/plugins/demos.ts";
 import { byOrder } from "../../../components/plugins/groups.ts";
 import { mores } from "../../../components/plugins/mores.ts";
@@ -38,18 +39,16 @@ interface Props {
 	next: Plugin;
 }
 const { plugin, previous, next } = Astro.props;
-const { id, name, lead, gh, agents, needs, notice, begin = [], permissions = {}, inApp, builtIn } = plugin;
+const { id, name, lead, gh, agents, needs, notice, begin = [], permissions = {}, issue, builtIn } = plugin;
 
 const required = [
 	html("plugins-need-gasho"),
 	gh ? html("plugins-need-gh-everywhere") : html("plugins-need-gh"),
 	...(needs ? [needs] : []),
 ];
-const steps = [
-	...(inApp && !builtIn ? [] : [html("plugins-step-browser")]),
-	text("plugins-step-add", { name }),
-	...begin,
-];
+const steps = builtIn
+	? [text("plugins-theme-open"), text("plugins-theme-pick", { name })]
+	: [text("plugins-step-add", { name }), ...begin];
 /** What the link to the section below says, and its heading. */
 const install = builtIn ? text("plugins-theme-wear") : text("plugins-install");
 const may: Record<string, string> = permissionNames();
@@ -59,8 +58,13 @@ const uses = [...Map.groupBy(Object.entries(permissions), ([, why]) => why)].map
 const links = [
 	[text("plugins-details"), `/docs/published-plugins/#${headingOf(plugin)}`],
 	[text("plugins-source"), `https://github.com/4rtofl/Gasho.Plugins/tree/main/${id}`],
-	...(inApp ? [] : [[text("plugins-app-soon"), "https://github.com/4rtofl/Gasho.Epic/issues/1678"] as const]),
 ] as const;
+/** What stands beside the button at the top: the first in bold. */
+const [first, rest] = issue
+	? [text("plugins-not-yet"), text("plugins-not-yet-says")]
+	: builtIn
+		? [text("plugins-theme-says")]
+		: [notice];
 
 const Demo = demos.get(id);
 const More = mores.get(id);
@@ -70,7 +74,7 @@ const {
 } = buttons[id];
 ---
 
-<Page title={text("plugins-title", { name })} description={lead}>
+<Page title={text("plugins-title", { name })} description={issue ? text("plugins-not-yet-about", { lead }) : lead}>
 	<article class="wrap" data-phrases>
 		<div class="intro">
 			<div>
@@ -80,8 +84,8 @@ const {
 			<div>
 				<p class="lead">{lead}</p>
 				<p class="install">
-					<a href="#install"><span>{install}</span><ArrowDown size={15} /></a>
-					{builtIn ? <span><b>{text("plugins-theme-app-says")}</b>{text("plugins-theme-browser-says")}</span> : <span>{notice && <b><Info size={16} />{notice}</b>}{browserOnly().length > 0 && (inApp ? text("plugins-works-in-both") : <InBrowser plugin={id} />)}</span>}
+					{issue ? <a href={`https://github.com/4rtofl/Gasho.Epic/issues/${issue}`}><span>{text("plugins-progress")}</span><ArrowUpRight size={15} /></a> : <a href="#install"><span>{install}</span><ArrowDown size={15} /></a>}
+					{first && <span><b>{!builtIn && <Info size={16} />}{first}</b>{rest}</span>}
 				</p>
 			</div>
 		</div>
@@ -90,37 +94,24 @@ const {
 
 		{More && <More />}
 
-		<section id="install">
+		{!issue && <section id="install">
 			<SectionHead links={links}>{install}</SectionHead>
-			{builtIn && (
-				<div class="parts">
-					<div>
-						<h3>{text("plugins-theme-app")}</h3>
-						<ol><li>{text("plugins-theme-app-open")}</li><li>{text("plugins-theme-app-pick", { name })}</li></ol>
-						<p class="after">{text("plugins-theme-app-device")}</p>
-					</div>
-					<div>
-						<h3>{text("plugins-theme-browser")}</h3>
-						<ol>{steps.map((step) => <li set:html={step} />)}</ol>
-						<h3>{text("plugins-needs")}</h3>
-						<ul><li set:html={html("plugins-need-gh")} /></ul>
-					</div>
-				</div>
-			)}
-			{!builtIn && <div class="parts">
+			<div class="parts">
 				<div>
-					<h3>{text("plugins-needs")}</h3>
-					<ul>{required.map((need) => <li set:html={need} />)}</ul>
+					{!builtIn && <><h3>{text("plugins-needs")}</h3><ul>{required.map((need) => <li set:html={need} />)}</ul></>}
 					<h3>{text("plugins-steps")}</h3>
-					<ol>{steps.map((step) => <li set:html={step} />)}</ol>
+					<ol>{steps.map((step) => <li>{step}</li>)}</ol>
 				</div>
-				<div>
+				{builtIn ? <div>
+					<h3>{text("plugins-theme-where")}</h3>
+					<p>{text("plugins-theme-where-says")}</p>
+				</div> : <div>
 					<h3>{text("plugins-permissions")}</h3>
 					{uses.length > 0 ? <ul>{uses.map(([names, why]) => <li><b>{names}</b>{why}</li>)}</ul> : <p>{text("plugins-no-permissions")}</p>}
 					{agents && <><h3>{text("plugins-agents")}</h3><p>{agents}</p></>}
-				</div>
-			</div>}
-		</section>
+				</div>}
+			</div>
+		</section>}
 
 		<nav aria-label={text("plugins-neighbors")}>
 			<a href={`/plugins/${previous.id}/`}><ArrowLeft size={18} /><span><b>{previous.name}</b>{previous.use}</span></a>
@@ -252,10 +243,6 @@ const {
 	}
 	ol {
 		counter-reset: step;
-	}
-	.after {
-		margin-top: 8px;
-		padding-left: 28px;
 	}
 	ol li {
 		position: relative;

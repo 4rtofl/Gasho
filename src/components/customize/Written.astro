@@ -6,9 +6,7 @@
 // What changes the app this deep: a choice as in its settings, switches, or a file, whose marked values the visitor can
 // change. It is there twice: under the window, and on a phone in the text.
 import { text } from "../../texts.ts";
-import { browserOnly } from "../plugins/catalog.ts";
 import { asStyle, themes as looks } from "../plugins/kit/themes.ts";
-import Works from "../Works.astro";
 import { labels, plugins, themes } from "./names.ts";
 import { working } from "./values.ts";
 
@@ -20,10 +18,9 @@ const [name, note] =
 	[
 		[text("customize-color-place"), text("customize-no-code")],
 		[text("customize-parts-file"), text("customize-no-code")],
-		["src/web/index.tsx", "TypeScript"],
+		["gasho-plugin.json", "Rust"],
 		["Gasho.GPUI/src/ui/theme.rs", "Rust"],
 	][depth - 1] ?? [];
-const away: string[] = browserOnly().map(({ id }) => id);
 ---
 
 <div class:list={["written", { file: depth > 2 }]}>
@@ -50,7 +47,6 @@ const away: string[] = browserOnly().map(({ id }) => id);
 					<label>
 						<span class="plugin">{name}</span>
 						<span class="does">{does}</span>
-						<Works where={away.includes(id) ? "browser" : "app"} />
 						<input type="checkbox" role="switch" name={id} checked data-switch={id} aria-label={name} />
 						<span class="switch" aria-hidden="true" />
 					</label>
@@ -61,17 +57,16 @@ const away: string[] = browserOnly().map(({ id }) => id);
 	{
 		depth === 3 && (
 			<div class="code">
-				<div>export default definePlugin({"{"}</div>
-				<div>{"  sessionHeader: [{"}</div>
-				<div>{'    id: "changes",'}</div>
+				<div>{'"daemon": "daemon.wasm",'}</div>
+				<div>{'"contributes": {'}</div>
+				<div>{'  "sessionPanel": [{'}</div>
+				<div>{'    "id": "changes",'}</div>
 				<div>
-					{'    label: "'}<input class="text" name="label" value={labels()[0]} maxlength="8" size="8" data-label aria-label={text("customize-own-label-name")} spellcheck="false" autocomplete="off" />{'",'}
+					{'    "label": "'}<input class="text" name="label" value={labels()[0]} maxlength="8" size="8" data-label aria-label={text("customize-own-label-name")} spellcheck="false" autocomplete="off" />{'",'}
 				</div>
-				<div>{"    icon: FileDiff,"}</div>
-				<div>{'    panel: { id: "changes" },'}</div>
-				<div>{"  }],"}</div>
-				<div>{"  sessionPanels: { changes: Changes },"}</div>
-				<div>{"});"}</div>
+				<div>{'    "icon": "file-diff"'}</div>
+				<div>{"  }]"}</div>
+				<div>{"}"}</div>
 			</div>
 		)
 	}
@@ -305,7 +300,7 @@ const away: string[] = browserOnly().map(({ id }) => id);
 
 	.switches label {
 		display: grid;
-		grid-template-columns: 172px minmax(0, 1fr) auto auto;
+		grid-template-columns: 172px minmax(0, 1fr) auto;
 		gap: 0 16px;
 		align-items: center;
 		height: 51px;
@@ -404,19 +399,19 @@ const away: string[] = browserOnly().map(({ id }) => id);
 			height: 6px;
 		}
 		.switches label {
-			grid-template-columns: minmax(0, 1fr) auto auto;
+			grid-template-columns: minmax(0, 1fr) auto;
 			height: auto;
 			padding: 10px 14px;
 		}
 		.does {
 			grid-row: 2;
-			grid-column: 1 / 3;
+			grid-column: 1;
 			font-size: 13px;
 			line-height: 1.6;
 		}
 		.switch {
 			grid-row: 1 / 3;
-			grid-column: 3;
+			grid-column: 2;
 		}
 	}
 </style>

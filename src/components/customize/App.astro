@@ -7,19 +7,16 @@
 // number of the way that brings a part about, for the picture of all of them at the top of the page.
 import ArrowUp from "@lucide/astro/icons/arrow-up";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
-import CircleDot from "@lucide/astro/icons/circle-dot";
 import FileDiff from "@lucide/astro/icons/file-diff";
 import FolderOpen from "@lucide/astro/icons/folder-open";
-import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import House from "@lucide/astro/icons/house";
 import KeyRound from "@lucide/astro/icons/key-round";
+import MessageCircle from "@lucide/astro/icons/message-circle";
 import Plus from "@lucide/astro/icons/plus";
 import Puzzle from "@lucide/astro/icons/puzzle";
 import Settings from "@lucide/astro/icons/settings";
-import SquareKanban from "@lucide/astro/icons/square-kanban";
-import SquareTerminal from "@lucide/astro/icons/square-terminal";
 import { text } from "../../texts.ts";
-import { reactions, repositories } from "../home/sample.ts";
+import { reactions, repositories, sessions } from "../home/sample.ts";
 import { labels, themes } from "./names.ts";
 import { colorNames } from "./values.ts";
 
@@ -46,27 +43,33 @@ const changed = [
 		<div class="menu home"><House />{text("app-home")}</div>
 		<div class="menu"><KeyRound />{text("app-terminals")}</div>
 		<div class="menu"><Puzzle />{text("app-plugins")}</div>
-		<div class="menu kanban" {...part("kanban")} data-way="2"><SquareKanban />{text("app-board")}</div>
+		<div class="menu chat" {...part("just-chat")} data-way="2"><MessageCircle />Chat</div>
 		<div class="menu"><Settings />{text("app-settings")}</div>
 		<div class="heading">Reactions<ChevronDown /></div>
 		<div class="reactions">{reactions().map(({ emoji }) => <span>{emoji}</span>)}</div>
-		<div class="heading">worktree</div>
-		{
-			repositories.map(({ name, worktrees }) => (
-				<>
-					<div class="repository"><ChevronDown />{name}</div>
-					{worktrees.map(({ name, busy }) => (
-						<div class:list={["worktree", { chosen: name === "login-error" }]}><i class:list={["state", { busy }]} />{name}</div>
-					))}
-				</>
-			))
-		}
+		<div class="sessions" {...part("session-list-rewind")} data-way="2">
+			<div class="heading">{text("plugins-session-list-rewind-heading")}</div>
+			<div class="repository"><ChevronDown />{repositories[0]?.name}</div>
+			{sessions().map(({ name, branch, busy }, i) => <div class:list={["worktree", { chosen: i === 0 }]}><i class:list={["state", { busy: busy || i === 0 }]} /><span>{name}<small>{branch}</small></span></div>)}
+		</div>
+		<div class="worktrees">
+			<div class="heading">worktree</div>
+			{
+				repositories.map(({ name, worktrees }) => (
+					<>
+						<div class="repository"><ChevronDown />{name}</div>
+						{worktrees.map(({ name, busy }) => (
+							<div class:list={["worktree", { chosen: name === "login-error" }]}><i class:list={["state", { busy }]} />{name}</div>
+						))}
+					</>
+				))
+			}
+		</div>
 	</div>
 
 	<div class="screen session">
 		<div class="tabs">
 			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab wide"><i class="state"></i>{text("sample-review")}</span>
-			<span class="added" {...part("github-implement")} data-way="2"><span class="tab"><CircleDot />#40</span><span class="tab"><GitPullRequest />#42</span></span>
 			<span class="tab wide"><Plus /></span>
 			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--${color})`} />)}{picked?.name}</b></span>
 		</div>
@@ -74,7 +77,6 @@ const changed = [
 			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
 			<div class="buttons">
 				<span class="tool"><FolderOpen />{text("app-files")}</span>
-				<span class="tool added wide" {...part("remote-control-shell")}><SquareTerminal />{text("app-shell")}</span>
 				<span class="tool added" {...part("changes")} data-way="3"><FileDiff /><span data-shows-label data-labels={JSON.stringify(labels())}>{labels()[0]}</span></span>
 				<span class="works" data-way="4"><i class="state busy" /></span>
 			</div>
@@ -91,11 +93,7 @@ const changed = [
 				</div>
 				<div class="composer"><span class="soft">{text("app-continue")}</span><i><ArrowUp /></i></div>
 			</div>
-			<div class="panel added wide" {...part("remote-control-shell")} data-way="2">
-				<div class="bar"><b>{text("app-shell")}</b><span class="soft">mac-mini</span></div>
-				<div class="terminal"><span><span class="soft">sample-app</span> $ npm test</span><br /><br /><span>✓ LoginForm (6)</span><br /><span>✓ session (4)</span><br /><br /><span>Tests  10 passed</span><br /><br /><span><span class="soft">sample-app</span> $ <i></i></span></div>
-			</div>
-			<div class="panel added" {...part("changes")}>
+			<div class="panel added wide" {...part("changes")} data-way="3">
 				<div class="bar"><b>{text("customize-app-changes")}</b></div>
 				{changed.map(([state, file]) => <div class="changed"><span class="soft">{state}</span>{file}</div>)}
 			</div>
@@ -250,6 +248,30 @@ const changed = [
 		padding: 0 calc(14 * var(--u));
 		border-radius: calc(8 * var(--u));
 	}
+	/* In place of the worktrees, and of the tabs over the conversation. */
+	.sessions:not([hidden]) + .worktrees {
+		display: none;
+	}
+	.app:has(.sessions:not([hidden])) .tab {
+		visibility: hidden;
+	}
+	.sessions {
+		margin-top: calc(9 * var(--u));
+		padding-bottom: calc(4 * var(--u));
+	}
+	.sessions .heading {
+		margin-top: 0;
+		padding-top: calc(5 * var(--u));
+	}
+	.sessions .worktree {
+		height: calc(37 * var(--u));
+		line-height: 1.35;
+	}
+	.sessions small {
+		display: block;
+		color: var(--muted-foreground);
+		font-size: calc(11 * var(--u));
+	}
 	.chosen {
 		background: var(--neutral-800);
 		color: var(--foreground);
@@ -272,12 +294,6 @@ const changed = [
 		color: var(--muted-foreground);
 		font-size: calc(12 * var(--u));
 		white-space: nowrap;
-	}
-	.tabs > .added {
-		display: flex;
-		gap: calc(16 * var(--u));
-		margin: calc(5 * var(--u)) calc(-9 * var(--u));
-		padding: 0 calc(9 * var(--u));
 	}
 	.tab {
 		gap: calc(7 * var(--u));
@@ -436,20 +452,6 @@ const changed = [
 		padding: 0 calc(16 * var(--u));
 		border-bottom: 1px solid var(--border);
 	}
-	.bar .soft {
-		font-size: calc(11.5 * var(--u));
-	}
-	.terminal {
-		margin: calc(12 * var(--u));
-		font: 400 calc(11.5 * var(--u)) / 1.7 var(--mono);
-	}
-	.terminal i {
-		display: inline-block;
-		width: 0.6em;
-		height: 1.1em;
-		background: var(--foreground);
-		vertical-align: text-bottom;
-	}
 	.changed {
 		display: flex;
 		gap: calc(10 * var(--u));
@@ -462,8 +464,7 @@ const changed = [
 	}
 
 	/* What this depth adds has a line around it. */
-	.app[data-marks] .added,
-	.app[data-marks] .kanban {
+	.app[data-marks] :is(.added, .chat, .sessions) {
 		border-radius: calc(8 * var(--u));
 		outline: calc(1.5 * var(--u)) solid var(--foreground);
 	}
@@ -558,10 +559,6 @@ const changed = [
 		:global(:is(.after, .stage:not([data-depth]), .stage[data-depth="0"])) :is(.sidebar, .wide) {
 			display: none;
 		}
-		:global(.after) .tabs > .added {
-			margin-right: 0;
-			margin-left: auto;
-		}
 		:global(.after) .theme {
 			position: absolute;
 			top: calc(111 * var(--u));
@@ -585,8 +582,7 @@ const changed = [
 			--primary 0.5s,
 			--working 0.5s;
 	}
-	:global([data-moves-on]) .added,
-	:global([data-moves-on]) .kanban {
+	:global([data-moves-on]) :is(.added, .chat, .sessions) {
 		animation: app-come 0.35s ease-out;
 	}
 	@keyframes app-come {

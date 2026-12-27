@@ -72,7 +72,7 @@ Gasho サーバーのマシンでは、`gasho-daemon` を `gasho-hub` に読み�
 
 ### 「Gasho サーバーに登録できませんでした: …」
 
-1.128.0 までのインストーラーでは、不具合のため `gasho-daemon` の登録が失敗します。[最新のインストーラー](https://gasho.app/download/#installer)では修正されています。インストールまで終わっている場合は、[コマンドで登録してください](#registration-failed-404-this-is-gasho-web)。
+1.128.0 までのインストーラーでは、不具合のため `gasho-daemon` の登録が失敗します。[最新のインストーラー](https://gasho.app/download/#installer)では修正されています。インストールまで終わっている場合は、[コマンドで登録してください](#registration-failed-404-)。
 
 ## アプリが接続できない
 
@@ -134,14 +134,14 @@ working server は、エージェントを実行するマシンを指します�
 
 | 表示された項目 | 対処法 |
 | --- | --- |
-| `✗ 登録` | Gasho サーバーに登録する（[手順](#registration-failed-404-this-is-gasho-web)） |
+| `✗ 登録` | Gasho サーバーに登録する（[手順](#registration-failed-404-)） |
 | `✗ Gasho サーバー`（つながりません） | 「[Gasho サーバーにつながりません](#gasho-サーバーにつながりません)」と同じ方法で、アドレスを確認する |
 | `✗ Gasho サーバー`（許可されていません） | Gasho サーバーの `GASHO_ALLOW_NETS` に、そのマシンのネットワークを追加する（[手順](hub-setup.md#tailscale-で接続する)） |
 | `! daemon`（動いていません） | 普段 `claude` を使うターミナルで、`gasho-daemon service install` を実行する（`claude` と `gh` は、実行したターミナルの PATH から検索される） |
 
-### 「registration failed (404): this is gasho-web」
+### 「registration failed (404): …」
 
-登録先のポートが誤っています。登録に使用するのは 7742（`gasho-hub`）で、7740 はブラウザーで開く画面のポートです。Gasho サーバーのマシンで `gasho-hub pair` を実行してコードを発行し、エージェントを実行するマシンで次のコマンドを実行してください。
+登録先のポートが誤っています。登録に使用するのは、7740 ではなく 7742 です。「…」には `not found` と表示されます。[以前のブラウザー版](hub-setup.md#以前のブラウザー版を止める)が動いている場合は、`this is gasho-web` と表示されます。Gasho サーバーのマシンで `gasho-hub pair` を実行してコードを発行し、エージェントを実行するマシンで次のコマンドを実行してください。
 
 ```sh
 gasho-daemon register \

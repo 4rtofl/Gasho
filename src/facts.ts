@@ -120,12 +120,10 @@ export const titleAnswerLetters = 6000;
 export const recordMegabytes = 16;
 
 /**
- * How often something new is looked for: by the Gasho server, by gasho-web, by the app, and in the catalog.
+ * How often something new is looked for: by the Gasho server, by the app, and in the catalog.
  * @from Gasho.Hub/go/internal/latest/latest.go Interval = # * time.Minute
  */
 export const serverUpdateMinutes = 30;
-/** @from Gasho.Web/go/internal/selfupdate/updater.go latestFor = # * time.Minute */
-export const webUpdateMinutes = 5;
 /** @from Gasho.GPUI/src/ui/app_update.rs EVERY: Duration = Duration::from_secs(# × 3600) */
 export const appUpdateHours = 1;
 /** @from Gasho.Hub/go/internal/catalog/catalog.go ReadEvery = # * time.Hour */
@@ -133,7 +131,10 @@ export const catalogHours = 6;
 
 /** @from Gasho.Hub/go/internal/config/config.go DefaultPort = # */
 export const hubPort = 7742;
-/** @from Gasho.Web/go/internal/config/config.go DefaultPort = # */
+/**
+ * Once of gasho-web, the screen in a browser. There, gasho-hub tells those that registered with it where it is now.
+ * @from Gasho.Hub/go/internal/origins/origins.go DefaultWebPort = #
+ */
 export const webPort = 7740;
 /** @from Gasho.Daemon/daemon/src/config.rs Err(_) => Ok(#) */
 export const hooksPort = 7741;

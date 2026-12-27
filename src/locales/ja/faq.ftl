@@ -21,13 +21,9 @@ faq-agents-without-claude = Codex だけでも使えますが、会話の見出�
 faq-agents-more = <a href="/agents/">エージェントごとの違いを見る</a>
 
 faq-browser-question = ブラウザーでも使えますか？
-faq-browser-answer = 使えます。<code>http://&lt;Gasho サーバー&gt;:{ $webPort }</code> を開き、初回だけ登録コードを入力します。
-# { $browserOnly }: how many plugins the app does not show yet.
-# @until 4rtofl/Gasho.Epic#1678
-faq-browser-app-first = Gasho 本体の新機能は、アプリにだけ追加しています。{ $browserOnly ->
-        [0] { "" }
-       *[other] プラグインの多くは、まだブラウザーでだけ使えます。
-    }
+faq-browser-answer = 今は使えません。ブラウザー版の提供は終了したため、アプリを使ってください。
+# For those who had it installed.
+faq-browser-more = <a href="/docs/hub-setup/#以前のブラウザー版を止める">以前のブラウザー版（gasho-web）を止める手順を見る</a>
 
 faq-phone-question = スマートフォンから使えますか？
 # @until 4rtofl/Gasho.Epic#1660

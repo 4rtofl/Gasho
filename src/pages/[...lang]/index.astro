@@ -6,7 +6,6 @@
 import AgentsFigure from "../../components/home/AgentsFigure.astro";
 import AutomationsDay from "../../components/home/AutomationsDay.astro";
 import Dial from "../../components/home/Dial.astro";
-import InBrowser from "../../components/home/InBrowser.astro";
 import Introduction from "../../components/home/Introduction.astro";
 import KanbanBoard from "../../components/home/KanbanBoard.astro";
 import MachinesFigure from "../../components/home/MachinesFigure.astro";
@@ -14,7 +13,7 @@ import PluginMap from "../../components/home/PluginMap.astro";
 import ServerFigure from "../../components/home/ServerFigure.astro";
 import Stop from "../../components/home/Stop.astro";
 import { topics } from "../../components/home/topics.ts";
-import { browserOnly } from "../../components/plugins/catalog.ts";
+import { howMany, notYet } from "../../components/plugins/catalog.ts";
 import Rail from "../../components/Rail.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage, language, written } from "../../languages.ts";
@@ -23,7 +22,7 @@ import { html, text } from "../../texts.ts";
 
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
-const boardInApp = !browserOnly().some(({ id }) => id === "kanban");
+const boardComes = notYet().some(({ id }) => id === "kanban");
 ---
 
 <Page
@@ -67,15 +66,15 @@ const boardInApp = !browserOnly().some(({ id }) => id === "kanban");
 		<Stop topic="plugins">
 			<SectionHead links={[[text("home-plugins-link"), "/plugins/"]]}>
 				{text("home-plugins")}
-				<InBrowser slot="says" />
+				<Fragment slot="says">{howMany()}</Fragment>
 			</SectionHead>
 			<PluginMap slot="figure" />
 		</Stop>
 
 		<Stop topic="board">
-			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]} tags={["Beta"]} where={boardInApp ? undefined : "browser"}>
+			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]} tags={boardComes ? [] : ["Beta"]} coming={boardComes}>
 				{text("home-board")}{" "}
-				<Fragment slot="says">{text("home-board-says")}</Fragment>
+				<Fragment slot="says">{boardComes && text("home-board-not-yet")}{text("home-board-says")}</Fragment>
 			</SectionHead>
 			<KanbanBoard slot="figure" />
 		</Stop>

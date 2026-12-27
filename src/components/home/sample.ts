@@ -29,6 +29,16 @@ export const repositories = [
 
 export const worktrees = repositories.flatMap((repository) => repository.worktrees);
 
+/** The sessions of the first repository, as the plugin Session List Rewind has them in the sidebar, in place of the worktrees. */
+export const sessions = perLanguage(() => [
+	{ name: text("sample-login-error"), branch: "fix/login-error", busy: false },
+	{ name: text("sample-review"), branch: "fix/login-error", busy: false },
+	{ name: text("sample-readme"), branch: "docs/readme", busy: true },
+	{ name: text("sample-sign-up"), branch: "feat/sign-up", busy: true },
+	{ name: text("sample-update-deps"), branch: "chore/update-deps", busy: true },
+	{ name: text("sample-api-types"), branch: "refactor/api-types", busy: false },
+]);
+
 /** What starts sessions by itself. The introduction sets up the first one. */
 export const reactions = perLanguage(() => [
 	{ emoji: "👀", name: text("sample-review") },

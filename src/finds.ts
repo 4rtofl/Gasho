@@ -45,7 +45,7 @@ const inDocs = {
 	"gasho-hub": "/docs/cli/#gasho-hub-の管理",
 	port: `${troubles}port-7742-is-in-use`,
 	"7742": `${troubles}port-7742-is-in-use`,
-	"404": `${troubles}registration-failed-404-this-is-gasho-web`,
+	"404": `${troubles}registration-failed-404-`,
 };
 /** The same for the messages of トラブルシューティング. */
 const inMessages = {
@@ -58,7 +58,7 @@ const inMessages = {
 	遅い: "マシンの動作が遅い",
 	port: "port-7742-is-in-use",
 	"7742": "port-7742-is-in-use",
-	"404": "registration-failed-404-this-is-gasho-web",
+	"404": "registration-failed-404-",
 	"zsh: command not found: gasho-daemon": "command-not-found-gasho-daemon",
 	"1.131.0 に更新できませんでした。": "-に更新できませんでした",
 };

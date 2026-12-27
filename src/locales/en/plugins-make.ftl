@@ -5,6 +5,7 @@
 plugins-make-title = Make a plugin
 plugins-make-about = Make a plugin that adds buttons below the conversation for the prompts you send often, step by step from the code to the installation. It takes 2 files and { $lines } lines of code. There is also a prompt to have Claude make it.
 plugins-make-lead = In { $lines } lines of code, make a plugin that adds buttons below the conversation for the prompts you send often.
+plugins-make-typescript = The app doesn’t show screens made with these TypeScript steps. For the app, <a href="{ $guide }">write the screen in Rust</a>.
 plugins-make-needs = Do this on the machine where <a href="/docs/hub-setup/">you installed the Gasho server</a>. You need Node.js 24 or later and a GitHub account.
 plugins-make-by-hand = Make it yourself
 plugins-make-ask = Have Claude make it
@@ -24,8 +25,6 @@ plugins-make-button = Write the code for the buttons
 plugins-make-button-when = The component you pass to <code>conversationEnd</code> is shown at the bottom of the conversation. With <code>when</code>, it’s shown only while the agent is idle.
 plugins-make-install = Build it, and install it in Gasho
 plugins-make-install-done = It’s done when you see <code>built</code> and <code>linked</code>.
-plugins-make-install-see = Open a session in Gasho, and the buttons are below the conversation. They aren’t shown while the agent is working or waiting for you.
-plugins-make-install-see-in-browser = Open <code>http://127.0.0.1:{ $webPort }</code> in the browser and choose a session, and the buttons are below the conversation. If it asks for a registration code, <a href="/docs/hub-setup/#アプリとマシンを登録する">get one and enter it</a>. The buttons aren’t shown while the agent is working or waiting for you. They don’t show in the app yet.
 plugins-make-more = Add another button
 plugins-make-more-watch = Leave this command running, and the plugin is built every time you save.
 plugins-make-more-save = Add one prompt and save, and the open screen has three buttons.

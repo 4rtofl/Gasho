@@ -1873,7 +1873,7 @@ docs/getting-started.md#codex-だけで使う場合 7660e1bb 0be882ec
 docs/getting-started.md#次のステップ 17d5d7d9 9cbfee7b
 docs/hub-setup.md#gasho-サーバー ab1788c4 dbbd8bc7
 docs/hub-setup.md#インストールする 47008ca4 ca417b4d
-docs/hub-setup.md#vps-にインストールする 66142086 ebec576e
+docs/hub-setup.md#vps-にインストールする 66142086 f46f3c2f
 docs/hub-setup.md#アプリとマシンを登録する 032db639 38321704
 docs/hub-setup.md#接続に使用する-url 7819e024 66347dab
 docs/hub-setup.md#tailscale-で接続する 28388a7e 5a53ad51

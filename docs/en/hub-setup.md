@@ -31,7 +31,7 @@ On a VPS or another machine outside your LAN, set up Tailscale before you instal
 1. Connect that machine and your computer with steps 1 and 2 of [Connect with Tailscale](#connect-with-tailscale)
 2. On that machine, run `tailscale ip -4` to see its Tailscale address
 3. From your computer, connect once with `ssh <user>@<Tailscale address>`. If your provider gave you a key file, [set it up first](daemon-setup.md#set-up-an-ssh-key)
-4. Go on with the [steps on the download page](https://gasho.app/en/download/#installer), and with “+” in the installer, add what you connected to in step 3
+4. Continue with the [steps on the download page](https://gasho.app/en/download/#installer), and with “+” in the installer, add what you connected to in step 3
 
 ## Register apps and machines
 

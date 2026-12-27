@@ -14,8 +14,8 @@ interface Kind {
 	id: string;
 	/** The happening. */
 	name: string;
-	/** `asking` is HTML, and has its two lines apart with a <br>. */
-	choices: { name: string; asking: string; flags: string }[];
+	/** `asking` is HTML, and has its two lines apart with a <br>. `prompt` is for a condition that asks for something else than the others. */
+	choices: { name: string; asking: string; flags: string; prompt?: string }[];
 	/** In the command: its name, where it works, and what is sent. */
 	title: string;
 	folder: string;
@@ -48,6 +48,7 @@ const all = (): Kind[] => [
 				name: text("automations-review-approved"),
 				asking: html("automations-review-approved-text", { repository, author }),
 				flags: `--on review --author ${lead} --state approved --repo ${repository}`,
+				prompt: text("automations-review-approved-prompt", { number }),
 			},
 			{
 				name: text("automations-review-any"),
@@ -91,6 +92,7 @@ const all = (): Kind[] => [
 				name: text("automations-checks-success"),
 				asking: html("automations-checks-success-text", { repository }),
 				flags: `--on checks --conclusion success --repo ${repository}`,
+				prompt: text("automations-checks-success-prompt", { number }),
 			},
 		],
 		title: text("automations-checks-title"),
@@ -162,7 +164,7 @@ export const kinds = () =>
 		id,
 		name,
 		choices: choices.map(
-			({ name, asking, flags }): Choice => ({
+			({ name, asking, flags, prompt: own }): Choice => ({
 				name,
 				asking: asking.replace("<br>", "\n"),
 				command: [
@@ -171,7 +173,7 @@ export const kinds = () =>
 					// An option a line: a phone would break a longer one after its "--".
 					...flags.split(/ (?=--)/),
 					folder,
-					`--prompt '${prompt}'`,
+					`--prompt '${own ?? prompt}'`,
 				].join(" \\\n  "),
 			}),
 		),

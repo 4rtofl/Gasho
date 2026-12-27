@@ -36,6 +36,7 @@ const others: Record<string, string[]> = {
 		"CI が失敗したら修正するセッションを起動して",
 		"結果を result.md に書いて",
 		"このリポジトリの概要をまとめて。ファイルは変更しないで",
+		"マージ済みの worktree を、セッションごと片付けて",
 		"回答の 1 行目は ✅（完了）・⏳（途中）・❓（確認）のいずれかで始め、要点を短く書く",
 		"グラフにして",
 		"表にして",
@@ -181,7 +182,7 @@ export function wordings(app: { id: string; at: string; source: string }[]) {
 			if (isReasons && cell !== "---") for (const text of cell.split("・")) add(text, at, from, true);
 			isReasons = cell === "理由" || (isReasons && cell !== "");
 			for (const [, text = ""] of [...cell.matchAll(/`([^`]+)`/g), ...line.matchAll(/`([^`]+)` と表示/g)])
-				add(text.replace(/^[✓✗!] /, ""), at, from);
+				add(text.replace(/^[✓✗!] /, ""), at, from, /…|: /.test(text));
 		}
 	}
 	const excluded = new Set(Object.values(others).flat());

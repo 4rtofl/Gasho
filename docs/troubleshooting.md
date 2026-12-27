@@ -104,7 +104,7 @@ Gasho サーバーのマシンでは、`gasho-daemon` を `gasho-hub` に読み�
 
 登録コードは 10 分間有効で、1 回だけ使用できます。Gasho サーバーのマシンで `gasho-hub pair` を実行し、新しいコードを発行してください。
 
-コマンドで登録するときは、`registration failed (400): the code is wrong, used or expired` と表示されます。
+コマンドで登録するときは、`registration failed (400): …` と表示されます。「…」には `the code is wrong, used or expired` と表示されます。
 
 「試行が多すぎます。」と表示された場合は、数分待ってから入力してください。
 

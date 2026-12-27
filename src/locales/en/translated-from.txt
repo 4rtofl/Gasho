@@ -1949,7 +1949,7 @@ docs/troubleshooting.md#アプリが接続できない 297406e7 94c9df3a
 docs/troubleshooting.md#gasho-サーバーにつながりません 0665d0ed 72225d93
 docs/troubleshooting.md#自宅では接続できるが外出先からは接続できない 470b5f02 89ed4d8f
 docs/troubleshooting.md#この端末は登録されていません 5650c217 7713e378
-docs/troubleshooting.md#コードが正しくないか使用済みか期限が切れています a2914434 12fd91fc
+docs/troubleshooting.md#コードが正しくないか使用済みか期限が切れています 62103f8a a4b2cb0d
 docs/troubleshooting.md#接続先の-gasho-hub-が古すぎますこの-gpui-アプリが古すぎます aaa634c9 47a8fab3
 docs/troubleshooting.md#port-7742-is-in-use 045502ec 056e2164
 docs/troubleshooting.md#作業が止まった 9b9c3313 48105abf

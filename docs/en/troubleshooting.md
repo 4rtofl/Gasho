@@ -108,7 +108,7 @@ The registration was canceled, or the app is connected to a different Gasho serv
 
 A registration code is valid for 10 minutes and works only once. Run `gasho-hub pair` on the Gasho server’s machine to get a new one.
 
-When you register with a command, it says `registration failed (400): the code is wrong, used or expired`.
+When you register with a command, it says `registration failed (400): …`, with `the code is wrong, used or expired` in place of “…”.
 
 If it says 「試行が多すぎます。」 (too many attempts), wait a few minutes before you enter it again.
 

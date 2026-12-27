@@ -34,7 +34,7 @@ interface Props {
 	next: Doc | undefined;
 }
 const { doc, previous, next } = Astro.props;
-const { Content, headings } = await render(doc.entry);
+const { headings } = await render(doc.entry);
 /** The page around its pictures: `<!-- picture: screen -->` stands for one, on GitHub for nothing. */
 const [start = "", ...rest] = (doc.entry.rendered?.html ?? "").split(/<!-- picture: (\w+) -->/);
 const drawn = { answers: Answers, doctor: Doctor, messages: Messages, trouble: Trouble };
@@ -73,8 +73,7 @@ const trail = {
 
 		<div>
 			<article class="prose" id="content" tabindex="-1">
-				{pictures.length === 0 && <Content />}
-				{pictures.length > 0 && <Html html={start} />}
+				<Html html={start} />
 				{
 					pictures.map(({ Listed, Picture, list, after }) => (
 						<>

@@ -46,6 +46,7 @@ npm run translations  # 訳のない文と、日本語が変わった文の数�
 | Change log                                | `src/data/changelog.yaml`。書き方は「[Change log にバージョンを追加する](#change-log-にバージョンを追加する)」を参照                                                                                               |
 | プラグインの一覧と個別ページ              | 文は `src/locales/ja/plugins.ftl` と `plugins-<ID>.ftl`、許可と対応状況は `src/components/plugins/catalog.ts`、図は同じフォルダーにあるプラグインごとのフォルダー。使い方と設定は `docs/published-plugins.md`      |
 | アプリに対応したプラグイン                | `catalog.ts` の `inApp`。「[対応状況が変わったら](#対応状況が変わったら)」を参照                                                                                                                                   |
+| プラグインを作る手順のコード              | `samples/requests/`。`/plugins/make/` と `docs/plugins.md` は、このファイルを読んで表示する。変更すると、CI がビルドして確かめる。日本語の文は `plugins-make.ftl` と同じにする（違うとビルドが失敗する）           |
 | ヘッダーとフッターのメニューの名前        | `src/locales/ja/pages.ftl`。ページを追加した場合は、`src/components/site.ts`・`SiteMenu.astro`・`SiteFooter.astro` と、`src/data/published.txt` にも追加する                                                       |
 | 言語の一覧と訳                            | `src/locales/languages.json` と `src/locales/<言語>/`。書き方は「[訳を足す・直す](#訳を足す直す)」を参照                                                                                                           |
 | 配色（Dark と Light）・文字サイズ・ボタン | `src/styles/global.css`                                                                                                                                                                                            |
@@ -160,6 +161,7 @@ download-hub-done = <code>it answers on port { $hubPort }</code> と表示され
 - 「アプリの基本操作」では、最初に読む節を `##`、必要になったときに調べる節を最後の `##` の中の `###` に書きます。ページの目次も、この 2 つに分かれます
 - `<!-- picture: screen -->` のように書いた箇所に、`src/components/docs/` の図（`Screen.astro`・`Answers.astro`・`Trouble.astro` など）が表示されます。GitHub では表示されないため、図がなくても読める文章にします
 - 文の中にアプリのボタンのアイコンを出す箇所には、`<!-- icon: folder-plus -->` と書きます。使えるアイコンは `src/components/docs/Html.astro` に追加します。これも、アイコンがなくても読める文章にします
+- `<!-- sample: src/lib.rs -->` と書いた箇所に、`samples/requests/` のファイルの中身が表示されます。GitHub では表示されないため、ファイルへのリンクも書きます
 - クイックスタートの手順の番号と名前は、ダウンロードのページと同じにします。違う場合は、ビルドが失敗します（`src/sentences.ts`）
 - コードは 1 行 70 文字以内にします。コマンドの説明は、行の右側ではなく上の行に `#` で書きます。スマートフォンの幅では、右側の説明が次の行に折り返されるためです
 
@@ -236,6 +238,7 @@ v1.122:
 | LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`               | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`   | Gasho.Senju の `core/src/record.rs`                                                    |
 | エージェントごとの対応表（1.137）                           | `docs/agents.md`・`agents/Differences.astro`                 | Gasho.Daemon と Gasho.GPUI のコード                                                    |
+| 見本をビルドする Rust のバージョン                          | `.github/workflows/ci.yml`                                   | Gasho.Plugins の `rust-toolchain.toml`                                                 |
 | アプリを更新する手順（1.130）                               | `docs/usage.md`・`docs/troubleshooting.md`                   | Gasho.GPUI の「端末」の画面（`src/ui/app_update.rs`・`src/ui/devices.rs`）             |
 | メッセージと対処法（1.128）                                 | `docs/troubleshooting.md`・`docs/Trouble.astro`              | Gasho.GPUI・Gasho.Daemon・Gasho.Hub のコード。画面の文言が変わったら、見出しも変更する |
 | 最初の映像で配色を変える操作（1.137）                       | `window/scenes.ts`・`plugins/kit/Settings.astro`             | Gasho.GPUI の「設定」の「表示」の画面                                                  |

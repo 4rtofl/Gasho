@@ -1,0 +1,15 @@
+{
+  "id": "requests",
+  "name": "いつもの指示",
+  "version": "0.1.0",
+  "description": "よく使う指示のボタンを会話の下に表示する",
+  "api": "2.2",
+  "permissions": ["session.input"],
+  "wasm": {
+    "api": "2.2",
+    "daemon": "daemon.wasm",
+    "contributes": {
+      "conversationEnd": [{ "id": "buttons" }]
+    }
+  }
+}

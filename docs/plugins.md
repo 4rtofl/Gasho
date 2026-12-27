@@ -28,7 +28,7 @@ TypeScript で作成されたプラグインは、Gasho と同じ権限で動作
 - 画面側の処理は、指示の送信や権限の確認への回答を含め、Gasho の画面でできるすべての操作を実行できます
 - マシン側の処理は、エージェントを実行するすべてのマシンで、`gasho-daemon` と同じユーザーとして動作します。そのユーザーのファイルを読み書きしたり、コマンドを実行したりできます
 
-画面に表示される権限の一覧は、プラグインが行う操作を示すもので、TypeScript の処理は一覧にない操作も実行できます。[Rust で作成されたマシン側の処理](#rust-で作るapi-2x)は、権限のない操作を実行できません。
+画面に表示される権限の一覧は、プラグインが行う操作を示すもので、TypeScript の処理は一覧にない操作も実行できます。[Rust で作成されたマシン側の処理](#マシン側で使える-api)は、権限のない操作を実行できません。
 
 | 権限 | 内容 |
 | --- | --- |
@@ -51,202 +51,91 @@ TypeScript で作成されたプラグインは、Gasho と同じ権限で動作
 
 ## プラグインを作る
 
-この手順は TypeScript 用で、作った画面はアプリには表示されません。アプリに表示する画面は、[Rust で作ります](#rust-で作るapi-2x)。
+プラグインは Rust で書き、WebAssembly にビルドします。ここで作るのは、よく使う指示のボタンを会話の下に表示するプラグインです。出来上がりを図で見ながら進める場合は、[プラグインを作る](https://gasho.app/plugins/make/)のページをご覧ください。
 
-プラグインの処理は、Gasho の画面で動作する「画面側」と、エージェントを実行するマシンで動作する「マシン側」に分かれています。初めて作る場合は、押すと指示を送るボタンを画面側の処理だけで作る[入門ページ](https://gasho.app/plugins/make/)がおすすめです。このページでは、マシン側の処理も使うプラグインを作ります。
-
-作成するのは、セッションのフォルダーにある未コミットの変更を表示するプラグインです。セッションのヘッダーに「変更」ボタンを追加し、押すと右のパネルにファイルの一覧を表示します。
+[Gasho サーバーをインストールした](hub-setup.md)マシンで進めます。[Rust](https://rust-lang.org/ja/tools/install/) 1.100 以上が必要です。
 
 ### 1. SDK をインストールする
 
-Node.js 24 以上が必要です。SDK は GitHub Packages で公開しており、公開パッケージのインストールにも GitHub のトークンが必要です。`read:packages` の権限だけを付けた [personal access token（classic）](https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)を作成し、`<トークン>` を置き換えて実行します。
+Rust のコードを WebAssembly にビルドできるようにし、フォルダーを作ります。
 
 ```sh
-npm config set @4rtofl:registry https://npm.pkg.github.com
-npm config set //npm.pkg.github.com/:_authToken "<トークン>"
+rustup target add wasm32-wasip3
+cargo new --lib requests && cd requests
 ```
 
-トークンは `~/.npmrc` に保存されます。GitHub Packages のトークンを設定済みの場合は、上書きされます。
+[`Cargo.toml`](https://github.com/4rtofl/Gasho/blob/main/samples/requests/Cargo.toml) を次の内容に書き換えます。SDK の `gasho-plugin` は crates.io ではなく GitHub で公開しており、最初にビルドするときにダウンロードされます。
 
-GitHub CLI にログインしている場合は、トークンを作成せずに次の方法でも設定できます。ただし、`~/.npmrc` に保存されるのは GitHub CLI が使用しているトークンで、リポジトリの読み書きなど、GitHub CLI に許可した権限をすべて持っています。
+<!-- sample: Cargo.toml -->
 
-```sh
-gh auth refresh -s read:packages
-npm config set @4rtofl:registry https://npm.pkg.github.com
-npm config set //npm.pkg.github.com/:_authToken "$(gh auth token)"
-```
-
-フォルダーを作成し、SDK とアイコンのパッケージをインストールします。
-
-```sh
-mkdir changes && cd changes
-npm init -y
-npm install -D @gasho/plugin-sdk@npm:@4rtofl/gasho-plugin-sdk@^1
-npm install -D lucide-react
-```
-
-`E401` または `E403` のエラーになる場合は、トークンに `read:packages` の権限があるか確認してください。
+`features` には、[追加する場所](#画面に追加できる場所)に合わせて `daemon` か `hub` を指定します。
 
 ### 2. gasho-plugin.json を作成する
 
-プラグインの名前や構成を `gasho-plugin.json` に記述します。
+`Cargo.toml` と同じフォルダーに、[`gasho-plugin.json`](https://github.com/4rtofl/Gasho/blob/main/samples/requests/gasho-plugin.json) を作成します。
 
-```json
-{
-  "id": "changes",
-  "name": "変更",
-  "version": "0.1.0",
-  "description": "セッションのフォルダーの未コミットの変更を表示する",
-  "genre": "integration",
-  "api": "1.3",
-  "web": { "js": "web.js" },
-  "daemon": { "js": "daemon.js" },
-  "methods": { "list": { "kind": "read" } }
-}
-```
+<!-- sample: gasho-plugin.json -->
 
-- **`genre`**：プラグインの一覧での分類です。`integration`（連携）・`workflow`（作業の管理）・`monitoring`（監視）・`appearance`（見た目）・`devtools`（開発ツール）・`theme`（テーマ）・`other`（その他）から 1 つ選択します
-- **`api`**：使用する機能に対応した、プラグイン API の[バージョン](#画面に追加できる場所)です
-- **`web`・`daemon`**：画面側とマシン側の、ビルドで `dist/` に作られるファイルの名前です
-- **`permissions`**：指示の送信やセッションの起動など、[権限が必要な操作](#プラグインの権限)を行う場合に追加します（例：`"permissions": ["session.input", "session.launch"]`）。このプラグインは読み取りだけを行うため、不要です
+- **`id`**：英小文字で始まり、英小文字・数字・`-` で書いた 2〜32 文字の名前です
+- **`api`**：プラグイン API のバージョンです。`wasm` の中の `api` と同じ値にします
+- **`permissions`**：指示の送信やセッションの起動など、[権限が必要な操作](#プラグインの権限)を行う場合に書きます。`process` から下の権限は、`wasm` の中に `permissions` を追加して書きます
+- **`daemon`**：ビルドしたファイルの名前です
+- **`contributes`**：[画面に追加する場所](#画面に追加できる場所)と、そこに表示する画面の `id` です
 
-### 3. マシン側の処理を書く
+### 3. ボタンのコードを書く
 
-`src/daemon/index.ts` に、画面から呼び出すメソッドを記述します。2 つ目の引数の `session` は、画面で開いているセッションを表します。
+[`src/lib.rs`](https://github.com/4rtofl/Gasho/blob/main/samples/requests/src/lib.rs) を次の内容に書き換えます。
 
-```ts
-import {
-  defineDaemonPlugin,
-  PluginError,
-} from "@gasho/plugin-sdk/daemon";
+<!-- sample: src/lib.rs -->
 
-export default defineDaemonPlugin({
-  methods: {
-    async list(_params, { exec, session }) {
-      if (!session) throw new PluginError("セッションを開いてください。");
-      const args = ["status", "--porcelain"];
-      const { stdout } = await exec("git", args, { cwd: session.cwd });
-      return stdout.split("\n").filter((line) => line !== "");
-    },
-  },
-});
-```
+- **`render`**：表示する画面を返します。`t.button` の 1 つ目の引数はボタンの名前、2 つ目は、押したときに `handle` に渡される文字列です
+- **`handle`**：ボタンを押すと呼び出され、開いているセッションに指示を送ります。エージェントの作業中に送った指示は、現在の手順の後か、作業の完了後に届きます
 
-### 4. 画面側の処理を書く
+### 4. ビルドして Gasho にインストールする
 
-`src/web/index.tsx` に、パネルとボタンを順に記述します。まず、パネルの内容です。`useRequest` で手順 3 の `list` を呼び出し、返された行を一覧で表示します。
-
-```tsx
-import {
-  definePlugin,
-  Panel,
-  type PanelProps,
-  useRequest,
-} from "@gasho/plugin-sdk";
-import { FileDiff } from "lucide-react";
-
-function Changes({ machine, session }: PanelProps) {
-  const { data, error } = useRequest<string[]>({
-    machine: machine.id,
-    sessionId: session.sessionId,
-    method: "list",
-  });
-  return (
-    <Panel title="未コミットの変更">
-      {error ?? (
-        <ul>
-          {data?.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-```
-
-続けて、同じファイルにヘッダーのボタンを記述します。`panel` の `id` と `sessionPanels` のキーを一致させると、ボタンを押したときに対応するパネルが開きます。
-
-```tsx
-export default definePlugin({
-  sessionHeader: [
-    {
-      id: "changes",
-      label: "変更",
-      icon: FileDiff,
-      when: ({ daemon }) => daemon.ready,
-      panel: { id: "changes" },
-    },
-  ],
-  sessionPanels: { changes: Changes },
-});
-```
-
-エディターに型エラーが表示される場合は、`npm install -D @types/react` を実行し、`jsx` を `react-jsx` にした `tsconfig.json` を追加します。
-
-### 5. ビルドして Gasho にインストールする
-
-Gasho サーバーをインストールしたマシンで、次のコマンドを実行します。`--link` を付けると、ビルドした `dist/` をコピーせずに直接参照します。
+ビルドしたファイルと `gasho-plugin.json` を `dist/` にコピーし、インストールします。`--link` を付けると、Gasho は `dist/` を直接参照します。
 
 ```sh
-npx gasho-plugin build
+cargo build --release --target wasm32-wasip3
+mkdir -p dist && cp gasho-plugin.json dist/
+cp target/wasm32-wasip3/release/requests.wasm dist/daemon.wasm
 gasho-hub plugin add --link dist
 ```
 
-開発中は `npx gasho-plugin build --watch` を実行しておくと、ファイルを保存するたびにビルドされ、マシン側の処理に反映されます。
+コードを変更したときは、ビルドと `daemon.wasm` のコピーをもう一度実行すると、開いている画面に反映されます。`gasho-plugin.json` を変更したときは、このファイルもコピーし直してください。
 
 ## 画面に追加できる場所
 
-`definePlugin` に指定できる項目は、次のとおりです。
+`contributes` に指定できる項目は、次のとおりです。
 
-| 項目 | 表示される場所 |
-| --- | --- |
-| `sidebar`・`pages` | サイドバーの項目と、押すと開くページ |
-| `pagePanels` | 上記のページの右のパネル |
-| `homeTiles` | ホームのタイル |
-| `sessionHeader`・`sessionPanels` | セッションのヘッダーの項目と、右のパネル |
-| `worktreeTabs`・`worktreeViews` | セッションと並ぶタブと、その内容 |
-| `conversationEnd`・`replyCardEnd` | 会話の末尾と、最新の回答の下 |
-| `answerSelection` | 回答の中で選択した文の下 |
-| `composerFooter`・`sessionFooter` | 入力欄の下の行と、画面の一番下の行 |
-| `sessionList`・`worktreeGroupings` | サイドバーの一覧と、そのグループ分け |
-| `fileViewers`・`attachmentViewers` | ファイルと添付ファイルの表示 |
-| `settings` | 設定画面 |
+| 項目 | 表示される場所 | `features` |
+| --- | --- | --- |
+| `conversationEnd`・`replyCardEnd` | 会話の末尾と、最新の回答の下 | `daemon` |
+| `answerSelection` | 回答の中で選択した文の下 | `daemon` |
+| `sessionHeader`・`sessionPanel` | セッションのヘッダーのボタンと、右のパネル | `daemon` |
+| `worktreeTabs`・`worktreeView` | セッションと並ぶタブと、その内容 | `daemon` |
+| `page`・`pagePanel` | サイドバーから開くページと、その右のパネル | `hub` |
+| `homeTile` | ホームのタイル | `hub` |
+| `sessionCategories` | サイドバーのセッションの一覧 | `hub` |
+| `settings` | プラグインの設定画面 | `hub` |
 
-会話・入力欄・ターミナル・Markdown の表示には、SDK のコンポーネントを使えます。作りたいものに近い[公開中のプラグインのコード](https://github.com/4rtofl/Gasho.Plugins)も参考になります。右のパネルを作る場合は Git、サイドバーから開くページを作る場合はカンバンが近い例です。
+`daemon` の処理はエージェントを実行するマシンで、`hub` の処理は Gasho サーバーで動作します。`hub` の場合は、コードの `DaemonPlugin` と `daemon_plugin!` を `HubPlugin` と `hub_plugin!` に置き換え、`gasho-plugin.json` の `daemon` を `"hub": "hub.wasm"` にします。
 
-各項目の型と、その項目に必要な API のバージョンは、[SDK の型定義](https://github.com/4rtofl/Gasho.Web/blob/main/packages/plugin-sdk/src/index.ts)に記載しています。`gasho-plugin.json` の `api` には、使用した項目に必要なバージョンのうち、最も新しいものを指定してください。
+ボタン以外の部品と、各項目の書き方は、[Gasho.Plugins の開発の資料](https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md#rust-で書くプラグインの-api-2x)にまとめています。コードの例には、すべての部品を使った[見本](https://github.com/4rtofl/Gasho.Plugins/tree/main/sdk/gallery)と、[Session List Rewind](https://github.com/4rtofl/Gasho.Plugins/tree/main/session-list-rewind) があります。
 
 ## マシン側で使える API
 
-メソッドは、画面から渡された引数と `ctx` を受け取ります。
+`daemon` の処理では、コマンドの実行、GitHub の読み書き、Git リポジトリのファイルの読み取り、セッションの起動や会話の読み取りができます。それぞれに[権限](#プラグインの権限)が必要です。`process` の権限でコマンドを実行する場合は、コマンドの名前を `wasm` の中の `commands` に書きます。
 
-| 名前 | 用途 |
-| --- | --- |
-| `ctx.session` | 画面で開いているセッション。フォルダー（`cwd`）や、フォルダー内のリポジトリ（`repo()`）を取得できる |
-| `ctx.exec(command, args)` | コマンドを実行する。初期設定の上限は 30 秒・8 MB で、変更できる |
-| `ctx.github.read`・`ctx.github.write` | GitHub CLI を実行する。`write` を使用できるのは、`methods` の `kind` を `write` にしたメソッドだけ |
-| `ctx.settings` | 設定の値 |
-| `ctx.dataDir` | プラグイン専用のフォルダー。更新やアンインストールの後も残る |
-| `ctx.emit(topic, data)` | 画面にイベントを送る。画面側では `useEvent` で受け取る |
+権限なしで読み書きできるのは、プラグイン専用のフォルダーだけです。ネットワークには接続できません。
 
-- 引数は画面から渡されるため、使用する前に検証してください
-- `PluginError` のメッセージは、そのまま画面に表示されます。ほかのエラーでは「処理に失敗しました。」と表示され、詳細は `gasho-daemon` のログに記録されます
-- 呼び出しの有無にかかわらず動作させる処理は、`start(ctx)` で開始し、`stop()` で終了します
+関数の一覧は、[開発の資料](https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md#rust-で書くプラグインの-api-2x)の「SDK」に記載しています。
 
 ## 設定画面とテーマ
 
 設定画面は、`gasho-plugin.json` に記述するだけで追加できます。`settings` に、項目ごとの `type`（`boolean`・`number`・`string`・`select`）・`scope`・`default`・`label` を記述すると、設定画面に入力欄が表示されます。`scope` を `server` にすると、すべての端末で同じ値を使用します。
 
 自作したテーマは、アプリの配色には反映されません。アプリの配色は、[「設定」の「表示」](usage.md#設定を変更する)にある 3 つのテーマから選択します。
-
-## Rust で作る（API 2.x）
-
-プラグインは Rust でも作成でき、WebAssembly として実行されます。この方式は開発中です。エージェントを実行するマシン・Gasho サーバー・アプリで動作する処理を作成できますが、アプリに画面を表示できるのは、会話の横のパネルや、サイドバーから開くページなど、決められた場所だけです。
-
-TypeScript のプラグインと異なり、実行できる操作が制限されています。自由に読み書きできるのはプラグイン専用のフォルダーだけで、ネットワークには接続できません。コマンドの実行や、リポジトリのファイル・GitHub・会話の読み取りには、`gasho-plugin.json` の `wasm` の `permissions` に[権限](#プラグインの権限)を記述します。
-
-作成方法は、[Gasho.Plugins の開発の資料](https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md#rust-で書くプラグインの-api-2x)をご覧ください。
 
 ## 作成したプラグインを使う・配布する
 

@@ -1,9 +1,10 @@
 version = 1
 
-# Files that cannot hold a comment.
+# Files that cannot hold a comment, and those of samples/, which the pages show whole.
 [[annotations]]
 path = [
   "**/*.json",
+  "samples/**",
   "public/*.jpg",
   "src/styles/grain.png",
 ]

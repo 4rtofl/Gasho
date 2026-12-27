@@ -316,6 +316,3 @@ export const howMany = () => {
 	if (left === 0) return text("home-plugins-all", { all });
 	return text("home-plugins-some", { inApp: all - left, all });
 };
-/** How to write one whose screen the app shows: 「Rust で書く」 of Gasho.Plugins. /plugins/make/ and docs/plugins.md are about TypeScript still. */
-export const inRust =
-	"https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md#rust-%E3%81%A7%E6%9B%B8%E3%81%8F%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%AE-api-2x";

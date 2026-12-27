@@ -2,42 +2,39 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-### プラグインを作る (/plugins/make/). The code of the steps is in components/plugins/make/sample.ts.
+### プラグインを作る (/plugins/make/). The code of the steps is in samples/requests/, and the commands in
+### components/plugins/make/sample.ts.
 
 plugins-make-title = プラグインを作る
-plugins-make-about = よく使う指示のボタンを会話の下に表示するプラグインを、作るところからインストールするところまで順に説明します。必要なファイルは 2 つ、コードは { $lines } 行です。Claude に作ってもらうときの指示も載せています。
-plugins-make-lead = よく使う指示のボタンを会話の下に表示するプラグインを、{ $lines } 行のコードで作ります。
-# Under it, before anything else: the app shows only the screens that are in Rust. { $guide }: the address of how to write one.
-# @until 4rtofl/Gasho.Epic#1702
-plugins-make-typescript = この手順（TypeScript）で作った画面は、アプリには表示されません。アプリに表示する画面は、<a href="{ $guide }">Rust で書きます</a>。
-plugins-make-needs = <a href="/docs/hub-setup/">Gasho サーバーをインストールした</a>マシンで進めます。Node.js 24 以上と GitHub のアカウントが必要です。
+plugins-make-about = よく使う指示のボタンを会話の下に表示するプラグインを、Rust のコードを書くところからインストールするところまで順に説明します。必要なファイルは 3 つ、コードは { $lines } 行です。Claude に作ってもらうときの指示も載せています。
+plugins-make-lead = よく使う指示のボタンを会話の下に表示するプラグインを、{ $lines } 行の Rust のコードで作ります。
+plugins-make-needs = <a href="/docs/hub-setup/">Gasho サーバーをインストールした</a>マシンで進めます。<a href="https://rust-lang.org/ja/tools/install/">Rust</a> { $rust } 以上が必要です。
 plugins-make-by-hand = 自分で作る
 # The link to the section below the steps, and its heading.
 plugins-make-ask = Claude に作ってもらう
 
 # What is to be seen in the film, for those who do not see it.
-plugins-make-film = 左側でプラグインのコードを書いてビルドし、コマンドを 1 つ実行すると、右側の Gasho の会話の下に、指示のボタンが 2 つ表示される。ボタンを押すと、指示がそのまま送信される。コードに 1 つ追加して保存すると、ボタンが 3 つに増える
-plugins-make-film-write = よく使う指示を配列に書く
+plugins-make-film = 左側でプラグインのコードを書いてビルドし、インストールすると、右側の Gasho の会話の下に、指示のボタンが 2 つ表示される。ボタンを押すと、指示がそのまま送信される。コードに 1 つ追加してもう一度ビルドすると、ボタンが 3 つに増える
+plugins-make-film-write = よく使う指示をコードに書く
 plugins-make-film-install = ビルドして Gasho にインストールする
-plugins-make-film-save = 保存するとすぐに反映される
+plugins-make-film-again = もう一度ビルドすると、すぐに反映される
 
 ## The steps
 
-plugins-make-sdk = SDK をインストールする
-plugins-make-sdk-token = SDK の取得には、GitHub のトークンが必要です。<code>read:packages</code> の権限だけを付けた <a href="https://docs.github.com/ja/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token（classic）</a>を作り、<code>&lt;トークン&gt;</code> を置き換えて実行します。
-plugins-make-sdk-saved = トークンは <code>~/.npmrc</code> に保存され、設定済みの GitHub Packages のトークンは上書きされます。<a href="/docs/plugins/#1-sdk-をインストールする">GitHub CLI のトークンを使う方法と、エラーの対処を見る</a>
-plugins-make-sdk-folder = フォルダーを作り、SDK をインストールします。
+plugins-make-sdk = フォルダーを作り、SDK を追加する
+plugins-make-sdk-folder = Rust のコードをプラグインの形式（WebAssembly）にビルドできるようにし、フォルダーを作ります。
+plugins-make-sdk-add = <code>Cargo.toml</code> を次の内容に書き換えます。SDK は、最初にビルドするときにダウンロードされます。
 plugins-make-manifest = 名前と使う権限を書く
-plugins-make-manifest-permission = ボタンから指示を送るので、<code>permissions</code> に <code>session.input</code> を書きます。<a href="/docs/plugins/#2-gasho-pluginjson-を作成する">ほかの項目の意味を見る</a>
+plugins-make-manifest-permission = <code>Cargo.toml</code> と同じフォルダーに作ります。ボタンから指示を送るので、<code>permissions</code> に <code>session.input</code> を書きます。<a href="/docs/plugins/#2-gasho-pluginjson-を作成する">ほかの項目の意味を見る</a>
 plugins-make-button = ボタンのコードを書く
-plugins-make-button-when = <code>conversationEnd</code> に渡したコンポーネントが、会話の一番下に表示されます。<code>when</code> で、エージェントの待機中だけ表示するようにしています。
+plugins-make-button-when = <code>src/lib.rs</code> を次の内容に書き換えます。<code>render</code> が会話の一番下に表示するボタンを作り、ボタンを押すと <code>handle</code> が指示を送ります。
 plugins-make-install = ビルドして Gasho にインストールする
-plugins-make-install-done = <code>built</code> と <code>linked</code> が表示されれば完了です。
+plugins-make-install-done = <code>linked</code> が表示されれば完了です。初回は SDK もビルドするため、時間がかかります。
 plugins-make-more = ボタンを増やす
-plugins-make-more-watch = 次のコマンドを実行したままにすると、保存するたびに自動でビルドされます。
-plugins-make-more-save = 指示を 1 つ追加して保存すると、開いている画面のボタンが 3 つに増えます。
+plugins-make-more-line = <code>REQUESTS</code> に指示を 1 行追加します。
+plugins-make-more-again = もう一度ビルドしてコピーすると、開いている画面のボタンが 3 つに増えます。
 plugins-make-after = アンインストールするには、<code>gasho-hub plugin remove requests</code> を実行します。
-plugins-make-next = マシンのファイルやコマンドも使うプラグインを作る
+plugins-make-next = ほかの場所に表示する方法と、使える機能を見る
 
 # The screen beside the steps, as it is before them and after some of them.
 plugins-make-screen = Gasho の会話の下に、ボタンが { $count } つ表示されている
@@ -50,7 +47,7 @@ plugins-make-screen-three = 手順 5 のあと
 plugins-make-ask-says = 手順 1 のフォルダーで Claude Code のセッションを始め、下の指示を作りたいものに合わせて書き換えて送ります。
 plugins-make-ask-code = 公開中のプラグインのコードを見る
 
-## The plugin itself (components/plugins/make/sample.ts): what is Japanese in the code that the steps show
+## The plugin itself: what is Japanese in the files of samples/requests/. They have to say the same
 
 plugins-make-plugin = いつもの指示
 plugins-make-plugin-does = よく使う指示のボタンを会話の下に表示する
@@ -58,20 +55,19 @@ plugins-make-plugin-does = よく使う指示のボタンを会話の下に表�
 plugins-make-request-test = テストを実行して
 plugins-make-request-changes = 変更点を説明して
 plugins-make-request-commit = コミットして
-# What stands in the command where the token goes.
-plugins-make-token = トークン
 
 ## What Claude is asked to make, line by line
 
 plugins-make-wish = Gasho のプラグインを、このフォルダーに作ってください。
-plugins-make-wish-does = 作るもの：よく使う指示のボタンを会話の下に表示する。押すと、開いているセッションに指示を送る。エージェントの作業中は表示しない。
+plugins-make-wish-does = 作るもの：よく使う指示のボタンを会話の下に表示する。押すと、開いているセッションに指示を送る。
 plugins-make-wish-buttons = ボタンにする指示：「{ $first }」「{ $second }」「{ $third }」
 plugins-make-wish-read = 最初に読む資料：
-plugins-make-wish-read-types = node_modules/@gasho/plugin-sdk/lib/index.d.ts （画面に追加できる場所と、使える関数の型定義）
-plugins-make-wish-read-docs = https://gasho.app/docs/plugins/ （作り方と、gasho-plugin.json の書き方）
-plugins-make-wish-read-code = https://github.com/4rtofl/Gasho.Plugins/tree/main/ok （似た機能を持つプラグインのコード）
-plugins-make-wish-manifest = gasho-plugin.json の api には、使った場所と関数に必要なバージョンのうち、最も新しいものを書いてください。permissions には、使う権限だけを書いてください。
-plugins-make-wish-install = npx gasho-plugin build が成功したら、gasho-hub plugin add --link dist でインストールしてください。
+plugins-make-wish-read-docs = https://gasho.app/docs/plugins.md （小さいプラグインの完成したコードと、インストールまでの手順）
+plugins-make-wish-read-guide = https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md （「Rust で書く」に、SDK の関数・画面の部品・表示できる場所）
+plugins-make-wish-read-parts = https://github.com/4rtofl/Gasho.Plugins/tree/main/sdk/gallery （部品をすべて使った見本）
+plugins-make-wish-read-code = https://github.com/4rtofl/Gasho.Plugins/tree/main/session-list-rewind （公開中のプラグインの、短いコード）
+plugins-make-wish-manifest = gasho-plugin.json の permissions には、使う権限だけを書いてください。
+plugins-make-wish-install = ビルドに成功したら、gasho-plugin.json と daemon.wasm を dist/ にコピーし、gasho-hub plugin add --link dist でインストールしてください。
 
 ## The conversation that the buttons are below, in the film and beside the steps
 

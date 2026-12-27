@@ -4,6 +4,7 @@
 
 import type { APIRoute } from "astro";
 import { docs } from "../../components/docs/pages.ts";
+import { file, isFile, kinds } from "../../components/plugins/make/sample.ts";
 import { inWritten } from "../../languages.ts";
 import { text } from "../../texts.ts";
 
@@ -14,6 +15,9 @@ export const getStaticPaths = inWritten(async () =>
 			props: {
 				body: (entry.body ?? "")
 					.replace(/<!-- picture: .+? -->/g, text("docs-picture", { href: `https://gasho.app${href}` }))
+					.replace(/<!-- sample: (.+?) -->/g, (mark, name) =>
+						isFile(name) ? `\`\`\`${kinds[name]}\n${file(name)}\n\`\`\`` : mark,
+					)
 					.replace(/<!--.*?-->\n*/gs, ""),
 			},
 		})),

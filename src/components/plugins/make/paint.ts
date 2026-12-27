@@ -8,5 +8,6 @@ const entities: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;
 export const paint = (line: string) =>
 	line
 		.replace(/[<>&]/g, (sign) => entities[sign] ?? sign)
-		.replace(/"[^"]*"/g, "<u>$&</u>")
-		.replace(/^( *)(import|const|function|return|export default)\b/, "$1<s>$2</s>");
+		.replace(/("[^"]*")|\b(?:async|const|else|fn|for|impl|let|return|struct|type|use)\b/g, (part, string) =>
+			string ? `<u>${part}</u>` : `<s>${part}</s>`,
+		);

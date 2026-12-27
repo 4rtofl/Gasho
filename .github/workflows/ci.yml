@@ -31,3 +31,25 @@ jobs:
       - run: npm run build
       # Cloudflare へのデプロイは main に入ってから動く。設定の誤りは、その前に見つける
       - run: npx wrangler deploy --dry-run
+
+  # プラグインの見本（samples/）を、サイトに載せている手順のとおりにビルドする。見本かこのファイルが変わったときだけ
+  samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # 1 つ前の commit と比べる。PR では、取り込み先の main になる
+          fetch-depth: 2
+      - id: changed
+        run: git diff --quiet HEAD^1 HEAD -- samples .github/workflows/ci.yml || echo "yes=true" >> "$GITHUB_OUTPUT"
+      # Rust の版は、Gasho.Plugins の rust-toolchain.toml と同じにする
+      - if: steps.changed.outputs.yes
+        run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-wasip3
+      - if: steps.changed.outputs.yes
+        working-directory: samples/requests
+        run: |
+          cargo +1.100.1 build --release --target wasm32-wasip3
+          mkdir -p dist && cp gasho-plugin.json dist/
+          cp target/wasm32-wasip3/release/requests.wasm dist/daemon.wasm

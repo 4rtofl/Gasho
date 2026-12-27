@@ -3,33 +3,31 @@
 # SPDX-License-Identifier: MPL-2.0
 
 plugins-make-title = Make a plugin
-plugins-make-about = Make a plugin that adds buttons below the conversation for the prompts you send often, step by step from the code to the installation. It takes 2 files and { $lines } lines of code. There is also a prompt to have Claude make it.
-plugins-make-lead = In { $lines } lines of code, make a plugin that adds buttons below the conversation for the prompts you send often.
-plugins-make-typescript = The app doesn’t show screens made with these TypeScript steps. For the app, <a href="{ $guide }">write the screen in Rust</a>.
-plugins-make-needs = Do this on the machine where <a href="/docs/hub-setup/">you installed the Gasho server</a>. You need Node.js 24 or later and a GitHub account.
+plugins-make-about = Make a plugin that adds buttons below the conversation for the prompts you send often, step by step from the Rust code to the installation. It takes 3 files and { $lines } lines of code. There is also a prompt to have Claude make it.
+plugins-make-lead = In { $lines } lines of Rust, make a plugin that adds buttons below the conversation for the prompts you send often.
+plugins-make-needs = Do this on the machine where <a href="/docs/hub-setup/">you installed the Gasho server</a>. You need <a href="https://rust-lang.org/tools/install/">Rust</a> { $rust } or later.
 plugins-make-by-hand = Make it yourself
 plugins-make-ask = Have Claude make it
 
-plugins-make-film = On the left, the code of the plugin is written and built, and after one command, two buttons with prompts appear below the conversation in Gasho on the right. Clicking a button sends its prompt. After one more is added to the code and saved, there are three buttons
-plugins-make-film-write = List your usual prompts in an array
+plugins-make-film = On the left, the code of the plugin is written, built, and installed, and two buttons with prompts appear below the conversation in Gasho on the right. Clicking a button sends its prompt. After one more is added to the code and it’s built again, there are three buttons
+plugins-make-film-write = Put your usual prompts in the code
 plugins-make-film-install = Build it, and install it in Gasho
-plugins-make-film-save = It updates as soon as you save
+plugins-make-film-again = Build it again, and it updates right away
 
-plugins-make-sdk = Install the SDK
-plugins-make-sdk-token = You need a GitHub token to download the SDK. Create a <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry" target="_blank" rel="noopener">personal access token (classic)</a> with only the <code>read:packages</code> scope, put it in place of <code>&lt;token&gt;</code>, and run this.
-plugins-make-sdk-saved = The token is saved in <code>~/.npmrc</code>, and replaces any GitHub Packages token already there. <a href="/docs/plugins/#1-sdk-をインストールする">See how to use your GitHub CLI token, and how to fix errors</a>
-plugins-make-sdk-folder = Make a folder, and install the SDK.
+plugins-make-sdk = Make a folder, and add the SDK
+plugins-make-sdk-folder = Set up Rust to build WebAssembly, the format of the plugins, and make a folder.
+plugins-make-sdk-add = Replace what’s in <code>Cargo.toml</code> with this. The SDK is downloaded when you build for the first time.
 plugins-make-manifest = Set its name and permissions
-plugins-make-manifest-permission = The buttons send prompts, so add <code>session.input</code> to <code>permissions</code>. <a href="/docs/plugins/#2-gasho-pluginjson-を作成する">See what the other fields mean</a>
+plugins-make-manifest-permission = Create this in the same folder as <code>Cargo.toml</code>. The buttons send prompts, so add <code>session.input</code> to <code>permissions</code>. <a href="/docs/plugins/#2-gasho-pluginjson-を作成する">See what the other fields mean</a>
 plugins-make-button = Write the code for the buttons
-plugins-make-button-when = The component you pass to <code>conversationEnd</code> is shown at the bottom of the conversation. With <code>when</code>, it’s shown only while the agent is idle.
+plugins-make-button-when = Replace what’s in <code>src/lib.rs</code> with this. <code>render</code> makes the buttons at the bottom of the conversation, and when you click one, <code>handle</code> sends its prompt.
 plugins-make-install = Build it, and install it in Gasho
-plugins-make-install-done = It’s done when you see <code>built</code> and <code>linked</code>.
+plugins-make-install-done = It’s done when you see <code>linked</code>. The first time takes longer, because the SDK is built too.
 plugins-make-more = Add another button
-plugins-make-more-watch = Leave this command running, and the plugin is built every time you save.
-plugins-make-more-save = Add one prompt and save, and the open screen has three buttons.
+plugins-make-more-line = Add one line with a prompt to <code>REQUESTS</code>.
+plugins-make-more-again = Build it and copy it again, and the open screen has three buttons.
 plugins-make-after = To uninstall it, run <code>gasho-hub plugin remove requests</code>.
-plugins-make-next = Make a plugin that also uses files and commands on the machine
+plugins-make-next = See the other places you can add to, and what a plugin can use
 
 plugins-make-screen = { $count ->
     [one] { $count } button below the conversation in Gasho
@@ -47,17 +45,17 @@ plugins-make-plugin-does = Buttons for the prompts you send often
 plugins-make-request-test = Run the tests
 plugins-make-request-changes = Explain the changes
 plugins-make-request-commit = Commit it
-plugins-make-token = token
 
 plugins-make-wish = Make a Gasho plugin in this folder.
-plugins-make-wish-does = What to make: buttons below the conversation for the prompts I send often. Clicking one sends its prompt to the open session. Don’t show them while the agent is working.
+plugins-make-wish-does = What to make: buttons below the conversation for the prompts I send often. Clicking one sends its prompt to the open session.
 plugins-make-wish-buttons = Prompts for the buttons: “{ $first }”, “{ $second }”, “{ $third }”
 plugins-make-wish-read = Read these first:
-plugins-make-wish-read-types = node_modules/@gasho/plugin-sdk/lib/index.d.ts (the types of the places on the screen you can add to, and of the functions you can call)
-plugins-make-wish-read-docs = https://gasho.app/docs/plugins/ (how to make a plugin, and how to write gasho-plugin.json)
-plugins-make-wish-read-code = https://github.com/4rtofl/Gasho.Plugins/tree/main/ok (the code of a plugin that does something similar)
-plugins-make-wish-manifest = In gasho-plugin.json, set api to the newest version required by the places and functions you use. In permissions, write only the ones it uses.
-plugins-make-wish-install = When npx gasho-plugin build succeeds, install it with gasho-hub plugin add --link dist.
+plugins-make-wish-read-docs = https://gasho.app/docs/plugins.md (the finished code of a small plugin, and the steps to install it)
+plugins-make-wish-read-guide = https://github.com/4rtofl/Gasho.Plugins/blob/main/docs/development.md (its section on Rust: the functions of the SDK, the parts of a screen, and the places to show them)
+plugins-make-wish-read-parts = https://github.com/4rtofl/Gasho.Plugins/tree/main/sdk/gallery (a sample that uses every part)
+plugins-make-wish-read-code = https://github.com/4rtofl/Gasho.Plugins/tree/main/session-list-rewind (the short code of a published plugin)
+plugins-make-wish-manifest = In the permissions of gasho-plugin.json, write only the ones it uses.
+plugins-make-wish-install = When it builds, copy gasho-plugin.json and daemon.wasm to dist/, and install it with gasho-hub plugin add --link dist.
 
 plugins-make-birthday-says = Dates in the future can no longer be registered.
 plugins-make-done = Done { $time } · { $count } min

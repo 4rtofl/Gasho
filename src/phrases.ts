@@ -88,14 +88,19 @@ const keep = (text: string) => {
 	return last === "" ? text : at === 0 ? whole : `<span>${text.slice(0, at)}${whole}</span>`;
 };
 
+/** A text that may break. */
+const breaking = /(?<=>)(?:[^<>]|<wbr>)*<wbr>(?:[^<>]|<wbr>)*(?=<(?!wbr)|$)/g;
 /** What has `data-phrases`. No element of the same name is in it. */
 const marked = /(<(\w+)\b[^>]* data-phrases\b[^>]*>)(.*?)(<\/\2>)/gs;
 /** Firefox takes a <wbr> for an item of its own where the texts are laid out side by side: in a box, a text is one item. */
 const boxed = (html: string) =>
-	html.replace(marked, (_, open, _name, inside: string, close) => {
-		const texts = inside.replace(/(?<=>)(?:[^<>]|<wbr>)*<wbr>(?:[^<>]|<wbr>)*(?=<(?!wbr)|$)/g, "<span>$&</span>");
-		return open + texts + close;
-	});
+	html.replace(
+		marked,
+		(_, open, _name, inside: string, close) => open + inside.replace(breaking, "<span>$&</span>") + close,
+	);
+/** On the top page, a text of any element may break. What `keep` has put in a box needs no other. */
+const allBoxed = (html: string) =>
+	html.replace(breaking, (text, at: number) => (html.startsWith("<span>", at - 6) ? text : `<span>${text}</span>`));
 
 /** What is not a sentence, a tag, or a text. */
 const pieces = /<(pre|code|script|style|svg|title)\b.*?<\/\1>|<[^>]*>|[^<]+/gs;
@@ -154,7 +159,7 @@ export const breaks = (): AstroIntegration => ({
 						close,
 				);
 				const kept = html.replace(lasts, (_, text: string, close) => keep(text) + close);
-				writeFileSync(file, options(unbroken(counted(boxed(kept)))));
+				writeFileSync(file, options(unbroken(counted(pathname === "" ? allBoxed(kept) : boxed(kept)))));
 			}
 		}),
 	},

@@ -94,7 +94,7 @@ plugins-github-implement-may-write = Sends what you do on the screen, such as co
 plugins-github-implement-may-run = Runs git to read the branch and commits of a worktree.
 
 plugins-github-review-use = Have an agent review PRs for you
-plugins-github-review-lead = Choose a PR, and an agent reviews it and posts the result on the PR.
+plugins-github-review-lead = Click “Review several” and choose PRs. An agent reviews them and posts the results.
 plugins-github-review-does = Makes a worktree and a session for a pull request you review
 plugins-github-review-film = Starting the reviews of several PRs at once makes a worktree and a session for each, one by one. When a review is done, you can read the verdict and the reasons. After you ask the agent to request changes, that PR leaves the list, and its worktree is deleted
 plugins-github-review-film-start = Start the reviews of several PRs at once

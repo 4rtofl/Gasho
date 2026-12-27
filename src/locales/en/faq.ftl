@@ -31,8 +31,8 @@ faq-canary-answer = { $editionAnswer } It also has features that are still being
 
 faq-free-question = Is it free?
 faq-free-answer = Yes, every feature is free. You don’t need a quote or a contract to use it at work. You pay for your agents’ plans or API usage separately.
-faq-free-tokens = It adds a little to your agents’ usage: instructions that tell them to show steps and charts, and conversation headings written by Claude’s Haiku model.
-faq-free-more = <a href="/pricing/">See pricing</a> · <a href="/docs/usage/#会話の表示">How to get headings without Haiku</a>
+faq-free-tokens = Your agents’ usage goes up a little, because Gasho shows steps, charts, and headings.
+faq-free-more = <a href="/pricing/">See pricing</a>
 
 faq-team-question = Can a team share one Gasho server?
 faq-team-answer = Yes, but you can’t set permissions for each person. Everyone who is registered can read the conversations of every session, and run shell commands. Pushes are made with the GitHub account on the machine that runs the agents.

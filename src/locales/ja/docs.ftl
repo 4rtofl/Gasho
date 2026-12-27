@@ -36,7 +36,7 @@ docs-search-found-none = 見つかりませんでした
 ## ターミナルからの移行 (/docs/terminal/): a conversation of the terminal, that goes on in the app
 
 # The conversation, and the names of others.
-docs-move-talk = ログインエラーの修正
+docs-move-talk = ログインの修正
 docs-move-talk-answer = クラッシュの原因は、LoginForm が undefined を参照していたことでした。エラーメッセージを表示するように修正し、テストも成功しています。
 docs-move-talk-next = テストも追加して PR を作って
 docs-move-talk-now = 追加したテストを実行しています。
@@ -83,7 +83,7 @@ docs-answers-stop-says = 質問に回答せずに作業を中断し、次の指�
 docs-answers-send-says = 回答を受け取り、作業を続けます。
 # A plan that has to be approved.
 docs-answers-plan-asks = Claude が計画を立てました。この計画で進めますか？
-docs-answers-plan-name = ログインエラーの修正
+docs-answers-plan-name = ログインの修正
 docs-answers-plan-first = クラッシュの原因を修正
 docs-answers-plan-second = 入力欄の下にエラーメッセージを表示
 docs-answers-plan-third = 同じ入力のテストを追加

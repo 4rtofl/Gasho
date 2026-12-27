@@ -38,7 +38,7 @@ const names: Record<Part, [name: string, does: string]> = {
 	github: ["GitHub", text("how-it-works-github-has")],
 	maker: [text("home-server-maker"), text("how-it-works-maker-has")],
 };
-const owners = { hand: text("common-at-hand"), home: text("how-it-works-always-on") };
+const owners = { hand: text("common-at-hand"), home: text("how-it-works-always-on-too") };
 const kept: Record<Kept, string> = {
 	all: text("how-it-works-keeps-all"),
 	first: text("how-it-works-keeps-first"),
@@ -136,7 +136,10 @@ const from = ([x, y]: Point) => `translate(${x} ${y})`;
 					{Object.entries(machines).map(([id, [x, y, width, height]]) => (
 						<>
 							<rect class="machine" x={x - width / 2} y={y - height / 2} width={width} height={height} rx="13" />
-							<text class="owner" x={x - width / 2 + (wide ? 16 : 14)} y={y - height / 2 + (wide ? 25 : 19)}>{owners[id as keyof typeof owners]}</text>
+							<text class="owner" x={x - width / 2 + (wide ? 16 : 14)} y={y - height / 2 + (wide ? 25 : 19)}>
+								{/* There is no room beside the line for what is in the brackets. */}
+								{wide ? owners[id as keyof typeof owners] : owners[id as keyof typeof owners].split(/(?=（)| (?=\()/).map((line, i) => <tspan x={x - width / 2 + 14} dy={i * 15}>{line}</tspan>)}
+							</text>
 						</>
 					))}
 					<path class:list={["broken", { away: !taken.includes("maker") }]} data-service="maker" d={path(broken(shape), corner)} />

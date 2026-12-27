@@ -26,7 +26,7 @@ docs-search-found = { $count ->
 }
 docs-search-found-none = Nothing found
 
-docs-move-talk = Login error fix
+docs-move-talk = Login fix
 docs-move-talk-answer = LoginForm read undefined, and that caused the crash. I made it show an error message instead, and the tests pass.
 docs-move-talk-next = Add tests too, and open a PR
 docs-move-talk-now = Running the new tests.
@@ -64,7 +64,7 @@ docs-answers-stop = Stop without answering
 docs-answers-stop-says = It stops working without an answer, and waits for your next prompt.
 docs-answers-send-says = It gets your answer and keeps working.
 docs-answers-plan-asks = Claude has made a plan. Go ahead with it?
-docs-answers-plan-name = Fix the login error
+docs-answers-plan-name = Login fix
 docs-answers-plan-first = Fix the cause of the crash
 docs-answers-plan-second = Show an error message below the field
 docs-answers-plan-third = Add tests for the same input

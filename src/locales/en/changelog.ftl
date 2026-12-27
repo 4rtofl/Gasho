@@ -57,7 +57,7 @@ changelog-internal-more = { $count ->
 }
 
 changelog-hub = The server and the web version before 1.0
-changelog-hub-note = Before 1.0, the server and the daemon had separate version numbers. The web version was part of the server. The 0.x versions of the daemon go on until December 5 (0.42), after 1.0 was released.
+changelog-hub-note = Before 1.0, the server and the daemon had separate version numbers. The web version was part of the server. The 0.x versions of the daemon continue until December 5 (0.42), after 1.0 was released.
 changelog-daemon = The daemon before 1.0
 
 changelog-feed = Changes in new versions of Gasho

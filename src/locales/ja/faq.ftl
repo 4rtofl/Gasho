@@ -40,8 +40,8 @@ faq-canary-answer = { $editionAnswer }試験中の機能（Beta）も入って�
 
 faq-free-question = 無料で使えますか？
 faq-free-answer = すべての機能を無料で使えます。業務で使う場合も、見積もりや契約は不要です。エージェントのプランか API の料金は、別にかかります。
-faq-free-tokens = 工程や図を表示する指示文と、Claude の Haiku モデルで会話の見出しを作る分だけ、エージェントの使用量が少し増えます。
-faq-free-more = <a href="/pricing/">料金を見る</a>・<a href="/docs/usage/#会話の表示">Haiku を使わずに見出しを付ける方法を見る</a>
+faq-free-tokens = Gasho が工程・図・見出しを表示するために、エージェントの使用量が少し増えます。
+faq-free-more = <a href="/pricing/">料金を見る</a>
 
 faq-team-question = チームで 1 つの Gasho サーバーを共有できますか？
 faq-team-answer = 共有できますが、ユーザーごとの権限は設定できません。登録した人は、すべてのセッションの会話を読み、シェルのコマンドも実行できます。push は、エージェントを実行するマシンの GitHub のアカウントで行われます。

@@ -19,7 +19,7 @@ how-it-works-ai-names = Anthropic, OpenAI, etc.
 how-it-works-github-has = Code, PRs, plugins
 how-it-works-maker-has = Update checks, downloads
 how-it-works-never = Not sent
-how-it-works-always-on = Always-on machine (Mac or Linux)
+how-it-works-always-on-too = Always-on machine (can be your Mac or Linux computer)
 how-it-works-keeps-all = Saved: full text
 how-it-works-keeps-first = Saved: first { $keptLetters } chars
 how-it-works-keeps-repository = Saved: repository
@@ -82,7 +82,7 @@ how-it-works-others-to = AI services, image hosts, and others
 how-it-works-others-stop = <a href="/docs/spec/#外部に送信されるデータ">See where it all goes, and how to turn it off</a>
 
 how-it-works-machines = Choose how many machines to use
-how-it-works-machines-says = Data takes the same route with any number.
+how-it-works-always-on = Always-on machine (Mac or Linux)
 how-it-works-one = With 1 machine, work stops when you close your computer
 how-it-works-one-machine = Your computer (Mac or Linux)
 how-it-works-one-link = See how to install it on one machine

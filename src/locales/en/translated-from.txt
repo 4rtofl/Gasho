@@ -246,7 +246,7 @@ changelog-fixed a05e98af 1246fc93
 changelog-internal 69cb2369 2bcba790
 changelog-internal-more 1a236e46 48372f1e
 changelog-hub c64b8c1f 1d461068
-changelog-hub-note a65f35af 1fb7ae21
+changelog-hub-note a65f35af 07a06880
 changelog-daemon dcb1ede1 e49a40df
 changelog-feed 93cd0487 b8487b44
 changelog-feed-title 6de7ed5b 46df657a
@@ -322,7 +322,7 @@ docs-search-close f6c244f9 7d9eb7ac
 docs-search-list 5b324b58 219c4a6c
 docs-search-found 4cc0542f 22eb61ce
 docs-search-found-none ad458616 9f5cac3c
-docs-move-talk c5d86712 973d7f07
+docs-move-talk fe3d3ec7 5ddda959
 docs-move-talk-answer 021dfbae dc7f407f
 docs-move-talk-next d9f3fbe5 ae58e03d
 docs-move-talk-now 9c49f845 6d6ab729
@@ -358,7 +358,7 @@ docs-answers-stop 312d2563 8dcd7ccd
 docs-answers-stop-says c4ac208f 95551541
 docs-answers-send-says 38dd37ab 8652f258
 docs-answers-plan-asks 33ddceeb c0e2f7a3
-docs-answers-plan-name c5d86712 f064f8ab
+docs-answers-plan-name fe3d3ec7 5ddda959
 docs-answers-plan-first 1181e379 bbfbacce
 docs-answers-plan-second 7005bd35 a9962dcb
 docs-answers-plan-third 0136cefb 280868e0
@@ -543,8 +543,8 @@ faq-canary-question 17848479 21500b0f
 faq-canary-answer 4e0e648d 54e1cbb9
 faq-free-question 2ada83e4 7085afd9
 faq-free-answer e188fcb9 d75aa0a8
-faq-free-tokens 710f87be 1e8a943d
-faq-free-more 181baf32 907b1663
+faq-free-tokens 521d728a b0b47d20
+faq-free-more 3d88b2bc 640a44f0
 faq-team-question 1a727e27 2f279a14
 faq-team-answer 2b7549c4 b2bdd252
 faq-team-more 4b49aeea a4fb0ad1
@@ -680,7 +680,7 @@ how-it-works-ai-names a6535b15 41009159
 how-it-works-github-has f11e7512 f4522d4c
 how-it-works-maker-has fba8262e 153436b6
 how-it-works-never 59c482ae cd5f943d
-how-it-works-always-on e76dace2 a17e221a
+how-it-works-always-on-too fea65118 2ba61489
 how-it-works-keeps-all 44bd30f9 9cc8eb28
 how-it-works-keeps-first 7b8cb7cb fb2ac6e7
 how-it-works-keeps-repository 56988cde 04a590af
@@ -740,7 +740,7 @@ how-it-works-others-when f45cb5de 7c65333f
 how-it-works-others-to 02028e73 b817a422
 how-it-works-others-stop b18fe721 930114c1
 how-it-works-machines fd0de498 9098b5e5
-how-it-works-machines-says e4e5633d 052b4a86
+how-it-works-always-on e76dace2 a17e221a
 how-it-works-one b408ea6f 5a85401d
 how-it-works-one-machine 1f481095 d8400d63
 how-it-works-one-link 319dab7c e2b14459
@@ -1379,7 +1379,7 @@ plugins-github-implement-may-read ea892f46 5aa97d0f
 plugins-github-implement-may-write 1dbfdcc3 5ab88c01
 plugins-github-implement-may-run 81b072f1 dc462078
 plugins-github-review-use d1c8918c 6cfd74f4
-plugins-github-review-lead 610eeae8 38de190f
+plugins-github-review-lead 73225b09 e001a578
 plugins-github-review-does 5fffba23 a766dd13
 plugins-github-review-film 4fb31e8c 551dffff
 plugins-github-review-film-start edee1dc3 c5a1b8a9
@@ -1572,10 +1572,10 @@ pricing-same dff20ffa bfd04072
 pricing-same-says b9836d78 df43b5a6
 pricing-other 1a293a1d 4c326d08
 pricing-agents 93626f89 279b44d2
-pricing-agents-text 8468b7ee cf683317
+pricing-agents-text 240b24af 98573971
 pricing-vps cb2a32a1 c061da19
 pricing-vps-text 9688a242 a76dfe6b
-sample-login-error 81b64b14 6897a16f
+sample-login-error fe3d3ec7 5ddda959
 sample-login-error-pull 0ae10120 f064f8ab
 sample-login-error-answer 86009d10 8d1396b4
 sample-readme 480074e5 2a10c0c9
@@ -1986,8 +1986,8 @@ docs/troubleshooting.md#更新できない d24781e3 16461ac6
 docs/troubleshooting.md#-への更新に失敗しました何も変えていません 16d5b5eb bb1d1cfc
 docs/troubleshooting.md#が起動しなかったのでに自動で戻しました f865e498 86a63e5b
 docs/troubleshooting.md#このバージョンは-gasho-から更新できません b0ec1cdc dc2f33b2
-docs/troubleshooting.md#-に更新できませんでした 975d3f2f b71f5f10
-docs/troubleshooting.md#-が起動しなかったので-に戻しました d2d9485e 970250a8
+docs/troubleshooting.md#-に更新できませんでした 975d3f2f 1d2f2f12
+docs/troubleshooting.md#-が起動しなかったので-に戻しました d2d9485e 8b621acf
 docs/troubleshooting.md#-が出ています入れたときと同じ方法で上げてください 99595bff 9e7a0666
 docs/troubleshooting.md#更新のたびにmacos-がフォルダーへのアクセス許可を求める 2f4a5329 15f5c5dc
 docs/troubleshooting.md#gasho-daemon-を更新するとclaude-code-以外の作業が止まる cda60ae4 b658145c
@@ -1995,11 +1995,11 @@ docs/troubleshooting.md#マシンの動作が遅い a48012fe 12c33cf9
 docs/troubleshooting.md#アプリが開かない 8ce3310b b2aaccbb
 docs/troubleshooting.md#解決しない場合 11145378 818b9aa1
 docs/uninstall.md#アンインストール 874f4e96 f9b74a0e
-docs/uninstall.md#1-セッションを終了する 2ef7fc6a c57eee45
+docs/uninstall.md#1-セッションを終了する 2ef7fc6a 76f66c9a
 docs/uninstall.md#2-gasho-daemon-を停止する 3da29e83 064eb168
-docs/uninstall.md#3-gasho-サーバーを停止する cb079fb3 e7692649
+docs/uninstall.md#3-gasho-サーバーを停止する cb079fb3 da3c8cd0
 docs/uninstall.md#4-ファイルを削除する 1f9370c3 9badac63
-docs/uninstall.md#5-アプリを削除する d1a9dce9 762f1f33
+docs/uninstall.md#5-アプリを削除する d1a9dce9 8980a3ef
 docs/uninstall.md#6-gasho-senju-をアンインストールする adb02674 2dfffe8d
 docs/usage.md#アプリの基本操作 7c910801 2af94b6a
 docs/usage.md#画面の構成 72fd8e32 e9231198

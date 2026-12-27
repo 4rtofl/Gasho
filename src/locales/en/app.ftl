@@ -14,7 +14,6 @@ app-copy = Copy
 app-close = Close
 app-cancel = Cancel
 app-send = Send
-app-detailed = Detailed
 app-brief = Brief
 app-working = Working
 app-waiting = Waiting for you
@@ -57,7 +56,26 @@ app-board-agent = Agent working
 app-board-github = Waiting for GitHub
 app-board-review = In review
 app-board-repositories = Repositories to show
+app-board-make = Make a plugin
 app-board-refresh = Check again now
+app-board-why-no-pull = No PR yet
+app-board-why-working = Claude is working
+app-board-why-asks = Claude is waiting for an answer
+app-board-why-ci = CI is running
+app-board-why-ci-failed = CI failed
+app-board-why-review = PR awaiting review
+app-board-why-merged = Merged
+app-board-count = { $repositories ->
+    [one] { $repositories } repo
+   *[other] { $repositories } repos
+} · { $cards ->
+    [one] { $cards } card
+   *[other] { $cards } cards
+}
+app-board-updated = Updated at { $time }
+app-board-menu-implement = Implement the issue
+app-board-menu-open = Open { $session }
+app-board-menu-block = Mark as Blocked
 
 app-code = Registration code
 app-register = Register

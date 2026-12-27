@@ -16,7 +16,6 @@ app-copy = コピー
 app-close = 閉じる
 app-cancel = キャンセル
 app-send = 送信
-app-detailed = 詳細
 app-brief = 簡潔
 app-working = 作業中
 app-waiting = 確認待ち
@@ -58,7 +57,22 @@ app-board-agent = エージェント作業中
 app-board-github = GitHub 待ち
 app-board-review = レビュー待ち
 app-board-repositories = 表示するリポジトリ
+app-board-make = プラグインを作る
 app-board-refresh = 今すぐ見直す
+# Why a card is in its column.
+app-board-why-no-pull = PR がまだない
+app-board-why-working = Claude が作業している
+app-board-why-asks = Claude が答えを待っている
+app-board-why-ci = CI が動いている
+app-board-why-ci-failed = CI が落ちた
+app-board-why-review = PR がレビュー待ち
+app-board-why-merged = マージ済み
+app-board-count = { $repositories } 個の repo・{ $cards } 枚のカード
+app-board-updated = { $time } 更新
+# The menu of a card.
+app-board-menu-implement = Issue を実装する
+app-board-menu-open = { $session } を開く
+app-board-menu-block = Blocked にする
 
 ## A turn, and the steps of the agent's work in it
 

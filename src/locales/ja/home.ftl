@@ -94,9 +94,6 @@ home-plugins-fix-tests = テストを 2 件追加
 ## カンバンの列
 
 home-board = カンバンの列の分け方を変える
-# In place of home-board-says, until the app has the board.
-# @until 4rtofl/Gasho.Epic#1686
-home-board-not-yet = worktree と PR のカンバンは、まだ使えません。使えるようになると、列の分け方を Claude に指示できます。
 home-board-says = 指示を送ると、worktree と PR をどの列に置くかのルールを、Claude が書き換えます。
 home-board-link = プラグインを見る
 
@@ -108,10 +105,6 @@ home-board-moves = カードが移動する
 home-board-picture = CI が失敗した PR の列を指示すると、Claude がルールを書き換え、カードが「{ $from }」から「{ $to }」に移動する図
 home-board-failed-ask = CI が失敗した PR は「自分の番」に入れて
 home-board-rewritten = ルールを書き換えました
-home-board-failed-why = CI 失敗
-
-# Why the card that stays is in its column, as it says itself.
-home-board-waits = PR がレビュー待ち
 
 ## 実行するマシン
 

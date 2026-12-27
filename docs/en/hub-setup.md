@@ -28,10 +28,10 @@ This installs `gasho-hub` and starts it in the background. After you restart the
 
 On a VPS or another machine outside your LAN, set up Tailscale before you install. You don’t need to open port 7742 in the provider’s firewall ([Tailscale’s explanation](https://tailscale.com/docs/reference/faq/firewall-ports)).
 
-1. On that machine and on your computer, do steps 1 and 2 of [Connect with Tailscale](#connect-with-tailscale)
+1. Connect that machine and your computer with steps 1 and 2 of [Connect with Tailscale](#connect-with-tailscale)
 2. On that machine, run `tailscale ip -4` to see its Tailscale address
 3. From your computer, connect once with `ssh <user>@<Tailscale address>`. If your provider gave you a key file, [set it up first](daemon-setup.md#set-up-an-ssh-key)
-4. Go on with the [steps on the download page](https://gasho.app/en/download/#installer), and with “+” in the installer, add what you connected to in step 3
+4. Continue with the [steps on the download page](https://gasho.app/en/download/#installer), and with “+” in the installer, add what you connected to in step 3
 
 ## Register apps and machines
 
@@ -46,7 +46,7 @@ gasho-hub pair
 
 You can also get a registration code with “+” on the “Devices (端末)” screen of an app that is already registered. In the command shown with it, change `localhost` to the Gasho server’s address. When you cancel a registration, that device is disconnected within 30 seconds.
 
-A registered device can read the conversations of every session, send prompts and shell commands, answer requests, and edit files. You can’t set permissions for each user. Pushes and PRs are made with the GitHub account that is logged in on the machine that runs the agents. To keep the work of several people separate, set up a Gasho server and a machine that runs agents for each person.
+A registered device can read the conversations of every session, send prompts and shell commands, answer requests, and edit files. You can’t set permissions for each user. Pushes and PRs are made with the GitHub account on the machine that runs the agents. To keep the work of several people separate, set up a Gasho server and a machine that runs agents for each person.
 
 ```sh
 # List the registered apps and machines

@@ -102,7 +102,7 @@ download-put-connected = 「{ $appHome }」にマシンの名前と「{ $windowO
 download-first = 最初のセッションを起動する
 # { $icon } is the button as it is in the app, where it has no name on it.
 download-first-repository = サイドバーの「worktree」の右にある「{ $appAddRepository }」{ $icon }を押し、一覧から選びます。一覧に出るのは、エージェントを実行するマシンのリポジトリです。なければ、フォルダーのパスを入力するか、「{ $appClone }」で取得します（<a href="/docs/daemon-setup/#セットアップを確認する">GitHub CLI</a> が必要）。
-download-first-session = リポジトリ名の下に出たブランチを選び、タブの右の「＋」を押します。確認が出たら、フォルダーの内容を見て「{ $appTrust }」を押します。
+download-first-session = リポジトリ名の下の worktree を選び、タブの右の「＋」を押します。確認が出たら、フォルダーの内容を見て「{ $appTrust }」を押します。
 download-first-send = 入力欄に指示を書いて送信します。
 download-next-trouble = うまくいかないとき
 download-next-terminal = ターミナルの会話を引き継ぐ

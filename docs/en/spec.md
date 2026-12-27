@@ -17,12 +17,12 @@ Gasho has three parts: the app, the Gasho server, and `gasho-daemon`. Sessions r
 | Name | Runs on | What it does |
 | --- | --- | --- |
 | App | Your computer | Shows the screens, and sends what you do and your prompts to the Gasho server |
-| `gasho-hub` | The Gasho server (port 7742) | Relays the traffic between the app and `gasho-daemon`, and saves registrations, notifications, and settings |
+| `gasho-hub` | The Gasho server’s machine (port 7742) | Relays the traffic between the app and `gasho-daemon`, and saves registrations, notifications, and settings |
 | `gasho-daemon` | The machine that runs the agents | Starts sessions, and reads and sends the contents of conversations, Git, and files |
 | `gasho-terminal-host` | The machine that runs the agents | Takes the place of a terminal, and runs Claude Code in it. It runs separately from `gasho-daemon`, so updating `gasho-daemon` doesn’t stop your sessions |
 | `gasho-senju` | The computer that an agent controls | Takes screenshots and moves the mouse and keyboard as the agent asks (Beta) |
 
-The app and `gasho-daemon` both connect to the Gasho server themselves. Only the Gasho server’s machine accepts connections from outside.
+The app and `gasho-daemon` each open their own connection to the Gasho server. Only the Gasho server’s machine accepts incoming connections.
 
 ## From sending a prompt to seeing the reply
 

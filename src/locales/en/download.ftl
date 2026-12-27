@@ -59,7 +59,7 @@ download-remote = Set up the rest with the installer
 download-other-ready = Get the other machine ready
 download-other-ready-sleep = <a href="/docs/daemon-setup/#マシンやプログラムが停止したとき">Set it to never sleep</a>, because work stops while it sleeps.
 download-other-ready-claude = Install git, curl, and <a href="https://code.claude.com/docs/en/overview">Claude Code</a>, then run <code>claude</code> and log in. <a href="/docs/#codex-だけで使う場合">See what to do if you only use Codex</a>
-download-other-ready-more = If you installed the Gasho you use with commands, <a href="/docs/daemon-setup/#マシンを追加する">add a second machine with commands, too</a>.
+download-other-ready-more = If you used commands to install the Gasho you have now, <a href="/docs/daemon-setup/#マシンを追加する">add the second machine with commands, too</a>.
 download-other-ready-vps = For a VPS or another machine outside your LAN, <a href="/docs/hub-setup/#vps-にインストールする">set up Tailscale first</a>.
 download-ssh = Connect to it from this computer over SSH
 download-ssh-who = user@address
@@ -81,7 +81,7 @@ download-put-connected = You’re connected when “{ $appHome }” shows the ma
 
 download-first = Start your first session
 download-first-repository = Click “{ $appAddRepository }” { $icon } to the right of “worktree” in the sidebar, and choose one from the list. The list shows the repositories on the machine that runs the agents. If yours isn’t there, enter the path of its folder, or get it with “{ $appClone }” (needs the <a href="/docs/daemon-setup/#セットアップを確認する">GitHub CLI</a>).
-download-first-session = Choose the branch under the repository’s name, and click “+” to the right of the tabs. If asked to confirm, check what is in the folder, then click “{ $appTrust }”.
+download-first-session = Choose the worktree under the repository’s name, and click “+” to the right of the tabs. If asked to confirm, check what is in the folder, then click “{ $appTrust }”.
 download-first-send = Write a prompt in the message box, and send it.
 download-next-trouble = If something goes wrong
 download-next-terminal = Continue a conversation from the terminal

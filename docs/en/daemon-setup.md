@@ -14,7 +14,7 @@ It runs on macOS (Apple silicon) and Linux (x86_64). In the app, a machine with 
 
 ## Add a machine
 
-Install your first machine with the [quick start](getting-started.md) or the [installer](https://gasho.app/en/download/#installer). From the second machine on, follow these steps in order.
+Set up your first machine with the [Quickstart](getting-started.md) or the [installer](https://gasho.app/en/download/#installer). From the second machine on, follow these steps in order.
 
 1. On the machine you’re adding, install git, curl, and the agents you use, and [log in to the agents](#log-in-to-the-agents)
 2. On the Gasho server’s machine, run `gasho-hub pair` to get a registration code (valid for 10 minutes)
@@ -35,9 +35,9 @@ Install your first machine with the [quick start](getting-started.md) or the [in
 
 Once it’s registered, `gasho-daemon` starts in the background. After you restart the machine, it starts by itself when you log in.
 
-- The app shows the machine’s host name. To show another name, add `--name <name>`
+- The app shows the machine’s host name. To show another name, add `--name <name>` to the command in step 3
 - On Linux, run `loginctl enable-linger` once, and it keeps running while you’re logged out
-- To connect to a public IP address over `http://`, you have to add `--allow-http`. The traffic [isn’t encrypted](hub-setup.md#urls-for-connecting)
+- To connect to a public IP address over `http://`, add `--allow-http` to the command in step 3. The traffic [isn’t encrypted](hub-setup.md#urls-for-connecting)
 
 ## Use the installer
 
@@ -45,7 +45,7 @@ The [installer](https://gasho.app/en/download/#installer) connects from your com
 
 Open it again later to update everything at once, or to add machines and anything that is missing. Add `<user>@<address>` under “Add a machine (マシンを足す)”, and click “Install (インストール)” under “Daemon”. That does steps 2 and 3 of [Add a machine](#add-a-machine).
 
-If you installed your first machine with commands, add the second one with commands, too. The first time you open the installer, you can’t skip installing the Gasho server.
+If you set up your first machine with commands, add the second one with commands, too. The first time you open the installer, you can’t skip installing the Gasho server.
 
 ### Set up an SSH key
 
@@ -157,9 +157,9 @@ To keep a Mac from sleeping, open System Settings > Battery > Options (on a desk
 
 After you restart a machine that runs agents:
 
-- **Claude Code**: Sessions that were running are gone from the list, and prompts waiting to be sent are lost. Choose the conversation under “Reopen a past conversation (過去の会話を開き直す)” to continue it
+- **Claude Code**: Sessions that were running are gone from the list, and prompts waiting to be sent are lost. Choose the conversation under “Reopen a past conversation (過去の会話を開き直す)” to the left of the tabs to continue it
 - **Other agents**: The sessions stay in the list, and prompts waiting to be sent are sent automatically
-- **Scheduled prompts**: Prompts whose time passed while the machine was off aren’t sent. Later ones are, but if one is for a Claude Code conversation, reopen that conversation before the scheduled time
+- **Scheduled prompts**: Prompts whose time passed while the machine was off aren’t sent. Prompts scheduled for later are still sent. If one is for a Claude Code conversation, reopen that conversation before the scheduled time
 
 ## Settings
 

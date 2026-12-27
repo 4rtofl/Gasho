@@ -23,14 +23,14 @@ To use GitHub Implement, Git, GitHub, Kanban, and GitHub Review, install the [Gi
 | What you want to do | Plugin |
 | --- | --- |
 | Ask something that has nothing to do with the conversation you’re working in | [Just Chat](#just-chat) |
-| Read issues and PRs that don’t have a worktree yet | [Git](#git) (not yet) |
-| Read the logs of failed CI, or see Projects and Packages | [GitHub](#github) (not yet) |
-| Read the review comments on your own PRs, comment, and merge | [GitHub Implement](#github-implement) (not yet) |
-| Have an agent review other people’s PRs | [GitHub Review](#github-review) (not yet) |
-| Ask about the conversation you’re working in | [KAIMAMI](#kaimami) (not yet) |
-| Compare the opinions of several AIs and decide | [Conversession](#conversession) (not yet) |
+| Read issues and PRs that don’t have a worktree yet | [Git](#git) (not available yet) |
+| Read the logs of failed CI, or see Projects and Packages | [GitHub](#github) (not available yet) |
+| Read the review comments on your own PRs, comment, and merge | [GitHub Implement](#github-implement) (not available yet) |
+| Have an agent review other people’s PRs | [GitHub Review](#github-review) (not available yet) |
+| Ask about the conversation you’re working in | [KAIMAMI](#kaimami) (not available yet) |
+| Compare the opinions of several AIs and decide | [Conversession](#conversession) (not available yet) |
 
-You can install the four plugins for GitHub together. Git and GitHub only read.
+You can install the four plugins for GitHub together. Git and GitHub are read-only.
 
 ## Plugins for issues and PRs
 
@@ -40,7 +40,7 @@ This plugin isn’t available yet. Track its progress in [4rtofl/Gasho.Epic#1686
 
 It sorts worktrees and PRs into columns by rules.
 
-- Under “Repositories to show (表示するリポジトリ)”, you can choose GitHub repositories you’ve opened once in Claude Code on the machine that runs the agents
+- Under “Repositories to show (表示するリポジトリ)”, you can only choose GitHub repositories you’ve opened at least once in Claude Code on the machine that runs the agents
 - The rules are a short piece of code that decides which column a card goes in. You choose them for each repository. With “No plugin (プラグインなし)”, every card is in “Your turn (自分の番)”. The sample “example” sorts them by who acts next: you, the agent, or GitHub
 - The code of the rules is in `~/.local/share/gasho/plugin-data/kanban/plugins/` on the machine that runs the agents. When you edit and save it, open boards change right away. The same folder has a guide to writing it, and type definitions
 - You can also [have Claude write the rules on the Kanban screen](https://gasho.app/en/#board) (a Beta feature)
@@ -105,7 +105,7 @@ It shows the issues and PRs of a repository in a panel beside the conversation. 
 
 This plugin isn’t available yet. Track its progress in [4rtofl/Gasho.Epic#1685](https://github.com/4rtofl/Gasho.Epic/issues/1685).
 
-It asks a session how it’s going while it works. It works with Claude Code, Codex, and Antigravity sessions.
+It asks a working session how the work is going. You can use it with Claude Code, Codex, and Antigravity sessions.
 
 - When you click “Peek (覗く)”, it makes another session with a copy of the conversation so far (a fork), and sends the question there. The original work doesn’t stop, and nothing is added to its conversation. The fork doesn’t change any files, and is deleted once it has answered
 - Each peek adds to your AI usage, because it reads the whole conversation
@@ -116,7 +116,7 @@ It asks a session how it’s going while it works. It works with Claude Code, Co
 
 This plugin isn’t available yet. Track its progress in [4rtofl/Gasho.Epic#1685](https://github.com/4rtofl/Gasho.Epic/issues/1685).
 
-When Claude Code finishes a reply, it shows prompts you’re likely to send next as buttons. It only works in sessions started by Gasho.
+When Claude Code finishes a reply, this plugin shows prompts you’re likely to send next as buttons. It only works in sessions started by Gasho.
 
 - You can also hold down a number key to send one. This works while the cursor isn’t in the message box, and nothing is sent if you let go early
 - Click “×” to hide them until the next reply

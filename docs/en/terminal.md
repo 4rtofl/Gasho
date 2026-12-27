@@ -45,7 +45,7 @@ To move a conversation that is open in the terminal, end it there first, then op
 <!-- picture: move -->
 
 1. **Click “Move to Gasho (Gasho に移す)”**: It appears at the top of the screen when you open, in the app, the folder (worktree) that the conversation is in
-2. **End the conversation in the terminal**: Gasho quits every conversation that is open in the worktree. Work in progress and background commands stop, too
+2. **End the conversation in the terminal**: Every conversation in this worktree that is open outside Gasho ends. Work in progress and background commands stop, too
 3. **Open the same conversation from the past ones**: The conversation is still recorded, so you can open it with the clock button to the left of the tabs. Claude continues with everything said so far
 4. **Continue the conversation**: Send the next prompt from the message box
 
@@ -55,7 +55,7 @@ To move a conversation that is open in the terminal, end it there first, then op
 | --- | --- |
 | `Esc` | Works the same. Clicking “Stop (停止)” stops it, too |
 | `/model`, `/effort` | Type them in the message box in the same way. With a value, as in `/model sonnet`, it switches without opening the list. You can also choose below the message box |
-| `/ultracode`, `/fast` | Type them in the message box in the same way. They turn on and off |
+| `/ultracode`, `/fast` | Type them in the message box in the same way. Each one turns its feature on or off |
 | `/resume` | Open it from “Past conversations (過去の会話)” |
 | `/usage`, `/cost`, `/stats` | Type them in the message box in the same way. Your usage is also shown at the bottom of the screen |
 | `/context` | Shown at the bottom of the screen |

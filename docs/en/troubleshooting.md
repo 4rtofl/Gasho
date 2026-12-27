@@ -27,7 +27,7 @@ gasho-daemon doctor
 It lists the results for the registration, the connection, hooks, and so on. Look at the items with `✗` or `!`. What to do about each is after the `→` below it.
 
 - `✗`: You need to fix it. But if you only use Codex, you can leave the `✗` for Claude Code as it is
-- `!`: You can’t use the feature named after the `→`. If you don’t need it, there’s nothing to do. For `! daemon`, run `gasho-daemon service install` in the terminal where you usually run `claude`, to start `gasho-daemon`
+- `!`: You can’t use the feature described after the `→`. If you don’t need it, there’s nothing to do. For `! daemon`, run `gasho-daemon service install` in the terminal where you usually run `claude`, to start `gasho-daemon`
 
 In this example, the `✗` is for the Gasho server: it doesn’t accept connections from this machine. The `→` says to add the machine’s network to `GASHO_ALLOW_NETS` on the Gasho server.
 
@@ -255,7 +255,7 @@ It’s still running the version from before the update. What to do depends on t
 
 ### 「…が起動しなかったので、…に自動で戻しました」 (… didn’t start, so it went back to …)
 
-It’s back in the earlier version and works normally. Check the log of that machine, and report it in an [issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose).
+It has gone back to the earlier version, and is working normally. Check the log of that machine, and report it in an [issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose).
 
 ### 「このバージョンは Gasho から更新できません。」 (This version can’t be updated from Gasho)
 
@@ -301,7 +301,7 @@ Every session runs an agent’s program, which uses memory. To see how much each
 ## The app doesn’t open
 
 - **Mac**: It runs on Macs with Apple silicon. It’s notarized by Apple, so click “Open” when you’re asked the first time, and it starts
-- **Linux**: You need Ubuntu 22.04 or later. Install the libraries that the app needs to draw its screen with `sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers`. If it still doesn’t start, run it in the terminal, as in `~/gasho/gasho-gpui`, and report the message in an issue
+- **Linux**: You need Ubuntu 22.04 or later, or Debian 12 or later. Install the libraries that the app needs to draw its screen with `sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers`. If it still doesn’t start, run it in the terminal, as in `~/gasho/gasho-gpui`, and report the message in an issue
 - **Windows**: The app isn’t signed yet, so SmartScreen may show a warning. Click “More info”, then “Run anyway”. If you installed the app with the installer, it’s `gasho-gpui.exe` in `%LOCALAPPDATA%\Programs\gasho-gpui\`. It isn’t in the Start menu
 
 ## If you can’t solve it

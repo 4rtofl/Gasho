@@ -28,7 +28,7 @@ screen-through = { $asked ->
 }
 screen-denied-view = You denied it. It won’t ask for permission again in this session.
 screen-denied-operate = You denied it. It won’t ask to control the screen again in this session.
-screen-off = Even if it tries to view the screen, it’s refused.
+screen-off = If it tries to view the screen, it’s denied.
 screen-check-request = Check on test-pc that a wrong password doesn’t crash the app
 screen-check-answered = Claude’s reply · { $time }
 screen-check-answer = A wrong password doesn’t crash it. An error message appears below the field.

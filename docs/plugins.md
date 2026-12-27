@@ -140,5 +140,5 @@ gasho-hub plugin add --link dist
 ## 作成したプラグインを使う・配布する
 
 - **自分の Gasho で使う**：`gasho-hub plugin add dist` を実行すると、ビルドしたファイルをコピーしてインストールします。一覧は `gasho-hub plugin list`、アンインストールは `gasho-hub plugin remove <ID>` です
-- **公開の一覧に追加する**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「変更の提案」からお知らせください。一覧のプラグインは [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) で管理していて、Issue と PR のルールは [`AGENTS.md`](https://github.com/4rtofl/Gasho.Plugins/blob/main/AGENTS.md) にあります
+- **公開の一覧に追加する**：[Gasho.Epic の Issue](https://github.com/4rtofl/Gasho.Epic/issues/new/choose) の「変更の提案」からお知らせください。一覧のプラグインは [4rtofl/Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) で管理していて、fork からの PR は受け付けていません
 - **チーム独自の一覧を使う**：Gasho サーバーの `hub.env` に `GASHO_PLUGIN_REPO=<owner>/<リポジトリ>` を設定します。指定するリポジトリには、Gasho.Plugins と同じ形式のリリース（`catalog.json`）が必要です

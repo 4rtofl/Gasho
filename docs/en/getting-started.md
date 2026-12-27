@@ -137,7 +137,7 @@ You can start Codex sessions without Claude Code. Only these steps are different
 - **Step 5**: Skip it
 - **Step 7**: The list of repositories is empty, so enter a path. Right-click “+” to the right of the tabs, and choose Codex. If you set “Default agent (既定のエージェント)” to Codex under “Defaults (既定)” in “Settings (設定)”, clicking “+” starts Codex from then on
 
-Replies have no headings, because Claude Code writes those.
+[Conversation headings](usage.md#how-conversations-are-shown) aren’t added automatically without Claude Code.
 
 ## Next steps
 

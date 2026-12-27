@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Gasho の画面や機能を拡張する仕組みです。公開されているプラグインをインストールできるほか、Rust で自作することもできます。
 
-現在アプリで動作するのは、回答の中で選択した語の意味を表示する Word Meaning、フォルダーを選ばずに AI とチャットできる Just Chat、サイドバーにセッションの一覧を表示する Session List Rewind、配色を変更する 2 つのテーマ（ayu Dark と VS Code Dark 2026）です。ほかのプラグインは準備中で、まだ使えません。
+現在アプリで動作するのは、worktree と PR を列に分けるカンバン、回答の中で選択した語の意味を表示する Word Meaning、フォルダーを選ばずに AI とチャットできる Just Chat、worktree の代わりにセッションを並べる Session List Rewind、配色を変更する 2 つのテーマ（ayu Dark と VS Code Dark 2026）です。ほかのプラグインは準備中で、まだ使えません。
 
 公開中のプラグインと、準備中のプラグインの対応状況は、[プラグインのページ](https://gasho.app/plugins/)で確認できます。必要なものと、使い方・設定は「[公開中のプラグイン](published-plugins.md)」にまとめています。
 

@@ -13,8 +13,6 @@ plugins-group-ready = 使えるプラグイン
 plugins-group-coming = 準備中のプラグイン
 # One of the latter, under the figure that goes through all of them.
 plugins-coming-name = { $name }（準備中）
-# The mark at a section about one of them.
-plugins-coming = 準備中
 
 plugins-own = プラグインを自作する
 plugins-own-says = Rust で書いた画面を、会話の横のパネルなど、決まった場所に追加できます。
@@ -92,13 +90,13 @@ plugins-kanban-film-send = カードから指示を送る
 plugins-kanban-notice = ルールを選ぶまで、カードはすべて「自分の番」に入ります。
 plugins-kanban-rules = 列のルールを書き換える
 plugins-kanban-rules-says = カードを入れる列は、短いコードで決まります。書き換えて保存すると、開いているボードに反映されます。
-# @until 4rtofl/Gasho.Epic#1686
-plugins-kanban-rules-ask = Claude に書いてもらう（Beta）
+plugins-kanban-rules-ask = Claude に書いてもらう
 plugins-kanban-rules-where = ルールの場所と選び方を見る
-plugins-kanban-step-repositories = サイドバーの「{ $appBoard }」を開き、「{ $appBoardRepositories }」で追加する（選べるのは、Claude Code で一度開いた GitHub のリポジトリ）
+plugins-kanban-step-repositories = サイドバーの「{ $appBoard }」を開き、「{ $appBoardRepositories }」で追加して保存する（選べるのは、Claude Code で一度開いた GitHub のリポジトリ）
 plugins-kanban-step-rules = リポジトリごとのルールを、見本の「example」に変える
 plugins-kanban-may-send = カードのメニューで選んだ指示を送ります。
 plugins-kanban-may-launch = セッションのない worktree に指示を送るときと、列のルールを会話で作るときに使います。
+plugins-kanban-may-read = 表示するリポジトリの PR と、CI の結果を読みます。
 plugins-kanban-may-run = 列のルールに書かれたコマンド（git・gasho-daemon・ps・lsof）を実行します。
 
 ## GitHub Implement

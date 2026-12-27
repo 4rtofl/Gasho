@@ -6,9 +6,11 @@
 // The Kanban plugin's page: a card is handed to its agent from its menu, and another comes back with a question.
 import ArrowUpDown from "@lucide/astro/icons/arrow-up-down";
 import Hourglass from "@lucide/astro/icons/hourglass";
+import Moon from "@lucide/astro/icons/moon";
 import RefreshCw from "@lucide/astro/icons/refresh-cw";
 import Send from "@lucide/astro/icons/send";
 import Settings2 from "@lucide/astro/icons/settings-2";
+import Sparkles from "@lucide/astro/icons/sparkles";
 import { text } from "../../../texts.ts";
 import "../kit/kit.css";
 import Card from "./Card.astro";
@@ -43,10 +45,11 @@ const counts = (id: string, count: number) => {
 
 <div class="kanban">
 	<div class="top">
-		<div><b>{text("app-board")}</b><span>{text("plugins-kanban-count", { repositories: 2, cards: 8 })}</span></div>
+		<div><b>{text("app-board")}</b><span>{text("app-board-count", { repositories: 2, cards: 8 })}</span></div>
 		<div class="tools">
-			<span class="kit-badge">{text("plugins-kanban-updated", { time: "09:12" })}</span>
+			<span class="kit-badge">{text("app-board-updated", { time: "09:12" })}</span>
 			<span class="kit-button"><Settings2 />{text("app-board-repositories")}</span>
+			<span class="kit-button make"><Sparkles />{text("app-board-make")}</span>
 			<span class="kit-button again"><RefreshCw />{text("app-board-refresh")}</span>
 		</div>
 	</div>
@@ -55,17 +58,12 @@ const counts = (id: string, count: number) => {
 		<div class="columns">
 			{
 				columns().map(({ id, name, color, width, brief, cards }) => (
-					<div class:list={["column", { mine: id === "mine" }]} style={`--width: ${width}; --column: ${color}`}>
+					<div class:list={["column", { mine: id === "mine" }]} style={`--width: ${width}`}>
 						<div class="head">
-							<i class:list={["kit-dot", { pulse: id === "agent" }]} style={`--dot: 8; --color: ${color}`} />
-							<b>{name}</b>
-							{counts(id, cards.length).map(({ count, when }) => (
-								<span class:list={["count", { [id]: count > 0 }]} {...when}>{count}</span>
-							))}
-						</div>
-						<div class="view">
-							<ArrowUpDown />
-							<span class="switch"><span class:list={[{ on: !brief }]}>{text("app-detailed")}</span><span class:list={[{ on: brief }]}>{text("app-brief")}</span></span>
+							<i class="kit-dot" style={`--dot: 7; --color: ${color}`} />
+							<b data-cut="end: one line, as in the app">{name}</b>
+							{counts(id, cards.length).map(({ count, when }) => <span class="count" {...when}>{count}</span>)}
+							<span class="view"><span><ArrowUpDown /></span><span class:list={[{ on: brief }]}>{text("app-brief")}</span></span>
 						</div>
 						<div class="cards">
 							{id === "mine" && (
@@ -79,14 +77,13 @@ const counts = (id: string, count: number) => {
 							)}
 							{id === "agent" && (
 								<>
-									<Card card={handed()[1]} move="arrives from-left" wraps {...working} />
-									<Card card={returned()[0]} wraps {...inPlace} />
+									<Card card={handed()[1]} move="arrives from-left" {...working} />
+									<Card card={returned()[0]} {...inPlace} />
 									<i class="gone" {...during(["returned", "resting"], ["shipped", "whole"])} />
 								</>
 							)}
-							{id === "github" && <Card card={handed()[2]} move="arrives from-agent" wraps {...shipped} />}
-							{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} wraps />)}
-							{cards.length === 0 && <p class="none">{text("plugins-kanban-empty")}</p>}
+							{id === "github" && <Card card={handed()[2]} move="arrives from-agent" {...shipped} />}
+							{id !== "mine" && cards.map((card) => <Card card={card} brief={brief} />)}
 						</div>
 					</div>
 				))
@@ -97,12 +94,13 @@ const counts = (id: string, count: number) => {
 	<i class="near" data-spot="columns"></i>
 	<i class="near lower" data-spot="cards"></i>
 	<div class="menu appears" {...during(["menu", "chosen"])}>
-		<p><b>og-image</b><span>{text("plugins-kanban-why-no-pull")}</span></p>
-		<div class="item" data-spot="instruct"><Send />{text("plugins-kanban-menu-implement")}</div>
+		<p>og-image</p>
+		<p>{text("app-board-why-no-pull")}</p>
+		<div class="item" data-spot="instruct"><Send />{text("app-board-menu-implement")}</div>
 		<hr />
-		<div class="item"><i class="kit-dot" style="--dot: 7; --color: #737373"></i>{text("plugins-kanban-menu-open", { session: text("sample-og-image") })}</div>
+		<div class="item"><Moon />{text("app-board-menu-open", { session: text("sample-og-image") })}</div>
 		<hr />
-		<div class="item"><Hourglass />{text("plugins-kanban-menu-block")}</div>
+		<div class="item"><Hourglass />{text("app-board-menu-block")}</div>
 	</div>
 </div>
 
@@ -117,12 +115,9 @@ const counts = (id: string, count: number) => {
 		padding: calc(24 * var(--u)) 0 calc(8 * var(--u)) calc(24 * var(--u));
 		font-size: calc(12 * var(--u));
 	}
-	b {
-		font-weight: 500;
-	}
 	.top {
 		display: flex;
-		align-items: flex-end;
+		align-items: flex-start;
 		justify-content: space-between;
 		padding-right: calc(24 * var(--u));
 	}
@@ -130,16 +125,32 @@ const counts = (id: string, count: number) => {
 		display: block;
 		font-size: calc(20 * var(--u));
 		font-weight: 600;
-		letter-spacing: -0.02em;
+		line-height: calc(28 * var(--u));
 	}
 	.top div > span:not([class]) {
 		color: var(--app-muted-foreground);
 		font-size: calc(14 * var(--u));
+		line-height: calc(20 * var(--u));
 	}
 	.tools {
 		display: flex;
 		align-items: center;
-		gap: calc(8 * var(--u));
+		gap: calc(6 * var(--u));
+	}
+	.tools .kit-button {
+		height: calc(30 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		background: none;
+		font-size: calc(14 * var(--u));
+		font-weight: 400;
+	}
+	.tools .kit-badge {
+		height: calc(15 * var(--u));
+		padding: 0 calc(6 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: var(--app-surface-raised);
+		color: var(--app-muted-foreground);
+		font-size: max(calc(11 * var(--u)), var(--least));
 	}
 	/* To both edges of the window. */
 	.scrolls {
@@ -159,9 +170,13 @@ const counts = (id: string, count: number) => {
 		display: flex;
 		flex: none;
 		flex-direction: column;
+		align-self: flex-start;
+		gap: calc(8 * var(--u));
 		width: calc(var(--width) * var(--u));
-		border-radius: calc(16 * var(--u));
-		box-shadow: inset 0 0 0 1px #ffffff12;
+		padding: calc(8 * var(--u));
+		border: 1px solid var(--app-border);
+		border-radius: calc(14 * var(--u));
+		background: #1b1b1b66;
 	}
 	/* Over its neighbor, from where a card comes. */
 	.column:has(.arrives:not([hidden])) {
@@ -171,78 +186,51 @@ const counts = (id: string, count: number) => {
 		display: flex;
 		align-items: center;
 		gap: calc(8 * var(--u));
-		padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));
-		color: #f5f5f5;
-		font-size: calc(13 * var(--u));
+		height: calc(30 * var(--u));
+		padding-left: calc(8 * var(--u));
+		color: var(--app-muted-foreground);
+		font-weight: 500;
 	}
 	.head b {
-		white-space: nowrap;
-	}
-	.count {
-		margin-left: auto;
-		padding: 0 calc(8 * var(--u));
-		border-radius: calc(10 * var(--u));
-		background: var(--app-neutral-800);
-		color: var(--app-neutral-300);
+		flex: 1;
+		overflow: hidden;
 		font-weight: 500;
-		line-height: calc(20 * var(--u));
-	}
-	.count.mine {
-		background: #fe9a001a;
-		color: var(--app-amber-400);
-	}
-	.count.agent {
-		background: #00bc7d1a;
-		color: var(--app-emerald-400);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.view {
 		--icon: 14;
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0 calc(10 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
-		color: var(--app-muted-foreground);
+		gap: calc(6 * var(--u));
+		font-size: calc(14 * var(--u));
+		font-weight: 400;
 	}
-	.switch {
-		display: flex;
-		padding: calc(2 * var(--u));
-		border-radius: calc(8 * var(--u));
-		background: #ffffff0a;
-		font-size: max(calc(11 * var(--u)), var(--least));
-	}
-	.switch span {
+	.view span {
+		display: grid;
+		place-items: center;
+		height: calc(30 * var(--u));
 		padding: 0 calc(8 * var(--u));
-		border-radius: calc(6 * var(--u));
-		line-height: calc(20 * var(--u));
+		border-radius: calc(8 * var(--u));
 	}
-	.switch .on {
-		background: var(--app-border);
-		color: var(--app-foreground);
+	.view .on {
+		background: var(--app-neutral-800);
 	}
 	.cards {
 		display: flex;
 		flex-direction: column;
 		gap: calc(8 * var(--u));
-		padding: 0 calc(8 * var(--u)) calc(8 * var(--u));
 	}
 	/* Where a card was that goes to another column. The cards below it close up (Card.astro). */
 	.gone {
 		position: absolute;
-	}
-	.none {
-		padding: calc(20 * var(--u)) calc(12 * var(--u));
-		border: 1px dashed #ffffff0f;
-		border-radius: calc(12 * var(--u));
-		color: var(--app-neutral-500);
-		text-align: center;
 	}
 
 	/* Where the camera goes: the three columns that a card moves through. Lower, there is room for a card's menu. */
 	.near {
 		position: absolute;
 		top: calc(110 * var(--u));
-		left: calc(30 * var(--u));
-		width: calc(752 * var(--u));
+		left: calc(24 * var(--u));
+		width: calc(804 * var(--u));
 		height: calc(376 * var(--u));
 	}
 	.near.lower {
@@ -267,12 +255,8 @@ const counts = (id: string, count: number) => {
 		.column {
 			width: calc(187 * var(--u));
 		}
-		.head {
-			gap: calc(6 * var(--u));
-			padding-inline: calc(10 * var(--u));
-		}
-		.cards {
-			padding-inline: calc(6 * var(--u));
+		.view span:first-child {
+			display: none;
 		}
 		:global([data-playing]) .along:not([hidden]) + .columns {
 			translate: calc(-199 * var(--u)) 0;
@@ -281,7 +265,7 @@ const counts = (id: string, count: number) => {
 		.top b + span {
 			white-space: nowrap;
 		}
-		.tools > :is(.kit-badge, .again) {
+		.tools > :is(.kit-badge, .make, .again) {
 			display: none;
 		}
 		.menu {
@@ -298,7 +282,7 @@ const counts = (id: string, count: number) => {
 	.menu {
 		--icon: 14;
 		position: absolute;
-		top: calc(418 * var(--u));
+		top: calc(414 * var(--u));
 		left: calc(32 * var(--u));
 		z-index: 2;
 		width: calc(284 * var(--u));
@@ -309,16 +293,9 @@ const counts = (id: string, count: number) => {
 		box-shadow: 0 calc(20 * var(--u)) calc(40 * var(--u)) #000a;
 	}
 	.menu p {
-		display: flex;
-		gap: calc(8 * var(--u));
-		align-items: baseline;
-		padding: calc(6 * var(--u)) calc(8 * var(--u));
+		padding: calc(3 * var(--u)) calc(8 * var(--u));
 		color: var(--app-muted-foreground);
-		font-size: max(calc(11 * var(--u)), var(--least));
-	}
-	.menu p b {
-		color: var(--app-foreground);
-		font-size: calc(12 * var(--u));
+		font-size: max(calc(12 * var(--u)), var(--least));
 	}
 	.menu hr {
 		margin: calc(4 * var(--u)) 0;
@@ -328,14 +305,12 @@ const counts = (id: string, count: number) => {
 	.item {
 		display: flex;
 		align-items: center;
-		gap: calc(8 * var(--u));
-		height: calc(29 * var(--u));
+		gap: calc(6 * var(--u));
+		height: calc(30 * var(--u));
 		padding: 0 calc(8 * var(--u));
 		border-radius: calc(8 * var(--u));
-		color: var(--app-neutral-300);
-	}
-	.item > :global(svg) {
 		color: var(--app-muted-foreground);
+		font-size: calc(14 * var(--u));
 	}
 	.item[data-hover] {
 		background: var(--app-neutral-800);

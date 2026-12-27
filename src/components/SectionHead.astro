@@ -5,23 +5,20 @@
 
 // The top of a section, over its figure: the heading in the default slot, where to read on at the end of its row, and in
 // `says` at most one sentence, of what neither the heading nor the figure says.
-import { text } from "../texts.ts";
 
 interface Props {
 	/** What is there, and its address. */
 	links?: readonly (readonly [label: string, href: string])[];
 	/** Marks next to the heading: "Beta". */
 	tags?: readonly string[];
-	/** That the app does not have it yet (catalog.ts). */
-	coming?: boolean;
 }
-const { links = [], tags = [], coming = false } = Astro.props;
+const { links = [], tags = [] } = Astro.props;
 const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim() : "";
 ---
 
 <div class="section-head text-links">
 	{/* With a space, not only a margin: on a phone, a mark that goes to the next line begins where the heading does. */}
-	<h2><slot />{tags.map((tag) => <>{" "}<span class="tag">{tag}</span></>)}{coming && <>{" "}<span class="tag" data-coming>{text("plugins-coming")}</span></>}</h2>
+	<h2><slot />{tags.map((tag) => <>{" "}<span class="tag">{tag}</span></>)}</h2>
 	{says && <p set:html={says} />}
 	{links.length > 0 && <div class="links">{links.map(([label, href]) => <a href={href}>{label}</a>)}</div>}
 </div>
@@ -52,12 +49,6 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		line-height: 1.76;
 		letter-spacing: 0;
 		vertical-align: middle;
-	}
-	/* Filled, unlike "Beta": that one can be used. */
-	.tag[data-coming] {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
 	}
 	p {
 		grid-column: 1 / -1;

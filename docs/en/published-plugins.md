@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 What each published plugin needs, how to use it, its settings, and what to keep in mind.
 
-The plugins you can use in the app are Word Meaning, Just Chat, Session List Rewind, and two themes that change the colors. The others aren’t available yet. The [Plugins page](https://gasho.app/en/plugins/) shows the screens they add in moving figures. For how to install them, see [Install and uninstall](plugins.md#install-and-uninstall).
+The plugins you can use in the app are Kanban, Word Meaning, Just Chat, Session List Rewind, and two themes that change the colors. The others aren’t available yet. The [Plugins page](https://gasho.app/en/plugins/) shows the screens they add in moving figures. For how to install them, see [Install and uninstall](plugins.md#install-and-uninstall).
 
 The screens of the plugins are in Japanese for now, so names on them come with the Japanese: “Peek (覗く)”.
 
@@ -36,17 +36,15 @@ You can install the four plugins for GitHub together. Git and GitHub are read-on
 
 ### Kanban
 
-This plugin isn’t available yet. Track its progress in [4rtofl/Gasho.Epic#1686](https://github.com/4rtofl/Gasho.Epic/issues/1686).
-
 It sorts worktrees and PRs into columns by rules.
 
 - Under “Repositories to show (表示するリポジトリ)”, you can only choose GitHub repositories you’ve opened at least once in Claude Code on the machine that runs the agents
 - The rules are a short piece of code that decides which column a card goes in. You choose them for each repository. With “No plugin (プラグインなし)”, every card is in “Your turn (自分の番)”. The sample “example” sorts them by who acts next: you, the agent, or GitHub
 - The code of the rules is in `~/.local/share/gasho/plugin-data/kanban/plugins/` on the machine that runs the agents. When you edit and save it, open boards change right away. The same folder has a guide to writing it, and type definitions
-- You can also [have Claude write the rules on the Kanban screen](https://gasho.app/en/#board) (a Beta feature)
+- You can also [have Claude write the rules](https://gasho.app/en/#board), under “Make a plugin (プラグインを作る)” on the board
 - You can put cards you can’t deal with right now in “Blocked”, with a reason
 - Switch a column to “Brief (簡潔)” to show each card in one line
-- The colors of the status dots mean different things in different places. On a card, green is working and orange is waiting for you. In the sidebar, orange is working or waiting for you, and green is idle
+- On a card, a session has a green lightning bolt while it’s working, an orange hand while it’s waiting for you, and a moon while it’s idle. These colors don’t mean the same as the dots in the sidebar
 
 ### GitHub Implement
 

@@ -6,15 +6,18 @@ import GitBranch from "@lucide/astro/icons/git-branch";
 import GitMerge from "@lucide/astro/icons/git-merge";
 import GitPullRequest from "@lucide/astro/icons/git-pull-request";
 import GitPullRequestDraft from "@lucide/astro/icons/git-pull-request-draft";
+import Hand from "@lucide/astro/icons/hand";
+import Moon from "@lucide/astro/icons/moon";
+import Zap from "@lucide/astro/icons/zap";
 import { text } from "../../../texts.ts";
 
-const open = { icon: GitPullRequest, color: "#34d399" };
-const draft = { icon: GitPullRequestDraft, color: "#a3a3a3" };
-const merged = { icon: GitMerge, color: "#a78bfa" };
-const none = { icon: GitBranch, color: "#737373" };
+const open = { icon: GitPullRequest, color: "#00d492" };
+const draft = { icon: GitPullRequestDraft, color: "#a1a1a1" };
+const merged = { icon: GitMerge, color: "#a684ff" };
+const none = { icon: GitBranch, color: "#a1a1a1" };
 
-/** A session's state in the Kanban plugin's colors, which are not the sidebar's. */
-export const session = { working: "#00bc7d", waiting: "#fe9a00", idle: "#737373" };
+/** What the plugin marks a session with, by its state. */
+export const sessions = { working: { icon: Zap }, waiting: { icon: Hand }, idle: { icon: Moon } };
 
 export interface Card {
 	pull: typeof open;
@@ -26,7 +29,8 @@ export interface Card {
 	/** Why the card is in this column. */
 	why: string;
 	chips: string[];
-	session?: keyof typeof session;
+	/** The one of its worktree, by its name. */
+	session?: { is: keyof typeof sessions; says: string };
 }
 export interface Column {
 	id: string;
@@ -45,28 +49,28 @@ export const handed = (): [before: Card, during: Card, after: Card] => [
 		name: "og-image",
 		repository: "sample-site",
 		title: "feat/29-og-image",
-		why: text("plugins-kanban-why-no-pull"),
+		why: text("app-board-why-no-pull"),
 		chips: ["Issue #29"],
-		session: "idle",
+		session: { is: "idle", says: text("sample-og-image") },
 	},
 	{
 		pull: none,
 		name: "og-image",
 		repository: "sample-site",
 		title: "feat/29-og-image",
-		why: text("plugins-kanban-why-working"),
+		why: text("app-board-why-working"),
 		chips: ["Issue #29"],
-		session: "working",
+		session: { is: "working", says: text("sample-og-image") },
 	},
 	{
 		pull: open,
 		name: "og-image",
 		repository: "sample-site",
 		ago: text("app-just-now"),
-		title: text("plugins-kanban-og-image-pull"),
-		why: text("plugins-kanban-why-ci"),
+		title: text("sample-og-image-pull"),
+		why: text("app-board-why-ci"),
 		chips: ["PR #34"],
-		session: "idle",
+		session: { is: "idle", says: text("sample-og-image") },
 	},
 ];
 /** The card whose agent comes back with a question, before and after. */
@@ -77,9 +81,9 @@ export const returned = (): [before: Card, after: Card] => [
 		repository: "sample-app",
 		ago: text("app-minutes-ago", { count: 4 }),
 		title: text("sample-readme-pull"),
-		why: text("plugins-kanban-why-working"),
+		why: text("app-board-why-working"),
 		chips: ["PR #41"],
-		session: "working",
+		session: { is: "working", says: text("sample-readme") },
 	},
 	{
 		pull: draft,
@@ -87,9 +91,9 @@ export const returned = (): [before: Card, after: Card] => [
 		repository: "sample-app",
 		ago: text("app-minutes-ago", { count: 4 }),
 		title: text("sample-readme-pull"),
-		why: text("plugins-kanban-why-asks"),
+		why: text("app-board-why-asks"),
 		chips: ["PR #41"],
-		session: "waiting",
+		session: { is: "waiting", says: text("sample-readme") },
 	},
 ];
 
@@ -97,7 +101,7 @@ export const columns = (): Column[] => [
 	{
 		id: "mine",
 		name: text("app-board-mine"),
-		color: "#fe9a00",
+		color: "#ffb900",
 		width: 300,
 		cards: [
 			{
@@ -106,34 +110,34 @@ export const columns = (): Column[] => [
 				repository: "sample-app",
 				ago: text("app-minutes-ago", { count: 2 }),
 				title: text("sample-update-deps-pull"),
-				why: text("plugins-kanban-why-ci-failed"),
+				why: text("app-board-why-ci-failed"),
 				chips: ["PR #44"],
-				session: "idle",
+				session: { is: "idle", says: text("sample-update-deps") },
 			},
 		],
 	},
 	{
 		id: "agent",
 		name: text("app-board-agent"),
-		color: "#00bc7d",
-		width: 220,
+		color: "#00d492",
+		width: 240,
 		cards: [
 			{
 				pull: none,
 				name: "top-page",
 				repository: "sample-site",
 				title: "feat/26-top-page",
-				why: text("plugins-kanban-why-working"),
+				why: text("app-board-why-working"),
 				chips: ["Issue #26"],
-				session: "working",
+				session: { is: "working", says: text("sample-top-page") },
 			},
 		],
 	},
 	{
 		id: "github",
 		name: text("app-board-github"),
-		color: "#00a6f4",
-		width: 220,
+		color: "#00bcff",
+		width: 240,
 		cards: [
 			{
 				pull: open,
@@ -141,9 +145,9 @@ export const columns = (): Column[] => [
 				repository: "sample-app",
 				ago: text("app-minutes-ago", { count: 9 }),
 				title: text("sample-login-error-pull"),
-				why: text("plugins-kanban-why-ci"),
+				why: text("app-board-why-ci"),
 				chips: ["PR #42"],
-				session: "idle",
+				session: { is: "idle", says: text("sample-login-error") },
 			},
 		],
 	},
@@ -151,7 +155,7 @@ export const columns = (): Column[] => [
 		id: "review",
 		name: text("app-board-review"),
 		color: "#a684ff",
-		width: 220,
+		width: 240,
 		brief: true,
 		cards: [
 			{
@@ -160,9 +164,9 @@ export const columns = (): Column[] => [
 				repository: "sample-app",
 				ago: text("app-hours-ago", { count: 3 }),
 				title: text("sample-api-types-pull"),
-				why: text("plugins-kanban-why-review"),
+				why: text("app-board-why-review"),
 				chips: ["PR #38"],
-				session: "idle",
+				session: { is: "idle", says: text("sample-api-types") },
 			},
 			{
 				pull: open,
@@ -170,17 +174,17 @@ export const columns = (): Column[] => [
 				repository: "sample-app",
 				ago: text("app-minutes-ago", { count: 6 }),
 				title: text("sample-sign-up-pull"),
-				why: text("plugins-kanban-why-review"),
+				why: text("app-board-why-review"),
 				chips: ["PR #46"],
-				session: "idle",
+				session: { is: "idle", says: text("sample-sign-up") },
 			},
 		],
 	},
-	{ id: "blocked", name: "Blocked", color: "#ff637e", width: 220, cards: [] },
+	{ id: "blocked", name: "Blocked", color: "#ff6467", width: 240, cards: [] },
 	{
 		id: "done",
-		name: text("plugins-kanban-done"),
-		color: "#737373",
+		name: text("app-done"),
+		color: "#a1a1a1",
 		width: 200,
 		brief: true,
 		cards: [
@@ -189,8 +193,8 @@ export const columns = (): Column[] => [
 				name: "contact-form",
 				repository: "sample-site",
 				ago: text("app-yesterday"),
-				title: text("plugins-kanban-contact-form-pull"),
-				why: text("plugins-kanban-why-merged"),
+				title: text("sample-contact-form-pull"),
+				why: text("app-board-why-merged"),
 				chips: ["PR #19"],
 			},
 		],

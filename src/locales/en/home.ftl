@@ -65,7 +65,6 @@ home-plugins-fix-shows = Now shows an error
 home-plugins-fix-tests = Added 2 tests
 
 home-board = Change the board columns
-home-board-not-yet = The board of worktrees and PRs isn’t available yet. Once it is, you can ask Claude to change its columns.
 home-board-says = Send a prompt, and Claude rewrites the rules that put each worktree and PR in a column.
 home-board-link = See the plugin
 home-board-asks = Send a prompt
@@ -74,8 +73,6 @@ home-board-moves = The card moves
 home-board-picture = Told where to put PRs with failed CI, Claude rewrites the rules, and the card moves from “{ $from }” to “{ $to }”
 home-board-failed-ask = Put PRs with failed CI in “Your turn”
 home-board-rewritten = Rewrote the rules
-home-board-failed-why = CI failed
-home-board-waits = Awaiting review
 
 home-machines = Choose the machines agents run on
 home-machines-says = Agents on another machine keep working after you close your computer.

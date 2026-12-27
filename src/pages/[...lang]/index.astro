@@ -13,7 +13,7 @@ import PluginMap from "../../components/home/PluginMap.astro";
 import ServerFigure from "../../components/home/ServerFigure.astro";
 import Stop from "../../components/home/Stop.astro";
 import { topics } from "../../components/home/topics.ts";
-import { howMany, notYet } from "../../components/plugins/catalog.ts";
+import { howMany } from "../../components/plugins/catalog.ts";
 import Rail from "../../components/Rail.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage, language, written } from "../../languages.ts";
@@ -21,8 +21,6 @@ import Page from "../../layouts/Page.astro";
 import { html, text } from "../../texts.ts";
 
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
-
-const boardComes = notYet().some(({ id }) => id === "kanban");
 ---
 
 <Page
@@ -72,9 +70,9 @@ const boardComes = notYet().some(({ id }) => id === "kanban");
 		</Stop>
 
 		<Stop topic="board">
-			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]} tags={boardComes ? [] : ["Beta"]} coming={boardComes}>
-				{text("home-board")}{" "}
-				<Fragment slot="says">{boardComes ? text("home-board-not-yet") : text("home-board-says")}</Fragment>
+			<SectionHead links={[[text("home-board-link"), "/plugins/kanban/"]]}>
+				{text("home-board")}
+				<Fragment slot="says">{text("home-board-says")}</Fragment>
 			</SectionHead>
 			<KanbanBoard slot="figure" />
 		</Stop>

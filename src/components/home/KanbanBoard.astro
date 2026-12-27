@@ -18,7 +18,7 @@ import Timeline from "./Timeline.astro";
 /** In the form that a plugin of the board has. */
 const rule = ['if (ci(card, info) === "failure")', '  return { column: "mine" };'];
 /** The columns between them are left out. */
-const mine = { name: text("app-board-mine"), color: "#fe9a00", before: 0, after: 1 };
+const mine = { name: text("app-board-mine"), color: "#ffb900", before: 0, after: 1 };
 const review = { name: text("app-board-review"), color: "#a684ff", before: 2, after: 1 };
 const scenes = [
 	{ name: text("home-board-asks"), length: 3000 },
@@ -46,12 +46,12 @@ const scenes = [
 			{[mine, review].map(({ name, color, before, after }) => <div class="head"><i style={`background: ${color}`} /><b>{name}</b><span class="count"><span class="before">{before}</span><span class="after">{after}</span></span></div>)}
 			<div class="card moved">
 				<b><GitPullRequest size={15} />update-deps</b>
-				<small class="failed"><CircleX size={14} />{text("home-board-failed-why")}</small>
+				<small class="failed"><CircleX size={14} />{text("app-board-why-ci-failed")}</small>
 			</div>
 			<div class="place"><ArrowLeft size={22} /></div>
 			<div class="card stays">
 				<b><GitPullRequest size={15} />contact-form</b>
-				<small>{text("home-board-waits")}</small>
+				<small>{text("app-board-why-review")}</small>
 			</div>
 		</div>
 	</div>

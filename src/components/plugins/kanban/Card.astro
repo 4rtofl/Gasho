@@ -4,37 +4,41 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import FolderGit from "@lucide/astro/icons/folder-git-2";
-import { type Card, session } from "./cards.ts";
+import { type Card, sessions } from "./cards.ts";
 
 interface Props {
 	card: Card;
 	/** One line only. */
 	brief?: true | undefined;
-	/** In a narrow column, where what it has below takes two lines. */
-	wraps?: boolean;
 	/** How it comes in. */
 	move?: string;
 	spot?: string;
 	[attribute: string]: unknown;
 }
-const { card, brief, wraps, move, spot, ...when } = Astro.props;
-const { pull, name, repository, ago, title, why, chips, session: state } = card;
+const { card, brief, move, spot, ...when } = Astro.props;
+const { pull, name, repository, ago, title, why, chips, session: { is, says } = {} } = card;
+const state = is && sessions[is];
 ---
 
 {
 	brief ? (
 		<div class="card brief" {...when}>
-			<pull.icon color={pull.color} /><b data-cut="end: one line, as in the app">{name}</b>{ago && <small>{ago}</small>}
+			<div class="line"><pull.icon color={pull.color} /><b data-cut="end: one line, as in the app">{name}</b>{ago && <small>{ago}</small>}</div>
 		</div>
 	) : (
-		<div class:list={["card", move, { wraps }]} data-spot={spot} {...when}>
-			<div class="line"><pull.icon color={pull.color} /><b data-cut="end: one line, as in the app">{name}</b>{ago && <small>{ago}</small>}</div>
-			<p class:list={["title", { branch: title.includes("/") }]} data-cut="end: one line, as in the app">{title}</p>
-			<p class="why" data-cut="end: one line, as in the app">{why}</p>
-			<div class="chips">
-				<span><FolderGit />{repository}</span>
-				{chips.map((chip) => <span>{chip}</span>)}
-				{state && <span><i class:list={["kit-dot", { pulse: state === "working" }]} style={`--dot: 6; --color: ${session[state]}`} />{name}</span>}
+		<div class:list={["card", move]} data-spot={spot} {...when}>
+			<div class="line">
+				<pull.icon color={pull.color} />
+				<div class="words"><b data-cut="end: one line, as in the app">{name}</b><p data-cut="end: one line, as in the app">{title}</p></div>
+				{ago && <small>{ago}</small>}
+			</div>
+			<div class="under">
+				<p data-cut="end: one line, as in the app">{why}</p>
+				<div class="chips">
+					<span><FolderGit />{repository}</span>
+					{chips.map((chip) => <span>{chip}</span>)}
+					{state && <span class={is}><state.icon /><span data-cut="end: one line, as in the app">{says}</span></span>}
+				</div>
 			</div>
 		</div>
 	)
@@ -42,90 +46,91 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 
 <style>
 	.card {
-		--icon: 14;
+		--height: 130;
 		position: relative;
-		--height: 118;
-		display: flex;
-		flex-direction: column;
-		gap: calc(4 * var(--u));
 		height: calc(var(--height) * var(--u));
-		padding: calc(12 * var(--u));
-		border: 1px solid #ffffff0f;
-		border-radius: calc(12 * var(--u));
-		background: #0f0f0f;
+		padding: calc(8 * var(--u));
+		border: 1px solid var(--app-border);
+		border-radius: calc(10 * var(--u));
+		background: var(--app-surface);
 	}
-	.line,
 	.brief {
+		--height: 50;
+	}
+	.line {
+		--icon: 16;
 		display: flex;
-		flex-direction: row;
 		align-items: center;
 		gap: calc(8 * var(--u));
+		padding: calc(6 * var(--u)) calc(8 * var(--u));
 	}
-	.brief {
-		--height: 36;
-		padding: 0 calc(10 * var(--u));
+	.words,
+	.brief b {
+		flex: 1;
+		min-width: 0;
+	}
+	b,
+	p {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	b {
-		flex: 1;
-		overflow: hidden;
-		color: #f5f5f5;
-		font-size: calc(13 * var(--u));
-		font-weight: 500;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		color: var(--app-foreground);
+		font-size: calc(14 * var(--u));
+		font-weight: 400;
+		line-height: calc(20 * var(--u));
 	}
-	.brief b {
-		font-size: calc(12 * var(--u));
-	}
+	p,
 	small {
-		color: var(--app-neutral-500);
-		font-size: max(calc(11 * var(--u)), var(--least, 0px));
-		white-space: nowrap;
-	}
-	.title {
-		overflow: hidden;
 		color: var(--app-muted-foreground);
-		text-overflow: ellipsis;
+		font-size: max(calc(12 * var(--u)), var(--least, 0px));
+		line-height: calc(16 * var(--u));
 		white-space: nowrap;
 	}
-	.branch {
-		color: var(--app-neutral-500);
-		font-family: var(--mono);
-		font-size: max(calc(11 * var(--u)), var(--least, 0px));
-	}
-	.wraps {
-		--height: 142;
-	}
-	.why {
-		overflow: hidden;
-		color: var(--app-muted-foreground);
-		font-size: max(calc(11 * var(--u)), var(--least, 0px));
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	/* From where the name begins. */
+	.under {
+		display: grid;
+		gap: calc(6 * var(--u));
+		padding: 0 calc(8 * var(--u)) 0 calc(32 * var(--u));
 	}
 	.chips {
 		--icon: 12;
 		display: flex;
 		flex-wrap: wrap;
-		gap: calc(4 * var(--u));
-		margin-top: auto;
+		gap: calc(6 * var(--u));
 	}
-	.chips span {
+	.chips > span {
 		display: inline-flex;
 		align-items: center;
-		gap: calc(6 * var(--u));
-		padding: 0 calc(8 * var(--u));
-		border-radius: calc(10 * var(--u));
-		background: #ffffff0f;
+		gap: calc(4 * var(--u));
+		min-width: 0;
+		padding: calc(2 * var(--u)) calc(6 * var(--u));
+		border-radius: calc(4 * var(--u));
+		background: var(--app-surface-raised);
 		color: var(--app-muted-foreground);
 		font-size: max(calc(11 * var(--u)), var(--least, 0px));
-		line-height: calc(20 * var(--u));
+		font-weight: 500;
+		line-height: 1;
 		white-space: nowrap;
+	}
+	.chips > span > span {
+		overflow: hidden;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+	}
+	.chips > .working {
+		background: #00d4921f;
+		color: var(--app-emerald-400);
+	}
+	.chips > .waiting {
+		background: #ffb9001f;
+		color: var(--app-amber-400);
 	}
 
 	.card[data-hover] {
-		border-color: #ffffff26;
-		background: var(--app-card);
+		background: var(--app-surface-hover);
 	}
 
 	/* From one column to the next. The others make room. */
@@ -134,28 +139,30 @@ const { pull, name, repository, ago, title, why, chips, session: state } = card;
 	}
 	/* From the second card of the wide column to the first here. */
 	.from-left {
-		--way: calc(-312 * var(--u)) calc(126 * var(--u));
+		--way: calc(-312 * var(--u)) calc((var(--height) + 8) * var(--u));
 	}
-	/* From the narrow column on the left, at the same height. */
+	/* From the column on the left, at the same height. */
 	.from-agent {
-		--way: calc(-232 * var(--u)) 0;
+		--way: calc(-252 * var(--u)) 0;
 	}
 	.from-right {
 		--way: calc(312 * var(--u)) 0;
 	}
 	@container (max-width: 560px) {
 		.card:not(.brief) {
-			--height: 142;
-			padding-inline: calc(8 * var(--u));
+			--height: 148;
 		}
-		.chips span {
-			padding-inline: calc(6 * var(--u));
+		.card {
+			padding-inline: calc(2 * var(--u));
+		}
+		.under {
+			padding-left: calc(8 * var(--u));
 		}
 		.chips :global(svg) {
 			display: none;
 		}
 		.from-left {
-			--way: calc(-199 * var(--u)) calc(150 * var(--u));
+			--way: calc(-199 * var(--u)) calc((var(--height) + 8) * var(--u));
 		}
 		.from-agent {
 			--way: calc(-199 * var(--u)) 0;

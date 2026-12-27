@@ -131,7 +131,7 @@ const catalog = perLanguage(() => [
 	{
 		id: "kanban",
 		name: text("app-board"),
-		version: "1.4.0",
+		version: "1.5.0",
 		genre: "work",
 		does: text("plugins-kanban-does"),
 		use: text("plugins-kanban-use"),
@@ -142,9 +142,10 @@ const catalog = perLanguage(() => [
 		permissions: {
 			"session.input": text("plugins-kanban-may-send"),
 			"session.launch": text("plugins-kanban-may-launch"),
+			"github.read": text("plugins-kanban-may-read"),
 			process: text("plugins-kanban-may-run"),
 		},
-		issue: 1686,
+		inApp: true,
 	},
 	{
 		id: "github-review",

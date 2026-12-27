@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Plugins add screens and features to Gasho. You can install the published ones, or make your own in Rust.
 
-These work in the app now: Word Meaning, which shows what a word you select in a reply means; Just Chat, for chatting with AIs without choosing a folder; Session List Rewind, which shows a list of sessions in the sidebar; and two themes that change the colors (ayu Dark and VS Code Dark 2026). The other plugins aren’t available yet.
+These work in the app now: Kanban, which sorts worktrees and PRs into columns; Word Meaning, which shows what a word you select in a reply means; Just Chat, for chatting with AIs without choosing a folder; Session List Rewind, which lists sessions instead of worktrees; and two themes that change the colors (ayu Dark and VS Code Dark 2026). The other plugins aren’t available yet.
 
 The [Plugins page](https://gasho.app/en/plugins/) shows the published plugins, and how far along the others are. For what each one needs, how to use it, and its settings, see [Published plugins](published-plugins.md).
 

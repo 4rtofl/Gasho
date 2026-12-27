@@ -79,31 +79,14 @@
 	color: #c4b4ff;
 }
 
-/* The state of a session: a ring spreads from it while its agent works, in a figure that moves. */
+/* A dot of a color. */
 .kit-dot {
-	position: relative;
 	display: inline-block;
 	flex: none;
 	width: calc(var(--dot, 10) * var(--u));
 	height: calc(var(--dot, 10) * var(--u));
 	border-radius: 50%;
 	background: var(--color, var(--app-neutral-500));
-}
-[data-playing] .kit-dot.pulse::before {
-	position: absolute;
-	inset: 0;
-	border-radius: 50%;
-	background: inherit;
-	opacity: 0.6;
-	animation: kit-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-	content: "";
-}
-@keyframes kit-ping {
-	75%,
-	to {
-		opacity: 0;
-		scale: 2;
-	}
 }
 .kit-spin {
 	animation: kit-spin 0.9s linear infinite;

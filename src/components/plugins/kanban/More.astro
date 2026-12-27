@@ -14,25 +14,25 @@ const rules = [
 		when: `if (card.pr?.state === "merged")`,
 		to: "done",
 		card: "contact-form",
-		reason: text("plugins-kanban-why-merged"),
+		reason: text("app-board-why-merged"),
 	},
 	{
 		when: `if (card.sessions.some((s) => s.status === "busy"))`,
 		to: "agent",
 		card: "top-page",
-		reason: text("plugins-kanban-why-working"),
+		reason: text("app-board-why-working"),
 	},
 	{
 		when: `if (card.pr && info?.prs[card.pr.number]?.ci === "failure")`,
 		to: "mine",
 		card: "update-deps",
-		reason: text("plugins-kanban-why-ci-failed"),
+		reason: text("app-board-why-ci-failed"),
 	},
 	{
 		when: "if (card.pr && !card.pr.draft)",
 		to: "review",
 		card: "api-types",
-		reason: text("plugins-kanban-why-review"),
+		reason: text("app-board-why-review"),
 	},
 ].map(({ to, ...rule }) => ({ ...rule, column: columns().find(({ id }) => id === to) }));
 ---

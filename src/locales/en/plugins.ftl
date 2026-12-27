@@ -8,7 +8,6 @@ plugins-lead = Plugins add screens and features to Gasho.{ " " }
 plugins-group-ready = Available now
 plugins-group-coming = Not available yet
 plugins-coming-name = { $name } (not available yet)
-plugins-coming = Not available yet
 
 plugins-own = Make your own plugin
 plugins-own-says = Write a screen in Rust, and add it where Gasho allows, such as in a panel beside the conversation.
@@ -72,12 +71,13 @@ plugins-kanban-film-send = Send a prompt from a card
 plugins-kanban-notice = Every card is in “Your turn” until you choose the rules that sort them.
 plugins-kanban-rules = Rewrite the column rules
 plugins-kanban-rules-says = A short piece of code decides which column a card goes in. Edit and save it, and the open board changes.
-plugins-kanban-rules-ask = Have Claude write them (Beta)
+plugins-kanban-rules-ask = Have Claude write them
 plugins-kanban-rules-where = See how to choose the rules
-plugins-kanban-step-repositories = Open “{ $appBoard }” in the sidebar, and add repositories under “{ $appBoardRepositories }” (you can only choose GitHub repositories you have opened in Claude Code before)
+plugins-kanban-step-repositories = Open “{ $appBoard }” in the sidebar, then add and save repositories under “{ $appBoardRepositories }” (you can only choose GitHub repositories you have opened in Claude Code before)
 plugins-kanban-step-rules = For each repository, change the rules to the sample named “example”
 plugins-kanban-may-send = Sends the prompt you choose from the menu of a card.
 plugins-kanban-may-launch = Used to send a prompt to a worktree without a session, and to write the column rules in a conversation.
+plugins-kanban-may-read = Reads the PRs of the repositories it shows, and their CI results.
 plugins-kanban-may-run = Runs the commands in the column rules (git, gasho-daemon, ps, and lsof).
 
 plugins-github-implement-use = Take your PRs all the way to merge

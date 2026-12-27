@@ -14,22 +14,22 @@ const waiting = [...(github?.cards ?? []), handed()[2]];
 
 <div class="board">
 	<div>
-		<p><i style="background: #fe9a00"></i>{text("app-board-mine")}<span class="swap"><small class="out" style="--at: 1s">1</small><small class="in" style="--at: 1s">2</small></span></p>
-		<div class="swap lands"><div class="in" style="--at: 1.2s"><Card card={asking} wraps /></div><div class="out" style="--at: 1.2s"><Card card={working} wraps /></div></div>
-		{mine?.cards.map((card) => <div class="sinks"><Card card={card} wraps /></div>)}
+		<p><i style={`background: ${mine?.color}`}></i>{text("app-board-mine")}<span class="swap"><small class="out" style="--at: 1s">1</small><small class="in" style="--at: 1s">2</small></span></p>
+		<div class="swap lands"><div class="in" style="--at: 1.2s"><Card card={asking} /></div><div class="out" style="--at: 1.2s"><Card card={working} /></div></div>
+		{mine?.cards.map((card) => <div class="sinks"><Card card={card} /></div>)}
 	</div>
 	<div>
-		<p><i style="background: #00bc7d"></i>{text("app-board-agent")}<span class="swap"><small class="out" style="--at: 1s">2</small><small class="in" style="--at: 1s">1</small></span></p>
-		{agent?.cards.map((card) => <div class="rises"><Card card={card} wraps /></div>)}
+		<p><i style={`background: ${agent?.color}`}></i>{text("app-board-agent")}<span class="swap"><small class="out" style="--at: 1s">2</small><small class="in" style="--at: 1s">1</small></span></p>
+		{agent?.cards.map((card) => <div class="rises"><Card card={card} /></div>)}
 	</div>
 	<div>
-		<p><i style="background: #00a6f4"></i>{text("app-board-github")}<small>{waiting.length}</small></p>
-		{waiting.map((card) => <Card card={card} wraps />)}
+		<p><i style={`background: ${github?.color}`}></i>{text("app-board-github")}<small>{waiting.length}</small></p>
+		{waiting.map((card) => <Card card={card} />)}
 	</div>
 	{others.map(({ name, color, cards }) => (
 		<div>
 			<p><i style={`background: ${color}`}></i>{name}<small>{cards.length}</small></p>
-			{cards.map((card) => <Card card={card} wraps />)}
+			{cards.map((card) => <Card card={card} />)}
 		</div>
 	))}
 </div>
@@ -88,7 +88,7 @@ const waiting = [...(github?.cards ?? []), handed()[2]];
 	}
 	@keyframes sinks {
 		from {
-			translate: 0 -150px;
+			translate: 0 -138px;
 		}
 	}
 	:global([data-playing]) .rises {
@@ -96,7 +96,7 @@ const waiting = [...(github?.cards ?? []), handed()[2]];
 	}
 	@keyframes rises {
 		from {
-			translate: 0 150px;
+			translate: 0 138px;
 		}
 	}
 	/* The card goes from the second column to the first: both are in the picture, and the edge of the next one. */

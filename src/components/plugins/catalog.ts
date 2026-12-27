@@ -245,7 +245,7 @@ const catalog = perLanguage(() => [
 	{
 		id: "conversession",
 		name: "Conversession",
-		version: "1.1.2",
+		version: "1.1.3",
 		genre: "others",
 		does: text("plugins-conversession-does"),
 		use: text("plugins-conversession-use"),

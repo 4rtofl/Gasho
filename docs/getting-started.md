@@ -58,7 +58,7 @@ Gasho は、AI エージェントを使って開発するための環境（ADE�
 curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 ```
 
-最後に `gasho-web serves the screen` と表示されれば完了です。
+`it answers on port 7742` と表示されれば完了です。
 
 ## 4. gasho-daemon をインストールして登録する
 

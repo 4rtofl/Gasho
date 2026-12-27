@@ -53,7 +53,7 @@ download-ready-claude = <a href="https://code.claude.com/docs/ja/overview">Claud
 download-ready-macos = <code>git --version</code> でバージョンが表示されれば、git は用意できています。
 download-ready-linux = git と curl は、Ubuntu では <code>sudo apt install git curl</code> でインストールします。
 download-hub = Gasho サーバーをインストールする
-download-hub-done = 最後に <code>gasho-web serves the screen</code> と表示されれば完了です。
+download-hub-done = <code>it answers on port { $hubPort }</code> と表示されれば完了です。
 download-daemon = gasho-daemon をインストールして登録する
 download-pair-first = gasho-daemon 用に、1 つ目の登録コードを発行します。
 download-pair-text = <code>registration code:</code> の右が登録コードです。{ $codeMinutes } 分間有効で、1 回だけ使えます。<code>gasho-hub</code> が見つからない場合は、ターミナルを開き直してください。

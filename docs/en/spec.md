@@ -39,8 +39,8 @@ Gasho runs the official commands of Claude Code and Codex as they are. The model
 | Data | Where | How long |
 | --- | --- | --- |
 | Code and worktrees | The machine that runs the agents | Until you delete them |
-| Records of Claude Code conversations | `~/.claude/projects/` on the same machine | As set in [Claude Code](https://code.claude.com/docs/en/data-usage). The default is 30 days |
-| The same records, for the time that Remote Control is connected | [Anthropic’s servers](iphone.md#where-conversations-are-saved) | As Anthropic defines it |
+| Records of Claude Code conversations | `~/.claude/projects/` on the same machine | As set in [Claude Code](https://code.claude.com/docs/en/data-usage). The default is 30 days. You can also [delete them yourself](https://code.claude.com/docs/en/claude-directory#clear-local-data) |
+| The same records, for the time that Remote Control is connected | [Anthropic’s servers](iphone.md#records-saved-on-anthropics-servers) | As Anthropic defines it |
 | Files attached to prompts | `~/.local/share/gasho/attachments/` on the same machine | Until the session ends. They stay while it’s suspended |
 | Logins of agents | The same machine (saved by each agent’s official command) | Until you log out |
 | The record of actions (the first 300 characters of prompts and replies) | `~/.local/share/gasho/hub.db` on the Gasho server | 7 days |
@@ -67,6 +67,8 @@ Use these lists to set up a firewall, or to apply for permission at work.
 
 Connections to the outside use HTTPS (443). The installer also connects over SSH (usually port 22) to the machine you’re installing on.
 
+If you connect through a proxy, write the [proxy settings of Claude Code](https://code.claude.com/docs/en/network-config#proxy-configuration) under `env` in `~/.claude/settings.json`. Values you `export` in your shell don’t reach sessions started by Gasho.
+
 | Connects to | From | What for |
 | --- | --- | --- |
 | `gasho.4rtofl.org` | The app, the installer, the Gasho server, `gasho-daemon` | Checking for new versions, and downloading them |
@@ -87,7 +89,7 @@ Plugins you install, and commands that agents run, may connect to other places.
 Besides what agents need to work, the following is sent. Each request includes your IP address, as it does when you open a website.
 
 - **Conversation headings**: Each time a reply is done, the first 300 characters of the prompt and up to 6,000 characters of the reply are sent to Claude’s Haiku model. This includes conversations with Codex, Antigravity, and Qwen Code. For a session that uses an API connection, they’re sent to that server. Nothing is sent from machines that can’t use Claude Code. If the first line of the reply is in the [form that is used as the heading](usage.md#how-conversations-are-shown), nothing is sent either
-- **Records of conversations**: While a Claude Code session is open, [Remote Control](iphone.md#where-conversations-are-saved) also saves them on Anthropic’s servers
+- **Records of conversations**: While a Claude Code session is open, [Remote Control](iphone.md#records-saved-on-anthropics-servers) also saves them on Anthropic’s servers
 - **Screenshots**: When you allow [screen control](screen.md) (Beta), the whole screen of the computer that the agent controls is captured and sent to the AI service. If you set it to [“Don’t allow (使わせない)”](screen.md#allow-control), nothing is sent
 - **Images**: To show images in replies, and the pictures on the cards of issues and PRs, the app sends a request to where the image is. You can’t turn this off
 - **Plugins**: Plugins that connect to the outside each send data to different places. If you don’t install them, nothing is sent

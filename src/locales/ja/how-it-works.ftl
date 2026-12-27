@@ -84,7 +84,7 @@ how-it-works-work-when = 作業中
 how-it-works-work-stop = 動作に必要
 how-it-works-record = 会話の記録
 how-it-works-record-when = Claude Code のセッションを開いている間
-how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Claude Code の設定で無効にする</a>
+how-it-works-record-stop = <a href="/docs/iphone/#anthropic-のサーバーに保存される記録">Claude Code の設定で無効にする</a>
 how-it-works-title = 指示と回答（会話の見出しを作るため）
 how-it-works-title-when = 回答のたび（Codex などの会話も）
 how-it-works-title-stop = <a href="/docs/usage/#会話の表示">回答の 1 行目を見出しに使う</a>

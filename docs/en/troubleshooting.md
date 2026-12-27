@@ -82,7 +82,7 @@ In versions of the installer up to 1.128.0, a bug makes the registration of `gas
 
 ### 「Gasho サーバーにつながりません」 (Can’t connect to the Gasho server)
 
-This appears when you open the app, together with the “Server URL (サーバー URL)” field. If the open app keeps showing “Reconnecting… (再接続中…)”, quit it and open it again to see this.
+The app can’t connect to the Gasho server. This appears when you open the app, together with the “Server URL (サーバー URL)” field. If the open app keeps showing “Reconnecting… (再接続中…)”, quit it and open it again to see this.
 
 Add `/api/health` to the end of the “Server URL” (for example, `http://192.168.1.10:7742/api/health`), and open it in a browser on the same computer.
 
@@ -106,7 +106,9 @@ The registration was canceled, or the app is connected to a different Gasho serv
 
 ### 「コードが正しくないか、使用済みか、期限が切れています。」 (The code is wrong, already used, or expired)
 
-A registration code is valid for 10 minutes and works only once. Get a new one with `gasho-hub pair`.
+A registration code is valid for 10 minutes and works only once. Run `gasho-hub pair` on the Gasho server’s machine to get a new one.
+
+When you register with a command, it says `registration failed (400): …`, with `the code is wrong, used or expired` in place of “…”.
 
 If it says 「試行が多すぎます。」 (too many attempts), wait a few minutes before you enter it again.
 
@@ -129,6 +131,18 @@ ss -ltnp 'sport = :7742'
 ```
 
 Stop that program, then run `gasho-hub service install`.
+
+## Work has stopped
+
+What you see on the screen tells you why.
+
+| What you see | Cause and what to do |
+| --- | --- |
+| “Question (確認)” on a session | It’s waiting for you to allow something, answer a question, or approve a plan. [Answer it](usage.md#answer-permission-requests-and-questions), and the work continues |
+| Your usage, at the bottom, is at its limit | Nothing goes on until the limit resets. [Send the next prompt](usage.md#check-your-usage) after that |
+| 「working server がオフラインです。」 (The working server is offline) | The machine went to sleep or stopped. [Keep it from sleeping](daemon-setup.md#when-a-machine-or-a-program-stops) |
+| The session isn’t in the list | The machine restarted. [Open the past conversation again](#conversations-are-gone-from-the-list-after-you-restart-the-machine) |
+| 「中断」 (interrupted) in the conversation | An update of `gasho-daemon` stopped the work. [Send the prompt again](#work-stops-in-agents-other-than-claude-code-when-you-update-gasho-daemon) |
 
 ## A machine stays offline
 
@@ -204,6 +218,10 @@ Environment variables that you `export` in your shell, and options you used in t
 
 You can also write them in the repository’s `.claude/settings.json`, but that file gets committed, so write keys and tokens in `.claude/settings.local.json`.
 
+### An automation doesn’t start
+
+“History (記録)”, in the list on the left of “Reactions”, shows why it didn’t start. If nothing is there, check [the conditions of its trigger](automations.md#triggers), and that you’ve run `gh auth login` on the machine that runs the agents.
+
 ## A session isn’t in the list
 
 ### Conversations are gone from the list after you restart the machine
@@ -234,6 +252,7 @@ Permission requests and plan approvals may disappear from the app if you don’t
 
 ### Notifications don’t arrive on your computer
 
+- Run [`gasho-daemon hooks install`](daemon-setup.md#get-permission-requests-and-notifications-in-the-app) on the machine that runs the agents. Claude Code needs it to tell you that it’s done or waiting for you
 - Turn on “Notify on this device (この端末に通知する)” under “Notifications (通知)” in the app’s settings. It’s off by default
 - You don’t get notifications while Gasho is the front window, or while the app is closed
 - Allow notifications from the app in the settings of your OS. While Focus or Do Not Disturb is on, the OS doesn’t show them

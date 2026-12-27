@@ -18,7 +18,7 @@ import Settings from "@lucide/astro/icons/settings";
 import { text } from "../../texts.ts";
 import { reactions, repositories, sessions } from "../home/sample.ts";
 import { labels, themes } from "./names.ts";
-import { colorNames } from "./values.ts";
+import { colorNames, picked } from "./values.ts";
 
 /** A part of a plugin, hidden until the plugin is in. */
 const part = (id: string) => ({ "data-part": id, hidden: true });
@@ -29,7 +29,7 @@ const colors = colorNames.map((name) => `--${name}: ${themes()[0]?.colors[name]}
 /** The sentence around the word that a plugin explains. */
 const [beforeWord, afterWord] = text("home-plugins-cause", { word: "{word}" }).split("{word}");
 /** The theme that the picture of all the ways has. */
-const picked = themes()[1];
+const theme = themes()[picked];
 const changed = [
 	["M", "src/LoginForm.tsx"],
 	["M", "src/session.ts"],
@@ -71,7 +71,7 @@ const changed = [
 		<div class="tabs">
 			<span class="tab open"><i class="state busy"></i>{text("sample-login-error")}</span><span class="tab wide"><i class="state"></i>{text("sample-review")}</span>
 			<span class="tab wide"><Plus /></span>
-			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--${color})`} />)}{picked?.name}</b></span>
+			<span class="theme" data-way="1"><b>{["background", "foreground", "primary"].map((color) => <i style={`background: var(--${color})`} />)}{theme?.name}</b></span>
 		</div>
 		<div class="header">
 			<div><b>{text("sample-login-error")}</b><span class="soft">mac-mini · /work/sample-app</span></div>
@@ -122,6 +122,11 @@ const changed = [
 	@property --neutral-800 {
 		inherits: true;
 		initial-value: #262626;
+		syntax: "<color>";
+	}
+	@property --border {
+		inherits: true;
+		initial-value: #232323;
 		syntax: "<color>";
 	}
 	@property --primary {
@@ -580,6 +585,7 @@ const changed = [
 			--foreground 0.5s,
 			--surface 0.5s,
 			--neutral-800 0.5s,
+			--border 0.5s,
 			--primary 0.5s,
 			--working 0.5s;
 	}

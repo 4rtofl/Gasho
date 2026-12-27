@@ -88,7 +88,7 @@ agents-switched-about = 個人用のアカウントで同じ会話を続けて�
 agents-switched-request = エラーメッセージのテストも追加して
 agents-switched-now = 追加するテストを選んでいます。
 
-agents-limits = 使用量の上限に達したら続きの指示を予約する
+agents-limits = 使用量の上限に近づいたら続きの指示を予約する
 agents-limits-says = 予約した指示は、アプリを閉じていても、選んだ時刻に送られます。
 agents-limits-link = 予約の使い方を見る
 

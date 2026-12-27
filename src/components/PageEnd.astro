@@ -1,0 +1,33 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// The end of a page: the button to download, and over it, in the default slot, a last heading with its links.
+import { text } from "../texts.ts";
+
+interface Props {
+	/** Where "Download" alone could be of something else on the page. */
+	label?: string;
+}
+const { label = text("pages-download") } = Astro.props;
+---
+
+<div class="page-end">
+	<slot />
+	<a class="button" href="/download/">{label}</a>
+</div>
+
+<style>
+	.page-end {
+		margin-top: 110px;
+	}
+	.button:not(:first-child) {
+		margin-top: 28px;
+	}
+	@media (max-width: 860px) {
+		.page-end {
+			margin-top: 72px;
+		}
+	}
+</style>

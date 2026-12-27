@@ -125,7 +125,7 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 		width: calc(20 * var(--u));
 		height: calc(20 * var(--u));
 		color: var(--soft);
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least));
 		font-weight: 500;
 	}
 	.ring {
@@ -151,6 +151,12 @@ const { predicting, offered, sending, held, texts, spot } = Astro.props;
 	@keyframes ok-hold {
 		from {
 			stroke-dashoffset: 56.55;
+		}
+	}
+	@container (max-width: 560px) {
+		.suggestions {
+			margin-top: calc(24 * var(--u));
+			padding-inline: 0;
 		}
 	}
 </style>

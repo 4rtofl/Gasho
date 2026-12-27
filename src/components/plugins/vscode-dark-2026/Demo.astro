@@ -5,7 +5,7 @@
 
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
-import { WINDOW } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Settings from "../kit/Settings.astro";
@@ -24,7 +24,7 @@ const write = { text: request(), written: true };
 	scenes={scenes}
 	still={still}
 	size={WINDOW}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-vscode-dark-2026-film")}
 >
 	<div class="left"><Editor /></div>
@@ -147,15 +147,16 @@ const write = { text: request(), written: true };
 		.left {
 			inset: 0 0 auto;
 			width: auto;
-			height: calc(236 * var(--u));
+			height: calc(228 * var(--u));
 		}
 		.right {
-			top: calc(236 * var(--u));
+			top: calc(228 * var(--u));
 			left: 0;
 			border-top: calc(2 * var(--u)) solid #000;
 			border-left: 0;
 		}
-		.right :global(.source) {
+		/* Its tab has the same name. */
+		.right :global(:is(.source, .header)) {
 			display: none;
 		}
 	}

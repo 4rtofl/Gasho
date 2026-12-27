@@ -84,7 +84,7 @@ const {
 		<div class="header">
 			<div class="back"><ArrowLeft />{text("app-home")}</div>
 			<b>{name}</b>
-			<div>{machine} · /work/{worktree}</div>
+			<div class="machine">{machine} · /work/{worktree}</div>
 			<div class="links">
 				<span>{repository}</span>
 				{!early && <span><FolderOpen />{text("app-files")}</span>}
@@ -134,7 +134,7 @@ const {
 	}
 	.header {
 		position: relative;
-		padding: calc(12 * var(--u)) calc(24 * var(--u));
+		padding: calc(12 * var(--u)) calc(var(--session-side) * var(--u));
 		border-bottom: 1px solid var(--edge);
 		color: var(--soft);
 		font-size: calc(12 * var(--u));
@@ -178,7 +178,7 @@ const {
 	.now {
 		position: absolute;
 		top: calc(34 * var(--u));
-		right: calc(24 * var(--u));
+		right: calc(var(--session-side) * var(--u));
 	}
 	.talk {
 		flex: 1;
@@ -186,13 +186,13 @@ const {
 		max-width: calc(768 * var(--u));
 		min-height: 0;
 		margin: 0 auto;
-		padding: calc(24 * var(--u)) calc(24 * var(--u)) 0;
+		padding: calc(24 * var(--u)) calc(var(--session-side) * var(--u)) 0;
 	}
 	.composer {
 		position: relative;
-		width: calc(100% - 48 * var(--u));
+		width: calc(100% - 2 * var(--session-side) * var(--u));
 		max-width: calc(720 * var(--u));
-		margin: 0 auto calc(24 * var(--u));
+		margin: 0 auto calc(var(--session-side) * var(--u));
 		border: 1px solid #ffffff24;
 		border-radius: calc(24 * var(--u));
 		background: var(--surface);
@@ -276,6 +276,20 @@ const {
 		}
 		.thumb {
 			display: block;
+		}
+		/* Only what tells where the conversation is, and what the plugins put there: the letters are larger. */
+		.back,
+		.machine,
+		.links > span:not(.link),
+		.links:not(:has(.link)),
+		.pager {
+			display: none;
+		}
+		.now {
+			top: calc(19 * var(--u));
+		}
+		.talk {
+			padding-top: calc(16 * var(--u));
 		}
 	}
 </style>

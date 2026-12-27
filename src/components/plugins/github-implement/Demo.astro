@@ -13,7 +13,7 @@ import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import Dot, { type Is } from "../kit/Dot.astro";
 import Home from "../kit/Home.astro";
-import { WINDOW } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
@@ -35,7 +35,7 @@ const states: Is[] = [
 	scenes={scenes}
 	still={still}
 	size={WINDOW}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-github-implement-film")}
 >
 	<Window worktree="login-error" states={{ "login-error": states }} until={during(["talking", "gone"])}>
@@ -113,7 +113,7 @@ const states: Is[] = [
 		border-radius: calc(4 * var(--u));
 		background: var(--raised);
 		color: var(--text);
-		font: 400 calc(10 * var(--u)) / calc(15 * var(--u)) var(--app-font);
+		font: 400 max(calc(10 * var(--u)), var(--least)) / calc(15 * var(--u)) var(--app-font);
 	}
 	:global([data-playing]) em {
 		animation: pull-pop 0.9s ease-in-out;

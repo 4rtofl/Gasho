@@ -33,7 +33,7 @@ const rows: { what: string; can: Agent[] }[] = [
 		{rows.map(({ what, can }) => (
 			<tr>
 				<th scope="row" set:html={what} />
-				{agents().map(({ id }) => can.includes(id) ? <td><Check size={17} /><span class="said">{text("agents-can")}</span></td> : <td class="no"><span aria-hidden="true">—</span><span class="said">{text("agents-cannot")}</span></td>)}
+				{agents().map(({ id }) => can.includes(id) ? <td><Check size={17} /><span class="visually-hidden">{text("agents-can")}</span></td> : <td class="no"><span aria-hidden="true">—</span><span class="visually-hidden">{text("agents-cannot")}</span></td>)}
 			</tr>
 		))}
 	</tbody>
@@ -92,13 +92,6 @@ const rows: { what: string; can: Agent[] }[] = [
 	}
 	.no {
 		color: var(--ink-soft);
-	}
-	.said {
-		position: absolute;
-		overflow: hidden;
-		width: 1px;
-		height: 1px;
-		clip-path: inset(50%);
 	}
 	@media (max-width: 860px) {
 		thead > tr > :first-child {

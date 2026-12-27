@@ -19,7 +19,7 @@ const { links = [], tags = [], coming = false } = Astro.props;
 const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim() : "";
 ---
 
-<div class="section-head">
+<div class="section-head text-links">
 	{/* With a space, not only a margin: on a phone, a mark that goes to the next line begins where the heading does. */}
 	<h2><slot />{tags.map((tag) => <>{" "}<span class="tag">{tag}</span></>)}{coming && <>{" "}<span class="tag" data-coming>{text("plugins-coming")}</span></>}</h2>
 	{says && <p set:html={says} />}
@@ -73,12 +73,7 @@ const says = Astro.slots.has("says") ? (await Astro.slots.render("says")).trim()
 		font-size: 15px;
 	}
 	.section-head :global(a) {
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
 		white-space: nowrap;
-	}
-	.section-head :global(a:hover) {
-		text-decoration-color: currentColor;
 	}
 	/* They break also what stays on one line (phrases.ts). */
 	.section-head a :global(wbr) {

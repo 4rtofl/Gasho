@@ -106,8 +106,8 @@ const troubles: {
 						{stops.map(({ name, where }, i) => (
 							<li class:list={{ own: own.includes(i), cut: cut === i, beyond: cut !== undefined && i > cut }}>
 								<b>{name}</b><span>{where}</span>
-								{own.includes(i) && <span class="hidden">{text("docs-trouble-stops-here")}</span>}
-								{cut === i && <span class="hidden">{text("docs-trouble-cut-here")}</span>}
+								{own.includes(i) && <span class="visually-hidden">{text("docs-trouble-stops-here")}</span>}
+								{cut === i && <span class="visually-hidden">{text("docs-trouble-cut-here")}</span>}
 							</li>
 						))}
 					</ol>
@@ -143,13 +143,6 @@ const troubles: {
 <style>
 	.trouble {
 		margin: 22px 0 0;
-	}
-	.hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		opacity: 0;
 	}
 	/* Each is in the same place, so that the page under it does not move. */
 	.panels {
@@ -192,7 +185,7 @@ const troubles: {
 		line-height: 1.5;
 	}
 	li b,
-	li > span:not(.hidden) {
+	li > span:not(.visually-hidden) {
 		display: block;
 	}
 	li b {
@@ -200,7 +193,7 @@ const troubles: {
 		font-weight: 600;
 		letter-spacing: -0.01em;
 	}
-	li > span:not(.hidden) {
+	li > span:not(.visually-hidden) {
 		color: var(--ink-soft);
 		font-size: 11.5px;
 	}
@@ -317,7 +310,7 @@ const troubles: {
 			padding: 7px 13px;
 			text-align: left;
 		}
-		li > span:not(.hidden) {
+		li > span:not(.visually-hidden) {
 			font-size: 12.5px;
 		}
 		.run {

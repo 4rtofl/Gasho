@@ -15,6 +15,7 @@ import { headingOf, type Plugin, permissionNames, plugins } from "../../../compo
 import { buttons, demos } from "../../../components/plugins/demos.ts";
 import { byOrder } from "../../../components/plugins/groups.ts";
 import { mores } from "../../../components/plugins/mores.ts";
+import PluginHead from "../../../components/plugins/PluginHead.astro";
 import SectionHead from "../../../components/SectionHead.astro";
 import { everyLanguage } from "../../../languages.ts";
 import Page from "../../../layouts/Page.astro";
@@ -70,33 +71,26 @@ const Demo = demos.get(id);
 const More = mores.get(id);
 const {
 	wide: [down, right = 50],
-	phone,
+	phone: [below, along = 50],
 } = buttons[id];
 ---
 
 <Page title={text("plugins-title", { name })} description={issue ? text("plugins-not-yet-about", { lead }) : lead}>
-	<article class="wrap" data-phrases>
-		<div class="intro">
-			<div>
-				<p class="back"><a href="/plugins/"><ArrowLeft size={15} /><span>{text("plugins-back")}</span></a></p>
-				<h1 class={name.length > 16 ? "long" : undefined}>{name}</h1>
-			</div>
-			<div>
-				<p class="lead">{lead}</p>
-				<p class="install">
-					{issue ? <a href={`https://github.com/4rtofl/Gasho.Epic/issues/${issue}`}><span>{text("plugins-progress")}</span><ArrowUpRight size={15} /></a> : <a href="#install"><span>{install}</span><ArrowDown size={15} /></a>}
-					{first && <span><b>{!builtIn && <Info size={16} />}{first}</b>{rest}</span>}
-				</p>
-			</div>
-		</div>
+	<article class="wrap sections" data-phrases>
+		<PluginHead name={name} lead={lead}>
+			<p class="install">
+				{issue ? <a href={`https://github.com/4rtofl/Gasho.Epic/issues/${issue}`}><span>{text("plugins-progress")}</span><ArrowUpRight size={15} /></a> : <a href="#install"><span>{install}</span><ArrowDown size={15} /></a>}
+				{first && <span class="text-links"><b>{!builtIn && <Info size={16} />}{first}</b>{rest}</span>}
+			</p>
+		</PluginHead>
 
-		{Demo && <div class="demo" style={`--wide: ${down}%; --right: ${right}%; --phone: ${phone}%`}><Demo /></div>}
+		{Demo && <div class="demo" style={`--wide: ${down}%; --right: ${right}%; --phone: ${below}%; --along: ${along}%`}><Demo /></div>}
 
 		{More && <More />}
 
 		{!issue && <section id="install">
 			<SectionHead links={links}>{install}</SectionHead>
-			<div class="parts">
+			<div class="parts text-links">
 				<div>
 					{!builtIn && <><h3>{text("plugins-needs")}</h3><ul>{required.map((need) => <li set:html={need} />)}</ul></>}
 					<h3>{text("plugins-steps")}</h3>
@@ -121,39 +115,6 @@ const {
 </Page>
 
 <style>
-	.intro {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: 16px 40px;
-		align-items: end;
-		/* With two lines of .lead: the film begins at one place on every page. */
-		min-height: 182px;
-		padding: 20px 0 32px;
-	}
-	/* On one line, too, beside the words. */
-	.long {
-		font-size: clamp(31px, 3.9vw, 50px);
-		line-height: 1.464;
-	}
-	.back {
-		font-size: 14px;
-	}
-	.back a {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-	}
-	.back a:hover {
-		text-decoration: underline 1px;
-		text-underline-offset: 5px;
-	}
-	.lead {
-		font-size: 20px;
-		font-weight: 560;
-		line-height: 1.7;
-		text-wrap: balance;
-	}
-
 	.install {
 		display: flex;
 		align-items: center;
@@ -186,16 +147,6 @@ const {
 	.install b :global(svg) {
 		flex: none;
 	}
-	.install span :global(a),
-	.parts :global(li a) {
-		padding-block: 3px;
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.install span :global(a:hover),
-	.parts :global(li a:hover) {
-		text-decoration-color: currentColor;
-	}
 
 	.demo {
 		/* Its place, but never at the very end of a small window. */
@@ -211,14 +162,12 @@ const {
 	}
 
 	section {
-		margin-top: 112px;
 		scroll-margin-top: 90px;
 	}
 	.parts {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 36px 56px;
-		margin-top: 32px;
 		padding-top: 28px;
 		border-top: 1px solid var(--rule-strong);
 		font-size: 16px;
@@ -269,7 +218,7 @@ const {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 38px;
-		margin: 96px 0 120px;
+		margin-top: 96px;
 	}
 	nav a {
 		display: flex;
@@ -295,27 +244,15 @@ const {
 	}
 
 	@media (max-width: 860px) {
-		.intro {
-			grid-template-columns: minmax(0, 1fr);
-			min-height: 0;
-			padding: 20px 0 24px;
-		}
-		.lead {
-			font-size: 17px;
-		}
-		section {
-			margin-top: 72px;
-		}
 		.parts {
 			grid-template-columns: minmax(0, 1fr);
-			margin-top: 24px;
 			padding-top: 24px;
 			font-size: 15.5px;
 		}
 		nav {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 0;
-			margin: 64px 0 80px;
+			margin-top: 64px;
 		}
 	}
 	/* From here on, the film has the shape for a phone. */
@@ -328,7 +265,7 @@ const {
 			--above: min(var(--phone), 100% - 70px);
 		}
 		.demo :global(button.start > span) {
-			left: 50%;
+			left: var(--along);
 		}
 	}
 </style>

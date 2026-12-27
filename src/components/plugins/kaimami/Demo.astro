@@ -7,7 +7,7 @@ import Eye from "@lucide/astro/icons/eye";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
-import { WINDOW } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
@@ -22,7 +22,7 @@ const opened = during(["opened"]);
 	scenes={scenes}
 	still={still}
 	size={WINDOW}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-kaimami-film")}
 >
 	<Window worktree="readme">

@@ -224,10 +224,10 @@ const raised = during(["raised", "spoke"]);
 		<div class="head">
 			<div class="about">
 				<b data-cut="end: one line, as in the app">{topic()}</b>
-				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>{text("plugins-conversession-spoken", { count: counted ?? spoken.reduce((sum, n) => sum + n) })}</span><span>mac-mini</span></small>)}
+				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>{text("plugins-conversession-spoken", { count: counted ?? spoken.reduce((sum, n) => sum + n) })}</span><span class="machine">mac-mini</span></small>)}
 			</div>
-			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause />{text("plugins-conversession-pause")}</span>
-			<span class="kit-button small" {...during(["held", "spoke"])}><Play />{text("plugins-conversession-resume")}</span>
+			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause /><span class="word">{text("plugins-conversession-pause")}</span></span>
+			<span class="kit-button small" {...during(["held", "spoke"])}><Play /><span class="word">{text("plugins-conversession-resume")}</span></span>
 			<span class="kit-button small" data-spot="wrap" {...during(["open", "sure"])}><Flag />{text("plugins-conversession-wrap")}</span>
 			<span class="sure" {...during(["sure", "last"])}>{text("plugins-conversession-wrap-sure")}<span class="kit-button small primary" data-spot="go">{text("plugins-conversession-wrap-go")}</span><span class="kit-button small">{text("plugins-kit-cancel")}</span></span>
 			<span class="soft trash" {...during(["open", "sure"], ["last"])}><Trash /></span>
@@ -582,7 +582,7 @@ const raised = during(["raised", "spoke"]);
 		font-weight: 500;
 	}
 	.names small {
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least));
 	}
 	.band {
 		position: absolute;
@@ -653,7 +653,7 @@ const raised = during(["raised", "spoke"]);
 		padding: 0 calc(5 * var(--u));
 		border-radius: calc(4 * var(--u));
 		background: #262626;
-		font-size: calc(10 * var(--u));
+		font-size: max(calc(10 * var(--u)), var(--least));
 	}
 	.says {
 		max-width: 72%;
@@ -789,8 +789,28 @@ const raised = during(["raised", "spoke"]);
 		.meetings {
 			display: none;
 		}
-		.about:has(~ .sure:not([hidden])) {
+		.about:has(~ .sure:not([hidden])),
+		.machine,
+		.word {
 			display: none;
+		}
+		.about small {
+			white-space: nowrap;
+		}
+		.pair {
+			align-items: flex-end;
+		}
+		.members small {
+			display: none;
+		}
+		.speak {
+			align-items: flex-end;
+			padding-inline: calc(12 * var(--u));
+		}
+		.speak .field {
+			height: auto;
+			min-height: calc(36 * var(--u));
+			padding-block: calc(5 * var(--u));
 		}
 		.sure {
 			flex: 1;

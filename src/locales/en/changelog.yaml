@@ -199,6 +199,8 @@ summaries:
 
 changes:
   設定の「表示」で、明るい配色の「ライト」をテーマに選べるようになりました。: You can now choose “Light”, a theme with light colors, under “Display” in the settings.
+  オーケストレーションで任せた作業が、確認を拒否されて返答なしで終わったときに、作業を任せる側のセッション（司令塔）に、拒否されたことが伝わらない問題を修正しました。: Fixed a problem where, when work that Orchestration gave out ended without a reply because you denied its request, the session that hands out the work (the orchestrator) wasn’t told that you denied it.
+  司令塔の引き継ぎ文に、貼り付けた文を囲む不要なタグが残る問題を修正しました。: Fixed unneeded tags around pasted text being left in the orchestrator’s handover message.
   オーケストレーションで作業を任せるモデルの上限が近い場合や、途中で上限に達した場合に、自動で別のモデルに切り替わるようになりました。切り替えた理由も表示されます。: When a model that Orchestration gives work to is close to its limit, or reaches it partway, Gasho now switches to another model automatically. It also shows why it switched.
   作業を任せる側のセッション（司令塔）が上限に近づくと確認が表示され、選んだモデルに引き継げるようになりました。: When the session that hands out the work (the orchestrator) gets close to its limit, Gasho now asks you, and you can hand over to the model you choose.
   プラグインが、会話の上のボタンと worktree のタブにも画面を追加できるようになりました。: Plugins can now also add screens to the buttons above a conversation and to the tabs of a worktree.

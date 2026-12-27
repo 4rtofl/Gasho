@@ -6,7 +6,7 @@
 import SquareKanban from "@lucide/astro/icons/square-kanban";
 import { text } from "../../../texts.ts";
 import Film from "../../film/Film.astro";
-import { WINDOW } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Window from "../kit/Window.astro";
 import { story } from "./film.ts";
@@ -34,7 +34,7 @@ const states = {
 	scenes={scenes}
 	still={still}
 	size={WINDOW}
-	phone={[520, 660]}
+	phone={PHONE}
 	label={text("plugins-kanban-film")}
 >
 	<Window item={{ icon: SquareKanban, label: text("app-board") }} states={states}><Screen /><Mark says={text("plugins-mark-screen")} /></Window>

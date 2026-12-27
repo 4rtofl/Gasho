@@ -34,7 +34,7 @@ og-start-changes = コードを修正
 og-start-tests = テストを実行
 og-start-asks = npm test を実行しますか？
 
-og-screen = アプリの<br>動作確認を<br>任せる
+og-screen = 開発中の<br>アプリの動作を<br>確認させる
 
 # The page on how to make a plugin.
 og-make = 36 行で<br>ボタンを<br>追加

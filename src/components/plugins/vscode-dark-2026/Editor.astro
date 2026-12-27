@@ -62,7 +62,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 	.status {
 		flex: none;
 		color: #8c8c8c;
-		font-size: calc(11.5 * var(--u));
+		font-size: max(calc(11.5 * var(--u)), var(--least));
 	}
 	.title {
 		overflow: hidden;
@@ -114,14 +114,14 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		align-items: center;
 		justify-content: space-between;
 		height: calc(36 * var(--u));
-		font-size: calc(11.5 * var(--u));
+		font-size: max(calc(11.5 * var(--u)), var(--least));
 	}
 	.head i {
 		min-width: calc(17 * var(--u));
 		border-radius: calc(9 * var(--u));
 		background: #307e9f;
 		color: #fff;
-		font-size: calc(10.5 * var(--u));
+		font-size: max(calc(10.5 * var(--u)), var(--least));
 		font-style: normal;
 		line-height: calc(17 * var(--u));
 		text-align: center;
@@ -159,7 +159,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 	}
 	.file small {
 		color: #8c8c8c;
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least));
 	}
 	.file b {
 		margin-left: auto;
@@ -222,15 +222,17 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		display: none;
 	}
 	@container (max-width: 560px) {
-		.changes {
-			width: calc(300 * var(--u));
+		.file-view {
+			display: none;
 		}
-		/* From the edge of the window, so that nothing is cut there. */
+		.changes {
+			flex: 1;
+			border-right: 0;
+		}
 		.commit i {
 			position: absolute;
-			inset: 0 auto 0 calc(-58 * var(--u));
+			inset: 0;
 			display: block;
-			width: calc(310 * var(--u));
 		}
 	}
 </style>

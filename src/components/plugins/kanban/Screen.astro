@@ -47,7 +47,7 @@ const counts = (id: string, count: number) => {
 		<div class="tools">
 			<span class="kit-badge">{text("plugins-kanban-updated", { time: "09:12" })}</span>
 			<span class="kit-button"><Settings2 />{text("app-board-repositories")}</span>
-			<span class="kit-button"><RefreshCw />{text("app-board-refresh")}</span>
+			<span class="kit-button again"><RefreshCw />{text("app-board-refresh")}</span>
 		</div>
 	</div>
 	<div class="scrolls" data-cut="start end: the board goes on, and is scrolled">
@@ -208,7 +208,7 @@ const counts = (id: string, count: number) => {
 		padding: calc(2 * var(--u));
 		border-radius: calc(8 * var(--u));
 		background: #ffffff0a;
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least));
 	}
 	.switch span {
 		padding: 0 calc(8 * var(--u));
@@ -254,17 +254,34 @@ const counts = (id: string, count: number) => {
 	}
 	/* Two columns fit on a phone. The next ones are scrolled to. The still shows the first two. */
 	@container (max-width: 560px) {
-		.column.mine {
-			width: calc(250 * var(--u));
+		.kanban {
+			padding-left: calc(16 * var(--u));
+		}
+		.top {
+			padding-right: calc(16 * var(--u));
+		}
+		.scrolls {
+			margin-left: calc(-16 * var(--u));
+			padding-left: calc(16 * var(--u));
+		}
+		.column {
+			width: calc(187 * var(--u));
+		}
+		.head {
+			gap: calc(6 * var(--u));
+			padding-inline: calc(10 * var(--u));
+		}
+		.cards {
+			padding-inline: calc(6 * var(--u));
 		}
 		:global([data-playing]) .along:not([hidden]) + .columns {
-			translate: calc(-262 * var(--u)) 0;
+			translate: calc(-199 * var(--u)) 0;
 			animation: board-along 0.9s cubic-bezier(0.4, 0, 0.1, 1);
 		}
 		.top b + span {
 			white-space: nowrap;
 		}
-		.tools > .kit-badge {
+		.tools > :is(.kit-badge, .again) {
 			display: none;
 		}
 		.menu {
@@ -297,7 +314,7 @@ const counts = (id: string, count: number) => {
 		align-items: baseline;
 		padding: calc(6 * var(--u)) calc(8 * var(--u));
 		color: var(--soft);
-		font-size: calc(11 * var(--u));
+		font-size: max(calc(11 * var(--u)), var(--least));
 	}
 	.menu p b {
 		color: #fafafa;

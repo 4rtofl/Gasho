@@ -161,8 +161,21 @@ const sessions = [
 		font-size: calc(12 * var(--u));
 	}
 	@container (max-width: 560px) {
+		.home {
+			padding-inline: calc(16 * var(--u));
+		}
+		.top {
+			gap: calc(8 * var(--u));
+		}
+		.top .kit-button {
+			padding-inline: calc(8 * var(--u));
+		}
 		.counts {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.counts b + span,
+		.tile b + small {
+			display: none;
 		}
 	}
 </style>

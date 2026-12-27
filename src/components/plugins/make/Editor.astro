@@ -25,7 +25,7 @@ const finished = "Finished `release` profile [optimized] target(s)";
 	<div {...during(["empty", "ready"])}>
 		<p><b>$</b> <span data-typed={COMMAND} {...during(["building", "built"])}>{build}</span><span {...during(["built"])}>{build}</span></p>
 		<p class="appears done" {...during(["built"])}>{finished}</p>
-		{[collect, copy].map((command) => <p {...during(["copied"])}><b>$</b> {command}</p>)}
+		{[collect, copy].map((command, i) => <p class={i === 0 ? "next" : undefined} {...during(["copied"])}><b>$</b> {command}</p>)}
 		<p {...during(["copied"])}><b>$</b> <span data-typed={COMMAND} {...during(["linking", "linked"])}>{link}</span><span {...during(["linked"])}>{link}</span></p>
 		<p class="appears done" {...during(["linked"])}>linked {name()} 0.1.0 (requests) in /home/you/.local/share/gasho/plugins/requests -> /work/requests/dist</p>
 	</div>
@@ -102,5 +102,26 @@ const finished = "Finished `release` profile [optimized] target(s)";
 	}
 	.terminal .done {
 		color: #4ade80;
+	}
+	@container (max-width: 560px) {
+		.tab {
+			height: calc(34 * var(--u));
+			padding-inline: calc(16 * var(--u));
+		}
+		.source {
+			padding: calc(8 * var(--u)) calc(16 * var(--u));
+			font-size: calc(12.5 * var(--u));
+			line-height: 1.55;
+		}
+		.terminal {
+			height: calc(162 * var(--u));
+			padding: calc(10 * var(--u)) calc(16 * var(--u));
+			font-size: calc(12 * var(--u));
+			line-height: 1.65;
+		}
+		/* What the build has said is scrolled away. */
+		.terminal p:has(~ .next:not([hidden])) {
+			display: none;
+		}
 	}
 </style>

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-og-index = The next-gen<br>ADE you make<br>your own
+og-index = A next-gen<br>ADE you can<br>make your own
 og-index-answer = Fixed the crash
 
 og-customize = Make Gasho<br>yours, from<br>colors to code
@@ -29,7 +29,7 @@ og-start-changes = Fix the code
 og-start-tests = Run the tests
 og-start-asks = Run npm test?
 
-og-screen = Let an agent<br>check your app
+og-screen = Let an agent<br>test the app<br>you’re building
 
 og-make = Add buttons<br>in 36 lines<br>of code
 og-make-test = Run the tests

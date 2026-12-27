@@ -446,7 +446,7 @@ const choices = [
 	/* A window as narrow as this has no room for the two beside each other. */
 	@container (max-width: 560px) {
 		.over {
-			--u: calc(100cqw / 520);
+			--u: calc(100cqw / min(var(--phone-wide), 520));
 			padding: 0;
 		}
 		.settings {
@@ -480,6 +480,9 @@ const choices = [
 		}
 		.section {
 			margin: 0;
+		}
+		.choices {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

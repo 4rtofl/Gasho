@@ -11,7 +11,7 @@ plugins-coming-name = { $name } (not yet)
 plugins-coming = Not available yet
 
 plugins-own = Make your own plugin
-plugins-own-says = Write a screen in Rust, and add it in one of the set places, such as a panel beside the conversation.
+plugins-own-says = Write a screen in Rust, and add it where Gasho allows, such as in a panel beside the conversation.
 plugins-own-how = See how to write one in Rust
 
 plugins-title = { $name } — Gasho plugin
@@ -146,7 +146,7 @@ plugins-kaimami-film-now = Ask what it’s doing, and what is left
 plugins-kaimami-film-ask = Ask your own question
 plugins-kaimami-fork = A copy of the conversation answers you
 plugins-kaimami-fork-says = The copied session (a fork) doesn’t change any files.
-plugins-kaimami-fork-figure = The original conversation goes on working, and only the fork made along the way answers the question and ends
+plugins-kaimami-fork-figure = The original conversation keeps working, and only the fork made along the way answers the question and ends
 plugins-kaimami-fork-original = Original conversation
 plugins-kaimami-fork-copy = Fork
 plugins-kaimami-fork-gone = Deleted
@@ -196,7 +196,7 @@ plugins-remote-control-shell-film-close = It keeps running with the panel closed
 plugins-remote-control-shell-step-open = Open a session, and click “{ $appShell }” under its title
 plugins-remote-control-shell-may-open = Starts your usual login shell on the same machine as the session, in the same folder.
 
-plugins-conversession-use = Have AIs debate, and read the minutes
+plugins-conversession-use = Let AIs debate, then read the minutes
 plugins-conversession-lead = Two to five AIs discuss a topic as if in a meeting, and write up the conclusion as minutes.
 plugins-conversession-does = Several AIs and people discuss a topic within a time limit, like a meeting, and end with the minutes
 plugins-conversession-film = After you enter a topic, three AIs start a discussion, each with a different opinion. When a person starts typing, their hand goes up and the meeting pauses. At the end, the conclusion is in the minutes
@@ -204,7 +204,7 @@ plugins-conversession-film-start = Enter a topic to start the discussion
 plugins-conversession-film-speak = Join in during the meeting
 plugins-conversession-film-read = Read the conclusion in the minutes
 plugins-conversession-time = How a 15-minute meeting goes
-plugins-conversession-time-says = You can change the time limit. The meeting goes on to the end even if you close the screen.
+plugins-conversession-time-says = You can change the time limit. The meeting runs to the end even if you close the screen.
 plugins-conversession-first = Early
 plugins-conversession-first-does = Everyone answers separately, then they share issues and ideas
 plugins-conversession-middle = Middle

@@ -11,7 +11,7 @@ import Film from "../../film/Film.astro";
 import Working from "../../window/Working.astro";
 import Answer from "../kit/Answer.astro";
 import type { Is } from "../kit/Dot.astro";
-import { WINDOW } from "../kit/look.ts";
+import { PHONE, WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
 import Window from "../kit/Window.astro";
@@ -32,7 +32,7 @@ const opened = {};
 	scenes={scenes}
 	still={still}
 	size={WINDOW}
-	phone={[520, 720]}
+	phone={PHONE}
 	label={text("plugins-github-film")}
 >
 	<Window worktree="sign-up" states={{ "sign-up": states }}>

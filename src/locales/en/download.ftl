@@ -40,18 +40,18 @@ download-ready-macos = If <code>git --version</code> shows a version, git is rea
 download-ready-linux = On Ubuntu, install git and curl with <code>sudo apt install git curl</code>.
 download-hub = Install the Gasho server
 download-hub-done = It’s done when you see <code>it answers on port { $hubPort }</code>.
-download-daemon = Install gasho-daemon and register it
-download-pair-first = Get a registration code, which connects gasho-daemon to the Gasho server. This is the first of two.
-download-pair-text = The code is to the right of <code>registration code:</code>. It’s valid for { $codeMinutes } minutes and works only once. If <code>gasho-hub</code> isn’t found, open a new terminal.
+download-daemon = Install gasho-daemon and register it with the server
+download-pair-first = Use the server’s command to get a registration code for gasho-daemon.
+download-pair-text = The code after <code>registration code:</code> works only once, within { $codeMinutes } minutes. If <code>gasho-hub</code> isn’t found, open a new terminal.
 download-pair-paste = Paste the code here to add it to the next command
 download-pair-wrong = A registration code has 8 letters and numbers. Copy it again.
 download-daemon-text = It’s done when the list at the end has no <code>✗</code>. If there is one, follow the instructions after <code>→</code>.
 download-hooks = Get permission requests in the app
-download-hooks-text = It’s done when you see <code>installed Gasho hooks into</code>. This adds settings to <code>~/.claude/settings.json</code>.
-download-connect = Open the app and register it
+download-hooks-text = It’s done when you see a line starting with <code>installed Gasho hooks into</code>. This adds settings to <code>~/.claude/settings.json</code>.
+download-connect = Register the app with the server
 download-open-macos = Unzip <a href="{ $href }">the app</a>, move <code>{ $app }.app</code> to the Applications folder, and open it.
 download-open-linux = Start <a href="{ $href }">the app</a> with these commands. The first line installs libraries it needs to draw its screen.
-download-connect-again = In the terminal, get the second registration code, for the app.
+download-connect-again = In the terminal, get another code for the app.
 download-connect-code = Enter it under “{ $appCode }” in the app, and click “{ $appRegister }”. It’s done when “{ $appHome }” opens.
 
 download-remote = Set up the rest with the installer
@@ -79,7 +79,7 @@ download-put-connected = You’re connected when “{ $appHome }” shows the ma
 
 download-first = Start your first session
 download-first-repository = Click “{ $appAddRepository }” { $icon } to the right of “worktree” in the sidebar, and choose one from the list. If it isn’t there, enter the path of its folder.
-download-first-session = Choose the worktree that appears, and click “+” to the right of the tabs. If you’re asked to confirm, check what is in the folder, then click “{ $appTrust }”.
+download-first-session = Choose the branch under the repository’s name, and click “+” to the right of the tabs. If asked to confirm, check what is in the folder, then click “{ $appTrust }”.
 download-first-send = Write a prompt in the message box, and send it.
 download-next-trouble = If something goes wrong
 download-next-terminal = Continue a conversation from the terminal

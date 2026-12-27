@@ -3,10 +3,13 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+import { apart } from "../../languages.ts";
 import { text } from "../../texts.ts";
+import Said from "../Said.astro";
 import { docs } from "./pages.ts";
 
 const groups = await docs();
+const { path } = apart(Astro.url.pathname);
 ---
 
 <nav aria-label={text("docs-pages")}>
@@ -15,7 +18,7 @@ const groups = await docs();
 			<>
 				<p>{name}</p>
 				<ul>
-					{docs.map(({ title, href }) => <li><a href={href} data-phrases aria-current={Astro.url.pathname === href ? "page" : undefined}>{title}</a></li>)}
+					{docs.map(({ title, href, id }) => <li><a href={href} data-phrases aria-current={path === href ? "page" : undefined}><Said text={title} id={id} /></a></li>)}
 				</ul>
 			</>
 		))

@@ -72,6 +72,8 @@ body {
 /* A name on the screens of the app, in Japanese: "Register (登録する)". Its lines break between the words. */
 body:where(:not(:lang(ja), :lang(zh))) {
 	word-break: keep-all;
+	/* A whole message of the app can be longer than a line. */
+	overflow-wrap: break-word;
 }
 @supports not (word-break: auto-phrase) {
 	h1:where(:lang(ja)),
@@ -170,6 +172,60 @@ summary::-webkit-details-marker,
 	.wrap {
 		padding-inline: 20px;
 	}
+}
+/* The page of one topic: its sections, between PageHead.astro and PageEnd.astro, all as far from each other. */
+.sections {
+	padding-bottom: 130px;
+}
+.sections > section {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 36px;
+	margin-top: 140px;
+}
+/* What is still to say under a figure. */
+.sections > section > p {
+	max-width: 50em;
+	margin-top: -12px;
+	font-size: 15.5px;
+	line-height: 1.85;
+}
+@media (max-width: 860px) {
+	.sections {
+		padding-bottom: 96px;
+	}
+	.sections > section {
+		gap: 24px;
+		margin-top: 88px;
+	}
+	.sections > section > p {
+		margin-top: -4px;
+		font-size: 15px;
+	}
+}
+/*
+ * The links in a text have a line under them. The class goes on what is around them: no style of a component reaches a
+ * link that comes from `html()`. What it adds to be pressed takes no room.
+ */
+.text-link,
+.text-links :where(a:not(.button)) {
+	margin-block: -3px;
+	padding-block: 3px;
+	text-decoration: underline 1px var(--rule-strong);
+	text-underline-offset: 5px;
+}
+.text-link:hover,
+.text-links :where(a:hover) {
+	text-decoration-color: currentColor;
+}
+/* Only for who has the page read to them. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 .button {
 	display: inline-flex;

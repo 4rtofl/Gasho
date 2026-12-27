@@ -46,7 +46,7 @@ const options = [
 						{id === "question" && (
 							<Asks kind="question" about={text("docs-answers-error")} question={text("docs-answers-asks")}>
 								{options.map(({ name, about }, i) => (
-									<label class="option"><input type="radio" name="option" /><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></label>
+									<label class="option"><input class="visually-hidden" type="radio" name="option" /><i>{i + 1}</i><span><b>{name}</b><small>{about}</small></span></label>
 								))}
 								<Fragment slot="answers">
 									<span class="count" set:html={html("docs-answers-count")} />
@@ -83,10 +83,6 @@ const options = [
 <style>
 	.choose {
 		padding-bottom: 20px;
-	}
-	.option input {
-		position: absolute;
-		clip-path: inset(50%);
 	}
 	.option:has(:focus-visible) {
 		outline: 2px solid currentColor;

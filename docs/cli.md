@@ -49,7 +49,7 @@ gasho-daemon session send issue-40 --text '続きを進めて' \
 | コマンド | 内容 |
 | --- | --- |
 | `gasho-daemon session list` | 起動中のセッションの一覧。名前・状態・フォルダー・ID・エージェントを 1 行ずつ表示する |
-| `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出力する。`--answer <回答>` を付けると回答する。質問が複数ある場合は、表示された順に `--answer` を質問の数だけ指定する。権限の確認と計画の承認には使用できない |
+| `gasho-daemon session answer <名前>` | Claude Code の質問と選択肢を JSON で出力する。`--answer <回答>` を付けると回答する。質問が複数ある場合は、表示された順に `--answer` を質問の数だけ指定する。`--id <質問の ID>` も付けると、質問が替わっていた場合は回答しない。権限の確認と計画の承認には使用できない |
 | `gasho-daemon attach <ターミナルの名前>` | 実行中の Claude Code の画面を開く。`gasho-` で始まるターミナルの名前は、引数なしで `gasho-daemon attach` を実行すると一覧で確認できる。Ctrl+] で抜けても、セッションは動作を続ける |
 | `gasho-daemon session fork <名前>` | それまでの会話を引き継いだ、新しいセッションを作成する |
 | `gasho-daemon session remove <名前>` | セッションを終了し、Gasho の一覧から削除する。会話の記録は残る |

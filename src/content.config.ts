@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { defineCollection } from "astro:content";
+import { dirname } from "node:path";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { authors } from "./authors.ts";
@@ -10,21 +11,26 @@ import { authors } from "./authors.ts";
 const by = z.array(z.enum(authors)).min(1);
 /** An Issue of 4rtofl/Gasho.Epic (`1176`), or a pull request of another repository (`GPUI#25`). */
 const refs = z.array(z.union([z.int(), z.string().regex(/^[A-Z][A-Za-z]+#\d+$/)])).min(1);
-const places = [
-	"アプリ",
-	"Gasho Canary",
-	"Web 版",
-	"サーバー",
-	"daemon",
-	"プラグイン",
-	"Senju",
-	"インストーラー",
-] as const;
+/** Where a change is seen, with the text that says it on the page (src/locales/). The names of programs are the same in every language. */
+export const places = {
+	アプリ: "changelog-word-app",
+	"Gasho Canary": undefined,
+	"Web 版": "changelog-word-web",
+	サーバー: "changelog-word-server",
+	daemon: undefined,
+	プラグイン: "changelog-word-plugin",
+	Senju: undefined,
+	インストーラー: "changelog-word-installer",
+} as const;
+export type Place = keyof typeof places;
 
 const change = z.strictObject({
 	text: z.string(),
 	/** Where the change is seen. The versions before 1.0 have headings that say it, and no Issues to link to. */
-	in: z.array(z.enum(places)).min(1).optional(),
+	in: z
+		.array(z.enum(Object.keys(places) as Place[]))
+		.min(1)
+		.optional(),
 	by,
 	refs: refs.optional(),
 });
@@ -44,6 +50,17 @@ export const collections = {
 			internal: z.strictObject({ by, refs }).optional(),
 		}),
 	}),
+	/**
+	 * What the versions say in the other languages, by the Japanese text: src/locales/en/changelog.yaml. What is not there
+	 * is in Japanese on their pages, so that a new version does not wait for them.
+	 */
+	changes: defineCollection({
+		loader: glob({ pattern: "*/changelog.yaml", base: "src/locales", generateId: ({ entry }) => dirname(entry) }),
+		schema: z.strictObject({
+			summaries: z.record(z.string(), z.string().max(64)),
+			changes: z.record(z.string(), z.string()),
+		}),
+	}),
 	/** GitHub shows these too: a page's title is its heading, and what it is about is its first paragraph. */
-	docs: defineCollection({ loader: glob({ pattern: "*.md", base: "docs" }) }),
+	docs: defineCollection({ loader: glob({ pattern: "docs/**/*.md", generateId: ({ entry }) => entry }) }),
 };

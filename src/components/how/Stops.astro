@@ -76,7 +76,7 @@ const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-whil
 							<div class:list={["line", { work }]}>
 								<b>{of}</b>
 								{[on(), during, after].map((part, i) => (
-									<div class:list={["part", { off: !part.on }]} data-phrases><span class="phase" aria-hidden="true">{phases[i]}</span><span class="said">{text("common-label", { name: phases[i] ?? "" })}{!part.text && (part.on ? text("how-it-works-stops-goes-on") : text("how-it-works-stops-stopped"))}</span>{part.text}</div>
+									<div class:list={["part", { off: !part.on }]} data-phrases><span class="phase" aria-hidden="true">{phases[i]}</span><span class="visually-hidden">{text("common-label", { name: phases[i] ?? "" })}{!part.text && (part.on ? text("how-it-works-stops-goes-on") : text("how-it-works-stops-stopped"))}</span>{part.text}</div>
 								))}
 							</div>
 						))}
@@ -165,13 +165,6 @@ const phases = [text("how-it-works-stops-before"), text("how-it-works-stops-whil
 	/* Over the lines (.heads), as long as they are beside what they are of. */
 	.phase {
 		display: none;
-	}
-	.said {
-		position: absolute;
-		overflow: hidden;
-		width: 1px;
-		height: 1px;
-		clip-path: inset(50%);
 	}
 	/* No longer beside them, and on a phone off the screen: each line has its own. */
 	@media (max-width: 1000px) {

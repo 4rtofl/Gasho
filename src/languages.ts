@@ -95,10 +95,19 @@ export const everyLanguage =
 		return (await Promise.all(all)).flat();
 	};
 
-/** What the site has in Japanese alone: its texts are not in src/locales/, or not only there. */
-const alone = /^\/(?:changelog|docs|gasho)\//;
-/** Whether a language has a page. */
-export const has = (id: string, path: string) => id === written || !alone.test(path);
+/** The page of docs/ at an address: "usage" at "/docs/usage/", and as it is written at "/docs/usage.md". The first is at "/docs/". */
+export const docAt = (path: string) => {
+	const at = /^\/docs\/(?:([\w-]+)(?:\/|\.md))?$/.exec(path);
+	return at && (at[1] ?? "getting-started");
+};
+/** Its file. The Japanese ones are right in docs/, where links from elsewhere lead. */
+export const docFile = (id: string, name: string) => `docs/${id === written ? "" : `${id}/`}${name}.md`;
+/** Whether a language has a page. The one of another design is in Japanese alone, and of docs/ those that are translated. */
+export function has(id: string, path: string) {
+	if (id === written) return true;
+	const doc = docAt(path);
+	return path !== "/gasho/" && (!doc || existsSync(docFile(id, doc)));
+}
 /** The languages that have a page, or none for /404/: it is served at the addresses that have no page. */
 export const having = (path: string) => shown().filter(({ id }) => path !== "/404/" && has(id, path));
 /** The language to read a page in: this one, where it has the page, or else English, or else Japanese. */

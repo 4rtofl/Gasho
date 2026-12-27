@@ -3,12 +3,14 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// Finds a part of the Docs. What it looks in (/docs/search.json) stays on the site: nothing that is typed leaves the page.
+// Finds a part of the Docs. What it looks in (docs/search.json) stays on the site: nothing that is typed leaves the page.
 import SearchIcon from "@lucide/astro/icons/search";
 import X from "@lucide/astro/icons/x";
-import { html, text } from "../../texts.ts";
+import { addressOf, language } from "../../languages.ts";
+import { html, inOther, text } from "../../texts.ts";
 import { docs } from "./pages.ts";
 
+const now = language().id;
 const all = (await docs()).flatMap((group) => group.docs);
 /** For screen readers, by how many are found. There are not more of them than it has words for. */
 const said = Array.from({ length: 9 }, (_, count) =>
@@ -16,17 +18,21 @@ const said = Array.from({ length: 9 }, (_, count) =>
 );
 ---
 
-<dialog class="search" aria-label={text("docs-search")} data-parts="/docs/search.json" data-said={JSON.stringify(said)}>
+<dialog class="search" aria-label={text("docs-search")} data-parts={addressOf(now, "/docs/search.json")} data-said={JSON.stringify(said)}>
 	<div class="field">
 		<SearchIcon size={17} />
 		<input name="search" type="text" role="combobox" aria-label={text("docs-search-words")} aria-expanded="true" aria-controls="found" aria-autocomplete="list" placeholder={text("docs-search-examples")} autocomplete="off" spellcheck="false" enterkeyhint="go" />
 		<button type="button" class="close" aria-label={text("docs-search-close")}><X size={17} /></button>
 	</div>
 	<div id="found" role="listbox" aria-label={text("docs-search-list")}>
-		{all.map(({ title, about, href }) => <a role="option" tabindex="-1" href={href}><b>{title}</b><span data-cut="end: one line of what it says">{about}</span></a>)}
+		{all.map(({ title, about, href, id }) => (
+			id === now
+				? <a role="option" tabindex="-1" href={href}><b>{title}</b><span data-cut="end: one line of what it says">{about}</span></a>
+				: <a role="option" tabindex="-1" href={addressOf(id, href)} hreflang={id}><small>{inOther(id)}</small><b lang={id}>{title}</b><span data-cut="end: one line of what it says" lang={id}>{about}</span></a>
+		))}
 	</div>
-	<p class="none" hidden set:html={html("docs-search-none")} />
-	<p class="says" aria-live="polite"></p>
+	<p class="none text-links" hidden set:html={html("docs-search-none")} />
+	<p class="says visually-hidden" aria-live="polite"></p>
 	<template><a role="option" tabindex="-1"><small></small><b></b><span data-cut="end: one line of what it says"></span></a></template>
 </dialog>
 
@@ -86,6 +92,7 @@ const said = Array.from({ length: 9 }, (_, count) =>
 					...found.map(({ part, heading, excerpt }) => {
 						const option = template.content.firstElementChild?.cloneNode(true) as HTMLAnchorElement;
 						option.href = part.href;
+						if (part.lang) option.lang = part.lang;
 						const page = option.querySelector("small");
 						if (page) page.textContent = part.heading ? part.page : "";
 						write(option.querySelector("b"), heading);
@@ -250,12 +257,6 @@ const said = Array.from({ length: 9 }, (_, count) =>
 	}
 	.none :global(a) {
 		color: var(--ink);
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.says {
-		position: absolute;
-		clip-path: inset(50%);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		dialog[open] {

@@ -3,7 +3,9 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-/** What `gasho-daemon doctor` says, from the block of text of the page: in a narrow window its columns do not break in the middle of a word. */
+import { language, written } from "../../languages.ts";
+
+/** What `gasho-daemon doctor` says, which is Japanese in every language, from the block of text of the page: in a narrow window its columns do not break in the middle of a word. */
 interface Props {
 	html: string;
 }
@@ -24,7 +26,7 @@ for (const line of lines) {
 const [title, ...end] = said;
 ---
 
-<div class="doctor">
+<div class="doctor" lang={language().id === written ? undefined : written}>
 	<p>{title}</p>
 	<ul>
 		{

@@ -25,7 +25,7 @@ const answer = (can: boolean | "partly") => {
 				<li>
 					<span><b>{what}</b><small>{when}</small></span>
 					<span class="to"><span class="says">{text("common-label", { name: text("how-it-works-to") })}</span>{to}</span>
-					<span class="stop"><b>{answer(can)}</b><span set:html={stop} /></span>
+					<span class="stop text-links"><b>{answer(can)}</b><span set:html={stop} /></span>
 				</li>
 			))
 		}
@@ -68,13 +68,6 @@ const answer = (can: boolean | "partly") => {
 	}
 	.stop {
 		font-size: 14px;
-	}
-	.stop :global(a) {
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.stop :global(a:hover) {
-		text-decoration-color: currentColor;
 	}
 	@media (max-width: 760px) {
 		.heads {

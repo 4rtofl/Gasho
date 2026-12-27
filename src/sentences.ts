@@ -2,10 +2,11 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import { headingOf, notYet, type Plugin, plugins } from "./components/plugins/catalog.ts";
 import { install as addPlugin, prepare } from "./components/plugins/make/sample.ts";
+import { translated } from "./docs.ts";
 import {
 	accounts,
 	answerHours,
@@ -43,7 +44,7 @@ import {
 	webPort,
 } from "./facts.ts";
 import { alone, block, commands, startOnLinux } from "./install.ts";
-import { inWritten, written } from "./languages.ts";
+import { docFile, inLanguage, inWritten, languages, written } from "./languages.ts";
 import { files, text } from "./texts.ts";
 
 /** A sentence as it has to be, and what finds it with other values in it. */
@@ -125,7 +126,6 @@ const said = (): Said[] => [
 	),
 	[{ text: text("edition-now") }, ["getting-started"]],
 	[say`展開した \`${editionName}.app\` を`, ["getting-started"]],
-	...steps().map((name, i): Said => [{ text: `\n## ${i + 1}. ${name}` }, ["getting-started"]]),
 	[say`「アプリケーション」の \`${editionName}.app\` |`, ["uninstall"]],
 	[say`配布しているアプリの名前は、${editionName} です。`, ["uninstall"]],
 	[say`「${editionName}.app をアプリケーションフォルダに移して`, ["troubleshooting"]],
@@ -154,9 +154,9 @@ export const sentences = (): AstroIntegration => ({
 	name: "sentences",
 	hooks: {
 		"astro:build:start": inWritten(() => {
-			const folder = new URL("../docs/", import.meta.url);
+			const read = (path: string) => [path, readFileSync(path, "utf8")] as const;
 			const pages = new Map([
-				...readdirSync(folder).map((file) => [`docs/${file}`, readFileSync(new URL(file, folder), "utf8")] as const),
+				...languages.flatMap(({ id }) => translated(id).map((name) => read(docFile(id, name)))),
 				...files(written).map(({ path, source }) => [path, source] as const),
 			]);
 			const wrong: string[] = [];
@@ -181,6 +181,14 @@ export const sentences = (): AstroIntegration => ({
 					if (at < 0 && holds && !old.some((found) => found.page === page))
 						wrong.push(`${page} does not say what src/sentences.ts looks for: ${text}`);
 				}
+			}
+
+			// The other sentences are looked at in Japanese alone: where one changes, so does its translation (locales.ts).
+			for (const { id } of languages) {
+				const page = docFile(id, "getting-started");
+				const missing = inLanguage(id, steps).map((name, i) => `## ${i + 1}. ${name}`);
+				for (const step of missing.filter((step) => pages.has(page) && !pages.get(page)?.includes(`\n${step}`)))
+					wrong.push(`${page} does not have the step of /download/: ${step}`);
 			}
 
 			const ports = [hubPort, webPort, hooksPort].map(String);

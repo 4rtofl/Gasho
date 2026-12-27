@@ -51,7 +51,7 @@ const [color, parts, own, code] = ways;
 					<Fragment slot="says">{text("customize-parts-says")}</Fragment>
 				</SectionHead>
 				<div class="inline"><Written depth={2} /></div>
-				<p><a href="/plugins/">{text("customize-parts-link")}</a></p>
+				<p class="text-links"><a href="/plugins/">{text("customize-parts-link")}</a></p>
 			</section>
 
 			<section id={own.id} data-depth="3">
@@ -61,7 +61,7 @@ const [color, parts, own, code] = ways;
 					<Fragment slot="says">{text("customize-own-says")}</Fragment>
 				</SectionHead>
 				<div class="inline"><Written depth={3} /></div>
-				<p><a href="/plugins/make/">{text("customize-own-link")}</a></p>
+				<p class="text-links"><a href="/plugins/make/">{text("customize-own-link")}</a></p>
 			</section>
 
 			<section id={code.id} data-depth="4">
@@ -71,7 +71,7 @@ const [color, parts, own, code] = ways;
 					<Fragment slot="says">{text("customize-code-says")}</Fragment>
 				</SectionHead>
 				<div class="inline"><Written depth={4} /></div>
-				<p><a href="/docs/development/#リポジトリ">{text("customize-code-link")}</a></p>
+				<p class="text-links"><a href="/docs/development/#リポジトリ">{text("customize-code-link")}</a></p>
 			</section>
 		</div>
 
@@ -148,14 +148,6 @@ const [color, parts, own, code] = ways;
 	.text .lead {
 		margin-top: 24px;
 		font-size: 18px;
-	}
-	.text section > p a {
-		padding-block: 3px;
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	.text section > p a:hover {
-		text-decoration-color: currentColor;
 	}
 	ol {
 		max-width: 420px;

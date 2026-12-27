@@ -45,7 +45,7 @@ const features = [
 			<h1>{text("pages-pricing")}</h1>
 			<p class="lead">{text("pricing-says")}</p>
 			<fieldset>
-				<legend>{text("pricing-billing")}</legend>
+				<legend class="visually-hidden">{text("pricing-billing")}</legend>
 				<label><input type="radio" name="billing" value="month" checked />{text("pricing-month")}</label>
 				<label><input type="radio" name="billing" value="year" />{text("pricing-year")}<small>{text("pricing-year-off")}</small></label>
 			</fieldset>
@@ -91,7 +91,7 @@ const features = [
 			<p>{text("pricing-same-says")}</p>
 			<a class="button filled" href="/download/">{text("pages-download")}</a>
 			<h3>{text("pricing-other")}</h3>
-			<dl>
+			<dl class="text-links">
 				<div>
 					<dt>{text("pricing-agents")}</dt>
 					<dd set:html={html("pricing-agents-text")} />
@@ -126,10 +126,6 @@ const features = [
 		border-radius: 10px;
 		font-size: 14.5px;
 		font-weight: 560;
-	}
-	legend {
-		position: absolute;
-		clip-path: inset(50%);
 	}
 	label {
 		display: flex;
@@ -352,14 +348,6 @@ const features = [
 	dd {
 		text-wrap: wrap;
 		word-break: normal;
-	}
-	dd :global(a) {
-		padding-block: 3px;
-		text-decoration: underline 1px var(--rule-strong);
-		text-underline-offset: 5px;
-	}
-	dd :global(a:hover) {
-		text-decoration-color: currentColor;
 	}
 
 	@media (max-width: 860px) {

@@ -15,9 +15,9 @@ const chats = [
 
 <div class="list">
 	<small>{text("plugins-kit-today")}</small>
-	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">{text("plugins-just-chat-new")}</span><span class="name in" style="--at: 1.9s">{text("plugins-just-chat-title")}</span></span></p>
+	<p class="open"><AgentMark agent="claude" /><span class="swap"><span class="out" style="--at: 1.9s">{text("plugins-just-chat-new")}</span><span class="name in" style="--at: 1.9s" data-cut="end: one line, as in the app">{text("plugins-just-chat-title")}</span></span></p>
 	<small>{text("plugins-kit-yesterday")}</small>
-	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} /><span class="name">{name}</span></p>)}
+	{chats.map(({ agent, name }) => <p><AgentMark agent={agent} /><span class="name" data-cut="end: one line, as in the app">{name}</span></p>)}
 </div>
 <div class="chat">
 	<p class="you">{text("plugins-just-chat-question")}</p>

@@ -22,6 +22,7 @@ npm run build         # dist/ に出力する
 npm run check         # 書式（Biome）と型を検査する
 npm run compare       # サイトの値を、公開中の Gasho のコードやファイルと比べ、Issue が閉じた文を表示する
 npm run translations  # 訳のない文と、日本語が変わった文の数を、言語ごとに表示する
+npm run widths        # dist/ のページを Chrome で開き、枠からはみ出した文を表示する
 ```
 
 ビルド時に、フッターに表示する作者のアイコンと、日本語のフォント（Noto Sans JP）を GitHub から取得します。フォントは `node_modules/.cache/` に保存し、次回以降のビルドで再利用します。
@@ -71,6 +72,18 @@ npm run translations  # 訳のない文と、日本語が変わった文の数�
 - アニメーションの CSS は、`prefers-reduced-motion` ではなく `[data-on]` を条件にする。図は「視差効果を減らす」を設定していても自動で動く。「停止」を押すと、すべてのページの図が止まり、次に開いたときも止まったままになる（`src/components/film/motion.ts`）
 
 画面に図が 2 つ以上ある場合は、一番よく見えている 1 つだけが動きます（`src/components/film/turn.ts`）。
+
+### 文が枠に収まるかを確かめるとき
+
+`npm run widths` は、公開しているすべての言語とページを、幅 320 px から 1920 px までの 10 の幅で開き、次の問題を、言語・ページ・幅・場所とともに表示します。CI でも、書き出しのあとに実行します。1 件でもあると失敗します。
+
+- 枠（ボタン・札・表のマス・図の中の部品）より広い文と高い文、途中で切れて読めない文、ほかの文と重なった文
+- ページ全体の横へのはみ出し、JavaScript のエラー、400 以上の応答
+
+先に `npm run build` を実行します。`npm run widths en /customize/ 390` のように、言語・ページ・幅で絞れます。Chrome がいつもの場所にない場合は、環境変数 `CHROME` に実行ファイルのパスを設定します。
+
+- 図は、どの場面も終わりの状態で調べる。幅は 320・390・861・1280 px の 4 つで、幅を指定した場合は、その幅になる
+- わざと切って見せている部品には、切っている要素（`overflow` を付けた要素）に、切る側と理由を `data-cut="end below: the board goes on"` のように書く。側は `start`・`end`・`above`・`below` と、4 つすべての `all`。理由は英語で書く
 
 ### ビルド時の処理
 

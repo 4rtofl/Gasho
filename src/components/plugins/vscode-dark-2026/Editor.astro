@@ -31,7 +31,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 
 <div class="editor">
 	<div class="title">order.ts — sample-app — Visual Studio Code</div>
-	<div class="parts">
+	<div class="parts" data-cut="below: the list goes on">
 		<div class="activities"><Files /><Search /><span><GitBranch /></span></div>
 		<div class="changes">
 			<p class="head">{text("plugins-vscode-dark-2026-editor-source")}<Ellipsis /></p>
@@ -42,7 +42,7 @@ const lines: [text: string, color?: "word" | "name" | "type"][][] = [
 		</div>
 		<div class="file-view">
 			<p class="tab"><span>order.ts<X /></span></p>
-			<div class="lines">{lines.map((parts, i) => <p><i>{i + 1}</i>{parts.map(([text, color]) => <span class={color}>{text}</span>)}</p>)}</div>
+			<div class="lines" data-cut="end below: code, as in an editor">{lines.map((parts, i) => <p><i>{i + 1}</i>{parts.map(([text, color]) => <span class={color}>{text}</span>)}</p>)}</div>
 		</div>
 	</div>
 	<div class="status"><GitBranch />api-types</div>

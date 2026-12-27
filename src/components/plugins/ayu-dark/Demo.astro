@@ -41,7 +41,7 @@ const fields = [
 >
 	{
 		[undefined, { colors: themes.ayu }].map((theme) => (
-			<div class:list={["window", { over: theme }]}>
+			<div class:list={["window", { over: theme }]} data-cut="start: beside it, the same without the theme shows">
 				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "all"])} /></>}
 				<div class="full">
 					<Window worktree="contact-form" states={{ "contact-form": states }} theme={theme}>

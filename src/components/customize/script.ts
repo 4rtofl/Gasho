@@ -24,7 +24,7 @@ function changed(app: HTMLElement) {
 	for (const part of copy.querySelectorAll<HTMLElement>("[data-part]")) part.hidden = false;
 	for (const part of copy.querySelectorAll<HTMLElement>("*"))
 		for (const name of Object.keys(part.dataset))
-			if (name !== "way" && !name.startsWith("astroCid")) delete part.dataset[name];
+			if (name !== "way" && name !== "cut" && !name.startsWith("astroCid")) delete part.dataset[name];
 	for (const [name, color] of Object.entries(themes[1]?.colors ?? {})) copy.style.setProperty(`--${name}`, color);
 	copy.style.setProperty("--working", working);
 	after.append(copy);
@@ -161,6 +161,10 @@ export function customize(walk: HTMLElement) {
 		chosen.theme = theme;
 		players[1]?.pick(theme);
 	});
+
+	// Asked for a scene of another depth, it goes there first.
+	for (const [at, root] of all(".plays > *").entries())
+		root.addEventListener("film-seek", () => enter(at), { capture: true });
 
 	const welcome = () => walk.toggleAttribute("data-moves-on", motion.welcome);
 	motion.onChange(welcome);

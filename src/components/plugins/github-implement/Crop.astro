@@ -20,7 +20,7 @@ import { html, text } from "../../../texts.ts";
 		<div class="merge can in" style="--at: 1.8s"><i class="mark"><CircleCheck /></i><div><b>{text("plugins-github-implement-can")}</b><small>{text("plugins-github-implement-can-how")}</small></div><span class="kit-button primary"><GitMerge />{text("plugins-github-implement-merge")}</span></div>
 	</div>
 	<div class="review pop" style="--at: 1.5s"><i class="good"><CircleCheck /></i><p><Fragment set:html={html("plugins-github-implement-reviewed-by")} /> <span class="kit-badge success">{text("plugins-github-implement-approval")}</span><small>{text("app-minutes-ago", { count: 2 })}</small></p><p>{text("plugins-github-implement-card-thanks")}</p></div>
-	<div class="review earlier"><i><CircleAlert /></i><p><Fragment set:html={html("plugins-github-implement-reviewed-by")} /> <span class="kit-badge warning">{text("plugins-github-implement-request-changes")}</span><small>{text("app-minutes-ago", { count: 18 })}</small></p><p>{text("plugins-github-implement-card-review")}</p></div>
+	<div class="review earlier"><i><CircleAlert /></i><p><Fragment set:html={html("plugins-github-implement-reviewed-by")} /> <span class="kit-badge warning">{text("plugins-github-implement-request-changes")}</span><small>{text("app-minutes-ago", { count: 18 })}</small></p><p data-cut="end: one line, as in the app">{text("plugins-github-implement-card-review")}</p></div>
 </div>
 
 <style>

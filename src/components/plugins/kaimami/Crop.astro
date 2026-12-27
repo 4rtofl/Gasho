@@ -17,7 +17,7 @@ const answers = [
 <Beside talk={236} at="10:18" request={text("plugins-kit-readme-request")} doing={text("plugins-kaimami-card-doing")} tool="Edit README.md">
 	<div class="head"><b>{text("plugins-kaimami-peek")}</b><small>mac-mini · {text("sample-readme")}</small></div>
 	<div class="field">{text("plugins-kaimami-card-question")}</div>
-	<div class="ask"><small>{text("plugins-kaimami-leaves-nothing")}</small><span class="kit-button press"><Eye />{text("plugins-kaimami-peek")}</span></div>
+	<div class="ask"><small data-cut="end: one line, as in the app">{text("plugins-kaimami-leaves-nothing")}</small><span class="kit-button press"><Eye />{text("plugins-kaimami-peek")}</span></div>
 	<div class="answer swap">
 		<p class="soft out" style="--at: 2s"><Eye />{text("plugins-kaimami-peeking")}</p>
 		<ul>{answers.map(({ name, says }, i) => <li class="in" style={`--at: ${2.1 + i * 0.25}s`}><b>{name}</b>{text("common-label", { name: "" })}{says}</li>)}</ul>

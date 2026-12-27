@@ -397,6 +397,13 @@ const [play, stop] = quiet
 			grid-template-columns: none;
 		}
 	}
+	/* Four of them leave no room for a name. */
+	@container (min-width: 560px) and (max-width: 639.98px) {
+		.choices:has(> :nth-child(4):last-child) {
+			grid-auto-flow: row;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
 	@container (min-width: 960px) {
 		.choices {
 			grid-auto-columns: minmax(0, 1fr);

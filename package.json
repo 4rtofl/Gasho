@@ -12,7 +12,8 @@
 		"check": "biome check . && astro check",
 		"compare": "node src/compare.ts",
 		"unlisted": "node src/unlisted.ts",
-		"translations": "node src/translations.ts"
+		"translations": "node src/translations.ts",
+		"widths": "node src/widths.ts"
 	},
 	"dependencies": {
 		"@astrojs/markdown-satteri": "0.5.1",

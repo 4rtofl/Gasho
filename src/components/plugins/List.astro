@@ -33,7 +33,7 @@ const scenes = rows.map(({ shown, joins }) => ({ name: shown, joins, length: 540
 <div class="list">
 	<div class="stage">
 		<div class="screen" style={asStyle(themes.gasho)}>
-			{rows.map(({ href, Crop }) => <a href={href} tabindex="-1" aria-hidden="true" data-now={href === first?.href ? "" : undefined}><div class="crop"><Crop /></div></a>)}
+			{rows.map(({ href, Crop }) => <a href={href} tabindex="-1" aria-hidden="true" data-now={href === first?.href ? "" : undefined}><div class="crop" data-cut="end below: a part of the screen, close up"><Crop /></div></a>)}
 		</div>
 		<div class="buttons"><Controls choices scenes={scenes} /></div>
 	</div>
@@ -190,6 +190,21 @@ const scenes = rows.map(({ shown, joins }) => ({ name: shown, joins, length: 540
 		}
 		li a {
 			font-size: 15.5px;
+		}
+	}
+	/* As far off as it takes for the screens to have the width that they are drawn for. */
+	@media (max-width: 374px) {
+		.list,
+		.crop:has(> :global(.panel)) {
+			--close: 0.9;
+			--tall: 290px;
+		}
+	}
+	@media (max-width: 340px) {
+		.list,
+		.crop:has(> :global(.panel)) {
+			--close: 0.8;
+			--tall: 264px;
 		}
 	}
 </style>

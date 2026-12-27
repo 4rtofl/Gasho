@@ -42,7 +42,7 @@ interface Props {
 const { name, untitled, titled, others = [], agent, machine, repository, folder, busy, idle } = Astro.props;
 ---
 
-<div class="tabs">
+<div class="tabs" data-cut="end: the tabs go on, and are scrolled">
 	<div class="tab"><History /></div>
 	<div class="tab open"><State busy={busy} idle={idle} />{agent && <AgentMark agent={agent} />}{untitled && <span {...untitled}>{folder}</span>}<span {...titled}>{name}</span><X /></div>
 	{others.map((other) => typeof other === "string" ? <div class="tab"><State /><span>{other}</span><X /></div> : <div class="tab comes" {...other.when}><State busy={other.busy} idle={other.idle} /><AgentMark agent={other.agent} /><span>{other.name}</span><X /></div>)}
@@ -69,6 +69,7 @@ const { name, untitled, titled, others = [], agent, machine, repository, folder,
 		gap: calc(24 * var(--u));
 		height: calc(38 * var(--u));
 		padding: 0 calc(26 * var(--u));
+		overflow-x: clip;
 		border-bottom: 1px solid var(--edge);
 		color: var(--soft);
 		font-size: calc(12.5 * var(--u));

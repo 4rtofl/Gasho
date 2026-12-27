@@ -16,7 +16,7 @@ const finished = "Finished `release` profile [optimized] target(s)";
 ---
 
 <div class="tab">src/lib.rs<i {...during(["writing", "saved"], ["adding", "resaved"])}></i></div>
-<div class="source">
+<div class="source" data-cut="end below: code, as in an editor">
 	<i class="near" data-spot="code"></i>
 	<p class="edited"><Fragment set:html={paint(start)} /><span {...during(["writing"])}>{INDENT}</span><u data-typed={LETTER} {...during(["writing", "saved"])}>{written()}</u><u {...during(["saved"])}>{written()}</u><span {...during(["adding"])}>{INDENT}</span><u data-typed={LETTER} {...during(["adding", "resaved"])}>{added()}</u><u {...during(["resaved"])}>{added()}</u>{`\n${end}`}</p>
 	{rest.map((line) => <p set:html={paint(line) || " "} />)}
@@ -88,13 +88,14 @@ const finished = "Finished `release` profile [optimized] target(s)";
 	}
 	.terminal {
 		flex: none;
-		height: calc(166 * var(--u));
+		height: calc(190 * var(--u));
 		padding: calc(14 * var(--u)) calc(20 * var(--u));
 		border-top: 1px solid var(--edge);
 		background: #0d0d0d;
 		color: var(--soft);
 		font: calc(13 * var(--u)) / 1.75 var(--mono);
-		white-space: nowrap;
+		/* As a terminal goes to the next line: at its edge, also in a word. */
+		word-break: break-all;
 	}
 	.terminal b {
 		color: var(--text);

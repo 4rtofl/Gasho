@@ -5,6 +5,16 @@
 import { motion } from "./motion.ts";
 import { takeTurns } from "./turn.ts";
 
+declare global {
+	interface HTMLElementEventMap {
+		/** On the element of a figure: it stands still at a time of a scene, in ms. `npm run widths` looks at it so. */
+		"film-seek": CustomEvent<{ scene: number; time: number }>;
+	}
+}
+
+/** What of a scene has come about is brought about at these steps when it is not played, in ms. */
+const STEP = 100;
+
 interface Options {
 	/** What has to be in view. Without it, the whole figure. */
 	watched?: HTMLElement;
@@ -14,9 +24,11 @@ interface Options {
 	/** How long what is there when the page opens stays before the first scene, in ms, once the figure has its turn. */
 	opening?: number;
 	/** Brings about a scene: `cut` when it does not follow the one before it, also when the last one is over. */
-	begin(scene: number, cut: boolean): void;
+	begin(scene: number, cut: boolean, sought: boolean): void;
 	/** For what depends on the time in the scene, in ms: in every frame, and when it stops. */
 	draw?(scene: number, time: number, moves: boolean, length: number): void;
+	/** `draw` shows any time by itself, whatever has been before it. */
+	direct?: boolean;
 	/** What the reader can press in the picture (a selector). The time waits while the pointer is on it. */
 	pressed?: string;
 }
@@ -31,7 +43,7 @@ interface Options {
  */
 export function loop(
 	root: HTMLElement,
-	{ watched = root, still = 0, first = still, opening = 0, begin, draw, pressed }: Options,
+	{ watched = root, still = 0, first = still, opening = 0, begin, draw, direct = false, pressed }: Options,
 ) {
 	const controls = root.querySelector<HTMLElement>(".controls");
 	const bars = [...root.querySelectorAll<HTMLElement>("[data-film-scene]")];
@@ -72,7 +84,7 @@ export function loop(
 		opens = 0;
 		started = true;
 		changed = false;
-		begin(scene, cut);
+		begin(scene, cut, sought);
 		root.toggleAttribute("data-playing", true);
 		mark(scene);
 	}
@@ -185,6 +197,18 @@ export function loop(
 		update();
 	}
 
+	root.addEventListener("film-seek", ({ detail }) => {
+		sought = true;
+		update();
+		go(detail.scene, true);
+		if (!direct) {
+			for (; time < detail.time; time += STEP) draw?.(scene, time, true, lengths[scene] ?? 1);
+			for (const animation of root.getAnimations({ subtree: true }))
+				animation.currentTime = Number(animation.currentTime) + detail.time;
+		}
+		time = detail.time;
+		show();
+	});
 	controls?.querySelector("[data-film-toggle]")?.addEventListener("click", press);
 	for (const [i, bar] of bars.entries()) {
 		if (!(bar instanceof HTMLButtonElement)) continue;
@@ -216,14 +240,6 @@ export function loop(
 		/** The time stands still, without anything else to be seen of it. */
 		wait(on: boolean) {
 			waits = on;
-		},
-		/** Stands still at a time of a scene. */
-		seek(next: number, at: number) {
-			sought = true;
-			update();
-			go(next, true);
-			time = at;
-			show();
 		},
 		get started() {
 			return started;

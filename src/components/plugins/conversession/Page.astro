@@ -181,12 +181,12 @@ const raised = during(["raised", "spoke"]);
 	<div class="meetings">
 		<p class="new"><Plus />{text("plugins-conversession-new")}</p>
 		<small {...meeting}>{text("plugins-kit-today")}</small>
-		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span>{topic()}</span></p>
+		<p class="open" {...meeting}><i {...during(["open", "minutes"])}></i><i class="over" {...during(["minutes"])}></i><span data-cut="end: one line, as in the app">{topic()}</span></p>
 		<small>{text("plugins-kit-yesterday")}</small>
-		<p><i class="over"></i><span>{text("plugins-conversession-held-notices")}</span></p>
+		<p><i class="over"></i><span data-cut="end: one line, as in the app">{text("plugins-conversession-held-notices")}</span></p>
 		<small>{text("plugins-conversession-before")}</small>
-		<p><i class="over"></i><span>{text("plugins-conversession-held-search")}</span></p>
-		<p><i class="over"></i><span>{text("plugins-conversession-held-pricing")}</span></p>
+		<p><i class="over"></i><span data-cut="end: one line, as in the app">{text("plugins-conversession-held-search")}</span></p>
+		<p><i class="over"></i><span data-cut="end: one line, as in the app">{text("plugins-conversession-held-pricing")}</span></p>
 	</div>
 
 	<div class="main" {...form}>
@@ -223,7 +223,7 @@ const raised = during(["raised", "spoke"]);
 		<i class="near lower" data-spot="talk-lower"></i>
 		<div class="head">
 			<div class="about">
-				<b>{topic()}</b>
+				<b data-cut="end: one line, as in the app">{topic()}</b>
 				{states.map(({ when, phase, spoken, counted }) => <small {...when}><span>{phase}</span><span>{text("plugins-conversession-spoken", { count: counted ?? spoken.reduce((sum, n) => sum + n) })}</span><span>mac-mini</span></small>)}
 			</div>
 			<span class="kit-button small" {...during(["open", "held"], ["spoke", "sure"], ["last", "writing"])}><Pause />{text("plugins-conversession-pause")}</span>
@@ -239,7 +239,7 @@ const raised = during(["raised", "spoke"]);
 		}
 		<div class="band" {...during(["raised", "held"])}>{text("plugins-conversession-raised")}</div>
 		<div class="band" {...during(["held", "spoke"])}>{text("plugins-conversession-held")}<span class="kit-button small"><Play />{text("plugins-conversession-resume")}</span></div>
-		<div class="log">
+		<div class="log" data-cut="above below: it is read to where the last one speaks">
 			<div class="subject"><small>{text("plugins-conversession-topic")}</small><p>{topic()}</p></div>
 			{
 				turns.map(({ who, you, note, waits, said, right, last, says, aside }) =>

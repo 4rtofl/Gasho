@@ -40,7 +40,7 @@ const pulls = [
 				<GitPullRequest />
 				<div>
 					<p>
-						<b>{title}</b>
+						<b data-cut="end: one line, as in the app">{title}</b>
 						<span class="swap in" style="--at: 0.7s"><em class:list={{ out: verdict }} style={`--at: ${at ?? 0}s`}><i class="pulse" />{text("plugins-github-review-reviewing")}</em>{verdict && <em class:list={["in", good ? "good" : "bad"]} style={`--at: ${at}s`}><i />{verdict}</em>}</span>
 					</p>
 					<small>#{number} · {by}<span class="in" style="--at: 0.7s"><FolderGit /><code>review-{number > 40 ? "sample-app" : "sample-site"}-{number}</code></span></small>

@@ -39,7 +39,7 @@ download-ready-claude = Install <a href="https://code.claude.com/docs/en/overvie
 download-ready-macos = If <code>git --version</code> shows a version, git is ready.
 download-ready-linux = On Ubuntu, install git and curl with <code>sudo apt install git curl</code>.
 download-hub = Install the Gasho server
-download-hub-done = It’s done when the last line says <code>gasho-web serves the screen</code>.
+download-hub-done = It’s done when you see <code>it answers on port { $hubPort }</code>.
 download-daemon = Install gasho-daemon and register it
 download-pair-first = Get a registration code, which connects gasho-daemon to the Gasho server. This is the first of two.
 download-pair-text = The code is to the right of <code>registration code:</code>. It’s valid for { $codeMinutes } minutes and works only once. If <code>gasho-hub</code> isn’t found, open a new terminal.

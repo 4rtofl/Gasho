@@ -160,9 +160,9 @@ export const pluginPlaces = 18;
 export const downloads = {
 	app: {
 		folder: "https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/",
-		macos: { file: "gasho-gpui-darwin-arm64.zip", megabytes: 32 },
-		windows: { file: "gasho-gpui-windows-x64.zip", megabytes: 37 },
-		linux: { file: "gasho-gpui-linux-x64.tar.gz", megabytes: 42 },
+		macos: { file: "gasho-gpui-darwin-arm64.zip", megabytes: 34 },
+		windows: { file: "gasho-gpui-windows-x64.zip", megabytes: 39 },
+		linux: { file: "gasho-gpui-linux-x64.tar.gz", megabytes: 44 },
 	},
 	installer: {
 		folder: "https://github.com/4rtofl/Gasho.Installer/releases/latest/download/",

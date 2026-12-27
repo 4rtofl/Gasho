@@ -431,7 +431,7 @@ download-ready-claude 7811a532 f3dfef6a
 download-ready-macos 2035f32a 58f90de1
 download-ready-linux 6d475100 6e6d837e
 download-hub a052af2b f1828129
-download-hub-done c49bdb77 af555281
+download-hub-done f3241798 38a7f55e
 download-daemon 695c9235 94dad83a
 download-pair-first 803bfa6f 10f03a69
 download-pair-text bd6f170c e9990d1a

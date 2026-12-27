@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# クイックスタート（docs/getting-started.md）のコマンドを、公開中のインストーラーで上から順に実行し、手順の文のとおりに
+# 表示されるかを見る（src/steps.ts）。インストーラーの表示は Gasho の更新で変わるので、週に 1 回も実行する
+name: Steps
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 0 * * 1" # 月曜の 9:17（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  steps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # 1 つ前の commit と比べる。PR では、取り込み先の main になる
+          fetch-depth: 2
+      # PR では、手順か検査が変わったときだけ
+      - id: changed
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] ||
+            ! git diff --quiet HEAD^1 HEAD -- docs/getting-started.md src/steps.ts src/quickstart.ts .github/workflows/steps.yml
+          then echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.yes
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # 手順 2 の用意。git は runner にある。ログインはしない（gasho-daemon の一覧は、claude があるかだけを見る）
+      - if: steps.changed.outputs.yes
+        run: |
+          sudo env "PATH=$PATH" npm install --global --prefix /usr/local @anthropic-ai/claude-code
+          /usr/local/bin/claude --version
+      # Gasho は、利用者の systemd のサービスとして動く。パソコンではログインすると起動するもので、runner では起動しておく
+      - if: steps.changed.outputs.yes
+        run: |
+          sudo loginctl enable-linger "$(id -un)"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          timeout 60 sh -c 'until systemctl --user show-environment > /dev/null; do sleep 1; done'
+      - if: steps.changed.outputs.yes
+        run: npm run steps

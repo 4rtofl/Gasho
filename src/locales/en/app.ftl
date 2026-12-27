@@ -65,6 +65,7 @@ app-register = Register
 app-connect = Connect
 app-install = Install
 app-add-repository = Add repository
+app-clone = Clone from GitHub…
 app-trust = Trust and start
 app-browse = Browse
 app-put-in = Install

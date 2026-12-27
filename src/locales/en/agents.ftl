@@ -65,7 +65,7 @@ agents-switch-before = Pauses this session and resumes the same conversation wit
 agents-switch-from = Current account: { $account }
 agents-switching = Switching…
 agents-switched = Continue the same conversation
-agents-switched-about = The same conversation goes on with the personal account.
+agents-switched-about = The same conversation continues with the personal account.
 agents-switched-request = Add a test for the error message, too
 agents-switched-now = Choosing which tests to add.
 
@@ -75,8 +75,8 @@ agents-limits-link = See how to schedule a prompt
 
 agents-later-near = Close to the limit
 agents-later-pick = Choose a time after the reset
-agents-later-goes-on = It’s sent at that time, and work goes on
-agents-later-picture = A session that has used { $used }% of the 5-hour limit, where a prompt to continue is scheduled for { $sent }, after the reset. At { $sent } the prompt is sent, and the work goes on
+agents-later-goes-on = It’s sent then, and work continues
+agents-later-picture = A session that has used { $used }% of the 5-hour limit, where a prompt to continue is scheduled for { $sent }, after the reset. At { $sent } the prompt is sent, and work continues
 agents-later-reset = Resets at { $time }
 agents-later-request = Continue with the rest
 agents-later-dialog = Schedule a message

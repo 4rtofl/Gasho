@@ -68,7 +68,7 @@ Gasho・Gasho Canary・Gasho Senju・gasho-hub・gasho-daemon・Just Chat・Reac
 
 | 日本語                             | 英語                                        | 何を指すか                                                                |
 | ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
-| 自分で作り変えられる、次世代の ADE | The next-gen ADE you make your own          | トップページの見出し                                                      |
+| 自分で作り変えられる、次世代の ADE | A next-gen ADE you can make your own        | トップページの見出し                                                      |
 | ADE                                | ADE                                         | 見出しのすぐ下の文に、略さない形（agentic development environment）を書く |
 | ブラウザーで試す                   | Try the demo                                | 決まった流れをサイトの中で動かすページ                                    |
 | 以前のブラウザー版                 | the old browser version                     | 提供を終了した、ブラウザーで開く Gasho。上の Try the demo と区別する      |

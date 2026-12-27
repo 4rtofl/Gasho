@@ -55,7 +55,7 @@ how-it-works-updates-kept = Not saved
 how-it-works-updates-to = Gasho’s developers and GitHub
 
 how-it-works-services = What leaves your machines
-how-it-works-services-says = Gasho’s developers receive only update checks and download requests.
+how-it-works-services-says = Gasho’s developers only get update checks and download requests.
 how-it-works-data = What, and when
 how-it-works-to = Sent to
 how-it-works-stop = Can you turn it off?
@@ -69,8 +69,8 @@ how-it-works-work-stop = Agents need it to work
 how-it-works-record = Conversation records
 how-it-works-record-when = While a Claude Code session is open
 how-it-works-record-stop = <a href="/docs/iphone/#会話の記録の保存先">Turn it off in the settings of Claude Code</a>
-how-it-works-title = Prompts and replies, to write a heading for each conversation
-how-it-works-title-when = Each time a reply is done, with any agent
+how-it-works-title = Prompts and replies, for Claude Code to write conversation headings
+how-it-works-title-when = After each reply, even from Codex
 how-it-works-title-stop = <a href="/docs/usage/#会話の表示">Use the first line of the reply as the heading</a>
 how-it-works-release = Update checks and downloads
 how-it-works-release-when = While Gasho is running, and when you install or update it
@@ -82,11 +82,11 @@ how-it-works-others-to = AI services, image hosts, and others
 how-it-works-others-stop = <a href="/docs/spec/#外部に送信されるデータ">See where it all goes, and how to turn it off</a>
 
 how-it-works-machines = Choose how many machines to use
-how-it-works-machines-says = Data takes the same route, however many you use.
+how-it-works-machines-says = Data takes the same route with any number.
 how-it-works-one = With 1 machine, work stops when you close your computer
 how-it-works-one-machine = Your computer (Mac or Linux)
 how-it-works-one-link = See how to install it on one machine
-how-it-works-two = With 2 machines, work goes on after you close your computer
+how-it-works-two = With 2 machines, work continues after you close your computer
 how-it-works-two-link = See how to install it on another machine
 how-it-works-many = With 3 or more machines, you can pick one for each task
 how-it-works-many-link = See how to add a machine
@@ -96,12 +96,12 @@ how-it-works-stops-more = See every case
 how-it-works-stops-before = Before
 how-it-works-stops-while = While it’s stopped
 how-it-works-stops-after = After it’s back
-how-it-works-stops-goes-on = Goes on
+how-it-works-stops-goes-on = Running
 how-it-works-stops-stopped = Stopped
 how-it-works-stops-work = Work
 
 how-it-works-stops-computer = You close the computer you’re using
-how-it-works-stops-computer-short = With 2 or more machines, work goes on
+how-it-works-stops-computer-short = With 2 or more machines, work continues
 how-it-works-stops-computer-while = You can open it on another computer
 how-it-works-stops-computer-after = You can read the replies you missed
 how-it-works-stops-sleep = The machine that runs the agents goes to sleep

@@ -55,17 +55,17 @@ download-ready-linux = git と curl は、Ubuntu では <code>sudo apt install g
 download-hub = Gasho サーバーをインストールする
 download-hub-done = <code>it answers on port { $hubPort }</code> と表示されれば完了です。
 download-daemon = gasho-daemon をインストールして登録する
-download-pair-first = gasho-daemon 用に、1 つ目の登録コードを発行します。
-download-pair-text = <code>registration code:</code> の右が登録コードです。{ $codeMinutes } 分間有効で、1 回だけ使えます。<code>gasho-hub</code> が見つからない場合は、ターミナルを開き直してください。
+download-pair-first = Gasho サーバーのコマンドで、gasho-daemon の登録コードを発行します。
+download-pair-text = <code>registration code:</code> の右のコードは、{ $codeMinutes } 分以内に 1 回だけ使えます。<code>gasho-hub</code> が見つからなければ、ターミナルを開き直してください。
 download-pair-paste = コードを貼り付けると、次のコマンドに反映されます
 download-pair-wrong = 登録コードは、英数字 8 文字です。もう一度コピーしてください。
 download-daemon-text = 最後の一覧に <code>✗</code> がなければ完了です。あれば、<code>→</code> の案内のとおりに直してください。
 download-hooks = アプリから許可できるようにする
-download-hooks-text = <code>installed Gasho hooks into</code> と表示されれば完了です。<code>~/.claude/settings.json</code> に設定を追加します。
+download-hooks-text = <code>installed Gasho hooks into</code> で始まる行が出れば完了です。<code>~/.claude/settings.json</code> に設定を追加します。
 download-connect = アプリを開いて登録する
 download-open-macos = <a href="{ $href }">アプリ</a>を展開し、<code>{ $app }.app</code> を「アプリケーション」フォルダーに移して開きます。
 download-open-linux = <a href="{ $href }">アプリ</a>を、次のコマンドで起動します。1 行目は、画面の表示に必要なライブラリのインストールです。
-download-connect-again = ターミナルで、アプリ用に 2 つ目の登録コードを発行します。
+download-connect-again = ターミナルで、アプリの登録コードも発行します。
 download-connect-code = アプリの「{ $appCode }」に入力し、「{ $appRegister }」を押します。「{ $appHome }」が開けば完了です。
 
 ## With the installer, on a machine that SSH goes to
@@ -100,7 +100,7 @@ download-put-connected = 「{ $appHome }」にマシンの名前と「{ $windowO
 download-first = 最初のセッションを起動する
 # { $icon } is the button as it is in the app, where it has no name on it.
 download-first-repository = サイドバーの「worktree」の右にある「{ $appAddRepository }」{ $icon }を押し、一覧から選びます。一覧にない場合は、フォルダーのパスを入力します。
-download-first-session = 表示された worktree を選び、タブの右の「＋」を押します。確認が表示されたら、フォルダーの内容を見て「{ $appTrust }」を押します。
+download-first-session = リポジトリ名の下に出たブランチを選び、タブの右の「＋」を押します。確認が出たら、フォルダーの内容を見て「{ $appTrust }」を押します。
 download-first-send = 入力欄に指示を書いて送信します。
 download-next-trouble = うまくいかないとき
 download-next-terminal = ターミナルの会話を引き継ぐ

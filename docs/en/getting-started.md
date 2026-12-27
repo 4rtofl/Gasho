@@ -62,7 +62,7 @@ curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
 
 It’s done when you see `it answers on port 7742`.
 
-## 4. Install gasho-daemon and register it
+## 4. Install gasho-daemon and register it with the server
 
 Get the first registration code, for `gasho-daemon`.
 
@@ -93,9 +93,9 @@ This lets you answer Claude Code’s permission requests and plan approvals in t
 gasho-daemon hooks install
 ```
 
-It’s done when you see `installed Gasho hooks into`. This adds settings to `~/.claude/settings.json`, and keeps a backup of the file as it was.
+It’s done when you see a line that starts with `installed Gasho hooks into`. This adds settings to `~/.claude/settings.json`, and keeps a backup of the file as it was.
 
-## 6. Open the app and register it
+## 6. Register the app with the server
 
 Open the app you downloaded in step 1.
 

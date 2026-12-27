@@ -49,7 +49,7 @@ docs-screen-now = Running the new tests.
 
 docs-answers-choose = Kind of request
 docs-answers-says = Click a button to see what happens after it.
-docs-answers-allow-says = It runs the command and goes on working.
+docs-answers-allow-says = It runs the command and keeps working.
 docs-answers-always-says = It runs the command. From now on, commands that start with npm test run without asking.
 docs-answers-deny-says = It stops working without running the command, and waits for your next prompt.
 docs-answers-question = Question
@@ -62,7 +62,7 @@ docs-answers-over-about = It stays until the screen is closed.
 docs-answers-count = <span data-count>0</span> of 1 answered
 docs-answers-stop = Stop without answering
 docs-answers-stop-says = It stops working without an answer, and waits for your next prompt.
-docs-answers-send-says = It gets your answer and goes on working.
+docs-answers-send-says = It gets your answer and keeps working.
 docs-answers-plan-asks = Claude has made a plan. Go ahead with it?
 docs-answers-plan-name = Fix the login error
 docs-answers-plan-first = Fix the cause of the crash

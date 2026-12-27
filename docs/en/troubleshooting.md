@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Find the cause of a problem, and what to do about it, by the error message or by what happens. The app and `gasho-daemon` show most messages in Japanese for now, so the headings have each message as you see it, with its meaning in English.
 
+<!-- description: Find the cause of a problem in Gasho, and what to do about it, by the error message or by what happens. The headings have each message as you see it. -->
+
 <!-- picture: messages -->
 
 If there is no message, choose what happens in this figure to see where the connection is cut, and what to check first. If no window appears, see [The app doesn’t open](#the-app-doesnt-open).

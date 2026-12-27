@@ -105,7 +105,7 @@ GitHub Actions の「Steps」は、クイックスタート（`docs/getting-star
 - `src/sentences.ts`：日本語の Docs の文が `src/facts.ts`・`src/install.ts`・`catalog.ts` の値と違う場合に、直すファイルと行を表示し、ビルドを失敗させる
 - `src/phrases.ts`：日本語のページで、見出しと `data-phrases` を付けた要素を、文節で改行する。数字と単位の間では改行しない
 - `src/cloudflare.ts`：`public/_redirects` の転送と、見つからないページ（404）を、ほかの言語にも用意する
-- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる
+- `src/links.ts`：リンク切れと、転送先のない `public/_redirects` を検出し、ビルドを失敗させる。公開したことのあるページは `src/data/published.txt` に残し、なくなったページの転送が `public/_redirects` にない場合も失敗させる。検索結果に表示する説明文（`<meta name="description">`）が、日本語で 120 字、ほかの言語で 160 文字を超えた場合も、ページと文字数を表示して失敗させる
 - `src/parts.ts`：エラーが表示されないまま図や見た目が壊れる、次の書き方を検出し、直すファイルを表示して、ビルドを失敗させる
   - ほかのコンポーネントの要素に当たる CSS と、どの要素にも当たらない CSS（`src/selectors.ts` が、生成した HTML と照らし合わせる）
   - 動く図の場面（`press` と `look`）が指す `data-spot` が、図の中にない
@@ -183,7 +183,7 @@ download-hub-done = <code>it answers on port { $hubPort }</code> と表示され
 
 `docs/` の Markdown を編集します。GitHub 上でも、リンクと表をそのまま利用できます。
 
-- 1 行目の `#` の見出しがページのタイトル、その次の段落が一覧に表示する説明になります
+- 1 行目の `#` の見出しがページのタイトル、その次の段落が、一覧と検索結果に表示する説明になります。段落が 120 字（英語は 160 文字）を超える場合は、検索結果に表示する説明を、段落の下に `<!-- description: 短い説明文 -->` と書きます
 - ほかのページへのリンクは `[アプリの基本操作](usage.md#見出し)` のように書きます。リンク切れがあると、ビルドが失敗します
 - ページを追加したら、`src/components/docs/pages.ts` にも追加します
 - 「アプリの基本操作」では、最初に読む節を `##`、必要になったときに調べる節を最後の `##` の中の `###` に書きます。ページの目次も、この 2 つに分かれます

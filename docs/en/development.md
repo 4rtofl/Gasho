@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 All of Gasho’s source code is public on GitHub, in [4rtofl](https://github.com/4rtofl). Every repository is under the MPL-2.0 license. If you distribute a version you’ve changed, the people who receive it must be able to get the source code of the files you changed. You don’t have to do this if you only use it yourself.
 
+<!-- description: All of Gasho’s source code is on GitHub, in 4rtofl, under the MPL-2.0 license. See how to report bugs and suggest changes, and what is in each repository. -->
+
 Gasho is developed by the three members of 4rtofl. There is no paid support.
 
 ## Report a problem or suggest a change

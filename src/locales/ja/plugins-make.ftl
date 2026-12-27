@@ -6,7 +6,7 @@
 ### components/plugins/make/sample.ts.
 
 plugins-make-title = プラグインを作る
-plugins-make-about = よく使う指示のボタンを会話の下に表示するプラグインを、Rust のコードを書くところからインストールするところまで順に説明します。必要なファイルは 3 つ、コードは { $lines } 行です。Claude に作ってもらうときの指示も載せています。
+plugins-make-about = よく使う指示のボタンを Gasho の会話の下に表示するプラグインを、{ $lines } 行の Rust のコードで作ります。コードを書いてインストールするまでの手順と、Claude に作ってもらうときの指示を紹介します。
 plugins-make-lead = よく使う指示のボタンを会話の下に表示するプラグインを、{ $lines } 行の Rust のコードで作ります。
 plugins-make-needs = <a href="/docs/hub-setup/">Gasho サーバーをインストールした</a>マシンで進めます。<a href="https://rust-lang.org/ja/tools/install/">Rust</a> { $rust } 以上が必要です。
 plugins-make-by-hand = 自分で作る

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-how-it-works-about = Prompts, replies, and the code that agents read go between your own machines and AI services. See the route that data takes and where it’s saved, what leaves your machines, how many machines to use, and what happens when one stops.
+how-it-works-about = Prompts, replies, and code go between your machines and AI services, not to Gasho’s developers. See where data is saved, and how many machines to use.
 how-it-works-heading = <span class="phrase">How it works</span> <span class="phrase">and where data goes</span>
 how-it-works-says = Your prompts, replies, and code are never sent to Gasho’s developers.
 

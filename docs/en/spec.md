@@ -8,6 +8,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Gasho has three parts: the app, the Gasho server, and `gasho-daemon`. Sessions run on the machine that runs the agents, and you see how they’re doing and send prompts in the app.
 
+<!-- description: Gasho has three parts: the app, the Gasho server, and gasho-daemon. Sessions run on the machines that run agents, and you follow and prompt them in the app. -->
+
 [How it works and where data goes](https://gasho.app/en/how-it-works/) shows, in a figure, the route that prompts, replies, code, and logins take, and where they’re saved. Prompts and replies go through the Gasho server that you installed yourself, and are never sent to Gasho’s developers.
 
 ## What each program does

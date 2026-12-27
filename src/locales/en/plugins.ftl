@@ -22,7 +22,7 @@ plugins-source = See the source code
 plugins-progress = Track progress
 plugins-not-yet = Not available yet.{ " " }
 plugins-not-yet-says = We’re working on app support.
-plugins-not-yet-about = { $lead } It isn’t available yet: we’re working on app support.
+plugins-not-yet-about = { $lead } It isn’t available in the app yet.
 plugins-needs = What you need
 plugins-need-gasho = <a href="/docs/">Gasho</a> installed on at least one machine
 plugins-need-gh = <a href="https://cli.github.com/">GitHub CLI</a> logged in (on the machine that runs the Gasho server, to download the plugin)

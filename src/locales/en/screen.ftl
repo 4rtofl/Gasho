@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-screen-about = An agent views and controls a computer’s screen to check the app you’re building. Figures show how you allow it, how you stop it, and what is left in the records.
+screen-about = An agent views and controls a computer’s screen to check the app you’re building. Figures show how to allow and stop it, and what is left in the records.
 screen-heading = Let an agent test<br>the app you’re building
 screen-senju = Install Gasho Senju on the computer the agent controls. It can be the same machine that runs the agent.
 screen-beta = Beta

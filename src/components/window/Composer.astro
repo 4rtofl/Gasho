@@ -82,9 +82,9 @@ const {
 <style>
 	.composer {
 		position: absolute;
-		right: calc(192 * var(--u));
+		right: calc(var(--gutter, 192) * var(--u));
 		bottom: calc(42 * var(--u));
-		left: calc(192 * var(--u));
+		left: calc(var(--gutter, 192) * var(--u));
 		border: 1px solid #ffffff2b;
 		border-radius: calc(22 * var(--u));
 		isolation: isolate;

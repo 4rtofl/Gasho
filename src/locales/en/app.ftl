@@ -69,3 +69,4 @@ app-trust = Trust and start
 app-browse = Browse
 app-put-in = Install
 app-chat = Chat with Claude
+app-orchestration = Orchestration

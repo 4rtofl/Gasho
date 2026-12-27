@@ -20,19 +20,36 @@ agents-context = Context
 agents-five-hours = 5h
 agents-week = Week
 
-agents-claude-differs = With Claude Code, you can use every feature in the table below.
-agents-codex-differs = With Codex, a prompt you send while it works arrives after the work in progress is done.
-agents-antigravity-differs = Antigravity starts in auto mode, so it doesn’t ask before each edit or command.
-agents-qwen-differs = By default, Qwen Code doesn’t ask. It decides by itself whether to run a command.
+agents-share = Split one task across several agents
+agents-share-says = Turn on “{ $appOrchestration }” for a new session, then send a prompt as usual.
+agents-share-link = See how to split a task
+agents-share-send = Send one prompt
+agents-share-work = Agents split the work
+agents-share-get = Get the results in one answer
+agents-share-picture = Claude Code, asked to add a sign-up page, has given the design to Antigravity, the page to Codex, the API to Claude Code, and the review to Codex, and has put the results together in one answer
+agents-share-request = Add a sign-up page
+agents-share-step-design = Give the design to Antigravity
+agents-share-step-build = Give the page to Codex, the API to Claude Code
+agents-share-step-review = Give the review to Codex
+agents-share-step-end = Put the results together
+agents-share-design = Design
+agents-share-review = Review
+agents-share-page = Page
+agents-share-part = This is a subtask from another Gasho session…<br>Build the sign-up form and its error messages.
+agents-share-doing = Building the form.
+agents-share-answer = The sign-up page is ready
+agents-share-answer-design = Design (Antigravity): decided on the fields and the steps
+agents-share-answer-page = Page (Codex): built the form and its error messages
+agents-share-answer-api = API (Claude Code): built sign-up and the email check
+agents-share-answer-review = Review (Codex): fixed the 2 problems it found
 
 agents-differences = Compare what each agent can do
 agents-differences-says = With every agent, you can send prompts, answer when it asks, and attach files.
 agents-differences-link = See all the differences
 agents-can = Supported
 agents-cannot = Not supported
-agents-can-plan = Approve an agent’s plan
 agents-can-fork = Fork conversations
-agents-can-usage = See usage and limits
+agents-can-share = Give work to other agents (Beta)
 agents-can-accounts = Use several accounts
 agents-can-screen = <a href="/screen/">Control a computer’s screen</a> (Beta)
 agents-can-start = <a href="/automations/">Start from an automation</a>

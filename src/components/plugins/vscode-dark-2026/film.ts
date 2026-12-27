@@ -16,7 +16,7 @@ export const story = film(
 				{ at: 0, moment: "white", look: {} },
 				{ at: 900, moment: "settings", press: `menu-${text("app-settings")}` },
 				{ at: 3200, moment: "worn", press: "theme-vscode" },
-				{ at: 6600, moment: "back", press: "settings-back" },
+				{ at: 6600, moment: "back", press: "settings-close" },
 			],
 		},
 		{

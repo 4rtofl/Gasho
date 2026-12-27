@@ -8,8 +8,8 @@ import { text } from "../../texts.ts";
 import type { When } from "../film/script.ts";
 
 interface Props {
-	/** For each step, when it is still to come, when it is the one, and when it is done. */
-	steps: { name: string; later?: When; now: When; done?: When; tools: { name: string; on: string }[] }[];
+	/** For each step, when it is still to come, when it is the one, and when it is done. Without `tools`, only its name shows. */
+	steps: { name: string; later?: When; now: When; done?: When; tools?: { name: string; on: string }[] }[];
 }
 const { steps } = Astro.props;
 ---
@@ -20,14 +20,14 @@ const { steps } = Astro.props;
 		{steps.map(({ now }, i) => <span {...now}>{text("window-steps-done", { all: steps.length, done: i })}</span>)}
 	</div>
 	{
-		steps.map(({ name, later, now, done, tools }, i) => (
+		steps.map(({ name, later, now, done, tools = [] }, i) => (
 			<div class="step">
 				{done && <span class="mark done" {...done}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></svg></span>}
 				<span class="mark now" {...now}>{i + 1}</span>
 				{later && <span class="mark later" {...later}>{i + 1}</span>}
 				<div>
 					<span class="name">{name}</span>
-					{done && <span class="about" {...done}>{text("window-steps-tools", { count: tools.length })}</span>}
+					{done && tools.length > 0 && <span class="about" {...done}>{text("window-steps-tools", { count: tools.length })}</span>}
 					<div class="tools" {...now}>
 						{tools.map(({ name, on }, i) => (
 							<span class="about tool" style={`--i: ${i}`}><i class="ring" />{text("window-steps-tool", { count: i + 1, tool: name })}<code>{on}</code></span>

@@ -72,3 +72,4 @@ app-trust = 信頼して起動する
 app-browse = 探す
 app-put-in = 入れる
 app-chat = Claude でチャットを始める
+app-orchestration = オーケストレーション

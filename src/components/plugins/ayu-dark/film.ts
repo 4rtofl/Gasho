@@ -15,10 +15,10 @@ export const story = film(
 			beats: [
 				{ at: 0, moment: "plain", look: {} },
 				{ at: 900, moment: "settings", press: `menu-${text("app-settings")}` },
-				{ at: 1500, look: { at: ["settings-back", "theme-vscode"], zoom: 1.4, phone: 1, over: 1200 } },
+				{ at: 1500, look: { at: "settings-upper", zoom: 1.3, phone: 1, over: 1200 } },
 				{ at: 4000, moment: "worn", press: "theme-ayu" },
 				{ at: 5700, look: { over: 1300 } },
-				{ at: 7700, moment: "back", press: "settings-back" },
+				{ at: 7700, moment: "back", press: "settings-close" },
 			],
 		},
 		{

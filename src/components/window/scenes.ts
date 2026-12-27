@@ -51,13 +51,11 @@ export const story = film(
 			beats: [
 				{ at: 0, moment: "start" },
 				{ at: 900, moment: "settings", press: "settings" },
-				{ at: 1000, look: { at: "settings-back", zoom: 1.4, phone: 1.6, over: 1000 } },
+				{ at: 1000, look: { at: "settings-upper", zoom: 1.4, phone: 1, over: 1000 } },
 				{ at: 2500, moment: "display", press: "settings-display" },
-				// Still with the sidebar, which has the colors of the theme, too. A phone has no room for both.
-				{ at: 2600, look: { at: ["settings-menu", "theme-gasho", "theme-ayu"], zoom: 1.4, phone: 1.6, over: 900 } },
 				{ at: 4300, moment: "themed", press: "theme-ayu" },
 				{ at: 5400, look: { over: 1200 } },
-				{ at: 7600, moment: "back", press: "settings-back" },
+				{ at: 7000, moment: "back", press: "settings-close" },
 				{ at: 7800, look: { at: "answer", zoom: 1.45, phone: 1.6, over: 1200 } },
 				{ at: 9900, moment: "selecting", press: "word-start", drag: true },
 				// The part of a plugin.

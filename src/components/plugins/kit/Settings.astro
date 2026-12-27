@@ -1,0 +1,484 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// 「設定」 of the app, which lies over the screen it is opened from (`settings/modal.rs` of Gasho.GPUI). 「表示」 has the
+// themes that the app has, each under a small picture of it: the one that is picked colors the window at once. In a narrow
+// window it is all there is, and the list and the page take turns.
+import Bell from "@lucide/astro/icons/bell";
+import Bot from "@lucide/astro/icons/bot";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import Info from "@lucide/astro/icons/info";
+import Keyboard from "@lucide/astro/icons/keyboard";
+import Palette from "@lucide/astro/icons/palette";
+import PanelLeft from "@lucide/astro/icons/panel-left";
+import Puzzle from "@lucide/astro/icons/puzzle";
+import Search from "@lucide/astro/icons/search";
+import SettingsIcon from "@lucide/astro/icons/settings";
+import Type from "@lucide/astro/icons/type";
+import Workflow from "@lucide/astro/icons/workflow";
+import X from "@lucide/astro/icons/x";
+import { text } from "../../../texts.ts";
+import type { When } from "../../film/script.ts";
+import { asStyle, themes } from "./themes.ts";
+
+interface Props {
+	/** The theme that the film picks. */
+	id: "ayu" | "vscode";
+	when: When;
+	/** While the app's own colors are in use, and once the theme is picked. */
+	before: When;
+	picked: When;
+	/** 「一般」 is open first, and then 「表示」. Without them, it is 「表示」 all the time. */
+	general?: When;
+	display?: When;
+}
+interface Row {
+	icon: typeof SettingsIcon;
+	name: string;
+	open?: When | undefined;
+	spot?: string;
+}
+const { id, when, before, picked, general, display = {} } = Astro.props;
+const groups: { title?: string; rows: Row[] }[] = [
+	{
+		rows: [
+			{ icon: SettingsIcon, name: text("plugins-kit-settings-general"), open: general },
+			{ icon: Type, name: text("plugins-kit-settings-display"), open: display, spot: "settings-display" },
+			{ icon: Bell, name: text("plugins-kit-settings-notices") },
+		],
+	},
+	{
+		title: text("plugins-kit-settings-agents"),
+		rows: [
+			{ icon: Bot, name: text("plugins-kit-settings-defaults") },
+			{ icon: Workflow, name: text("app-orchestration") },
+		],
+	},
+	{
+		rows: [
+			{ icon: PanelLeft, name: text("plugins-kit-settings-sidebar") },
+			{ icon: Puzzle, name: text("app-plugins") },
+		],
+	},
+	{ rows: [{ icon: Info, name: text("plugins-kit-settings-version") }] },
+];
+const choices = [
+	{ id: "gasho", name: text("plugins-kit-settings-theme-own"), when: before },
+	{ id: "ayu", name: "ayu Dark" },
+	{ id: "vscode", name: "VS Code Dark 2026" },
+] as const;
+---
+
+<div class="over" {...when}>
+	<div class="settings">
+		<i class="upper" data-spot="settings-upper"></i>
+		<div class:list={["list", { first: general }]}>
+			{general && <i class="turn" {...general} />}
+			<b>{text("app-settings")}</b>
+			<p class="find"><Search />{text("plugins-kit-settings-find")}</p>
+			{
+				groups.map(({ title, rows }) => (
+					<div class="group">
+						{title && <small>{title}</small>}
+						{rows.map(({ icon: Icon, name, open, spot }) => (
+							<p class="entry" data-spot={spot}>
+								{open && <i class="open" {...open} />}
+								<Icon /><span>{name}</span><ChevronRight class="goes" />
+							</p>
+						))}
+					</div>
+				))
+			}
+		</div>
+		<div class="page">
+			<p class="bar"><span class="back" {...display}><ChevronLeft />{text("app-settings")}</span><span class="close" data-spot="settings-close"><X /></span></p>
+			{
+				general && (
+					<div class="section" {...general}>
+						<p class="name"><Keyboard />{text("plugins-kit-settings-send")}<Info class="more" /><i class="switch" /></p>
+					</div>
+				)
+			}
+			<div class="section" {...display}>
+				<p class="name"><Palette />{text("plugins-kit-settings-theme")}<Info class="more" /></p>
+				<div class="choices">
+					{
+						choices.map((choice) => (
+							<div class="choice" data-spot={`theme-${choice.id}`}>
+								{choice.id === id && <i class="used" {...picked} />}
+								{"when" in choice && <i class="used" {...choice.when} />}
+								<div class="picture" style={asStyle(themes[choice.id])}>
+									<div class="side"><i style="width: 70%" /><i class="soft" /><i class="soft" style="width: 80%" /></div>
+									<div class="sheet"><i style="width: 50%" /><div><i style="width: 80%" /><i class="soft" style="width: 60%" /></div><s /></div>
+								</div>
+								<p><i class="round" />{choice.name}</p>
+							</div>
+						))
+					}
+				</div>
+			</div>
+			<div class="section" {...display}>
+				<p class="name"><Type />{text("plugins-kit-settings-letters")}<Info class="more" /><span class="is">{text("plugins-kit-settings-letters-is")}</span></p>
+				<div class="letters"><span>A</span><i></i><span>A</span></div>
+				<div class="sample">
+					<small>{text("plugins-kit-settings-sample")}</small>
+					<p class="asked">{text("plugins-kit-settings-sample-ask")}</p>
+					<p>{text("plugins-kit-settings-sample-answer")}</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.over {
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		display: grid;
+		place-items: center;
+		padding: calc(16 * var(--u));
+		background: #00000080;
+		font-size: calc(14 * var(--u));
+	}
+	:global([data-playing]) .over {
+		animation: settings-comes 0.2s;
+	}
+	@keyframes settings-comes {
+		from {
+			opacity: 0;
+		}
+	}
+	.settings {
+		position: relative;
+		display: flex;
+		width: 100%;
+		max-width: calc(960 * var(--u));
+		height: 100%;
+		max-height: calc(736 * var(--u));
+		overflow: hidden;
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		background: var(--surface);
+		box-shadow: 0 calc(25 * var(--u)) calc(50 * var(--u)) calc(-12 * var(--u)) #00000080;
+		color: var(--text);
+	}
+	/* What of it is worth a look, for the camera. */
+	.upper {
+		position: absolute;
+		inset: 0 0 auto;
+		height: calc(500 * var(--u));
+		pointer-events: none;
+	}
+	.list {
+		position: relative;
+		flex: none;
+		width: calc(232 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border-right: 1px solid var(--edge);
+	}
+	.turn {
+		position: absolute;
+	}
+	.list > b,
+	.bar {
+		display: flex;
+		align-items: center;
+		height: calc(48 * var(--u));
+	}
+	.list > b {
+		padding: 0 calc(4 * var(--u));
+		font-size: calc(18 * var(--u));
+		font-weight: 600;
+	}
+	.find,
+	.entry,
+	.name,
+	.back {
+		--icon: 16;
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--u));
+	}
+	.find {
+		height: calc(36 * var(--u));
+		margin-bottom: calc(8 * var(--u));
+		padding: 0 calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		color: var(--soft);
+	}
+	.group {
+		display: grid;
+		gap: calc(2 * var(--u));
+		margin-bottom: calc(12 * var(--u));
+	}
+	small {
+		display: block;
+		color: var(--soft);
+		font-size: calc(12 * var(--u));
+	}
+	.group small {
+		padding: 0 calc(10 * var(--u)) calc(4 * var(--u));
+	}
+	.entry {
+		position: relative;
+		height: calc(36 * var(--u));
+		padding: 0 calc(10 * var(--u));
+		white-space: nowrap;
+	}
+	.entry :global(svg) {
+		color: var(--soft);
+	}
+	.entry :global(.goes) {
+		display: none;
+		margin-left: auto;
+	}
+	/* Behind the letters of its entry. */
+	.open {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: calc(10 * var(--u));
+		background: var(--raised);
+	}
+	.entry:has(> .open:not([hidden])) {
+		z-index: 0;
+		font-weight: 500;
+	}
+	.entry:has(> .open:not([hidden])) :global(svg) {
+		color: var(--text);
+	}
+	.page {
+		flex: 1;
+		min-width: 0;
+	}
+	.bar {
+		padding: 0 calc(16 * var(--u));
+	}
+	.back {
+		display: none;
+		color: var(--soft);
+	}
+	.close {
+		--icon: 16;
+		display: grid;
+		place-items: center;
+		width: calc(32 * var(--u));
+		height: calc(32 * var(--u));
+		margin-left: auto;
+		border-radius: calc(10 * var(--u));
+		color: var(--soft);
+	}
+	.close[data-hover] {
+		background: var(--hover);
+	}
+	.section {
+		margin: 0 calc(8 * var(--u));
+		padding: calc(16 * var(--u));
+	}
+	.section + .section {
+		border-top: 1px solid var(--edge);
+	}
+	.name {
+		gap: calc(8 * var(--u));
+		font-weight: 500;
+	}
+	/* The app says there what the setting is for, once it is pressed. */
+	.name :global(.more) {
+		margin-left: calc(2 * var(--u));
+		color: var(--soft);
+	}
+	.switch {
+		width: calc(36 * var(--u));
+		height: calc(20 * var(--u));
+		margin-left: auto;
+		border-radius: calc(10 * var(--u));
+		background: radial-gradient(circle at calc(10 * var(--u)) 50%, #fff calc(8 * var(--u)), #404040 calc(8.5 * var(--u)));
+	}
+	.is {
+		margin-left: auto;
+		font-weight: 400;
+	}
+	.choices,
+	.letters,
+	.sample {
+		margin-top: calc(16 * var(--u));
+	}
+	.choices {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(calc(208 * var(--u)), 1fr));
+		gap: calc(8 * var(--u));
+	}
+	.choice {
+		position: relative;
+		display: grid;
+		gap: calc(12 * var(--u));
+		padding: calc(12 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(14 * var(--u));
+	}
+	.used {
+		position: absolute;
+	}
+	.choice[data-hover] {
+		border-color: color-mix(in srgb, var(--text) 30%, transparent);
+	}
+	.choice:has(> .used:not([hidden])) {
+		border-color: color-mix(in srgb, var(--text) 70%, transparent);
+		background: color-mix(in srgb, var(--text) 5%, transparent);
+	}
+	.choice > p {
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--u));
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.round {
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+		border: calc(1.5 * var(--u)) solid #525252;
+		border-radius: 50%;
+	}
+	.used:not([hidden]) ~ p .round {
+		border: calc(5 * var(--u)) solid var(--text);
+	}
+	.picture {
+		display: flex;
+		height: calc(88 * var(--u));
+		overflow: hidden;
+		border: 1px solid var(--edge);
+		border-radius: calc(9 * var(--u));
+		background: var(--paper);
+	}
+	.picture i {
+		height: calc(4 * var(--u));
+		border-radius: calc(2 * var(--u));
+		background: var(--text);
+	}
+	.picture .soft {
+		background: var(--soft);
+	}
+	.side,
+	.sheet,
+	.sheet div {
+		display: flex;
+		flex-direction: column;
+		gap: calc(7 * var(--u));
+		padding: calc(8 * var(--u));
+	}
+	.side {
+		width: 30%;
+		border-right: 1px solid var(--edge);
+		background: var(--side);
+	}
+	.sheet {
+		flex: 1;
+	}
+	.sheet div {
+		flex: 1;
+		border: 1px solid var(--edge);
+		border-radius: calc(5 * var(--u));
+		background: var(--raised);
+	}
+	s {
+		align-self: end;
+		width: calc(28 * var(--u));
+		height: calc(10 * var(--u));
+		border-radius: calc(3 * var(--u));
+		background: var(--primary);
+	}
+	.letters {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--u));
+	}
+	.letters span {
+		display: grid;
+		place-items: center;
+		width: calc(36 * var(--u));
+		height: calc(36 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(10 * var(--u));
+		font-size: calc(12 * var(--u));
+		font-weight: 500;
+	}
+	.letters span:last-child {
+		font-size: calc(18 * var(--u));
+	}
+	.letters i {
+		position: relative;
+		flex: 1;
+		height: calc(4 * var(--u));
+		border-radius: calc(2 * var(--u));
+		background: linear-gradient(to right, var(--text) 25%, var(--hover) 25%);
+	}
+	.letters i::after {
+		position: absolute;
+		top: 50%;
+		left: 25%;
+		width: calc(16 * var(--u));
+		height: calc(16 * var(--u));
+		border-radius: 50%;
+		background: var(--text);
+		content: "";
+		translate: -50% -50%;
+	}
+	.sample {
+		padding: calc(16 * var(--u));
+		border: 1px solid var(--edge);
+		border-radius: calc(18 * var(--u));
+		background: var(--paper);
+		line-height: 1.65;
+	}
+	.sample .asked {
+		width: fit-content;
+		margin: calc(6 * var(--u)) 0 calc(14 * var(--u)) auto;
+		padding: calc(10 * var(--u)) calc(14 * var(--u));
+		border-radius: calc(18 * var(--u)) calc(18 * var(--u)) calc(5 * var(--u));
+		background: var(--hover);
+	}
+	/* A window as narrow as this has no room for the two beside each other. */
+	@container (max-width: 560px) {
+		.over {
+			--u: calc(100cqw / 520);
+			padding: 0;
+		}
+		.settings {
+			max-width: none;
+			max-height: none;
+			border: 0;
+			border-radius: 0;
+		}
+		.list {
+			display: none;
+		}
+		.first:has(> .turn:not([hidden])) {
+			display: block;
+			width: 100%;
+			border: 0;
+		}
+		.first:has(> .turn:not([hidden])) + .page {
+			display: none;
+		}
+		.entry {
+			height: calc(44 * var(--u));
+		}
+		.entry .open {
+			display: none;
+		}
+		.entry :global(.goes) {
+			display: block;
+		}
+		.back {
+			display: flex;
+		}
+		.section {
+			margin: 0;
+		}
+	}
+</style>

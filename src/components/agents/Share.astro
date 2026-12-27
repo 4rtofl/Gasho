@@ -1,0 +1,161 @@
+---
+// SPDX-FileCopyrightText: 2026 4rtofl
+//
+// SPDX-License-Identifier: MPL-2.0
+
+// One prompt that several agents work on: the session that gets it hands out the parts, and puts the results together in
+// one answer. As in the app, a session that changes files has a worktree of its own, nested under the first one's in the
+// list, and one that only reads is a tab beside the first. Who does what is as the app has it from the start (the roles in
+// the settings). The app also names the tool that the parts are handed out with, under each step.
+import { html, text } from "../../texts.ts";
+import Film from "../film/Film.astro";
+import { repositories } from "../home/sample.ts";
+import Answer from "../window/Answer.astro";
+import Composer from "../window/Composer.astro";
+import { menu } from "../window/menu.ts";
+import Progress from "../window/Progress.astro";
+import Session from "../window/Session.astro";
+import Turn from "../window/Turn.astro";
+import Window from "../window/Window.astro";
+import Working from "../window/Working.astro";
+import { API, PAGE, story } from "./share.ts";
+
+const { scenes, still, during } = story();
+const idle = during(["empty", "asked"], ["answered"]);
+const busy = during(["asked", "answered"]);
+/** The screen of the first session, and of one that it has given work to. */
+const first = during(["empty", "opened"], ["returned"]);
+const page = during(["opened", "returned"]);
+const building = { busy: during(["building", "built"]), idle: during(["built"]) };
+const steps = [
+	{
+		name: text("agents-share-step-design"),
+		now: during(["asked", "designed"]),
+		done: during(["designed"]),
+	},
+	{
+		name: text("agents-share-step-build"),
+		later: during(["asked", "designed"]),
+		now: during(["designed", "built"]),
+		done: during(["built"]),
+	},
+	{
+		name: text("agents-share-step-review"),
+		later: during(["asked", "built"]),
+		now: during(["built", "reviewed"]),
+		done: during(["reviewed"]),
+	},
+	{
+		name: text("agents-share-step-end"),
+		later: during(["asked", "reviewed"]),
+		now: during(["reviewed"]),
+	},
+];
+const heading = text("app-prompt", { count: 1, time: "14:20" });
+---
+
+<div class="share">
+	<Film scenes={scenes} still={still} size={[1240, 730]} phone={[668, 960]} label={text("agents-share-picture")}>
+		<Window
+			menu={Object.values(menu())}
+			repositories={repositories.map(({ name, worktrees }) => ({
+				name,
+				worktrees: worktrees.map((worktree) =>
+					worktree.name === "sign-up"
+						? {
+								name: worktree.name,
+								open: first,
+								idle,
+								busy,
+								under: {
+									when: during(["building"]),
+									rows: [
+										{ name: PAGE, open: page, ...building },
+										{ name: API, ...building },
+									],
+								},
+							}
+						: worktree,
+				),
+			}))}
+		>
+			<div class="main" {...first}>
+				<Session
+					name={text("sample-sign-up")}
+					agent="claude"
+					others={[
+						{ name: text("agents-share-design"), agent: "antigravity", when: during(["designing"]), busy: during(["designing", "designed"]), idle: during(["designed"]) },
+						{ name: text("agents-share-review"), agent: "codex", when: during(["reviewing"]), busy: during(["reviewing", "reviewed"]), idle: during(["reviewed"]) },
+					]}
+					machine="mac-mini"
+					repository="sample-app"
+					folder="sign-up"
+					idle={idle}
+					busy={busy}
+				>
+					<p class="none" {...during(["empty", "asked"])}>{text("app-no-talk")}</p>
+					<div data-spot="steps" {...during(["asked", "answered"])}>
+						<Turn heading={heading}>{text("agents-share-request")}</Turn>
+						<Progress steps={steps} />
+					</div>
+					<div data-spot="answer" {...during(["answered"])}>
+						<Turn heading={heading}>{text("agents-share-request")}</Turn>
+						<Answer marked state={text("window-done", { time: "14:52", minutes: 32 })} conclusion={text("agents-share-answer")}>
+							<ul>
+								<li>{text("agents-share-answer-design")}</li>
+								<li>{text("agents-share-answer-page")}</li>
+								<li>{text("agents-share-answer-api")}</li>
+								<li>{text("agents-share-answer-review")}</li>
+							</ul>
+						</Answer>
+					</div>
+					<Composer
+						slot="composer"
+						placeholder={text("window-form-placeholder")}
+						text={text("agents-share-request")}
+						empty={during(["empty", "asking"])}
+						typing={during(["asking", "asked"])}
+						working={during(["asked", "answered"])}
+						done={during(["answered"])}
+						paged={during(["asked"])}
+						turns={[{ last: {}, under: during(["asked", "answered"]), done: during(["answered"]) }]}
+					/>
+				</Session>
+			</div>
+			<div class="main" {...page}>
+				<Session name={text("agents-share-page")} agent="codex" machine="mac-mini" repository="sample-app" folder={`sample-app-worktrees/${PAGE}`} busy>
+					<Turn heading={text("app-prompt", { count: 1, time: "14:28" })}><span set:html={html("agents-share-part")} /></Turn>
+					<Working
+						doing={[{ text: text("agents-share-doing") }]}
+						tools={[
+							{ name: "Bash", on: "sed -n 1,200p src/LoginForm.tsx", done: {} },
+							{ name: "apply_patch", on: "src/SignUpForm.tsx", under: {} },
+						]}
+					/>
+					<Composer slot="composer" model={text("app-default")} working={{}} turns={[{ last: {}, under: {} }]} />
+				</Session>
+			</div>
+		</Window>
+	</Film>
+</div>
+
+<style>
+	/* The large button is under the answer, not on it. */
+	.share {
+		--above: 78%;
+	}
+	.main {
+		--gutter: 100;
+	}
+	.none {
+		margin-top: calc(150 * var(--u));
+		color: var(--soft);
+		font-size: calc(14 * var(--u));
+		text-align: center;
+	}
+	@media (max-width: 640px) {
+		.share {
+			--above: 87%;
+		}
+	}
+</style>

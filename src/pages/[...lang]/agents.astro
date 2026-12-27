@@ -7,6 +7,7 @@ import Accounts from "../../components/agents/Accounts.astro";
 import Differences from "../../components/agents/Differences.astro";
 import Later from "../../components/agents/Later.astro";
 import Same from "../../components/agents/Same.astro";
+import Share from "../../components/agents/Share.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { everyLanguage } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
@@ -23,12 +24,12 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 		</div>
 		<Same />
 
-		<section id="differences">
-			<SectionHead links={[[text("agents-differences-link"), "/docs/agents/"]]}>
-				{text("agents-differences")}
-				<Fragment slot="says">{text("agents-differences-says")}</Fragment>
+		<section id="share">
+			<SectionHead tags={["Beta"]} links={[[text("agents-share-link"), "/docs/usage/#1-つの作業を複数のエージェントに分担する"]]}>
+				{text("agents-share")}
+				<Fragment slot="says">{text("agents-share-says")}</Fragment>
 			</SectionHead>
-			<Differences />
+			<Share />
 		</section>
 
 		<section id="accounts">
@@ -45,6 +46,14 @@ export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 				<Fragment slot="says">{text("agents-limits-says")}</Fragment>
 			</SectionHead>
 			<Later />
+		</section>
+
+		<section id="differences">
+			<SectionHead links={[[text("agents-differences-link"), "/docs/agents/"]]}>
+				{text("agents-differences")}
+				<Fragment slot="says">{text("agents-differences-says")}</Fragment>
+			</SectionHead>
+			<Differences />
 		</section>
 
 		<div class="action"><a class="button" href="/download/">{text("pages-download")}</a></div>

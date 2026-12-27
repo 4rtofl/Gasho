@@ -7,8 +7,6 @@
 // all, but for what the agent has not. Which one is open is a radio button, so without scripts it can be chosen, too. The
 // app marks the agent in the tabs, and not in the list on the left.
 import ArrowLeft from "@lucide/astro/icons/arrow-left";
-import ChevronDown from "@lucide/astro/icons/chevron-down";
-import CircleUser from "@lucide/astro/icons/circle-user";
 import FolderOpen from "@lucide/astro/icons/folder-open";
 import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../texts.ts";
@@ -17,11 +15,12 @@ import Controls from "../film/Controls.astro";
 import { repositories } from "../home/sample.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
 import Asks from "../window/Asks.astro";
-import { menu } from "../window/menu.ts";
+import Dot from "../window/Dot.astro";
+import List from "../window/List.astro";
 import Prompt from "../window/Prompt.astro";
+import Sidebar from "../window/Sidebar.astro";
 import { agents } from "./agents.ts";
 
-const [repository] = repositories;
 /** The worktree that is open. */
 const open = "login-error";
 /** How long each agent is there, in ms. */
@@ -35,15 +34,10 @@ const LENGTH = 4000;
 		</Controls>
 	</div>
 	<div class="window" aria-hidden="true">
-		<div class="sidebar">
-			<div class="brand"><img src="/icon.svg" alt="" />Gasho</div>
-			{Object.values(menu()).map(({ icon: Icon, label }) => <div class="row"><Icon />{label}</div>)}
-			<div class="heading">worktree</div>
-			<div class="repository"><ChevronDown />{repository?.name}</div>
-			{repository?.worktrees.map(({ name, busy }) => <div class:list={["row", { open: name === open }]}><i class={busy ? "busy" : "idle"} />{name}{name === open && <em>{text("app-confirm")}</em>}</div>)}
-			<div class="account row"><CircleUser />{text("app-account")}</div>
-		</div>
-		<div class="tabs">{agents().map(({ id, session }) => <span class="tab" data-agent={id}><i class="busy" /><AgentMark agent={id} /><span>{session}</span></span>)}<Plus /></div>
+		<Sidebar>
+			<List repositories={repositories.slice(0, 1).map(({ name, worktrees }) => ({ name, rows: worktrees.map((row) => (row.name === open ? { ...row, open: true, states: [{ is: "asks" }] } : row)) }))} />
+		</Sidebar>
+		<div class="tabs">{agents().map(({ id, session }) => <span class="tab" data-agent={id}><Dot busy /><AgentMark agent={id} /><span>{session}</span></span>)}<Plus /></div>
 		{
 			agents().map((agent) => (
 				<div class="main" data-agent={agent.id}>
@@ -112,11 +106,16 @@ const LENGTH = 4000;
 		box-shadow: 0 0 0 1px var(--rule-strong);
 		color: var(--app-foreground);
 	}
-	.sidebar,
+	.window > :global(.sidebar),
 	.tabs,
 	.main {
 		--u: calc(100cqw / var(--across));
+		--sidebar: var(--side);
 		position: absolute;
+		inset: 0 auto 0 0;
+	}
+	.tabs,
+	.main {
 		font: 400 calc(13 * var(--u)) / 1.6 var(--app-font);
 	}
 	.window :global(svg) {
@@ -124,16 +123,6 @@ const LENGTH = 4000;
 		width: calc(var(--icon, 15) * var(--u));
 		height: calc(var(--icon, 15) * var(--u));
 	}
-	.window i {
-		flex: none;
-		width: calc(8 * var(--u));
-		height: calc(8 * var(--u));
-		border-radius: 50%;
-	}
-	.brand,
-	.row,
-	.heading,
-	.repository,
 	.tabs,
 	.tab,
 	.about small,
@@ -145,77 +134,9 @@ const LENGTH = 4000;
 		align-items: center;
 		white-space: nowrap;
 	}
-	.sidebar {
-		inset: 0 auto 0 0;
-		width: calc(var(--side) * var(--u));
-		padding: 0 calc(8 * var(--u));
-		border-right: 1px solid var(--app-border);
-		color: var(--app-muted-foreground);
-	}
-	.brand {
-		gap: calc(9 * var(--u));
-		height: calc(50 * var(--u));
-		padding-left: calc(8 * var(--u));
-		color: var(--app-foreground);
-		font-size: calc(15 * var(--u));
-		font-weight: 600;
-	}
-	.brand img {
-		width: calc(20 * var(--u));
-		height: calc(20 * var(--u));
-	}
-	.row {
-		gap: calc(12 * var(--u));
-		height: calc(31 * var(--u));
-		padding: 0 calc(10 * var(--u));
-		border-radius: calc(8 * var(--u));
-	}
-	.row > i {
-		margin: 0 calc(3 * var(--u));
-	}
-	.row.open {
-		background: var(--app-neutral-800);
-		color: var(--app-foreground);
-	}
-	.row em {
-		margin-left: auto;
-		padding: 0 calc(5 * var(--u));
-		border-radius: calc(5 * var(--u));
-		background: #fe9a0026;
-		color: var(--app-amber-400);
-		font-size: calc(10.5 * var(--u));
-		font-style: normal;
-	}
-	.busy {
-		background: var(--busy);
-	}
-	.idle {
-		background: var(--idle);
-	}
-	.heading {
-		height: calc(40 * var(--u));
-		padding: calc(6 * var(--u)) calc(10 * var(--u)) 0;
-		font-size: calc(11.5 * var(--u));
-	}
-	.repository {
-		--icon: 12;
-		gap: calc(7 * var(--u));
-		height: calc(29 * var(--u));
-		padding-left: calc(4 * var(--u));
-		font-size: calc(11.5 * var(--u));
-		font-weight: 500;
-	}
-	.account {
-		position: absolute;
-		inset: auto 0 0;
-		height: calc(42 * var(--u));
-		padding-left: calc(18 * var(--u));
-		border-top: 1px solid var(--app-border);
-		border-radius: 0;
-	}
-
 	.tabs {
 		--icon: 14;
+		--dot: 8;
 		inset: 0 0 auto calc(var(--side) * var(--u));
 		gap: calc(24 * var(--u));
 		height: calc(37 * var(--u));
@@ -285,6 +206,7 @@ const LENGTH = 4000;
 		gap: calc(8 * var(--u));
 	}
 	.limits i {
+		flex: none;
 		width: calc(34 * var(--u));
 		height: calc(4 * var(--u));
 		border-radius: calc(2 * var(--u));
@@ -307,7 +229,7 @@ const LENGTH = 4000;
 			--side: 0;
 			--gutter: 20;
 		}
-		.sidebar {
+		.window > :global(.sidebar) {
 			display: none;
 		}
 	}

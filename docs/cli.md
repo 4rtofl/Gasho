@@ -26,7 +26,7 @@ gasho-daemon session launch --cwd ../my-app-issue-40 \
 | `--prompt <指示>` | 起動後に送信する指示。長い場合は、`--prompt-file <ファイル>` や、標準入力から読み込む `--prompt -` を使用する |
 | `--agent <名前>` | `claude`（省略時）・`codex`・`antigravity`・`qwen` |
 | `--effort <レベル>` | 推論の深さ。Claude Code では `low`・`medium`・`high`・`xhigh`・`max` |
-| `--model <モデル>` | モデル（Claude Code のみ） |
+| `--model <モデル>` | モデル。Claude Code では `sonnet` のような別名も使用できる。ほかのエージェントでは、そのエージェントで使用できるモデルの ID を指定する。使用できないモデルを指定すると、起動せずに理由を表示する |
 | `--account <ID>` | 使用するアカウント（Claude Code のみ）。ID は `gasho-daemon account list` で確認する |
 | `--trust` | フォルダーを信頼するかどうかの確認に「はい」で回答する。内容を確認したフォルダーでのみ使用する |
 | `--chrome` | ブラウザーを操作できる Claude in Chrome を有効にする |

@@ -18,7 +18,6 @@ export const agents = perLanguage(() => [
 			{ name: text("agents-five-hours"), percent: 24 },
 			{ name: text("agents-week"), percent: 41 },
 		],
-		differs: [text("agents-claude-differs")],
 	},
 	{
 		id: "codex",
@@ -31,7 +30,6 @@ export const agents = perLanguage(() => [
 			{ name: text("agents-five-hours"), percent: 12 },
 			{ name: text("agents-week"), percent: 36 },
 		],
-		differs: [text("agents-codex-differs")],
 	},
 	{
 		id: "antigravity",
@@ -43,7 +41,6 @@ export const agents = perLanguage(() => [
 			{ name: text("agents-five-hours"), percent: 12 },
 			{ name: text("agents-week"), percent: 40 },
 		],
-		differs: [text("agents-antigravity-differs")],
 	},
 	{
 		id: "qwen",
@@ -52,6 +49,5 @@ export const agents = perLanguage(() => [
 		asked: text("agents-qwen-request"),
 		command: "npm install -D vitest",
 		limits: [],
-		differs: [text("agents-qwen-differs")],
 	},
 ]);

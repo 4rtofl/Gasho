@@ -55,6 +55,7 @@ const pressed = Object.fromEntries(
 		"app-board-repositories",
 		"app-shell",
 		"app-chat",
+		"app-orchestration",
 		"plugins-github-review-name",
 		"plugins-github-review-make",
 		"plugins-github-review-template",

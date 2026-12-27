@@ -13,11 +13,10 @@ import { agents } from "./agents.ts";
 type Agent = ReturnType<typeof agents>[number]["id"];
 
 const rows: { what: string; can: Agent[] }[] = [
-	{ what: text("agents-can-plan"), can: ["claude"] },
-	{ what: text("agents-can-fork"), can: ["claude", "codex"] },
-	{ what: text("agents-can-usage"), can: ["claude", "codex", "antigravity"] },
+	{ what: text("agents-can-share"), can: ["claude", "codex", "antigravity"] },
 	{ what: text("agents-can-accounts"), can: ["claude", "codex", "antigravity"] },
 	{ what: html("agents-can-screen"), can: ["claude", "codex", "antigravity"] },
+	{ what: text("agents-can-fork"), can: ["claude", "codex"] },
 	{ what: html("agents-can-start"), can: ["claude"] },
 	{ what: html("agents-can-phone"), can: ["claude"] },
 ];

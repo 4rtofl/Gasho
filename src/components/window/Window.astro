@@ -3,9 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window: the sidebar, and the open screen in the slot. What is in the slot "over" lies over the sidebar, all but
-// the account. For a film (film/Film.astro), which sets --u. All of
-// its screens take their colors from here, by the names that the pictures of the plugins have, too (themes.ts).
+// The app's window: the sidebar, and the open screen in the slot. For a film (film/Film.astro), which sets --u. All of its
+// screens take their colors from here, by the names that the pictures of the plugins have, too (themes.ts).
 import BookOpen from "@lucide/astro/icons/book-open";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleUser from "@lucide/astro/icons/circle-user";
@@ -17,36 +16,38 @@ import { type Colors, themes } from "../plugins/kit/themes.ts";
 import type { MenuItem } from "./menu.ts";
 import State from "./State.astro";
 
+interface Row {
+	name: string;
+	busy?: boolean | When;
+	idle?: When;
+	open?: boolean | When;
+	/** When it waits for an answer. */
+	asks?: When;
+}
 interface Props {
 	/** A theme, and when the window has its colors. */
-	theme: { colors: Colors; when: When };
+	theme?: { colors: Colors; when: When };
 	menu: MenuItem[];
 	/** Emoji. */
 	reactions?: string[];
 	repositories: {
 		name: string;
-		worktrees: {
-			name: string;
-			busy?: boolean | When;
-			idle?: When;
-			open?: boolean | When;
-			/** When it waits for an answer. */
-			asks?: When;
-		}[];
+		/** `under`: the worktrees of the sessions that it has given work to, and when they are there. */
+		worktrees: (Row & { under?: { rows: Row[]; when: When } })[];
 	}[];
 }
 const { theme, menu, reactions = [], repositories } = Astro.props;
 /** A card is a dialog, and what Claude is doing now. An item is one of the sidebar, and what is dim is under its name. The
     theme has these as in ayu Dark: a card in the color of what is raised, and the others not in its own soft color. */
 const own = { ...themes.gasho, card: "#171717", item: "#a1a1a1", dim: "#737373" };
-const theirs = { ...theme.colors, card: theme.colors.raised, item: "#96a2b0", dim: "#697582" };
+const theirs = theme ? { ...theme.colors, card: theme.colors.raised, item: "#96a2b0", dim: "#697582" } : own;
 const colors = Object.entries(own)
 	.map(([name, color]) => `--${name}: color-mix(in srgb, ${color}, ${theirs[name as keyof typeof own]} var(--themed))`)
 	.join("; ");
 ---
 
 <div class="window" style={colors}>
-	<i class="wears" {...theme.when} />
+	{theme && <i class="wears" {...theme.when} />}
 	<div class="sidebar" data-spot="sidebar">
 		<div class="brand"><i></i><span>Gasho</span></div>
 		<div class="entries"><i data-spot="menu"></i>{
@@ -70,18 +71,31 @@ const colors = Object.entries(own)
 			repositories.map(({ name, worktrees }) => (
 				<>
 					<div class="repository"><ChevronDown /><span>{name}</span><Plus /></div>
-					{worktrees.map(({ name, busy, idle, open, asks }) => (
-						<div class="worktree" data-spot={`worktree-${name}`}>
-							{open && <i class="chosen" {...(typeof open === "object" && open)} />}
-							<State busy={busy} idle={idle} />
-							<span>{name}</span>
-							{asks && <span class="asks" {...asks}>{text("app-confirm")}</span>}
-						</div>
+					{worktrees.map(({ name, busy, idle, open, asks, under }) => (
+						<>
+							<div class="worktree" data-spot={`worktree-${name}`}>
+								{open && <i class="chosen" {...(typeof open === "object" && open)} />}
+								{under && <span class="folds" {...under.when}><ChevronDown /></span>}
+								<State busy={busy} idle={idle} />
+								<span>{name}</span>
+								{asks && <span class="asks" {...asks}>{text("app-confirm")}</span>}
+							</div>
+							{under && (
+								<div class="under" data-spot={`under-${name}`} {...under.when}>
+									{under.rows.map(({ name, busy, idle, open }) => (
+										<div class="worktree" data-spot={`worktree-${name}`}>
+											{open && <i class="chosen" {...(typeof open === "object" && open)} />}
+											<State busy={busy} idle={idle} />
+											<span>{name}</span>
+										</div>
+									))}
+								</div>
+							)}
+						</>
 					))}
 				</>
 			))
 		}
-		<slot name="over" />
 		<div class="account"><CircleUser /><span>{text("app-account")}</span></div>
 	</div>
 	<slot />
@@ -96,6 +110,7 @@ const colors = Object.entries(own)
 	}
 	.window {
 		--themed: 0%;
+		position: relative;
 		display: flex;
 		height: 100%;
 		background: var(--paper);
@@ -187,7 +202,6 @@ const colors = Object.entries(own)
 		right: 0;
 		bottom: 0;
 		left: 0;
-		z-index: 3;
 		height: calc(53 * var(--u));
 		padding: 0 calc(19 * var(--u));
 		border-top: 1px solid var(--edge);
@@ -247,6 +261,33 @@ const colors = Object.entries(own)
 		gap: calc(17 * var(--u));
 		height: calc(35 * var(--u));
 		padding: 0 calc(15 * var(--u));
+	}
+	.folds {
+		--icon: 11;
+		position: absolute;
+		left: calc(-1 * var(--u));
+		display: flex;
+	}
+	.under {
+		display: grid;
+		gap: calc(2 * var(--u));
+		margin: calc(2 * var(--u)) 0 calc(2 * var(--u)) calc(19 * var(--u));
+		padding-left: calc(4 * var(--u));
+		border-left: 1px solid var(--edge);
+	}
+	:global([data-playing]) .under {
+		animation: window-under 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	/* Two rows: what is below makes room for them. */
+	@keyframes window-under {
+		from {
+			height: 0;
+			opacity: 0;
+			translate: calc(-12 * var(--u)) 0;
+		}
+		to {
+			height: calc(72 * var(--u));
+		}
 	}
 	.window > :global(.main) {
 		position: relative;

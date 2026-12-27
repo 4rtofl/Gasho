@@ -6,17 +6,20 @@
 // The agent's answer to a turn: the conclusion first. It comes in line by line.
 import Copy from "@lucide/astro/icons/copy";
 import RotateCcw from "@lucide/astro/icons/rotate-ccw";
+import AgentMark from "../plugins/kit/AgentMark.astro";
 
 interface Props {
+	/** With its mark, where it matters which agent it is. */
+	marked?: boolean;
 	/** On the right of the agent's name: since when it works, or how long it took. */
 	state: string;
 	conclusion: string;
 }
-const { state, conclusion } = Astro.props;
+const { state, conclusion, marked = false } = Astro.props;
 ---
 
 <div class="answer">
-	<div class="from"><b>Claude</b><span>{state}</span></div>
+	<div class="from"><b>{marked && <AgentMark agent="claude" />}Claude</b><span>{state}</span></div>
 	<div class="said">
 		<div class="conclusion">{conclusion}</div>
 		<slot />
@@ -36,6 +39,12 @@ const { state, conclusion } = Astro.props;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+	}
+	b:has(> :global(svg)) {
+		--icon: 18;
+		display: flex;
+		align-items: center;
+		gap: calc(9 * var(--u));
 	}
 	.from span {
 		color: var(--soft);

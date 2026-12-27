@@ -3,7 +3,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-// The app's window with its sidebar, for a film (film/Film.astro). In the slot is the screen on its right.
+// The app's window with its sidebar, for a film (film/Film.astro). In the slot is the screen on its right, and in the one
+// "over" what lies over all of it.
 import BookOpen from "@lucide/astro/icons/book-open";
 import ChevronDown from "@lucide/astro/icons/chevron-down";
 import CircleUser from "@lucide/astro/icons/circle-user";
@@ -80,9 +81,9 @@ const menu: { icon: Icon; label: string }[] = [
 				}
 			</slot>
 			<div class="account"><CircleUser /><span>{text("app-account")}</span></div>
-			<slot name="over" />
 		</div>
 		<div class="main"><i class="beside" data-spot="beside"></i><slot /></div>
+		<slot name="over" />
 </div>
 
 <style>

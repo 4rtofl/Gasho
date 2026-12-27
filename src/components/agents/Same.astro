@@ -14,7 +14,6 @@ import Plus from "@lucide/astro/icons/plus";
 import { text } from "../../texts.ts";
 import Choice from "../film/Choice.astro";
 import Controls from "../film/Controls.astro";
-import { reading } from "../film/script.ts";
 import { repositories } from "../home/sample.ts";
 import AgentMark from "../plugins/kit/AgentMark.astro";
 import Asks from "../window/Asks.astro";
@@ -25,12 +24,14 @@ import { agents } from "./agents.ts";
 const [repository] = repositories;
 /** The worktree that is open. */
 const open = "login-error";
+/** How long each agent is there, in ms. */
+const LENGTH = 4000;
 ---
 
 <div class="same">
 	<div class="choose">
 		<Controls label={text("agents-choose")}>
-			{agents().map(({ id, name, session, differs }, i) => <Choice name="agent" value={id} checked={i === 0} length={reading(...differs)} about={session}><AgentMark slot="mark" agent={id} />{name}</Choice>)}
+			{agents().map(({ id, name, session }, i) => <Choice name="agent" value={id} checked={i === 0} length={LENGTH} about={session}><AgentMark slot="mark" agent={id} />{name}</Choice>)}
 		</Controls>
 	</div>
 	<div class="window" aria-hidden="true">
@@ -64,7 +65,6 @@ const open = "login-error";
 			))
 		}
 	</div>
-	<div class="differs" aria-live="polite">{agents().map(({ id, differs }) => <ul data-agent={id}>{differs.map((it) => <li set:html={it} />)}</ul>)}</div>
 </div>
 
 <script>
@@ -79,14 +79,13 @@ const open = "login-error";
 		padding-bottom: 22px;
 	}
 
-	.main,
-	ul {
+	.main {
 		visibility: hidden;
 	}
-	.same:has([value="claude"]:checked) :is(.main, ul)[data-agent="claude"],
-	.same:has([value="codex"]:checked) :is(.main, ul)[data-agent="codex"],
-	.same:has([value="antigravity"]:checked) :is(.main, ul)[data-agent="antigravity"],
-	.same:has([value="qwen"]:checked) :is(.main, ul)[data-agent="qwen"] {
+	.same:has([value="claude"]:checked) .main[data-agent="claude"],
+	.same:has([value="codex"]:checked) .main[data-agent="codex"],
+	.same:has([value="antigravity"]:checked) .main[data-agent="antigravity"],
+	.same:has([value="qwen"]:checked) .main[data-agent="qwen"] {
 		visibility: visible;
 	}
 	.same:has([value="claude"]:checked) .tab[data-agent="claude"],
@@ -298,23 +297,9 @@ const open = "login-error";
 		font-weight: 600;
 	}
 
-	/* All in one place, so that nothing under them moves. */
 	.same {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-	}
-	/* Each is in the same place, so that the page under it does not move. */
-	.differs {
-		display: grid;
-	}
-	ul {
-		display: grid;
-		grid-area: 1 / 1;
-		margin-top: 18px;
-	}
-	li {
-		font-size: 15.5px;
-		line-height: 1.8;
 	}
 
 	@media (max-width: 640px) {
@@ -326,9 +311,6 @@ const open = "login-error";
 		}
 		.sidebar {
 			display: none;
-		}
-		ul {
-			align-content: start;
 		}
 	}
 	@media (max-width: 480px) {

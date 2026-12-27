@@ -12,15 +12,13 @@ import type { Is } from "../kit/Dot.astro";
 import { WINDOW } from "../kit/look.ts";
 import Mark from "../kit/Mark.astro";
 import Session from "../kit/Session.astro";
-import SettingsMenu from "../kit/SettingsMenu.astro";
-import Themes from "../kit/Themes.astro";
+import Settings from "../kit/Settings.astro";
 import { themes } from "../kit/themes.ts";
 import Window from "../kit/Window.astro";
 import { request, story } from "./film.ts";
 
 const { scenes, still, during } = story();
-const settings = during(["settings", "back"]);
-const first = during(["plain", "settings"], ["back", "side"]);
+const first = during(["plain", "side"]);
 const second = during(["side"]);
 const states: Is[] = [
 	{ is: "idle", when: during(["plain", "side"]) },
@@ -46,10 +44,9 @@ const fields = [
 			<div class:list={["window", { over: theme }]}>
 				{theme && <><i class="worn" {...during(["worn"])} /><i class="side" {...during(["side", "all"])} /></>}
 				<div class="full">
-					<Window worktree="contact-form" at={{ [text("app-settings")]: settings }} states={{ "contact-form": states }} theme={theme}>
-						<SettingsMenu slot="over" when={settings} />
-						<div class="fill" {...settings}><Themes id="ayu" before={during(["settings", "worn"])} picked={during(["worn"])} /></div>
-						<div class="fill talk" {...during(["plain", "settings"], ["back"])}>
+					<Window worktree="contact-form" states={{ "contact-form": states }} theme={theme}>
+						<Settings slot="over" id="ayu" when={during(["settings", "back"])} before={during(["settings", "worn"])} picked={during(["worn"])} />
+						<div class="fill talk">
 							<Session
 								name={text("sample-contact-form")}
 								worktree="contact-form"

@@ -27,12 +27,35 @@ agents-context = コンテキスト
 agents-five-hours = 5時間
 agents-week = 週
 
-## Under the window, for the agent that is open in it
+## One task for several agents: a figure of the app, scene by scene
 
-agents-claude-differs = Claude Code では、下の表の機能をすべて使えます。
-agents-codex-differs = Codex では、作業中に送った指示が、実行中の作業が終わってから届きます。
-agents-antigravity-differs = Antigravity は auto モードで起動するため、編集やコマンドのたびに確認が表示されることはありません。
-agents-qwen-differs = Qwen Code の初期設定では確認は表示されず、コマンドを実行してよいかを Qwen Code が自動で判断します。
+agents-share = 1 つの作業を複数のエージェントに分担させる
+agents-share-says = 新しいセッションの「{ $appOrchestration }」をオンにして、いつもどおり指示を送ります。
+agents-share-link = 分担の始め方を見る
+agents-share-send = 指示を 1 つ送る
+agents-share-work = エージェントが分担して進める
+agents-share-get = 結果を 1 つの回答で受け取る
+# For those who do not see it.
+agents-share-picture = 登録画面の追加を指示された Claude Code が、設計を Antigravity、画面を Codex、API を Claude Code、レビューを Codex に任せ、結果を 1 つの回答にまとめた画面
+agents-share-request = 登録画面を追加して
+# What the agent that got the prompt writes as the steps of its work. The app lists them while it works.
+agents-share-step-design = 設計を Antigravity に任せる
+agents-share-step-build = 画面を Codex に、API を Claude Code に任せる
+agents-share-step-review = レビューを Codex に任せる
+agents-share-step-end = 結果をまとめる
+# The sessions of the agents that change no files, as tabs.
+agents-share-design = 設計
+agents-share-review = レビュー
+# The session of one that changes files: what it was given, and what it is doing.
+agents-share-page = 画面
+agents-share-part = Gasho の別のセッションから任されたサブタスクです。…<br>登録画面の入力フォームとエラー表示を作ってください。
+agents-share-doing = 入力フォームを作っています。
+# Its answer in the end, with a line for each of the agents.
+agents-share-answer = 登録画面を追加しました
+agents-share-answer-design = 設計（Antigravity）：入力項目と画面の流れを決めました
+agents-share-answer-page = 画面（Codex）：入力フォームとエラー表示を作りました
+agents-share-answer-api = API（Claude Code）：登録とメールの確認を作りました
+agents-share-answer-review = レビュー（Codex）：指摘された 2 件を修正しました
 
 ## The table
 
@@ -41,9 +64,8 @@ agents-differences-says = 指示の送信・確認への回答・ファイルの
 agents-differences-link = すべての違いを見る
 agents-can = 対応
 agents-cannot = 非対応
-agents-can-plan = 計画を承認する
 agents-can-fork = 会話をフォークする
-agents-can-usage = 使用量と上限を見る
+agents-can-share = ほかのエージェントに作業を任せる（Beta）
 agents-can-accounts = 複数のアカウントを使い分ける
 agents-can-screen = <a href="/screen/">パソコンの画面を操作する</a>（Beta）
 agents-can-start = <a href="/automations/">自動処理で起動する</a>
@@ -66,7 +88,7 @@ agents-switched-about = 個人用のアカウントで同じ会話を続けて�
 agents-switched-request = エラーメッセージのテストも追加して
 agents-switched-now = 追加するテストを選んでいます。
 
-agents-limits = 使用量の上限に達したら続きの指示を予約する
+agents-limits = 使用量の上限に近づいたら続きの指示を予約する
 agents-limits-says = 予約した指示は、アプリを閉じていても、選んだ時刻に送られます。
 agents-limits-link = 予約の使い方を見る
 

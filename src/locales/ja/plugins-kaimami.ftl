@@ -8,7 +8,7 @@
 
 # Its name in the app, and the button that asks.
 plugins-kaimami-peek = 覗く
-plugins-kaimami-hint = 質問（任意。空なら、いまの様子だけを聞く。⌘ + Enter で覗く）
+plugins-kaimami-hint = 質問（任意。空ならいまの様子だけを聞く。⌘ + Enter で覗く）
 plugins-kaimami-leaves-nothing = 会話には何も残さず、セッションも止めない
 plugins-kaimami-peeking = 覗いています…
 plugins-kaimami-peeked-at = { $time } に覗いた

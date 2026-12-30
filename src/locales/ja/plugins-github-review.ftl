@@ -45,11 +45,11 @@ plugins-github-review-batch-send = 開いていて worktree の無い 4 件に�
 # The instruction that is sent, by its name.
 plugins-github-review-template = レビューする
 plugins-github-review-batch-sure = まとめてレビューさせますか
-plugins-github-review-batch-sure-says = 選んだ Pull request ごとに、レビュー用の worktree を作ってセッションを起動し、「レビューする」を送ります。セッションは開かずに、1 件ずつ進めます。
+plugins-github-review-batch-sure-says = 選んだ Pull request ごとにレビュー用の worktree を作ってセッションを起動し、「レビューする」を送ります。セッションは開かずに 1 件ずつ進めます。
 plugins-github-review-batch-going = まとめてレビューさせています
-plugins-github-review-batch-going-says = 1 件ずつ、worktree を作ってセッションを起動し、指示を送っています。閉じても、ほかの画面に移っても続けます。フォルダーを信頼するかは、このページで聞きます。ほかの画面にいるあいだは、このページに戻るまで待ちます。
+plugins-github-review-batch-going-says = 1 件ずつ worktree を作ってセッションを起動し、指示を送っています。閉じてもほかの画面に移っても続けます。フォルダーを信頼するかはこのページで聞きます。ほかの画面にいるあいだは、このページに戻るまで待ちます。
 plugins-github-review-batch-done = まとめてレビューさせました
-plugins-github-review-batch-done-says = 終わりました。始めたセッションは、ここかサイドバーから開けます。
+plugins-github-review-batch-done-says = 終わりました。始めたセッションはここかサイドバーから開けます。
 plugins-github-review-batch-start = 4 件のレビューを始める
 
 ## What the review found, in the panel
@@ -66,7 +66,7 @@ plugins-github-review-finding-none = なし
 ## The pull request goes back
 
 plugins-github-review-return-sure = Agent に差し戻しを頼みますか
-plugins-github-review-return-says = #49「招待メールの再送に対応」の worktree のセッションに指示を送ります。セッションが作業中なら、終わってから入力されます。
+plugins-github-review-return-says = #49「招待メールの再送に対応」の worktree のセッションに指示を送ります。セッションが作業中なら終わってから入力されます。
 plugins-github-review-return-comment = レビュー結果のコメントを元に、request changes のレビューを付けます
 plugins-github-review-return-only = 自分では直さず、push もしません
 plugins-github-review-return-clear = 終わったら worktree を片付ける

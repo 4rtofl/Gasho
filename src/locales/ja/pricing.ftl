@@ -4,7 +4,7 @@
 
 ### 料金 (/pricing/): an ordinary pricing page, except that every plan is the same and free.
 
-pricing-about = Gasho は、すべての機能を無料で使えます。会員登録もクレジットカードの登録も不要です。別途かかるのは、使うエージェントのプランまたは API の料金と、VPS を使う場合の料金です。
+pricing-about = Gasho の機能はすべて無料で使えます。会員登録もクレジットカードの登録も不要です。別途かかるのは使うエージェントのプランや API の料金と、VPS を使う場合の費用です。
 pricing-says = 用途に合わせて 3 つのプランから選べます。
 pricing-billing = 支払い方
 pricing-month = 月払い
@@ -40,9 +40,9 @@ pricing-difference = プランごとの違い
 pricing-none = なし
 
 pricing-same = <span class="phrase">どのプランでも</span><span class="phrase">内容は同じです</span>
-pricing-same-says = 会員登録も、クレジットカードの登録も不要です。
+pricing-same-says = 会員登録もクレジットカードの登録も不要です。
 pricing-other = Gasho 以外にかかる費用
 pricing-agents = エージェントの料金
-pricing-agents-text = Claude や ChatGPT などのプランか API の契約が、別に必要です。その料金には、<a href="/docs/usage/#会話の表示">Gasho が工程・図・見出しを表示する分</a>も含まれます。
+pricing-agents-text = Claude や ChatGPT などのプランか API の契約が別に必要です。<a href="/docs/usage/#会話の表示">Gasho が工程・図・見出しを表示する分</a>もその料金に含まれます。
 pricing-vps = マシンの費用
-pricing-vps-text = VPS を使う場合の料金。手元の Mac や Linux なら不要です。
+pricing-vps-text = VPS を使う場合だけかかります。手元の Mac や Linux なら不要です。

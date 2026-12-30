@@ -38,7 +38,7 @@ plugins-git-card-says = 送信ボタンを押しても画面が変わらず、�
 plugins-git-card-idea = 二重送信も起きています。送信中はボタンを無効にするとよさそうです。
 # The pull request: what it does, and the review.
 plugins-git-message-pull-says = 送信後、ボタンの下に受付番号を表示する。
-plugins-git-message-pull-review = ローカルでも、二重送信されないことを確認しました。
+plugins-git-message-pull-review = ローカルでも二重送信されないことを確認しました。
 
 ## The conversation
 

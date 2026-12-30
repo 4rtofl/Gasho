@@ -17,7 +17,7 @@ docs-parts = このページの内容
 docs-parts-first = はじめに読む
 docs-previous = 前のページ
 docs-next = 次のページ
-docs-footer = 誤りや不足している情報に気付いた場合は、<a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> でお知らせください。質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A</a> で受け付けています。<a href="{ $href }">このページの Markdown</a>
+docs-footer = 誤りや不足に気付いた場合は <a href="https://github.com/4rtofl/Gasho.Epic/issues/new/choose">Issue</a> でお知らせください。質問は <a href="https://github.com/4rtofl/Gasho.Epic/discussions/categories/q-a">Q&amp;A</a> で受け付けています。<a href="{ $href }">このページの Markdown</a>
 # In the Markdown of a page, in the place of a figure.
 docs-picture = （ここには図があります：{ $href }）
 
@@ -37,7 +37,7 @@ docs-search-found-none = 見つかりませんでした
 
 # The conversation, and the names of others.
 docs-move-talk = ログインの修正
-docs-move-talk-answer = クラッシュの原因は、LoginForm が undefined を参照していたことでした。エラーメッセージを表示するように修正し、テストも成功しています。
+docs-move-talk-answer = クラッシュの原因は LoginForm が undefined を参照していたことでした。エラーメッセージを表示するように修正し、テストも成功しています。
 docs-move-talk-next = テストも追加して PR を作って
 docs-move-talk-now = 追加したテストを実行しています。
 docs-move-talk-other = ログイン画面の調査
@@ -45,10 +45,10 @@ docs-move-talk-older = エラーメッセージの一覧化
 # What the app says around it.
 docs-move-banner = Gasho の外で 1 件の会話が開いています
 docs-move-banner-move = Gasho に移す
-docs-move-banner-ended = 1 件の会話の Claude Code を終了しました。タブの左の過去の会話から、Gasho で開き直せます。
+docs-move-banner-ended = 1 件の会話の Claude Code を終了しました。タブの左の過去の会話から Gasho で開き直せます。
 docs-move-dialog = この worktree の会話を Gasho に移しますか？
 docs-move-dialog-ends = Gasho の外で開いている次の会話の Claude Code を終了します。
-docs-move-dialog-stays = 会話の記録は mac-mini に残ります。タブの左の過去の会話から、続けたい会話を Gasho で開き直せます。
+docs-move-dialog-stays = 会話の記録は mac-mini に残ります。タブの左の過去の会話から続けたい会話を Gasho で開き直せます。
 docs-move-dialog-end = 終了する
 docs-move-past = 過去の会話
 docs-move-no-session = この worktree にセッションはありません。
@@ -57,7 +57,7 @@ docs-move-prompt = 1 件目 · あなた
 ## 使い方 (/docs/usage/): the window of the app, with a number on each part
 
 docs-screen-memory = mac-mini メモリ
-docs-screen-request = テストも追加して、PR を作成して
+docs-screen-request = テストも追加して PR を作成して
 docs-screen-now = 追加したテストを実行しています。
 
 ## 使い方 (/docs/usage/): what an agent waits for, with what comes of each answer (-says)
@@ -66,7 +66,7 @@ docs-answers-choose = 確認の種類
 docs-answers-says = ボタンを押すと、その後の動作がここに表示されます。
 # A command that has to be allowed.
 docs-answers-allow-says = コマンドを実行し、作業を続けます。
-docs-answers-always-says = コマンドを実行します。npm test で始まるコマンドは、次回から確認されません。
+docs-answers-always-says = コマンドを実行します。npm test で始まるコマンドは次回から確認されません。
 docs-answers-deny-says = コマンドを実行せずに作業を中断し、次の指示を待ちます。
 # A question, with what each of its options is like (-about).
 docs-answers-question = 質問
@@ -88,9 +88,9 @@ docs-answers-plan-first = クラッシュの原因を修正
 docs-answers-plan-second = 入力欄の下にエラーメッセージを表示
 docs-answers-plan-third = 同じ入力のテストを追加
 docs-answers-auto = はい、auto モードで進める
-docs-answers-auto-says = Claude Code を auto モードに切り替えて、作業を始めます。
+docs-answers-auto-says = Claude Code を auto モードに切り替えて作業を始めます。
 docs-answers-each = はい、編集はその都度承認する
-docs-answers-each-says = 作業を始めます。ファイルを編集する前に、毎回確認が表示されます。
+docs-answers-each-says = 作業を始めます。ファイルを編集する前に毎回確認が表示されます。
 docs-answers-change = 直してほしいところを伝える
 docs-answers-change-says = 入力欄が開きます。修正してほしい点を送ると、計画を立て直します。
 docs-answers-end = 止める
@@ -98,11 +98,11 @@ docs-answers-end-says = 作業を中断し、次の指示を待ちます。
 
 ## 使い方 (/docs/usage/): a reply with a chart, and what the app says around it
 
-docs-chart-request = テストにかかる時間を、変更の前と後で比べて
+docs-chart-request = テストにかかる時間を変更の前と後で比べて
 docs-chart-answer = テストが 3 分 21 秒から 1 分 5 秒になりました
-docs-chart-most = 一番短くなったのは、ログインのテストです。
+docs-chart-most = 一番短くなったのはログインのテストです。
 # The chart, for screen readers.
-docs-chart-picture = テストごとの秒数を、変更前と変更後で並べた棒グラフ
+docs-chart-picture = テストごとの秒数を変更前と変更後で並べた棒グラフ
 docs-chart-name = テストにかかる時間
 docs-chart-unit = 単位：秒
 # What is tested. There is room for four letters of Japanese under a bar.
@@ -167,10 +167,10 @@ docs-trouble-notice-hooks = gasho-daemon hooks install を実行する
 docs-trouble-notice-again = 同じコマンドで設定し直す
 docs-trouble-notice-settings = アプリの設定の「通知」を確認する
 docs-trouble-update = 更新できない
-docs-trouble-update-first = アプリの「端末」画面で、理由を確認する
+docs-trouble-update-first = アプリの「端末」画面で理由を確認する
 docs-trouble-update-run = … への更新に失敗しました（…）。何も変えていません。
 docs-trouble-update-left = 残っているので
-docs-trouble-update-left-so = 指示の送信が終わってから、再度更新する
+docs-trouble-update-left-so = 指示の送信が終わってから再度更新する
 docs-trouble-update-unread = 読めませんでした
 docs-trouble-update-unread-so = マシンのネットワークを確認する
 docs-trouble-update-back = 自動で戻しました

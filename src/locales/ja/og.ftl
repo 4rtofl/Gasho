@@ -20,4 +20,4 @@ og-automations = レビューや CI を<br>トリガーに<br>Claude Code を起
 og-screen = 開発中の<br>アプリの動作確認を<br>エージェントに任せる
 
 # Under the title of the page on how to make a plugin. { $lines }: how long its code is.
-og-make-about = { $lines } 行の Rust で、会話の下にボタンを追加
+og-make-about = { $lines } 行の Rust で会話の下にボタンを追加

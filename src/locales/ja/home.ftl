@@ -6,9 +6,9 @@
 ### each line of the dial.
 
 home-title = Gasho — 自分で作り変えられる、次世代の ADE
-home-about = Gasho は、Claude Code や Codex などの AI エージェントを並行して動かせる、無料でオープンソースのデスクトップアプリです。実行するマシンや自動処理、画面の構成を、自分の開発に合わせて変えられます。
+home-about = Gasho は Claude Code や Codex などの AI エージェントを並行して動かせる、無料のオープンソースデスクトップアプリです。実行するマシンや自動処理、画面構成を自分の開発に合わせて変えられます。
 home-heading = 自分で作り変えられる、<br>次世代の ADE
-home-says = Claude Code や Codex などの AI エージェントを、<span class="phrase">1 つのアプリで並行して動かせます。</span>
+home-says = Claude Code や Codex などの AI エージェントを <span class="phrase">1 つのアプリで並行して動かせます。</span>
 # A button. Only the visitor's own system shows, or none of them.
 home-download = <span data-for="macos">macOS 版を</span><span data-for="windows">Windows 版を</span><span data-for="linux">Linux 版を</span>ダウンロード
 home-free = 無料のオープンソースソフトウェアです。
@@ -16,7 +16,7 @@ home-free = 無料のオープンソースソフトウェアです。
 home-free-default = アプリは Mac・Windows・Linux で使え、エージェントは Mac か Linux で動きます。
 home-free-macos = アプリは Windows 版もあり、エージェントは Mac か Linux で動きます。
 # @until 4rtofl/Gasho.Epic#1565
-home-free-windows = エージェントの実行には、Mac か Linux のマシンが必要です。
+home-free-windows = エージェントの実行には Mac か Linux のマシンが必要です。
 home-free-linux = アプリは Windows 版もあり、エージェントは Mac か Linux で動きます。
 
 ## The dial. The heading of the section that a line leads to has the same words as its name here, or the build stops.
@@ -38,7 +38,7 @@ home-introduction-later = PR #42 のレビューで修正を依頼された
 ## 自動処理のトリガー
 
 home-triggers = 自動処理のトリガーを選ぶ
-home-triggers-says = レビューの依頼、CI の失敗、時刻をトリガーに、Claude&nbsp;Code が作業を始めます。
+home-triggers-says = レビューの依頼や CI の失敗、時刻をトリガーに Claude&nbsp;Code が作業を始めます。
 home-triggers-link = トリガーの一覧を見る
 
 # The figure: what happened, and what came of it (-result).
@@ -94,7 +94,7 @@ home-plugins-fix-tests = テストを 2 件追加
 ## カンバンの列
 
 home-board = カンバンの列の分け方を変える
-home-board-says = 指示を送ると、worktree と PR をどの列に置くかのルールを、Claude が書き換えます。
+home-board-says = 指示を送ると、worktree と PR をどの列に分けるかのルールを Claude が書き換えます。
 home-board-link = プラグインを見る
 
 # The figure: what is sent, what is written for it, and the card that goes to another column. First the names of its scenes.
@@ -116,7 +116,7 @@ home-machines-open = MacBook で開く
 home-machines-close = MacBook を閉じる
 home-machines-reopen = Windows で開く
 # { $machines }: their names.
-home-machines-picture = { $machines } で動く { $sessions } 個のセッションが、自分の Gasho サーバーを経由してアプリの一覧に表示される図。自分の MacBook を閉じている間も作業は続き、会社の Windows でアプリを開くと完了した回答を読める
+home-machines-picture = { $machines } で動く { $sessions } 個のセッションが自分の Gasho サーバー経由でアプリの一覧に表示される図。自分の MacBook を閉じている間も作業は続き、会社の Windows でアプリを開くと完了した回答を読める
 home-machines-meanwhile = 閉じている間も作業は続く
 home-machines-closed-at = { $time } に閉じた
 home-machines-opened-at = { $time } に開いた
@@ -125,18 +125,18 @@ home-machines-step-fields = 入力欄を配置する
 home-machines-step-sending = 送信処理を実装する
 home-machines-step-pull = PR を作成する
 home-machines-answer = <span class="phrase">登録画面を完成させ、</span><wbr><span class="phrase">PR&nbsp;#46 を作成しました</span>
-home-machines-answer-more = 登録済みのメールアドレスを入力した場合は、ログインを案内します。
+home-machines-answer-more = 登録済みのメールアドレスを入力した場合はログインを案内します。
 
 ## サーバーの置き場所
 
 home-server = サーバーの置き場所を決める
-home-server-says = アプリとエージェントをつなぐサーバーは、自宅の Mac か VPS に置けます。
+home-server-says = アプリとエージェントをつなぐサーバーは自宅の Mac か VPS に置けます。
 home-server-link = データの流れを見る
 
 # The figure. First the names of its scenes.
 home-server-at-home = 自宅の Mac に置く
 home-server-on-vps = VPS に置く
-home-server-picture = Gasho サーバーの置き場所を、自宅の Mac と VPS から選ぶ図。エージェント・Gasho サーバー・アプリは、すべて自分で用意するマシンで動く。Gasho の開発元に送信されるのは、更新の確認とダウンロードのリクエストだけで、指示と回答は送信されない
+home-server-picture = Gasho サーバーの置き場所を自宅の Mac と VPS から選ぶ図。エージェント・Gasho サーバー・アプリはすべて自分で用意したマシンで動く。Gasho の開発元に送信されるのは更新の確認とダウンロードのリクエストだけで、指示と回答は送信されない
 # In the figure of /how-it-works/, too, as is home-server-maker.
 home-server-own = 自分で用意するマシン
 home-server-app = アプリ

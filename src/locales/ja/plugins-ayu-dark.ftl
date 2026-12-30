@@ -6,7 +6,7 @@
 
 plugins-ayu-dark-table-request = フォームの項目を表にまとめて
 plugins-ayu-dark-table-answer = 項目は 4 つです
-plugins-ayu-dark-table-says = 送信名は、<code>src/form.ts</code> の型定義と同じです。
+plugins-ayu-dark-table-says = 送信名は <code>src/form.ts</code> の型定義と同じです。
 plugins-ayu-dark-table-field = 項目
 plugins-ayu-dark-table-key = 送信名
 plugins-ayu-dark-table-input = 入力

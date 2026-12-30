@@ -36,7 +36,7 @@ plugins-kit-settings-letters-is = 14px（標準）
 # A conversation in that size.
 plugins-kit-settings-sample = 見本
 plugins-kit-settings-sample-ask = ログインのボタンが押せないことがある。原因を調べて直して
-plugins-kit-settings-sample-answer = 原因は、ボタンを押せなくする条件でした。メールアドレスの前後に空白が入っていると、形式が正しくないと判定されていました。
+plugins-kit-settings-sample-answer = 原因はボタンを押せなくする条件でした。メールアドレスの前後に空白が入っていると、形式が正しくないと判定されていました。
 
 ## A session
 
@@ -76,7 +76,7 @@ plugins-kit-resend-request = 送信に失敗したら再送するようにして
 plugins-kit-resend-answer = 失敗時は 2 回まで再送するようにしました
 plugins-kit-resend-tests = テストを 3 件追加し、すべて成功しています。
 
-plugins-kit-login-request = ログイン画面で、パスワードを間違えたときにエラーを表示して
+plugins-kit-login-request = ログイン画面でパスワードを間違えたときにエラーを表示して
 plugins-kit-login-answer = 入力欄の下にエラーを表示するようにしました
 # The Issue that it is about.
 plugins-kit-login-issue = パスワードを間違えても何も表示されない

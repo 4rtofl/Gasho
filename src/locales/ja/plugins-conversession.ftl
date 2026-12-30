@@ -15,11 +15,11 @@ plugins-conversession-companies = Anthropic・OpenAI
 ## What the meeting is about, and what is said there
 
 plugins-conversession-login = ログイン状態の保持は Cookie とトークンのどちらがよいか
-plugins-conversession-says-token = トークンがよいと思います。将来アプリを作る場合も、同じ API をそのまま使えます。
-plugins-conversession-says-cookie = HttpOnly の Cookie を推します。スクリプトから読み取れないので、盗まれにくいです。
-plugins-conversession-says-where = 先に、どこで使うかを決めませんか。それで結論が変わります。
+plugins-conversession-says-token = トークンがよいと思います。将来アプリを作る場合も同じ API をそのまま使えます。
+plugins-conversession-says-cookie = HttpOnly の Cookie を推します。スクリプトから読み取れないので盗まれにくいです。
+plugins-conversession-says-where = 先にどこで使うかを決めませんか。それで結論が変わります。
 plugins-conversession-says-both = 確かに。ブラウザーだけなら Cookie、アプリもあるならトークンを追加する形ですね。
-plugins-conversession-thinks-csrf = CSRF 対策の必要性には、まだ誰も触れていない。
+plugins-conversession-thinks-csrf = CSRF 対策の必要性にはまだ誰も触れていない。
 plugins-conversession-says-plans = アプリの予定次第ですね。時期が分かれば決められます。
 plugins-conversession-you-say = アプリは来年以降で、今はブラウザーだけ
 plugins-conversession-says-enough = それなら Cookie だけで十分です。残る論点は有効期限です。
@@ -30,7 +30,7 @@ plugins-conversession-last-days = 有効期限は 14 日。これでまとめま
 
 # The minutes.
 plugins-conversession-agreed = 結論
-plugins-conversession-agreed-cookie = ログイン状態は、HttpOnly を付けた Cookie で保持する
+plugins-conversession-agreed-cookie = ログイン状態は HttpOnly を付けた Cookie で保持する
 plugins-conversession-agreed-days = 有効期限は 14 日で、使うたびに延長する
 plugins-conversession-why = 理由
 plugins-conversession-why-browser = 使うのは当面ブラウザーだけで、Cookie はスクリプトから読み取れない
@@ -41,7 +41,7 @@ plugins-conversession-next-cookie = Cookie を発行する処理を実装し、C
 
 ## The card
 
-plugins-conversession-card-token = 将来アプリを作るなら、トークンです。
-plugins-conversession-card-cookie = Cookie なら、スクリプトから読み取れません。
-plugins-conversession-card-where = 先に、どこで使うかを決めませんか？
+plugins-conversession-card-token = 将来アプリを作るならトークンです。
+plugins-conversession-card-cookie = Cookie ならスクリプトから読み取れません。
+plugins-conversession-card-where = 先にどこで使うかを決めませんか？
 plugins-conversession-card-you = アプリは作らない前提で決めて

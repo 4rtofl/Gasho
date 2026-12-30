@@ -64,7 +64,7 @@ plugins-github-implement-on-lines = コードの行に { $count } 件
 plugins-github-implement-on-github = GitHub で読む
 plugins-github-implement-line = <code>src/login.tsx</code> 39 行目
 
-plugins-github-implement-body = パスワードを間違えたときに、入力欄の下にエラーを表示する。
+plugins-github-implement-body = パスワードを間違えたときに入力欄の下にエラーを表示する。
 # What the changed line of the code shows.
 plugins-github-implement-wrong-password = パスワードが違います
 plugins-github-implement-review = 1 か所だけお願いします。
@@ -76,7 +76,7 @@ plugins-github-implement-card-thanks = 分かりやすくなりました。
 
 ## The conversation of the session
 
-plugins-github-implement-first-says = パスワードを間違えると、入力欄の下に赤い文字で表示されます。テストも追加しました。
+plugins-github-implement-first-says = パスワードを間違えると入力欄の下に赤い文字で表示されます。テストも追加しました。
 plugins-github-implement-first-pull = PR #42 を作成し、レビューを依頼しました。
 plugins-github-implement-request = mio の指摘を修正して
 plugins-github-implement-answer = 通信エラーのメッセージを分けました

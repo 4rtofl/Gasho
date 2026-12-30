@@ -26,8 +26,8 @@ plugins-just-chat-card-colors = 色の命名規則
 
 ## The conversation of the session
 
-plugins-just-chat-request = 登録完了のメールに、登録した日を入れて
-plugins-just-chat-asks = 登録した日は、どの形で書きますか？
+plugins-just-chat-request = 登録完了のメールに登録した日を入れて
+plugins-just-chat-asks = 登録した日はどの形で書きますか？
 plugins-just-chat-asks-says = 日付をメールに入れる処理は実装済みです。
 plugins-just-chat-order = 26 Dec 2026 の形で書いて
 plugins-just-chat-doing = 日付を 26 Dec 2026 の形に変えています

@@ -104,7 +104,7 @@ const said = (): Said[] => [
 	[say`で ${leastSleepMinutes} 分まで短縮`, ["troubleshooting"]],
 	[say`${answerHours} 時間回答しなかった権限の確認`, ["troubleshooting"]],
 	[say`GitHub のイベントは ${reactionMinutes} 分ごとに確認`, ["automations"]],
-	[say`起動まで、${reactionMinutes} 分ほど`, ["automations"]],
+	[say`起動まで ${reactionMinutes} 分ほど`, ["automations"]],
 	[say`1 日 ${reactionSessions} 件`, ["automations"]],
 	[say`更新された ${reactionPulls} 件まで`, ["automations"]],
 	[say`1 回に ${attachedFiles} 個、合計 ${attachedMegabytes} MB まで`, ["usage"]],
@@ -114,19 +114,19 @@ const said = (): Said[] => [
 	],
 	[say`先頭 ${keptLetters} 文字まで） | 同じ \`hub.db\` | ${notificationDays} 日 |`, ["spec"]],
 	[say`トークンの使用量 | 同じ \`hub.db\` | ${tokenDays} 日 |`, ["spec"]],
-	[say`先頭 ${keptLetters} 文字は、Gasho サーバーの操作の記録に ${eventDays} 日間保存`, ["daemon-setup"]],
+	[say`先頭 ${keptLetters} 文字は Gasho サーバーの操作の記録に ${eventDays} 日間保存`, ["daemon-setup"]],
 	[say`同じように ${eventDays} 日間保存`, ["spec"]],
 	[say`送信待ちの指示は ${waitingLetters} 文字まで`, ["spec"]],
 	[say`許可待ちの編集は ${grouped(askedLetters)} 文字まで`, ["spec"]],
-	[say`コマンドの結果は、1 件 ${grouped(shownLetters)} 文字まで`, ["spec"]],
+	[say`コマンドの結果は 1 件 ${grouped(shownLetters)} 文字まで`, ["spec"]],
 	[
-		say`指示の先頭 ${titlePromptLetters} 文字と、回答の ${grouped(titleAnswerLetters)} 文字までを Claude の Haiku`,
+		say`指示の先頭 ${titlePromptLetters} 文字と回答の ${grouped(titleAnswerLetters)} 文字までを Claude の Haiku`,
 		["spec"],
 	],
 	[say`**Gasho サーバーの更新の確認**：${serverUpdateMinutes} 分ごと`, ["spec"]],
 	[say`**アプリの更新の確認**：起動時と ${appUpdateHours} 時間ごと`, ["spec"]],
 	[say`**プラグインの一覧**：${catalogHours} 時間ごと`, ["spec"]],
-	[say`操作の記録に、${typedLetters} 文字まで ${eventDays} 日間残る`, ["screen"]],
+	[say`操作の記録に ${typedLetters} 文字まで ${eventDays} 日間残る`, ["screen"]],
 	[say`${recordMegabytes} MB を超えると`, ["screen"]],
 	[say`エージェントごとに ${accounts} 個まで`, ["usage"]],
 	[say`| ${hubPort} | Gasho サーバーの \`gasho-hub\` | アプリ`, ["spec"]],
@@ -141,7 +141,7 @@ const said = (): Said[] => [
 	[{ text: text("edition-now") }, ["getting-started"]],
 	[say`展開した \`${editionName}.app\` を`, ["getting-started"]],
 	[say`「アプリケーション」の \`${editionName}.app\` |`, ["uninstall"]],
-	[say`配布しているアプリの名前は、${editionName} です。`, ["uninstall"]],
+	[say`配布しているアプリの名前は ${editionName} です。`, ["uninstall"]],
 	[say`「${editionName}.app をアプリケーションフォルダに移して`, ["troubleshooting"]],
 	[typed(block(commands().hub)), ["hub-setup"]],
 	[typed(block(commands().pair)), ["hub-setup"]],
@@ -231,7 +231,7 @@ export const sentences = (): AstroIntegration => ({
 			const each = pages.get(published) ?? "";
 			for (const [page, says] of [
 				[plugin, /現在アプリで動作するのは.*?。/],
-				[published, /アプリで使えるのは、.*?。/],
+				[published, /アプリで使えるのは.*?。/],
 			] as const) {
 				const inApp = says.exec(pages.get(page) ?? "");
 				if (inApp) {

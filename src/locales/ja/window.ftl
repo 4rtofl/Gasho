@@ -33,7 +33,7 @@ window-login-step-tests = テストを追加する
 window-login-step-pull = PR を作成する
 window-login-step-ci = CI を待つ
 # { $word }: "undefined", which a plugin explains in the second scene, in the words of home-plugins-word.
-window-login-cause = パスワードを間違えると、<code>LoginForm</code> が { $word } を参照してクラッシュしていました。
+window-login-cause = パスワードを間違えると <code>LoginForm</code> が { $word } を参照してクラッシュしていました。
 window-login-fix-shows = 入力欄の下にエラーメッセージを表示
 window-login-fix-tests = パスワードを間違えた場合のテストを 2 件追加
 window-login-reports = CI が終わったら結果を報告します。
@@ -54,9 +54,9 @@ window-plugins-others = その他
 
 window-reaction-ask = レビューで修正を依頼されたら対応して返信して
 window-reaction-sets = トリガーと送信する指示を設定しています。
-window-reaction-answer = レビューで修正を依頼されたら、対応して返信します
+window-reaction-answer = レビューで修正を依頼されたら対応して返信します
 window-reaction-answer-when = sample-app の PR に変更の要求のレビューが付くと、そのブランチの worktree でセッションを起動します。
-window-reaction-answer-where = 対応した内容と返信は、ここに表示します。
+window-reaction-answer-where = 対応した内容と返信はここに表示します。
 
 # { $pull }: the title of the pull request.
 window-reaction-event = 出来事：<u>レビュー #42 { $pull }（変更の要求）</u>

@@ -4,7 +4,7 @@
 
 ### 操作を体験する (/start/): a sample of the app's screen, with a step for each button to press.
 
-start-about = Gasho をインストールせずに、操作を体験できます。不具合の修正を指示し、2 つの作業を並行して進め、エージェントの質問に答えるまでの流れを試せます。
+start-about = Gasho をインストールせずに操作を体験できます。不具合修正の指示から 2 つの作業の並行実行、エージェントの質問への回答まで一連の流れを試せます。
 start-says = 見本の画面のボタンを順に押すと、指示を送ってから PR ができるまでを体験できます。
 # Only where scripts do not run.
 start-no-script = この見本を動かすには JavaScript が必要です。
@@ -18,13 +18,13 @@ start-allow = 確認に答える
 start-allow-press = 「許可」を押します。
 start-allow-wait = テストを実行しています。
 start-both = 2 つの作業をまとめて指示する
-start-both-press = もう一度、送信ボタンを押します。
+start-both-press = もう一度送信ボタンを押します。
 start-both-wait = 2 つの作業が別々に始まりました。
 start-open = 確認待ちの作業を開く
 start-open-press = サイドバーの「確認」を押します。
 start-answer = 質問に答える
 start-answer-press = 1 つ選んで「回答する」を押します。
-start-answer-wait = 回答を受けて、作業を続けています。
+start-answer-wait = 回答を受けて作業を続けています。
 start-answer-more = 待っている間も、もう 1 つの作業は進んでいます。
 start-home = ホームに戻る
 start-home-press = 左上の「ホーム」を押します。
@@ -44,7 +44,7 @@ start-no-reaction = Reaction はまだありません
 # The first work.
 start-login-request = パスワードを間違えるとクラッシュするのを修正して、PR を作って
 start-login-looking = クラッシュの原因を調べています。
-start-login-testing = 修正したので、テストを実行しています。
+start-login-testing = 修正したのでテストを実行しています。
 start-login-took = 2 分 14 秒
 start-login-why = パスワードを間違えると、LoginForm が undefined を参照してクラッシュしていました。
 start-login-shows = undefined の場合はエラーメッセージを表示

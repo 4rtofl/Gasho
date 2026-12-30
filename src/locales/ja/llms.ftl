@@ -5,9 +5,9 @@
 ### What an agent asked about Gasho reads first (/llms.txt). It is Markdown, and the Docs come between the systems and the
 ### pages.
 
-llms-about = Claude Code・Codex・Antigravity・Qwen Code の複数のセッションを、1 つのアプリで並行して動かせます。複数のマシンのセッションもまとめて操作できます。無料のオープンソースソフトウェアです。
+llms-about = Claude Code・Codex・Antigravity・Qwen Code の複数セッションを 1 つのアプリで並行して動かせます。複数のマシンのセッションもまとめて操作でき、無料で使えるオープンソースソフトウェアです。
 # @until 4rtofl/Gasho.Epic#1565
-llms-systems = アプリは macOS・Windows・Linux に対応しています。Gasho サーバー（gasho-hub）と、セッションを管理する gasho-daemon は、macOS（Apple シリコン）と Linux（x86_64）に対応しています。
+llms-systems = アプリは macOS・Windows・Linux に対応しています。Gasho サーバー（gasho-hub）とセッションを管理する gasho-daemon は、macOS（Apple シリコン）と Linux（x86_64）で動きます。
 llms-pages = サイトの主なページ
 llms-links = リポジトリと問い合わせ先
 llms-repositories = 各プログラムのリポジトリ

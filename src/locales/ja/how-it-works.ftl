@@ -5,16 +5,16 @@
 ### 仕組みとデータの流れ (/how-it-works/): what goes where, what of it leaves the own machines, how many machines to use, and
 ### what goes on when one of them stops.
 
-how-it-works-about = 指示・回答・コードは、自分のマシンと AI サービスの間でやり取りされ、Gasho の開発元には送信されません。データの経路と保存場所、マシンの台数の選び方を、図で紹介します。
+how-it-works-about = 指示・回答・コードは自分のマシンと AI サービスの間でやり取りされ、Gasho の開発元には送信されません。データの経路や保存場所、マシンの台数の選び方を図で紹介します。
 how-it-works-heading = <span class="phrase">仕組みと</span><span class="phrase">データの流れ</span>
-how-it-works-says = 指示・回答・コードは、Gasho の開発元には送信されません。
+how-it-works-says = 指示・回答・コードは Gasho の開発元には送信されません。
 
 ## The figure: a frame around the own machines (its name is home-server-own), the services outside of it (one of them is
 ## home-server-maker), and the way of what is chosen
 
 # For screen readers: what there is to choose, and what the figure is of.
 how-it-works-choose-data = 表示するデータ
-how-it-works-figure = アプリ・Gasho サーバー・gasho-daemon・エージェントは、すべて自分で用意するマシンの中にあり、AI サービス・GitHub・Gasho の開発元は外部にあることを示す図
+how-it-works-figure = アプリ・Gasho サーバー・gasho-daemon・エージェントはすべて自分で用意したマシンの中にあり、AI サービス・GitHub・Gasho の開発元は外部にあることを示す図
 how-it-works-outside = 外部サービス
 # The boxes, each with what it does or has.
 how-it-works-app-does = 画面を表示
@@ -41,26 +41,26 @@ how-it-works-keeps-login = 保存：ログイン情報
 how-it-works-goes = 経路
 how-it-works-kept = 保存場所
 how-it-works-sent = 外部の送信先
-how-it-works-record-kept = Claude Code の会話の記録は、Anthropic にも保存されます。
+how-it-works-record-kept = Claude Code の会話の記録は Anthropic にも保存されます。
 how-it-works-prompt = 指示
 how-it-works-prompt-goes = アプリ → Gasho サーバー → gasho-daemon → エージェント → AI サービス
 how-it-works-prompt-kept = 全文はエージェントを実行するマシン
-how-it-works-prompt-kept-more = 指示の先頭 { $keptLetters } 文字は、Gasho サーバーに { $eventDays } 日間残ります。日時指定の指示は、送信まで全文が残ります。
-how-it-works-prompt-to = AI サービスと、見出しを作る Anthropic
+how-it-works-prompt-kept-more = 指示の先頭 { $keptLetters } 文字は Gasho サーバーに { $eventDays } 日間残ります。日時指定の指示は送信まで全文が残ります。
+how-it-works-prompt-to = AI サービスと Anthropic（見出し作成用）
 how-it-works-answer = 回答
 how-it-works-answer-goes = AI サービス → エージェント → gasho-daemon → Gasho サーバー → アプリ
 how-it-works-answer-kept = 全文はエージェントを実行するマシン
-how-it-works-answer-kept-more = 回答の先頭 { $keptLetters } 文字は、Gasho サーバーの通知に { $notificationDays } 日間残ります。
-how-it-works-answer-to = AI サービスと、見出しを作る Anthropic
+how-it-works-answer-kept-more = 回答の先頭 { $keptLetters } 文字は Gasho サーバーの通知に { $notificationDays } 日間残ります。
+how-it-works-answer-to = AI サービスと Anthropic（見出し作成用）
 how-it-works-files = コード
 how-it-works-files-goes = エージェント → AI サービスと GitHub
 how-it-works-files-kept = エージェントを実行するマシン
-how-it-works-files-kept-more = アプリに表示する部分だけが、Gasho サーバーを経由します。
+how-it-works-files-kept-more = アプリに表示する部分だけが Gasho サーバーを経由します。
 how-it-works-files-to = AI サービスと GitHub（push したとき）
 how-it-works-login = ログイン
 how-it-works-login-goes = エージェント → AI サービス
 how-it-works-login-kept = エージェントを実行するマシン
-how-it-works-login-kept-more = Gasho は、ログイン後の認証情報を送信しません。アプリで入力したログインコードと API キーは、Gasho サーバーを経由します。
+how-it-works-login-kept-more = Gasho はログイン後の認証情報を送信しません。アプリで入力したログインコードと API キーだけは Gasho サーバーを経由します。
 how-it-works-login-to = ログインした AI サービス
 how-it-works-updates = 更新の確認
 how-it-works-updates-goes = アプリと Gasho サーバー → Gasho の開発元と GitHub
@@ -70,7 +70,7 @@ how-it-works-updates-to = Gasho の開発元と GitHub
 ## What leaves the own machines. On a phone, how-it-works-to is before each service, too.
 
 how-it-works-services = 外部に送信されるデータ
-how-it-works-services-says = Gasho の開発元に届くのは、更新の確認とダウンロードの通信だけです。
+how-it-works-services-says = Gasho の開発元に届くのは更新の確認とダウンロードの通信だけです。
 how-it-works-data = データとタイミング
 how-it-works-to = 送信先
 how-it-works-stop = 止められるか
@@ -91,7 +91,7 @@ how-it-works-title-stop = <a href="/docs/usage/#会話の表示">回答の 1 行
 # What goes to who makes Gasho, all in one: the app, the Gasho server and what installs them ask at
 # different times, and only the Gasho server can be told not to. Each of them is in docs/spec.md.
 how-it-works-release = 更新の確認とダウンロード
-how-it-works-release-when = Gasho の起動中と、インストール時・更新時
+how-it-works-release-when = Gasho の起動中・インストール時・更新時
 how-it-works-release-to = Gasho の開発元と GitHub
 how-it-works-release-stop = <a href="/docs/spec/#外部に送信されるデータ">Gasho サーバーの確認を無効にする</a>
 # All the others, which docs/spec.md has one by one.
@@ -104,12 +104,12 @@ how-it-works-others-stop = <a href="/docs/spec/#外部に送信されるデー�
 
 how-it-works-machines = マシンの台数を選ぶ
 how-it-works-always-on = 常時稼働のマシン（Mac か Linux）
-how-it-works-one = 1 台なら、パソコンを閉じると作業も止まる
+how-it-works-one = 1 台ならパソコンを閉じると作業も止まる
 how-it-works-one-machine = 手元のパソコン（Mac か Linux）
 how-it-works-one-link = 1 台にインストールする手順を見る
-how-it-works-two = 2 台なら、パソコンを閉じても作業が続く
+how-it-works-two = 2 台ならパソコンを閉じても作業が続く
 how-it-works-two-link = 別のマシンにインストールする手順を見る
-how-it-works-many = 3 台以上なら、作業に合うマシンを選べる
+how-it-works-many = 3 台以上なら作業に合うマシンを選べる
 how-it-works-many-link = マシンを追加する手順を見る
 
 ## What goes on when a machine stops: a line for the work and one for the app, before, while and after
@@ -126,11 +126,11 @@ how-it-works-stops-work = 作業
 
 # Where it depends on how many machines there are, what is said begins with that.
 how-it-works-stops-computer = 手元のパソコンを閉じる
-how-it-works-stops-computer-short = 2 台以上なら、作業は続きます
+how-it-works-stops-computer-short = 2 台以上なら作業は続きます
 how-it-works-stops-computer-while = ほかのパソコンで開ける
 how-it-works-stops-computer-after = 閉じている間の回答を読める
 how-it-works-stops-sleep = エージェントを実行するマシンがスリープする
-how-it-works-stops-sleep-short = 1 台なら、パソコンを閉じたときも作業が止まります
+how-it-works-stops-sleep-short = 1 台ならパソコンを閉じたときも作業が止まります
 # When it restarts, too.
 how-it-works-stops-away-while = 指示を送れない
 how-it-works-stops-away-after = 自動で再接続する

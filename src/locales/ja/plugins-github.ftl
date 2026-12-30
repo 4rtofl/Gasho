@@ -13,7 +13,7 @@ plugins-github-this-branch = このブランチ
 plugins-github-passed = 成功
 plugins-github-failed = 失敗
 plugins-github-seconds = { $count }秒
-plugins-github-reads-again = 実行中のものがあるあいだ、15 秒ごとに読み直します。
+plugins-github-reads-again = 実行中のものがあるあいだ 15 秒ごとに読み直します。
 plugins-github-log = 失敗したステップのログ（末尾 80 行）
 
 # What the runs were for.
@@ -30,7 +30,7 @@ plugins-github-request = 日付がタイムゾーンで 1 日ずれているの�
 plugins-github-doing = 日付の比較方法を修正しています
 plugins-github-doing-ci = CI の完了を待っています
 plugins-github-answer = UTC で比較するように修正しました
-plugins-github-answer-says = どのタイムゾーンでも、今日が誕生日の人を登録できます。CI も成功しました。
+plugins-github-answer-says = どのタイムゾーンでも今日が誕生日の人を登録できます。CI も成功しました。
 
 ## The panels of Projects and Packages
 

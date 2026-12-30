@@ -28,6 +28,6 @@ plugins-session-list-rewind-english-answer = 英語版を追加しました
 plugins-session-list-rewind-english-says = README.en.md を作成し、README からリンクしました。
 plugins-session-list-rewind-tests-request = ログイン画面のテストを追加して
 plugins-session-list-rewind-tests-doing = パスワードを間違えた場合のテストを作成しています
-plugins-session-list-rewind-login-says = パスワードを間違えると、入力欄の下に赤い文字で表示されます。
+plugins-session-list-rewind-login-says = パスワードを間違えると入力欄の下に赤い文字で表示されます。
 plugins-session-list-rewind-library-asks = 強度を判定するライブラリをインストールしようとしています
 plugins-session-list-rewind-library-doing = 強度を判定するライブラリをインストールしています

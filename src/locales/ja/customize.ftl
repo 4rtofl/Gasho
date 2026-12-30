@@ -4,10 +4,10 @@
 
 ### カスタマイズ (/customize/): four ways to change Gasho, from the easiest, with the window beside them that shows each.
 
-customize-about = 配色の変更から、プラグインの追加と自作、アプリ本体のコードの書き換えまで、Gasho をカスタマイズする 4 つの方法を、画面の見本を変えながら紹介します。
+customize-about = 配色の変更からプラグインの追加・自作、アプリ本体の書き換えまで、Gasho をカスタマイズする 4 つの方法を画面の見本を変えながら紹介します。
 customize-heading = 配色からアプリ本体まで<br>自分で変えられる
 # Over the list of the four, each with its number.
-customize-ways = 4 つの方法を、簡単な順に紹介します。
+customize-ways = 4 つの方法を簡単な順に紹介します。
 
 ## The four: their names in the list and over the sections, and what each section says under it.
 
@@ -17,7 +17,7 @@ customize-parts = プラグインを追加する
 customize-parts-says = カタログから選んでインストールすると、再起動せずに画面に追加されます。
 customize-parts-link = プラグインの一覧を見る
 customize-own = プラグインを作る
-customize-own-says = Rust で書いた画面を、会話の横のパネルなど、決まった場所に追加できます。
+customize-own-says = Rust で書いた画面を、会話の横のパネルなど決まった場所に追加できます。
 customize-own-link = Rust での書き方を見る
 customize-code = 本体のコードを書き換える
 customize-code-says = 作業中を示すオレンジ色など、プラグインでは変えられない部分も変えられます。
@@ -50,7 +50,7 @@ customize-code-purple = 紫
 
 ## The window
 
-customize-window = Gasho の画面の見本。最初は、元の画面とカスタマイズ後の画面を、左右に半分ずつ表示する。変わった場所には、4 つの方法の番号が付いている。その後は、読んでいる説明に合わせて、配色・プラグイン・ボタンの名前・作業中の色が変わる
+customize-window = Gasho の画面の見本。最初は元の画面とカスタマイズ後の画面を左右に半分ずつ表示し、変わった場所には 4 つの方法の番号が付いている。その後は読んでいる説明に合わせて配色・プラグイン・ボタンの名前・作業中の色が変わる
 customize-window-before = 元の画面
 customize-window-split = 元の画面とカスタマイズ後の画面の境界
 # { $percent }: how much of the window is still as before.

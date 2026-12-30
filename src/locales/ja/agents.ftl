@@ -4,9 +4,9 @@
 
 ### エージェントとアカウント (/agents/): the four agents in one window, what they differ in, their accounts and limits.
 
-agents-about = Claude Code・Codex・Antigravity・Qwen Code を、同じ画面で使えます。エージェントごとに使える機能の違いと、仕事用と個人用のアカウントを使い分ける方法を、図で紹介します。
+agents-about = Claude Code・Codex・Antigravity・Qwen Code を同じ画面で使えます。エージェントごとの機能の違いや、仕事用・個人用アカウントの使い分け方を図で紹介します。
 agents-heading = 複数のエージェントを<br>同じ画面で使う
-agents-official = インストールしてログインした公式 CLI を、Gasho が動かします。使えるモデルと料金は、今の契約のままです。
+agents-official = インストールしてログイン済みの公式 CLI を Gasho から動かします。使えるモデルと料金は今の契約のままです。
 
 ## The window, with a session of each agent in one worktree
 
@@ -63,7 +63,7 @@ agents-share-answer-review = レビュー（Codex）：指摘された 2 件を�
 ## The table
 
 agents-differences = エージェントごとに使える機能を比べる
-agents-differences-says = 指示の送信・質問への回答・ファイルの添付は、どのエージェントでもできます。
+agents-differences-says = 指示の送信・質問への回答・ファイルの添付はどのエージェントでもできます。
 agents-differences-link = すべての違いを見る
 agents-can = 対応
 agents-cannot = 非対応
@@ -77,7 +77,7 @@ agents-can-phone = <a href="/docs/iphone/">スマートフォンの Claude ア�
 ## Accounts and limits
 
 agents-accounts = 仕事用と個人用のアカウントを使い分ける
-agents-accounts-says = Claude Code では、作業が終わっていれば、同じ会話を別のアカウントで続けられます。
+agents-accounts-says = Claude Code は作業が終わっていれば、同じ会話を別のアカウントで続けられます。
 agents-accounts-link = アカウントの使い方を見る
 
 # The dialog of the app that moves a session to another account: before, and after.
@@ -92,7 +92,7 @@ agents-switched-request = エラーメッセージのテストも追加して
 agents-switched-now = 追加するテストを選んでいます。
 
 agents-limits = 使用量の上限に近づいたら続きの指示を予約する
-agents-limits-says = 予約した指示は、アプリを閉じていても、選んだ時刻に送られます。
+agents-limits-says = 予約した指示はアプリを閉じていても選んだ時刻に送られます。
 agents-limits-link = 予約の使い方を見る
 
 # The picture of it, step by step: a limit that is nearly reached, the app's dialog for the time of a message, and the

@@ -7,22 +7,13 @@ import { dirname } from "node:path";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { authors } from "./authors.ts";
+import { type Place, places, REF_PATTERN, SUMMARY_MAX_EN, SUMMARY_MAX_JA } from "./changelog-lib.ts";
+
+export { type Place, places };
 
 const by = z.array(z.enum(authors)).min(1);
 /** An Issue of 4rtofl/Gasho.Epic (`1176`), or a pull request of another repository (`GPUI#25`). */
-const refs = z.array(z.union([z.int(), z.string().regex(/^[A-Z][A-Za-z]+#\d+$/)])).min(1);
-/** Where a change is seen, with the text that says it on the page (src/locales/). The names of programs are the same in every language. */
-export const places = {
-	アプリ: "changelog-word-app",
-	"Gasho Canary": undefined,
-	"Web 版": "changelog-word-web",
-	サーバー: "changelog-word-server",
-	daemon: undefined,
-	プラグイン: "changelog-word-plugin",
-	Senju: undefined,
-	インストーラー: "changelog-word-installer",
-} as const;
-export type Place = keyof typeof places;
+const refs = z.array(z.union([z.int(), z.string().regex(REF_PATTERN)])).min(1);
 
 const change = z.strictObject({
 	text: z.string(),
@@ -41,7 +32,7 @@ export const collections = {
 		loader: file("src/data/changelog.yaml"),
 		schema: z.strictObject({
 			date: z.date(),
-			summary: z.string().max(34),
+			summary: z.string().max(SUMMARY_MAX_JA),
 			/** What Gasho works with, or where it runs, grew: the page shows the line larger, and can show these alone. */
 			major: z.literal(true).optional(),
 			added: z.array(change).min(1).optional(),
@@ -57,7 +48,7 @@ export const collections = {
 	changes: defineCollection({
 		loader: glob({ pattern: "*/changelog.yaml", base: "src/locales", generateId: ({ entry }) => dirname(entry) }),
 		schema: z.strictObject({
-			summaries: z.record(z.string(), z.string().max(64)),
+			summaries: z.record(z.string(), z.string().max(SUMMARY_MAX_EN)),
 			changes: z.record(z.string(), z.string()),
 		}),
 	}),

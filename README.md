@@ -264,6 +264,22 @@ changes: # added と fixed の text
 
 訳のない文は、英語のページに「(Japanese)」の印を付けて日本語で表示します。公開は止まりません。`npm run translations en` で、訳のない文と、日本語が変わって使われなくなった訳を表示します。
 
+### Change log の自動更新
+
+GitHub Actions の「Changelog」（`.github/workflows/changelog.yml`）が、毎時と手動実行（`workflow_dispatch`）で `npm run unlisted` を確認し、未記載の変更があるときだけ `npm run changelog:update` で `src/data/changelog.yaml` と `src/locales/en/changelog.yaml` を更新します。生成後に `reuse lint`・`npm run check`・`npm run build`・`npm run unlisted` がすべて通った場合のみ、`main` に commit して push します。
+
+手元で確認する場合は `npm run changelog:update -- --dry-run`（ファイルを書き換えずに生成結果を表示）や `--from <version>` を指定できます。
+
+リポジトリの Settings で次の Secret・Variable を設定します。
+
+| 種類     | 名前                           | 説明                                                                     |
+| -------- | ------------------------------ | ------------------------------------------------------------------------ |
+| Secret   | `CHANGELOG_ANTHROPIC_API_KEY`  | Claude Messages API のキー。未設定時は `CHUSAI_ANTHROPIC_API_KEY` を使用 |
+| Variable | `CHANGELOG_ANTHROPIC_BASE_URL` | API の接続先。既定は `https://si.sigw.4rtofl.org/anthropic`              |
+| Variable | `CHANGELOG_MODEL`              | 使用するモデル。既定は `claude-sonnet-5-6`                               |
+
+`CHANGELOG_ANTHROPIC_API_KEY` と `CHUSAI_ANTHROPIC_API_KEY` がどちらも未設定の場合、定期実行では notice を出して終了し、手動実行ではエラーで停止します。
+
 ## デプロイ
 
 [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) で公開しています。設定は `wrangler.jsonc`・`public/_headers`・`public/_redirects` にあります。

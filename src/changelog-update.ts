@@ -186,8 +186,7 @@ async function callClaude(params: {
 		},
 		body: JSON.stringify({
 			model: params.model,
-			max_tokens: 8192,
-			temperature: 0.2,
+			max_tokens: 16384,
 			messages: params.messages,
 		}),
 	}).catch((err) => {

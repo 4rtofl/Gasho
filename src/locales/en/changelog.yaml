@@ -6,6 +6,14 @@
 # The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
 
 summaries:
+  バージョン番号のみの更新（内容は 1.177 と同じ）: Version number only (same as 1.177)
+  Reaction のタブをまとめ、Notebook も表示: Group Reaction tabs and view Jupyter Notebooks
+  3D モデルと対応する画像形式を追加: View 3D models and more image formats
+  Viewer で動画を再生できるように: Play videos in the Viewer
+  フォントの見本とカードの音に対応: Preview fonts and play sounds in interactive cards
+  PowerPoint のファイルを表示できるように: View PowerPoint files in the Viewer
+  電子書籍（EPUB）を読めるように: Read EPUB books in the Viewer
+  JSON と JSONL を折りたたんで見られるように: View JSON and JSONL as collapsible trees
   バージョン番号のみの更新（内容は 1.169 と同じ）: Version number only (same as 1.169)
   Plan やゴールの切り替えに向けた内部の準備: Groundwork for Fast, Plan, and goal controls
   動く GIF と WebP を会話で再生できるように: Play animated GIF and WebP images in conversations
@@ -230,6 +238,35 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  Reaction が起動したセッションを、ワークツリーごとに 1 つの「Reaction」タブにまとめました。タブの中で実行を選んで切り替えられます。: Sessions started by Reactions are now grouped into a single “Reaction” tab in each worktree, where you can switch between runs.
+  Jupyter Notebook（.ipynb）を、Markdown・コード・実行結果のセルごとに見られるようになりました。テキスト表示にも切り替えられます。: Jupyter Notebooks (.ipynb) can now be viewed cell by cell, with Markdown, code, and output. You can also switch to a text view.
+  ページ形式の会話でも、返答の最後が画面の外にあるときは、下へ移動するボタンが出るようになりました。: In the paged conversation view, a button to scroll down now appears when the end of a reply is off screen.
+  プラグインが worktree に追加したタブのアイコンに、指定された色が付かない問題を修正しました。: Fixed icons on worktree tabs added by plugins not using the color the plugin specified.
+  プラグインの画面で押した部品が消えると、失敗の理由が表示されない問題を修正しました。理由は通知で表示されます。: Fixed failure reasons being lost when the control you pressed in a plugin view disappeared. The reason now appears in a notification.
+  設定の左の一覧で、見出しが翻訳されず ID のまま表示される問題を修正しました。: Fixed headings in the settings sidebar appearing as untranslated IDs.
+  ログアウトの確認を「やめる」で閉じたあと、Tab を押してもフォーカスの枠が出ない問題を修正しました。: Fixed the focus ring not appearing when pressing Tab after canceling the log out confirmation.
+  ホームの「最近の操作」で長い文が途中で切れる問題を修正しました。折り返して全文を表示します。: Fixed long entries being cut off under recent activity on Home. The full text now wraps.
+  アカウントの一覧などで、スクロールバーのつまみが角の丸みからはみ出す問題を修正しました。: Fixed scrollbar thumbs sticking out past rounded corners in the account list and other places.
+  「再接続」や「登録し直す」から登録画面に移ったとき、登録コードの欄にフォーカスが移らないことがある問題を修正しました。: Fixed the registration code field sometimes not receiving focus after moving to the registration screen by reconnecting or registering again.
+  送信の応答を待つあいだも一部の欄に入力できる問題を修正しました。待っているあいだは欄が薄くなり、入力できません。: Fixed some fields still accepting input while waiting for a response. They are now dimmed and disabled until it arrives.
+  Codex の子に worktree の作業を任せると、確認なしにリポジトリが Codex の信頼済みになる問題を修正しました。: Fixed repositories being marked as trusted by Codex without asking when worktree tasks were delegated to a Codex child agent.
+  AVIF・ICO・TIFF・HEIC の画像を表示できるようになりました。HEIC の表示は macOS のみです。: You can now view AVIF, ICO, TIFF, and HEIC images. HEIC is supported on macOS only.
+  Viewer で 3D モデル（stl・obj・glb）を回転や拡大・縮小しながら見られるようになりました。大きさと三角形の数も確認できます。: You can now rotate and zoom 3D models (STL, OBJ, and GLB) in the Viewer, and check their dimensions and triangle count.
+  ホームや設定でプラグインの通知に Tab で移動できない問題と、画面上部の案内や「元に戻す」通知のフォーカスの不具合を修正しました。: Fixed plugin notifications being unreachable with Tab on Home and in settings, along with focus issues in top banners and undo notifications.
+  Viewer で mp4・mov・webm の動画を再生できるようになりました。シークや音量、速さの変更、全画面表示にも対応しています。: You can now play MP4, MOV, and WebM videos in the Viewer, with seeking, volume and speed controls, and full screen.
+  auto モードの Antigravity を司令塔にしているとき、git リポジトリの中の別のフォルダーへ作業を任せられるようになりました。: An Antigravity orchestrator in auto mode can now delegate work to other folders inside git repositories.
+  Viewer でフォント（ttf・otf・woff2）の情報と見本を見られるようになりました。自分で打った文でも確認できます。: The Viewer now shows details and samples for TTF, OTF, and WOFF2 fonts. You can also preview your own text.
+  返答の中の G2RUSL のカードで、音を鳴らせるようになりました。鳴らしながらスライダーなどを動かすと、音もその場で変わります。: G2RUSL cards in replies can now play sound. The sound changes as you move sliders and other controls during playback.
+  フッターで押した項目の詳細だけが開くようになりました。使用量の上限の詳細にあった、値の取得元の行はなくしました。: The footer now opens details only for the item you press. The line showing where usage limit values came from has been removed.
+  Viewer で PowerPoint のファイルを 1 枚ずつ見られるようになりました。ppt 形式はスライドの文字だけを表示します。: You can now view PowerPoint files slide by slide in the Viewer. For the older PPT format, only the slide text is shown.
+  入力欄のツールに「回答を簡略化」を追加しました。オンにすると、エージェントは動くカードを使わず、短い文で答えるよう指示されます。: Added “Simplify replies” to the composer tools. When on, agents are asked to keep replies short and skip interactive cards.
+  セッションのヘッダーの費用が、言語によって正しい形式で表示されない問題を修正しました。一部の訳文の空白や記号の位置も直しています。: Fixed costs in the session header being formatted incorrectly in some languages. Also corrected spacing and symbol placement in some translations.
+  ホームの「5 分前」などの経過時間や、Senju のカードの時間が自動で更新されない問題を修正しました。: Fixed elapsed times such as “5 minutes ago” on Home and times on Senju cards not updating automatically.
+  未送信のゴールの文が書きかけの下書きがある欄に戻ると、下書き全体がゴール扱いになることがある問題を修正しました。: Fixed an entire draft sometimes being treated as a goal when unsent goal text was returned to it.
+  Viewer で電子書籍（EPUB）を読めるようになりました。目次から章を移動でき、文字の大きさも変えられます。: You can now read EPUB books in the Viewer, jump between chapters from the table of contents, and adjust the text size.
+  JSON と JSONL を、項目を開閉できるツリー形式で見られるようになりました。テキスト表示にも切り替えられます。: JSON and JSONL files can now be viewed as collapsible trees. You can also switch to a text view.
+  Viewer で SQLite のデータベースの表を見られるようになりました。列の見出しを押すと並べ替えられます。: You can now browse tables in SQLite databases in the Viewer and sort them by pressing a column heading.
+  入力欄のツールボタンが、使えるツールのあるどのエージェントのセッションにも出るようになりました。Plan・ゴール・オーケストレーションも切り替えられます。: The composer tools button now appears in sessions for any agent with available tools. You can also toggle Plan, goal, and orchestration from it.
   Claude が送った動く GIF と WebP が会話の中で再生されるようになりました。大きく見る表示、添付、ファイルのパネルでは、停止やコマ送りもできます。: Animated GIF and WebP images sent by Claude now play in the conversation. You can also pause them and step through frames in the enlarged view, attachments, and the file panel.
   gasho-daemon session list で、確認待ちのセッションが何を聞いているかを、どのエージェントでも見られるようになりました。: gasho-daemon session list now shows what a waiting session is asking, whichever agent it uses.
   起動の画面をダイアログで開いてもフォーカスが後ろのボタンに残り、Enter で同じ指示がもう一度送られることがある問題を修正しました。: Fixed focus staying on a button behind the new session dialog, where pressing Enter could send the same instruction again.

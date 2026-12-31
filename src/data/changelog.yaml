@@ -2,9 +2,180 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.178:
+  date: 2027-01-01
+  summary: バージョン番号のみの更新（内容は 1.177 と同じ）
+
+v1.177:
+  date: 2027-01-01
+  summary: Reaction のタブをまとめ、Notebook も表示
+  added:
+    - text: Reaction が起動したセッションを、ワークツリーごとに 1 つの「Reaction」タブにまとめました。タブの中で実行を選んで切り替えられます。
+      in: [アプリ, Web 版]
+      by: [4rna-y]
+      refs: [2135]
+    - text: Jupyter Notebook（.ipynb）を、Markdown・コード・実行結果のセルごとに見られるようになりました。テキスト表示にも切り替えられます。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1276]
+    - text: ページ形式の会話でも、返答の最後が画面の外にあるときは、下へ移動するボタンが出るようになりました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2141]
+  fixed:
+    - text: プラグインが worktree に追加したタブのアイコンに、指定された色が付かない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2015]
+    - text: プラグインの画面で押した部品が消えると、失敗の理由が表示されない問題を修正しました。理由は通知で表示されます。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2013]
+    - text: 設定の左の一覧で、見出しが翻訳されず ID のまま表示される問題を修正しました。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [2040]
+    - text: ログアウトの確認を「やめる」で閉じたあと、Tab を押してもフォーカスの枠が出ない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1906]
+    - text: ホームの「最近の操作」で長い文が途中で切れる問題を修正しました。折り返して全文を表示します。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2016]
+    - text: アカウントの一覧などで、スクロールバーのつまみが角の丸みからはみ出す問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1907]
+    - text: 「再接続」や「登録し直す」から登録画面に移ったとき、登録コードの欄にフォーカスが移らないことがある問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2041]
+    - text: 送信の応答を待つあいだも一部の欄に入力できる問題を修正しました。待っているあいだは欄が薄くなり、入力できません。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1221]
+    - text: Codex の子に worktree の作業を任せると、確認なしにリポジトリが Codex の信頼済みになる問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1942]
+  internal:
+    by: [4rna-y, totosuki, yu1sh]
+    refs: [2003, 2012, 2117]
+
+v1.176:
+  date: 2027-01-01
+  summary: 3D モデルと対応する画像形式を追加
+  added:
+    - text: AVIF・ICO・TIFF・HEIC の画像を表示できるようになりました。HEIC の表示は macOS のみです。
+      in: [Gasho Canary, daemon]
+      by: [totosuki]
+      refs: [1272]
+    - text: Viewer で 3D モデル（stl・obj・glb）を回転や拡大・縮小しながら見られるようになりました。大きさと三角形の数も確認できます。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1282]
+  fixed:
+    - text: ホームや設定でプラグインの通知に Tab で移動できない問題と、画面上部の案内や「元に戻す」通知のフォーカスの不具合を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2109]
+
+v1.175:
+  date: 2027-01-01
+  summary: Viewer で動画を再生できるように
+  added:
+    - text: Viewer で mp4・mov・webm の動画を再生できるようになりました。シークや音量、速さの変更、全画面表示にも対応しています。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1268]
+    - text: auto モードの Antigravity を司令塔にしているとき、git リポジトリの中の別のフォルダーへ作業を任せられるようになりました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [2115]
+
+v1.174:
+  date: 2027-01-01
+  summary: フォントの見本とカードの音に対応
+  added:
+    - text: Viewer でフォント（ttf・otf・woff2）の情報と見本を見られるようになりました。自分で打った文でも確認できます。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1281]
+    - text: 返答の中の G2RUSL のカードで、音を鳴らせるようになりました。鳴らしながらスライダーなどを動かすと、音もその場で変わります。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1460]
+    - text: フッターで押した項目の詳細だけが開くようになりました。使用量の上限の詳細にあった、値の取得元の行はなくしました。
+      in: [アプリ]
+      by: [totosuki]
+      refs: [2107]
+  internal:
+    by: [yu1sh]
+    refs: [2105]
+
+v1.173:
+  date: 2027-01-01
+  summary: PowerPoint のファイルを表示できるように
+  added:
+    - text: Viewer で PowerPoint のファイルを 1 枚ずつ見られるようになりました。ppt 形式はスライドの文字だけを表示します。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1264]
+    - text: 入力欄のツールに「回答を簡略化」を追加しました。オンにすると、エージェントは動くカードを使わず、短い文で答えるよう指示されます。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1460]
+  fixed:
+    - text: セッションのヘッダーの費用が、言語によって正しい形式で表示されない問題を修正しました。一部の訳文の空白や記号の位置も直しています。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [2109]
+    - text: ホームの「5 分前」などの経過時間や、Senju のカードの時間が自動で更新されない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2109]
+    - text: 未送信のゴールの文が書きかけの下書きがある欄に戻ると、下書き全体がゴール扱いになることがある問題を修正しました。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [2109]
+  internal:
+    by: [yu1sh]
+    refs: [2110]
+
+v1.172:
+  date: 2026-12-31
+  summary: 電子書籍（EPUB）を読めるように
+  added:
+    - text: Viewer で電子書籍（EPUB）を読めるようになりました。目次から章を移動でき、文字の大きさも変えられます。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1266]
+
+v1.171:
+  date: 2026-12-31
+  summary: JSON と JSONL を折りたたんで見られるように
+  added:
+    - text: JSON と JSONL を、項目を開閉できるツリー形式で見られるようになりました。テキスト表示にも切り替えられます。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1275]
+  internal:
+    by: [4rna-y]
+    refs: [2003]
+
 v1.170:
   date: 2026-12-31
   summary: バージョン番号のみの更新（内容は 1.169 と同じ）
+  added:
+    - text: Viewer で SQLite のデータベースの表を見られるようになりました。列の見出しを押すと並べ替えられます。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1280]
+    - text: 入力欄のツールボタンが、使えるツールのあるどのエージェントのセッションにも出るようになりました。Plan・ゴール・オーケストレーションも切り替えられます。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [2100]
 
 v1.169:
   date: 2026-12-31

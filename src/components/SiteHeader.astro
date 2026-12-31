@@ -66,8 +66,8 @@ const { path } = apart(Astro.url.pathname);
 		opacity: 0;
 	}
 	:global([data-header="over"]) header::before,
-	header:has([open])::before,
-	header:has(:focus-visible)::before {
+	header[data-scrolled]:has([open])::before,
+	header[data-scrolled]:has(:focus-visible)::before {
 		opacity: 1;
 	}
 	.home {

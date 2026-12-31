@@ -28,6 +28,12 @@ export function comeBack(header: HTMLElement) {
 			root.style.removeProperty("--over");
 		}
 	}
+	/** Whether the page has moved under the header, so opening a menu needs its background and border. */
+	function mark() {
+		const above = document.querySelector<HTMLElement>("[data-offer]")?.offsetHeight ?? 0;
+		header.toggleAttribute("data-scrolled", scrollY > above);
+	}
+	mark();
 	new ResizeObserver(() => header.style.setProperty("--high", `${header.offsetHeight}px`)).observe(header);
 	const ask = () => {
 		asked = performance.now();
@@ -59,6 +65,7 @@ export function comeBack(header: HTMLElement) {
 	addEventListener(
 		"scroll",
 		() => {
+			mark();
 			const y = Math.max(0, scrollY);
 			if (y === last) return;
 			if (y > last !== down) {

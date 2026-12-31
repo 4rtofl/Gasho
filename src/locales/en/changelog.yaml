@@ -6,6 +6,14 @@
 # The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
 
 summaries:
+  バージョン番号のみの更新（内容は 1.169 と同じ）: Version number only (same as 1.169)
+  Plan やゴールの切り替えに向けた内部の準備: Groundwork for Fast, Plan, and goal controls
+  動く GIF と WebP を会話で再生できるように: Play animated GIF and WebP images in conversations
+  確認待ちの内容を一覧で見られるように: See what waiting sessions are asking in the session list
+  任せたエージェントを返答の終わりに一覧表示: List delegated agents at the end of orchestrator replies
+  返答の中で動かせるカードを表示できるように: Show interactive cards inside replies
+  終わった子から順に結果を受け取れるように: Collect results as soon as any delegated agent finishes
+  任せた子のタブを司令塔の隣に短く表示: Compact tabs for delegated agents next to the orchestrator
   サーバー・daemon・Senju・アプリを同時に更新できるように: Update server, daemon, Senju, and the app all at once
   テーマに「Discord」を追加し、CVP を自動判定に: Added the “Discord” theme and automatic CVP detection
   テーマに「Tokyo Night」を追加: Added the “Tokyo Night” theme
@@ -222,6 +230,25 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  Claude が送った動く GIF と WebP が会話の中で再生されるようになりました。大きく見る表示、添付、ファイルのパネルでは、停止やコマ送りもできます。: Animated GIF and WebP images sent by Claude now play in the conversation. You can also pause them and step through frames in the enlarged view, attachments, and the file panel.
+  gasho-daemon session list で、確認待ちのセッションが何を聞いているかを、どのエージェントでも見られるようになりました。: gasho-daemon session list now shows what a waiting session is asking, whichever agent it uses.
+  起動の画面をダイアログで開いてもフォーカスが後ろのボタンに残り、Enter で同じ指示がもう一度送られることがある問題を修正しました。: Fixed focus staying on a button behind the new session dialog, where pressing Enter could send the same instruction again.
+  端末の登録画面で、登録コードの欄で Enter を押すとアプリが落ちることがある問題を修正しました。: Fixed a crash that could occur when pressing Enter in the registration code field while registering a device.
+  低いウィンドウで各種ダイアログを Tab で移動すると、フォーカスが見えない場所へ行く問題を修正しました。ダイアログが合わせてスクロールします。: Fixed focus moving out of view when tabbing through dialogs in a short window. The dialog now scrolls to follow it.
+  オーケストレーションで子に作業を任せるとき、未コミットの変更を含めた worktree を作れるようになりました。: Orchestration can now include uncommitted changes in the worktree it creates for a delegated agent.
+  司令塔の返答の終わりに、任せたエージェントの一覧が出るようになりました。一覧から、子の会話を右のサイドパネルで開けます。: The orchestrator’s reply now ends with a list of delegated agents, so you can open their conversations in the right side panel.
+  低いウィンドウで確認ダイアログを Tab で移動すると、フォーカスが見えない場所へ行く問題を修正しました。: Fixed focus moving out of view when tabbing through confirmation dialogs in a short window.
+  プラグインの通知をキーボードで選んでいてもフォーカスが戻され、時間が来ると通知が消える問題を修正しました。: Fixed plugin notifications losing keyboard focus and disappearing on a timer while you were using them.
+  エージェントが返答の中に、G2RUSL で書いた動くカードを置けるようになりました。スライダーや選択肢を動かすと、表示がその場で変わります。: Agents can now place interactive cards written in G2RUSL in their replies. The display updates instantly as you move sliders or pick options.
+  "Conversession の見出しで、議題の先頭にある「#12」のような番号の # が消える問題を修正しました。": "Fixed Conversession headings dropping the # from a number such as “#12” at the start of a topic."
+  オーケストレーションで、どれか 1 つの子が終わった時点で司令塔が結果を受け取れるようになりました。: The orchestrator can now receive results as soon as any one of its delegated agents finishes.
+  Conversession の議題に改行があると、見出しに全文が出て会議が読みにくくなる問題を修正しました。: Fixed multiline Conversession topics filling the header and making the meeting hard to read.
+  司令塔と同じフォルダーの子を全画面で開くと、そのタブがアイコンだけの短い形で司令塔のすぐ右に出るようになりました。: Opening a delegated agent from the orchestrator’s folder in full screen now shows a compact, icon-only tab right next to the orchestrator.
+  オーケストレーションの子の返答に途中の発言が混ざる問題と、長い返答の先頭が欠けて残りを読めない問題を修正しました。: Fixed delegated agents’ replies including interim messages, and long replies losing their beginning with no way to read the rest.
+  司令塔が重大な指摘を直したあとの再レビューと、作業後の片付けの案内が抜けていたため、オーケストレーションの規則に追加しました。: Added missing orchestration guidance on re-reviewing after fixing serious findings and cleaning up when the work is done.
+  サブタスクのパネルの Stop にカーソルを重ねても赤くならない問題を修正しました。: Fixed the Stop button in the subtask panel not turning red on hover.
+  worktree の子に作業を任せても、未コミットの変更が入っていないことが司令塔に知らされない問題を修正しました。: Fixed the orchestrator not being told that uncommitted changes were missing from a delegated agent’s worktree.
+  タブに出ないオーケストレーションの子の応答が終わると、左の一覧や Home に通知が残る問題を修正しました。: Fixed notifications lingering in the sidebar and Home when a delegated agent without a tab finished replying.
   端末の画面の「すべて更新」で、Gasho サーバー・daemon・Senju・アプリを同時に更新できるようになりました。: "“Update all” on the “Devices” screen now updates the Gasho server, daemon, Senju, and the app at the same time."
   設定の「表示」で、「Discord」をテーマに選べるようになりました。: You can now choose “Discord” as your theme under “Display” in the settings.
   アカウントで CVP が有効かどうかを自動で判定するようにし、手動の切り替えトグルをなくしました。: Gasho now detects automatically whether CVP is enabled on an account, removing the manual toggle.

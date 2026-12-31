@@ -13,6 +13,7 @@
 		"compare": "node src/compare.ts",
 		"steps": "node src/steps.ts",
 		"unlisted": "node src/unlisted.ts",
+		"changelog:update": "node src/changelog-update.ts",
 		"translations": "node src/translations.ts",
 		"widths": "node src/widths.ts"
 	},

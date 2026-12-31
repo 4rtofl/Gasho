@@ -1,0 +1,116 @@
+# SPDX-FileCopyrightText: 2026 4rtofl
+#
+# SPDX-License-Identifier: MPL-2.0
+
+# 公開済みのリリースのうち Change log にない変更を自動生成し、検査がすべて通った場合のみ main へ反映する
+name: Changelog
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "生成と検証のみを行い、commit・push しない"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: changelog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - id: unlisted
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if npm run unlisted; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - id: api_key
+        if: steps.unlisted.outputs.needed == 'true'
+        env:
+          CHANGELOG_ANTHROPIC_API_KEY: ${{ secrets.CHANGELOG_ANTHROPIC_API_KEY }}
+          CHUSAI_ANTHROPIC_API_KEY: ${{ secrets.CHUSAI_ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "${CHANGELOG_ANTHROPIC_API_KEY}${CHUSAI_ANTHROPIC_API_KEY}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::error::CHANGELOG_ANTHROPIC_API_KEY または CHUSAI_ANTHROPIC_API_KEY が設定されていません"
+            exit 1
+          else
+            echo "::notice::CHANGELOG_ANTHROPIC_API_KEY・CHUSAI_ANTHROPIC_API_KEY が未設定のため、自動更新をスキップしました"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.unlisted.outputs.needed == 'true' && steps.api_key.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANGELOG_ANTHROPIC_API_KEY: ${{ secrets.CHANGELOG_ANTHROPIC_API_KEY }}
+          CHUSAI_ANTHROPIC_API_KEY: ${{ secrets.CHUSAI_ANTHROPIC_API_KEY }}
+          CHANGELOG_ANTHROPIC_BASE_URL: ${{ vars.CHANGELOG_ANTHROPIC_BASE_URL }}
+          CHANGELOG_MODEL: ${{ vars.CHANGELOG_MODEL }}
+        run: npm run changelog:update
+
+      - if: steps.unlisted.outputs.needed == 'true' && steps.api_key.outputs.available == 'true'
+        run: pipx run reuse==6.3.0 lint
+      - if: steps.unlisted.outputs.needed == 'true' && steps.api_key.outputs.available == 'true'
+        run: npm run check
+      - if: steps.unlisted.outputs.needed == 'true' && steps.api_key.outputs.available == 'true'
+        run: npm run build
+      - if: steps.unlisted.outputs.needed == 'true' && steps.api_key.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run unlisted
+
+      - if: steps.unlisted.outputs.needed == 'true' && steps.api_key.outputs.available == 'true' && inputs.dry_run == true
+        run: |
+          {
+            echo "## dry_run diff"
+            echo '```diff'
+            git diff -- src/data/changelog.yaml src/locales/en/changelog.yaml
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.unlisted.outputs.needed == 'true' && steps.api_key.outputs.available == 'true' && inputs.dry_run != true
+        run: |
+          if git diff --quiet -- src/data/changelog.yaml src/locales/en/changelog.yaml; then
+            echo "差分はありませんでした"
+            exit 0
+          fi
+          added_versions=$(git diff -U0 -- src/data/changelog.yaml | sed -n 's/^+\(v[0-9]\+\.[0-9]\+\):.*/\1/p')
+          count=$(printf '%s\n' "$added_versions" | sed '/^$/d' | wc -l | tr -d ' ')
+          if [ "$count" -eq 1 ]; then
+            ver=$(printf '%s\n' "$added_versions" | sed '/^$/d' | head -n 1)
+            msg="Change log に ${ver} を追加する"
+          elif [ "$count" -gt 1 ]; then
+            newest=$(printf '%s\n' "$added_versions" | sed '/^$/d' | head -n 1)
+            oldest=$(printf '%s\n' "$added_versions" | sed '/^$/d' | tail -n 1)
+            msg="Change log に ${oldest}〜${newest} を追加する"
+          else
+            msg="Change log を更新する"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/changelog.yaml src/locales/en/changelog.yaml
+          git commit -m "$msg"
+          git pull --rebase origin main
+          git push origin main

@@ -2,6 +2,354 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.162:
+  date: 2026-12-30
+  summary: サーバー・daemon・Senju・アプリを同時に更新できるように
+  added:
+    - text: 端末の画面の「すべて更新」で、Gasho サーバー・daemon・Senju・アプリを同時に更新できるようになりました。
+      in: [Gasho Canary, サーバー, daemon, Senju]
+      by: [4rna-y]
+      refs: [1979]
+  internal:
+    by: [yu1sh]
+    refs: [1882, 1883, 2028, 2031, 2055]
+
+v1.161:
+  date: 2026-12-30
+  summary: テーマに「Discord」を追加し、CVP を自動判定に
+  added:
+    - text: 設定の「表示」で、「Discord」をテーマに選べるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [2023]
+    - text: アカウントで CVP が有効かどうかを自動で判定するようにし、手動の切り替えトグルをなくしました。
+      in: [アプリ, Web 版, daemon]
+      by: [4rna-y]
+      refs: [1442]
+  internal:
+    by: [yu1sh]
+    refs: [1890]
+
+v1.160:
+  date: 2026-12-30
+  summary: テーマに「Tokyo Night」を追加
+  added:
+    - text: 設定の「表示」で、「Tokyo Night」をテーマに選べるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [2022]
+
+v1.159:
+  date: 2026-12-30
+  summary: アプリの画面が 30 以上の言語に対応
+  major: true
+  added:
+    - text: 韓国語・中国語・ドイツ語・フランス語など 28 の言語を追加し、設定の「表示」から選べるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1291]
+
+v1.158:
+  date: 2026-12-30
+  summary: アプリの画面構造と状態管理の内部設計を整理
+  internal:
+    by: [yu1sh]
+    refs: [1871, 1875, 1876, 1879, 1884, 1890, 2029, 2030]
+
+v1.157:
+  date: 2026-12-29
+  summary: ヘッダーを 1 行に刷新し、GitHub 系プラグインも対応
+  added:
+    - text: セッション画面のヘッダーを 1 行にまとめ、設定で会話の上に浮かぶ Dynamic Island に切り替えられるようにしました。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1996]
+    - text: GitHub Review と GitHub Implement の画面が、Gasho Canary でも使えるようになりました。
+      in: [Gasho Canary, プラグイン]
+      by: [4rna-y]
+      refs: [1687]
+  internal:
+    by: [yu1sh]
+    refs: [1873]
+
+v1.156:
+  date: 2026-12-29
+  summary: アラビア語・ヘブライ語と右から左の画面表示に対応
+  added:
+    - text: アラビア語とヘブライ語に対応し、選んだときは画面の並びが右から左になるようにしました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1310]
+  fixed:
+    - text: Linux の通知に Gasho のアイコンが表示されず、押してもウィンドウが前に出ない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1981]
+  internal:
+    by: [4rna-y, yu1sh]
+    refs: [1865, 1867, 1996]
+
+v1.155:
+  date: 2026-12-29
+  summary: CSV・TSV をアプリ内で表として見られるように
+  added:
+    - text: CSV・TSV ファイルを、アプリ内で並べ替え可能な表として見られるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1265]
+  fixed:
+    - text: Windows の通知に Gasho の名前とアイコンが表示されず、押してもウィンドウが前に出ない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1957]
+  internal:
+    by: [yu1sh]
+    refs: [1859, 1860]
+
+v1.154:
+  date: 2026-12-29
+  summary: 音声ファイルの再生に対応し、macOS の画面上部を広く
+  added:
+    - text: 音声ファイル（mp3・wav・m4a・flac）を、アプリ内で再生できるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1269]
+    - text: macOS で標準のタイトルバーを隠し、ウィンドウ上部の領域を広く使えるようにしました。
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1976]
+  fixed:
+    - text: daemon の再起動後に、Codex のセッションを開くまで既定のモデルを選べない問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [2007]
+    - text: オーケストレーションで任せた作業がエラーで止まっても、完了として扱われることがある問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1971]
+    - text: 会話ページを横スワイプでめくった直後に、続けてスワイプしても反応しない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1988]
+    - text: Windows で、日本語入力の候補ウィンドウが入力中の文字に重なる問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1992]
+  internal:
+    by: [4rna-y, yu1sh]
+    refs: [1730, 1995]
+
+v1.153:
+  date: 2026-12-29
+  summary: バージョン番号のみの更新（内容は 1.152 と同じ）
+
+v1.152:
+  date: 2026-12-29
+  summary: Word のファイルを、アプリ内で見られるように
+  added:
+    - text: Word のファイル（docx・doc）を、アプリ内で見られるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1263]
+  fixed:
+    - text: Windows のタッチ操作で、入力が取りこぼされたり意図せず残ったりすることがある問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1985]
+
+v1.151:
+  date: 2026-12-29
+  summary: メールの閲覧と、Shift_JIS などの文字コードに対応
+  added:
+    - text: メールのファイル（eml・msg）をアプリ内で開き、添付ファイルを表示したり保存したりできるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1267]
+    - text: Shift_JIS・EUC-JP・UTF-16 のテキストを表示し、ファイルのパネルで文字コードを選び直せるようになりました。
+      in: [Gasho Canary, サーバー]
+      by: [totosuki]
+      refs: [1273]
+
+v1.150:
+  date: 2026-12-29
+  summary: オーケストレーションで任せた作業を、右のパネルで開けるように
+  added:
+    - text: オーケストレーションで任せた作業を会話の中に一覧表示し、右のパネルでその会話を開けるようになりました。
+      in: [Gasho Canary, daemon]
+      by: [yu1sh]
+      refs: [1941]
+  internal:
+    by: [totosuki, yu1sh]
+    refs: [1273, 1890]
+
+v1.149:
+  date: 2026-12-29
+  summary: 英語表示とコードの色分けに対応
+  added:
+    - text: Gasho Canary のすべての画面を、英語で表示できるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1290]
+    - text: ファイルのパネルと会話のコードが、言語ごとに色分けされて表示されるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1274]
+
+v1.148:
+  date: 2026-12-29
+  summary: インストーラー自身を画面から更新できるように
+  added:
+    - text: インストーラー自身の新しいバージョンがあるとき、画面からそのまま更新して開き直せるようになりました。
+      in: [インストーラー]
+      by: [totosuki]
+      refs: [1199]
+
+v1.147:
+  date: 2026-12-29
+  summary: インストーラーを開いたパソコンにも導入できるように
+  added:
+    - text: インストーラーを開いたパソコンにも、SSH を使わずに gasho-daemon と gasho-hub をインストールできるようになりました。
+      in: [インストーラー]
+      by: [totosuki]
+      refs: [1190]
+  internal:
+    by: [4rna-y, yu1sh]
+    refs: [1554, 1729]
+
+v1.146:
+  date: 2026-12-29
+  summary: オーケストレーションで、別リポジトリの作業も任せられるように
+  added:
+    - text: オーケストレーションで、別のリポジトリのフォルダーを指定して作業を任せられるようになりました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1929]
+  internal:
+    by: [yu1sh]
+    refs: [1813]
+
+v1.145:
+  date: 2026-12-29
+  summary: zip や tar.gz の中身を、アプリ内で見られるように
+  added:
+    - text: 圧縮ファイル（zip・tar.gz・7z）の中身を一覧し、中のファイルを開いたり保存したりできるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1279]
+  fixed:
+    - text: Windows で、会話の横のパネルやカンバンの上部がウィンドウ右上のボタンと重なる問題を修正しました。
+      in: [アプリ]
+      by: [4rna-y]
+      refs: [1951]
+
+v1.144:
+  date: 2026-12-29
+  summary: PDF のファイルを、アプリ内で見られるように
+  added:
+    - text: PDF のファイルを、アプリ内でスクロールや拡大・縮小しながら見られるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1261]
+
+v1.143:
+  date: 2026-12-29
+  summary: Excel のファイルを、アプリ内で表として見られるように
+  added:
+    - text: Excel のファイル（xlsx・xls）を、アプリ内でシートごとの表として見られるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1262]
+    - text: Windows と Linux（Wayland）のタッチパネルで、指でのスクロールに対応しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1934]
+    - text: オーケストレーションがオンのとき、着手前に分担する内容や分担しない理由を示すようにしました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1928]
+  fixed:
+    - text: 設定の「会話の文字の大きさ」が、プラグインの画面に反映されない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1926]
+  internal:
+    by: [4rna-y]
+    refs: [1554]
+
+v1.142:
+  date: 2026-12-28
+  summary: 設定の「表示」に、言語を選ぶ画面を追加
+  added:
+    - text: 設定の「表示」に、アプリの言語を選ぶ画面を追加しました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1286]
+  fixed:
+    - text: プラグインの画面で、長いラベルのボタンがカードの外にはみ出す問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1924]
+  internal:
+    by: [totosuki]
+    refs: [1309]
+
+v1.141:
+  date: 2026-12-28
+  summary: ファイルのパネルや会話から、あらゆる形式のファイルを開けるように
+  added:
+    - text: ファイルのパネルや会話から、画像とテキスト以外のファイルも開いて保存や別アプリでの表示ができるようになりました。
+      in: [Gasho Canary, daemon]
+      by: [totosuki]
+      refs: [1260]
+  fixed:
+    - text: Windows で、ウィンドウの上部の空いた場所をドラッグしてウィンドウを動かせない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1916]
+
+v1.140:
+  date: 2026-12-27
+  summary: Conversession の案出しで幅広い案が出やすいように
+  added:
+    - text: 設定の「既定」で、既定のエージェントの見出しに「既定」のバッジが表示されるようになりました。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [1914]
+    - text: Conversession の案出しの会議で、前の案に偏らず幅広い案が出やすくなるようにしました。
+      in: [プラグイン]
+      by: [yu1sh]
+      refs: [1904]
+
+v1.139:
+  date: 2026-12-27
+  summary: 主要プラグインの画面が Gasho Canary に対応
+  added:
+    - text: Remote Control Shell・Git・GitHub・OK・KAIMAMI の画面が、Gasho Canary でも使えるようになりました。
+      in: [Gasho Canary, プラグイン]
+      by: [4rna-y]
+      refs: [1685]
+    - text: Conversession が Gasho Canary に対応し、会議にリポジトリを紐付けてコードを読みながら話せるようになりました。
+      in: [Gasho Canary, プラグイン]
+      by: [yu1sh]
+      refs: [1790]
+  fixed:
+    - text: 司令塔の引き継ぎ文で、確認を拒否されて止まった作業が完了したように書かれる問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [1897]
+    - text: 回答の棒グラフ・流入・ファネルの図で、長い名前がはみ出す問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1816]
+    - text: 回答の表の外側に、1px の枠が表示されない問題を修正しました。
+      in: [Gasho Canary]
+      by: [yu1sh]
+      refs: [1817]
+    - text: 回答のローソク足の図と表で、キーで操作したときの枠が二重に表示される問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [1819]
+
 v1.138:
   date: 2026-12-27
   summary: 明るい配色のテーマ「ライト」を追加
@@ -10,6 +358,10 @@ v1.138:
       in: [Gasho Canary]
       by: [totosuki]
       refs: [1256]
+    - text: カンバンの画面が、Gasho Canary でも使えるようになりました。
+      in: [Gasho Canary, プラグイン]
+      by: [yu1sh]
+      refs: [1686]
   fixed:
     - text: オーケストレーションで任せた作業が、確認を拒否されて返答なしで終わったときに、作業を任せる側のセッション（司令塔）に、拒否されたことが伝わらない問題を修正しました。
       in: [daemon]
@@ -19,6 +371,9 @@ v1.138:
       in: [daemon]
       by: [yu1sh]
       refs: [1894]
+  internal:
+    by: [4rna-y, yu1sh]
+    refs: [1673, 1677, 1813]
 
 v1.137:
   date: 2026-12-27

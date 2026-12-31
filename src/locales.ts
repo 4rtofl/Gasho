@@ -241,7 +241,7 @@ function* unlike(from: Text, to: Text) {
  * What has Japanese of its own: what builds and checks the site, with its messages and the values of facts.ts, the words
  * for the search, and the page of another design.
  */
-const own = /^src\/(?:[\w.]+|components\/docs\/search|pages\/gasho)\.(?:ts|astro)$/;
+const own = /^src\/(?:[\w.-]+|components\/docs\/search|pages\/gasho)\.(?:ts|astro)$/;
 
 /** The lines of code that have a text in them. Comments, errors, and links to a heading of docs/ may have Japanese. */
 const saying = (code: string) =>

@@ -6,6 +6,30 @@
 # The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
 
 summaries:
+  サーバー・daemon・Senju・アプリを同時に更新できるように: Update server, daemon, Senju, and the app all at once
+  テーマに「Discord」を追加し、CVP を自動判定に: Added the “Discord” theme and automatic CVP detection
+  テーマに「Tokyo Night」を追加: Added the “Tokyo Night” theme
+  アプリの画面が 30 以上の言語に対応: The app interface now supports over 30 languages
+  アプリの画面構造と状態管理の内部設計を整理: Internal cleanup of the app’s views and state handling
+  ヘッダーを 1 行に刷新し、GitHub 系プラグインも対応: Single-row header and more GitHub plugins in the app
+  アラビア語・ヘブライ語と右から左の画面表示に対応: Arabic, Hebrew, and right-to-left layout support
+  CSV・TSV をアプリ内で表として見られるように: View CSV and TSV files as tables inside the app
+  音声ファイルの再生に対応し、macOS の画面上部を広く: Play audio files in the app, and a taller macOS window
+  バージョン番号のみの更新（内容は 1.152 と同じ）: Version number only (same as 1.152)
+  Word のファイルを、アプリ内で見られるように: View Word files inside the app
+  メールの閲覧と、Shift_JIS などの文字コードに対応: View email files and Shift_JIS or other encodings
+  オーケストレーションで任せた作業を、右のパネルで開けるように: Open delegated Orchestration tasks in the right panel
+  英語表示とコードの色分けに対応: English interface and syntax highlighting for code
+  インストーラー自身を画面から更新できるように: Update the installer itself from inside the app
+  インストーラーを開いたパソコンにも導入できるように: Install on the computer running the installer, too
+  オーケストレーションで、別リポジトリの作業も任せられるように: Orchestration can now delegate work in another repository
+  zip や tar.gz の中身を、アプリ内で見られるように: Browse the contents of zip and tar.gz archives in the app
+  PDF のファイルを、アプリ内で見られるように: View PDF files inside the app
+  Excel のファイルを、アプリ内で表として見られるように: View Excel files as tables inside the app
+  設定の「表示」に、言語を選ぶ画面を追加: Choose the app’s language under “Display” in the settings
+  ファイルのパネルや会話から、あらゆる形式のファイルを開けるように: Open files of any format from the panel or conversations
+  Conversession の案出しで幅広い案が出やすいように: Broader ideas in Conversession brainstorming meetings
+  主要プラグインの画面が Gasho Canary に対応: More plugin screens now work in Gasho Canary
   明るい配色のテーマ「ライト」を追加: A light theme for the app
   バージョン番号のみの更新（内容は 1.136 と同じ）: Version number only (same as 1.136)
   上限が近づいた作業を、別のモデルに引き継げるように: Hand work near its limit over to another model
@@ -198,6 +222,53 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  端末の画面の「すべて更新」で、Gasho サーバー・daemon・Senju・アプリを同時に更新できるようになりました。: "“Update all” on the “Devices” screen now updates the Gasho server, daemon, Senju, and the app at the same time."
+  設定の「表示」で、「Discord」をテーマに選べるようになりました。: You can now choose “Discord” as your theme under “Display” in the settings.
+  アカウントで CVP が有効かどうかを自動で判定するようにし、手動の切り替えトグルをなくしました。: Gasho now detects automatically whether CVP is enabled on an account, removing the manual toggle.
+  設定の「表示」で、「Tokyo Night」をテーマに選べるようになりました。: You can now choose “Tokyo Night” as your theme under “Display” in the settings.
+  韓国語・中国語・ドイツ語・フランス語など 28 の言語を追加し、設定の「表示」から選べるようになりました。: Added 28 languages including Korean, Chinese, German, and French, available under “Display” in the settings.
+  セッション画面のヘッダーを 1 行にまとめ、設定で会話の上に浮かぶ Dynamic Island に切り替えられるようにしました。: Condensed the session header into a single row, with a setting to switch to a floating Dynamic Island above the conversation.
+  GitHub Review と GitHub Implement の画面が、Gasho Canary でも使えるようになりました。: The GitHub Review and GitHub Implement screens now work in Gasho Canary, too.
+  アラビア語とヘブライ語に対応し、選んだときは画面の並びが右から左になるようにしました。: Added Arabic and Hebrew support with a right-to-left interface layout.
+  Linux の通知に Gasho のアイコンが表示されず、押してもウィンドウが前に出ない問題を修正しました。: Fixed Linux notifications missing the Gasho icon and not bringing the window to the front when clicked.
+  CSV・TSV ファイルを、アプリ内で並べ替え可能な表として見られるようになりました。: You can now view CSV and TSV files as sortable tables inside the app.
+  Windows の通知に Gasho の名前とアイコンが表示されず、押してもウィンドウが前に出ない問題を修正しました。: Fixed Windows notifications missing the Gasho name and icon and not bringing the window to the front when clicked.
+  音声ファイル（mp3・wav・m4a・flac）を、アプリ内で再生できるようになりました。: You can now play audio files (mp3, wav, m4a, flac) inside the app.
+  macOS で標準のタイトルバーを隠し、ウィンドウ上部の領域を広く使えるようにしました。: Hid the standard title bar on macOS to give more vertical space at the top of the window.
+  daemon の再起動後に、Codex のセッションを開くまで既定のモデルを選べない問題を修正しました。: Fixed a problem where you couldn’t choose a default Codex model after restarting the daemon until you opened a Codex session.
+  オーケストレーションで任せた作業がエラーで止まっても、完了として扱われることがある問題を修正しました。: Fixed a problem where delegated Orchestration tasks that stopped with an error were sometimes treated as done.
+  会話ページを横スワイプでめくった直後に、続けてスワイプしても反応しない問題を修正しました。: Fixed a problem where swiping sideways again right after turning a conversation page didn’t respond.
+  Windows で、日本語入力の候補ウィンドウが入力中の文字に重なる問題を修正しました。: Fixed a problem on Windows where the Japanese IME candidate window overlapped the text being typed.
+  Word のファイル（docx・doc）を、アプリ内で見られるようになりました。: You can now view Word files (docx and doc) inside the app.
+  Windows のタッチ操作で、入力が取りこぼされたり意図せず残ったりすることがある問題を修正しました。: Fixed a problem with touch input on Windows where events could be dropped or get stuck.
+  メールのファイル（eml・msg）をアプリ内で開き、添付ファイルを表示したり保存したりできるようになりました。: You can now open email files (eml and msg) inside the app and view or save their attachments.
+  Shift_JIS・EUC-JP・UTF-16 のテキストを表示し、ファイルのパネルで文字コードを選び直せるようになりました。: You can now view Shift_JIS, EUC-JP, and UTF-16 text files and change the character encoding in the files panel.
+  オーケストレーションで任せた作業を会話の中に一覧表示し、右のパネルでその会話を開けるようになりました。: Delegated Orchestration tasks are now listed in the conversation, and you can open their conversations in the right panel.
+  Gasho Canary のすべての画面を、英語で表示できるようになりました。: Every screen in Gasho Canary can now be shown in English.
+  ファイルのパネルと会話のコードが、言語ごとに色分けされて表示されるようになりました。: Code in the files panel and conversations now has syntax highlighting by language.
+  インストーラー自身の新しいバージョンがあるとき、画面からそのまま更新して開き直せるようになりました。: When a new version of the installer is available, you can now update and relaunch it from inside the app.
+  インストーラーを開いたパソコンにも、SSH を使わずに gasho-daemon と gasho-hub をインストールできるようになりました。: You can now install gasho-daemon and gasho-hub on the computer running the installer without SSH.
+  オーケストレーションで、別のリポジトリのフォルダーを指定して作業を任せられるようになりました。: Orchestration can now delegate tasks to a folder in a different repository.
+  圧縮ファイル（zip・tar.gz・7z）の中身を一覧し、中のファイルを開いたり保存したりできるようになりました。: You can now list the contents of archives (zip, tar.gz, 7z) and open or save files inside them.
+  Windows で、会話の横のパネルやカンバンの上部がウィンドウ右上のボタンと重なる問題を修正しました。: Fixed a problem on Windows where the side panel or the top of Kanban overlapped the window buttons at the top right.
+  PDF のファイルを、アプリ内でスクロールや拡大・縮小しながら見られるようになりました。: You can now view PDF files inside the app with scrolling and zooming.
+  Excel のファイル（xlsx・xls）を、アプリ内でシートごとの表として見られるようになりました。: You can now view Excel files (xlsx and xls) as tables by sheet inside the app.
+  Windows と Linux（Wayland）のタッチパネルで、指でのスクロールに対応しました。: Added touch scrolling on Windows and Linux (Wayland) touchscreens.
+  オーケストレーションがオンのとき、着手前に分担する内容や分担しない理由を示すようにしました。: When Orchestration is on, the agent now states before starting what it will delegate or why it won’t.
+  設定の「会話の文字の大きさ」が、プラグインの画面に反映されない問題を修正しました。: Fixed a problem where the “Conversation text size” setting didn’t apply to plugin screens.
+  設定の「表示」に、アプリの言語を選ぶ画面を追加しました。: Added a language picker under “Display” in the settings.
+  プラグインの画面で、長いラベルのボタンがカードの外にはみ出す問題を修正しました。: Fixed a problem in plugin screens where buttons with long labels overflowed outside their card.
+  ファイルのパネルや会話から、画像とテキスト以外のファイルも開いて保存や別アプリでの表示ができるようになりました。: You can now open files other than images and text from the files panel or conversations to save them or open them in another app.
+  Windows で、ウィンドウの上部の空いた場所をドラッグしてウィンドウを動かせない問題を修正しました。: Fixed a problem on Windows where dragging the empty space at the top of the window didn’t move it.
+  設定の「既定」で、既定のエージェントの見出しに「既定」のバッジが表示されるようになりました。: Under “Defaults” in the settings, the heading of the default agent now shows a “Default” badge.
+  Conversession の案出しの会議で、前の案に偏らず幅広い案が出やすくなるようにしました。: Conversession brainstorming meetings now surface broader ideas instead of clustering around earlier ones.
+  Remote Control Shell・Git・GitHub・OK・KAIMAMI の画面が、Gasho Canary でも使えるようになりました。: The Remote Control Shell, Git, GitHub, OK, and KAIMAMI screens now work in Gasho Canary, too.
+  Conversession が Gasho Canary に対応し、会議にリポジトリを紐付けてコードを読みながら話せるようになりました。: Conversession now works in Gasho Canary and lets you attach a repository so AIs can read its code during meetings.
+  司令塔の引き継ぎ文で、確認を拒否されて止まった作業が完了したように書かれる問題を修正しました。: Fixed a problem where the orchestrator’s handover message described a task stopped by a denied request as finished.
+  回答の棒グラフ・流入・ファネルの図で、長い名前がはみ出す問題を修正しました。: Fixed long labels overflowing in bar, traffic, and funnel charts in replies.
+  回答の表の外側に、1px の枠が表示されない問題を修正しました。: Fixed the missing 1px outer border on tables in replies.
+  回答のローソク足の図と表で、キーで操作したときの枠が二重に表示される問題を修正しました。: Fixed double focus outlines on candlestick charts and tables in replies when navigating with the keyboard.
+  カンバンの画面が、Gasho Canary でも使えるようになりました。: The Kanban screen now works in Gasho Canary, too.
   設定の「表示」で、明るい配色の「ライト」をテーマに選べるようになりました。: You can now choose “Light”, a theme with light colors, under “Display” in the settings.
   オーケストレーションで任せた作業が、確認を拒否されて返答なしで終わったときに、作業を任せる側のセッション（司令塔）に、拒否されたことが伝わらない問題を修正しました。: Fixed a problem where, when work that Orchestration gave out ended without a reply because you denied its request, the session that hands out the work (the orchestrator) wasn’t told that you denied it.
   司令塔の引き継ぎ文に、貼り付けた文を囲む不要なタグが残る問題を修正しました。: Fixed unneeded tags around pasted text being left in the orchestrator’s handover message.

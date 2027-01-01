@@ -6,6 +6,11 @@
 # The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
 
 summaries:
+  バージョン番号のみの更新（内容は 1.182 と同じ）: Version number only (same as 1.182)
+  バージョン番号のみの更新（内容は 1.181 と同じ）: Version number only (same as 1.181)
+  言語の設定を独立した項目に: Give language settings their own section
+  toki pona を選べるように: Add toki pona as a display language
+  Mermaid の図を表示できるように: View Mermaid diagrams in conversations and files
   バージョン番号のみの更新（内容は 1.177 と同じ）: Version number only (same as 1.177)
   Reaction のタブをまとめ、Notebook も表示: Group Reaction tabs and view Jupyter Notebooks
   3D モデルと対応する画像形式を追加: View 3D models and more image formats
@@ -238,6 +243,16 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  設定の左の一覧に「言語」の項目を新しく設け、言語の設定を「表示」から移しました。: Language settings have moved from “Appearance” to a new “Language” section in the Settings sidebar.
+  設定の「モデルの特徴」の一覧で、主なモデル以外を「その他のモデル」にまとめて折りたためるようにしました。: In the model traits list in Settings, models other than the main ones are now collapsed under “Other models”.
+  入力欄のツールのメニューを名前だけの表示にし、「回答を簡略化」を区切り線の下に移しました。: The tools menu in the message input now shows only tool names, and the option to simplify answers has moved below the divider.
+  シェルで起動したプロセスが裏に残っていると、同じフォルダーのシェルを開き直せない問題を修正しました。: Fixed being unable to reopen a shell in the same folder while a process started from the previous shell was still running in the background.
+  会話の画像を拡大すると、直前の指示のボタンが画像の上に残る問題を修正しました。: Fixed the button for your previous instruction staying on top of an enlarged conversation image.
+  表示する言語に toki pona（トキポナ）を選べるようになりました。: You can now choose toki pona as the display language.
+  auto の司令塔から読むだけの作業を任された Antigravity の子が、コマンドのたびに確認で止まる問題を修正しました。この子はファイルを書く道具を使えません。: Fixed Antigravity child agents stopping to ask for confirmation on every command during read-only tasks from an orchestrator in auto mode. These child agents can’t use file-writing tools.
+  続けて並べる形の会話でホイールだけを使ってスクロールすると、下へ移動するボタンの表示や非表示が遅れる問題を修正しました。: Fixed the scroll-down button being slow to appear or disappear when scrolling with only the mouse wheel in the continuous conversation view.
+  子のセッションの確認にすべて答えても、鐘の印が消えない問題を修正しました。: Fixed the bell icon staying on after you had answered all of a child session’s confirmation requests.
+  会話やファイルの Mermaid のフローチャートとシーケンス図を、図として見られるようになりました。元の文への切り替えや拡大、PNG での保存もできます。: Mermaid flowcharts and sequence diagrams in conversations and files can now be viewed as diagrams. You can also switch to the source, zoom in, and save them as PNG images.
   作業中と確認待ちの子を、開いていなくても司令塔のタブのすぐ右にアイコンで並べるようにしました。4 つ以上あるときは残りを数でまとめ、押すと一覧を確認できます。: Child agents that are working or waiting for confirmation now appear as icons right next to the orchestrator tab, even if you haven’t opened them. With four or more, the rest are grouped into a count that you can click to see a list.
   会話の画面で見えている付近の行だけを組み立てるようにして、長い会話のスクロールを軽くしました。: Scrolling long conversations is now smoother because only the rows in and near the visible area are built.
   gasho-daemon worktree remove などで消した、未登録のリポジトリの worktree がサイドバーに残る問題を修正しました。: Fixed worktrees of unregistered repositories staying in the sidebar after being removed with gasho-daemon worktree remove or in other ways outside the app.

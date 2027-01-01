@@ -2,6 +2,74 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.183:
+  date: 2027-01-01
+  summary: バージョン番号のみの更新（内容は 1.182 と同じ）
+
+v1.182:
+  date: 2027-01-01
+  summary: バージョン番号のみの更新（内容は 1.181 と同じ）
+
+v1.181:
+  date: 2027-01-01
+  summary: 言語の設定を独立した項目に
+  added:
+    - text: 設定の左の一覧に「言語」の項目を新しく設け、言語の設定を「表示」から移しました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [2179]
+    - text: 設定の「モデルの特徴」の一覧で、主なモデル以外を「その他のモデル」にまとめて折りたためるようにしました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2187]
+    - text: 入力欄のツールのメニューを名前だけの表示にし、「回答を簡略化」を区切り線の下に移しました。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [2193]
+  fixed:
+    - text: シェルで起動したプロセスが裏に残っていると、同じフォルダーのシェルを開き直せない問題を修正しました。
+      in: [daemon]
+      by: [4rna-y]
+      refs: [2200]
+    - text: 会話の画像を拡大すると、直前の指示のボタンが画像の上に残る問題を修正しました。
+      in: [アプリ]
+      by: [totosuki]
+      refs: [1684]
+
+v1.180:
+  date: 2027-01-01
+  summary: toki pona を選べるように
+  added:
+    - text: 表示する言語に toki pona（トキポナ）を選べるようになりました。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1311]
+  fixed:
+    - text: auto の司令塔から読むだけの作業を任された Antigravity の子が、コマンドのたびに確認で止まる問題を修正しました。この子はファイルを書く道具を使えません。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [2188]
+    - text: 続けて並べる形の会話でホイールだけを使ってスクロールすると、下へ移動するボタンの表示や非表示が遅れる問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2145]
+    - text: 子のセッションの確認にすべて答えても、鐘の印が消えない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2189]
+  internal:
+    by: [totosuki]
+    refs: [2194]
+
+v1.179:
+  date: 2027-01-01
+  summary: Mermaid の図を表示できるように
+  added:
+    - text: 会話やファイルの Mermaid のフローチャートとシーケンス図を、図として見られるようになりました。元の文への切り替えや拡大、PNG での保存もできます。
+      in: [Gasho Canary]
+      by: [totosuki]
+      refs: [1278]
+
 v1.178:
   date: 2027-01-01
   summary: バージョン番号のみの更新（内容は 1.177 と同じ）

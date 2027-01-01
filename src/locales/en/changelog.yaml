@@ -238,6 +238,15 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  作業中と確認待ちの子を、開いていなくても司令塔のタブのすぐ右にアイコンで並べるようにしました。4 つ以上あるときは残りを数でまとめ、押すと一覧を確認できます。: Child agents that are working or waiting for confirmation now appear as icons right next to the orchestrator tab, even if you haven’t opened them. With four or more, the rest are grouped into a count that you can click to see a list.
+  会話の画面で見えている付近の行だけを組み立てるようにして、長い会話のスクロールを軽くしました。: Scrolling long conversations is now smoother because only the rows in and near the visible area are built.
+  gasho-daemon worktree remove などで消した、未登録のリポジトリの worktree がサイドバーに残る問題を修正しました。: Fixed worktrees of unregistered repositories staying in the sidebar after being removed with gasho-daemon worktree remove or in other ways outside the app.
+  ログアウトしたアカウントを使っていたセッションを、既定のアカウントに切り替えられない問題を修正しました。: Fixed being unable to switch a session to the default account after logging out of the account it was using.
+  gasho-daemon を二重に起動すると、2 つ目が終了する前に Codex のセッションの記録を読み書きすることがある問題を修正しました。: Fixed a second gasho-daemon instance being able to read and write Codex session records before it exited.
+  画像のある会話が、working server につなぎ直したあと、いちばん下からずれることがある問題を修正しました。: Fixed conversations with images sometimes moving away from the bottom after reconnecting to the working server.
+  1 行の入力欄で、長い文が折り返して枠からはみ出す問題を修正しました。カーソルの位置に合わせて横にスクロールします。: Fixed long text wrapping and overflowing single-line input fields. The text now scrolls horizontally to follow the cursor.
+  GNOME で通知が増えたり、最初の通知を押したりすると、Gasho の通知がすべて消える問題を修正しました。: Fixed all Gasho notifications disappearing on GNOME when notifications piled up or when you clicked the first one.
+  本体に取り込んだプラグインを入れたままだと、カードに一覧にないとだけ表示される問題を修正しました。本体に取り込んだので外すよう案内します。: Fixed cards for plugins now built into Gasho only saying they weren’t in the plugin list. They now explain that the plugin is built in and should be removed.
   Reaction が起動したセッションを、ワークツリーごとに 1 つの「Reaction」タブにまとめました。タブの中で実行を選んで切り替えられます。: Sessions started by Reactions are now grouped into a single “Reaction” tab in each worktree, where you can switch between runs.
   Jupyter Notebook（.ipynb）を、Markdown・コード・実行結果のセルごとに見られるようになりました。テキスト表示にも切り替えられます。: Jupyter Notebooks (.ipynb) can now be viewed cell by cell, with Markdown, code, and output. You can also switch to a text view.
   ページ形式の会話でも、返答の最後が画面の外にあるときは、下へ移動するボタンが出るようになりました。: In the paged conversation view, a button to scroll down now appears when the end of a reply is off screen.

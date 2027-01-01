@@ -2,9 +2,58 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.184:
+  date: 2027-01-02
+  summary: Claude Code が返答用のツールをすぐ使えるように
+  added:
+    - text: Claude Code が、図や手順を表示する Gasho の返答用ツールを、ToolSearch で読み込まずにはじめから使えるようになりました。
+      in: [daemon]
+      by: [4rna-y]
+      refs: [2227]
+  internal:
+    by: [4rna-y]
+    refs: [2164]
+
 v1.183:
   date: 2027-01-01
   summary: バージョン番号のみの更新（内容は 1.182 と同じ）
+  added:
+    - text: 返答の中の動くカード（G2RUSL）で、立体を描けるようになりました。ドラッグで向きを変えられ、スライダーなどの操作や時間に合わせて形や位置も変化します。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [1460]
+    - text: オーケストレーションのコードレビューで出た指摘を、実装した子のセッションに送り返して直させられるようになりました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [2210]
+    - text: 左の一覧の worktree に「エラー」が出ているとき、理由を確認して該当のセッションを開けるようになりました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2183]
+  fixed:
+    - text: 左の一覧の worktree に、親のある子のセッションや確認済みのセッションの「エラー」が残り続ける問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2183]
+    - text: 子のセッションの会話を右のパネルで見ても、通知が既読にならない問題を修正しました。
+      in: [アプリ]
+      by: [yu1sh]
+      refs: [2208]
+    - text: 同じ Claude Code のアカウントが一覧に 2 行以上表示されている場合に、使っているセッションごと 1 行にまとめるようにしました。
+      in: [daemon]
+      by: [4rna-y]
+      refs: [2156]
+    - text: gasho-daemon session send などで Claude Code の子に送った「!」の文が、シェルのコマンドとして実行される問題を修正しました。
+      in: [daemon]
+      by: [yu1sh]
+      refs: [2210]
+    - text: Linux の Viewer で音の機器が応じなくなっても、再生を止めれば待つのをやめるように修正しました。5 秒間応じない場合は、そのことを画面に表示します。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [2212]
+  internal:
+    by: [4rna-y, yu1sh]
+    refs: [1767, 2119, 2163]
 
 v1.182:
   date: 2027-01-01

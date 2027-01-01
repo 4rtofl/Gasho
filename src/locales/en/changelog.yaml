@@ -6,6 +6,7 @@
 # The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
 
 summaries:
+  Claude Code が返答用のツールをすぐ使えるように: Let Claude Code use reply tools without searching first
   バージョン番号のみの更新（内容は 1.182 と同じ）: Version number only (same as 1.182)
   バージョン番号のみの更新（内容は 1.181 と同じ）: Version number only (same as 1.181)
   言語の設定を独立した項目に: Give language settings their own section
@@ -243,6 +244,15 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  Claude Code が、図や手順を表示する Gasho の返答用ツールを、ToolSearch で読み込まずにはじめから使えるようになりました。: Claude Code can now use Gasho’s reply tools for showing diagrams and steps right from the start, without loading them through ToolSearch.
+  返答の中の動くカード（G2RUSL）で、立体を描けるようになりました。ドラッグで向きを変えられ、スライダーなどの操作や時間に合わせて形や位置も変化します。: Interactive cards (G2RUSL) in replies can now show 3D scenes. You can drag to rotate them, and shapes and positions can change over time or in response to sliders and other controls.
+  オーケストレーションのコードレビューで出た指摘を、実装した子のセッションに送り返して直させられるようになりました。: During orchestration, code review findings can now be sent back to the child session that wrote the code so it can fix them.
+  左の一覧の worktree に「エラー」が出ているとき、理由を確認して該当のセッションを開けるようになりました。: When a worktree in the left sidebar shows “Error”, you can now check the reason and open the affected session.
+  左の一覧の worktree に、親のある子のセッションや確認済みのセッションの「エラー」が残り続ける問題を修正しました。: Fixed “Error” staying on a worktree in the left sidebar for child sessions that still had a parent, or for sessions you had already checked.
+  子のセッションの会話を右のパネルで見ても、通知が既読にならない問題を修正しました。: Fixed notifications not being marked as read when you viewed a child session’s conversation in the right panel.
+  同じ Claude Code のアカウントが一覧に 2 行以上表示されている場合に、使っているセッションごと 1 行にまとめるようにしました。: Fixed the same Claude Code account appearing on more than one row. The rows are now merged into one, along with the sessions that use them.
+  gasho-daemon session send などで Claude Code の子に送った「!」の文が、シェルのコマンドとして実行される問題を修正しました。: Fixed “!” messages sent to Claude Code child agents, such as with gasho-daemon session send, being run as shell commands.
+  Linux の Viewer で音の機器が応じなくなっても、再生を止めれば待つのをやめるように修正しました。5 秒間応じない場合は、そのことを画面に表示します。: Fixed the Viewer on Linux so that stopping playback now ends the wait for an unresponsive audio device. A message also appears if the device doesn’t respond for 5 seconds.
   設定の左の一覧に「言語」の項目を新しく設け、言語の設定を「表示」から移しました。: Language settings have moved from “Appearance” to a new “Language” section in the Settings sidebar.
   設定の「モデルの特徴」の一覧で、主なモデル以外を「その他のモデル」にまとめて折りたためるようにしました。: In the model traits list in Settings, models other than the main ones are now collapsed under “Other models”.
   入力欄のツールのメニューを名前だけの表示にし、「回答を簡略化」を区切り線の下に移しました。: The tools menu in the message input now shows only tool names, and the option to simplify answers has moved below the divider.

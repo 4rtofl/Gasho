@@ -6,6 +6,11 @@
 # The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
 
 summaries:
+  Windows でも Daemon とサーバーを動かせるように: Run gasho-daemon and gasho-hub on Windows
+  ハードウェアモニタを追加: Add a hardware monitor for working servers
+  直接接続で使う機能の準備: Prepare terminals and updates for direct connections
+  端末の画面を設定に移し、1 台 1 行に: Move machines into Settings, with one row per machine
+  SSH でマシンを足して始められるように: Get started by adding machines over SSH
   Claude Code が返答用のツールをすぐ使えるように: Let Claude Code use reply tools without searching first
   バージョン番号のみの更新（内容は 1.182 と同じ）: Version number only (same as 1.182)
   バージョン番号のみの更新（内容は 1.181 と同じ）: Version number only (same as 1.181)
@@ -244,6 +249,13 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  gasho-daemon と gasho-hub が Windows（x64）に対応し、WSL を使わずに動かせるようになりました。: gasho-daemon and gasho-hub now support Windows (x64) and run without WSL.
+  /tmp が noexec のマシンで、gasho-hub の install.sh によるインストールができない問題を修正しました。: Fixed gasho-hub failing to install with install.sh on machines where /tmp is mounted noexec.
+  設定に「モニタ」を追加しました。選んだ working server の CPU・メモリ・GPU・ディスク・ネットワークについて、今の値と 5 分間の推移を確認できます。: Added “Monitor” to Settings. You can check current CPU, memory, GPU, disk, and network readings for a selected working server, along with the last 5 minutes of history.
+  gasho-daemon に直接つないでいるときも、ターミナルを開いたり、画面から gasho-daemon を更新したりできるようになりました。: You can now open terminals and update gasho-daemon from the app while connected to it directly.
+  サーバーセットアップで Tailscale のアドレスのマシンを中継サーバーに選ぶと、設定ファイルを直すまで接続できない問題を修正しました。: Fixed an issue in server setup where choosing a machine with a Tailscale address as the relay server required editing a config file before you could connect.
+  端末の画面を設定の「端末」に移し、マシンを 1 台 1 行で表示するようにしました。行を押すと、版の確認やソフトの導入、ログインなどをまとめて操作できます。: The machines screen has moved to “Machines” in Settings, with one row per machine. Select a row to check versions, install software, sign in, and more in one place.
+  初めて開いたときのサーバーセットアップで、SSH でマシンを追加して使い始められるようになりました。gasho-hub と gasho-daemon の導入からアプリの登録、エージェントや Git などの導入とログインまで進められます。: On first launch, you can now use server setup to add machines over SSH. It guides you through installing gasho-hub and gasho-daemon, registering the app, and installing and signing in to agents, Git, and other tools.
   Claude Code が、図や手順を表示する Gasho の返答用ツールを、ToolSearch で読み込まずにはじめから使えるようになりました。: Claude Code can now use Gasho’s reply tools for showing diagrams and steps right from the start, without loading them through ToolSearch.
   返答の中の動くカード（G2RUSL）で、立体を描けるようになりました。ドラッグで向きを変えられ、スライダーなどの操作や時間に合わせて形や位置も変化します。: Interactive cards (G2RUSL) in replies can now show 3D scenes. You can drag to rotate them, and shapes and positions can change over time or in response to sliders and other controls.
   オーケストレーションのコードレビューで出た指摘を、実装した子のセッションに送り返して直させられるようになりました。: During orchestration, code review findings can now be sent back to the child session that wrote the code so it can fix them.

@@ -2,6 +2,67 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.189:
+  date: 2027-01-02
+  summary: Windows でも Daemon とサーバーを動かせるように
+  major: true
+  added:
+    - text: gasho-daemon と gasho-hub が Windows（x64）に対応し、WSL を使わずに動かせるようになりました。
+      in: [daemon, サーバー]
+      by: [4rna-y]
+      refs: [1565]
+  fixed:
+    - text: /tmp が noexec のマシンで、gasho-hub の install.sh によるインストールができない問題を修正しました。
+      in: [サーバー]
+      by: [4rna-y]
+      refs: [1565]
+
+v1.188:
+  date: 2027-01-02
+  summary: ハードウェアモニタを追加
+  added:
+    - text: 設定に「モニタ」を追加しました。選んだ working server の CPU・メモリ・GPU・ディスク・ネットワークについて、今の値と 5 分間の推移を確認できます。
+      in: [Gasho Canary, サーバー, daemon]
+      by: [4rna-y]
+      refs: [2234]
+    - text: gasho-daemon に直接つないでいるときも、ターミナルを開いたり、画面から gasho-daemon を更新したりできるようになりました。
+      in: [Gasho Canary, daemon]
+      by: [4rna-y]
+      refs: [2244]
+  fixed:
+    - text: サーバーセットアップで Tailscale のアドレスのマシンを中継サーバーに選ぶと、設定ファイルを直すまで接続できない問題を修正しました。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [2245]
+
+v1.187:
+  date: 2027-01-02
+  summary: 直接接続で使う機能の準備
+  internal:
+    by: [4rna-y]
+    refs: [2244]
+
+v1.186:
+  date: 2027-01-02
+  summary: 端末の画面を設定に移し、1 台 1 行に
+  added:
+    - text: 端末の画面を設定の「端末」に移し、マシンを 1 台 1 行で表示するようにしました。行を押すと、版の確認やソフトの導入、ログインなどをまとめて操作できます。
+      in: [Gasho Canary, サーバー, daemon, Senju]
+      by: [4rna-y]
+      refs: [2165]
+
+v1.185:
+  date: 2027-01-02
+  summary: SSH でマシンを足して始められるように
+  added:
+    - text: 初めて開いたときのサーバーセットアップで、SSH でマシンを追加して使い始められるようになりました。gasho-hub と gasho-daemon の導入からアプリの登録、エージェントや Git などの導入とログインまで進められます。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [2166]
+  internal:
+    by: [4rna-y]
+    refs: [2165]
+
 v1.184:
   date: 2027-01-02
   summary: Claude Code が返答用のツールをすぐ使えるように

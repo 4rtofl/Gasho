@@ -2,6 +2,33 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+v1.192:
+  date: 2027-01-02
+  summary: 実行ログをファイルに残すように
+  added:
+    - text: 不具合を調べられるように、Gasho Canary、gasho-hub、gasho-daemon、gasho-senju の実行ログをファイルに残し、圧縮して 30 日で消すようにしました。Senju の操作の記録では、入力した文を残さず文字数に置き換えます。
+      in: [Gasho Canary, サーバー, daemon, Senju]
+      by: [4rna-y]
+      refs: [2232]
+
+v1.191:
+  date: 2027-01-02
+  summary: Gasho Canary をパッケージで入れられるように
+  added:
+    - text: Gasho Canary を、Mac では dmg や Homebrew、Linux では AppImage、apt、dnf、pacman、Homebrew で入れられるようになりました。gasho-daemon も同梱しているので、別に入れる必要はありません。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [2168]
+
+v1.190:
+  date: 2027-01-02
+  summary: 1 台だけで使い始めるクイックセットアップを追加
+  added:
+    - text: Mac と Linux で初めて開いたときに、クイックセットアップを選べるようになりました。登録コードやアドレスを入力せずに、そのマシン 1 台だけで使い始められます。
+      in: [Gasho Canary]
+      by: [4rna-y]
+      refs: [2167]
+
 v1.189:
   date: 2027-01-02
   summary: Windows でも Daemon とサーバーを動かせるように

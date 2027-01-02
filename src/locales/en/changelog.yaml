@@ -6,6 +6,9 @@
 # The versions, dates, authors, and Issues are only there. A summary has up to 64 characters.
 
 summaries:
+  実行ログをファイルに残すように: Save runtime logs to files
+  Gasho Canary をパッケージで入れられるように: Install Gasho Canary from dmg and Linux packages
+  1 台だけで使い始めるクイックセットアップを追加: Add quick setup for getting started on a single machine
   Windows でも Daemon とサーバーを動かせるように: Run gasho-daemon and gasho-hub on Windows
   ハードウェアモニタを追加: Add a hardware monitor for working servers
   直接接続で使う機能の準備: Prepare terminals and updates for direct connections
@@ -249,6 +252,9 @@ summaries:
   最初の公開。起動したセッションにブラウザーから入力できる: "First release: send input from a browser to started sessions"
 
 changes:
+  不具合を調べられるように、Gasho Canary、gasho-hub、gasho-daemon、gasho-senju の実行ログをファイルに残し、圧縮して 30 日で消すようにしました。Senju の操作の記録では、入力した文を残さず文字数に置き換えます。: To help troubleshoot problems, Gasho Canary, gasho-hub, gasho-daemon, and gasho-senju now save runtime logs to files, which are compressed and deleted after 30 days. Senju’s operation history records only the character count of typed text, not the text itself.
+  Gasho Canary を、Mac では dmg や Homebrew、Linux では AppImage、apt、dnf、pacman、Homebrew で入れられるようになりました。gasho-daemon も同梱しているので、別に入れる必要はありません。: You can now install Gasho Canary on Mac with a dmg or Homebrew, and on Linux with an AppImage, apt, dnf, pacman, or Homebrew. It comes with gasho-daemon, so you don’t need to install it separately.
+  Mac と Linux で初めて開いたときに、クイックセットアップを選べるようになりました。登録コードやアドレスを入力せずに、そのマシン 1 台だけで使い始められます。: You can now choose quick setup on first launch on Mac and Linux. Get started on just that machine without entering a registration code or address.
   gasho-daemon と gasho-hub が Windows（x64）に対応し、WSL を使わずに動かせるようになりました。: gasho-daemon and gasho-hub now support Windows (x64) and run without WSL.
   /tmp が noexec のマシンで、gasho-hub の install.sh によるインストールができない問題を修正しました。: Fixed gasho-hub failing to install with install.sh on machines where /tmp is mounted noexec.
   設定に「モニタ」を追加しました。選んだ working server の CPU・メモリ・GPU・ディスク・ネットワークについて、今の値と 5 分間の推移を確認できます。: Added “Monitor” to Settings. You can check current CPU, memory, GPU, disk, and network readings for a selected working server, along with the last 5 minutes of history.

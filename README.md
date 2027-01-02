@@ -90,12 +90,12 @@ npm run widths        # dist/ のページを Chrome で開き、枠からはみ
 
 ### インストールの手順を確かめるとき
 
-GitHub Actions の「Steps」は、クイックスタート（`docs/getting-started.md`）のコマンドを公開中のインストーラーで上から順に実行し、手順の文のとおりに表示されるかを、Linux と Mac で見ます。実行するのは、手順か検査を変えた PR、毎週月曜、手動の 3 つです。手順 6 は、Mac のアプリが開くことだけを見ます。
+GitHub Actions の「Steps」は、クイックスタート（`docs/getting-started.md`）の「コマンドでインストールする場合」のコマンドを、公開中のインストールスクリプトで上から順に実行し、手順の文のとおりに表示されるかを、Linux と Mac で見ます。実行するのは、手順か検査を変えた PR、毎週月曜、手動の 3 つです。アプリは、Mac で dmg から入れて開くことだけを見ます。
 
 失敗したら、ログの最後のコマンドと、その下の表示を見ます。
 
 - **`✗` の付いた文がある**：Gasho の表示が変わっている。`docs/getting-started.md` を直し、`npm run build` が表示する英語の Docs とダウンロードのページの文も直す
-- **コマンドが途中で止まっている**：インストーラーの不具合か、ダウンロードの失敗。もう一度実行しても止まる場合は、[Gasho.Epic](https://github.com/4rtofl/Gasho.Epic) に Issue を立てる
+- **コマンドが途中で止まっている**：インストールスクリプトの不具合か、ダウンロードの失敗。もう一度実行しても止まる場合は、[Gasho.Epic](https://github.com/4rtofl/Gasho.Epic) に Issue を立てる
 - **「読み取れません」と表示される**：手順の文の書き方が変わっている。`src/steps.ts` の `sayings` に、その書き方を足す
 
 ### ビルド時の処理
@@ -149,13 +149,12 @@ GitHub Actions の「Compare」は、`npm run compare` と `npm run unlisted` �
 
 ### 対応状況が変わったら
 
-次の 3 つは、1 か所を変更すると、ページの文が切り替わるか、直す箇所を `npm run check` と `npm run build` が表示します。
+次の 2 つは、1 か所を変更すると、ページの文が切り替わるか、直す箇所を `npm run check` と `npm run build` が表示します。
 
-| 変わること                                                                                                                         | 変更する箇所                                                                | 残りの箇所                                                                                        |
-| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| 準備中のプラグインがアプリで使えるようになる                                                                                       | `src/components/plugins/catalog.ts` の `issue` を消し、`inApp: true` を書く | ページの文は自動で切り替わる。`docs/plugins.md` と `docs/published-plugins.md` はビルドが表示する |
-| インストーラーを開いたパソコンにもインストールできる（[4rtofl/Gasho.Epic#1190](https://github.com/4rtofl/Gasho.Epic/issues/1190)） | `src/install.ts` の `alone` から、不要になったコマンドを外す                | `download.astro` は型の検査、`docs/getting-started.md` はビルドが表示する                         |
-| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1022](https://github.com/4rtofl/Gasho.Epic/issues/1022)）                          | `src/facts.ts` の `editionName` と `downloads`、`edition.ftl` の文          | ページの文は自動で切り替わる。`docs/` はビルドが表示する                                          |
+| 変わること                                                                                                | 変更する箇所                                                                | 残りの箇所                                                                                        |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 準備中のプラグインがアプリで使えるようになる                                                              | `src/components/plugins/catalog.ts` の `issue` を消し、`inApp: true` を書く | ページの文は自動で切り替わる。`docs/plugins.md` と `docs/published-plugins.md` はビルドが表示する |
+| 正式版の Gasho が配布される（[4rtofl/Gasho.Epic#1022](https://github.com/4rtofl/Gasho.Epic/issues/1022)） | `src/facts.ts` の `editionName` と `downloads`、`edition.ftl` の文          | ページの文は自動で切り替わる。`docs/` はビルドが表示する                                          |
 
 ## サイトの文を編集する
 
@@ -313,7 +312,7 @@ GitHub Actions の「Changelog」（`.github/workflows/changelog.yml`）が、�
 | コマンドが成功したときの表示                                | `download.ftl`・`docs/getting-started.md`                    | Gasho.Hub の `install.sh`・`pair.go` と、Gasho.Daemon の `main.rs`・`setup.rs`         |
 | 外部の通信先                                                | `docs/spec.md`・`how-it-works.astro`                         | Gasho.GPUI・Gasho.Hub・Gasho.Daemon が接続する URL                                     |
 | Claude Code の会話の記録の保存期間 30 日                    | `docs/spec.md`                                               | [Claude Code の設定](https://code.claude.com/docs/ja/settings)の `cleanupPeriodDays`   |
-| LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`               | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.Installer がアプリを登録するアドレス |
+| LAN の外にあるマシンへのインストール手順                    | `docs/hub-setup.md`・`docs/troubleshooting.md`               | Gasho.Hub の `GASHO_ALLOW_NETS` の初期値と、Gasho.GPUI 本体がアプリを登録するアドレス  |
 | 画面操作の記録が 2 つのファイルに分かれること               | `docs/screen.md`・`screen/Left.astro`・`docs/uninstall.md`   | Gasho.Senju の `core/src/record.rs`                                                    |
 | エージェントごとの対応表（1.138）                           | `docs/agents.md`・`agents/Differences.astro`                 | Gasho.Daemon と Gasho.GPUI のコード                                                    |
 | 見本をビルドする Rust のバージョン                          | `.github/workflows/ci.yml`                                   | Gasho.Plugins の `rust-toolchain.toml`                                                 |

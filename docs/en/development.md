@@ -29,7 +29,7 @@ We don’t accept PRs from forks. The rules for members are in [CONTRIBUTING.md]
 | [Gasho.Hub](https://github.com/4rtofl/Gasho.Hub) | The Gasho server (`gasho-hub`) | Go |
 | [Gasho.Web](https://github.com/4rtofl/Gasho.Web) | The old browser version (no longer provided) | TypeScript, Go |
 | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) | The published plugins, and the Rust SDK | TypeScript, Rust |
-| [Gasho.Installer](https://github.com/4rtofl/Gasho.Installer) | The installer | Rust |
+| [Gasho.Installer](https://github.com/4rtofl/Gasho.Installer) | The earlier installer (replaced by the setup in the app) | Rust |
 | [Gasho.Senju](https://github.com/4rtofl/Gasho.Senju) | The program that lets agents control a computer’s screen (`gasho-senju`) | Rust |
 | [Gasho.iOS](https://github.com/4rtofl/Gasho.iOS) | The iOS app (a prototype) | Rust, Swift |
 | [Gasho.Mobile](https://github.com/4rtofl/Gasho.Mobile) | An app made with Kotlin (development is paused) | Kotlin |

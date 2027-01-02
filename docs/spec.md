@@ -63,16 +63,16 @@ Gasho は Claude Code や Codex の公式コマンドをそのまま実行しま
 | 7740 | Gasho サーバーの `gasho-hub` | 以前の URL（7740 番ポート）で登録したマシンやアプリに新しい URL を伝える場合 |
 | 7741 | エージェントを実行するマシンの `gasho-daemon` | 不要（同じマシン内からのみ接続できる） |
 
-外部との通信には HTTPS（443）を使い、インストーラーはインストール先のマシンに SSH（通常は 22）でも接続します。
+外部との通信には HTTPS（443）を使い、アプリは、マシンを追加するときにそのマシンへ SSH（通常は 22）でも接続します。
 
 プロキシを経由する場合、Claude Code の[プロキシの設定](https://code.claude.com/docs/ja/network-config#proxy-configuration)は `~/.claude/settings.json` の `env` に記述します。シェルで `export` した値は Gasho から起動したセッションに引き継がれません。
 
 | 通信先 | 接続元 | 用途 |
 | --- | --- | --- |
-| `gasho.4rtofl.org` | アプリ・インストーラー・Gasho サーバー・`gasho-daemon` | 新しいバージョンの確認とダウンロード |
-| `github.com`・`release-assets.githubusercontent.com` | 上と同じ 4 つ | 配布ファイルのダウンロード |
+| `gasho.4rtofl.org` | アプリ・Gasho サーバー・`gasho-daemon` | 新しいバージョンの確認とダウンロード |
+| `github.com`・`release-assets.githubusercontent.com` | 上と同じ 3 つ | 配布ファイルのダウンロード |
 | `github.com` | エージェントを実行するマシンの `gh` と `git` | リポジトリの clone と push |
-| `claude.ai` | エージェントを実行するマシン | インストーラーによる Claude Code のインストール |
+| `claude.ai` | エージェントを実行するマシン | アプリからの Claude Code のインストール |
 | `api.github.com` | Gasho サーバーと実行先のマシンの `gh` | プラグインの一覧、Issue と PR のカード、自動処理 |
 | `avatars.githubusercontent.com` | アプリ | Issue と PR のカードに表示する作成者のアイコン |
 | 回答に含まれる画像の配信元 | アプリ | 画像の表示 |

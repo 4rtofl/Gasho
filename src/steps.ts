@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 /**
- * `npm run steps`: types the commands of docs/getting-started.md one after another, each in a new terminal, and looks for
+ * `npm run steps`: types the commands with which docs/getting-started.md puts in Gasho one after another, each in a new terminal, and looks for
  * what the page says that they print. All of that is read from the page. Here is only how the page says it, so a
  * sentence that says it in another way stops the check until it is added to `sayings`.
  * It installs Gasho for whoever runs it, so the commands are typed on a runner of GitHub Actions alone
@@ -12,7 +12,7 @@
 
 import { spawnSync } from "node:child_process";
 import { written } from "./languages.ts";
-import { quickStart } from "./quickstart.ts";
+import { byCommand } from "./quickstart.ts";
 
 const types = process.env.GITHUB_ACTIONS === "true";
 
@@ -112,7 +112,7 @@ function type(command: string) {
 
 let typed = 0;
 let looked = 0;
-for (const { heading, typed: commands } of quickStart(written))
+for (const { heading, typed: commands } of byCommand(written))
 	for (const { at, command, after } of commands) {
 		console.log(`\n${heading}（${at}）\n  $ ${command.replaceAll("\n", "\n    ")}`);
 		const sentences = after.split(/。|\n/).map((sentence) => sentence.replace(/^- /, "").trim());

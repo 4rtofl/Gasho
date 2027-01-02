@@ -101,18 +101,22 @@ rm ~/.config/systemd/user/gasho-web.service
 | OS | アプリ | 設定と登録情報 |
 | --- | --- | --- |
 | Mac | 「アプリケーション」の `Gasho Canary.app` | `~/Library/Application Support/gasho/` |
-| Windows | 展開したフォルダー | `%APPDATA%\gasho\` の `gpui-canary.json`・`gpui.json`・`installer.json`・`plugins\` |
-| Linux | 展開したフォルダー（Docs の手順どおりの場合は `~/gasho/`） | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`installer.json`・`plugins/` |
+| Windows | Windows の「設定」の「アプリ」で `Gasho Canary` をアンインストールする | `%APPDATA%\gasho\` の `gpui-canary.json`・`gpui.json`・`installer.json`・`plugins\` |
+| Linux | AppImage はダウンロードしたファイル。deb は `sudo apt remove gasho-canary`、rpm は `sudo dnf remove gasho-canary` | `~/.config/gasho/` の `gpui-canary.json`・`gpui.json`・`installer.json`・`plugins/` |
 
 Windows と Linux では設定フォルダーごと削除せず、表に挙げたファイルだけを削除してください。同じフォルダーに Gasho Senju の登録情報（Linux ではさらに `gasho-daemon` と Gasho サーバーの登録情報、追加アカウントのログイン情報、自動処理）が保存されているためです。手順 4 で `~/.config/gasho/` を削除した Linux マシンには設定は残っていません。
 
-インストーラーを使った場合は次のファイルも削除します。
+Windows では、アプリと一緒にインストールされた `gasho-daemon` も削除されます。セッションのターミナルが動いている間はアンインストールできないので、先にセッションを終了してください。
+
+zip や tar.gz を展開して使っていた場合は、展開したフォルダー（以前の Docs の手順では `~/gasho/`）を削除します。
+
+以前のインストーラー（Gasho Installer）を使った場合は次のファイルも削除します。
 
 - Mac：表のアプリと `~/.local/bin/gasho-gpui`
 - Windows：`%LOCALAPPDATA%\Programs\gasho-gpui\`
 - Linux：`~/.local/share/gasho/gpui/` と `~/.local/bin/gasho-gpui`
 
-Linux ではメニューの項目とアイコンも削除します。
+Linux で deb・rpm 以外を使っていた場合は、メニューの項目とアイコンも削除します。
 
 ```sh
 cd ~/.local/share

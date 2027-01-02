@@ -28,14 +28,5 @@ export const commands = () => ({
 export const block = (parts: string[]) =>
 	parts.join(" ").replace("| sh -s", "|\n  sh -s").replace(" --code", " \\\n  --code");
 /** The app on Linux, from the download to its first start. */
-export const startOnLinux = `sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers
-mkdir -p ~/gasho
-tar -xzf ~/Downloads/${downloads.app.linux.file} -C ~/gasho
-~/gasho/gasho-gpui`;
-
-/**
- * All that puts Gasho on a single machine, in this order, before the app is opened. The installer cannot until
- * 4rtofl/Gasho.Epic#1190: then take out here what it does. The type check names the pages that still tell of that, and
- * the build the lines of docs/getting-started.md.
- */
-export const alone = ["hub", "pair", "daemon", "hooks"] as const satisfies (keyof ReturnType<typeof commands>)[];
+export const startOnLinux = `chmod +x ~/Downloads/${downloads.app.linux.file}
+~/Downloads/${downloads.app.linux.file}`;

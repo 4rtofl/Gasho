@@ -9,40 +9,50 @@ import Choice from "../../components/film/Choice.astro";
 import PageHead from "../../components/PageHead.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import { downloads, editionName } from "../../facts.ts";
-import { alone, block, code, commands, startOnLinux } from "../../install.ts";
+import { block, commands, startOnLinux } from "../../install.ts";
 import { everyLanguage, language, written } from "../../languages.ts";
 import Page from "../../layouts/Page.astro";
 import { html, text } from "../../texts.ts";
 
 export const getStaticPaths = everyLanguage(() => [{ params: {} }]);
 
-const got = (program: keyof typeof downloads, system: "macos" | "windows" | "linux") => {
-	const { file, megabytes } = downloads[program][system];
+const got = (system: "macos" | "windows" | "linux") => {
+	const { file, megabytes } = downloads.app[system];
 	return {
-		href: downloads[program].folder + file,
+		href: downloads.app.folder + file,
 		size: text("download-file", { kind: file.slice(file.indexOf(".") + 1), megabytes }),
 	};
 };
-const files = {
-	macos: { app: got("app", "macos"), installer: got("installer", "macos") },
-	windows: { app: got("app", "windows"), installer: got("installer", "windows") },
-	linux: { app: got("app", "linux"), installer: got("installer", "linux") },
-};
+const files = { macos: got("macos"), windows: got("windows"), linux: got("linux") };
+/** The page of the latest release, which has the deb and the rpm as well: their names have the version in them. */
+const latestRelease = downloads.app.folder.replace("/download/", "");
 /** The app's name in a sentence, where it does not break. */
 const app = editionName.replace(" ", "\u00a0");
 const now = text("edition-now").replace(editionName, app);
 /** A sentence, around the icon that is in it. No text has a line break of its own. */
 const [toRepository, fromRepository] = html("download-first-repository", { icon: "\n" }).split("\n");
 
-const systems = [
+interface System {
+	id: string;
+	name: string;
+	needs: string;
+	here: string;
+	href: string;
+	size: string;
+	open: string;
+	/** Where its other files are, what is typed to open this one, and how the others are installed. */
+	more?: string;
+	command?: string;
+	packages?: string;
+}
+const systems: System[] = [
 	{
 		id: "macos",
 		name: "Mac",
 		needs: text("download-needs-macos"),
 		here: text("download-here-macos"),
 		...files.macos,
-		run: html("download-run-macos", { href: files.macos.installer.href }),
-		put: html("download-put-macos", { app }),
+		open: html("download-open-macos", { app, href: files.macos.href }),
 	},
 	{
 		id: "windows",
@@ -50,8 +60,7 @@ const systems = [
 		needs: text("download-needs-windows"),
 		here: text("download-here-windows"),
 		...files.windows,
-		run: html("download-run-windows", { href: files.windows.installer.href }),
-		put: html("download-put-windows"),
+		open: html("download-open-windows", { app, href: files.windows.href }),
 	},
 	{
 		id: "linux",
@@ -59,38 +68,19 @@ const systems = [
 		needs: text("download-needs-linux"),
 		here: text("download-here-linux"),
 		...files.linux,
-		run: html("download-run-linux", { href: files.linux.installer.href }),
-		put: html("download-put-linux"),
-	},
-];
-/** Those that agents run on, too. */
-const alike = [
-	{
-		id: "macos",
-		git: html("download-ready-macos"),
-		open: html("download-open-macos", { app, href: files.macos.app.href }),
-	},
-	{
-		id: "linux",
-		git: html("download-ready-linux"),
-		open: html("download-open-linux", { href: files.linux.app.href }),
+		open: html("download-open-linux", { href: files.linux.href }),
+		more: html("download-packages", { href: latestRelease }),
 		command: startOnLinux,
+		packages: html("download-open-packages", { app }),
 	},
 ];
-
-/** What is typed on this computer. The type check stops here at what the installer does by itself (install.ts). */
-const typed = (name: (typeof alone)[number]) => block(commands()[name]);
 
 const steps = {
-	ready: text("download-ready"),
-	hub: text("download-hub"),
-	daemon: text("download-daemon"),
-	hooks: text("download-hooks"),
-	connect: text("download-connect"),
+	open: text("download-open"),
+	quick: text("download-quick"),
 	other: text("download-other-ready"),
-	ssh: text("download-ssh"),
-	run: text("download-run"),
-	put: text("download-put"),
+	servers: text("download-servers"),
+	hooks: text("download-hooks"),
 	first: text("download-first"),
 };
 /** The steps of each place, in the order of the sections below. The first is to download the file; the last is the same. */
@@ -98,48 +88,38 @@ const places = [
 	{
 		id: "here",
 		name: text("download-place-here"),
-		button: text("download-app"),
-		file: "app",
-		install: html("download-command"),
-		installs: ["ready", "hub", "daemon", "hooks"],
-		uses: ["connect", "first"],
-		opens: "connect",
+		installs: ["open", "quick", "hooks"],
+		programs: 3,
 	},
 	{
 		id: "there",
 		name: text("download-place-there"),
-		button: text("download-installer"),
-		file: "installer",
-		install: html("download-remote"),
-		installs: ["other", "ssh", "run", "hooks"],
-		uses: ["put", "first"],
-		opens: "run",
+		installs: ["open", "other", "servers", "hooks"],
+		programs: 4,
 	},
 ] as const;
-type Place = (typeof places)[number];
-const number = ({ installs, uses }: Place, step: keyof typeof steps) => [...installs, ...uses].indexOf(step) + 2;
-const count = ({ installs, uses }: Place) => 1 + installs.length + uses.length;
-const [, there] = places;
+/** Where each program is among those on a single machine: the Gasho server is none of them. */
+const alone = [1, 0, 2, 3];
+const count = ({ installs }: (typeof places)[number]) => installs.length + 2;
 
 const programs = [
 	[text("download-program-app"), text("download-program-app-does")],
-	[text("download-program-server"), text("download-program-server-does")],
+	// The app goes to the gasho-daemon of the same machine without it.
+	[text("download-program-server"), text("download-program-server-does"), "there"],
 	["gasho-daemon", text("download-program-daemon-does")],
 	[text("download-program-agent"), text("download-program-agent-does")],
 ] as const;
 
-/** The screens of the installer, as it names them. */
+/** The screens of the setup on other machines, as the app names them. */
 const screens = [
-	["Daemon", html("download-run-daemon", { step: number(there, "ssh") })],
-	["Hub", html("download-run-server")],
-	["Desktop", html("download-run-app")],
-	["Senju", html("download-run-screen")],
+	[text("download-servers-machines"), html("download-servers-machines-does")],
+	[text("download-servers-relay"), html("download-servers-relay-does")],
+	[text("download-servers-software"), html("download-servers-software-does")],
 ] as const;
 const next = [
 	["/docs/troubleshooting/", text("download-next-trouble")],
 	["/docs/terminal/#ターミナルの会話を引き継ぐ", text("download-next-terminal")],
 ] as const;
-const releases = (repository: string) => `https://github.com/4rtofl/${repository}/releases`;
 ---
 
 <Page title={`${text("pages-download")} — Gasho`} description={text("download-about")}>
@@ -149,7 +129,8 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		</PageHead>
 
 		<p class="phone">{text("download-phone")}</p>
-		<div class="panel" id="installer">
+		{/* #installer is of when this was done with Gasho.Installer, and others still link to it. */}
+		<div class="panel" id="there"><span id="installer" />
 			<div class="choices">
 				<div role="radiogroup" aria-label={text("download-system")}>
 					<span>{text("download-system")}</span>
@@ -167,157 +148,111 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 							<p class="way">{text("download-get")}</p>
 							<ol>
 								<li>
-									{systems.map((system) => (
-										<div data-system={system.id}>
-											<a class="button" href={system[place.file].href}>{place.button}</a>
-											<p>{text("download-later", { step: number(place, place.opens) })}</p>
-											<p class="file"><span>{system.needs}</span><small>{system[place.file].size}</small></p>
+									{systems.map(({ id, href, needs, size, more }) => (
+										<div data-system={id}>
+											<a class="button" href={href}>{text("download-app")}</a>
+											<p class="file"><span>{needs}</span><small>{size}</small></p>
+											{more && <p set:html={more} />}
 										</div>
 									))}
 								</li>
 							</ol>
 						</div>
 						<div>
-							<p class="way" set:html={place.install} />
+							<p class="way" set:html={html("download-setup")} />
 							<ol>{place.installs.map((step) => <li><a href={`#${place.id}-${step}`}>{steps[step]}</a></li>)}</ol>
 						</div>
 						<div>
 							<p class="way">{text("download-use")}</p>
-							<ol>{place.uses.map((step) => <li><a href={step === "first" ? "#first" : `#${place.id}-${step}`}>{steps[step]}</a></li>)}</ol>
+							<ol><li><a href="#first">{steps.first}</a></li></ol>
 						</div>
 					</div>
 				))
 			}
 			<div class="parts">
-				<p>{text("download-together", { count: programs.length })}</p>
+				{places.map(({ id, programs }) => <p data-place={id}>{text("download-together", { count: programs })}</p>)}
 				<div class="machines">
 					<div class="machine all">{systems.map(({ id, here }) => <b data-system={id}>{here}</b>)}<span>{text("download-sleep")}</span></div>
 					<div class="machine mine">{systems.map(({ id, here }) => <b data-system={id}>{here}</b>)}</div>
 					<div class="machine other"><b>{text("download-other")}</b><span set:html={html("download-other-needs")} /></div>
-					{programs.map(([name, does], i) => <div class="program" style={`--at: ${i + 1}`}><b>{name}</b><span>{does}</span></div>)}
+					{programs.map(([name, does, place], i) => <div class="program" data-place={place} style={`--all: ${i + 1}; --alone: ${alone[i]}`}><b>{name}</b><span>{does}</span></div>)}
 				</div>
 			</div>
 		</div>
 		<p class="now">{now}{language().id !== written && ` ${text("edition-japanese")}`}</p>
 		<script is:inline>
-			// The visitor's own system, before the first paint. There is no gasho-daemon for Windows.
+			// The visitor's own system, before the first paint.
 			{
 				const input = (value) => document.querySelector(`.choices [value="${value}"]`);
 				const { os } = document.documentElement.dataset;
 				if (os) input(os).checked = true;
-				let moved = false;
-				const place = () => {
-					const only = input("windows").checked;
-					if (only && input("here").checked) {
-						input("there").checked = true;
-						moved = true;
-					} else if (!only && moved) {
-						// Back from Windows, to what was chosen before it.
-						input("here").checked = true;
-						moved = false;
-					}
-					input("here").disabled = only;
-				};
 				// A link to a part that only one of the places has.
-				if (/^#(?:there-|remote$|installer$)/.test(location.hash)) input("there").checked = true;
-				if (/^#(?:here-|command$)/.test(location.hash)) input("here").checked = true;
-				place();
-				document.querySelector(".choices").addEventListener("change", place);
+				if (/^#(?:there|remote$|installer$)/.test(location.hash)) input("there").checked = true;
+				if (/^#(?:here-|quick$)/.test(location.hash)) input("here").checked = true;
 			}
 		</script>
 
-		<section id="command" data-place="here">
-			<SectionHead><Fragment set:html={html("download-command")} /></SectionHead>
-			<ol>
-				<li id="here-ready">
-					<h3>{steps.ready}</h3>
-					<div>
-						{alike.map(({ id, git }) => <p data-system={id} set:html={git} />)}
-						<p set:html={html("download-ready-claude")} />
-					</div>
-				</li>
-				<li id="here-hub">
-					<h3>{steps.hub}</h3>
-					<div><p>{text("download-hub-from")}</p><pre tabindex="0"><code>{typed("hub")}</code></pre><p set:html={html("download-hub-done")} /></div>
-				</li>
-				<li id="here-daemon">
-					<h3>{steps.daemon}</h3>
-					<div>
-						<p>{text("download-pair-first")}</p>
-						<pre tabindex="0"><code>{typed("pair")}</code></pre>
-						<p set:html={html("download-pair-text")} />
-						<label class="paste"><span>{text("download-pair-paste")}</span><input name="code" type="text" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
-						<p class="wrong" role="status" data-says={text("download-pair-wrong")}></p>
-						<pre tabindex="0"><code>{typed("daemon").replace(code(), "")}<span class="pasted">{code()}</span></code></pre>
-						<p set:html={html("download-daemon-text")} />
-					</div>
-				</li>
-				<li id="here-hooks">
-					<h3>{steps.hooks}</h3>
-					<div>
-						<pre tabindex="0"><code>{typed("hooks")}</code></pre>
-						<p set:html={html("download-hooks-text")} />
-					</div>
-				</li>
-			</ol>
-		</section>
-
-		<section id="remote" data-place="there">
-			<SectionHead><Fragment set:html={html("download-remote")} /></SectionHead>
-			<ol>
-				<li id="there-other">
-					<h3>{steps.other}</h3>
-					<div>
-						<p set:html={html("download-other-ready-more")} />
-						<p set:html={html("download-other-ready-claude")} />
-						<p set:html={html("download-other-ready-sleep")} />
-						<p set:html={html("download-other-ready-vps")} />
-					</div>
-				</li>
-				<li id="there-ssh">
-					<h3>{steps.ssh}</h3>
-					<div>
-						<pre tabindex="0"><code>{`ssh ${text("download-ssh-who")}`}</code></pre>
-						<p set:html={html("download-ssh-text")} />
-					</div>
-				</li>
-				<li id="there-run">
-					<h3>{steps.run}</h3>
-					<div>
-						{systems.map(({ id, run }) => <p data-system={id} set:html={run} />)}
-						<dl>{screens.map(([name, does]) => <div><dt>{name}</dt><dd set:html={does} /></div>)}</dl>
-					</div>
-				</li>
-				<li id="there-hooks">
-					<h3>{steps.hooks}</h3>
-					<div>
-						<p set:html={html("download-other-hooks")} />
-						<pre tabindex="0"><code>{block(commands().hooks)}</code></pre>
-						<p set:html={html("download-hooks-text")} />
-					</div>
-				</li>
-			</ol>
-		</section>
+		{places.map((place) => (
+			<section id={place.id === "here" ? "quick" : "remote"} data-place={place.id}>
+				<SectionHead><Fragment set:html={html("download-setup")} /></SectionHead>
+				<ol>
+					<li id={`${place.id}-open`}>
+						<h3>{steps.open}</h3>
+						<div>
+							{systems.map(({ id, open, command, packages }) => (
+								<div data-system={id}>
+									<p set:html={open} />
+									{command && <pre tabindex="0"><code>{command}</code></pre>}
+									{packages && <p set:html={packages} />}
+								</div>
+							))}
+						</div>
+					</li>
+					{place.id === "here" && (
+						<li id="here-quick">
+							<h3>{steps.quick}</h3>
+							<div>
+								<p>{text("download-quick-choose")}</p>
+								<p>{text("download-quick-agent")}</p>
+								<p>{text("download-quick-open")}</p>
+								<p>{text("download-quick-more")}</p>
+							</div>
+						</li>
+					)}
+					{place.id === "there" && (
+						<Fragment><li id="there-other">
+							<h3>{steps.other}</h3>
+							<div>
+								<p set:html={html("download-other-ready-ssh")} />
+								<p set:html={html("download-other-ready-sleep")} />
+								<p set:html={html("download-other-ready-vps")} />
+							</div>
+						</li>
+						<li id="there-servers">
+							<h3>{steps.servers}</h3>
+							<div>
+								<p>{text("download-servers-choose")}</p>
+								<dl>{screens.map(([name, does]) => <div><dt>{name}</dt><dd set:html={does} /></div>)}</dl>
+								<p>{text("download-servers-connected")}</p>
+								<p>{text("download-servers-have")}</p>
+							</div>
+						</li></Fragment>
+					)}
+					<li id={`${place.id}-hooks`}>
+						<h3>{steps.hooks}</h3>
+						<div>
+							<p set:html={place.id === "here" ? html("download-hooks-open") : html("download-other-hooks")} />
+							<pre tabindex="0"><code>{block(commands().hooks)}</code></pre>
+							<p set:html={html("download-hooks-text")} />
+						</div>
+					</li>
+				</ol>
+			</section>
+		))}
 
 		<section id="use">
 			<SectionHead>{text("download-use")}</SectionHead>
 			<ol>
-				<li id="here-connect" data-place="here">
-					<h3>{steps.connect}</h3>
-					<div>
-						{alike.map(({ id, open, command }) => <div data-system={id}><p set:html={open} />{command && <pre tabindex="0"><code>{command}</code></pre>}</div>)}
-						<p>{text("download-connect-again")}</p>
-						<pre tabindex="0"><code>{typed("pair")}</code></pre>
-						<p>{text("download-connect-code")}</p>
-					</div>
-				</li>
-				<li id="there-put" data-place="there">
-					<h3>{steps.put}</h3>
-					<div>
-						{systems.map(({ id, put }) => <p data-system={id} set:html={put} />)}
-						<p>{text("download-put-connected")}</p>
-					</div>
-				</li>
 				<li id="first">
 					<h3>{steps.first}</h3>
 					<div>
@@ -334,33 +269,12 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 			<a data-place="there" href="/docs/hub-setup/#tailscale-で接続する">{text("download-next-away")}</a>
 		</div>
 		<div class="older" id="files">
-			<span data-place="there">{systems.map(({ id, app }) => <a data-system={id} href={app.href}>{text("download-only-app")}</a>)}</span>
-			<a href={releases("Gasho.GPUI")}>{text("download-old-app")}</a>
-			<a data-place="there" href={releases("Gasho.Installer")}>{text("download-old-installer")}</a>
+			<a href="/docs/#コマンドでインストールする場合">{text("download-by-command")}</a>
+			<a href="https://github.com/4rtofl/Gasho.GPUI/releases">{text("download-old-app")}</a>
 		</div>
 	</div>
 	<Copy />
 </Page>
-
-<script>
-	const field = document.querySelector<HTMLInputElement>(".paste input");
-	const pasted = document.querySelector<HTMLElement>(".pasted");
-	const wrong = document.querySelector<HTMLElement>(".wrong");
-	if (field && pasted && wrong) {
-		const empty = pasted.textContent;
-		const read = (typing: boolean) => {
-			// A Japanese keyboard types letters of full width.
-			const code = field.value.normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
-			const whole = code.length === 8;
-			pasted.textContent = whole ? `${code.slice(0, 4)}-${code.slice(4)}` : empty;
-			pasted.classList.toggle("filled", whole);
-			if (whole || field.value === "") wrong.textContent = "";
-			else if (!typing) wrong.textContent = wrong.dataset.says ?? "";
-		};
-		field.addEventListener("input", (event) => read(!(event instanceof InputEvent && event.inputType === "insertFromPaste")));
-		field.addEventListener("change", () => read(false));
-	}
-</script>
 
 <style>
 	.download {
@@ -377,9 +291,12 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		display: none;
 	}
 
-	.panel {
+	.panel,
+	.panel > span {
 		/* A link to it shows the heading of the page, too. */
 		scroll-margin-top: 272px;
+	}
+	.panel {
 		border: 1px solid var(--rule-strong);
 		border-radius: 14px;
 		background: var(--inset);
@@ -485,6 +402,9 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		gap: 0 var(--gap);
 		padding: 14px var(--around) 0;
 	}
+	.download:has([value="here"]:checked) .machines {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
 	.machine {
 		display: flex;
 		flex-wrap: wrap;
@@ -515,6 +435,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		visibility: hidden;
 	}
 	.program {
+		--at: var(--all);
 		position: relative;
 		z-index: 1;
 		grid-row: 1;
@@ -526,6 +447,9 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		background: var(--inset);
 		font-size: 13px;
 		line-height: 1.65;
+	}
+	.download:has([value="here"]:checked) .program {
+		--at: var(--alone);
 	}
 	.program b {
 		display: block;
@@ -608,6 +532,13 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		font-size: 15px;
 		line-height: 1.8;
 	}
+	/* The path of a package is wider than a narrow phone. */
+	li > div > div > p :global(code) {
+		overflow-wrap: anywhere;
+	}
+	li > div > div > p :global(code > .one-word) {
+		white-space: normal;
+	}
 	li > div > div {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -615,7 +546,7 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 	}
 	dl div {
 		display: grid;
-		grid-template-columns: 104px minmax(0, 1fr);
+		grid-template-columns: 136px minmax(0, 1fr);
 		gap: 0 12px;
 		padding: 9px 0;
 		border-top: 1px solid var(--rule);
@@ -627,36 +558,6 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		font-weight: 600;
 	}
 
-	.paste {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 14px;
-	}
-	.paste input {
-		width: 13ch;
-		padding: 7px 12px;
-		border: 1px solid var(--rule-strong);
-		border-radius: 8px;
-		background: var(--paper);
-		color: var(--ink);
-		font: 500 15px / 1.5 var(--mono);
-		text-transform: uppercase;
-	}
-	.paste input::placeholder {
-		color: var(--ink-soft);
-		opacity: 0.55;
-	}
-	.wrong:empty {
-		position: absolute;
-	}
-	.pasted {
-		color: var(--ink-soft);
-	}
-	.filled {
-		color: var(--ink);
-		font-weight: 650;
-	}
 	.next,
 	.older {
 		display: flex;
@@ -733,6 +634,10 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 			gap: var(--gap) 0;
 			padding: 12px var(--around);
 		}
+		.download:has([value="here"]:checked) .machines {
+			grid-template-rows: repeat(3, auto);
+			grid-template-columns: minmax(0, 1fr);
+		}
 		.machine {
 			grid-row: 2 / -1;
 			grid-column: 1;
@@ -782,9 +687,6 @@ const releases = (repository: string) => `https://github.com/4rtofl/${repository
 		pre {
 			white-space: pre-wrap;
 			overflow-wrap: anywhere;
-		}
-		.pasted {
-			white-space: nowrap;
 		}
 		dl div {
 			grid-template-columns: minmax(0, 1fr);

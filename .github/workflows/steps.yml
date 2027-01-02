@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
-# クイックスタート（docs/getting-started.md）のコマンドを、公開中のインストーラーで上から順に実行し、手順の文のとおりに
-# 表示されるかを、Linux と Mac で見る（src/steps.ts）。インストーラーの表示は Gasho の更新で変わるので、週に 1 回も実行する
+# クイックスタート（docs/getting-started.md）のコマンドを、公開中のスクリプトで上から順に実行し、手順の文のとおりに
+# 表示されるかを、Linux と Mac で見る（src/steps.ts）。スクリプトの表示は Gasho の更新で変わるので、週に 1 回も実行する
 name: Steps
 
 on:
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      # 手順 2 の用意。git は runner にある。ログインはしない（gasho-daemon の一覧は、claude があるかだけを見る）
+      # 「コマンドでインストールする場合」の手順 1 の用意。git は runner にある。ログインはしない（gasho-daemon の一覧は、claude があるかだけを見る）
       - run: |
           sudo env "PATH=$PATH" npm install --global --prefix /usr/local @anthropic-ai/claude-code
           /usr/local/bin/claude --version
@@ -69,11 +69,13 @@ jobs:
           sudo hostname mac.local
           hostname
       - run: npm run steps
-      # 手順 1 と 6 の Mac のアプリ。公証を受けていて、開くと動き続けることを見る
+      # 手順 1 と 2 の Mac のアプリ。公証を受けていて、開くと動き続けることを見る
       - if: runner.os == 'macOS'
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/app.zip" "$(grep -oE 'https://github\.com/[^)]+darwin-arm64\.zip' docs/getting-started.md | head -1)"
-          ditto -x -k "$RUNNER_TEMP/app.zip" /Applications
+          curl -fsSL -o "$RUNNER_TEMP/app.dmg" "$(grep -oE 'https://github\.com/[^)]+darwin-arm64\.dmg' docs/getting-started.md | head -1)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/app" "$RUNNER_TEMP/app.dmg"
+          ditto "$RUNNER_TEMP/app/Gasho Canary.app" "/Applications/Gasho Canary.app"
+          hdiutil detach "$RUNNER_TEMP/app"
           app="/Applications/Gasho Canary.app"
           spctl --assess --type execute --verbose "$app"
           open "$app"

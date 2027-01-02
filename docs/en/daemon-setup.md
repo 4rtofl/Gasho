@@ -14,7 +14,22 @@ It runs on macOS (Apple silicon) and Linux (x86_64). In the app, a machine with 
 
 ## Add a machine
 
-Set up your first machine with the [Quickstart](getting-started.md) or the [installer](https://gasho.app/en/download/#installer). From the second machine on, follow these steps in order.
+Set up your first machine with the [Quickstart](getting-started.md) or the [server setup](https://gasho.app/en/download/#there). From the second machine on, add them in the app. It connects over SSH, installs `gasho-daemon`, and registers it.
+
+1. In the app, open “Devices (端末)” in “Settings (設定)”, and click “Add a machine (マシンを追加する)”
+2. Enter a “Display name (表示名)”, and `<user>@<address>` under “Host name (ホスト名)”. If the port isn’t 22, set it in “Advanced settings (詳細設定)”
+3. If you haven’t connected to the machine before, check the fingerprint you see. If you’re asked for a password, enter it
+4. Install the agents you use on the machine you added, and [log in to them](#log-in-to-the-agents)
+5. On the machine you added, run `gasho-daemon hooks install` to [get permission requests and notifications in the app](#get-permission-requests-and-notifications-in-the-app)
+6. In the app, click “Add repository (リポジトリを追加)” <!-- icon: folder-plus -->and choose a repository on the machine you added. If there’s none yet, get one with “Clone from GitHub… (GitHub から clone…)”, which needs the [GitHub CLI](#check-the-setup) on that machine
+
+- You can add macOS and Linux machines over SSH. A Linux machine also needs curl
+- If you started with the quick setup, first set up a Gasho server with “Server setup (サーバーセットアップ)” in “Devices (端末)”
+- For a VPS or another machine outside the LAN, first do steps 1 to 3 of [Connect with Tailscale](hub-setup.md#connect-with-tailscale), and add it with the Tailscale address you see there
+
+### Add it with commands
+
+You can also register a machine from its own terminal.
 
 1. On the machine you’re adding, install git, curl, and the agents you use, and [log in to the agents](#log-in-to-the-agents)
 2. On the Gasho server’s machine, run `gasho-hub pair` to get a registration code (valid for 10 minutes)
@@ -39,17 +54,9 @@ Once it’s registered, `gasho-daemon` starts in the background. After you resta
 - On Linux, run `loginctl enable-linger` once, and it keeps running while you’re logged out
 - To connect to a public IP address over `http://`, add `--allow-http` to the command in step 3. The traffic [isn’t encrypted](hub-setup.md#urls-for-connecting)
 
-## Use the installer
-
-The [installer](https://gasho.app/en/download/#installer) connects from your computer over `ssh`, and installs `gasho-daemon`, the Gasho server, and the app together.
-
-Open it again later to update everything at once, or to add machines and anything that is missing. Add `<user>@<address>` under “Add a machine (マシンを足す)”, and click “Install (インストール)” under “Daemon”. That does steps 2 and 3 of [Add a machine](#add-a-machine).
-
-If you set up your first machine with commands, add the second one with commands, too. The first time you open the installer, you can’t skip installing the Gasho server.
-
 ### Set up an SSH key
 
-The installer doesn’t support password logins. If `ssh` asks for a password, run these commands in the terminal of your computer to add a key. If you already have a key, skip the first line.
+If you see “Couldn’t connect with an SSH key, and the machine doesn’t allow passwords. (SSH の鍵で接続できず、パスワード認証も許可されていません。)” when you add a machine in the app, or don’t want to enter the password every time, run these commands in the terminal of your computer to add a key. If you already have a key, skip the first line.
 
 ```sh
 ssh-keygen -t ed25519
@@ -66,7 +73,7 @@ type $env:USERPROFILE\.ssh\id_ed25519.pub |
 ```
 
 - If the key has a passphrase, add it to ssh-agent
-- After that, connect once with `ssh <user>@<address>`. The installer can only add machines you’ve connected to before
+- If you connect once with `ssh <user>@<address>`, the setup in the app lists the machine, too
 
 If your VPS provider gave you a key file, write this in `~/.ssh/config` on your computer (`%USERPROFILE%\.ssh\config` on Windows) instead of running the commands above.
 
@@ -77,7 +84,7 @@ Host vps
   IdentityFile ~/.ssh/<key file>
 ```
 
-On Mac and Linux, also run `chmod 600 ~/.ssh/<key file>`. Once you’ve connected with `ssh vps`, you can add `vps` with “+” in the installer. After you set up Tailscale, change `HostName` to the Tailscale address, and connect once more.
+On Mac and Linux, also run `chmod 600 ~/.ssh/<key file>`. Once you’ve connected with `ssh vps`, the setup in the app lists `vps`. After you set up Tailscale, change `HostName` to the Tailscale address, and connect once more.
 
 ## Check the setup
 
@@ -129,7 +136,7 @@ Besides the account that is logged in on the machine, you can add others on the 
 
 ## Update it
 
-It doesn’t update by itself. When a new version is out, it’s shown on the “Devices (端末)” screen of the app. Click “Update all (すべて更新)”, or update it from “…” to the right of the machine. You can also update it with the [installer](#use-the-installer) or in the terminal. “Update all (すべて更新)” doesn’t include the app, which you [update separately](usage.md#update-the-app).
+It doesn’t update by itself. When a new version is out, it’s shown on the “Devices (端末)” screen of the app. Click “Update all (すべて更新)”, or update it from “…” to the right of the machine. You can also update it in the terminal. “Update all (すべて更新)” doesn’t include the app, which you [update separately](usage.md#update-the-app).
 
 ```sh
 # Update to the latest version

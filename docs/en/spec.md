@@ -65,16 +65,16 @@ Use these lists to set up a firewall, or to apply for permission at work.
 | 7740 | `gasho-hub` on the Gasho server | When machines or apps registered with the old URL (port 7740) need to get the new one |
 | 7741 | `gasho-daemon` on the machine that runs the agents | Never (only the same machine can connect to it) |
 
-Connections to the outside use HTTPS (443). The installer also connects over SSH (usually port 22) to the machine you’re installing on.
+Connections to the outside use HTTPS (443). When you add a machine, the app also connects to it over SSH (usually port 22).
 
 If you connect through a proxy, write the [proxy settings of Claude Code](https://code.claude.com/docs/en/network-config#proxy-configuration) under `env` in `~/.claude/settings.json`. Values you `export` in your shell don’t reach sessions started by Gasho.
 
 | Connects to | From | What for |
 | --- | --- | --- |
-| `gasho.4rtofl.org` | The app, the installer, the Gasho server, `gasho-daemon` | Checking for new versions, and downloading them |
-| `github.com`, `release-assets.githubusercontent.com` | The same four | Downloading files |
+| `gasho.4rtofl.org` | The app, the Gasho server, `gasho-daemon` | Checking for new versions, and downloading them |
+| `github.com`, `release-assets.githubusercontent.com` | The same three | Downloading files |
 | `github.com` | `gh` and `git` on the machine that runs the agents | Cloning and pushing repositories |
-| `claude.ai` | The machine that runs the agents | Installing Claude Code with the installer |
+| `claude.ai` | The machine that runs the agents | Installing Claude Code from the app |
 | `api.github.com` | The Gasho server, and `gh` on the machine that runs the agents | The list of plugins, the cards of issues and PRs, automations |
 | `avatars.githubusercontent.com` | The app | The author’s picture on the cards of issues and PRs |
 | The host of an image in a reply | The app | Showing the image |

@@ -122,8 +122,14 @@ app-meeting-copy = Copy Markdown
 
 app-code = Registration code
 app-register = Register
-app-connect = Connect
-app-install = Install
+app-setup-start = Get started
+app-setup-quick = Quick setup
+app-setup-servers = Server setup
+app-setup-have-server = Already have a Gasho server?
+app-setup-add = Add a machine
+app-setup-next = Next
+app-setup-install = Install
+app-setup-open = Open Gasho
 app-add-repository = Add repository
 app-clone = Clone from GitHub…
 app-trust = Trust and start

@@ -12,7 +12,9 @@ It runs on macOS (Apple silicon) and Linux (x86_64). It can be the same machine 
 
 ## Install it
 
-Run this command on the machine that will be the Gasho server. It installs into your home folder, so you don’t need `sudo`. If it’s already installed, this updates it to the latest version.
+With “Server setup (サーバーセットアップ)” in the app, you can install it from your computer over SSH ([steps on the download page](https://gasho.app/en/download/#there)). The app calls it the “Relay server (中継サーバー)”.
+
+To install it with a command, run this on the machine that will be the Gasho server. It installs into your home folder, so you don’t need `sudo`. If it’s already installed, this updates it to the latest version.
 
 ```sh
 curl -fsSL https://gasho.4rtofl.org/hub/install.sh | sh
@@ -30,8 +32,8 @@ On a VPS or another machine outside your LAN, set up Tailscale before you instal
 
 1. Connect that machine and your computer with steps 1 and 2 of [Connect with Tailscale](#connect-with-tailscale)
 2. On that machine, run `tailscale ip -4` to see its Tailscale address
-3. From your computer, connect once with `ssh <user>@<Tailscale address>`. If your provider gave you a key file, [set it up first](daemon-setup.md#set-up-an-ssh-key)
-4. Continue with the [steps on the download page](https://gasho.app/en/download/#installer), and with “+” in the installer, add what you connected to in step 3
+3. If your provider gave you a key file, [set it up first](daemon-setup.md#set-up-an-ssh-key)
+4. Continue with the [steps on the download page](https://gasho.app/en/download/#there). Under “Add a machine (マシンを追加する)” in the app, enter `<user>@<Tailscale address>` as the “Host name (ホスト名)”
 
 ## Register apps and machines
 
@@ -41,8 +43,8 @@ Get a registration code with this command. The code is valid for 10 minutes and 
 gasho-hub pair
 ```
 
-- **App**: Enter the code on the “Register this device (この端末を登録する)” screen, which appears the first time you open the app. If the Gasho server is another machine, also click “Change (変更)” next to “Server (接続先サーバー)” and enter `http://<Gasho server>:7742`
-- **Machine that runs agents**: Use the code in the [steps to add a machine](daemon-setup.md#add-a-machine)
+- **App**: The first time you open the app, click “Get started (始める)”, and choose “Already have a Gasho server? (Gasho サーバーを構築済み？)”. Enter `http://<Gasho server>:7742` under “Relay server address (中継サーバーのアドレス)”, and enter the code on the next screen, “Register this device (この端末を登録する)”. If you installed the server with the server setup, the app is registered automatically
+- **Machine that runs agents**: Use the code in the [steps to add it with commands](daemon-setup.md#add-it-with-commands)
 
 You can also get a registration code with “+” on the “Devices (端末)” screen of an app that is already registered. In the command shown with it, change `localhost` to the Gasho server’s address. When you cancel a registration, that device is disconnected within 30 seconds.
 
@@ -62,7 +64,7 @@ Which URL to use for the app and `gasho-daemon` depends on where you connect fro
 | Where you connect from | URL | What to set up |
 | --- | --- | --- |
 | The same machine as the Gasho server | `http://127.0.0.1:7742` (or `http://localhost:7742`) | Nothing |
-| A LAN you trust, such as at home | `http://<LAN address>:7742` ([how to find it](daemon-setup.md#add-a-machine)) | Nothing |
+| A LAN you trust, such as at home | `http://<LAN address>:7742` ([how to find it](daemon-setup.md#add-it-with-commands)) | Nothing |
 | Away from home, or a VPS (with Tailscale) | `http://<Tailscale address>:7742` | [Connect with Tailscale](#connect-with-tailscale) |
 | Away from home (with HTTPS) | `https://<your host name>` | [Connect with HTTPS](#connect-with-https) |
 
@@ -134,7 +136,7 @@ Do this when, for example, you started on a laptop and want to move the Gasho se
 1. [Install the Gasho server](#install-it) on the new machine
 2. If you connect with Tailscale (such as when you move to a VPS), do steps 1 to 3 of [Connect with Tailscale](#connect-with-tailscale) on the new machine. Write your other settings in `hub.env` again there, too
 3. [Stop the Gasho server](uninstall.md#3-stop-the-gasho-server) on the old machine. Only do step 3 there. Don’t do step 4, “Delete the files”, because it also deletes that machine’s `gasho-daemon` registration, the logins of accounts you added, the repositories you added, and your automations
-4. Run `gasho-hub pair` on the new machine to get a registration code. Quit the app and open it again. When it shows “Can’t connect to the Gasho server (Gasho サーバーにつながりません)”, click “Register again (登録し直す)”. Enter `http://<address of the new machine>:7742` ([how to find it](daemon-setup.md#add-a-machine)) with “Change (変更)” next to “Server (接続先サーバー)”, and register with the code
+4. Run `gasho-hub pair` on the new machine to get a registration code. Quit the app and open it again. When it shows “Can’t connect to the Gasho server (Gasho サーバーにつながりません)”, click “Register again (登録し直す)”. Enter `http://<address of the new machine>:7742` ([how to find it](daemon-setup.md#add-it-with-commands)) with “Change (変更)” next to “Server (接続先サーバー)”, and register with the code
 5. For each machine that runs agents, answer plans waiting for approval, get a new code, and register it again
 
    ```sh

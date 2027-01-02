@@ -171,8 +171,15 @@ app-home-machine = 接続中・セッション { $sessions }
 
 app-code = 登録コード
 app-register = 登録する
-app-connect = 接続する
-app-install = インストール
+# The setup, as the first start of the app goes through it: locales/ja/setup.ftl of Gasho.GPUI.
+app-setup-start = 始める
+app-setup-quick = クイックセットアップ
+app-setup-servers = サーバーセットアップ
+app-setup-have-server = Gasho サーバーを構築済み？
+app-setup-add = マシンを追加する
+app-setup-next = 次へ
+app-setup-install = インストール
+app-setup-open = Gasho を開く
 app-add-repository = リポジトリを追加
 app-clone = GitHub から clone…
 app-trust = 信頼して起動する

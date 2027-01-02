@@ -12,18 +12,16 @@ download-says = 使う環境を選び、{ $count } つの手順を順に進め�
 
 download-system = 手元のパソコン
 download-place = エージェントを実行する場所
-# @until 4rtofl/Gasho.Epic#1565
 download-place-here = このパソコン
 download-place-there = SSH で接続できる別のマシン
 download-here-macos = この Mac
 download-here-windows = この Windows パソコン
 download-here-linux = この Linux マシン
 download-other = 別のマシン
-# Beside its name.
-# @until 4rtofl/Gasho.Epic#1565
+# Beside its name: what the app can put Gasho on over SSH.
 download-other-needs = <span class="phrase">Apple シリコンの Mac か</span> <span class="phrase">x86_64 の Linux</span>
 download-sleep = スリープするとエージェントの作業も止まります。
-# Over the first step, and over the last ones. Those between are under download-command or download-remote.
+# Over the first step, and over the last ones. Those between are under download-setup.
 download-get = このページでダウンロードする
 download-use = アプリで使い始める
 download-together = この { $count } つがそろうと使えます
@@ -35,68 +33,46 @@ download-program-daemon-does = セッションを管理する
 download-program-agent = Claude Code など
 download-program-agent-does = 指示を受けて作業する
 download-needs-macos = Apple シリコンの Mac 用
-# @until 4rtofl/Gasho.Epic#1565
 download-needs-windows = x64 の Windows 用
 download-needs-linux = x86_64・glibc { $glibc } 以降の Linux 用（Ubuntu { $ubuntu } 以降、Debian 12 以降）
 download-app = アプリをダウンロード
-# @until 4rtofl/Gasho.Epic#1190
-download-installer = インストーラーをダウンロード
+# Under the button, for Linux: the files that are on the page of the release alone.
+download-packages = <a href="{ $href }">GitHub のリリース</a>から deb と rpm もダウンロードできます。
 # Next to the button: the kind of the file, and its size.
 download-file = { $kind }・{ $megabytes } MB
-download-later = 開くのは手順 { $step } です。
 download-phone = スマートフォンとタブレットには対応していません。パソコンでこのページを開いてください。
 
-## With commands, on this computer
+## With the setup in the app. Its words are those of locales/ja/setup.ftl in Gasho.GPUI, { $appSetup… } (src/texts.ts)
 
-download-command = <span class="phrase">ターミナルで</span><span class="phrase">インストールする</span>
-download-ready = git と Claude Code を用意する
-download-ready-claude = <a href="https://code.claude.com/docs/ja/overview">Claude Code</a> をインストールし、<code>claude</code> を起動してログインしておきます。<a href="/docs/#codex-だけで使う場合">Codex だけで使う場合</a>
-download-ready-macos = <code>git --version</code> でバージョンが表示されれば git は用意できています。
-download-ready-linux = Ubuntu では <code>sudo apt install git curl</code> で git と curl をインストールします。
-download-hub = Gasho サーバーをインストールする
-download-hub-from = スクリプトは Gasho の開発元（4rtofl）が配布しています。
-download-hub-done = <code>it answers on port { $hubPort }</code> と表示されれば完了です。
-download-daemon = gasho-daemon をインストールして登録する
-download-pair-first = Gasho サーバー（gasho-hub）のコマンドで gasho-daemon 用の登録コードを発行します。
-download-pair-text = <code>registration code:</code> の右のコードは { $codeMinutes } 分以内に 1 回だけ使えます。<code>gasho-hub</code> が見つからないときはターミナルを開き直してください。
-download-pair-paste = コードを貼り付けると次のコマンドに反映されます
-download-pair-wrong = 登録コードは英数字 8 文字です。もう一度コピーしてください。
-download-daemon-text = 最後の一覧に <code>✗</code> がなければ完了です。<code>✗</code> があれば <code>→</code> の案内のとおりに直してください。
+download-setup = <span class="phrase">アプリの中で</span><span class="phrase">セットアップする</span>
+download-open = アプリをインストールする
+download-open-macos = <a href="{ $href }">ダウンロードしたファイル</a>を開き、<code>{ $app }.app</code> を「アプリケーション」フォルダーに移して開きます。
+download-open-windows = <a href="{ $href }">ダウンロードしたファイル</a>を開くとインストールされるので、スタートメニューから <code>{ $app }</code> を開きます。まだ署名がないため、SmartScreen の警告が出ることがあります。その場合は「詳細情報」の「実行」を押します。
+download-open-linux = 次のコマンドで<a href="{ $href }">ダウンロードしたファイル</a>に実行の許可を付けて開きます。
+download-open-packages = deb は <code>sudo apt install ~/Downloads/gasho-canary_*_amd64.deb</code>、rpm は <code>sudo dnf install ~/Downloads/gasho-canary-*.x86_64.rpm</code> でインストールし、アプリの一覧から <code>{ $app }</code> を開きます。
+download-quick = クイックセットアップを進める
+download-quick-choose = 「{ $appSetupStart }」を押し、「{ $appSetupQuick }」を選びます。gasho-daemon は自動でインストールされます。
+download-quick-agent = Claude Code など使うエージェントの「{ $appSetupInstall }」を押し、終わったらログインします。すでにインストールしてあるものはそのまま使えます。Git と GitHub CLI も同じ画面で用意できます。
+download-quick-open = 「{ $appSetupOpen }」を押します。「{ $appHome }」が開けば完了です。
+download-quick-more = プラグインや画面操作を使う場合と、ほかの端末からも使う場合は Gasho サーバーが必要です。あとから「{ $appSetupServers }」で追加できます。
+download-other-ready = 別のマシンを準備する
+download-other-ready-ssh = このパソコンから <code>ssh</code> で接続できるようにします。パスワードと<a href="/docs/daemon-setup/#ssh-の鍵で接続できるようにする">SSH の鍵</a>のどちらでも接続できます。Linux では curl も必要です。
+download-other-ready-sleep = スリープすると作業が止まるので、<a href="/docs/daemon-setup/#マシンやプログラムが停止したとき">スリープしない設定</a>にします。
+download-other-ready-vps = VPS など LAN の外にあるマシンでは、<a href="/docs/hub-setup/#vps-にインストールする">先に Tailscale を設定します</a>。
+download-servers = サーバーセットアップを進める
+download-servers-choose = 「{ $appSetupStart }」を押し、「{ $appSetupServers }」を選びます。次の 3 つの画面を順に進めます。
+download-servers-machines = マシン
+download-servers-machines-does = 「{ $appSetupAdd }」を押し、表示名と、ホスト名に <code class="one-word">ユーザー名@アドレス</code> を入力します。初めて接続するマシンではフィンガープリントを確かめます。接続できたら「{ $appSetupNext }」を押します。
+download-servers-relay = 中継サーバー
+download-servers-relay-does = Gasho サーバーをインストールするマシンを選び、「{ $appSetupInstall }」を押します。マシンが複数ある場合は常時稼働の 1 台を選びます。
+download-servers-software = 周辺ソフトウェア
+download-servers-software-does = Claude Code など使うエージェントをインストールし、ログインします。Git と GitHub CLI も同じ画面で用意できます。終わったら「{ $appSetupOpen }」を押します。
+download-servers-connected = 「{ $appHome }」にマシン名と「{ $appOnline }」が表示されれば完了です。
+download-servers-have = Gasho サーバーがすでにある場合は、「{ $appSetupHaveServer }」からアドレスと登録コードを入力します。
 download-hooks = アプリから許可できるようにする
 download-hooks-text = <code>installed Gasho hooks into</code> で始まる行が出れば完了です。<code>~/.claude/settings.json</code> に設定を追加しますが、ターミナルで動かす <code>claude</code> の確認は今までどおりです。
-download-connect = アプリを開いて登録する
-download-open-macos = <a href="{ $href }">アプリ</a>を展開し、<code>{ $app }.app</code> を「アプリケーション」フォルダーに移して開きます。
-download-open-linux = 次のコマンドで<a href="{ $href }">アプリ</a>を起動します。1 行目は画面表示に必要なライブラリのインストールです。
-download-connect-again = ターミナルでアプリ用の登録コードも発行します。
-download-connect-code = アプリの「{ $appCode }」に入力し、「{ $appRegister }」を押します。「{ $appHome }」が開けば完了です。
-
-## With the installer, on a machine that SSH goes to
-
-# @until 4rtofl/Gasho.Epic#1190
-download-remote = <span class="phrase">インストーラーで</span><span class="phrase">インストールする</span>
-download-other-ready = 別のマシンを準備する
-download-other-ready-sleep = スリープすると作業が止まるので、<a href="/docs/daemon-setup/#マシンやプログラムが停止したとき">スリープしない設定</a>にします。
-download-other-ready-claude = git・curl・<a href="https://code.claude.com/docs/ja/overview">Claude Code</a> をインストールし、<code>claude</code> を起動してログインしておきます。<a href="/docs/#codex-だけで使う場合">Codex だけで使う場合</a>
-download-other-ready-more = コマンドでインストールした Gasho を使っている場合は、<a href="/docs/daemon-setup/#マシンを追加する">2 台目もコマンドで追加します</a>。
-download-other-ready-vps = VPS など LAN の外にあるマシンでは、<a href="/docs/hub-setup/#vps-にインストールする">先に Tailscale を設定します</a>。
-download-ssh = このパソコンから SSH で接続する
-# In a command: whom to connect as, and where.
-download-ssh-who = <ユーザー名>@<アドレス>
-download-ssh-text = パスワードやパスフレーズを聞かれずに接続できれば準備完了です。できない場合は <a href="/docs/daemon-setup/#ssh-の鍵で接続できるようにする">SSH の鍵を設定します</a>。
-download-run = インストーラーを開いて進める
-download-run-macos = <a href="{ $href }">インストーラー</a>を展開して <code>Gasho Installer</code> を開き、次の 4 つの画面を順に進めます。
-download-run-windows = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer.exe</code> を開き、次の 4 つの画面を順に進めます。SmartScreen の警告が出たら、「詳細情報」の「実行」を押します。
-download-run-linux = <a href="{ $href }">インストーラー</a>を展開して <code>gasho-installer</code> を開き、次の 4 つの画面を順に進めます。
-download-run-daemon = 「＋」から手順 { $step } と同じ <code class="one-word">ユーザー名@アドレス</code> を追加し、その行の「{ $appConnect }」「{ $appInstall }」を順に押します。
-download-run-server = 同じマシンにインストールします。マシンが複数ある場合は常時稼働の 1 台を選びます。
-download-run-app = このパソコンにアプリをインストールします。Gasho サーバーへの登録も自動で行われます。
-download-run-screen = エージェントに<a href="/screen/">画面を操作</a>させない場合は、そのまま「{ $appDone }」を押します。
-download-other-hooks = 別のマシンに <code>ssh</code> で接続して、次のコマンドを実行します。
-download-put = アプリを開く
-download-put-macos = 「アプリケーション」フォルダーの <code>{ $app }</code> を開きます。
-download-put-windows = エクスプローラーのアドレスバーに <code>%LOCALAPPDATA%\Programs\gasho-gpui</code> と入力し、<code>gasho-gpui.exe</code> を開きます。スタートメニューには表示されません。
-download-put-linux = アプリの一覧から <code>Gasho</code> を開きます。
-download-put-connected = 「{ $appHome }」にマシン名と「{ $appOnline }」が表示されれば接続完了です。
+download-hooks-open = ターミナル（Windows では PowerShell）を開き、次のコマンドを実行します。<a href="/docs/#codex-だけで使う場合">Codex だけで使う場合</a>は不要です。
+download-other-hooks = 別のマシンに <code>ssh</code> で接続して、次のコマンドを実行します。<a href="/docs/#codex-だけで使う場合">Codex だけで使う場合</a>は不要です。
 
 ## Under both ways
 
@@ -108,6 +84,5 @@ download-first-send = 入力欄に指示を書いて送信します。
 download-next-trouble = うまくいかないとき
 download-next-terminal = ターミナルの会話を引き継ぐ
 download-next-away = 外出先からも接続する
-download-only-app = アプリだけをダウンロード
+download-by-command = コマンドでインストールする
 download-old-app = アプリの過去のバージョン
-download-old-installer = インストーラーの過去のバージョン

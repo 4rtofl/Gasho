@@ -146,7 +146,6 @@ export const hooksPort = 7741;
 export const ubuntu = "22.04";
 /**
  * @from Gasho.GPUI/scripts/elf.ts GLIBC_MAX = "#"
- * @from Gasho.Installer/scripts/native.ts GLIBC_MAX = "#"
  * @from Gasho.Senju/scripts/native.ts GLIBC_MAX = "#"
  */
 export const glibc = "2.35";
@@ -179,15 +178,9 @@ export const pluginPlaces = [
 export const downloads = {
 	app: {
 		folder: "https://github.com/4rtofl/Gasho.GPUI/releases/latest/download/",
-		macos: { file: "gasho-gpui-darwin-arm64.zip", megabytes: 34 },
-		windows: { file: "gasho-gpui-windows-x64.zip", megabytes: 39 },
-		linux: { file: "gasho-gpui-linux-x64.tar.gz", megabytes: 44 },
-	},
-	installer: {
-		folder: "https://github.com/4rtofl/Gasho.Installer/releases/latest/download/",
-		macos: { file: "gasho-installer-darwin-arm64.zip", megabytes: 7 },
-		windows: { file: "gasho-installer-windows-x64.zip", megabytes: 9 },
-		linux: { file: "gasho-installer-linux-x64.tar.gz", megabytes: 15 },
+		macos: { file: "gasho-canary-darwin-arm64.dmg", megabytes: 77 },
+		windows: { file: "gasho-canary-windows-x64.msi", megabytes: 69 },
+		linux: { file: "gasho-canary-linux-x64.AppImage", megabytes: 84 },
 	},
 };
 

@@ -29,7 +29,7 @@ fork からの PR は受け付けていません。メンバー向けのルー�
 | [Gasho.Hub](https://github.com/4rtofl/Gasho.Hub) | Gasho サーバー（`gasho-hub`） | Go |
 | [Gasho.Web](https://github.com/4rtofl/Gasho.Web) | 以前のブラウザー版（提供を終了） | TypeScript・Go |
 | [Gasho.Plugins](https://github.com/4rtofl/Gasho.Plugins) | 公開しているプラグインと Rust の SDK | TypeScript・Rust |
-| [Gasho.Installer](https://github.com/4rtofl/Gasho.Installer) | インストーラー | Rust |
+| [Gasho.Installer](https://github.com/4rtofl/Gasho.Installer) | 以前のインストーラー（アプリの中のセットアップに移行） | Rust |
 | [Gasho.Senju](https://github.com/4rtofl/Gasho.Senju) | エージェントがパソコンの画面を操作するためのプログラム（`gasho-senju`） | Rust |
 | [Gasho.iOS](https://github.com/4rtofl/Gasho.iOS) | iOS アプリ（試作中） | Rust・Swift |
 | [Gasho.Mobile](https://github.com/4rtofl/Gasho.Mobile) | Kotlin 製アプリ（開発休止中） | Kotlin |

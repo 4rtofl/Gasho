@@ -24,8 +24,8 @@ const ways = {
 	サーバーセットアップ: ["/download/", "/docs/daemon-setup/", "/docs/hub-setup/"],
 };
 
-/** The pages for whoever has Gasho.Installer still: its errors, and how to take away what it put in. And what was new once. */
-const past = /^\/(?:docs\/(?:troubleshooting|uninstall)|changelog)\//;
+/** The pages for whoever has Gasho.Installer still: its errors, and how to take away what it put in. And the list of the repositories, and what was new once. */
+const past = /^\/(?:docs\/(?:troubleshooting|uninstall|development)|changelog)\//;
 const installer = /.{0,20}(?:インストーラー|\binstallers?\b(?!\.json)).{0,20}/i;
 
 /**

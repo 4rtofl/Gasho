@@ -43,9 +43,9 @@ import {
 	waitingLetters,
 	webPort,
 } from "./facts.ts";
-import { alone, block, commands, startOnLinux } from "./install.ts";
+import { block, commands, startOnLinux } from "./install.ts";
 import { docFile, inLanguage, inWritten, languages, written } from "./languages.ts";
-import { quickStart } from "./quickstart.ts";
+import { byCommand, quickStart } from "./quickstart.ts";
 import { files, html, text } from "./texts.ts";
 
 /** A sentence as it has to be, and what finds it with other values in it. */
@@ -75,16 +75,18 @@ const listed = (which: (plugin: Plugin) => boolean | undefined) =>
 
 /**
  * The steps of /download/ on a single machine, which the quick start has with the same numbers and names. After the name,
- * the texts of the step that say what to type and what is printed then: the quick start has to say the same, and
- * steps.ts looks there whether it is so.
+ * the texts of the step that say what to open, what to type and what is printed then: the quick start has to say the same.
  */
 const steps = () => [
 	[text("download-app")],
-	[text("download-ready"), html("download-ready-claude"), html("download-ready-macos"), html("download-ready-linux")],
-	[text("download-hub"), html("download-hub-done")],
-	[text("download-daemon"), html("download-pair-text"), html("download-daemon-text")],
+	[
+		text("download-open"),
+		html("download-open-macos", { app: editionName, href: "" }),
+		html("download-open-windows", { app: editionName, href: "" }),
+		html("download-open-packages", { app: editionName }),
+	],
+	[text("download-quick")],
 	[text("download-hooks"), html("download-hooks-text")],
-	[text("download-connect")],
 	[text("download-first")],
 ];
 /** All that stands as code in a step of the quick start. What is to be filled in has another name in each language. */
@@ -139,7 +141,7 @@ const said = (): Said[] => [
 		(system): Said => [{ text: `](${downloads.app.folder}${downloads.app[system].file})` }, ["getting-started"]],
 	),
 	[{ text: text("edition-now") }, ["getting-started"]],
-	[say`展開した \`${editionName}.app\` を`, ["getting-started"]],
+	[say`中の \`${editionName}.app\` を`, ["getting-started"]],
 	[say`「アプリケーション」の \`${editionName}.app\` |`, ["uninstall"]],
 	[say`配布しているアプリの名前は ${editionName} です。`, ["uninstall"]],
 	[say`「${editionName}.app をアプリケーションフォルダに移して`, ["troubleshooting"]],
@@ -153,7 +155,7 @@ const said = (): Said[] => [
 	[typed(prepare), ["plugins"]],
 	[typed(addPlugin), ["plugins"]],
 	...(["hub", "pair", "daemon", "hooks"] as const).map(
-		(name): Said => [typed(block(commands()[name])), ["getting-started"], (alone as readonly string[]).includes(name)],
+		(name): Said => [typed(block(commands()[name])), ["getting-started"]],
 	),
 	[{ text: "ほかのプラグインは準備中で、まだ使えません。" }, ["plugins"], notYet().length > 0],
 	[{ text: "ほかのプラグインは準備中です。" }, ["published-plugins"], notYet().length > 0],
@@ -214,6 +216,15 @@ export const sentences = (): AstroIntegration => ({
 						if (!has.has(code)) wrong.push(`${step.at}  does not say what /download/ does: ${code}`);
 					// What is typed and what is printed is the same in every language.
 					const wanted = codes(inJapanese[i]?.source);
+					for (const code of wanted.symmetricDifference(has))
+						wrong.push(`${step.at}  ${wanted.has(code) ? "does not have" : "has"}, unlike the Japanese one: ${code}`);
+				}
+				// So is that of the steps with commands alone. How many there are is looked at by docs.ts.
+				const typedHere = byCommand(id);
+				for (const [i, { source }] of byCommand(written).entries()) {
+					const step = typedHere[i];
+					if (!step) continue;
+					const [wanted, has] = [codes(source), codes(step.source)];
 					for (const code of wanted.symmetricDifference(has))
 						wrong.push(`${step.at}  ${wanted.has(code) ? "does not have" : "has"}, unlike the Japanese one: ${code}`);
 				}

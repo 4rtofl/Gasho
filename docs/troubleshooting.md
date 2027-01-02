@@ -50,6 +50,8 @@ Gasho サーバーのマシンでは `gasho-daemon` を `gasho-hub` に読み替
 
 ## インストーラーのエラー
 
+以前配布していたインストーラー（Gasho Installer）のエラーです。今は[アプリの中のセットアップ](https://gasho.app/download/#there)でインストールできます。
+
 ### 「接続できませんでした: …」
 
 「:」の後に `ssh` のエラーメッセージが表示されます。
@@ -72,7 +74,7 @@ Gasho サーバーのマシンでは `gasho-daemon` を `gasho-hub` に読み替
 
 ### 「Gasho サーバーに登録できませんでした: …」
 
-1.128.0 までのインストーラーでは不具合のため `gasho-daemon` の登録が失敗します。[最新のインストーラー](https://gasho.app/download/#installer)で修正済みです。インストールまで終わっている場合は[コマンドで登録してください](#registration-failed-404-)。
+1.128.0 までのインストーラーでは不具合のため `gasho-daemon` の登録が失敗します。[アプリの中のセットアップ](https://gasho.app/download/#there)でインストールし直すか、インストールまで終わっている場合は[コマンドで登録してください](#registration-failed-404-)。
 
 ## アプリが接続できない
 
@@ -164,7 +166,7 @@ gasho-daemon register \
 
 ### 「could not register gasho-senju with …」
 
-メッセージ内の URL のポートが 7740 の場合は上と同じ原因です。最新のインストーラーを使うか、[画面操作のインストールコマンド](screen.md#インストールする)で 7742 番ポートを指定して Gasho Senju を入れ直してください。
+メッセージ内の URL のポートが 7740 の場合は上と同じ原因です。[画面操作のインストールコマンド](screen.md#インストールする)で 7742 番ポートを指定して Gasho Senju を入れ直してください。
 
 ### ログアウトするとオフラインになる（Linux）
 
@@ -226,7 +228,7 @@ Claude Code は初めて使うフォルダーで信頼するか確認します�
 
 ### リポジトリや worktree がサイドバーに表示されない
 
-サイドバーの「worktree」の右の「絞り込みと分け方」を開き、「リポジトリで絞り込む」で「すべて」を選びます。それでも出ない場合はリポジトリが登録されていないため、隣の「リポジトリを追加」から[マシンごとに登録してください](getting-started.md#7-最初のセッションを起動する)。
+サイドバーの「worktree」の右の「絞り込みと分け方」を開き、「リポジトリで絞り込む」で「すべて」を選びます。それでも出ない場合はリポジトリが登録されていないため、隣の「リポジトリを追加」から[マシンごとに登録してください](getting-started.md#5-最初のセッションを起動する)。
 
 ## 確認や通知が届かない
 
@@ -316,8 +318,8 @@ gasho-daemon setting on acp-relay
 ## アプリが開かない
 
 - **Mac**：Apple シリコンの Mac に対応しています。Apple の公証を受けているため、初回起動時の確認で「開く」を押すと起動します
-- **Linux**：Ubuntu 22.04 以降か Debian 12 以降が必要です。`sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers` で画面表示に必要なライブラリをインストールしてください。それでも起動しない場合はターミナルで `~/gasho/gasho-gpui` のように実行し、表示されたメッセージを Issue で報告してください
-- **Windows**：まだ署名がないため SmartScreen の確認が出ることがあります。「詳細情報」の「実行」を押すと起動します。インストーラーで入れたアプリは `%LOCALAPPDATA%\Programs\gasho-gpui\` の `gasho-gpui.exe` にあり、スタートメニューには表示されません
+- **Linux**：Ubuntu 22.04 以降か Debian 12 以降が必要です。`sudo apt install fuse3 mesa-vulkan-drivers` で AppImage の起動と画面表示に必要なものをインストールしてください。それでも起動しない場合はターミナルで `~/Downloads/gasho-canary-linux-x64.AppImage` のように実行し、表示されたメッセージを Issue で報告してください
+- **Windows**：まだ署名がないため SmartScreen の確認が出ることがあります。「詳細情報」の「実行」を押すと起動します。以前のインストーラーで入れたアプリは `%LOCALAPPDATA%\Programs\gasho-gpui\` の `gasho-gpui.exe` にあり、スタートメニューには表示されません
 
 ## 解決しない場合
 

@@ -54,6 +54,8 @@ For the log of the Gasho server, go to its machine and use `gasho-hub` instead o
 
 ## Errors in the installer
 
+These are errors of the earlier installer, Gasho Installer. Now you can install Gasho with the [setup in the app](https://gasho.app/en/download/#there).
+
 ### 「接続できませんでした: …」 (Couldn’t connect)
 
 The error message of `ssh` is after the “:”.
@@ -76,7 +78,7 @@ If it says 「入れられませんでした: gasho-hub につながりません
 
 ### 「Gasho サーバーに登録できませんでした: …」 (Couldn’t register with the Gasho server)
 
-In versions of the installer up to 1.128.0, a bug makes the registration of `gasho-daemon` fail. This is fixed in the [latest installer](https://gasho.app/en/download/#installer). If everything else was installed, [register it with a command](#registration-failed-404-).
+In versions of the installer up to 1.128.0, a bug makes the registration of `gasho-daemon` fail. Install Gasho again with the [setup in the app](https://gasho.app/en/download/#there), or if everything else was installed, [register it with a command](#registration-failed-404-).
 
 ## The app can’t connect
 
@@ -168,7 +170,7 @@ gasho-daemon register \
 
 ### “could not register gasho-senju with …”
 
-If the port in the URL of the message is 7740, the cause is the same as above. Install Gasho Senju again with the latest installer, or with port 7742 in the [command that installs it](screen.md#install-it).
+If the port in the URL of the message is 7740, the cause is the same as above. Install Gasho Senju again with port 7742 in the [command that installs it](screen.md#install-it).
 
 ### It goes offline when you log out (Linux)
 
@@ -230,7 +232,7 @@ You can also write them in the repository’s `.claude/settings.json`, but that 
 
 ### A repository or worktree isn’t in the sidebar
 
-Open “Filter and group (絞り込みと分け方)” to the right of “worktree” in the sidebar, and choose “All (すべて)” under “Filter by repository (リポジトリで絞り込む)”. If it still isn’t there, the repository hasn’t been added. Add it [on each machine](getting-started.md#7-start-your-first-session) with “Add repository (リポジトリを追加)” next to it.
+Open “Filter and group (絞り込みと分け方)” to the right of “worktree” in the sidebar, and choose “All (すべて)” under “Filter by repository (リポジトリで絞り込む)”. If it still isn’t there, the repository hasn’t been added. Add it [on each machine](getting-started.md#5-start-your-first-session) with “Add repository (リポジトリを追加)” next to it.
 
 ## Requests or notifications don’t arrive
 
@@ -320,8 +322,8 @@ Every session runs an agent’s program, which uses memory. To see how much each
 ## The app doesn’t open
 
 - **Mac**: It runs on Macs with Apple silicon. It’s notarized by Apple, so click “Open” when you’re asked the first time, and it starts
-- **Linux**: You need Ubuntu 22.04 or later, or Debian 12 or later. Install the libraries that the app needs to draw its screen with `sudo apt install libxkbcommon-x11-0 mesa-vulkan-drivers`. If it still doesn’t start, run it in the terminal, as in `~/gasho/gasho-gpui`, and report the message in an issue
-- **Windows**: The app isn’t signed yet, so SmartScreen may show a warning. Click “More info”, then “Run anyway”. If you installed the app with the installer, it’s `gasho-gpui.exe` in `%LOCALAPPDATA%\Programs\gasho-gpui\`. It isn’t in the Start menu
+- **Linux**: You need Ubuntu 22.04 or later, or Debian 12 or later. Install what it needs to open the AppImage and draw its screen with `sudo apt install fuse3 mesa-vulkan-drivers`. If it still doesn’t start, run it in the terminal, as in `~/Downloads/gasho-canary-linux-x64.AppImage`, and report the message in an issue
+- **Windows**: The app isn’t signed yet, so SmartScreen may show a warning. Click “More info”, then “Run anyway”. If you installed the app with the earlier installer, it’s `gasho-gpui.exe` in `%LOCALAPPDATA%\Programs\gasho-gpui\`. It isn’t in the Start menu
 
 ## If you can’t solve it
 

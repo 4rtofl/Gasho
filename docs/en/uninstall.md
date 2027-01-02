@@ -101,18 +101,22 @@ Delete the app, its settings, and its registration, as in this table. The app th
 | OS | App | Settings and registration |
 | --- | --- | --- |
 | Mac | `Gasho Canary.app` in Applications | `~/Library/Application Support/gasho/` |
-| Windows | The folder you extracted | `gpui-canary.json`, `gpui.json`, `installer.json`, and `plugins\` in `%APPDATA%\gasho\` |
-| Linux | The folder you extracted (`~/gasho/` if you followed the Docs) | `gpui-canary.json`, `gpui.json`, `installer.json`, and `plugins/` in `~/.config/gasho/` |
+| Windows | Uninstall `Gasho Canary` under “Apps” in the Windows settings | `gpui-canary.json`, `gpui.json`, `installer.json`, and `plugins\` in `%APPDATA%\gasho\` |
+| Linux | For an AppImage, the file you downloaded. For a deb, `sudo apt remove gasho-canary`. For an rpm, `sudo dnf remove gasho-canary` | `gpui-canary.json`, `gpui.json`, `installer.json`, and `plugins/` in `~/.config/gasho/` |
 
 On Windows and Linux, don’t delete the whole settings folder, only the files in the table. The same folder holds the registration of Gasho Senju (and on Linux, also the registrations of `gasho-daemon` and the Gasho server, the logins of accounts you added, and your automations). On a Linux machine where you deleted `~/.config/gasho/` in step 4, no settings are left.
 
-If you used the installer, also delete these.
+On Windows, this also removes the `gasho-daemon` that was installed with the app. You can’t uninstall the app while the terminals of sessions are running, so end the sessions first.
+
+If you extracted a zip or tar.gz, delete the folder you extracted (`~/gasho/` if you followed the earlier Docs).
+
+If you used the earlier installer, Gasho Installer, also delete these.
 
 - Mac: The app in the table, and `~/.local/bin/gasho-gpui`
 - Windows: `%LOCALAPPDATA%\Programs\gasho-gpui\`
 - Linux: `~/.local/share/gasho/gpui/`, and `~/.local/bin/gasho-gpui`
 
-On Linux, delete the menu items and icons, too.
+On Linux, unless you used a deb or an rpm, delete the menu items and icons, too.
 
 ```sh
 cd ~/.local/share

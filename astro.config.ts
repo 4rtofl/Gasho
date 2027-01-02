@@ -15,6 +15,7 @@ import { parts } from "./src/parts";
 import { breaks } from "./src/phrases";
 import { searched } from "./src/sections";
 import { sentences } from "./src/sentences";
+import { setup } from "./src/setup";
 
 /** For the sitemap, which then says of each page in which languages it is, too. */
 const locales = Object.fromEntries(shown().map(({ id }) => [rootOf(id).slice(1, -1) || id, id]));
@@ -31,6 +32,7 @@ export default defineConfig({
 		finds(),
 		breaks(),
 		links(),
+		setup(),
 		parts(),
 		fonts(),
 	],
